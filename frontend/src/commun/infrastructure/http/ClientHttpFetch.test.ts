@@ -1,0 +1,81 @@
+import { describe, expect, it, vi } from "vitest";
+import { ErreurApi } from "../../domaine/erreur/ErreursApi";
+import { ClientHttpFetch } from "./ClientHttpFetch";
+
+const SESSION = { jeton: () => "jeton-abc", locataire: () => "tenant-a" };
+
+function reponse(statut: number, corps?: unknown): Response {
+  return new Response(corps === undefined ? null : JSON.stringify(corps), { status: statut });
+}
+
+describe("ClientHttpFetch", () => {
+  it("envoie le jeton porteur et la langue négociée", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(200, { ok: true }));
+    const client = new ClientHttpFetch(SESSION, () => "en-CA", transport);
+
+    // Act
+    await client.lire("/api/v1/x");
+
+    // Assert
+    expect(transport).toHaveBeenCalledWith("/api/v1/x", expect.objectContaining({
+      method: "GET",
+      headers: { Authorization: "Bearer jeton-abc", "Accept-Language": "en-CA", "Content-Type": "application/json" },
+    }));
+  });
+
+  it("sérialise le corps d'un envoi", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(200, { ok: true }));
+
+    // Act
+    await new ClientHttpFetch(SESSION, () => "fr-CA", transport).envoyer("/api/v1/x", { motif: "m" });
+
+    // Assert
+    expect(transport).toHaveBeenCalledWith("/api/v1/x", expect.objectContaining({ method: "POST", body: "{\"motif\":\"m\"}" }));
+  });
+
+  it("envoie un objet vide quand il n'y a pas de corps", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(204));
+
+    // Act
+    const resultat = await new ClientHttpFetch(SESSION, () => "fr-CA", transport).envoyer("/api/v1/x");
+
+    // Assert
+    expect(resultat).toBeUndefined();
+    expect(transport).toHaveBeenCalledWith("/api/v1/x", expect.objectContaining({ body: "{}" }));
+  });
+
+  it("convertit un problème RFC 9457 en ErreurApi", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(400, {
+      code: "commun.validation.invalide", erreurs: [{ champ: "motif", code: "patient.demasquage.motif-requis" }],
+    }));
+
+    // Act & Assert
+    await expect(new ClientHttpFetch(SESSION, () => "fr-CA", transport).lire("/api/v1/x")).rejects.toEqual(
+      new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "patient.demasquage.motif-requis" }]));
+  });
+
+  it("donne un code générique à une erreur sans corps lisible", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response("pas du json", { status: 502 }));
+
+    // Act & Assert
+    await expect(new ClientHttpFetch(SESSION, () => "fr-CA", transport).lire("/api/v1/x")).rejects.toMatchObject({
+      statut: 502, code: "commun.erreur-interne", erreurs: [],
+    });
+  });
+
+  it("appelle le transport sans le lier au client, comme l'exige le fetch du navigateur", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(200, { ok: true }));
+
+    // Act
+    await new ClientHttpFetch(SESSION, () => "fr-CA", transport).lire("/api/v1/x");
+
+    // Assert
+    expect(transport.mock.contexts[0]).toBeUndefined();
+  });
+});

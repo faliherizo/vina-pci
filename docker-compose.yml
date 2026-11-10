@@ -1,0 +1,25 @@
+# PostgreSQL de développement local. Identifiants : valeurs de développement uniquement.
+# - pci_proprietaire : propriétaire des schémas (migrations Liquibase) ;
+# - pci_application  : rôle de connexion de l'API, non propriétaire, soumis à la RLS (créé par docker/postgres/initdb).
+# Ports choisis pour ne pas entrer en conflit avec les autres projets du poste (55432, 8090, 5180 déjà pris).
+services:
+  postgres:
+    image: postgres:17
+    container_name: pci-postgres
+    environment:
+      POSTGRES_DB: pci
+      POSTGRES_USER: pci_proprietaire
+      POSTGRES_PASSWORD: pci_proprietaire
+    ports:
+      - "55433:5432"
+    volumes:
+      - pci-postgres-donnees:/var/lib/postgresql/data
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pci_proprietaire -d pci"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pci-postgres-donnees:

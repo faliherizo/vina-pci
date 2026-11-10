@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .header { fill: #0f172a; }
+      .card { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; rx: 8; }
+      .text-white { fill: #ffffff; font-family: system-ui, sans-serif; }
+      .text-main { fill: #1e293b; font-family: system-ui, sans-serif; }
+      .text-muted { fill: #64748b; font-family: system-ui, sans-serif; }
+      .primary-btn { fill: #2563eb; rx: 6; }
+      .danger-btn { fill: #dc2626; rx: 6; }
+      .badge-status { fill: #dcfce7; stroke: #86efac; rx: 4; }
+      .input-box { fill: #f8fafc; stroke: #cbd5e1; rx: 6; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1000" height="650"/>
+  <rect class="header" width="1000" height="60"/>
+  <text class="text-white" x="20" y="36" font-size="18" font-weight="bold">Fiche Patient Complexe - Isolation Multi-Tenant</text>
+
+  <rect class="card" x="30" y="80" width="940" height="530"/>
+  
+  <!-- Patient Header Info -->
+  <text class="text-main" x="60" y="120" font-size="20" font-weight="bold">Tremblay, Jean (N° Dossier: TREJ85041201)</text>
+  <rect class="badge-status" x="650" y="100" width="160" height="28"/>
+  <text fill="#15803d" x="660" y="119" font-size="12" font-weight="bold">Tenant : CIUSSS-CN</text>
+
+  <line x1="60" y1="140" x2="940" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Data Section -->
+  <text class="text-main" x="60" y="175" font-size="15" font-weight="bold">Données Clinico-Administratives & Identifiants Protegés</text>
+
+  <text class="text-muted" x="60" y="210" font-size="12">Prénom</text>
+  <rect class="input-box" x="60" y="220" width="260" height="36"/>
+  <text class="text-main" x="70" y="243" font-size="14">Jean</text>
+
+  <text class="text-muted" x="360" y="210" font-size="12">Nom de famille</text>
+  <rect class="input-box" x="360" y="220" width="260" height="36"/>
+  <text class="text-main" x="370" y="243" font-size="14">Tremblay</text>
+
+  <!-- NAS Field with Special Reveal Button -->
+  <text class="text-muted" x="660" y="210" font-size="12">NAS (Numéro d'Assurance Sociale)</text>
+  <rect class="input-box" x="660" y="220" width="240" height="36"/>
+  <text class="text-main" x="670" y="243" font-size="14">• • •  • • •  8 9 0</text>
+
+  <rect class="danger-btn" x="660" y="265" width="240" height="32"/>
+  <text class="text-white" x="695" y="286" font-size="12" font-weight="bold">👁 Démasquer le NAS (Audit)</text>
+
+  <!-- Additional Info -->
+  <text class="text-muted" x="60" y="310" font-size="12">Date de Naissance</text>
+  <rect class="input-box" x="60" y="320" width="260" height="36"/>
+  <text class="text-main" x="70" y="343" font-size="14">1985-04-12</text>
+
+  <text class="text-muted" x="360" y="310" font-size="12">Genre</text>
+  <rect class="input-box" x="360" y="320" width="260" height="36"/>
+  <text class="text-main" x="370" y="343" font-size="14">Masculin</text>
+
+  <!-- Multi-Tenant Isolation Rules Box -->
+  <rect fill="#f1f5f9" stroke="#cbd5e1" x="60" y="390" width="840" height="180" rx="6"/>
+  <text class="text-main" x="80" y="420" font-size="14" font-weight="bold">Paramétrage d'Accès Inter-Tenant (Règles de Partitionnement)</text>
+  
+  <text class="text-main" x="80" y="450" font-size="13">✓ Isolation au niveau de la base (PostgreSQL Row Level Security) : ACTIF</text>
+  <text class="text-main" x="80" y="480" font-size="13">✓ Clef de chiffrement unique par tenant (AES-256) : APPLIQUÉE</text>
+  <text class="text-main" x="80" y="510" font-size="13">✓ Consentement de partage inter-établissement : VALIDE (Jusqu'au 2027-12-31)</text>
+  <text class="text-main" x="80" y="540" font-size="13">✓ Journal d'Audit d'accès aux identifiants (NAS) : CONFORME</text>
+</svg>

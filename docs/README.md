@@ -1,0 +1,20 @@
+# Documentation — plateforme PCI (SQO-2627-034-L)
+
+| Besoin | Document |
+|---|---|
+| Ce que demande l'appel d'offres, ce qui est validé, ce qui manque | [Validation de l'appel d'offres](SQO-2627-034-L_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) |
+| Dossier d'analyse complet (sources, exigences, architecture de solution, MCD, stories, maquettes) | [SQO-2627-034-L_Dossier_Analyse/](SQO-2627-034-L_Dossier_Analyse/README.md) |
+| Questions à poser au client avant le 30 novembre 2026 | [Questions ouvertes](SQO-2627-034-L_Dossier_Analyse/06_questions_client/01_questions_ouvertes.md) |
+| Règles multi-tenant et configuration dynamique (source unique) | [Multi-tenant et paramétrage](SQO-2627-034-L_Dossier_Analyse/03_architecture/07_architecture_multitenant_parametrage.md) |
+| Modèle de données validé | [MCD global](SQO-2627-034-L_Dossier_Analyse/03_architecture/03_mcd_global.md) · [modèle physique](SQO-2627-034-L_Dossier_Analyse/03_architecture/08_mcd_multitenant.md) |
+| Architecture logicielle (modules, paquets, règles exécutables, API, portes) | [architecture/02-architecture-logicielle.md](architecture/02-architecture-logicielle.md) |
+| Où va chaque classe | [architecture/06-guide-ddd-clean-cqrs.md](architecture/06-guide-ddd-clean-cqrs.md) |
+| Décisions | [adr/](adr/README.md) |
+| Normes de développement | [normes/04-normes-de-developpement.md](normes/04-normes-de-developpement.md) |
+| Méthode de réalisation d'un récit | [recits/README.md](recits/README.md) |
+| Performance | [performance/sli-slo-sla.md](performance/sli-slo-sla.md) |
+| Contrat d'API | [api/openapi.json](api/openapi.json) |
+| Vocabulaire | [glossaire.md](glossaire.md) |
+
+Le dossier [`SQO-2627-034-L_Dossier_Analyse_Complet_SVG/`](SQO-2627-034-L_Dossier_Analyse_Complet_SVG/README.md) est **remplacé** :
+son apport (identifiants patient, NAS) est intégré au dossier principal.

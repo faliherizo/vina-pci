@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<defs><linearGradient id="top" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#103B62"/><stop offset="1" stop-color="#176B83"/></linearGradient></defs>
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#F4F7FA" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="264" height="900" rx="0" fill="#102F4B" stroke="none" stroke-width="1"/>
+<text x="28" y="42" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">SANTÉ QUÉBEC</text>
+<text x="28" y="65" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#B8D5E5">OUTAOUAIS · PCI</text>
+<line x1="20" y1="86" x2="244" y2="86" stroke="#31516B" stroke-width="1"/>
+<text x="24" y="116" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">VUE D’ENSEMBLE</text>
+<text x="34" y="141" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Tableau de bord</text>
+<text x="24" y="184" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">SURVEILLANCE</text>
+<text x="34" y="209" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Surveillance régionale</text>
+<text x="34" y="244" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Registre des cas</text>
+<text x="34" y="279" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Procédures de soins</text>
+<text x="34" y="314" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Règles et référentiels</text>
+<text x="24" y="357" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">PATIENTS</text>
+<text x="34" y="382" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Recherche patient</text>
+<text x="34" y="417" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Alertes porteurs BMR</text>
+<text x="24" y="460" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">FLUX PATIENTS</text>
+<text x="34" y="485" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Isolements et transferts</text>
+<text x="24" y="528" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">ÉCLOSIONS</text>
+<text x="34" y="553" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Registre des éclosions</text>
+<text x="24" y="596" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">INTEROPÉRABILITÉ</text>
+<text x="34" y="621" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Flux et exceptions</text>
+<rect x="12" y="639" width="240" height="30" rx="8" fill="#1D5878" stroke="none" stroke-width="1"/>
+<text x="34" y="656" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Échanges SI-SPIN</text>
+<text x="24" y="699" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">ANALYTIQUE</text>
+<text x="34" y="724" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Rapports et analyses</text>
+<text x="34" y="759" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Exports</text>
+<text x="24" y="802" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">ADMINISTRATION</text>
+<text x="34" y="827" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Utilisateurs et rôles</text>
+<text x="34" y="862" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Journal d’audit</text>
+<rect x="264" y="0" width="1176" height="72" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="296" y="29" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="500" fill="#607386">Plateforme régionale de prévention et contrôle des infections</text>
+<text x="296" y="52" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#8292A1">Environnement de démonstration · données fictives</text>
+<rect x="1240" y="18" width="164" height="36" rx="18" fill="#EAF2F6" stroke="none" stroke-width="1"/>
+<text x="1260" y="41" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#174A68">Conseillère PCI  ▾</text>
+<text x="296" y="112" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="700" fill="#173A57">Échanges SI-SPIN / INSPQ</text>
+<text x="296" y="140" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#66788A">Préparer, contrôler et transmettre les données des surveillances provinciales</text>
+<rect x="1265" y="96" width="139" height="38" rx="8" fill="#126B84" stroke="none" stroke-width="1"/>
+<text x="1284" y="120" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">＋  Nouvelle action</text>
+<text x="296" y="88" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#8393A1">Accueil  /  Interopérabilité  /  Échanges SI-SPIN / INSPQ</text>
+<rect x="296" y="164" width="264" height="104" rx="12" fill="#FFFFFF" stroke="#E1E8EE" stroke-width="1"/>
+<text x="314" y="190" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#65788A">Lots à transmettre</text>
+<text x="314" y="229" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="700" fill="#173F60">4</text>
+<text x="456" y="242" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#278095">File sortante</text>
+<rect x="576" y="164" width="264" height="104" rx="12" fill="#FFFFFF" stroke="#E1E8EE" stroke-width="1"/>
+<text x="594" y="190" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#65788A">Transmis</text>
+<text x="594" y="229" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="700" fill="#173F60">28</text>
+<text x="736" y="242" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#278095">Période</text>
+<rect x="856" y="164" width="264" height="104" rx="12" fill="#FFFFFF" stroke="#E1E8EE" stroke-width="1"/>
+<text x="874" y="190" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#65788A">Rejets</text>
+<text x="874" y="229" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="700" fill="#173F60">1</text>
+<text x="1016" y="242" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#278095">À corriger</text>
+<rect x="1136" y="164" width="264" height="104" rx="12" fill="#FFFFFF" stroke="#E1E8EE" stroke-width="1"/>
+<text x="1154" y="190" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#65788A">Dernier échange</text>
+<text x="1154" y="229" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="700" fill="#173F60">Hier</text>
+<text x="1296" y="242" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#278095">16:40</text>
+<rect x="296" y="290" width="790" height="510" rx="12" fill="#FFFFFF" stroke="#E1E8EE" stroke-width="1"/>
+<text x="318" y="324" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#1D405D">Historique des transmissions</text>
+<rect x="941" y="306" width="122" height="30" rx="7" fill="#EDF4F7" stroke="none" stroke-width="1"/>
+<text x="958" y="326" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#27647B">Exporter  ↓</text>
+<rect x="314" y="355" width="754" height="38" rx="6" fill="#F1F5F8" stroke="none" stroke-width="1"/>
+<text x="326" y="379" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#5B6F81">Lot</text>
+<text x="476.0" y="379" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#5B6F81">Programme</text>
+<text x="626.0" y="379" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#5B6F81">Période</text>
+<text x="776.0" y="379" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#5B6F81">Résultat</text>
+<text x="926.0" y="379" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#5B6F81">Action</text>
+<rect x="314" y="393" width="754" height="54" rx="3" fill="#FBFCFD" stroke="none" stroke-width="1"/>
+<text x="326" y="425" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#31485C">SP-2026-1104-01</text>
+<text x="476.0" y="425" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">DACD</text>
+<text x="626.0" y="425" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">Oct. 2026</text>
+<text x="776.0" y="425" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">Prêt à transmettre</text>
+<text x="926.0" y="425" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#176B83">Vérifier</text>
+<line x1="314" y1="447" x2="1068" y2="447" stroke="#EDF1F4" stroke-width="1"/>
+<text x="326" y="487" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#31485C">SP-2026-1103-02</text>
+<text x="476.0" y="487" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">SARM</text>
+<text x="626.0" y="487" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">Oct. 2026</text>
+<text x="776.0" y="487" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">Transmis</text>
+<text x="926.0" y="487" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#176B83">Consulter</text>
+<line x1="314" y1="509" x2="1068" y2="509" stroke="#EDF1F4" stroke-width="1"/>
+<rect x="314" y="517" width="754" height="54" rx="3" fill="#FBFCFD" stroke="none" stroke-width="1"/>
+<text x="326" y="549" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#31485C">SP-2026-1102-01</text>
+<text x="476.0" y="549" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">ERV</text>
+<text x="626.0" y="549" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">Oct. 2026</text>
+<text x="776.0" y="549" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">Rejeté</text>
+<text x="926.0" y="549" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#176B83">Corriger</text>
+<line x1="314" y1="571" x2="1068" y2="571" stroke="#EDF1F4" stroke-width="1"/>
+<text x="326" y="611" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#31485C">SP-2026-1101-03</text>
+<text x="476.0" y="611" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">Bactériémies</text>
+<text x="626.0" y="611" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">Oct. 2026</text>
+<text x="776.0" y="611" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#31485C">Transmis</text>
+<text x="926.0" y="611" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#176B83">Consulter</text>
+<line x1="314" y1="633" x2="1068" y2="633" stroke="#EDF1F4" stroke-width="1"/>
+<text x="318" y="778" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#8A98A5">Les valeurs et identifiants présentés sont illustratifs; les règles de calcul restent à confirmer.</text>
+<rect x="1102" y="290" width="302" height="510" rx="12" fill="#FFFFFF" stroke="#E1E8EE" stroke-width="1"/>
+<text x="1122" y="324" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#1D405D">Contrôles pré-envoi</text>
+<rect x="1120" y="348" width="266" height="68" rx="8" fill="#F6F9FB" stroke="none" stroke-width="1"/>
+<rect x="1132" y="363" width="7" height="7" rx="4" fill="#1B8191" stroke="none" stroke-width="1"/>
+<text x="1150" y="368" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#31495D">Complétude des champs requis</text>
+<rect x="1120" y="430" width="266" height="68" rx="8" fill="#F6F9FB" stroke="none" stroke-width="1"/>
+<rect x="1132" y="445" width="7" height="7" rx="4" fill="#1B8191" stroke="none" stroke-width="1"/>
+<text x="1150" y="450" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#31495D">Concordance des définitions</text>
+<rect x="1120" y="512" width="266" height="68" rx="8" fill="#F6F9FB" stroke="none" stroke-width="1"/>
+<rect x="1132" y="527" width="7" height="7" rx="4" fill="#1B8191" stroke="none" stroke-width="1"/>
+<text x="1150" y="532" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#31495D">Validation PCI avant envoi</text>
+<rect x="1120" y="594" width="266" height="68" rx="8" fill="#F6F9FB" stroke="none" stroke-width="1"/>
+<rect x="1132" y="609" width="7" height="7" rx="4" fill="#1B8191" stroke="none" stroke-width="1"/>
+<text x="1150" y="614" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#31495D">Journal et accusé de réception</text>
+<line x1="296" y1="824" x2="1404" y2="824" stroke="#DCE4EA" stroke-width="1"/>
+<text x="296" y="851" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#66798A">UI-10  ·  Exigences couvertes : EF-010, EF-014, EF-018</text>
+<text x="296" y="875" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#8A98A5">Maquette fonctionnelle conceptuelle · validation métier / clinique / sécurité requise</text>
+</svg>

@@ -1,0 +1,21 @@
+# Profil de DÉVELOPPEMENT LOCAL uniquement. Les secrets ci-dessous sont des valeurs de développement, publiques par nature,
+# et ne doivent jamais servir ailleurs (normes §8).
+spring:
+  datasource:
+    password: pci_application
+  liquibase:
+    password: pci_proprietaire
+    contexts: demo
+
+springdoc:
+  api-docs:
+    enabled: true
+
+pci:
+  securite:
+    jeton:
+      # Secret HS256 de développement : jetons produits par outils/jeton-dev.sh.
+      secret-developpement: secret-de-developpement-pci-local-non-confidentiel-32o
+  chiffrement:
+    cle-maitresse: ZGV2LWxvY2FsLWNsZS1tYWl0cmVzc2UtMzItb2N0ZXQ=
+    cle-empreinte: ZGV2LWxvY2FsLWNsZS1lbXByZWludGUtMzItb2N0ZXQ=

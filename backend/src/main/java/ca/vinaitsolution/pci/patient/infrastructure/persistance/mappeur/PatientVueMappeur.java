@@ -1,0 +1,46 @@
+package ca.vinaitsolution.pci.patient.infrastructure.persistance.mappeur;
+
+import ca.vinaitsolution.pci.patient.application.vue.IdentifiantMasqueVue;
+import ca.vinaitsolution.pci.patient.application.vue.IdentifiantProtegeVue;
+import ca.vinaitsolution.pci.patient.application.vue.PatientResumeVue;
+import ca.vinaitsolution.pci.patient.application.vue.PatientVue;
+import ca.vinaitsolution.pci.patient.domaine.valeur.TypeIdentifiantRef;
+import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurChiffree;
+import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurMasquee;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.Base64;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Lignes SQL → vues ; le masque est recalculé à partir de la longueur et du suffixe, jamais de la valeur. */
+public final class PatientVueMappeur {
+
+    private PatientVueMappeur() {
+    }
+
+    public static PatientResumeVue resume(ResultSet ligne) throws SQLException {
+        return new PatientResumeVue(ligne.getObject("id", UUID.class), ligne.getString("nom"), ligne.getString("prenom"),
+                ligne.getObject("date_naissance", LocalDate.class), ligne.getString("etat_identite"));
+    }
+
+    public static PatientVue fiche(PatientResumeVue patient, List<IdentifiantMasqueVue> identifiants) {
+        return new PatientVue(patient.id(), patient.nom(), patient.prenom(), patient.dateNaissance(),
+                patient.etatIdentite(), identifiants);
+    }
+
+    public static IdentifiantMasqueVue identifiant(ResultSet ligne) throws SQLException {
+        ValeurMasquee masque = new ValeurMasquee(ligne.getInt("longueur"), ligne.getString("suffixe_visible"));
+        return new IdentifiantMasqueVue(ligne.getObject("id", UUID.class),
+                ligne.getObject("type_identifiant_id", UUID.class),
+                Optional.ofNullable(ligne.getObject("installation_id", UUID.class)), masque.afficher());
+    }
+
+    public static IdentifiantProtegeVue protege(ResultSet ligne) throws SQLException {
+        return new IdentifiantProtegeVue(new TypeIdentifiantRef(ligne.getObject("type_identifiant_id", UUID.class)),
+                new ValeurChiffree(Base64.getEncoder().encodeToString(ligne.getBytes("valeur_chiffree"))));
+    }
+}

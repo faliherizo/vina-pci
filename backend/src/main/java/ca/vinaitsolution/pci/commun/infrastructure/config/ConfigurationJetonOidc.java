@@ -1,0 +1,29 @@
+package ca.vinaitsolution.pci.commun.infrastructure.config;
+
+import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurLocataire;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+
+/**
+ * Jetons du fournisseur d'identité (Entra ID, AD FS, OIDC) : signature vérifiée par les clés publiées, émetteur et tenant
+ * contrôlés. Un émetteur par tenant est l'objet de MT-02 ; le squelette en accepte un seul, configuré.
+ */
+@Configuration
+@Profile("!local & !test")
+public class ConfigurationJetonOidc {
+
+    @Bean
+    JwtDecoder decodeurJeton(@Value("${pci.securite.jeton.emetteur}") String emetteur,
+                             @Value("${pci.securite.jeton.cles-publiques}") String clesPubliques) {
+        NimbusJwtDecoder decodeur = NimbusJwtDecoder.withJwkSetUri(clesPubliques).build();
+        decodeur.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(emetteur),
+                new ValidateurLocataire()));
+        return decodeur;
+    }
+}

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000">
+<rect width="1440" height="1000" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="72" fill="#10243a"/>
+<text x="34" y="44" fill="#ffffff" font-size="23" font-family="Arial" font-weight="700">PCI • Espace de travail</text>
+<text x="1050" y="30" fill="#d8e4f0" font-size="13" font-family="Arial">TENANT ACTIF : contexte résolu côté serveur</text>
+<text x="1050" y="51" fill="#ffffff" font-size="14" font-family="Arial">Conseillère PCI  ▾   Aide   •   Profil</text>
+<rect x="0" y="72" width="248" height="928" fill="#18334f"/>
+<rect x="16" y="100" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="125" fill="#c6d4e2" font-size="15" font-family="Arial">Vue d’ensemble</text>
+<rect x="16" y="148" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="173" fill="#c6d4e2" font-size="15" font-family="Arial">Surveillance</text>
+<rect x="16" y="196" width="216" height="38" rx="7" fill="#315777"/>
+<text x="34" y="221" fill="#ffffff" font-size="15" font-family="Arial">Patients</text>
+<rect x="16" y="244" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="269" fill="#c6d4e2" font-size="15" font-family="Arial">Flux patients</text>
+<rect x="16" y="292" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="317" fill="#c6d4e2" font-size="15" font-family="Arial">Éclosions</text>
+<rect x="16" y="340" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="365" fill="#c6d4e2" font-size="15" font-family="Arial">Interopérabilité</text>
+<rect x="16" y="388" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="413" fill="#c6d4e2" font-size="15" font-family="Arial">Analytique</text>
+<rect x="16" y="436" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="461" fill="#c6d4e2" font-size="15" font-family="Arial">Administration tenant</text>
+<text x="278" y="111" fill="#63758a" font-size="13" font-family="Arial">Accueil  /  Patients &gt; Parcours régional</text>
+<text x="278" y="151" fill="#172b43" font-size="28" font-family="Arial" font-weight="700">UI-18 — Fiche patient — saisie d’un événement</text>
+<text x="278" y="180" fill="#607286" font-size="14" font-family="Arial">Profil de saisie : Conseillère PCI / gestionnaire autorisé • Formulaire dynamique configuré par tenant</text>
+<rect x="278" y="198" width="1128" height="48" rx="8" fill="#e7f0f8" stroke="#c6d7e6"/>
+<text x="298" y="228" fill="#244766" font-size="14" font-family="Arial">Contexte actif : tenant autorisé • les champs, listes et règles sont chargés depuis la configuration publiée</text>
+<rect x="278" y="265" width="548" height="620" rx="10" fill="#ffffff" stroke="#d9e1ea"/>
+<text x="300" y="300" fill="#1d344d" font-size="18" font-family="Arial" font-weight="700">Identité et rapprochement</text>
+<line x1="298" y1="315" x2="806" y2="315" stroke="#e4e9ef"/>
+<text x="300" y="341" fill="#52667b" font-size="12" font-family="Arial">Identifiant patient régional</text>
+<rect x="300" y="349" width="504" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="312" y="367" fill="#a0aab6" font-size="11" font-family="Arial">Saisir ou sélectionner…</text>
+<text x="300" y="393" fill="#52667b" font-size="12" font-family="Arial">Identifiant(s) source par système</text>
+<rect x="300" y="401" width="504" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="312" y="419" fill="#8a98a8" font-size="11" font-family="Arial">Sélection / valeur selon référentiel du tenant ▾</text>
+<text x="300" y="445" fill="#52667b" font-size="12" font-family="Arial">Nom / prénom (si autorisé)</text>
+<rect x="300" y="453" width="504" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="312" y="471" fill="#a0aab6" font-size="11" font-family="Arial">Saisir ou sélectionner…</text>
+<text x="300" y="497" fill="#52667b" font-size="12" font-family="Arial">Date de naissance (si autorisée)</text>
+<rect x="300" y="505" width="504" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="312" y="523" fill="#8a98a8" font-size="11" font-family="Arial">Sélection / valeur selon référentiel du tenant ▾</text>
+<text x="300" y="549" fill="#52667b" font-size="12" font-family="Arial">Clé de rapprochement / niveau de confiance</text>
+<rect x="300" y="557" width="504" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="312" y="575" fill="#a0aab6" font-size="11" font-family="Arial">Saisir ou sélectionner…</text>
+<text x="300" y="601" fill="#52667b" font-size="12" font-family="Arial">Tenant / installations accessibles</text>
+<rect x="300" y="609" width="504" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="312" y="627" fill="#8a98a8" font-size="11" font-family="Arial">Sélection / valeur selon référentiel du tenant ▾</text>
+<text x="300" y="653" fill="#52667b" font-size="12" font-family="Arial">Séjour sélectionné / numéro de visite</text>
+<rect x="300" y="661" width="504" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="312" y="679" fill="#a0aab6" font-size="11" font-family="Arial">Saisir ou sélectionner…</text>
+<rect x="844" y="265" width="562" height="620" rx="10" fill="#ffffff" stroke="#d9e1ea"/>
+<text x="866" y="300" fill="#1d344d" font-size="18" font-family="Arial" font-weight="700">Événement et chronologie</text>
+<line x1="864" y1="315" x2="1386" y2="315" stroke="#e4e9ef"/>
+<text x="866" y="341" fill="#52667b" font-size="12" font-family="Arial">Type d’événement / catégorie configurable</text>
+<rect x="866" y="349" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="367" fill="#8a98a8" font-size="11" font-family="Arial">Sélection / valeur selon référentiel du tenant ▾</text>
+<text x="866" y="393" fill="#52667b" font-size="12" font-family="Arial">Date et heure de l’événement</text>
+<rect x="866" y="401" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="419" fill="#8a98a8" font-size="11" font-family="Arial">Sélection / valeur selon référentiel du tenant ▾</text>
+<text x="866" y="445" fill="#52667b" font-size="12" font-family="Arial">Installation / unité au moment de l’événement</text>
+<rect x="866" y="453" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="471" fill="#8a98a8" font-size="11" font-family="Arial">Sélection / valeur selon référentiel du tenant ▾</text>
+<text x="866" y="497" fill="#52667b" font-size="12" font-family="Arial">Pathogène / syndrome / statut porteur</text>
+<rect x="866" y="505" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="523" fill="#8a98a8" font-size="11" font-family="Arial">Sélection / valeur selon référentiel du tenant ▾</text>
+<text x="866" y="549" fill="#52667b" font-size="12" font-family="Arial">Résultat associé / date du résultat</text>
+<rect x="866" y="557" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="575" fill="#8a98a8" font-size="11" font-family="Arial">Sélection / valeur selon référentiel du tenant ▾</text>
+<text x="866" y="601" fill="#52667b" font-size="12" font-family="Arial">Mesure PCI associée</text>
+<rect x="866" y="609" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="627" fill="#a0aab6" font-size="11" font-family="Arial">Saisir ou sélectionner…</text>
+<text x="866" y="653" fill="#52667b" font-size="12" font-family="Arial">Source / système d’origine</text>
+<rect x="866" y="661" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="679" fill="#8a98a8" font-size="11" font-family="Arial">Sélection / valeur selon référentiel du tenant ▾</text>
+<text x="866" y="705" fill="#52667b" font-size="12" font-family="Arial">Note structurée / commentaire</text>
+<rect x="866" y="713" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="731" fill="#a0aab6" font-size="11" font-family="Arial">Saisir ou sélectionner…</text>
+<text x="866" y="757" fill="#52667b" font-size="12" font-family="Arial">Historique chronologique (lecture)</text>
+<rect x="866" y="765" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="783" fill="#a0aab6" font-size="11" font-family="Arial">Saisir ou sélectionner…</text>
+<text x="866" y="809" fill="#52667b" font-size="12" font-family="Arial">Lien vers cas / isolement / éclosion</text>
+<rect x="866" y="817" width="518" height="26" rx="4" fill="#fbfcfe" stroke="#cbd5e1"/>
+<text x="878" y="835" fill="#a0aab6" font-size="11" font-family="Arial">Saisir ou sélectionner…</text>
+<rect x="278" y="906" width="1128" height="62" rx="9" fill="#ffffff" stroke="#d9e1ea"/>
+<text x="300" y="931" fill="#6b7d90" font-size="12" font-family="Arial">Brouillon • validation des champs • droits vérifiés côté serveur • journal d’audit automatique</text>
+<rect x="1040" y="921" width="100" height="32" rx="6" fill="#edf2f7" stroke="#cbd5e1"/>
+<text x="1060" y="942" fill="#40566d" font-size="12" font-family="Arial">Annuler</text>
+<rect x="1150" y="921" width="112" height="32" rx="6" fill="#e6eff8" stroke="#9db6cd"/>
+<text x="1167" y="942" fill="#244766" font-size="12" font-family="Arial">Enregistrer</text>
+<rect x="1272" y="921" width="112" height="32" rx="6" fill="#176b57"/>
+<text x="1290" y="942" fill="#ffffff" font-size="12" font-family="Arial">Soumettre</text>
+</svg>

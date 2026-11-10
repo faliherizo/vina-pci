@@ -1,0 +1,279 @@
+# Maquettes UI — plateforme PCI Santé Québec Outaouais
+
+## Objectif et portée
+
+Ce dossier propose une architecture d’écrans web pour matérialiser le catalogue des exigences fonctionnelles `EF-001` à `EF-022` du document `02_exigences/01_exigences_fonctionnelles.md`. Les maquettes sont des supports de discussion et de validation; elles ne constituent ni un engagement fournisseur, ni une spécification clinique finale.
+
+- **30 écrans web** en SVG éditable et PNG de prévisualisation.
+- Navigation latérale regroupée par domaine fonctionnel.
+- Données d’exemple entièrement fictives et identifiants patients masqués.
+- Les nombres, indicateurs, statuts et intitulés d’actions sont illustratifs.
+- Les exigences provenant du devis sont distinguées des exigences déduites dans le catalogue EF.
+
+## Principes de conception
+
+1. Une navigation persistante par domaines PCI, avec menus cohérents et accès selon rôle.
+2. Une vue régionale en premier, puis un accès aux détails par installation, unité, surveillance et patient.
+3. Séparer les cas candidats, confirmés et en exception; une détection automatique ne vaut pas confirmation clinique.
+4. Afficher période, périmètre, provenance, horodatage et définition des indicateurs dans les vues analytiques.
+5. Journaliser les consultations, validations, modifications et exports sensibles.
+6. Réserver les opérations de configuration aux rôles habilités; proposer une validation avant publication des règles.
+7. Prévoir des états de chargement, erreur, données manquantes, doublon potentiel et accès refusé dans la conception détaillée.
+
+## Arborescence des menus proposée
+
+| Menu principal | Pages / sous-menus |
+|---|---|
+| Vue d’ensemble | Tableau de bord régional |
+| Surveillance | Surveillance régionale; Registre des cas; Infections associées aux procédures; Règles et référentiels |
+| Patients | Recherche patient et parcours; Alertes porteurs BMR |
+| Flux patients | Isolements et transferts |
+| Éclosions | Registre et suivi des éclosions |
+| Interopérabilité | Flux et exceptions; Échanges SI-SPIN / INSPQ |
+| Analytique | Rapports et analyses; Exports Microsoft |
+| Administration tenant | Profil tenant; Structure organisationnelle; Référentiels; Règles; Workflows; Menus et tableaux de bord; Utilisateurs et rôles; Intégrations; Notifications; Rapports; Audit |
+| Administration plateforme | Provisionnement et cycle de vie des tenants (accès opérateur distinct) |
+
+## Correspondance exigences → écrans
+
+| Exigence | Écrans | Intitulés |
+|---|---|---|
+| EF-001 | UI-01, UI-02, UI-03 | Tableau de bord régional, Surveillance régionale, Registre des cas |
+| EF-002 | UI-02, UI-03 | Surveillance régionale, Registre des cas |
+| EF-003 | UI-05 | Infections associées aux procédures |
+| EF-004 | UI-01, UI-06 | Tableau de bord régional, Isolements et transferts |
+| EF-005 | UI-01, UI-08 | Tableau de bord régional, Gestion des éclosions |
+| EF-006 | UI-04, UI-06, UI-07 | Fiche patient et parcours régional, Isolements et transferts, Alertes porteurs de germes multirésistants |
+| EF-007 | UI-01, UI-02, UI-05, UI-11 | Tableau de bord régional, Surveillance régionale, Infections associées aux procédures, Rapports et analyses |
+| EF-008 | UI-01, UI-05, UI-08, UI-11, UI-12 | Tableau de bord régional, Infections associées aux procédures, Gestion des éclosions, Rapports et analyses, Exports et extractions |
+| EF-009 | UI-12 | Exports et extractions |
+| EF-010 | UI-10 | Échanges SI-SPIN / INSPQ |
+| EF-011 | UI-09, UI-10 | Flux de données et exceptions, Échanges SI-SPIN / INSPQ |
+| EF-012 | UI-09 | Flux de données et exceptions |
+| EF-013 | UI-09 | Flux de données et exceptions |
+| EF-014 | UI-03, UI-07, UI-10, UI-13, UI-14, UI-15 | Registre des cas, Alertes porteurs de germes multirésistants, Échanges SI-SPIN / INSPQ, Règles de surveillance et référentiels, Utilisateurs, rôles et accès, Journal d’audit et sécurité |
+| EF-015 | Toutes les maquettes | Toutes les maquettes |
+| EF-016 | UI-02, UI-05, UI-11, UI-13 | Surveillance régionale, Infections associées aux procédures, Rapports et analyses, Règles de surveillance et référentiels |
+| EF-017 | UI-01, UI-02, UI-06, UI-11, UI-14 | Tableau de bord régional, Surveillance régionale, Isolements et transferts, Rapports et analyses, Utilisateurs, rôles et accès |
+| EF-018 | UI-03, UI-04, UI-06, UI-08, UI-09, UI-10, UI-12, UI-15 | Registre des cas, Fiche patient et parcours régional, Isolements et transferts, Gestion des éclosions, Flux de données et exceptions, Échanges SI-SPIN / INSPQ, Exports et extractions, Journal d’audit et sécurité |
+| EF-019 | UI-02, UI-03, UI-05, UI-13 | Surveillance régionale, Registre des cas, Infections associées aux procédures, Règles de surveillance et référentiels |
+| EF-020 | UI-04, UI-06, UI-07 | Fiche patient et parcours régional, Isolements et transferts, Alertes porteurs de germes multirésistants |
+| EF-021 | UI-08 | Gestion des éclosions |
+| EF-022 | UI-01, UI-03, UI-14 | Tableau de bord régional, Registre des cas, Utilisateurs, rôles et accès |
+
+## Inventaire des écrans
+
+### UI-01 — Tableau de bord régional
+
+- **Menu :** Vue d’ensemble
+- **Exigences :** EF-001, EF-002, EF-004, EF-005, EF-007, EF-008, EF-017, EF-022
+- **Intention :** Vue consolidée de la prévention et du contrôle des infections.
+- **Contenu principal :** Situation régionale par installation; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-01_01_tableau_de_bord_regional.svg`
+- **Aperçu PNG :** `png/UI-01_01_tableau_de_bord_regional.png`
+
+### UI-02 — Surveillance régionale
+
+- **Menu :** Surveillance
+- **Exigences :** EF-001, EF-002, EF-007, EF-016, EF-017, EF-019
+- **Intention :** Surveillances nosocomiales et syndromiques par période et territoire.
+- **Contenu principal :** Répartition par type de surveillance; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-02_02_surveillance_regionale.svg`
+- **Aperçu PNG :** `png/UI-02_02_surveillance_regionale.png`
+
+### UI-03 — Registre des cas
+
+- **Menu :** Surveillance
+- **Exigences :** EF-001, EF-002, EF-014, EF-018, EF-019, EF-022
+- **Intention :** Recherche, tri et validation des événements infectieux.
+- **Contenu principal :** Cas et événements; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-03_03_registre_des_cas.svg`
+- **Aperçu PNG :** `png/UI-03_03_registre_des_cas.png`
+
+### UI-04 — Fiche patient et parcours régional
+
+- **Menu :** Patients
+- **Exigences :** EF-006, EF-018, EF-020
+- **Intention :** Chronologie des séjours, résultats et événements liés — accès selon habilitations.
+- **Contenu principal :** Chronologie du parcours (données fictives); indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-04_04_fiche_patient_parcours.svg`
+- **Aperçu PNG :** `png/UI-04_04_fiche_patient_parcours.png`
+
+### UI-05 — Infections associées aux procédures
+
+- **Menu :** Surveillance
+- **Exigences :** EF-003, EF-007, EF-008, EF-016, EF-019
+- **Intention :** Suivi des événements liés aux dispositifs et interventions de soins.
+- **Contenu principal :** Suivis par type de procédure; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-05_05_surveillance_procedures.svg`
+- **Aperçu PNG :** `png/UI-05_05_surveillance_procedures.png`
+
+### UI-06 — Isolements et transferts
+
+- **Menu :** Flux patients
+- **Exigences :** EF-004, EF-006, EF-017, EF-018, EF-020
+- **Intention :** Vue régionale des précautions et mouvements en cours d’hospitalisation.
+- **Contenu principal :** Mouvements et mesures en cours; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-06_06_isolements_et_transferts.svg`
+- **Aperçu PNG :** `png/UI-06_06_isolements_et_transferts.png`
+
+### UI-07 — Alertes porteurs de germes multirésistants
+
+- **Menu :** Patients
+- **Exigences :** EF-006, EF-014, EF-018, EF-020
+- **Intention :** Signalement et suivi longitudinal des porteurs dans le réseau.
+- **Contenu principal :** Alertes porteurs; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-07_07_alertes_porteurs_bmr.svg`
+- **Aperçu PNG :** `png/UI-07_07_alertes_porteurs_bmr.png`
+
+### UI-08 — Gestion des éclosions
+
+- **Menu :** Éclosions
+- **Exigences :** EF-005, EF-008, EF-018, EF-021
+- **Intention :** Détection, suivi des cas liés, mesures et clôture des épisodes.
+- **Contenu principal :** Registre des éclosions; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-08_08_gestion_eclosions.svg`
+- **Aperçu PNG :** `png/UI-08_08_gestion_eclosions.png`
+
+### UI-09 — Flux de données et exceptions
+
+- **Menu :** Interopérabilité
+- **Exigences :** EF-011, EF-012, EF-013, EF-018
+- **Intention :** Supervision des réceptions, rapprochements et données mises en quarantaine.
+- **Contenu principal :** État des interfaces; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-09_09_surveillance_flux_et_exceptions.svg`
+- **Aperçu PNG :** `png/UI-09_09_surveillance_flux_et_exceptions.png`
+
+### UI-10 — Échanges SI-SPIN / INSPQ
+
+- **Menu :** Interopérabilité
+- **Exigences :** EF-010, EF-014, EF-018
+- **Intention :** Préparer, contrôler et transmettre les données des surveillances provinciales.
+- **Contenu principal :** Historique des transmissions; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-10_10_echanges_si_spin.svg`
+- **Aperçu PNG :** `png/UI-10_10_echanges_si_spin.png`
+
+### UI-11 — Rapports et analyses
+
+- **Menu :** Analytique
+- **Exigences :** EF-007, EF-008, EF-016, EF-017
+- **Intention :** Courbes épidémiologiques, chronologies et taux par secteur.
+- **Contenu principal :** Aperçu — évolution des cas (illustration); indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-11_11_rapports_analytiques.svg`
+- **Aperçu PNG :** `png/UI-11_11_rapports_analytiques.png`
+
+### UI-12 — Exports et extractions
+
+- **Menu :** Analytique
+- **Exigences :** EF-008, EF-009, EF-014, EF-018
+- **Intention :** Extraire les données autorisées vers les outils Microsoft.
+- **Contenu principal :** Préparer une extraction; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-12_12_exports_microsoft.svg`
+- **Aperçu PNG :** `png/UI-12_12_exports_microsoft.png`
+
+### UI-13 — Règles de surveillance et référentiels
+
+- **Menu :** Configuration PCI
+- **Exigences :** EF-014, EF-016, EF-019
+- **Intention :** Paramétrage contrôlé des définitions, seuils et nomenclatures.
+- **Contenu principal :** Catalogue des règles; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-13_13_regles_et_referentiels.svg`
+- **Aperçu PNG :** `png/UI-13_13_regles_et_referentiels.png`
+
+### UI-14 — Utilisateurs, rôles et accès
+
+- **Menu :** Administration
+- **Exigences :** EF-014, EF-017, EF-018
+- **Intention :** Administration des accès PCI et des périmètres d’installation.
+- **Contenu principal :** Comptes et habilitations (exemples); indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-14_14_utilisateurs_roles_acces.svg`
+- **Aperçu PNG :** `png/UI-14_14_utilisateurs_roles_acces.png`
+
+### UI-15 — Journal d’audit et sécurité
+
+- **Menu :** Administration
+- **Exigences :** EF-014, EF-018
+- **Intention :** Traçabilité des consultations, validations, exports et changements.
+- **Contenu principal :** Événements récents; indicateurs synthétiques; filtres et actions contextuelles.
+- **Fichier SVG :** `svg/UI-15_15_journal_audit_securite.svg`
+- **Aperçu PNG :** `png/UI-15_15_journal_audit_securite.png`
+
+## Limites et décisions à confirmer
+
+- Le devis exprime des capacités attendues, mais ne prescrit pas ces écrans, libellés ou parcours précis. Ils constituent une proposition de conception.
+- Les définitions de cas, règles de surveillance, dénominateurs, seuils d’alerte et critères de clôture doivent être confirmés par les experts PCI et les programmes provinciaux concernés.
+- Le parcours patient est une vue conceptuelle à accès restreint; la minimisation des renseignements personnels, les règles de masquage et les habilitations devront être approuvées par la sécurité, la protection des renseignements personnels et les responsables cliniques.
+- Les détails des échanges SI-SPIN, ESV2 et des systèmes sources dépendent des spécifications d’interfaces et des grilles de conformité A/B. Ces grilles A/B n’étaient pas incluses dans les trois documents fournis.
+- La version mobile/tablette, les comportements responsives, les composants interactifs, les états d’erreur et les parcours d’accessibilité seront à détailler lors de la conception UX/UI.
+
+## Formats
+
+- `svg/` : fichiers vectoriels éditables (un SVG par écran).
+- `png/` : rendus PNG 1440 × 900 pour revue rapide.
+- `generer_maquettes_ui.py` : script source permettant de régénérer les maquettes.
+
+
+
+## Conception dynamique et multi-tenant — règle obligatoire
+
+Les maquettes UI précédentes sont des **wireframes illustratifs**, et non des écrans à reproduire avec des valeurs codées en dur. Les libellés, listes, colonnes, statuts, filtres, seuils, indicateurs, menus, widgets, unités, installations, règles, formulaires, modèles d'export et droits doivent être rendus à partir des configurations publiées du tenant actif. Les textes et nombres visibles dans les images sont des données fictives de démonstration; en production ils sont alimentés par API et configuration. Le code UI ne doit pas embarquer de tableau de pathogènes, de seuils ou de nomenclatures propres à un client.
+
+Chaque écran métier doit afficher le tenant actif et le périmètre autorisé, et charger ses options à partir du service de configuration. Un changement de tenant recharge les données, menus et paramètres, puis invalide les caches. L'API reste l'autorité : masquer un menu dans le navigateur ne remplace jamais l'autorisation serveur.
+
+### Nouvel écran
+
+### UI-16 — Administration du tenant et configuration dynamique
+
+- **Menu :** Administration tenant
+- **Exigences :** EFT-001 à EFT-008 (transverses)
+- **Intention :** Administrer le profil et les paramètres fonctionnels propres au tenant sans intervention de développement.
+- **Contenu principal :** Identité du tenant; structure organisationnelle; référentiels; règles de surveillance; workflows; menus/widgets; utilisateurs et permissions; connecteurs; notifications; rapports; versions, approbations et audit.
+- **Fichier SVG :** `svg/UI-16_16_administration_tenant.svg`
+- **Aperçu PNG :** `png/UI-16_16_administration_tenant.png`
+
+### Règles de conception à appliquer aux 16 écrans
+
+1. Composants pilotés par métadonnées et API; aucune liste métier ou valeur client codée en dur.
+2. Menus et actions calculés à partir des permissions du tenant et de l'utilisateur.
+3. Les champs et validations de formulaires sont décrits par configuration versionnée.
+4. Les règles de calcul et indicateurs proviennent de définitions versionnées; afficher leur période, leur définition et leur version.
+5. Toutes les requêtes incluent le contexte tenant côté serveur; le client ne peut pas usurper un tenant.
+6. Afficher les états « non configuré », « brouillon », « en attente d'approbation », « publié », « expiré » et « erreur de configuration ».
+7. Les maquettes ne doivent pas figer les données réelles, les noms d'établissements ou les paramètres cliniques.
+
+
+## Écrans détaillés de saisie et manipulation (UI-17 à UI-30)
+
+Les écrans UI-17 à UI-30 couvrent les opérations de création, modification, validation, configuration et export. Ils complètent les vues de consultation UI-01 à UI-16.
+
+| Écran | Formulaire |
+|---|---|
+| UI-17 | Création / édition d’un cas PCI |
+| UI-18 | Fiche patient — saisie d’un événement |
+| UI-19 | Création / modification d’un isolement |
+| UI-20 | Saisie d’un transfert patient |
+| UI-21 | Surveillance d’une infection associée aux procédures |
+| UI-22 | Création / suivi d’une éclosion |
+| UI-23 | Traitement d’une exception de données |
+| UI-24 | Validation d’un résultat microbiologique |
+| UI-25 | Paramétrage d’une règle de surveillance |
+| UI-26 | Gestion des installations et unités |
+| UI-27 | Création / édition d’un utilisateur et ses accès |
+| UI-28 | Configuration d’un formulaire et de ses champs |
+| UI-29 | Configuration d’un connecteur et des mappings |
+| UI-30 | Saisie / validation d’une extraction |
+
+Voir `ANALYSE_ECRANS_SAISIE_ET_MANIPULATION.md` pour les champs détaillés, les rôles, les contrôles, les workflows et les points à confirmer. Voir `../02_exigences/03_matrice_operations_par_role.md` pour les droits par objet.
+
+**Important :** les champs sont des propositions de conception, et non des champs contractuels tous explicitement prescrits par le devis. Les listes et règles sont administrables par tenant; les valeurs métier de démonstration ne sont pas des constantes de production.
+
+## Écrans UI-31 à UI-33 — identifiants patient configurables (ST-13, 9 novembre 2026)
+
+| Écran | Fichier | Exigences | Implanté |
+|---|---|---|---|
+| UI-31 Recherche de patients (nom, naissance, valeur exacte d'un identifiant) | `svg/UI-31_recherche_patient_identifiants.svg` | EF-020, EF-025 | `PageRecherchePatients` (nom et naissance ; recherche par identifiant côté API) |
+| UI-32 Fiche patient, identifiants masqués, modale de démasquage avec motif | `svg/UI-32_fiche_patient_identifiants_masques.svg` | EF-023, EF-024, EF-026 | `PageFichePatient`, `ModaleDemasquage` |
+| UI-33 Administration des types d'identifiant (NAS inactif, justification) | `svg/UI-33_administration_types_identifiant.svg` | EF-024, EF-027 | `PageTypesIdentifiant` (liste ; création et activation par l'API) |
+
+Ces écrans remplacent les maquettes « NAS » du dossier `…_Complet_SVG`, qui figeaient le NAS comme champ de la fiche et
+montraient des données d'un autre organisme et un identifiant de tenant.

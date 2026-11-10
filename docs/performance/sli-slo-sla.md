@@ -1,0 +1,63 @@
+# SLI, SLO et SLA — plateforme PCI
+
+> **Statut : proposition à valider par Santé Québec Outaouais** (ENF-017, ENF-031). Le Devis fixe les niveaux de service du soutien
+> (annexe 5) mais aucun objectif de performance ni de disponibilité : ceux-ci sont proposés par l'éditeur.
+
+## 1. Indicateurs (SLI)
+
+| SLI | Mesure | Source |
+|---|---|---|
+| Latence | p95 et p99 de `http.server.requests` par route et par tenant | Micrometer (actuator, non exposé publiquement) |
+| Erreurs | Taux de réponses 5xx par route | Micrometer |
+| Disponibilité | Part des minutes où la sonde `/actuator/health` répond 200 | Supervision externe |
+
+## 2. Classes d'opération
+
+| Classe | Nature | SLO p95 | SLO p99 | SLA (contractuel proposé) |
+|---|---|---:|---:|---|
+| L1 | Lecture unitaire (fiche, démasquage) | 150 ms | 400 ms | p95 ≤ 300 ms |
+| L2 | Liste, recherche paginée, référentiel borné | 300 ms | 800 ms | p95 ≤ 600 ms |
+| E1 | Écriture (création, activation) | 500 ms | 1 s | p95 ≤ 1 s |
+| T1 | Traitement lourd (export, calcul d'indicateurs) | 2 s | 5 s | p95 ≤ 4 s |
+
+Disponibilité : SLO 99,9 % mensuel (heures 7 h–19 h), SLA proposé 99,5 %. Erreurs 5xx < 0,1 %.
+Les SLO s'évaluent sur un jeu de données de **volume** (≥ 500 000 patients par tenant, 3 tenants), jamais sur une base vide.
+
+## 3. Engagements par opération
+
+Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentationTest` échoue sinon.
+
+| Opération | Classe | SLO p95 | Statut de mesure (p95 mesuré) |
+|---|---|---:|---|
+| `GET /api/v1/referentiels/types-identifiant` | L2 | 300 ms | 1 util. : 180 ms ✔ · nominal : 515 ms ✘ (poste saturé) |
+| `POST /api/v1/referentiels/types-identifiant` | E1 | 500 ms | 1 util. : 186 ms ✔ · nominal : 950 ms ✘ (poste saturé) |
+| `POST /api/v1/referentiels/types-identifiant/{id}/activation` | E1 | 500 ms | 1 util. : 241 ms ✔ · nominal : 910 ms ✘ (poste saturé) |
+| `POST /api/v1/referentiels/types-identifiant/{id}/desactivation` | E1 | 500 ms | 1 util. : 210 ms ✔ · nominal : 960 ms ✘ (poste saturé) |
+| `POST /api/v1/patients` | E1 | 500 ms | 1 util. : 266 ms ✔ · nominal : 1 387 ms ✘ (poste saturé) |
+| `GET /api/v1/patients/{id}` | L1 | 150 ms | 1 util. : 146 ms ✔ · nominal : 552 ms ✘ (poste saturé) |
+| `POST /api/v1/patients/recherches` | L2 | 300 ms | 1 util. : 172 ms ✔ · nominal : 642 ms ✘ (poste saturé) — était 22 s avant correctif |
+| `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | E1 | 500 ms | 1 util. : 265 ms ✔ · nominal : 982 ms ✘ (poste saturé) |
+| `GET /api/v1/installations` | L2 | 300 ms | à mesurer (MT-03) |
+| `POST /api/v1/installations` | E1 | 500 ms | à mesurer (MT-03) |
+| `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | à mesurer (MT-03) |
+| `GET /api/v1/installations/{id}/unites` | L2 | 300 ms | à mesurer (MT-03) |
+| `POST /api/v1/installations/{id}/unites` | E1 | 500 ms | à mesurer (MT-03) |
+
+### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
+
+- **Correctif trouvé par le tir** : la recherche de patients durait 22 s au p95. En plan générique (requête préparée), les filtres
+  optionnels « `:x IS NULL OR …` » empêchaient tout usage d'index (16 s, `EXPLAIN ANALYZE`). Filtres assemblés selon les critères
+  présents et préfixe en bornes `~>=~`/`~<~` servies par l'index `text_pattern_ops`, ordre fourni par l'index : 0,3 ms (page),
+  5,5 ms (total).
+- **Démasquage reclassé de L1 en E1** : l'opération écrit de façon synchrone au journal de consultation avant de répondre
+  (EF-026) ; ce n'est pas une lecture. Mesuré à 265 ms au p95 à 1 utilisateur. Piste : une seule transaction pour la lecture,
+  la vérification du type et la consignation (trois aujourd'hui).
+- **Profil nominal (10 utilisateurs, 120 s) non concluant** : le poste de mesure était saturé (charge moyenne 370 à 450, dont
+  l'indexation Java de l'IDE à 500 % de CPU) ; même la lecture triviale du référentiel dépassait 500 ms. Le verdict nominal
+  doit être refait sur un poste ou un environnement dédié avant d'être présenté au client. Aucune erreur 5xx, aucune assertion
+  en échec sur 6 000 requêtes.
+- Rapports : `perf/rapports/` (verdict, tableau de bord JMeter, résultats bruts).
+
+## 4. Projet de performance
+
+Projet séparé [`perf/`](../../perf/README.md) (PERF-01) : plans JMeter par story, données CSV, `verifier-slo` qui lit ce document.

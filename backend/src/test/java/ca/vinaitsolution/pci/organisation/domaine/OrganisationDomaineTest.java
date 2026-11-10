@@ -1,0 +1,141 @@
+package ca.vinaitsolution.pci.organisation.domaine;
+
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
+import ca.vinaitsolution.pci.organisation.domaine.entite.Unite;
+import ca.vinaitsolution.pci.organisation.domaine.exception.FermetureInvalide;
+import ca.vinaitsolution.pci.organisation.domaine.exception.InstallationFermee;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.CodeStructure;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.NomStructure;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.PeriodeActivite;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
+import ca.vinaitsolution.pci.organisation.doublure.OrganisationFabrique;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+class OrganisationDomaineTest {
+
+    private final Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()),
+            "HGAT");
+
+    @ParameterizedTest
+    @ValueSource(strings = {"HGAT", "4E", "MED-4E", "CH_PONTIAC"})
+    void doitAccepterUnCodeConforme(String code) {
+        // Act
+        CodeStructure valeur = new CodeStructure(code);
+
+        // Assert
+        assertThat(valeur.valeur()).isEqualTo(code);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"hgat", "-HGAT", "CODE-DE-PLUS-DE-TRENTE-CARACTERES"})
+    void doitRefuserUnCodeNonConforme(String code) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new CodeStructure(code));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"H"})
+    void doitRefuserUnNomTropCourt(String nom) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new NomStructure(nom));
+    }
+
+    @Test
+    void doitRefuserUnNomTropLong() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new NomStructure("n".repeat(151)));
+    }
+
+    @Test
+    void doitConserverLeNomSansEspacesDeBord() {
+        // Act
+        NomStructure nom = new NomStructure("  Hôpital de Hull  ");
+
+        // Assert
+        assertThat(nom.valeur()).isEqualTo("Hôpital de Hull");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2019-12-31, false", "2020-01-01, true", "2027-03-30, true", "2027-03-31, false"})
+    void doitEvaluerLActiviteDuPremierJourInclusAuDernierExclu(LocalDate jour, boolean attendu) {
+        // Arrange
+        PeriodeActivite periode = new PeriodeActivite(OrganisationFabrique.OUVERTURE, Optional.of(
+                LocalDate.parse("2027-03-31")));
+
+        // Act
+        boolean active = periode.estActiveLe(jour);
+
+        // Assert
+        assertThat(active).isEqualTo(attendu);
+    }
+
+    @Test
+    void doitResterActiveSansFermeture() {
+        // Act
+        boolean active = PeriodeActivite.ouverteLe(OrganisationFabrique.OUVERTURE).estActiveLe(LocalDate.parse("2099-01-01"));
+
+        // Assert
+        assertThat(active).isTrue();
+    }
+
+    @Test
+    void doitFermerUneInstallationOuverte() {
+        // Act
+        installation.fermer(LocalDate.parse("2027-03-31"));
+
+        // Assert
+        assertThat(installation.periode().activeAu()).contains(LocalDate.parse("2027-03-31"));
+    }
+
+    @Test
+    void doitRefuserUneSecondeFermeture() {
+        // Arrange
+        installation.fermer(LocalDate.parse("2027-03-31"));
+
+        // Act & Assert
+        assertThatExceptionOfType(InstallationFermee.class).isThrownBy(() -> installation.fermer(LocalDate.parse(
+                "2027-04-30")));
+    }
+
+    @Test
+    void doitRefuserUneFermetureAvantLOuverture() {
+        // Act & Assert
+        assertThatExceptionOfType(FermetureInvalide.class).isThrownBy(() -> installation.fermer(LocalDate.parse(
+                "2019-12-31")));
+    }
+
+    @Test
+    void doitOuvrirUneUniteRattacheeAuTenantEtALInstallation() {
+        // Act
+        Unite unite = installation.ouvrirUnite(new UniteId(UUID.randomUUID()), OrganisationFabrique.description("4E"));
+
+        // Assert
+        assertThat(unite.locataire()).isEqualTo(installation.locataire());
+        assertThat(unite.installation()).isEqualTo(installation.id());
+    }
+
+    @Test
+    void doitRefuserUneUniteDansUneInstallationFermee() {
+        // Arrange
+        installation.fermer(LocalDate.parse("2027-03-31"));
+
+        // Act & Assert
+        assertThatExceptionOfType(InstallationFermee.class).isThrownBy(() -> installation.ouvrirUnite(
+                new UniteId(UUID.randomUUID()), OrganisationFabrique.description("4E")));
+    }
+}

@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: pci-api
+  threads:
+    virtual:
+      enabled: true
+  # L'API se connecte avec un rôle non propriétaire (RLS appliquée) ; Liquibase migre avec le propriétaire (ADR 0004, 0008).
+  datasource:
+    url: ${PCI_DB_URL:jdbc:postgresql://localhost:55433/pci}
+    username: ${PCI_DB_UTILISATEUR:pci_application}
+    password: ${PCI_DB_MOT_DE_PASSE:}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    user: ${PCI_DB_PROPRIETAIRE:pci_proprietaire}
+    password: ${PCI_DB_PROPRIETAIRE_MOT_DE_PASSE:}
+    # Le contexte par défaut ne sélectionne aucune donnée d'exemple : seul le schéma s'applique.
+    contexts: ${PCI_LIQUIBASE_CONTEXTES:production}
+    parameters:
+      role_application: ${PCI_DB_UTILISATEUR:pci_application}
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: 8091
+  error:
+    include-stacktrace: never
+    include-message: never
+
+springdoc:
+  api-docs:
+    enabled: false
+  writer-with-order-by-keys: true
+
+pci:
+  # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
+  fuseau-horaire: America/Toronto
+  securite:
+    jeton:
+      # Fournisseur d'identité (OIDC) : aucune valeur dans le dépôt ; un émetteur par tenant avec MT-02.
+      emetteur: ${PCI_JETON_EMETTEUR:}
+      cles-publiques: ${PCI_JETON_CLES_PUBLIQUES:}
+  # Clés maîtresses des identifiants patient (ADR 0006) : fournies par le coffre de secrets. Absentes = démarrage refusé.
+  chiffrement:
+    cle-maitresse: ${PCI_CHIFFREMENT_CLE_MAITRESSE:}
+    cle-empreinte: ${PCI_CHIFFREMENT_CLE_EMPREINTE:}

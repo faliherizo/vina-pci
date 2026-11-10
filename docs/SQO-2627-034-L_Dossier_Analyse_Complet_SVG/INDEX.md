@@ -1,0 +1,33 @@
+# INDEX - Dossier d'Analyse SQO-2627-034-L
+Mise à jour Globale : Architecture Multi-Tenant, Entités Métier (Patient / NAS) et Maquettes SVG
+
+- [README](README.md)
+- [00_sources/](00_sources/)
+  - `01_devis_technique.md`
+  - `02_regie_appel_offres.md`
+  - `03_facteurs_evaluation_rendement.md`
+- [01_analyse/](01_analyse/)
+  - `01_synthese_besoins_metier.md`
+  - `02_perimetre_acteurs_processus.md`
+- [02_exigences/](02_exigences/)
+  - `01_exigences_fonctionnelles.md`
+  - `02_exigences_non_fonctionnelles.md`
+  - `03_exigences_applicatives_techniques.md`
+  - `04_exigences_soumissionnaire.md`
+  - `05_matrice_tracabilite.md`
+- [03_architecture/](03_architecture/)
+  - `01_architecture_solution.md`
+  - `02_diagrammes_architecture.md`
+  - `03_mcd_global.md`
+  - `04_sequential_bpmn.md`
+  - `07_architecture_multitenant_parametrage.md`
+  - `08_mcd_multitenant.md`
+- [04_roadmap/](04_roadmap/)
+  - `01_roadmap.md`
+  - `02_strategie_tests_acceptation.md`
+- [07_maquettes_UI/](07_maquettes_UI/)
+  - `01_maquette_gestion_patient_nas.md`
+  - `02_maquette_fiche_patient_multitenant.md`
+  - [svg/](07_maquettes_UI/svg/)
+    - `01_maquette_recherche_patient_nas.svg`
+    - `02_maquette_fiche_patient_nas.svg`

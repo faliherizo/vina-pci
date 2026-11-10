@@ -1,0 +1,774 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "OpenAPI definition",
+    "version" : "v0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost",
+    "description" : "Generated server url"
+  } ],
+  "paths" : {
+    "/api/v1/installations" : {
+      "get" : {
+        "operationId" : "lister_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InstallationReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "installation-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleInstallationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "installation-controller" ]
+      }
+    },
+    "/api/v1/installations/{id}/fermeture" : {
+      "post" : {
+        "operationId" : "fermer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FermetureInstallationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "fermeture-installation-controller" ]
+      }
+    },
+    "/api/v1/installations/{id}/unites" : {
+      "get" : {
+        "operationId" : "lister_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UniteReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "unite-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleUniteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "unite-controller" ]
+      }
+    },
+    "/api/v1/patients" : {
+      "post" : {
+        "operationId" : "creer_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouveauPatientDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PatientCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "patient-controller" ]
+      }
+    },
+    "/api/v1/patients/recherches" : {
+      "post" : {
+        "operationId" : "rechercher",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecherchePatientsDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponsePatientResumeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "patient-controller" ]
+      }
+    },
+    "/api/v1/patients/{id}" : {
+      "get" : {
+        "operationId" : "consulter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PatientReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "patient-controller" ]
+      }
+    },
+    "/api/v1/patients/{id}/identifiants/{identifiantId}/demasquage" : {
+      "post" : {
+        "operationId" : "demasquer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "identifiantId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DemasquageDemande"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValeurDemasqueeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "demasquage-identifiant-controller" ]
+      }
+    },
+    "/api/v1/referentiels/types-identifiant" : {
+      "get" : {
+        "operationId" : "lister",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "actifsSeulement",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TypeIdentifiantReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "type-identifiant-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouveauTypeIdentifiantDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TypeIdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "type-identifiant-controller" ]
+      }
+    },
+    "/api/v1/referentiels/types-identifiant/{id}/activation" : {
+      "post" : {
+        "operationId" : "activer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ActivationTypeIdentifiantDemande"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "activation-type-identifiant-controller" ]
+      }
+    },
+    "/api/v1/referentiels/types-identifiant/{id}/desactivation" : {
+      "post" : {
+        "operationId" : "desactiver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "activation-type-identifiant-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ActivationTypeIdentifiantDemande" : {
+        "type" : "object",
+        "properties" : {
+          "justification" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DemasquageDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FermetureInstallationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "IdentifiantCreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "IdentifiantMasqueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeIdentifiantId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeurMasquee" : {
+            "type" : "string"
+          }
+        }
+      },
+      "IdentifiantRecherche" : {
+        "type" : "object",
+        "properties" : {
+          "codeType" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "string"
+          }
+        }
+      },
+      "IdentifiantSaisiDemande" : {
+        "type" : "object",
+        "properties" : {
+          "codeType" : {
+            "type" : "string"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "string"
+          }
+        }
+      },
+      "InstallationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "activeAu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "activeDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "estActive" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NouveauPatientDemande" : {
+        "type" : "object",
+        "properties" : {
+          "dateNaissance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "identifiants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IdentifiantSaisiDemande"
+            }
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NouveauTypeIdentifiantDemande" : {
+        "type" : "object",
+        "properties" : {
+          "algorithmeValidation" : {
+            "type" : "string"
+          },
+          "caracteresVisibles" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "estUnique" : {
+            "type" : "boolean"
+          },
+          "exigeMotifDemasquage" : {
+            "type" : "boolean"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "parametreValidation" : {
+            "type" : "string"
+          },
+          "portee" : {
+            "type" : "string"
+          },
+          "sensibilite" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NouvelleInstallationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "activeDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NouvelleUniteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PageReponsePatientResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PatientResumeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PatientCreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PatientReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dateNaissance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "etatIdentite" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "identifiants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IdentifiantMasqueReponse"
+            }
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PatientResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dateNaissance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "etatIdentite" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RecherchePatientsDemande" : {
+        "type" : "object",
+        "properties" : {
+          "dateNaissance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "identifiant" : {
+            "$ref" : "#/components/schemas/IdentifiantRecherche"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tri" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TypeIdentifiantCreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TypeIdentifiantReponse" : {
+        "type" : "object",
+        "properties" : {
+          "algorithmeValidation" : {
+            "type" : "string"
+          },
+          "caracteresVisibles" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "estActif" : {
+            "type" : "boolean"
+          },
+          "estUnique" : {
+            "type" : "boolean"
+          },
+          "exigeMotifDemasquage" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "justificationActivation" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "parametreValidation" : {
+            "type" : "string"
+          },
+          "portee" : {
+            "type" : "string"
+          },
+          "sensibilite" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UniteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ValeurDemasqueeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "valeur" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
+  }
+}

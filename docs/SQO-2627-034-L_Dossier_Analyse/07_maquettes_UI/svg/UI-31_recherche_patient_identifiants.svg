@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#F4F7FA" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="264" height="900" rx="0" fill="#102F4B" stroke="none" stroke-width="1"/>
+<text x="28" y="42" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">[Logo du tenant]</text>
+<text x="28" y="65" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#B8D5E5">Prévention et contrôle des infections</text>
+<text x="24" y="116" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">PATIENTS</text>
+<rect x="12" y="124" width="240" height="30" rx="8" fill="#1D5878" stroke="none" stroke-width="1"/>
+<text x="34" y="141" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Recherche patient</text>
+<text x="24" y="176" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#8FAFC3">ADMINISTRATION DU TENANT</text>
+<text x="34" y="201" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Types d&#x27;identifiant</text>
+<text x="34" y="236" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Référentiels</text>
+<text x="34" y="271" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#D1DEE7">Utilisateurs et rôles</text>
+<text x="300" y="60" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#1F2D3A">Recherche de patients</text>
+<rect x="300" y="90" width="1100" height="130" rx="8" fill="#FFFFFF" stroke="#D3DDE6" stroke-width="1"/>
+<rect x="320" y="128" width="320" height="44" rx="8" fill="#FFFFFF" stroke="#D3DDE6" stroke-width="1"/><text x="320" y="120" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F2D3A">Nom (début)</text><text x="334" y="156" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#3B4A57">Trem</text>
+<rect x="660" y="128" width="220" height="44" rx="8" fill="#FFFFFF" stroke="#D3DDE6" stroke-width="1"/><text x="660" y="120" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F2D3A">Date de naissance</text><text x="674" y="156" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#3B4A57">aaaa-mm-jj</text>
+<rect x="900" y="128" width="200" height="44" rx="8" fill="#FFFFFF" stroke="#D3DDE6" stroke-width="1"/><text x="900" y="120" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F2D3A">Type d&#x27;identifiant ▾</text><text x="914" y="156" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#3B4A57">NAM</text>
+<rect x="1120" y="128" width="180" height="44" rx="8" fill="#FFFFFF" stroke="#D3DDE6" stroke-width="1"/><text x="1120" y="120" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F2D3A">Valeur exacte</text><text x="1134" y="156" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#3B4A57">••••••••</text>
+<rect x="320" y="176" width="140" height="44" rx="8" fill="#176B83" stroke="#176B83" stroke-width="1"/><text x="336" y="204" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF">Rechercher</text>
+<text x="480" y="204" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5A6B78">Critères transmis dans le corps de la requête, jamais dans l&#x27;URL ; valeur réduite à une empreinte.</text>
+<rect x="300" y="250" width="1100" height="260" rx="8" fill="#FFFFFF" stroke="#D3DDE6" stroke-width="1"/>
+<text x="320" y="280" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#41505C">Nom</text>
+<text x="560" y="280" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#41505C">Prénom</text>
+<text x="760" y="280" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#41505C">Date de naissance</text>
+<text x="980" y="280" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#41505C">Identité</text>
+<text x="320" y="320" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#176B83">Tremblay</text>
+<text x="560" y="320" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2D3A">Jeanne</text>
+<text x="760" y="320" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2D3A">1985-04-12</text>
+<text x="980" y="320" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2D3A">Provisoire</text>
+<text x="320" y="364" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#176B83">Tremblay</text>
+<text x="560" y="364" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2D3A">Marc</text>
+<text x="760" y="364" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2D3A">1990-05-12</text>
+<text x="980" y="364" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#1F2D3A">Confirmée</text>
+<rect x="320" y="450" width="170" height="44" rx="8" fill="#FFFFFF" stroke="#176B83" stroke-width="1"/><text x="336" y="478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#176B83">Page précédente</text>
+<text x="520" y="478" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#1F2D3A">Page 1 sur 1</text>
+<rect x="640" y="450" width="160" height="44" rx="8" fill="#FFFFFF" stroke="#176B83" stroke-width="1"/><text x="656" y="478" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#176B83">Page suivante</text>
+<text x="300" y="880" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#5A6B78">Maquette illustrative : libellés, listes et valeurs viennent de la configuration publiée du tenant (ADR 0005). Données fictives.</text>
+</svg>

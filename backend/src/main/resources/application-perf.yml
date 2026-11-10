@@ -1,0 +1,5 @@
+# Profil de MESURE (avec « local ») : ajoute le jeu de données « volume » (contexte Liquibase) sur lequel les SLO s'évaluent
+# (docs/performance/sli-slo-sla.md §2). Base dédiée recommandée : PCI_DB_URL=jdbc:postgresql://localhost:55433/pci_perf
+spring:
+  liquibase:
+    contexts: demo,volume

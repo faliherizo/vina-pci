@@ -1,0 +1,20 @@
+# Registre des décisions d'architecture (ADR)
+
+Format **MADR** : contexte, options considérées, décision, conséquences. Un ADR accepté n'est jamais réécrit : une décision
+qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé par ADR NNNN »).
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](0001-monolithe-modulaire.md) | Monolithe modulaire Java / React, un module par contexte métier | Accepté |
+| [0002](0002-ddd-clean-architecture-paquets.md) | DDD + Clean Architecture ; une responsabilité = un paquet | Accepté |
+| [0003](0003-cqrs-sans-event-sourcing.md) | CQRS sans event sourcing | Accepté |
+| [0004](0004-multi-locataire-base-partagee-rls.md) | Multi-tenant : base partagée, schéma par module, RLS forcée | Accepté |
+| [0005](0005-configuration-dynamique-par-catalogues.md) | Aucune référence fonctionnelle figée : catalogues et configurations versionnés par tenant | Accepté |
+| [0006](0006-identifiants-patient-configurables.md) | Identifiants patient configurables (NAS, NAM, dossier) chiffrés, empreinte, démasquage audité | Accepté |
+| [0007](0007-permissions-codees-roles-configurables.md) | Permissions définies par le code, rôles et portées définis par le tenant | Accepté |
+| [0008](0008-persistance-jdbc-liquibase.md) | Persistance `JdbcClient` + Liquibase, sans ORM | Accepté |
+
+**Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
+aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à
+l'[ADR 0002](0002-ddd-clean-architecture-paquets.md) ; « ADR 0048 » (journalisation) et « ADR 0011 » (journal d'audit) sont
+appliqués tels que décrits dans les normes §3.4 et dans l'[architecture logicielle §8](../architecture/02-architecture-logicielle.md#8-journalisation-audit-et-erreurs).

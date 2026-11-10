@@ -1,0 +1,114 @@
+package ca.vinaitsolution.pci.commun.api.controller;
+
+import ca.vinaitsolution.pci.commun.api.traducteur.ProblemeTraducteur;
+import ca.vinaitsolution.pci.commun.api.traducteur.ProblemeTraducteur.Contexte;
+import ca.vinaitsolution.pci.commun.api.traducteur.ProblemeTraducteur.Erreur;
+import ca.vinaitsolution.pci.commun.domaine.exception.ConflitMetier;
+import ca.vinaitsolution.pci.commun.domaine.exception.RegleMetierViolee;
+import ca.vinaitsolution.pci.commun.domaine.exception.RessourceIntrouvable;
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import java.util.Optional;
+
+/**
+ * Seul point de capture des erreurs HTTP (normes §3.4) : toute erreur devient un {@code application/problem+json}. Une
+ * exception métier n'est jamais journalisée en ERROR (elle devient un 4xx) ; l'imprévu l'est une fois, ici, avec sa pile.
+ */
+@RestControllerAdvice
+public class TraitementErreursController {
+
+    static final String REQUETE_ILLISIBLE = "commun.requete.illisible";
+    static final String FORMAT_INVALIDE = "commun.validation.format-invalide";
+    static final String NON_AUTHENTIFIE = "commun.securite.non-authentifie";
+    static final String ACCES_REFUSE = "commun.securite.acces-refuse";
+    static final String ERREUR_INTERNE = "commun.erreur-interne";
+    static final String PREFIXE_HTTP = "commun.http.";
+    static final String ENTETE_CORRELATION = "X-Request-Id";
+
+    private static final Logger JOURNAL = LoggerFactory.getLogger(TraitementErreursController.class);
+
+    private final ProblemeTraducteur traducteur;
+
+    public TraitementErreursController(MessageSource messages) {
+        this.traducteur = new ProblemeTraducteur(messages);
+    }
+
+    @ExceptionHandler(ValidationEchouee.class)
+    ResponseEntity<ProblemDetail> validation(ValidationEchouee exception, HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.BAD_REQUEST, new Erreur(exception.code(), exception.erreurs()),
+                contexte(reponse));
+    }
+
+    @ExceptionHandler(RessourceIntrouvable.class)
+    ResponseEntity<ProblemDetail> introuvable(RessourceIntrouvable exception, HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.NOT_FOUND, Erreur.simple(exception.code()), contexte(reponse));
+    }
+
+    @ExceptionHandler(ConflitMetier.class)
+    ResponseEntity<ProblemDetail> conflit(ConflitMetier exception, HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.CONFLICT, Erreur.simple(exception.code()), contexte(reponse));
+    }
+
+    @ExceptionHandler(RegleMetierViolee.class)
+    ResponseEntity<ProblemDetail> regleViolee(RegleMetierViolee exception, HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.UNPROCESSABLE_CONTENT, Erreur.simple(exception.code()), contexte(reponse));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<ProblemDetail> nonAuthentifie(AuthenticationException exception, HttpServletResponse reponse) {
+        ResponseEntity<ProblemDetail> probleme = traducteur.probleme(HttpStatus.UNAUTHORIZED,
+                Erreur.simple(NON_AUTHENTIFIE), contexte(reponse));
+        return ResponseEntity.status(probleme.getStatusCode()).headers(probleme.getHeaders())
+                .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer").body(probleme.getBody());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ProblemDetail> accesRefuse(AccessDeniedException exception, HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.FORBIDDEN, Erreur.simple(ACCES_REFUSE), contexte(reponse));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity<ProblemDetail> requeteIllisible(HttpMessageNotReadableException exception,
+                                                   HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.BAD_REQUEST, Erreur.simple(REQUETE_ILLISIBLE), contexte(reponse));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<ProblemDetail> parametreInvalide(MethodArgumentTypeMismatchException exception,
+                                                    HttpServletResponse reponse) {
+        Erreur erreur = new Erreur(ValidationEchouee.CODE,
+                ValidationEchouee.surLeChamp(exception.getName(), FORMAT_INVALIDE).erreurs());
+        return traducteur.probleme(HttpStatus.BAD_REQUEST, erreur, contexte(reponse));
+    }
+
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<ProblemDetail> autre(Exception exception, HttpServletResponse reponse) {
+        if (exception instanceof ErrorResponse erreurHttp) {
+            HttpStatus statut = HttpStatus.valueOf(erreurHttp.getStatusCode().value());
+            return traducteur.probleme(statut, Erreur.simple(PREFIXE_HTTP + statut.value()), contexte(reponse));
+        }
+        JOURNAL.error("Erreur non prévue", exception);
+        return traducteur.probleme(HttpStatus.INTERNAL_SERVER_ERROR, Erreur.simple(ERREUR_INTERNE), contexte(reponse));
+    }
+
+    private static Contexte contexte(HttpServletResponse reponse) {
+        return new Contexte(LocaleContextHolder.getLocale(),
+                Optional.ofNullable(reponse.getHeader(ENTETE_CORRELATION)));
+    }
+}

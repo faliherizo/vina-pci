@@ -1,0 +1,149 @@
+package ca.vinaitsolution.pci.organisation.application;
+
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.organisation.application.commande.CreerInstallationCommande;
+import ca.vinaitsolution.pci.organisation.application.commande.CreerUniteCommande;
+import ca.vinaitsolution.pci.organisation.application.commande.FermerInstallationCommande;
+import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.CreerInstallationGestionnaire;
+import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.CreerUniteGestionnaire;
+import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.FermerInstallationGestionnaire;
+import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
+import ca.vinaitsolution.pci.organisation.domaine.exception.InstallationIntrouvable;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
+import ca.vinaitsolution.pci.organisation.doublure.InstallationRepositoryMemoire;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class CommandesOrganisationTest {
+
+    private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-11-10");
+    private final LocataireId locataire = new LocataireId(UUID.randomUUID());
+    private final InstallationRepositoryMemoire memoire = new InstallationRepositoryMemoire();
+    private final CreerInstallationGestionnaire creation = new CreerInstallationGestionnaire(memoire, UUID::randomUUID,
+            horloge());
+    private final FermerInstallationGestionnaire fermeture = new FermerInstallationGestionnaire(memoire);
+    private final CreerUniteGestionnaire creationUnite = new CreerUniteGestionnaire(memoire, memoire,
+            UUID::randomUUID);
+
+    @Test
+    void doitOuvrirLInstallationAujourdhuiSansDateFournie() {
+        // Act
+        InstallationId id = creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
+                Optional.empty()));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(Installation::periode)
+                .extracting(periode -> periode.activeDu()).isEqualTo(AUJOURDHUI);
+    }
+
+    @Test
+    void doitOuvrirLInstallationALaDateFournie() {
+        // Act
+        InstallationId id = creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
+                Optional.of(LocalDate.parse("2027-04-01"))));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(installation -> installation.periode().activeDu())
+                .isEqualTo(LocalDate.parse("2027-04-01"));
+    }
+
+    @Test
+    void doitRapporterLeCodeEtLeNomInvalidesEnUnePasse() {
+        // Arrange
+        CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "hgat", "H", Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> creation.traiter(commande)).isInstanceOf(ValidationEchouee.class)
+                .extracting(e -> ((ValidationEchouee) e).erreurs()).asList().extracting(e -> ((ErreurChamp) e).champ())
+                .containsExactly("code", "nom");
+    }
+
+    @Test
+    void doitFermerUneInstallationDuTenant() {
+        // Arrange
+        InstallationId id = installation();
+
+        // Act
+        fermeture.traiter(new FermerInstallationCommande(locataire, id, LocalDate.parse("2027-03-31")));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(installation -> installation.periode().estFermee())
+                .isEqualTo(true);
+    }
+
+    @Test
+    void doitRefuserDeFermerUneInstallationDUnAutreTenant() {
+        // Arrange
+        FermerInstallationCommande commande = new FermerInstallationCommande(new LocataireId(UUID.randomUUID()),
+                installation(), LocalDate.parse("2027-03-31"));
+
+        // Act & Assert
+        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> fermeture.traiter(commande));
+    }
+
+    @Test
+    void doitAjouterUneUniteAUneInstallationDuTenant() {
+        // Arrange
+        InstallationId installation = installation();
+
+        // Act
+        UniteId id = creationUnite.traiter(new CreerUniteCommande(locataire, installation, "4E", "Médecine 4e est"));
+
+        // Assert
+        assertThat(memoire.unites()).singleElement().satisfies(unite -> {
+            assertThat(unite.id()).isEqualTo(id);
+            assertThat(unite.installation()).isEqualTo(installation);
+        });
+    }
+
+    @Test
+    void doitValiderLUniteAvantDeChercherLInstallation() {
+        // Arrange
+        CreerUniteCommande commande = new CreerUniteCommande(locataire, new InstallationId(UUID.randomUUID()), "",
+                "Médecine");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationUnite.traiter(commande));
+    }
+
+    @Test
+    void doitRefuserUneUniteDansUneInstallationInconnue() {
+        // Arrange
+        CreerUniteCommande commande = new CreerUniteCommande(locataire, new InstallationId(UUID.randomUUID()), "4E",
+                "Médecine 4e est");
+
+        // Act & Assert
+        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> creationUnite.traiter(commande));
+    }
+
+    private InstallationId installation() {
+        return creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
+                Optional.of(LocalDate.parse("2020-01-01"))));
+    }
+
+    private static Horloge horloge() {
+        return new Horloge() {
+            @Override
+            public Instant maintenant() {
+                return Instant.parse("2026-11-10T15:00:00Z");
+            }
+
+            @Override
+            public LocalDate aujourdhui() {
+                return AUJOURDHUI;
+            }
+        };
+    }
+}

@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Données d'entrée CSV des plans JMeter (séparateur « ; », ligne d'en-tête). Tirage à graine fixe : deux générations donnent
+des fichiers identiques. Aucune valeur unique ici : les NAM uniques sont dérivés au tir (code de tir + compteur)."""
+import csv
+import datetime
+import pathlib
+import random
+
+DONNEES = pathlib.Path(__file__).resolve().parent.parent / "donnees"
+NOMS = ["Tremblay", "Gagnon", "Roy", "Côté", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Gagné", "Ouellet",
+        "Pelletier", "Bélanger", "Lévesque", "Bergeron", "Leblanc", "Paquette", "Girard", "Simard", "Boucher"]
+PRENOMS = ["Jeanne", "Marc", "Lucie", "Éric", "Sophie", "Louis", "Chloé", "Mathieu", "Émilie", "Gabriel"]
+
+
+def ecrire(nom, entetes, lignes):
+    with open(DONNEES / nom, "w", newline="", encoding="utf-8") as fichier:
+        sortie = csv.writer(fichier, delimiter=";", lineterminator="\n")
+        sortie.writerow(entetes)
+        sortie.writerows(lignes)
+
+
+def main():
+    hasard = random.Random(20261110)
+    origine = datetime.date(1930, 1, 1)
+    patients = [(f"Perf{hasard.choice(NOMS)}", hasard.choice(PRENOMS),
+                 (origine + datetime.timedelta(days=hasard.randrange(0, 33000))).isoformat()) for _ in range(500)]
+    ecrire("st13-nouveaux-patients.csv", ["nom", "prenom", "naissance"], patients)
+    # Préfixes de 3 lettres des noms du jeu « volume » : recherches réalistes (≈ 3 % du tenant chacune).
+    prefixes = [(nom[:3],) for nom in NOMS for _ in range(5)]
+    hasard.shuffle(prefixes)
+    ecrire("st13-recherches.csv", ["prefixe"], prefixes)
+
+
+if __name__ == "__main__":
+    main()

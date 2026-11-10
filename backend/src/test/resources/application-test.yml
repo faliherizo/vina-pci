@@ -1,0 +1,17 @@
+# Profil des tests d'intégration : base fournie par Testcontainers (IntegrationPostgres), jetons HS256 signés par les tests.
+# Les secrets ci-dessous sont des valeurs de TEST, publiques par nature.
+spring:
+  liquibase:
+    contexts: test
+
+springdoc:
+  api-docs:
+    enabled: true
+
+pci:
+  securite:
+    jeton:
+      secret-developpement: secret-de-test-pci-non-confidentiel-de-32-octets
+  chiffrement:
+    cle-maitresse: dGVzdC1jbGUtbWFpdHJlc3NlLTMyLW9jdGV0cy0wMDA=
+    cle-empreinte: dGVzdC1jbGUtZW1wcmVpbnRlLTMyLW9jdGV0cy0wMDA=

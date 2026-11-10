@@ -1,0 +1,140 @@
+{
+  "application": {
+    "titre": "Prévention et contrôle des infections",
+    "navigation": "Navigation principale",
+    "patients": "Patients",
+    "typesIdentifiant": "Types d'identifiant",
+    "installations": "Installations"
+  },
+  "commun": {
+    "chargement": "Chargement…",
+    "pagination": {
+      "libelle": "Pagination",
+      "precedente": "Page précédente",
+      "suivante": "Page suivante",
+      "position": "Page {{page}} sur {{total}}"
+    },
+    "fermer": "Fermer",
+    "annuler": "Annuler",
+    "erreur": {
+      "titre": "L'opération n'a pas abouti",
+      "commun.securite.acces-refuse": "Vous n'avez pas la permission pour cette action.",
+      "commun.securite.non-authentifie": "Votre session a expiré. Reconnectez-vous.",
+      "commun.validation.invalide": "Certaines valeurs sont invalides.",
+      "commun.erreur-interne": "Une erreur inattendue s'est produite. Réessayez plus tard.",
+      "patient.introuvable": "Ce patient est introuvable.",
+      "patient.demasquage.motif-requis": "Indiquez le motif de la consultation.",
+      "patient.demasquage.motif-invalide": "Le motif doit compter de 5 à 500 caractères.",
+      "patient.recherche.nom-trop-court": "Saisissez au moins deux caractères du nom.",
+      "organisation.code-invalide": "Saisissez un code de 1 à 30 caractères : lettres, chiffres, trait d'union ou soulignement, sans espace.",
+      "organisation.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
+      "organisation.installation.introuvable": "Cette installation est introuvable.",
+      "organisation.installation.code-deja-utilise": "Ce code d'installation est déjà utilisé. Choisissez-en un autre.",
+      "organisation.unite.code-deja-utilise": "Ce code d'unité est déjà utilisé dans l'installation. Choisissez-en un autre.",
+      "organisation.installation.fermee": "Cette installation est fermée : aucune unité ne peut y être ajoutée.",
+      "organisation.installation.fermeture-invalide": "La date de fermeture doit suivre le début d'activité de l'installation.",
+      "organisation.installation.date-requise": "Saisissez la date de fermeture.",
+      "patient.identifiant.installation-inconnue": "Choisissez une installation active de votre organisation."
+    }
+  },
+  "patient": {
+    "recherche": {
+      "titre": "Recherche de patients",
+      "nom": "Nom (début)",
+      "dateNaissance": "Date de naissance",
+      "lancer": "Rechercher",
+      "aucun": "Aucun patient ne correspond à ces critères.",
+      "nomTropCourt": "Saisissez au moins deux caractères du nom.",
+      "resultats": "Résultats de la recherche"
+    },
+    "colonne": {
+      "nom": "Nom",
+      "prenom": "Prénom",
+      "dateNaissance": "Date de naissance",
+      "etat": "Identité"
+    },
+    "etat": {
+      "PROVISOIRE": "Provisoire",
+      "CONFIRMEE": "Confirmée",
+      "FUSIONNEE": "Fusionnée"
+    },
+    "fiche": {
+      "titre": "Fiche patient",
+      "identifiants": "Identifiants",
+      "aucunIdentifiant": "Aucun identifiant enregistré.",
+      "typeInconnu": "Type d'identifiant retiré",
+      "afficher": "Afficher {{type}}"
+    },
+    "demasquage": {
+      "titre": "Afficher l'identifiant {{type}}",
+      "avertissement": "Cette consultation est enregistrée au journal avec votre nom et votre motif.",
+      "motif": "Motif de la consultation",
+      "confirmer": "Afficher la valeur",
+      "valeur": "Valeur en clair"
+    }
+  },
+  "referentiel": {
+    "typesIdentifiant": {
+      "titre": "Types d'identifiant patient",
+      "code": "Code",
+      "libelle": "Libellé",
+      "sensibilite": "Sensibilité",
+      "etat": "État",
+      "actif": "Actif",
+      "inactif": "Inactif",
+      "aucun": "Aucun type d'identifiant n'est configuré pour votre organisation."
+    },
+    "sensibilite": {
+      "FAIBLE": "Faible",
+      "MODEREE": "Modérée",
+      "ELEVEE": "Élevée"
+    }
+  },
+  "organisation": {
+    "titre": "Installations et unités",
+    "nouvelle": "Nouvelle installation",
+    "aucune": "Aucune installation n'est configurée pour votre organisation.",
+    "colonne": {
+      "installation": "Installation",
+      "periode": "Période d'activité",
+      "etat": "État",
+      "actions": "Actions"
+    },
+    "periode": {
+      "depuis": "Depuis le {{debut}}",
+      "bornee": "Du {{debut}} jusqu'au {{fin}} (exclu)"
+    },
+    "etat": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "action": {
+      "unites": "Unités de {{code}}",
+      "fermer": "Fermer {{code}}"
+    },
+    "champ": {
+      "code": "Code",
+      "aideCode": "Majuscules, chiffres, trait d'union ou soulignement (ex. HGAT, MED-4E).",
+      "nom": "Nom"
+    },
+    "creation": {
+      "titre": "Nouvelle installation",
+      "activeDu": "Début d'activité (facultatif)",
+      "aideActiveDu": "Laissé vide, l'installation est active dès aujourd'hui.",
+      "enregistrer": "Enregistrer l'installation"
+    },
+    "fermeture": {
+      "titre": "Fermer l'installation {{code}}",
+      "explication": "L'installation reste active jusqu'à la veille de cette date. Aucune unité ne pourra plus y être ajoutée.",
+      "date": "Date de fermeture",
+      "confirmer": "Fermer l'installation"
+    },
+    "unites": {
+      "titre": "Unités de {{code}}",
+      "liste": "Unités de l'installation",
+      "aucune": "Aucune unité n'est rattachée à cette installation.",
+      "ajouter": "Ajouter l'unité",
+      "fermee": "Cette installation est fermée : aucune unité ne peut y être ajoutée."
+    }
+  }
+}

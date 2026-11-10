@@ -1,0 +1,168 @@
+# Architecture logicielle — plateforme PCI
+
+> Fait autorité sur la **solution** (le besoin : [dossier d'analyse](../SQO-2627-034-L_Dossier_Analyse/README.md)). Décisions :
+> [ADR](../adr/README.md). Où va chaque classe : [guide DDD / Clean / CQRS](06-guide-ddd-clean-cqrs.md). Normes :
+> [04-normes-de-developpement](../normes/04-normes-de-developpement.md). Données : [MCD validé](../SQO-2627-034-L_Dossier_Analyse/03_architecture/03_mcd_global.md).
+
+## 1. Vue d'ensemble
+
+| Projet | Technologie | Rôle |
+|---|---|---|
+| `backend/` | Java 25, Spring Boot 4.1, Maven, `JdbcClient`, Liquibase | API REST, monolithe modulaire, paquet racine `ca.vinaitsolution.pci` |
+| `frontend/` | React 19, TypeScript strict, Vite, TanStack Query, react-i18next, React Router | Portail web et console d'administration du tenant |
+| `e2e/` | Playwright + axe-core | Parcours, accessibilité, 4 largeurs ; aucune donnée métier en dur (`donnees/*.json`) |
+| `docker-compose.yml` | PostgreSQL 17 | Base locale ; rôles `pci_proprietaire` (migrations) et `pci_application` (API, soumise à la RLS) |
+
+Ports locaux : PostgreSQL **55433**, API **8091**, client **5181** (55432, 8090 et 5180 sont pris par un autre projet du poste).
+
+## 2. Modules (contextes métier)
+
+| Module | État | Responsabilité |
+|---|---|---|
+| `commun` | **Livré** | Noyau minimal : `LocataireId`, `Acteur`, exceptions métier, pagination, horloge et identifiants injectés, sécurité, erreurs RFC 9457 |
+| `referentiel` | **Livré (ST-13)** | Types d'identifiant patient configurables ; politiques de validation `AUCUNE`, `MOTIF`, `LUHN` ; catalogues génériques à venir |
+| `patient` | **Livré (ST-13)** | Patient, identifiants chiffrés, recherche par empreinte, démasquage audité |
+| `audit` | **Livré (ST-13)** | Journal de consultation sensible, en ajout seul |
+| `locataire` | À venir (MT-01) | Registre des tenants, langues, fuseau, export et destruction |
+| `identite` | À venir (MT-07) | Utilisateurs, affectations, rôles (ensembles de permissions), portées |
+| `organisation` | À venir (MT-03) | Installations, unités |
+| `configuration` | À venir (MT-06) | Formulaires, champs configurables, workflows, menus versionnés |
+| `parcours`, `precaution`, `laboratoire`, `surveillance`, `eclosion`, `alerte`, `integration`, `analytique` | À venir (ST-01 à ST-08) | Voir le MCD §8 |
+
+## 3. Paquets et règles exécutables
+
+Arborescence identique dans chaque module ([ADR 0002](../adr/0002-ddd-clean-architecture-paquets.md)) :
+
+```
+<module>/domaine/{entite, valeur, evenement, exception, service, politique, fabrique, port}
+<module>/application/{commande, commande/gestionnaire, requete, requete/gestionnaire, vue, critere, validator, port, mappeur}
+<module>/infrastructure/{persistance/{adaptateur, enregistrement, mappeur, sql}, <externe>/adaptateur, securite, evenement,
+                         proprietes, config}
+<module>/api/{controller, dto, mappeur, traducteur}
+```
+
+| Règle | Test |
+|---|---|
+| Le domaine ne dépend que de Java et des domaines ; aucune annotation de cadriciel | `ArchitectureTest` règles 1, 6 |
+| L'application ne dépend ni de Spring, ni de Jakarta, ni de Jackson, ni de l'infrastructure, ni de l'API | règle 2 |
+| L'API ne dépend ni de l'infrastructure ni des agrégats ; l'infrastructure ne dépend pas de l'API | règles 3, 3 bis |
+| Un module ne dépend d'un autre que par ses `application.port`, `application.vue`, `domaine.evenement` | règle 4 |
+| `now()` et `randomUUID()` interdits hors des adaptateurs communs | règle 7 |
+| Aucun cycle, ni entre paquets ni entre modules | règle 8 |
+| Chaque méthode de port `…Repository`/`…Lecture` reçoit un `LocataireId` ou un agrégat | règle 9 |
+| Pas d'UUID brut dans les ports ; lectures bornées (`Page`, `Optional` ou `@ReferentielBorne`) | règles 10, pagination |
+| Décodeur à secret partagé limité aux profils `local` et `test` | règle « secret partagé » |
+| Suffixe ⇄ paquet dans les deux sens ; ports = interfaces ; messages = records ; exceptions = `ExceptionMetier` | `ResidenceTest` |
+| Tout test suit Arrange / Act / Assert | `ConventionsTestsTest` (Java), règle ESLint `pci/structure-aaa` (TS) |
+| Client : frontières de couches et de modules, nommage par dossier, aucun libellé en dur, a11y strict | ESLint `boundaries`, `pci/nommage`, `i18next`, `jsx-a11y` |
+
+### Communication entre modules — exemple livré
+
+```mermaid
+flowchart LR
+  subgraph patient
+    G[CreerPatientValidator] --> P[port TypesIdentifiantPatient]
+    A[TypesIdentifiantReferentielAdaptateur<br/>infrastructure.referentiel.adaptateur] -. implémente .-> P
+  end
+  subgraph referentiel
+    V[port publié VerificationIdentifiants<br/>application.port] 
+    VA[VerificationIdentifiantsAdaptateur] -. implémente .-> V
+    VA --> VG[VerifierIdentifiantGestionnaire] --> POL[politiques LUHN / MOTIF / AUCUNE]
+  end
+  A --> V
+  subgraph audit
+    E[IdentifiantDemasqueEcouteur]
+  end
+  D[DemasquerIdentifiantGestionnaire] -- publie IdentifiantDemasque<br/>domaine.evenement, types neutres --> E
+```
+
+La règle de validation d'un identifiant n'existe qu'à un endroit (le module `referentiel`) ; le module `patient` la consomme
+par un port publié, traduit par une couche anticorruption. Le module `audit` s'abonne à un événement publié par `patient`, de
+façon **synchrone** : si la consignation échoue, la valeur démasquée n'est pas rendue.
+
+## 4. Multi-tenant dans le code
+
+| Mécanisme | Classe / objet |
+|---|---|
+| Tenant de la requête = revendication `locataire` du jeton validé | `ValidateurLocataire` (rejet à la validation), `ContexteLocataireJetonAdaptateur` |
+| Tenant porté par chaque agrégat et reçu par chaque port de données | `LocataireId`, règle 9 d'ArchUnit |
+| RLS : portée transactionnelle `app.locataire_id` | `PorteeLocataire`, politiques `isolation_locataire` (Liquibase) |
+| Rôle applicatif non propriétaire, sans `BYPASSRLS` | `docker/postgres/initdb`, `InspectionCatalogueTest` |
+| Autre tenant → 404 | `RessourceIntrouvable` ; tests `doitIsoler…` |
+| Clés de cache client préfixées du tenant | `clesPatient`, `clesReferentiel` |
+
+## 5. Persistance
+
+`JdbcClient` et SQL explicite ([ADR 0008](../adr/0008-persistance-jdbc-liquibase.md)) : requêtes dans `…Sql`, conversion ligne ⇄
+enregistrement ⇄ agrégat/vue dans `…Mappeur`, paramètres nommés seulement, tri par liste blanche. Un schéma et un changelog
+Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant du tenant fictif), aucune donnée client versionnée.
+
+> **Question ouverte (relevée en cours de réalisation) :** utiliser Spring Data JDBC pour les écritures et lectures simples des
+> adaptateurs, en gardant `JdbcClient` pour les recherches dynamiques. Voir le §10.
+
+## 6. Configuration dynamique et identifiants patient
+
+| Élément | Où | Configurable par le tenant |
+|---|---|---|
+| Types d'identifiant (code, libellés, portée, validation, sensibilité, masque, unicité, motif) | `referentiel.type_identifiant` | Oui, API `/api/v1/referentiels/types-identifiant` |
+| Algorithmes de validation | Stratégies `Politique…` du code, registre `PolitiquesValidationIdentifiant` | Choix et paramètre seulement |
+| Chiffrement | `ChiffrementIdentifiantsAdaptateur` : AES-256-GCM, clé par tenant dérivée (HKDF), données associées tenant + type ; empreinte HMAC-SHA-256 | Non (invariant de sécurité) |
+| Masque | `ValeurMasquee` : jamais plus de la moitié de la valeur visible | Nombre de caractères visibles (0–4) |
+| Permissions | `ReglesAcces<Module>` (code) | Les rôles qui les regroupent (MT-07) |
+
+## 7. Contrat d'API
+
+- REST, `/api/v1`, ressources au pluriel en français ; erreurs **RFC 9457** (`type` = `urn:pci:probleme:<code>`, `code` stable,
+  `erreurs[]` par champ, `instance` = `urn:pci:requete:<X-Request-Id>`), titre traduit selon `Accept-Language` (fr-CA, en-CA).
+- Une **valeur d'identifiant ne passe jamais dans une URL** : la recherche est `POST /api/v1/patients/recherches`.
+- Collections paginées (`{elements, page, taille, total, totalPages}`, `taille ≤ 100`) ; référentiels bornés (≤ 200).
+- Contrat versionné : [`docs/api/openapi.json`](../api/openapi.json), comparé au code par `ContratApiDocumentationTest`
+  (régénération : `./mvnw verify -Dopenapi.regenerer=true`). Chaque opération a sa ligne dans
+  [SLI/SLO/SLA](../performance/sli-slo-sla.md) (même test).
+
+| Route | Permission |
+|---|---|
+| `GET /api/v1/referentiels/types-identifiant` | `referentiel.lire` |
+| `POST /api/v1/referentiels/types-identifiant`, `…/{id}/activation`, `…/{id}/desactivation` | `referentiel.administrer` |
+| `GET /api/v1/patients/{id}`, `POST /api/v1/patients/recherches` | `patient.lire` |
+| `POST /api/v1/patients` | `patient.creer` |
+| `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | `patient.identifiant.demasquer` |
+| Toute autre route | refusée (`denyAll`) |
+
+## 8. Journalisation, audit et erreurs
+
+- SLF4J ; seul `TraitementErreursController` journalise (ERROR une fois, avec pile, pour l'imprévu ; jamais pour une exception métier).
+- Les objets qui portent une valeur d'identifiant masquent leur `toString()` (testé : `MasquageDesTracesTest`).
+- Journal de **consultation** (preuve) distinct du journal applicatif : `audit.consultation_sensible`, en ajout seul (droits SQL
+  `SELECT, INSERT`), sans la valeur révélée.
+- **Écart connu** aux normes §3.4 : `ContexteJournal` (MDC) et l'intercepteur de journalisation des commandes ne sont pas encore
+  livrés ; à faire avec MT-02.
+
+## 9. Portes de qualité (chiffres du 9 novembre 2026)
+
+| Porte | Backend | Frontend |
+|---|---|---|
+| Tests | 254, 0 échec (`./mvnw verify`) | 71, 0 échec (`npm run verifier`) |
+| Couverture lignes / branches (agrégé) | 100 % / 99,35 % | 100 % / 98,95 % |
+| Couverture par classe / fichier ≥ 96 % | respectée (JaCoCo `CLASS`) | respectée (Vitest `perFile`) |
+| Domaine 100 % lignes et branches | respecté | — |
+| Analyse statique | Checkstyle 0, ArchUnit 0 | ESLint 0, `tsc` 0 |
+| Mutation | PIT : MSI 84,4 % (588/697), domaine 90,1 % (183/203) | Stryker : non exécuté |
+| E2E | — | 40 / 40 (ST-13, 4 largeurs), `cd e2e && npm test` |
+
+## 10. Décisions ouvertes
+
+| Sujet | Options | Statut |
+|---|---|---|
+| Persistance des adaptateurs | (a) `JdbcClient` partout (ADR 0008) ; (b) Spring Data JDBC pour les écritures et lectures simples, `JdbcClient` pour les recherches dynamiques | À trancher — ADR 0009 à rédiger si (b) |
+| Résolution des permissions | Revendication du jeton (squelette) → module `identite` (MT-07) | Planifié |
+| Émetteur OIDC par tenant | Un émetteur configuré → registre par tenant (MT-02) | Planifié |
+| Clé maîtresse par tenant (effacement cryptographique) | Dérivation d'une clé commune (actuel) → clé dédiée dans le coffre (MT-09) | Planifié |
+
+## 11. Résultat des tests de mutation
+
+Exécution du 9 novembre 2026 (`./mvnw -Ppitest verify`, ~45 min) : **MSI global 84,4 %** (seuil 80 %), **domaine 90,1 %**
+(seuil 90 %, atteint de justesse). Mutants survivants concentrés dans les records de réponse/vue (copies défensives
+`List.copyOf`/`Map.copyOf` non observées) et les classes de câblage `Configuration…` : à renforcer par des tests d'immuabilité
+des vues avant que le domaine ne grossisse. La porte PIT (`mutationThreshold` 80) n'impose pas encore le seuil de 90 % au
+seul domaine : à ajouter dans le profil `pitest`.

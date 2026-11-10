@@ -1,0 +1,38 @@
+# Glossaire
+
+> Langage métier de la plateforme PCI ; le code l'emploie tel quel (normes §3.1). Sigles du Devis : annexe 6 du
+> [devis](SQO-2627-034-L_Dossier_Analyse/00_sources/01_devis_technique.md).
+
+## Métier PCI
+
+| Terme | Définition | Dans le code |
+|---|---|---|
+| Patient (usager) | Personne suivie par la PCI, unique dans un tenant | `Patient` |
+| Identifiant patient | Valeur qui désigne un patient dans un système (NAM, n° de dossier, NAS…), typée par un type d'identifiant | `IdentifiantPatient` |
+| Type d'identifiant | Définition, par le tenant, d'une sorte d'identifiant : portée, validation, sensibilité, masque, unicité | `TypeIdentifiant` |
+| NAM | Numéro d'assurance maladie (RAMQ) | type configuré, code `NAM` |
+| NAS | Numéro d'assurance sociale ; renseignement sensible, type inactif par défaut | type configuré, code `NAS` |
+| Numéro de dossier | Identifiant attribué par l'ADT d'une installation (portée installation) | type configuré, portée `INSTALLATION` |
+| Démasquage | Affichage en clair d'un identifiant masqué, soumis à permission et motif, consigné | `DemasquerIdentifiantRequete`, `IdentifiantDemasque` |
+| Consultation sensible | Entrée du journal de consultation (preuve) | `ConsultationSensible` |
+| État d'identité | Provisoire, confirmée ou fusionnée selon le rapprochement des sources | `EtatIdentite` |
+| Cas (de surveillance) | Infection candidate ou confirmée au sens d'une définition de surveillance | `CAS` (MCD) |
+| Définition de surveillance | Critères déclaratifs versionnés d'un programme (DACD, SARM, ERV, EPC, BAC, ISO, PAV…) | `DEFINITION_SURVEILLANCE` (MCD) |
+| Précaution / isolement | Mesure appliquée à un patient (type et motif configurables) | `PRECAUTION` (MCD) |
+| Portage | Statut de porteur d'un agent (BMR) sur une période | `PORTAGE` (MCD) |
+| Éclosion | Regroupement de cas liés, avec lieux et mesures | `ECLOSION` (MCD) |
+| Installation | Établissement du tenant (hôpital, CHSLD, MDAA…), type configurable | `INSTALLATION` (MCD) |
+
+## Plateforme
+
+| Terme | Définition | Dans le code |
+|---|---|---|
+| Tenant | Organisation cliente, frontière de sécurité et de configuration (ex. Santé Québec Outaouais) | `Locataire`, `LocataireId` |
+| Permission | Capacité élémentaire définie par le logiciel (`patient.lire`) | chaînes déclarées dans `ReglesAcces…` |
+| Rôle | Ensemble de permissions défini par le tenant | `ROLE` (MCD, MT-07) |
+| Catalogue | Liste de valeurs administrable et versionnée par tenant | `CATALOGUE`, `VALEUR_CATALOGUE` (MCD) |
+| Politique (de validation) | Stratégie du code choisie par la configuration d'un type | `Politique…` |
+| Empreinte | HMAC de la valeur normalisée, pour rechercher sans déchiffrer | `Empreinte` |
+| Masque | Affichage partiel d'une valeur (`••••••286`) | `ValeurMasquee` |
+| Gabarit d'amorçage | Valeurs de départ appliquées à la création d'un tenant, modifiables | contexte Liquibase `demo` en local |
+| Portée du tenant | Déclaration `app.locataire_id` par transaction, comparée par la RLS | `PorteeLocataire` |

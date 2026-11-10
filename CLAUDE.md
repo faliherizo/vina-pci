@@ -1,0 +1,119 @@
+# Plateforme PCI — prévention et contrôle des infections (Vina IT Solution inc.)
+
+Plateforme SaaS **multi-tenant et multilingue** de surveillance et de prévention des infections nosocomiales. Premier client
+visé : Santé Québec Outaouais, appel d'offres **SQO-2627-034-L** (dépôt le 7 décembre 2026 à 10 h).
+Ces règles s'ajoutent aux standards globaux de `~/.claude/CLAUDE.md` et les précisent pour ce dépôt.
+En cas de doute, **l'appel d'offres fait foi sur le besoin** (références `DV-p.N` Devis, `RG-x.y` Régie, `CT-x.y` Contrat,
+`FS` Formulaire, `FR-n` facteurs de rendement — [convention](docs/SQO-2627-034-L_Dossier_Analyse/01_analyse/03_validation_appel_offres.md)),
+**les ADR font foi sur la solution**.
+
+## Lire avant d'écrire du code
+
+| Sujet | Document |
+|---|---|
+| Validation de l'appel d'offres (à lire en premier) | [docs/SQO-2627-034-L_Dossier_Analyse/01_analyse/03_validation_appel_offres.md](docs/SQO-2627-034-L_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) |
+| Index de toute la documentation | [docs/README.md](docs/README.md) |
+| Multi-tenant et configuration dynamique (source unique) | [docs/SQO-2627-034-L_Dossier_Analyse/03_architecture/07_architecture_multitenant_parametrage.md](docs/SQO-2627-034-L_Dossier_Analyse/03_architecture/07_architecture_multitenant_parametrage.md) |
+| MCD validé | [docs/SQO-2627-034-L_Dossier_Analyse/03_architecture/03_mcd_global.md](docs/SQO-2627-034-L_Dossier_Analyse/03_architecture/03_mcd_global.md) |
+| Architecture logicielle, modules, contrat d'API, portes | [docs/architecture/02-architecture-logicielle.md](docs/architecture/02-architecture-logicielle.md) |
+| **Où va chaque classe** | [docs/architecture/06-guide-ddd-clean-cqrs.md](docs/architecture/06-guide-ddd-clean-cqrs.md) |
+| Normes de développement | [docs/normes/04-normes-de-developpement.md](docs/normes/04-normes-de-developpement.md) |
+| Décisions | [docs/adr/](docs/adr/README.md) |
+| Récits (stories) et méthode | [docs/SQO-2627-034-L_Dossier_Analyse/05_stories/](docs/SQO-2627-034-L_Dossier_Analyse/05_stories/00_backlog.md) · [docs/recits/README.md](docs/recits/README.md) |
+| Vocabulaire | [docs/glossaire.md](docs/glossaire.md) |
+
+## Structure du dépôt
+
+- `backend/` — Java 25, Spring Boot 4.1, Maven. Monolithe modulaire, paquet racine `ca.vinaitsolution.pci`.
+- `frontend/` — React 19, TypeScript strict, Vite, TanStack Query, react-i18next, React Router.
+- `e2e/` — Playwright, projet séparé ; données de test en JSON (`e2e/donnees/*.json`) validées par `e2e/src/donnees.ts`.
+- `docker-compose.yml` — PostgreSQL local ; `docker/postgres/initdb` crée le rôle applicatif soumis à la RLS.
+- `perf/` — projet JMeter à créer (story PERF-01).
+
+## Commandes
+
+Ports locaux (55432, 8090 et 5180 sont pris par un autre projet) : PostgreSQL **55433**, API **8091**, client **5181**.
+
+```bash
+docker compose up -d postgres                                   # base locale
+cd backend  && ./mvnw verify                                    # Checkstyle + tests + ArchUnit + portes JaCoCo
+cd backend  && ./mvnw verify -Dopenapi.regenerer=true           # régénère docs/api/openapi.json
+cd backend  && ./mvnw -Ppitest verify                           # mutation (PIT)
+cd backend  && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+cd backend  && outils/jeton-dev.sh [tenant] [permissions]       # jeton HS256 de développement (profil local)
+cd frontend && npm run verifier                                 # ESLint (frontières) + tsc + tests + couverture
+cd frontend && VITE_JETON_DEVELOPPEMENT=$(../backend/outils/jeton-dev.sh) npm run dev
+cd e2e      && npm install && npx playwright install && npm test
+```
+
+- Liquibase : un changelog par module (`backend/src/main/resources/db/changelog/<module>/`), changeset publié jamais modifié,
+  contexte `demo` (profil local) pour les données d'exemple ; **aucune donnée client versionnée**.
+- Tenant de démonstration local : `0f3c2b1a-0000-4000-8000-00000000d3a0` (types NAM, DOSSIER, NAS inactif).
+
+## Architecture — règles non négociables
+
+1. **Un module = un contexte métier** : `commun`, `referentiel`, `patient`, `audit` (livrés) ; `locataire`, `identite`,
+   `organisation`, `configuration`, `parcours`, `precaution`, `laboratoire`, `surveillance`, `eclosion`, `alerte`,
+   `integration`, `analytique` (à venir).
+2. **Une responsabilité = un paquet** ([ADR 0002](docs/adr/0002-ddd-clean-architecture-paquets.md)) :
+   ```
+   <module>/domaine/{entite, valeur, evenement, exception, service, politique, fabrique, port}
+   <module>/application/{commande, commande/gestionnaire, requete, requete/gestionnaire, vue, critere, validator, port, mappeur}
+   <module>/infrastructure/{persistance/{adaptateur, enregistrement, mappeur, sql}, <externe>/adaptateur, securite, evenement,
+                            proprietes, config}
+   <module>/api/{controller, dto, mappeur, traducteur}
+   frontend <module>/{domaine/{modele, regle, erreur}, application/{port, cas-utilisation, cle},
+                      infrastructure/{http, dto, mappeur}, ui/{page, modale, composant}}
+   ```
+3. **Dépendances vers l'intérieur** : `api → application → domaine` ; `infrastructure → application → domaine`. Le domaine
+   n'importe ni Spring, ni Jackson, ni JDBC, ni Jakarta ; l'application n'importe aucun cadriciel.
+4. **CQRS** ([ADR 0003](docs/adr/0003-cqrs-sans-event-sourcing.md)) : commande = record + `…Gestionnaire.traiter` ; requête = lecture
+   d'une vue par un port `…Lecture`, jamais d'agrégat.
+5. **Isolation des modules** : un module ne dépend d'un autre que par ses `application.port`, `application.vue` et
+   `domaine.evenement` ; un événement publié n'expose que des types neutres (UUID, texte).
+6. **Horloge, identifiants, aléatoire injectés** (`Horloge`, `GenerateurIdentifiant`).
+7. **Objets valeur** plutôt que primitifs ; records immuables ; exceptions métier à `code` stable ; erreurs RFC 9457.
+8. **Sécurité en refus par défaut** : toute route est déclarée dans `ReglesAcces<Module>` avec sa permission ; le reste est `denyAll`.
+   Permissions définies par le code, rôles définis par le tenant ([ADR 0007](docs/adr/0007-permissions-codees-roles-configurables.md)).
+9. **Multi-tenant** ([ADR 0004](docs/adr/0004-multi-locataire-base-partagee-rls.md)) : tenant issu du jeton (revendication
+   `locataire`), jamais d'un en-tête ; chaque agrégat porte un `LocataireId`, chaque port de données le reçoit ; chaque table a
+   `locataire_id NOT NULL`, clé primaire `(locataire_id, id)`, RLS **forcée** ; chaque adaptateur appelle `PorteeLocataire` ;
+   autre tenant → 404.
+10. **Aucune référence fonctionnelle figée** ([ADR 0005](docs/adr/0005-configuration-dynamique-par-catalogues.md)) : listes, règles,
+    types d'identifiant, formulaires, rôles sont des données du tenant ; le code ne contient que des stratégies sélectionnables.
+11. **Renseignements de santé** ([ADR 0006](docs/adr/0006-identifiants-patient-configurables.md)) : valeurs d'identifiant chiffrées
+    (AES-GCM, clé par tenant), recherche par empreinte HMAC, affichage masqué, démasquage = permission + motif + consignation
+    avant divulgation ; **aucune valeur d'identifiant dans une URL, un journal ou un `toString()`**.
+12. **Journalisation** (normes §3.4) : SLF4J ; seul `TraitementErreursController` journalise côté API ; aucun renseignement
+    personnel, jeton ni secret ; journal de consultation (preuve) distinct du journal applicatif.
+13. **Multi-langue** : fr-CA de référence, en-CA ; textes serveur dans `messages.properties` / `messages_en.properties`, client dans
+    `frontend/src/commun/i18n/ressources/*.json` ; parité vérifiée des deux côtés.
+14. Ces règles sont **exécutables** (`ArchitectureTest`, `ResidenceTest`, `ConventionsTestsTest`, ESLint `boundaries`,
+    `pci/nommage`, `pci/structure-aaa`). Ne jamais affaiblir une règle pour faire passer un build : écrire un ADR.
+
+## Tests — portes bloquantes
+
+| Porte | Seuil |
+|---|---|
+| Couverture lignes / branches agrégée | ≥ 96 % / ≥ 92 % |
+| Couverture par classe (JaCoCo `CLASS`) / par fichier (Vitest `perFile`) | ≥ 96 % lignes |
+| Paquets `domaine` | 100 % lignes et branches |
+| Mutation (PIT / Stryker) | MSI ≥ 80 % global, ≥ 90 % domaine |
+| Intégration | Testcontainers PostgreSQL 17, rôle applicatif réel — **jamais H2** |
+| Contrat de port | suite partagée exécutée contre chaque implémentation (doublure **et** adaptateur réel) |
+
+Tout test suit **Arrange / Act / Assert** (marqueurs explicites, une seule action, `Act & Assert` réservé aux exceptions,
+aucune logique). Annoncer les chiffres réels ; une porte non atteinte = livraison incomplète.
+
+## Interface — exigences permanentes
+
+WCAG 2.2 AA / SGQRI 008 3.0 (axe-core à 0 dans chaque état), 390 / 768 / 1280 / 1680 px sans défilement horizontal ni
+superposition, cibles ≥ 44 px, aucun libellé en dur, ajout/modification/confirmation en modale native `<dialog>`, listes
+paginées côté serveur et client, clés de cache préfixées du tenant. Tout nouvel écran : maquette dans
+`docs/SQO-2627-034-L_Dossier_Analyse/07_maquettes_UI/` et entrée dans `e2e/donnees/ecrans.json`.
+
+## Définition de « terminé »
+
+Fiche du récit écrite avant le code · critères couverts par des tests AAA · portes vertes · ArchUnit/ESLint à 0 ·
+OpenAPI (`docs/api/openapi.json`) et ligne SLO à jour · ADR si décision structurante · revue par le sous-agent
+[`gardien-architecture`](.claude/agents/gardien-architecture.md).

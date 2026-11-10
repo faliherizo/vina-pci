@@ -1,0 +1,98 @@
+/* Jetons de design : seules couleurs admises ; contrastes calculés dans docs/architecture/03-design-ux-accessibilite.md §2. */
+:root {
+  --texte: #1f2d3a;
+  --fond: #ffffff;
+  --surface: #f4f7fa;
+  --primaire: #176b83;
+  --sur-primaire: #ffffff;
+  --bordure: #6b7c89;
+  --erreur: #a4262c;
+  --espace: 1rem;
+  --cible: 44px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --texte: #e6edf3;
+    --fond: #11181f;
+    --surface: #1b252e;
+    --primaire: #7cc4d8;
+    --sur-primaire: #11181f;
+    --bordure: #8a99a6;
+    --erreur: #ff9c9c;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+/* En-tête dans le flux : jamais fixe ni collant, rien n'est recouvert. */
+header { background: var(--surface); padding: var(--espace); border-bottom: 1px solid var(--bordure); }
+header nav { display: flex; flex-wrap: wrap; gap: var(--espace); }
+main { padding: var(--espace); max-width: 1400px; overflow-wrap: anywhere; }
+
+a { color: var(--primaire); }
+a, button, input, textarea, select {
+  min-height: var(--cible);
+  font: inherit;
+}
+a { display: inline-flex; align-items: center; }
+button {
+  min-width: var(--cible);
+  padding: 0 var(--espace);
+  border: 2px solid var(--primaire);
+  border-radius: 6px;
+  background: var(--fond);
+  color: var(--primaire);
+  cursor: pointer;
+}
+button[type="submit"] { background: var(--primaire); color: var(--sur-primaire); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+input, textarea, select {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.5rem;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  color: var(--texte);
+  background: var(--fond);
+}
+:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; }
+
+form { display: grid; gap: 0.5rem; margin-bottom: var(--espace); }
+label { font-weight: 600; }
+
+/* Tableaux : colonnes de largeur fixe et retour à la ligne, aucun défilement horizontal à 390 px. */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { text-align: start; padding: 0.5rem; border-bottom: 1px solid var(--bordure); overflow-wrap: anywhere; }
+
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); margin-top: var(--espace); }
+.alerte-erreur { border: 2px solid var(--erreur); color: var(--texte); padding: var(--espace); border-radius: 6px; }
+.identifiants div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); padding: 0.5rem 0; }
+.identifiants dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); }
+
+dialog.modale {
+  width: min(40rem, 100vw - 2rem);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  color: var(--texte);
+  background: var(--fond);
+}
+@media (max-width: 767px) {
+  dialog.modale { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+}
+dialog.modale::backdrop { background: rgb(0 0 0 / 50%); }
+output { font-weight: 700; font-size: 1.25rem; }
+.champ { display: grid; gap: 0.25rem; }
+.champ p { margin: 0; }
+.erreur-champ { color: var(--erreur); font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }

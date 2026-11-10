@@ -1,0 +1,42 @@
+# Backlog initial — epics et user stories
+
+Les stories ci-dessous sont dérivées du Devis; elles ne remplacent pas la grille officielle A/B.
+
+| ID | Epic | Story | Priorité |
+|---|---|---|---|
+| ST-01 | Socle & intégration | En tant que plateforme, je veux recevoir les données patient/séjour/résultat des systèmes sources afin de constituer un référentiel régional. | Must |
+| ST-02 | Surveillance | En tant que conseillère PCI, je veux consulter les cas candidats générés à partir des résultats et événements afin de valider les surveillances. | Must |
+| ST-03 | Surveillance | En tant que conseillère PCI, je veux appliquer les définitions de surveillance aux infections nosocomiales et associées aux procédures afin de suivre les programmes requis. | Must |
+| ST-04 | Parcours patient | En tant que conseillère PCI, je veux visualiser les séjours, transferts et isolements régionaux d'un patient afin d'assurer la continuité du suivi. | Must |
+| ST-05 | BMR | En tant que conseillère PCI, je veux identifier un patient porteur et recevoir une alerte lors d'un mouvement afin de maintenir les précautions nécessaires. | Must |
+| ST-06 | Éclosions | En tant que conseillère PCI, je veux regrouper et suivre des cas potentiellement liés afin d'investiguer une éclosion. | Must |
+| ST-07 | Interopérabilité | En tant que responsable PCI, je veux transmettre les données requises vers SI-SPIN et échanger via ESV2 afin de réduire les doubles saisies. | Must |
+| ST-08 | Analytique | En tant que gestionnaire PCI, je veux consulter des indicateurs et exporter les rapports afin de piloter les programmes. | Must |
+| ST-09 | Sécurité | En tant que pilote, je veux gérer les utilisateurs, rôles et périmètres afin de protéger les renseignements personnels. | Must |
+| ST-10 | Migration | En tant que pilote, je veux migrer les données historiques pertinentes afin de préserver la continuité de suivi. | Must |
+| ST-11 | Formation | En tant que pilote, je veux former les utilisateurs et accéder aux guides afin de favoriser l'autonomie. | Must |
+| ST-13 | Patients | En tant qu'administrateur du tenant, je veux définir les types d'identifiant patient (NAM, numéro de dossier, NAS…), et en tant que conseillère PCI les enregistrer, rechercher et démasquer de façon contrôlée. | Must |
+| ST-12 | Exploitation | En tant que gestionnaire de service, je veux suivre les incidents et SLA afin de maintenir le service. | Must |
+
+## Ordonnancement
+- **Squelette livré** (novembre 2026) : fondation multi-tenant (MT-02), référentiel des types d'identifiant et module patient de ST-13 — voir `backend/`, `frontend/`.
+- MVP transversal : MT-01 à MT-04, ST-13, ST-01, ST-09, ST-02, ST-03, ST-04.
+- Capacité PCI complète : ST-05, ST-06, ST-08.
+- Interopérabilité externe : ST-07.
+- Préparation déploiement : ST-10, ST-11, ST-12.
+
+Chaque dossier `ST-xx/` contient l'analyse (règles et critères vérifiables), la décision, le MCD local et la séquence propres au récit.
+## Épopée transverse à ajouter au backlog — Fondation multi-tenant et administration
+- MT-01 — Provisionner et gérer un tenant (console plateforme).
+- MT-02 — Résoudre le contexte tenant et appliquer l'isolation sur toutes les opérations.
+- MT-03 — Administrer les installations et unités par tenant — [fiche](MT-03/01_story_et_analyse.md) (en cours, 10 novembre 2026).
+- MT-04 — Administrer les référentiels, nomenclatures et mappings par tenant.
+- MT-05 — Créer, tester, approuver, publier et versionner les règles de surveillance.
+- MT-06 — Paramétrer les formulaires, workflows, menus et tableaux de bord par tenant.
+- MT-07 — Gérer utilisateurs, rôles, permissions et affectations multi-tenant.
+- MT-08 — Configurer connecteurs, notifications, rapports et politiques de conservation.
+- MT-09 — Auditer, exporter, suspendre et clôturer un tenant.
+- PERF-01 — Créer le projet de performance `perf/` (JMeter, CSV, jeu de volume, verdict SLO) et mesurer chaque opération.
+- MT-02 bis — `ContexteJournal` (MDC) et intercepteur de journalisation des commandes (normes §3.4).
+Ces stories sont des prérequis transverses; les 12 stories métier existantes doivent être exécutées dans le contexte tenant et ne doivent pas être considérées comme exemptées de l'isolation.
+

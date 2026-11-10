@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Plans JMeter générés depuis un catalogue déclaratif (une entrée par opération de l'API). Le nom de chaque échantillon est
+l'opération telle qu'écrite dans docs/performance/sli-slo-sla.md §3 (« METHODE /chemin/{param} ») : verifier-slo l'y retrouve."""
+import pathlib
+from xml.sax.saxutils import escape
+
+PLANS = pathlib.Path(__file__).resolve().parent.parent / "plans"
+HOTE = "${__P(hote,localhost)}"
+PORT = "${__P(port,8091)}"
+
+
+def chaine(nom, valeur):
+    return f'<stringProp name="{nom}">{escape(valeur)}</stringProp>'
+
+
+def code_attendu(code):
+    return (f'<ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Code {code}" enabled="true">'
+            f'<collectionProp name="Asserion.test_strings"><stringProp name="0">{code}</stringProp></collectionProp>'
+            f'{chaine("Assertion.custom_message", "")}{chaine("Assertion.test_field", "Assertion.response_code")}'
+            '<boolProp name="Assertion.assume_success">false</boolProp><intProp name="Assertion.test_type">8</intProp>'
+            '</ResponseAssertion><hashTree/>')
+
+
+def extraire(variable, expression):
+    return (f'<JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="{variable}" '
+            f'enabled="true">{chaine("JSONPostProcessor.referenceNames", variable)}'
+            f'{chaine("JSONPostProcessor.jsonPathExprs", expression)}{chaine("JSONPostProcessor.match_numbers", "1")}'
+            f'{chaine("JSONPostProcessor.defaultValues", "AUCUN")}</JSONPostProcessor><hashTree/>')
+
+
+def script(nom, code):
+    return (f'<JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="{nom}" enabled="true">'
+            f'{chaine("scriptLanguage", "groovy")}{chaine("parameters", "")}{chaine("filename", "")}'
+            f'{chaine("cacheKey", "true")}{chaine("script", code)}</JSR223PreProcessor><hashTree/>')
+
+
+def requete(operation, chemin, code, corps=None, enfants=""):
+    methode = operation.split(" ")[0]
+    arguments = ""
+    if corps is not None:
+        arguments = ('<boolProp name="HTTPSampler.postBodyRaw">true</boolProp><elementProp name="HTTPsampler.Arguments" '
+                     'elementType="Arguments"><collectionProp name="Arguments.arguments"><elementProp name="" '
+                     'elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp>'
+                     f'{chaine("Argument.value", corps)}{chaine("Argument.metadata", "=")}</elementProp>'
+                     '</collectionProp></elementProp>')
+    return (f'<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="{escape(operation)}" '
+            f'enabled="true">{arguments}{chaine("HTTPSampler.domain", HOTE)}{chaine("HTTPSampler.port", PORT)}'
+            f'{chaine("HTTPSampler.protocol", "http")}{chaine("HTTPSampler.path", chemin)}'
+            f'{chaine("HTTPSampler.method", methode)}<boolProp name="HTTPSampler.follow_redirects">false</boolProp>'
+            '<boolProp name="HTTPSampler.use_keepalive">true</boolProp></HTTPSamplerProxy>'
+            f'<hashTree>{code_attendu(code)}{enfants}</hashTree>')
+
+
+def csv(nom, fichier):
+    return (f'<CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="{nom}" enabled="true">'
+            f'{chaine("filename", "${__P(donnees,donnees)}/" + fichier)}{chaine("fileEncoding", "UTF-8")}'
+            f'{chaine("variableNames", "")}<boolProp name="ignoreFirstLine">false</boolProp>{chaine("delimiter", ";")}'
+            '<boolProp name="quotedData">false</boolProp><boolProp name="recycle">true</boolProp>'
+            f'<boolProp name="stopThread">false</boolProp>{chaine("shareMode", "shareMode.all")}</CSVDataSet><hashTree/>')
+
+
+def compteur(nom):
+    return (f'<CounterConfig guiclass="CounterConfigGui" testclass="CounterConfig" testname="{nom}" enabled="true">'
+            f'{chaine("CounterConfig.start", "1")}{chaine("CounterConfig.end", "")}{chaine("CounterConfig.incr", "1")}'
+            f'{chaine("CounterConfig.name", nom)}{chaine("CounterConfig.format", "")}'
+            '<boolProp name="CounterConfig.per_user">false</boolProp></CounterConfig><hashTree/>')
+
+
+ENTETES = ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="En-têtes" enabled="true">'
+           '<collectionProp name="HeaderManager.headers">' + "".join(
+               f'<elementProp name="" elementType="Header">{chaine("Header.name", nom)}{chaine("Header.value", valeur)}'
+               '</elementProp>' for nom, valeur in [("Authorization", "Bearer ${__P(jeton)}"),
+                                                    ("Content-Type", "application/json"),
+                                                    ("Accept-Language", "fr-CA")]) + '</collectionProp></HeaderManager><hashTree/>')
+
+
+def groupe(nom, fils, duree, contenu):
+    return (f'<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="{nom}" enabled="true">'
+            f'{chaine("ThreadGroup.on_sample_error", "continue")}<elementProp name="ThreadGroup.main_controller" '
+            'elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">'
+            '<boolProp name="LoopController.continue_forever">false</boolProp>'
+            f'{chaine("LoopController.loops", "-1")}</elementProp>{chaine("ThreadGroup.num_threads", fils)}'
+            f'{chaine("ThreadGroup.ramp_time", "10")}<boolProp name="ThreadGroup.scheduler">true</boolProp>'
+            f'{chaine("ThreadGroup.duration", duree)}{chaine("ThreadGroup.delay", "")}</ThreadGroup>'
+            f'<hashTree>{contenu}</hashTree>')
+
+
+def plan(nom, groupes):
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">'
+            f'<hashTree><TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="{nom}" enabled="true">'
+            '<boolProp name="TestPlan.functional_mode">false</boolProp><boolProp name="TestPlan.serialize_threadgroups">'
+            'false</boolProp></TestPlan><hashTree>' + ENTETES + "".join(groupes) + '</hashTree></hashTree></jmeterTestPlan>\n')
+
+
+TYPES = "/api/v1/referentiels/types-identifiant"
+PATIENTS = "/api/v1/patients"
+NAM_UNIQUE = "vars.put('nam', 'PERF' + props.get('tir') + String.format('%06d', vars.get('compteurPatient') as int))"
+NOUVEAU_PATIENT = ('{"nom": "${nom}", "prenom": "${prenom}", "dateNaissance": "${naissance}", '
+                   '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}')
+NOUVEAU_TYPE = ('{"code": "PERF-${__P(tir)}-${compteurType}", "libelles": {"fr-CA": "Type de mesure"}, '
+                '"portee": "LOCATAIRE", "algorithmeValidation": "AUCUNE", "sensibilite": "MODEREE", '
+                '"caracteresVisibles": 2, "estUnique": false, "exigeMotifDemasquage": false}')
+
+ST13 = plan("ST-13 — identifiants patient", [
+    groupe("Conseillères PCI", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Nouveaux patients", "st13-nouveaux-patients.csv") + csv("Recherches", "st13-recherches.csv")
+           + compteur("compteurPatient")
+           + requete("POST /api/v1/patients", PATIENTS, "201", NOUVEAU_PATIENT,
+                     script("NAM unique du tir", NAM_UNIQUE) + extraire("patientId", "$.id"))
+           + requete("GET /api/v1/patients/{id}", PATIENTS + "/${patientId}", "200",
+                     enfants=extraire("identifiantId", "$.identifiants[0].id"))
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"nom": "${prefixe}", "taille": 20, "tri": "nom"}')
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"identifiant": {"codeType": "NAM", "valeur": "${nam}"}}')
+           + requete("POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage",
+                     PATIENTS + "/${patientId}/identifiants/${identifiantId}/demasquage", "200",
+                     '{"motif": "Mesure de performance PERF-01"}')
+           + requete("GET /api/v1/referentiels/types-identifiant", TYPES, "200")),
+    groupe("Administrateur du tenant", "1", "${__P(duree,120)}",
+           compteur("compteurType")
+           + requete("POST /api/v1/referentiels/types-identifiant", TYPES, "201", NOUVEAU_TYPE,
+                     extraire("typeId", "$.id"))
+           + requete("POST /api/v1/referentiels/types-identifiant/{id}/desactivation",
+                     TYPES + "/${typeId}/desactivation", "204")
+           + requete("POST /api/v1/referentiels/types-identifiant/{id}/activation",
+                     TYPES + "/${typeId}/activation", "204", "{}")),
+])
+
+if __name__ == "__main__":
+    (PLANS / "st13.jmx").write_text(ST13, encoding="utf-8")

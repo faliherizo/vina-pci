@@ -1,0 +1,6 @@
+{
+  "ecrans": [
+    { "nom": "Recherche de patients", "chemin": "/patients", "titre": "Recherche de patients" },
+    { "nom": "Types d'identifiant", "chemin": "/administration/types-identifiant", "titre": "Types d'identifiant patient" }
+  ]
+}

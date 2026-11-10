@@ -1,0 +1,45 @@
+import { render, type RenderResult } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { I18nextProvider } from "react-i18next";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { Application } from "../app/demarrage/Application";
+import { routes } from "../app/routes/routes";
+import type { FournisseurJeton } from "../commun/application/port/FournisseurJeton";
+import { creerI18n } from "../commun/i18n/configuration/creerI18n";
+import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
+import { OrganisationMemoire } from "./OrganisationMemoire";
+import type { PatientGateway } from "../patient/application/port/PatientGateway";
+import type { TypesIdentifiantGateway } from "../referentiel/application/port/TypesIdentifiantGateway";
+import { PatientMemoire } from "./PatientMemoire";
+import { TypesIdentifiantMemoire } from "./TypesIdentifiantMemoire";
+
+export const SESSION: FournisseurJeton = { jeton: () => "jeton-test", locataire: () => "tenant-a" };
+
+interface Options {
+  readonly patients?: PatientGateway;
+  readonly typesIdentifiant?: TypesIdentifiantGateway;
+  readonly organisation?: OrganisationGateway;
+  readonly langue?: string;
+}
+
+/** Rend l'application complète sur une route, avec des doublures en mémoire à la place des adaptateurs HTTP. */
+export function rendreRoute(chemin: string, options: Options = {}): RenderResult {
+  const dependances = {
+    session: SESSION,
+    patients: options.patients ?? new PatientMemoire([]),
+    typesIdentifiant: options.typesIdentifiant ?? new TypesIdentifiantMemoire([]),
+    organisation: options.organisation ?? new OrganisationMemoire(),
+  };
+  return render(
+    <Application dependances={dependances} i18n={creerI18n(options.langue)}>
+      <RouterProvider router={createMemoryRouter(routes, { initialEntries: [chemin] })} />
+    </Application>,
+  );
+}
+
+/** Rend un composant isolé avec les traductions (fr-CA). */
+export function rendreAvecTraductions(element: ReactElement): RenderResult {
+  const i18n = creerI18n();
+  const rendu = render(<I18nextProvider i18n={i18n}>{element}</I18nextProvider>);
+  return { ...rendu, rerender: (suivant) => { rendu.rerender(<I18nextProvider i18n={i18n}>{suivant}</I18nextProvider>); } };
+}

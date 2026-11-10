@@ -1,0 +1,23 @@
+package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
+
+import ca.vinaitsolution.pci.referentiel.application.commande.DesactiverTypeIdentifiantCommande;
+import ca.vinaitsolution.pci.referentiel.domaine.entite.TypeIdentifiant;
+import ca.vinaitsolution.pci.referentiel.domaine.exception.TypeIdentifiantIntrouvable;
+import ca.vinaitsolution.pci.referentiel.domaine.port.TypeIdentifiantRepository;
+
+/** Désactive un type : il n'accepte plus de nouvelles valeurs ; les identifiants déjà enregistrés restent lisibles. */
+public class DesactiverTypeIdentifiantGestionnaire {
+
+    private final TypeIdentifiantRepository types;
+
+    public DesactiverTypeIdentifiantGestionnaire(TypeIdentifiantRepository types) {
+        this.types = types;
+    }
+
+    public void traiter(DesactiverTypeIdentifiantCommande commande) {
+        TypeIdentifiant type = types.charger(commande.locataire(), commande.type())
+                .orElseThrow(TypeIdentifiantIntrouvable::new);
+        type.desactiver();
+        types.mettreAJour(type);
+    }
+}

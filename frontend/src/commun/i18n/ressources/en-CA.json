@@ -1,0 +1,140 @@
+{
+  "application": {
+    "titre": "Infection prevention and control",
+    "navigation": "Main navigation",
+    "patients": "Patients",
+    "typesIdentifiant": "Identifier types",
+    "installations": "Facilities"
+  },
+  "commun": {
+    "chargement": "Loading…",
+    "pagination": {
+      "libelle": "Pagination",
+      "precedente": "Previous page",
+      "suivante": "Next page",
+      "position": "Page {{page}} of {{total}}"
+    },
+    "fermer": "Close",
+    "annuler": "Cancel",
+    "erreur": {
+      "titre": "The operation did not complete",
+      "commun.securite.acces-refuse": "You do not have permission for this action.",
+      "commun.securite.non-authentifie": "Your session has expired. Please sign in again.",
+      "commun.validation.invalide": "Some values are invalid.",
+      "commun.erreur-interne": "An unexpected error occurred. Please try again later.",
+      "patient.introuvable": "This patient cannot be found.",
+      "patient.demasquage.motif-requis": "Enter the reason for this access.",
+      "patient.demasquage.motif-invalide": "The reason must be 5 to 500 characters long.",
+      "patient.recherche.nom-trop-court": "Enter at least two characters of the name.",
+      "organisation.code-invalide": "Enter a code of 1 to 30 characters: letters, digits, hyphen or underscore, without spaces.",
+      "organisation.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "organisation.installation.introuvable": "This facility cannot be found.",
+      "organisation.installation.code-deja-utilise": "This facility code is already in use. Choose another one.",
+      "organisation.unite.code-deja-utilise": "This unit code is already in use in the facility. Choose another one.",
+      "organisation.installation.fermee": "This facility is closed: no unit can be added to it.",
+      "organisation.installation.fermeture-invalide": "The closing date must follow the facility's start of activity.",
+      "organisation.installation.date-requise": "Enter the closing date.",
+      "patient.identifiant.installation-inconnue": "Choose an active facility of your organization."
+    }
+  },
+  "patient": {
+    "recherche": {
+      "titre": "Patient search",
+      "nom": "Name (starts with)",
+      "dateNaissance": "Date of birth",
+      "lancer": "Search",
+      "aucun": "No patient matches these criteria.",
+      "nomTropCourt": "Enter at least two characters of the name.",
+      "resultats": "Search results"
+    },
+    "colonne": {
+      "nom": "Last name",
+      "prenom": "First name",
+      "dateNaissance": "Date of birth",
+      "etat": "Identity"
+    },
+    "etat": {
+      "PROVISOIRE": "Provisional",
+      "CONFIRMEE": "Confirmed",
+      "FUSIONNEE": "Merged"
+    },
+    "fiche": {
+      "titre": "Patient record",
+      "identifiants": "Identifiers",
+      "aucunIdentifiant": "No identifier recorded.",
+      "typeInconnu": "Retired identifier type",
+      "afficher": "Show {{type}}"
+    },
+    "demasquage": {
+      "titre": "Show identifier {{type}}",
+      "avertissement": "This access is recorded in the log with your name and reason.",
+      "motif": "Reason for access",
+      "confirmer": "Show value",
+      "valeur": "Clear value"
+    }
+  },
+  "referentiel": {
+    "typesIdentifiant": {
+      "titre": "Patient identifier types",
+      "code": "Code",
+      "libelle": "Label",
+      "sensibilite": "Sensitivity",
+      "etat": "Status",
+      "actif": "Active",
+      "inactif": "Inactive",
+      "aucun": "No identifier type is configured for your organization."
+    },
+    "sensibilite": {
+      "FAIBLE": "Low",
+      "MODEREE": "Moderate",
+      "ELEVEE": "High"
+    }
+  },
+  "organisation": {
+    "titre": "Facilities and units",
+    "nouvelle": "New facility",
+    "aucune": "No facility is configured for your organization.",
+    "colonne": {
+      "installation": "Facility",
+      "periode": "Period of activity",
+      "etat": "Status",
+      "actions": "Actions"
+    },
+    "periode": {
+      "depuis": "Since {{debut}}",
+      "bornee": "From {{debut}} until {{fin}} (excluded)"
+    },
+    "etat": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "action": {
+      "unites": "Units of {{code}}",
+      "fermer": "Close {{code}}"
+    },
+    "champ": {
+      "code": "Code",
+      "aideCode": "Capital letters, digits, hyphen or underscore (e.g. HGAT, MED-4E).",
+      "nom": "Name"
+    },
+    "creation": {
+      "titre": "New facility",
+      "activeDu": "Start of activity (optional)",
+      "aideActiveDu": "If left empty, the facility is active from today.",
+      "enregistrer": "Save the facility"
+    },
+    "fermeture": {
+      "titre": "Close facility {{code}}",
+      "explication": "The facility remains active until the day before this date. No unit can be added to it afterwards.",
+      "date": "Closing date",
+      "confirmer": "Close the facility"
+    },
+    "unites": {
+      "titre": "Units of {{code}}",
+      "liste": "Units of the facility",
+      "aucune": "No unit is attached to this facility.",
+      "ajouter": "Add the unit",
+      "fermee": "This facility is closed: no unit can be added to it."
+    }
+  }
+}
