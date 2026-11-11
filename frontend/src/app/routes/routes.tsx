@@ -1,5 +1,8 @@
 import { NavLink, Outlet, type RouteObject } from "react-router";
 import { useTranslation } from "react-i18next";
+import { PageAcces } from "../../identite/ui/page/PageAcces";
+import { PageIntegration } from "../../integration/ui/page/PageIntegration";
+import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
 import { PageRecherchePatients } from "../../patient/ui/page/PageRecherchePatients";
@@ -17,7 +20,10 @@ function Gabarit() {
           <NavLink to="/patients">{t("application.patients")}</NavLink>{" "}
           <NavLink to="/administration/types-identifiant">{t("application.typesIdentifiant")}</NavLink>{" "}
           <NavLink to="/administration/installations">{t("application.installations")}</NavLink>{" "}
-          <NavLink to="/administration/catalogues">{t("application.catalogues")}</NavLink>
+          <NavLink to="/administration/catalogues">{t("application.catalogues")}</NavLink>{" "}
+          <NavLink to="/administration/acces">{t("application.acces")}</NavLink>{" "}
+          <NavLink to="/administration/integration">{t("application.integration")}</NavLink>{" "}
+          <NavLink to="/administration/laboratoire">{t("application.laboratoire")}</NavLink>
         </nav>
       </header>
       <Outlet />
@@ -35,6 +41,9 @@ export const routes: RouteObject[] = [
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant /> },
       { path: "/administration/installations", element: <PageInstallations /> },
       { path: "/administration/catalogues", element: <PageCatalogues /> },
+      { path: "/administration/acces", element: <PageAcces /> },
+      { path: "/administration/integration", element: <PageIntegration /> },
+      { path: "/administration/laboratoire", element: <PageLaboratoire /> },
     ],
   },
 ];

@@ -1,0 +1,41 @@
+package ca.vinaitsolution.pci.integration.application.commande.gestionnaire;
+
+import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.integration.domaine.entite.Connecteur;
+import ca.vinaitsolution.pci.integration.domaine.entite.MessageEntrant;
+import ca.vinaitsolution.pci.integration.domaine.port.MessageRepository;
+import ca.vinaitsolution.pci.integration.domaine.valeur.MessageId;
+import ca.vinaitsolution.pci.integration.domaine.valeur.StatutMessage;
+
+import java.util.Optional;
+
+/** Trace des messages : idempotence par identifiant de contrôle, consignation de l'issue (sans contenu, ENF-021). */
+public class JournalMessagesGestionnaire {
+
+    private final MessageRepository messages;
+    private final GenerateurIdentifiant generateur;
+    private final Horloge horloge;
+
+    public JournalMessagesGestionnaire(MessageRepository messages, GenerateurIdentifiant generateur, Horloge horloge) {
+        this.messages = messages;
+        this.generateur = generateur;
+        this.horloge = horloge;
+    }
+
+    /** Le message de cet identifiant de contrôle a-t-il déjà été appliqué ou acquitté (doublon, CA-2) ? */
+    public Optional<MessageEntrant> definitif(LocataireId locataire, Connecteur connecteur, String controle) {
+        return messages.parControle(locataire, connecteur.id(), controle).filter(MessageEntrant::estDefinitif);
+    }
+
+    public void consigner(Connecteur connecteur, MessageEntrant.Reception issue) {
+        MessageId id = messages.parControle(connecteur.locataire(), connecteur.id(), issue.controle())
+                .map(MessageEntrant::id).orElseGet(() -> new MessageId(generateur.nouveau()));
+        messages.enregistrer(new MessageEntrant(id, connecteur.locataire(), connecteur.id(), issue));
+    }
+
+    public MessageEntrant.Reception issue(String controle, String evenement, StatutMessage statut, Optional<String> motif) {
+        return new MessageEntrant.Reception(controle, evenement, statut, motif, horloge.maintenant());
+    }
+}

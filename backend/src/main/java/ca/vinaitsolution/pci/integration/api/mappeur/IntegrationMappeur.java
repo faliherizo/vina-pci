@@ -1,0 +1,40 @@
+package ca.vinaitsolution.pci.integration.api.mappeur;
+
+import ca.vinaitsolution.pci.commun.api.dto.PageReponse;
+import ca.vinaitsolution.pci.commun.application.pagination.Page;
+import ca.vinaitsolution.pci.integration.api.dto.ConnecteurReponse;
+import ca.vinaitsolution.pci.integration.api.dto.MessageReponse;
+import ca.vinaitsolution.pci.integration.api.dto.NouveauConnecteurDemande;
+import ca.vinaitsolution.pci.integration.api.dto.ReceptionReponse;
+import ca.vinaitsolution.pci.integration.application.commande.CreerConnecteurCommande;
+import ca.vinaitsolution.pci.integration.application.vue.ConnecteurVue;
+import ca.vinaitsolution.pci.integration.application.vue.MessageVue;
+import ca.vinaitsolution.pci.integration.application.vue.ReceptionVue;
+
+import java.util.Optional;
+
+public final class IntegrationMappeur {
+
+    private IntegrationMappeur() {
+    }
+
+    public static CreerConnecteurCommande.Configuration configuration(NouveauConnecteurDemande demande) {
+        return new CreerConnecteurCommande.Configuration(demande.systemeSource(), Optional.ofNullable(demande.installationId()),
+                demande.typeDossier(), Optional.ofNullable(demande.typeProvincial()).filter(type -> !type.isBlank()));
+    }
+
+    public static ConnecteurReponse connecteur(ConnecteurVue vue) {
+        return new ConnecteurReponse(vue.id(), vue.code(), vue.nom(), vue.systemeSource(), vue.installationId(),
+                vue.typeDossier(), vue.typeProvincial().orElse(null), vue.estActif());
+    }
+
+    public static PageReponse<MessageReponse> exceptions(Page<MessageVue> page) {
+        return new PageReponse<>(page.elements().stream().map(vue -> new MessageReponse(vue.id(), vue.connecteurId(),
+                vue.controle(), vue.evenement(), vue.statut(), vue.motif().orElse(null), vue.recuLe())).toList(),
+                page.page(), page.taille(), page.total(), page.totalPages());
+    }
+
+    public static ReceptionReponse reception(ReceptionVue vue) {
+        return new ReceptionReponse(vue.statut(), vue.motif().orElse(null), vue.estDoublon());
+    }
+}

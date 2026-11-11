@@ -17,6 +17,12 @@ spring:
     contexts: ${PCI_LIQUIBASE_CONTEXTES:production}
     parameters:
       role_application: ${PCI_DB_UTILISATEUR:pci_application}
+  # ADR 0009 : Hibernate ne crée ni ne modifie jamais le schéma (Liquibase en est seul maître) ; aucune session ouverte
+  # pendant le rendu de la réponse (chargements paresseux limités à la transaction de l'adaptateur).
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
   messages:
     basename: messages
     fallback-to-system-locale: false

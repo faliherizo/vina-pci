@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.organisation.application.commande.gestionnaire;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.pci.organisation.application.commande.CreerUniteCommande;
 import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
@@ -11,6 +12,7 @@ import ca.vinaitsolution.pci.organisation.domaine.port.UniteRepository;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.CodeStructure;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.Description;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.NomStructure;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.PermissionOrganisation;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
 
 import java.util.Optional;
@@ -21,12 +23,14 @@ public class CreerUniteGestionnaire {
     private final InstallationRepository installations;
     private final UniteRepository unites;
     private final GenerateurIdentifiant generateur;
+    private final PorteeUtilisateur portee;
 
     public CreerUniteGestionnaire(InstallationRepository installations, UniteRepository unites,
-                                  GenerateurIdentifiant generateur) {
+                                  GenerateurIdentifiant generateur, PorteeUtilisateur portee) {
         this.installations = installations;
         this.unites = unites;
         this.generateur = generateur;
+        this.portee = portee;
     }
 
     public UniteId traiter(CreerUniteCommande commande) {
@@ -35,6 +39,7 @@ public class CreerUniteGestionnaire {
         Optional<NomStructure> nom = erreurs.champ(() -> new NomStructure(commande.nom()));
         erreurs.verifier();
         Installation installation = installations.charger(commande.locataire(), commande.installation())
+                .filter(trouvee -> portee.autorise(PermissionOrganisation.ADMINISTRER.code(), trouvee.id().valeur().toString()))
                 .orElseThrow(InstallationIntrouvable::new);
         Unite unite = installation.ouvrirUnite(new UniteId(generateur.nouveau()),
                 new Description(code.orElseThrow(), nom.orElseThrow()));

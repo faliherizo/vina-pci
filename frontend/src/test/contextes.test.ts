@@ -2,13 +2,17 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { useOrganisationGateway } from "../organisation/application/cas-utilisation/useOrganisationGateway";
 import { usePatientGateway } from "../patient/application/cas-utilisation/usePatientGateway";
+import { useIntegrationGateway } from "../integration/application/cas-utilisation/useIntegrationGateway";
+import { useLaboratoireGateway } from "../laboratoire/application/cas-utilisation/useLaboratoireGateway";
+import { useAccesGateway } from "../identite/application/cas-utilisation/useAccesGateway";
 import { useCataloguesGateway } from "../referentiel/application/cas-utilisation/useCataloguesGateway";
 import { useTypesIdentifiantGateway } from "../referentiel/application/cas-utilisation/useTypesIdentifiantGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 
 describe("contextes de composition", () => {
   it.each([["session", useSession], ["patients", usePatientGateway], ["types d'identifiant", useTypesIdentifiantGateway],
-    ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway]])(
+    ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
+    ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

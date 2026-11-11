@@ -1,0 +1,319 @@
+package ca.vinaitsolution.pci.integration.application;
+
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.integration.application.commande.RecevoirMessageCommande;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
+import ca.vinaitsolution.pci.integration.application.port.UniteDeTravail;
+import ca.vinaitsolution.pci.integration.application.vue.ReceptionVue;
+import ca.vinaitsolution.pci.integration.domaine.entite.Connecteur;
+import ca.vinaitsolution.pci.integration.domaine.entite.MessageEntrant;
+import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurDesactive;
+import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurIntrouvable;
+import ca.vinaitsolution.pci.integration.domaine.valeur.StatutMessage;
+import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
+import ca.vinaitsolution.pci.integration.doublure.IntegrationFabrique;
+import ca.vinaitsolution.pci.integration.doublure.IntegrationMemoire;
+import ca.vinaitsolution.pci.integration.doublure.PortsVoisinsFixes;
+import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
+import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
+import ca.vinaitsolution.pci.parcours.domaine.exception.SejourDejaExistant;
+import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+/** Réception des messages ADT (ST-01, règles 2 à 7, CA-1 à CA-8) avec des doublures des ports voisins. */
+class RecevoirMessageTest {
+
+    private static final LocalDateTime MOMENT = LocalDateTime.parse("2026-11-02T08:30");
+    private static final Instant MAINTENANT = Instant.parse("2026-11-02T13:31:00Z");
+    private final LocataireId locataire = new LocataireId(UUID.randomUUID());
+    private final UUID installation = UUID.randomUUID();
+    private final IntegrationMemoire memoire = new IntegrationMemoire();
+    private final PortsVoisinsFixes voisins = new PortsVoisinsFixes();
+    private final Connecteur connecteur = IntegrationFabrique.connecteur(locataire, "CLINIBASE-HULL", installation);
+    private int unitesDeTravail;
+    private final RecevoirMessageGestionnaire reception = new RecevoirMessageGestionnaire(memoire,
+            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge()),
+            new TraitementMessageGestionnaire(
+                    new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins),
+                    new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins)), new ParTransaction());
+    private UUID urgence;
+
+    @BeforeEach
+    void configurer() {
+        memoire.ajouter(connecteur);
+        urgence = voisins.unite(installation, "URG");
+    }
+
+    @Test
+    void doitInscrireUnPatientInconnuPuisLAdmettre() {
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Assert
+        assertThat(vue).isEqualTo(new ReceptionVue("TRAITE", Optional.empty(), false));
+        assertThat(voisins.inscrits()).singleElement().satisfies(patient -> {
+            assertThat(patient.nom()).isEqualTo("Tremblay");
+            assertThat(patient.dateNaissance()).isEqualTo(LocalDate.parse("1985-04-12"));
+            assertThat(patient.identifiants()).containsExactly(
+                    new PatientSourceVue.Identifiant("DOSSIER", Optional.of(installation.toString()), "H-123"),
+                    new PatientSourceVue.Identifiant("NAM", Optional.empty(), "TREJ85041299"));
+        });
+        assertThat(voisins.admissions()).containsExactly(new AdmissionVue(PortsVoisinsFixes.PATIENT_INSCRIT,
+                installation.toString(), "V-1001", urgence.toString(), MOMENT));
+        assertThat(unitesDeTravail).isEqualTo(1);
+    }
+
+    @Test
+    void doitRapprocherLePatientParSonDossier() {
+        // Arrange
+        String connu = UUID.randomUUID().toString();
+        voisins.patient("DOSSIER", "H-123", connu);
+
+        // Act
+        recevoir(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Assert
+        assertThat(voisins.inscrits()).isEmpty();
+        assertThat(voisins.admissions()).extracting(AdmissionVue::patientId).containsExactly(connu);
+    }
+
+    @Test
+    void doitRapprocherLePatientParSonIdentifiantProvincialADefautDeDossier() {
+        // Arrange
+        String connu = UUID.randomUUID().toString();
+        voisins.patient("NAM", "TREJ85041299", connu);
+
+        // Act
+        recevoir(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Assert
+        assertThat(voisins.admissions()).extracting(AdmissionVue::patientId).containsExactly(connu);
+    }
+
+    @Test
+    void doitMettreEnExceptionUneIdentiteAmbigue() {
+        // Arrange
+        voisins.patient("DOSSIER", "H-123", UUID.randomUUID().toString(), UUID.randomUUID().toString());
+
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Assert
+        assertThat(vue).isEqualTo(new ReceptionVue("EXCEPTION", Optional.of("patient.identite.ambigue"), false));
+        assertThat(voisins.admissions()).isEmpty();
+        assertThat(voisins.inscrits()).isEmpty();
+    }
+
+    @Test
+    void doitMettreEnExceptionUnMessageSansIdentifiantConfigure() {
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A01", "M1").identifiants("X-1^^^HULL^PI").texte());
+
+        // Assert
+        assertThat(vue.motif()).contains("integration.identifiant-absent");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"A01,ICU", "A01,''", "A02,ICU", "A02,''"})
+    void doitMettreEnExceptionUneUniteInconnueSansRienEnregistrer(String evenement, String unite) {
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt(evenement, "M1").unite(unite).texte());
+
+        // Assert
+        assertThat(vue.motif()).contains("integration.unite-inconnue");
+        assertThat(voisins.inscrits()).isEmpty();
+        assertThat(voisins.passages()).isEmpty();
+    }
+
+    @Test
+    void doitTransfererVersLUniteTransmise() {
+        // Arrange
+        UUID medecine = voisins.unite(installation, "MED");
+
+        // Act
+        recevoir(Hl7Fabrique.adt("A02", "M2").unite("MED").texte());
+
+        // Assert
+        assertThat(voisins.passages()).containsExactly(new PassageVue(installation.toString(), "V-1001",
+                Optional.of(medecine.toString()), MOMENT));
+    }
+
+    @Test
+    void doitFaireSortirSansConsulterLUnite() {
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A03", "M3").unite("INCONNUE").texte());
+
+        // Assert
+        assertThat(vue.statut()).isEqualTo("TRAITE");
+        assertThat(voisins.passages()).containsExactly(new PassageVue(installation.toString(), "V-1001", Optional.empty(),
+                MOMENT));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"A08,SANS_EFFET,", "A40,EXCEPTION,integration.fusion-a-valider",
+            "A04,EXCEPTION,integration.evenement-non-pris-en-charge"})
+    void doitTraiterChaqueEvenementSelonSaNature(String evenement, String statut, String motif) {
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt(evenement, "M1").texte());
+
+        // Assert
+        assertThat(vue).isEqualTo(new ReceptionVue(statut, Optional.ofNullable(motif), false));
+    }
+
+    @Test
+    void doitConsignerLIssueSansContenu() {
+        // Act
+        recevoir(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Assert
+        assertThat(memoire.messages()).singleElement().extracting(MessageEntrant::reception)
+                .isEqualTo(new MessageEntrant.Reception("M1", "A01", StatutMessage.TRAITE, Optional.empty(), MAINTENANT));
+    }
+
+    @Test
+    void doitAcquitterUnDoublonSansLeRetraiter() {
+        // Arrange
+        recevoir(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Assert
+        assertThat(vue).isEqualTo(new ReceptionVue("TRAITE", Optional.empty(), true));
+        assertThat(voisins.admissions()).hasSize(1);
+        assertThat(memoire.messages()).hasSize(1);
+    }
+
+    @Test
+    void doitRetraiterUnMessageEnExceptionRenvoyeEnRemplacantSaTrace() {
+        // Arrange
+        recevoir(Hl7Fabrique.adt("A01", "M1").unite("ICU").texte());
+        voisins.unite(installation, "ICU");
+
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A01", "M1").unite("ICU").texte());
+
+        // Assert
+        assertThat(vue.statut()).isEqualTo("TRAITE");
+        assertThat(memoire.messages()).singleElement().extracting(message -> message.reception().statut())
+                .isEqualTo(StatutMessage.TRAITE);
+    }
+
+    @Test
+    void doitConsignerLeCodeDuChampRefuseParUneValidation() {
+        // Arrange
+        voisins.refuserLeParcours(() -> ValidationEchouee.surLeChamp("numeroVisite", "parcours.sejour.numero-invalide"));
+
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Assert
+        assertThat(vue.motif()).contains("parcours.sejour.numero-invalide");
+    }
+
+    @Test
+    void doitConsignerLeCodeDUnRefusDuParcours() {
+        // Arrange
+        voisins.refuserLeParcours(SejourDejaExistant::new);
+
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Assert
+        assertThat(vue.motif()).contains("parcours.sejour.deja-existant");
+    }
+
+    @Test
+    void doitRefuserUnConnecteurInconnuDuTenant() {
+        // Arrange
+        RecevoirMessageCommande commande = new RecevoirMessageCommande(new LocataireId(UUID.randomUUID()), "CLINIBASE-HULL",
+                Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Act & Assert
+        assertThatExceptionOfType(ConnecteurIntrouvable.class).isThrownBy(() -> reception.traiter(commande));
+    }
+
+    @Test
+    void doitRefuserToutMessageDUnConnecteurDesactive() {
+        // Arrange
+        connecteur.desactiver();
+        memoire.mettreAJour(connecteur);
+        RecevoirMessageCommande commande = commande(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Act & Assert
+        assertThatExceptionOfType(ConnecteurDesactive.class).isThrownBy(() -> reception.traiter(commande));
+    }
+
+    @Test
+    void doitRefuserUnMessageIllisibleSansLeConsigner() {
+        // Arrange
+        RecevoirMessageCommande commande = commande("MSH|ceci n'est pas un ADT");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> reception.traiter(commande));
+    }
+
+    @Test
+    void doitMasquerLeContenuDansLaTraceDeLaCommande() {
+        // Arrange
+        RecevoirMessageCommande commande = commande(Hl7Fabrique.adt("A01", "M1").texte());
+
+        // Act
+        String trace = commande.toString();
+
+        // Assert
+        assertThat(trace).doesNotContain("Tremblay", "H-123").contains("CLINIBASE-HULL", "***");
+    }
+
+    private ReceptionVue recevoir(String contenu) {
+        return reception.traiter(commande(contenu));
+    }
+
+    private RecevoirMessageCommande commande(String contenu) {
+        return new RecevoirMessageCommande(locataire, "CLINIBASE-HULL", contenu);
+    }
+
+    private static Horloge horloge() {
+        return new Horloge() {
+            @Override
+            public Instant maintenant() {
+                return MAINTENANT;
+            }
+
+            @Override
+            public LocalDate aujourdhui() {
+                return LocalDate.parse("2026-11-02");
+            }
+        };
+    }
+
+    /** Unité de travail comptée : le traitement s'y exécute une fois par message appliqué. */
+    private final class ParTransaction implements UniteDeTravail {
+
+        @Override
+        public <T> T executer(Supplier<T> traitement) {
+            unitesDeTravail++;
+            return traitement.get();
+        }
+    }
+}

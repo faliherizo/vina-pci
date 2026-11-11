@@ -1,6 +1,10 @@
 import ecrans from "../donnees/ecrans.json" with { type: "json" };
+import mt01 from "../donnees/mt01-locataires.json" with { type: "json" };
 import mt03 from "../donnees/mt03-installations.json" with { type: "json" };
 import mt04 from "../donnees/mt04-catalogues.json" with { type: "json" };
+import mt07 from "../donnees/mt07-acces.json" with { type: "json" };
+import st01 from "../donnees/st01-messages.json" with { type: "json" };
+import st01bis from "../donnees/st01bis-resultats.json" with { type: "json" };
 import st13 from "../donnees/st13-patients.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
@@ -125,3 +129,96 @@ export const MT04 = {
     cibleRequise: texte(mt04.attendus.cibleRequise, "attendus.cibleRequise"),
   },
 };
+
+valeursAuGabarit(mt01.locataire.gabaritCode);
+exiger(/^[a-z0-9][a-z0-9#-]{1,39}$/.test(mt01.locataire.gabaritCode), "locataire.gabaritCode conforme au code de tenant");
+exiger(mt01.locataire.languesActives.includes("fr-CA"), "locataire.languesActives contient fr-CA");
+exiger(mt01.motifSuspension.trim().length >= 10, "motifSuspension d'au moins 10 caractères");
+
+export const MT01 = {
+  tenantDemo: texte(mt01.tenantDemo, "tenantDemo"),
+  locataire: {
+    gabaritCode: mt01.locataire.gabaritCode,
+    nom: texte(mt01.locataire.nom, "locataire.nom"),
+    languesActives: mt01.locataire.languesActives,
+    fuseauHoraire: texte(mt01.locataire.fuseauHoraire, "locataire.fuseauHoraire"),
+    administrateurInitial: texte(mt01.locataire.administrateurInitial, "locataire.administrateurInitial"),
+  },
+  motifSuspension: mt01.motifSuspension,
+};
+
+valeursAuGabarit(mt07.role.gabaritCode);
+valeursAuGabarit(mt07.utilisateur.gabaritSujet);
+exiger(/^[a-z0-9][a-z0-9#-]{1,39}$/.test(mt07.role.gabaritCode), "role.gabaritCode conforme au code de rôle");
+
+export const MT07 = {
+  tenant: texte(mt07.tenant, "tenant"),
+  role: { gabaritCode: mt07.role.gabaritCode, nom: texte(mt07.role.nom, "role.nom"),
+    permission: texte(mt07.role.permission, "role.permission") },
+  utilisateur: { gabaritSujet: mt07.utilisateur.gabaritSujet, nomAffiche: texte(mt07.utilisateur.nomAffiche, "utilisateur.nomAffiche") },
+  attendus: { actif: texte(mt07.attendus.actif, "attendus.actif"), toutLeTenant: texte(mt07.attendus.toutLeTenant, "attendus.toutLeTenant") },
+};
+
+export interface GabaritHl7 { readonly evenement: string; readonly segments: readonly string[] }
+
+function gabaritHl7(gabarit: GabaritHl7, nom: string): GabaritHl7 {
+  exiger(/^A\d{2}$/.test(gabarit.evenement), `messages.${nom}.evenement : événement ADT`);
+  exiger(gabarit.segments[0]?.startsWith("MSH|") === true && gabarit.segments[0].includes(`ADT^${gabarit.evenement}|{controle}|`),
+    `messages.${nom} : MSH en tête, ADT^${gabarit.evenement} et {controle} en MSH-10`);
+  exiger(gabarit.segments.some((segment) => segment.startsWith("PV1|") && segment.split("|")[19] === "{visite}"),
+    `messages.${nom} : {visite} en PV1-19`);
+  return gabarit;
+}
+
+structure(st01.installation, "installation");
+structure(st01.connecteur, "connecteur");
+valeursAuGabarit(st01.patient.gabaritDossier);
+valeursAuGabarit(st01.visite.gabaritNumero);
+exiger(/^\d{8}$/.test(st01.patient.naissance), "patient.naissance au format HL7 AAAAMMJJ");
+
+/** ST-01 — messages ADT HL7 v2 fictifs, à compléter au tir ({controle}, {dossier}, {visite}, {unite}…). */
+export const ST01 = {
+  tenant: texte(st01.tenant, "tenant"),
+  installation: st01.installation,
+  unite: { code: texte(st01.unite.code, "unite.code"), nom: texte(st01.unite.nom, "unite.nom") },
+  connecteur: { ...st01.connecteur, systemeSource: texte(st01.connecteur.systemeSource, "connecteur.systemeSource"),
+    typeDossier: texte(st01.connecteur.typeDossier, "connecteur.typeDossier"),
+    typeProvincial: texte(st01.connecteur.typeProvincial, "connecteur.typeProvincial") },
+  patient: st01.patient,
+  visite: st01.visite,
+  admission: gabaritHl7(st01.messages.admission, "admission"),
+  sortie: gabaritHl7(st01.messages.sortie, "sortie"),
+  uniteInconnue: texte(st01.uniteInconnue, "uniteInconnue"),
+  attendus: { traite: texte(st01.attendus.traite, "attendus.traite"),
+    motifUniteInconnue: texte(st01.attendus.motifUniteInconnue, "attendus.motifUniteInconnue"),
+    actif: texte(st01.attendus.actif, "attendus.actif") },
+};
+
+structure(st01bis.installation, "installation");
+structure(st01bis.connecteur, "connecteur");
+valeursAuGabarit(st01bis.patient.gabaritDossier);
+valeursAuGabarit(st01bis.resultat.gabaritIdentifiant);
+exiger(st01bis.message.segments[0]?.includes("ORU^R01|{controle}|") === true, "message : ORU^R01 et {controle} en MSH-10");
+exiger(st01bis.message.segments.some((segment) => segment.startsWith("OBR|") && segment.split("|")[3] === "{identifiant}^SIL"
+  && segment.split("|")[15] === "{specimen}" && segment.split("|")[25] === "{statut}"),
+"message : {identifiant} en OBR-3, {specimen} en OBR-15, {statut} en OBR-25");
+exiger(st01bis.message.segments.some((segment) => segment.startsWith(`OBX|1|CWE|${st01bis.codeObservation}^`)),
+  "message : OBX portant le code d'observation d'organisme");
+
+/** ST-01 bis — catalogues fixes du tenant de démonstration (désignation commune à toutes les largeurs) et ORU^R01 fictif. */
+export const ST01BIS = {
+  ...st01bis,
+  tenant: texte(st01bis.tenant, "tenant"),
+  connecteur: { ...st01bis.connecteur, systemeSource: texte(st01bis.connecteur.systemeSource, "connecteur.systemeSource") },
+  message: { evenement: "R01", segments: st01bis.message.segments } satisfies GabaritHl7,
+  attendus: { ...st01bis.attendus, motifOrganismeAbsent: texte(st01bis.attendus.motifOrganismeAbsent, "attendus.motifOrganismeAbsent") },
+};
+
+/** Message HL7 du gabarit, champs remplacés ; segments séparés par CR (HL7 v2). */
+export function messageHl7(gabarit: GabaritHl7, champs: Readonly<Record<string, string>>): string {
+  return gabarit.segments.join("\r").replace(/\{(\w+)\}/g, (_tout, champ: string) => {
+    const valeur = champs[champ];
+    exiger(valeur !== undefined, `champ HL7 {${champ}} non fourni`);
+    return valeur as string;
+  });
+}

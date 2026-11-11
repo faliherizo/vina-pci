@@ -1,0 +1,79 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { Pagination } from "../../../commun/ui/composant/Pagination";
+import { useChangerEtat } from "../../application/cas-utilisation/useCommandesAcces";
+import { useRoles, useUtilisateurs } from "../../application/cas-utilisation/useLecturesAcces";
+import type { Utilisateur } from "../../domaine/modele/Acces";
+import { TableauUtilisateurs } from "../composant/TableauUtilisateurs";
+import { ModaleAttributions } from "../modale/ModaleAttributions";
+import { ModaleNouveauRole } from "../modale/ModaleNouveauRole";
+import { ModaleNouvelUtilisateur } from "../modale/ModaleNouvelUtilisateur";
+
+type Modale = { readonly nature: "role" } | { readonly nature: "utilisateur" } | { readonly nature: "acces"; readonly utilisateur: Utilisateur };
+
+function ModaleCourante({ modale, onFermer }: { readonly modale: Modale; readonly onFermer: () => void }) {
+  switch (modale.nature) {
+    case "role":
+      return <ModaleNouveauRole onFermer={onFermer} />;
+    case "utilisateur":
+      return <ModaleNouvelUtilisateur onFermer={onFermer} />;
+    case "acces":
+      return <ModaleAttributions utilisateur={modale.utilisateur} onFermer={onFermer} />;
+  }
+}
+
+/** Rôles du tenant et leurs permissions. */
+function ListeRoles() {
+  const { t } = useTranslation();
+  const roles = useRoles();
+  if (roles.isPending) return <p role="status">{t("commun.chargement")}</p>;
+  if (roles.isError) return <AlerteErreur erreur={roles.error} />;
+  if (roles.data.length === 0) return <p>{t("identite.roles.aucun")}</p>;
+  return (
+    <ul aria-label={t("identite.roles.titre")}>
+      {roles.data.map((role) => <li key={role.id}>{`${role.code} — ${role.nom} : ${role.permissions.join(", ")}`}</li>)}
+    </ul>
+  );
+}
+
+/** Utilisateurs paginés côté serveur, avec leurs actions. */
+function ListeUtilisateurs({ onAcces }: { readonly onAcces: (utilisateur: Utilisateur) => void }) {
+  const { t } = useTranslation();
+  const [page, setPage] = useState(1);
+  const utilisateurs = useUtilisateurs(page);
+  const etat = useChangerEtat();
+  if (utilisateurs.isPending) return <p role="status">{t("commun.chargement")}</p>;
+  if (utilisateurs.isError) return <AlerteErreur erreur={utilisateurs.error} />;
+  if (utilisateurs.data.elements.length === 0) return <p>{t("identite.utilisateurs.aucun")}</p>;
+  return (
+    <>
+      {etat.isError && <AlerteErreur erreur={etat.error} />}
+      <TableauUtilisateurs utilisateurs={utilisateurs.data.elements} onAcces={onAcces}
+        onChangerEtat={(utilisateur) => etat.mutate({ utilisateur: utilisateur.id, actif: !utilisateur.estActif })} />
+      <Pagination page={utilisateurs.data.page} totalPages={utilisateurs.data.totalPages} onChanger={setPage} />
+    </>
+  );
+}
+
+/** Administration des accès du tenant (MT-07, UI-14 / UI-27) : rôles, utilisateurs, attributions. */
+export function PageAcces() {
+  const { t } = useTranslation();
+  const [modale, setModale] = useState<Modale | null>(null);
+  return (
+    <main>
+      <h1>{t("identite.titre")}</h1>
+      <section aria-labelledby="titre-roles">
+        <h2 id="titre-roles">{t("identite.roles.titre")}</h2>
+        <button type="button" onClick={() => setModale({ nature: "role" })}>{t("identite.roles.nouveau")}</button>
+        <ListeRoles />
+      </section>
+      <section aria-labelledby="titre-utilisateurs">
+        <h2 id="titre-utilisateurs">{t("identite.utilisateurs.titre")}</h2>
+        <button type="button" onClick={() => setModale({ nature: "utilisateur" })}>{t("identite.utilisateurs.nouveau")}</button>
+        <ListeUtilisateurs onAcces={(utilisateur) => setModale({ nature: "acces", utilisateur })} />
+      </section>
+      {modale !== null && <ModaleCourante modale={modale} onFermer={() => setModale(null)} />}
+    </main>
+  );
+}

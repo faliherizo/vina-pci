@@ -26,14 +26,16 @@ Les stories ci-dessous sont dérivées du Devis; elles ne remplacent pas la gril
 - Préparation déploiement : ST-10, ST-11, ST-12.
 
 Chaque dossier `ST-xx/` contient l'analyse (règles et critères vérifiables), la décision, le MCD local et la séquence propres au récit.
+
+Découpages : ST-01 = flux ADT ([fiche](ST-01/01_story_et_analyse.md), implantée le 11 novembre 2026) ; **ST-01 bis** = résultats de laboratoire ORU^R01 ([fiche](ST-01-bis/01_story_et_analyse.md), implantée le 11 novembre 2026).
 ## Épopée transverse à ajouter au backlog — Fondation multi-tenant et administration
-- MT-01 — Provisionner et gérer un tenant (console plateforme).
+- MT-01 — Provisionner et gérer un tenant (console plateforme) — [fiche](MT-01/01_story_et_analyse.md) (implantée le 11 novembre 2026 ; écran de la console : MT-01 bis).
 - MT-02 — Résoudre le contexte tenant et appliquer l'isolation sur toutes les opérations.
 - MT-03 — Administrer les installations et unités par tenant — [fiche](MT-03/01_story_et_analyse.md) (terminée, 10 novembre 2026).
 - MT-04 — Administrer les catalogues et les correspondances de codes par tenant — [fiche](MT-04/01_story_et_analyse.md) (implantée le 10 novembre 2026).
 - MT-05 — Créer, tester, approuver, publier et versionner les règles de surveillance.
 - MT-06 — Paramétrer les formulaires, workflows, menus et tableaux de bord par tenant.
-- MT-07 — Gérer utilisateurs, rôles, permissions et affectations multi-tenant.
+- MT-07 — Gérer utilisateurs, rôles, permissions et affectations multi-tenant — [fiche](MT-07/01_story_et_analyse.md) (implantée le 11 novembre 2026, fusionnée avec ST-09).
 - MT-08 — Configurer connecteurs, notifications, rapports et politiques de conservation.
 - MT-09 — Auditer, exporter, suspendre et clôturer un tenant.
 - PERF-01 — Créer le projet de performance `perf/` (JMeter, CSV, jeu de volume, verdict SLO) et mesurer chaque opération.

@@ -5,7 +5,10 @@
     "patients": "Patients",
     "typesIdentifiant": "Types d'identifiant",
     "installations": "Installations",
-    "catalogues": "Catalogues"
+    "catalogues": "Catalogues",
+    "acces": "Accès",
+    "integration": "Intégration",
+    "laboratoire": "Laboratoire"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -54,7 +57,55 @@
       "referentiel.correspondance.valeur-requise": "Choisissez la valeur du catalogue.",
       "referentiel.correspondance.collision": "Une correspondance est déjà en vigueur pour ce code source.",
       "referentiel.correspondance.remplacee": "Cette correspondance a déjà été remplacée.",
-      "organisation.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation."
+      "organisation.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "identite.role.code-invalide": "Saisissez un code de 2 à 40 caractères : minuscules, chiffres et trait d'union.",
+      "identite.role.nom-invalide": "Saisissez un nom de 2 à 100 caractères.",
+      "identite.role.permissions-invalides": "Cochez au moins une permission.",
+      "identite.role.permission-inconnue": "Une permission choisie n'existe pas.",
+      "identite.role.code-deja-utilise": "Ce code de rôle est déjà utilisé.",
+      "identite.utilisateur.sujet-invalide": "Saisissez l'identifiant de connexion, sans espace.",
+      "identite.utilisateur.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
+      "identite.utilisateur.sujet-deja-inscrit": "Cet utilisateur est déjà inscrit.",
+      "identite.attribution.role-requis": "Choisissez un rôle.",
+      "identite.attribution.role-inconnu": "Choisissez un rôle de votre organisation.",
+      "identite.attribution.installation-inconnue": "Choisissez une installation active de votre organisation.",
+      "identite.attribution.deja-existante": "Ce rôle est déjà attribué avec cette portée.",
+      "integration.connecteur.code-invalide": "Saisissez un code de 1 à 30 caractères : majuscules, chiffres, _ et -.",
+      "integration.connecteur.nom-invalide": "Saisissez un nom de 2 à 100 caractères.",
+      "integration.connecteur.systeme-invalide": "Saisissez le code du système source : majuscules, chiffres, _ et -, 1 à 30 caractères.",
+      "integration.connecteur.type-invalide": "Choisissez un type d'identifiant.",
+      "integration.connecteur.type-inconnu": "Choisissez un type d'identifiant actif de votre organisation.",
+      "integration.connecteur.installation-inconnue": "Choisissez une installation active de votre organisation.",
+      "integration.connecteur.code-deja-utilise": "Ce code de connecteur est déjà utilisé.",
+      "integration.connecteur.introuvable": "Connecteur introuvable.",
+      "integration.connecteur.desactive": "Le connecteur est désactivé.",
+      "integration.connecteur.deja-actif": "Le connecteur est déjà actif.",
+      "integration.message.illisible": "Message HL7 illisible.",
+      "integration.unite-inconnue": "Le code d'unité reçu ne correspond à aucune unité de l'installation : créez l'unité, puis faites renvoyer le message.",
+      "integration.identifiant-absent": "Le message ne porte aucun identifiant configuré pour ce connecteur.",
+      "integration.fusion-a-valider": "Fusion de dossiers à valider manuellement.",
+      "integration.evenement-non-pris-en-charge": "Événement HL7 non pris en charge.",
+      "integration.motif-inconnu": "Motif non précisé.",
+      "patient.identite.ambigue": "Plusieurs patients portent cet identifiant : rapprochement à faire manuellement.",
+      "parcours.sejour.numero-invalide": "Numéro de visite invalide.",
+      "parcours.sejour.deja-existant": "Un séjour de ce numéro de visite existe déjà dans l'installation.",
+      "parcours.sejour.introuvable": "Aucun séjour de ce numéro de visite dans l'installation.",
+      "parcours.sejour.clos": "Le séjour est déjà clos.",
+      "parcours.mouvement.chronologie-invalide": "Le mouvement est antérieur au dernier mouvement du séjour.",
+      "integration.sejour.inconnu": "Aucun séjour de ce numéro de visite dans l'installation du connecteur : faites d'abord recevoir l'admission, puis renvoyer le message.",
+      "integration.sejour.autre-patient": "Le séjour transmis appartient à un autre patient : vérification manuelle requise.",
+      "integration.resultat.statut-non-pris-en-charge": "Statut de résultat non pris en charge (P, F ou C attendu).",
+      "laboratoire.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "laboratoire.parametres.codes-invalides": "Codes invalides : au plus 20 codes distincts, composés de lettres, chiffres, point, tiret ou soulignement.",
+      "laboratoire.parametres.incomplets": "Désignez le catalogue nécessaire dans les paramètres du laboratoire, puis faites renvoyer le message.",
+      "laboratoire.correspondance.specimen-absente": "Type de spécimen sans correspondance pour ce système source : ajoutez la correspondance, puis faites renvoyer le message.",
+      "laboratoire.correspondance.organisme-absente": "Organisme sans correspondance pour ce système source : ajoutez la correspondance, puis faites renvoyer le message.",
+      "laboratoire.resultat.introuvable": "Correction d'un résultat que la plateforme n'a jamais reçu.",
+      "laboratoire.resultat.correction-attendue": "Le résultat est définitif : seule une correction (statut C) est acceptée.",
+      "laboratoire.resultat.patient-different": "Le résultat appartient à un autre patient : vérification manuelle requise.",
+      "laboratoire.resultat.versions-epuisees": "Nombre maximal de versions atteint pour ce résultat.",
+      "laboratoire.resultat.reception-concurrente": "Résultat reçu en même temps par un autre message : faites renvoyer le message.",
+      "laboratoire.resultat.origine-invalide": "Identifiant du résultat chez la source invalide."
     }
   },
   "patient": {
@@ -241,6 +292,128 @@
       "explication": "Choisissez lequel de vos catalogues fournit les types d'installation. Sans catalogue désigné, les installations n'ont pas de type.",
       "catalogue": "Catalogue des types d'installation",
       "aucun": "Aucun (installations sans type)",
+      "enregistrer": "Enregistrer les paramètres"
+    }
+  },
+  "identite": {
+    "titre": "Accès et rôles",
+    "etat": {
+      "actif": "Actif",
+      "desactive": "Désactivé"
+    },
+    "champ": {
+      "code": "Code",
+      "nom": "Nom",
+      "sujet": "Identifiant de connexion",
+      "nomAffiche": "Nom affiché"
+    },
+    "roles": {
+      "titre": "Rôles",
+      "nouveau": "Nouveau rôle",
+      "aucun": "Aucun rôle n'est défini pour votre organisation.",
+      "creation": {
+        "titre": "Nouveau rôle",
+        "aideCode": "Minuscules, chiffres et trait d'union (ex. conseillere-pci).",
+        "permissions": "Permissions accordées",
+        "enregistrer": "Enregistrer le rôle"
+      }
+    },
+    "utilisateurs": {
+      "titre": "Utilisateurs",
+      "nouveau": "Nouvel utilisateur",
+      "aucun": "Aucun utilisateur n'est inscrit.",
+      "colonne": {
+        "utilisateur": "Utilisateur",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "action": {
+        "acces": "Accès de {{nom}}",
+        "desactiver": "Désactiver {{nom}}",
+        "reactiver": "Réactiver {{nom}}"
+      },
+      "creation": {
+        "titre": "Nouvel utilisateur",
+        "aideSujet": "Identifiant attribué par votre fournisseur d'identité (sans espace).",
+        "enregistrer": "Inscrire l'utilisateur"
+      }
+    },
+    "attributions": {
+      "titre": "Accès de {{nom}}",
+      "liste": "Rôles attribués",
+      "aucune": "Aucun rôle n'est attribué à cet utilisateur.",
+      "toutLeTenant": "Toute l'organisation",
+      "retirer": "Retirer le rôle {{role}}",
+      "role": "Rôle",
+      "choisirRole": "Choisir un rôle",
+      "portee": "Portée",
+      "attribuer": "Attribuer le rôle"
+    }
+  },
+  "integration": {
+    "titre": "Intégration des systèmes sources",
+    "choisir": "Choisir",
+    "etat": {
+      "actif": "Actif",
+      "desactive": "Désactivé"
+    },
+    "champ": {
+      "code": "Code",
+      "nom": "Nom",
+      "systemeSource": "Système source",
+      "installation": "Installation émettrice",
+      "typeDossier": "Type d'identifiant du dossier (MR)",
+      "typeProvincial": "Type d'identifiant provincial (JHN)"
+    },
+    "connecteurs": {
+      "titre": "Connecteurs",
+      "nouveau": "Nouveau connecteur",
+      "aucun": "Aucun connecteur n'est configuré.",
+      "colonne": {
+        "connecteur": "Connecteur",
+        "systeme": "Système source",
+        "types": "Types d'identifiant",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "action": {
+        "desactiver": "Désactiver {{code}}",
+        "reactiver": "Réactiver {{code}}"
+      },
+      "creation": {
+        "titre": "Nouveau connecteur",
+        "aideCode": "Majuscules, chiffres, _ et - (ex. CLINIBASE-HULL) ; il figure dans l'adresse de réception.",
+        "aideSysteme": "Clé des correspondances de codes (ex. CLINIBASE).",
+        "aucunProvincial": "Aucun",
+        "enregistrer": "Enregistrer le connecteur"
+      }
+    },
+    "exceptions": {
+      "titre": "Messages en exception",
+      "aide": "Corrigez la configuration indiquée, puis faites renvoyer le message par le système source.",
+      "aucune": "Aucun message en exception.",
+      "colonne": {
+        "recuLe": "Reçu le",
+        "connecteur": "Connecteur",
+        "message": "Message",
+        "motif": "Motif"
+      }
+    }
+  },
+  "laboratoire": {
+    "titre": "Paramètres du laboratoire",
+    "aucun": "Aucun",
+    "champ": {
+      "specimens": "Catalogue des types de spécimen",
+      "organismes": "Catalogue des organismes",
+      "codes": "Codes d'observation d'organisme (OBX-3)"
+    },
+    "parametres": {
+      "titre": "Traduction des résultats reçus",
+      "explication": "Les codes reçus des laboratoires sont traduits par les correspondances du système source de chaque connecteur, dans les catalogues désignés ici. Un code sans correspondance place le message en exception.",
+      "modifier": "Modifier les paramètres",
+      "modification": "Paramètres du laboratoire",
+      "aideCodes": "Codes LOINC ou locaux des observations qui portent un organisme (ex. 11475-1), séparés par des virgules ou un par ligne ; au plus 20.",
       "enregistrer": "Enregistrer les paramètres"
     }
   }

@@ -5,7 +5,10 @@
     "patients": "Patients",
     "typesIdentifiant": "Identifier types",
     "installations": "Facilities",
-    "catalogues": "Catalogues"
+    "catalogues": "Catalogues",
+    "acces": "Access",
+    "integration": "Integration",
+    "laboratoire": "Laboratory"
   },
   "commun": {
     "chargement": "Loading…",
@@ -54,7 +57,55 @@
       "referentiel.correspondance.valeur-requise": "Choose the catalogue value.",
       "referentiel.correspondance.collision": "A mapping is already in effect for this source code.",
       "referentiel.correspondance.remplacee": "This mapping has already been replaced.",
-      "organisation.parametres.catalogue-inconnu": "Choose a catalogue of your organization."
+      "organisation.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "identite.role.code-invalide": "Enter a code of 2 to 40 characters: lowercase letters, digits and hyphen.",
+      "identite.role.nom-invalide": "Enter a name of 2 to 100 characters.",
+      "identite.role.permissions-invalides": "Check at least one permission.",
+      "identite.role.permission-inconnue": "A chosen permission does not exist.",
+      "identite.role.code-deja-utilise": "This role code is already in use.",
+      "identite.utilisateur.sujet-invalide": "Enter the sign-in identifier, without spaces.",
+      "identite.utilisateur.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "identite.utilisateur.sujet-deja-inscrit": "This user is already registered.",
+      "identite.attribution.role-requis": "Choose a role.",
+      "identite.attribution.role-inconnu": "Choose a role of your organization.",
+      "identite.attribution.installation-inconnue": "Choose an active facility of your organization.",
+      "identite.attribution.deja-existante": "This role is already assigned with this scope.",
+      "integration.connecteur.code-invalide": "Enter a code of 1 to 30 characters: uppercase letters, digits, _ and -.",
+      "integration.connecteur.nom-invalide": "Enter a name of 2 to 100 characters.",
+      "integration.connecteur.systeme-invalide": "Enter the source system code: uppercase letters, digits, _ and -, 1 to 30 characters.",
+      "integration.connecteur.type-invalide": "Choose an identifier type.",
+      "integration.connecteur.type-inconnu": "Choose an active identifier type of your organization.",
+      "integration.connecteur.installation-inconnue": "Choose an active facility of your organization.",
+      "integration.connecteur.code-deja-utilise": "This connector code is already in use.",
+      "integration.connecteur.introuvable": "Connector not found.",
+      "integration.connecteur.desactive": "The connector is deactivated.",
+      "integration.connecteur.deja-actif": "The connector is already active.",
+      "integration.message.illisible": "Unreadable HL7 message.",
+      "integration.unite-inconnue": "The unit code received matches no unit of the facility: create the unit, then have the message resent.",
+      "integration.identifiant-absent": "The message carries no identifier configured for this connector.",
+      "integration.fusion-a-valider": "Record merge to be validated manually.",
+      "integration.evenement-non-pris-en-charge": "Unsupported HL7 event.",
+      "integration.motif-inconnu": "Unspecified reason.",
+      "patient.identite.ambigue": "Several patients have this identifier: match them manually.",
+      "parcours.sejour.numero-invalide": "Invalid visit number.",
+      "parcours.sejour.deja-existant": "A stay with this visit number already exists in the facility.",
+      "parcours.sejour.introuvable": "No stay with this visit number in the facility.",
+      "parcours.sejour.clos": "The stay is already closed.",
+      "parcours.mouvement.chronologie-invalide": "The movement precedes the last movement of the stay.",
+      "integration.sejour.inconnu": "No stay with this visit number in the connector's facility: receive the admission first, then resend the message.",
+      "integration.sejour.autre-patient": "The stay belongs to another patient: manual review required.",
+      "integration.resultat.statut-non-pris-en-charge": "Unsupported result status (P, F or C expected).",
+      "laboratoire.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "laboratoire.parametres.codes-invalides": "Invalid codes: at most 20 distinct codes made of letters, digits, period, hyphen or underscore.",
+      "laboratoire.parametres.incomplets": "Designate the required catalogue in the laboratory settings, then resend the message.",
+      "laboratoire.correspondance.specimen-absente": "Specimen type without mapping for this source system: add the mapping, then resend the message.",
+      "laboratoire.correspondance.organisme-absente": "Organism without mapping for this source system: add the mapping, then resend the message.",
+      "laboratoire.resultat.introuvable": "Correction of a result the platform never received.",
+      "laboratoire.resultat.correction-attendue": "The result is final: only a correction (status C) is accepted.",
+      "laboratoire.resultat.patient-different": "The result belongs to another patient: manual review required.",
+      "laboratoire.resultat.versions-epuisees": "Maximum number of versions reached for this result.",
+      "laboratoire.resultat.reception-concurrente": "Result received at the same time by another message: resend the message.",
+      "laboratoire.resultat.origine-invalide": "Invalid source identifier of the result."
     }
   },
   "patient": {
@@ -242,6 +293,128 @@
       "catalogue": "Facility type catalogue",
       "aucun": "None (facilities without type)",
       "enregistrer": "Save the settings"
+    }
+  },
+  "identite": {
+    "titre": "Access and roles",
+    "etat": {
+      "actif": "Active",
+      "desactive": "Deactivated"
+    },
+    "champ": {
+      "code": "Code",
+      "nom": "Name",
+      "sujet": "Sign-in identifier",
+      "nomAffiche": "Display name"
+    },
+    "roles": {
+      "titre": "Roles",
+      "nouveau": "New role",
+      "aucun": "No role is defined for your organization.",
+      "creation": {
+        "titre": "New role",
+        "aideCode": "Lowercase letters, digits and hyphen (e.g. ipc-advisor).",
+        "permissions": "Granted permissions",
+        "enregistrer": "Save the role"
+      }
+    },
+    "utilisateurs": {
+      "titre": "Users",
+      "nouveau": "New user",
+      "aucun": "No user is registered.",
+      "colonne": {
+        "utilisateur": "User",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "action": {
+        "acces": "Access of {{nom}}",
+        "desactiver": "Deactivate {{nom}}",
+        "reactiver": "Reactivate {{nom}}"
+      },
+      "creation": {
+        "titre": "New user",
+        "aideSujet": "Identifier assigned by your identity provider (no spaces).",
+        "enregistrer": "Register the user"
+      }
+    },
+    "attributions": {
+      "titre": "Access of {{nom}}",
+      "liste": "Assigned roles",
+      "aucune": "No role is assigned to this user.",
+      "toutLeTenant": "Whole organization",
+      "retirer": "Remove the role {{role}}",
+      "role": "Role",
+      "choisirRole": "Choose a role",
+      "portee": "Scope",
+      "attribuer": "Assign the role"
+    }
+  },
+  "integration": {
+    "titre": "Source system integration",
+    "choisir": "Choose",
+    "etat": {
+      "actif": "Active",
+      "desactive": "Deactivated"
+    },
+    "champ": {
+      "code": "Code",
+      "nom": "Name",
+      "systemeSource": "Source system",
+      "installation": "Sending facility",
+      "typeDossier": "Record identifier type (MR)",
+      "typeProvincial": "Provincial identifier type (JHN)"
+    },
+    "connecteurs": {
+      "titre": "Connectors",
+      "nouveau": "New connector",
+      "aucun": "No connector is configured.",
+      "colonne": {
+        "connecteur": "Connector",
+        "systeme": "Source system",
+        "types": "Identifier types",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "action": {
+        "desactiver": "Deactivate {{code}}",
+        "reactiver": "Reactivate {{code}}"
+      },
+      "creation": {
+        "titre": "New connector",
+        "aideCode": "Uppercase letters, digits, _ and - (e.g. CLINIBASE-HULL); it appears in the receiving address.",
+        "aideSysteme": "Key of the code mappings (e.g. CLINIBASE).",
+        "aucunProvincial": "None",
+        "enregistrer": "Save the connector"
+      }
+    },
+    "exceptions": {
+      "titre": "Messages in exception",
+      "aide": "Correct the configuration shown, then have the source system resend the message.",
+      "aucune": "No message in exception.",
+      "colonne": {
+        "recuLe": "Received",
+        "connecteur": "Connector",
+        "message": "Message",
+        "motif": "Reason"
+      }
+    }
+  },
+  "laboratoire": {
+    "titre": "Laboratory settings",
+    "aucun": "None",
+    "champ": {
+      "specimens": "Specimen type catalogue",
+      "organismes": "Organism catalogue",
+      "codes": "Organism observation codes (OBX-3)"
+    },
+    "parametres": {
+      "titre": "Translation of received results",
+      "explication": "Codes received from laboratories are translated by the mappings of each connector's source system, in the catalogues designated here. A code without a mapping puts the message in exception.",
+      "modifier": "Edit settings",
+      "modification": "Laboratory settings",
+      "aideCodes": "LOINC or local codes of the observations that carry an organism (e.g. 11475-1), separated by commas or one per line; at most 20.",
+      "enregistrer": "Save settings"
     }
   }
 }

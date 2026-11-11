@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.organisation.application.port.InstallationLecture;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
+import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
 import org.springframework.stereotype.Component;
 
@@ -27,5 +28,11 @@ public class RepertoireInstallationsAdaptateur implements RepertoireInstallation
     public Optional<InstallationVue> installation(LocataireId locataire, String installationId) {
         return installations.parIdentifiant(locataire, new InstallationId(UUID.fromString(installationId)),
                 horloge.aujourdhui());
+    }
+
+    @Override
+    public Optional<UniteVue> unite(LocataireId locataire, String installationId, String codeUnite) {
+        return installations.unites(locataire, new InstallationId(UUID.fromString(installationId))).stream()
+                .filter(unite -> unite.code().equals(codeUnite)).findFirst();
     }
 }

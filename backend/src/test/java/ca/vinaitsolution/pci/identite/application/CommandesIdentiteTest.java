@@ -1,0 +1,236 @@
+package ca.vinaitsolution.pci.identite.application;
+
+import ca.vinaitsolution.pci.commun.application.vue.PermissionsEffectivesVue;
+import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.identite.application.commande.AttribuerRoleCommande;
+import ca.vinaitsolution.pci.identite.application.commande.CreerRoleCommande;
+import ca.vinaitsolution.pci.identite.application.commande.DesactiverUtilisateurCommande;
+import ca.vinaitsolution.pci.identite.application.commande.InscrireUtilisateurCommande;
+import ca.vinaitsolution.pci.identite.application.commande.ReactiverUtilisateurCommande;
+import ca.vinaitsolution.pci.identite.application.commande.RetirerAttributionCommande;
+import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.AttribuerRoleGestionnaire;
+import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.ChangerEtatUtilisateurGestionnaire;
+import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.CreerRoleGestionnaire;
+import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.InscrireUtilisateurGestionnaire;
+import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.RetirerAttributionGestionnaire;
+import ca.vinaitsolution.pci.identite.application.validator.AttribuerRoleValidator;
+import ca.vinaitsolution.pci.identite.application.validator.CreerRoleValidator;
+import ca.vinaitsolution.pci.identite.domaine.entite.Role;
+import ca.vinaitsolution.pci.identite.domaine.entite.Utilisateur;
+import ca.vinaitsolution.pci.identite.domaine.exception.AttributionIntrouvable;
+import ca.vinaitsolution.pci.identite.domaine.exception.UtilisateurIntrouvable;
+import ca.vinaitsolution.pci.identite.domaine.valeur.AttributionId;
+import ca.vinaitsolution.pci.identite.domaine.valeur.RoleId;
+import ca.vinaitsolution.pci.identite.domaine.valeur.UtilisateurId;
+import ca.vinaitsolution.pci.identite.doublure.IdentiteFabrique;
+import ca.vinaitsolution.pci.identite.doublure.IdentiteMemoire;
+import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+/** Gestionnaires de l'administration des accès (MT-07) contre la doublure en mémoire. */
+class CommandesIdentiteTest {
+
+    private static final UUID HULL = UUID.randomUUID();
+    private final LocataireId locataire = new LocataireId(UUID.randomUUID());
+    private final IdentiteMemoire memoire = new IdentiteMemoire();
+    private final CreerRoleGestionnaire creationRole = new CreerRoleGestionnaire(
+            new CreerRoleValidator(() -> Set.of("patient.lire", "organisation.lire")), memoire, UUID::randomUUID);
+    private final InscrireUtilisateurGestionnaire inscription = new InscrireUtilisateurGestionnaire(memoire, UUID::randomUUID);
+    private final ChangerEtatUtilisateurGestionnaire etat = new ChangerEtatUtilisateurGestionnaire(memoire);
+    private final AttribuerRoleGestionnaire attribution = new AttribuerRoleGestionnaire(
+            new AttribuerRoleValidator(memoire, memoire, (tenant, installation) -> installation.equals(HULL.toString())),
+            memoire, UUID::randomUUID);
+    private final RetirerAttributionGestionnaire retrait = new RetirerAttributionGestionnaire(memoire);
+
+    @Test
+    void doitCreerUnRoleAuxPermissionsConnues() {
+        // Act
+        RoleId id = creationRole.traiter(new CreerRoleCommande(locataire, "conseillere-pci", "Conseillère PCI",
+                Set.of("patient.lire")));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(role -> role.permissions().codes())
+                .isEqualTo(Set.of("patient.lire"));
+    }
+
+    @Test
+    void doitRefuserUnePermissionInconnueDuLogiciel() {
+        // Arrange
+        CreerRoleCommande commande = new CreerRoleCommande(locataire, "conseillere-pci", "Conseillère PCI",
+                Set.of("patient.lire", "patient.tout"));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationRole.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asList()
+                .containsExactly(new ErreurChamp("permissions", "identite.role.permission-inconnue"));
+    }
+
+    @Test
+    void doitRapporterTousLesChampsInvalidesDuRoleEnUnePasse() {
+        // Arrange
+        CreerRoleCommande commande = new CreerRoleCommande(locataire, "X", "", Set.of());
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationRole.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asList().extracting(erreur -> ((ErreurChamp) erreur).champ())
+                .containsExactly("code", "nom", "permissions");
+    }
+
+    @Test
+    void doitInscrireUnUtilisateurActif() {
+        // Act
+        UtilisateurId id = inscription.traiter(new InscrireUtilisateurCommande(locataire, "jtremblay", "Jeanne Tremblay"));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(Utilisateur::estActif).isEqualTo(true);
+    }
+
+    @Test
+    void doitRapporterLeSujetEtLeNomInvalidesEnUnePasse() {
+        // Arrange
+        InscrireUtilisateurCommande commande = new InscrireUtilisateurCommande(locataire, " ", "J");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> inscription.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asList().extracting(erreur -> ((ErreurChamp) erreur).champ())
+                .containsExactly("sujet", "nomAffiche");
+    }
+
+    @Test
+    void doitDesactiverPuisReactiverUnUtilisateur() {
+        // Arrange
+        Utilisateur utilisateur = utilisateur();
+        etat.traiter(new DesactiverUtilisateurCommande(locataire, utilisateur.id()));
+
+        // Act
+        etat.traiter(new ReactiverUtilisateurCommande(locataire, utilisateur.id()));
+
+        // Assert
+        assertThat(memoire.charger(locataire, utilisateur.id())).get().extracting(Utilisateur::estActif).isEqualTo(true);
+    }
+
+    @Test
+    void doitRefuserDeDesactiverUnUtilisateurInconnu() {
+        // Arrange
+        DesactiverUtilisateurCommande commande = new DesactiverUtilisateurCommande(locataire,
+                new UtilisateurId(UUID.randomUUID()));
+
+        // Act & Assert
+        assertThatExceptionOfType(UtilisateurIntrouvable.class).isThrownBy(() -> etat.traiter(commande));
+    }
+
+    @Test
+    void doitRefuserDeReactiverUnUtilisateurInconnu() {
+        // Arrange
+        ReactiverUtilisateurCommande commande = new ReactiverUtilisateurCommande(locataire,
+                new UtilisateurId(UUID.randomUUID()));
+
+        // Act & Assert
+        assertThatExceptionOfType(UtilisateurIntrouvable.class).isThrownBy(() -> etat.traiter(commande));
+    }
+
+    @Test
+    void doitAttribuerUnRolePourUneInstallationActive() {
+        // Arrange
+        Utilisateur utilisateur = utilisateur();
+        Role role = role();
+
+        // Act
+        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, utilisateur.id(), role.id(),
+                Optional.of(HULL)));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(trouvee -> trouvee.portee().installation())
+                .isEqualTo(Optional.of(HULL));
+    }
+
+    @Test
+    void doitRefuserUneInstallationInconnueOuFermee() {
+        // Arrange
+        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, utilisateur().id(), role().id(),
+                Optional.of(UUID.randomUUID()));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> attribution.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asList()
+                .containsExactly(new ErreurChamp("installationId", "identite.attribution.installation-inconnue"));
+    }
+
+    @Test
+    void doitRefuserUnRoleInconnu() {
+        // Arrange
+        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, utilisateur().id(),
+                new RoleId(UUID.randomUUID()), Optional.empty());
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> attribution.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asList()
+                .containsExactly(new ErreurChamp("roleId", "identite.attribution.role-inconnu"));
+    }
+
+    @Test
+    void doitRefuserUnUtilisateurInconnuPourLAttribution() {
+        // Arrange
+        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, new UtilisateurId(UUID.randomUUID()),
+                role().id(), Optional.empty());
+
+        // Act & Assert
+        assertThatExceptionOfType(UtilisateurIntrouvable.class).isThrownBy(() -> attribution.traiter(commande));
+    }
+
+    @Test
+    void doitRetirerUneAttributionDeLUtilisateur() {
+        // Arrange
+        Utilisateur utilisateur = utilisateur();
+        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, utilisateur.id(), role().id(),
+                Optional.empty()));
+
+        // Act
+        retrait.traiter(new RetirerAttributionCommande(locataire, utilisateur.id(), id));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).isEmpty();
+    }
+
+    @Test
+    void doitRefuserDeRetirerLAttributionDUnAutreUtilisateur() {
+        // Arrange
+        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, utilisateur().id(), role().id(),
+                Optional.empty()));
+        RetirerAttributionCommande commande = new RetirerAttributionCommande(locataire,
+                new UtilisateurId(UUID.randomUUID()), id);
+
+        // Act & Assert
+        assertThatExceptionOfType(AttributionIntrouvable.class).isThrownBy(() -> retrait.traiter(commande));
+    }
+
+    @Test
+    void doitRendreAucunePermissionPourUneVueVide() {
+        // Act
+        PermissionsEffectivesVue aucune = PermissionsEffectivesVue.aucune();
+
+        // Assert
+        assertThat(aucune.toutesPortees()).isEmpty();
+        assertThat(aucune.installationsAutorisees("patient.lire")).contains(Set.of());
+    }
+
+    private Utilisateur utilisateur() {
+        Utilisateur utilisateur = IdentiteFabrique.utilisateur(locataire, "jtremblay-" + UUID.randomUUID());
+        memoire.ajouter(utilisateur);
+        return utilisateur;
+    }
+
+    private Role role() {
+        Role role = IdentiteFabrique.role(locataire, "r" + UUID.randomUUID().toString().substring(0, 8), "patient.lire");
+        memoire.ajouter(role);
+        return role;
+    }
+}

@@ -19,6 +19,21 @@
       "nom": "Catalogues et correspondances",
       "chemin": "/administration/catalogues",
       "titre": "Catalogues et correspondances"
+    },
+    {
+      "nom": "Accès et rôles",
+      "chemin": "/administration/acces",
+      "titre": "Accès et rôles"
+    },
+    {
+      "nom": "Intégration des systèmes sources",
+      "chemin": "/administration/integration",
+      "titre": "Intégration des systèmes sources"
+    },
+    {
+      "nom": "Paramètres du laboratoire",
+      "chemin": "/administration/laboratoire",
+      "titre": "Paramètres du laboratoire"
     }
   ]
 }

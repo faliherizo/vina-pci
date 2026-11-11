@@ -36,7 +36,7 @@ Exécutée dans le tenant établi par le jeton ; listes, règles, rôles et para
 
 | Élément | Résultat |
 |---|---|
-| Verdict | **Fusionnée avec MT-07** |
+| Verdict | **Fusionnée avec MT-07** — fiche de référence : [MT-07](../MT-07/01_story_et_analyse.md) (CA-2 corrigé, amorçage ajouté) |
 | Constats | Même périmètre que MT-07. |
 | Tests E2E (données JSON) | Attribution d'un rôle limité à une installation (`e2e/donnees/mt07-acces.json`). |
 | Tests de performance (JMeter, données CSV) | Résolution des droits par requête (L1). |

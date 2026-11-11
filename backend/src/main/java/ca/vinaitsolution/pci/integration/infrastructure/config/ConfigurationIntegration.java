@@ -1,0 +1,91 @@
+package ca.vinaitsolution.pci.integration.infrastructure.config;
+
+import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ChangerEtatConnecteurGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CreerConnecteurGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
+import ca.vinaitsolution.pci.integration.application.port.IntegrationLecture;
+import ca.vinaitsolution.pci.integration.application.port.UniteDeTravail;
+import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerConnecteursGestionnaire;
+import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerExceptionsGestionnaire;
+import ca.vinaitsolution.pci.integration.domaine.port.ConnecteurRepository;
+import ca.vinaitsolution.pci.integration.domaine.port.MessageRepository;
+import ca.vinaitsolution.pci.laboratoire.application.port.ReceptionResultats;
+import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
+import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
+import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class ConfigurationIntegration {
+
+    @Bean
+    CreerConnecteurGestionnaire creerConnecteurGestionnaire(ConnecteurRepository connecteurs,
+                                                            RepertoireInstallations installations,
+                                                            TypeIdentifiantLecture types,
+                                                            GenerateurIdentifiant generateur) {
+        return new CreerConnecteurGestionnaire(connecteurs, installations, types, generateur);
+    }
+
+    @Bean
+    ChangerEtatConnecteurGestionnaire changerEtatConnecteurGestionnaire(ConnecteurRepository connecteurs) {
+        return new ChangerEtatConnecteurGestionnaire(connecteurs);
+    }
+
+    @Bean
+    JournalMessagesGestionnaire journalMessagesGestionnaire(MessageRepository messages, GenerateurIdentifiant generateur,
+                                                            Horloge horloge) {
+        return new JournalMessagesGestionnaire(messages, generateur, horloge);
+    }
+
+    @Bean
+    RapprochementPatientGestionnaire rapprochementPatientGestionnaire(RepertoirePatients patients) {
+        return new RapprochementPatientGestionnaire(patients);
+    }
+
+    @Bean
+    TraitementAdtGestionnaire traitementAdtGestionnaire(RepertoireInstallations installations,
+                                                        RapprochementPatientGestionnaire rapprochement,
+                                                        EnregistrementParcours parcours) {
+        return new TraitementAdtGestionnaire(installations, rapprochement, parcours);
+    }
+
+    @Bean
+    TraitementOruGestionnaire traitementOruGestionnaire(RapprochementPatientGestionnaire rapprochement,
+                                                        RepertoireSejours sejours, ReceptionResultats resultats) {
+        return new TraitementOruGestionnaire(rapprochement, sejours, resultats);
+    }
+
+    @Bean
+    TraitementMessageGestionnaire traitementMessageGestionnaire(TraitementAdtGestionnaire adt,
+                                                                TraitementOruGestionnaire oru) {
+        return new TraitementMessageGestionnaire(adt, oru);
+    }
+
+    @Bean
+    RecevoirMessageGestionnaire recevoirMessageGestionnaire(ConnecteurRepository connecteurs,
+                                                            JournalMessagesGestionnaire journal,
+                                                            TraitementMessageGestionnaire traitement,
+                                                            UniteDeTravail uniteDeTravail) {
+        return new RecevoirMessageGestionnaire(connecteurs, journal, traitement, uniteDeTravail);
+    }
+
+    @Bean
+    ListerConnecteursGestionnaire listerConnecteursGestionnaire(IntegrationLecture lecture) {
+        return new ListerConnecteursGestionnaire(lecture);
+    }
+
+    @Bean
+    ListerExceptionsGestionnaire listerExceptionsGestionnaire(IntegrationLecture lecture) {
+        return new ListerExceptionsGestionnaire(lecture);
+    }
+}

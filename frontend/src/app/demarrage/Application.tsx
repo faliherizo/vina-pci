@@ -3,6 +3,9 @@ import type { i18n } from "i18next";
 import { useState, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { ContexteSession } from "../../commun/application/cas-utilisation/useSession";
+import { ContexteAcces } from "../../identite/application/cas-utilisation/useAccesGateway";
+import { ContexteIntegration } from "../../integration/application/cas-utilisation/useIntegrationGateway";
+import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisation/useLaboratoireGateway";
 import { ContexteOrganisation } from "../../organisation/application/cas-utilisation/useOrganisationGateway";
 import { ContextePatient } from "../../patient/application/cas-utilisation/usePatientGateway";
 import { ContexteCatalogues } from "../../referentiel/application/cas-utilisation/useCataloguesGateway";
@@ -25,7 +28,13 @@ export function Application({ dependances, i18n, children }: Proprietes) {
           <ContextePatient.Provider value={dependances.patients}>
             <ContexteTypesIdentifiant.Provider value={dependances.typesIdentifiant}>
               <ContexteOrganisation.Provider value={dependances.organisation}>
-                <ContexteCatalogues.Provider value={dependances.catalogues}>{children}</ContexteCatalogues.Provider>
+                <ContexteCatalogues.Provider value={dependances.catalogues}>
+                  <ContexteAcces.Provider value={dependances.acces}>
+                    <ContexteIntegration.Provider value={dependances.integration}>
+                      <ContexteLaboratoire.Provider value={dependances.laboratoire}>{children}</ContexteLaboratoire.Provider>
+                    </ContexteIntegration.Provider>
+                  </ContexteAcces.Provider>
+                </ContexteCatalogues.Provider>
               </ContexteOrganisation.Provider>
             </ContexteTypesIdentifiant.Provider>
           </ContextePatient.Provider>

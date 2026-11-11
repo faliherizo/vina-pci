@@ -3,7 +3,13 @@
 # contexte, seul le schéma s'applique. Aucune donnée propre à un client n'est versionnée ici (ADR 0005).
 databaseChangeLog:
   - include:
+      file: locataire/locataire.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
       file: organisation/organisation.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: identite/identite.changelog.yaml
       relativeToChangelogFile: true
   - include:
       file: referentiel/referentiel.changelog.yaml
@@ -13,4 +19,13 @@ databaseChangeLog:
       relativeToChangelogFile: true
   - include:
       file: audit/audit.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: parcours/parcours.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: integration/integration.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: laboratoire/laboratoire.changelog.yaml
       relativeToChangelogFile: true

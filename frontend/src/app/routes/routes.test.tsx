@@ -47,4 +47,28 @@ describe("routes", () => {
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Catalogues et correspondances" })).toBeInTheDocument();
   });
+
+  it("mène à l'administration des accès depuis la navigation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/patients");
+
+    // Act
+    await utilisateur.click(screen.getByRole("link", { name: "Accès" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Accès et rôles" })).toBeInTheDocument();
+  });
+
+  it("mène à l'intégration des systèmes sources depuis la navigation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/patients");
+
+    // Act
+    await utilisateur.click(screen.getByRole("link", { name: "Intégration" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Intégration des systèmes sources" })).toBeInTheDocument();
+  });
 });

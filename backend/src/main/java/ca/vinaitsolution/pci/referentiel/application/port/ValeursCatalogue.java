@@ -23,4 +23,10 @@ public interface ValeursCatalogue {
 
     @ReferentielBorne
     List<ValeurCatalogueVue> valeurs(LocataireId locataire, String catalogueId);
+
+    /**
+     * Valeur cible de la correspondance en vigueur ce jour pour ce code d'un système source, dans le catalogue de cet
+     * identifiant (MT-04, règle 7) : vide si rien ne correspond, jamais d'erreur — l'appelant décide de l'exception.
+     */
+    Optional<ValeurCatalogueVue> resoudre(LocataireId locataire, String catalogueId, String systemeSource, String codeSource);
 }

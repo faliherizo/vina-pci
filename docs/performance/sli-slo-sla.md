@@ -37,6 +37,21 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/patients/{id}` | L1 | 150 ms | 1 util. : 146 ms ✔ · nominal : 552 ms ✘ (poste saturé) |
 | `POST /api/v1/patients/recherches` | L2 | 300 ms | 1 util. : 172 ms ✔ · nominal : 642 ms ✘ (poste saturé) — était 22 s avant correctif |
 | `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | E1 | 500 ms | 1 util. : 265 ms ✔ · nominal : 982 ms ✘ (poste saturé) |
+| `GET /api/v1/plateforme/locataires` | L2 | 300 ms | à mesurer (MT-01, fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}` | L1 | 150 ms | à mesurer (MT-01, fin de semaine) |
+| `POST /api/v1/plateforme/locataires` | E1 | 500 ms | à mesurer (MT-01, fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/suspension` | E1 | 500 ms | à mesurer (MT-01, fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/reactivation` | E1 | 500 ms | à mesurer (MT-01, fin de semaine) |
+| `GET /api/v1/acces/permissions` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
+| `GET /api/v1/acces/roles` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
+| `POST /api/v1/acces/roles` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
+| `GET /api/v1/acces/utilisateurs` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/desactivation` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/reactivation` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
+| `GET /api/v1/acces/utilisateurs/{id}/attributions` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/attributions` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ (MT-03) |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ (MT-03) |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ (MT-03) |
@@ -55,6 +70,16 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/referentiels/catalogues/{id}/correspondances` | E1 | 500 ms | 1 util. : 27 ms ✔ · nominal : 85 ms ✔ (MT-04) |
 | `POST /api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 85 ms ✔ (MT-04) |
 | `GET /api/v1/referentiels/resolutions` | L1 | 150 ms | 1 util. : 11 ms ✔ · nominal : 37 ms ✔ (MT-04) |
+| `POST /api/v1/integration/connecteurs/{code}/messages` | E1 | 500 ms | à mesurer (ST-01, fin de semaine) — chemin chaud de l’interface |
+| `GET /api/v1/integration/connecteurs` | L2 | 300 ms | à mesurer (ST-01, fin de semaine) |
+| `POST /api/v1/integration/connecteurs` | E1 | 500 ms | à mesurer (ST-01, fin de semaine) |
+| `POST /api/v1/integration/connecteurs/{id}/desactivation` | E1 | 500 ms | à mesurer (ST-01, fin de semaine) |
+| `POST /api/v1/integration/connecteurs/{id}/reactivation` | E1 | 500 ms | à mesurer (ST-01, fin de semaine) |
+| `GET /api/v1/integration/exceptions` | L2 | 300 ms | à mesurer (ST-01, fin de semaine) |
+| `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (ST-01, fin de semaine) |
+| `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (ST-01 bis, fin de semaine) |
+| `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (ST-01 bis, fin de semaine) |
+| `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (ST-01 bis, fin de semaine) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

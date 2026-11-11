@@ -1,0 +1,156 @@
+package ca.vinaitsolution.pci.integration.doublure;
+
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.laboratoire.application.port.ReceptionResultats;
+import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatRecuVue;
+import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
+import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
+import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
+import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
+import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
+import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
+import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
+import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
+import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
+import ca.vinaitsolution.pci.referentiel.application.vue.TypeIdentifiantVue;
+import ca.vinaitsolution.pci.referentiel.domaine.valeur.TypeIdentifiantId;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+/** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire), observables par les tests. */
+public final class PortsVoisinsFixes implements RepertoireInstallations, RepertoirePatients, EnregistrementParcours,
+        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats {
+
+    public static final String PATIENT_INSCRIT = UUID.randomUUID().toString();
+
+    private final Map<String, InstallationVue> installations = new HashMap<>();
+    private final Map<String, UniteVue> unites = new HashMap<>();
+    private final Map<String, List<String>> patients = new HashMap<>();
+    private final List<PatientSourceVue> inscrits = new ArrayList<>();
+    private final List<AdmissionVue> admissions = new ArrayList<>();
+    private final List<PassageVue> passages = new ArrayList<>();
+    private final Map<String, TypeIdentifiantVue> types = new HashMap<>();
+    private Optional<Supplier<RuntimeException>> refusParcours = Optional.empty();
+    private final Map<String, SejourRefVue> sejours = new HashMap<>();
+    private final List<ResultatRecuVue> resultats = new ArrayList<>();
+    private Optional<Supplier<RuntimeException>> refusLaboratoire = Optional.empty();
+
+    public void sejour(UUID installation, String numero, SejourRefVue sejour) {
+        sejours.put(installation + "/" + numero, sejour);
+    }
+
+    public void refuserLesResultats(Supplier<RuntimeException> refus) {
+        refusLaboratoire = Optional.of(refus);
+    }
+
+    @Override
+    public Optional<SejourRefVue> parNumero(LocataireId locataire, String installationId, String numeroVisite) {
+        return Optional.ofNullable(sejours.get(installationId + "/" + numeroVisite));
+    }
+
+    @Override
+    public void recevoir(LocataireId locataire, ResultatRecuVue resultat) {
+        refusLaboratoire.ifPresent(refus -> {
+            throw refus.get();
+        });
+        resultats.add(resultat);
+    }
+
+    public List<ResultatRecuVue> resultats() {
+        return List.copyOf(resultats);
+    }
+
+    public void type(String code, boolean actif) {
+        types.put(code, new TypeIdentifiantVue(UUID.randomUUID(), code, Map.of("fr-CA", code), "LOCATAIRE", "AUCUNE",
+                Optional.empty(), "MODEREE", 2, true, false, actif, Optional.empty()));
+    }
+
+    public void installation(UUID id, boolean active) {
+        installations.put(id.toString(), new InstallationVue(id, "HULL", "Hôpital de Hull", LocalDate.parse("2020-01-01"),
+                Optional.empty(), active, Optional.empty()));
+    }
+
+    public UUID unite(UUID installation, String code) {
+        UUID id = UUID.randomUUID();
+        unites.put(installation + "/" + code, new UniteVue(id, installation, code, "Unité " + code));
+        return id;
+    }
+
+    public void patient(String codeType, String valeur, String... identifiants) {
+        patients.put(codeType + "/" + valeur, List.of(identifiants));
+    }
+
+    public void refuserLeParcours(Supplier<RuntimeException> refus) {
+        refusParcours = Optional.of(refus);
+    }
+
+    @Override
+    public Optional<InstallationVue> installation(LocataireId locataire, String installationId) {
+        return Optional.ofNullable(installations.get(installationId));
+    }
+
+    @Override
+    public Optional<UniteVue> unite(LocataireId locataire, String installationId, String codeUnite) {
+        return Optional.ofNullable(unites.get(installationId + "/" + codeUnite));
+    }
+
+    @Override
+    public List<String> rapprocher(LocataireId locataire, String codeType, String valeur) {
+        return patients.getOrDefault(codeType + "/" + valeur, List.of());
+    }
+
+    @Override
+    public String inscrire(LocataireId locataire, PatientSourceVue patient) {
+        inscrits.add(patient);
+        return PATIENT_INSCRIT;
+    }
+
+    @Override
+    public void admettre(LocataireId locataire, AdmissionVue admission) {
+        refusParcours.ifPresent(refus -> {
+            throw refus.get();
+        });
+        admissions.add(admission);
+    }
+
+    @Override
+    public void passer(LocataireId locataire, PassageVue passage) {
+        passages.add(passage);
+    }
+
+    @Override
+    public List<TypeIdentifiantVue> lister(LocataireId locataire, boolean actifsSeulement) {
+        return List.copyOf(types.values());
+    }
+
+    @Override
+    public Optional<TypeIdentifiantVue> parCode(LocataireId locataire, String code) {
+        return Optional.ofNullable(types.get(code));
+    }
+
+    @Override
+    public Optional<TypeIdentifiantVue> parIdentifiant(LocataireId locataire, TypeIdentifiantId id) {
+        return types.values().stream().filter(type -> type.id().equals(id.valeur())).findFirst();
+    }
+
+    public List<PatientSourceVue> inscrits() {
+        return List.copyOf(inscrits);
+    }
+
+    public List<AdmissionVue> admissions() {
+        return List.copyOf(admissions);
+    }
+
+    public List<PassageVue> passages() {
+        return List.copyOf(passages);
+    }
+}

@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** MT-CA-6 et MT-CA-8 : isolation vérifiée dans le catalogue PostgreSQL, pas seulement dans le code. */
 class InspectionCatalogueTest extends IntegrationPostgres {
 
-    private static final String SCHEMAS = "('organisation', 'referentiel', 'patient', 'audit')";
+    private static final String SCHEMAS = "('locataire', 'organisation', 'referentiel', 'patient', 'audit')";
 
     @Test
     void doitForcerLaRlsSurChaqueTableMetier() {
@@ -51,6 +51,16 @@ class InspectionCatalogueTest extends IntegrationPostgres {
         // Assert
         assertThat(role).containsEntry("rolsuper", false).containsEntry("rolbypassrls", false)
                 .containsEntry("tables_possedees", 0L);
+    }
+
+    @Test
+    void doitReserverLaPorteePlateformeAuSeulRegistreDesTenants() {
+        // Act
+        List<String> tables = proprietaire().sql("SELECT c.relname FROM pg_policy p JOIN pg_class c ON c.oid = p.polrelid "
+                + "WHERE pg_get_expr(p.polqual, p.polrelid) LIKE '%app.portee%'").query(String.class).list();
+
+        // Assert
+        assertThat(tables).containsExactly("locataire");
     }
 
     @Test

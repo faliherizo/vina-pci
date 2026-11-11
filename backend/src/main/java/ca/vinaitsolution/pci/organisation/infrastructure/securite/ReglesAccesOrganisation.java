@@ -1,18 +1,26 @@
 package ca.vinaitsolution.pci.organisation.infrastructure.securite;
 
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ReglesAcces;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.PermissionOrganisation;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
+
 /** Matrice route × permission du module organisation (ADR 0007). */
 @Component
 public class ReglesAccesOrganisation implements ReglesAcces {
 
-    public static final String LIRE = "organisation.lire";
-    public static final String ADMINISTRER = "organisation.administrer";
+    public static final String LIRE = PermissionOrganisation.LIRE.code();
+    public static final String ADMINISTRER = PermissionOrganisation.ADMINISTRER.code();
     static final String INSTALLATIONS = "/api/v1/installations";
+
+    @Override
+    public Set<String> permissions() {
+        return Set.of(LIRE, ADMINISTRER);
+    }
 
     @Override
     public void appliquer(

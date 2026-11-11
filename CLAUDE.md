@@ -57,14 +57,13 @@ PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm 
 
 ## Architecture — règles non négociables
 
-1. **Un module = un contexte métier** : `commun`, `referentiel`, `patient`, `audit`, `organisation` (livrés) ; `locataire`, `identite`,
-   `configuration`, `parcours`, `precaution`, `laboratoire`, `surveillance`, `eclosion`, `alerte`,
-   `integration`, `analytique` (à venir).
+1. **Un module = un contexte métier** : `commun`, `referentiel`, `patient`, `audit`, `organisation`, `locataire`, `identite`, `parcours`,
+   `integration`, `laboratoire` (livrés) ; `configuration`, `precaution`, `surveillance`, `eclosion`, `alerte`, `analytique` (à venir).
 2. **Une responsabilité = un paquet** ([ADR 0002](docs/adr/0002-ddd-clean-architecture-paquets.md)) :
    ```
    <module>/domaine/{entite, valeur, evenement, exception, service, politique, fabrique, port}
    <module>/application/{commande, commande/gestionnaire, requete, requete/gestionnaire, vue, critere, validator, port, mappeur}
-   <module>/infrastructure/{persistance/{adaptateur, enregistrement, mappeur, sql}, <externe>/adaptateur, securite, evenement,
+   <module>/infrastructure/{persistance/{adaptateur, depot, enregistrement, jpa, mappeur, sql}, <externe>/adaptateur, securite, evenement,
                             proprietes, config}
    <module>/api/{controller, dto, mappeur, traducteur}
    frontend <module>/{domaine/{modele, regle, erreur}, application/{port, cas-utilisation, cle},
@@ -77,11 +76,19 @@ PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm 
 5. **Isolation des modules** : un module ne dépend d'un autre que par ses `application.port`, `application.vue` et
    `domaine.evenement` ; un événement publié n'expose que des types neutres (UUID, texte).
 6. **Horloge, identifiants, aléatoire injectés** (`Horloge`, `GenerateurIdentifiant`).
+6 bis. **Persistance** ([ADR 0009](docs/adr/0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md)) : nouvelles stories en
+   **Spring Data JPA + Hibernate** (entités `…Jpa` en infrastructure, interfaces `…Depot`, adaptateur transactionnel qui
+   appelle `PorteeLocataire`, `ddl-auto: none`) ;
+   modules livrés en `JdbcClient` jusqu'à leur migration.
 7. **Objets valeur** plutôt que primitifs ; records immuables ; exceptions métier à `code` stable ; erreurs RFC 9457.
 8. **Sécurité en refus par défaut** : toute route est déclarée dans `ReglesAcces<Module>` avec sa permission ; le reste est `denyAll`.
-   Permissions définies par le code, rôles définis par le tenant ([ADR 0007](docs/adr/0007-permissions-codees-roles-configurables.md)).
-9. **Multi-tenant** ([ADR 0004](docs/adr/0004-multi-locataire-base-partagee-rls.md)) : tenant issu du jeton (revendication
-   `locataire`), jamais d'un en-tête ; chaque agrégat porte un `LocataireId`, chaque port de données le reçoit ; chaque table a
+   Permissions définies par le code (déclarées par chaque `ReglesAcces#permissions`), rôles définis par le tenant
+   ([ADR 0007](docs/adr/0007-permissions-codees-roles-configurables.md)) et **résolues côté serveur à chaque requête** (MT-07) :
+   la revendication `permissions` d'un jeton de tenant est ignorée ; une donnée d'installation se filtre par `PorteeUtilisateur`.
+9. **Multi-tenant** ([ADR 0004](docs/adr/0004-multi-locataire-base-partagee-rls.md), [ADR 0011](docs/adr/0011-portee-plateforme-et-registre-des-tenants.md)) :
+   tenant issu du jeton (revendication `locataire`), jamais d'un en-tête ; tenant **inscrit et actif** au registre, sinon 401 ;
+   console de l'éditeur = jeton `portee: plateforme` limité aux permissions `plateforme.*`, portée plateforme réservée au module
+   `locataire` ; chaque agrégat porte un `LocataireId`, chaque port de données le reçoit ; chaque table a
    `locataire_id NOT NULL`, clé primaire `(locataire_id, id)`, RLS **forcée** ; chaque adaptateur appelle `PorteeLocataire` ;
    autre tenant → 404.
 10. **Aucune référence fonctionnelle figée** ([ADR 0005](docs/adr/0005-configuration-dynamique-par-catalogues.md)) : listes, règles,
@@ -106,6 +113,15 @@ PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm 
 | Mutation (PIT / Stryker) | MSI ≥ 80 % global, ≥ 90 % domaine |
 | Intégration | Testcontainers PostgreSQL 17, rôle applicatif réel — **jamais H2** |
 | Contrat de port | suite partagée exécutée contre chaque implémentation (doublure **et** adaptateur réel) |
+
+**Cadence des tests lourds (poste partagé : ne pas saturer la machine).**
+- **E2E ciblés à chaque changement** : ne lancer que les spécifications touchées par la modification, ex.
+  `cd e2e && npx playwright test tests/mt04-catalogues.spec.ts tests/ecrans.spec.ts --project=largeur-1280`, puis les 4
+  largeurs de ces seules spécifications si l'interface a changé. Un écran nouveau ou modifié implique `ecrans.spec.ts`.
+- **Suite E2E complète** (`npm test`, toutes spécifications × 4 largeurs) : **seulement en fin de semaine ou de nuit**, jamais
+  à chaque changement ; la signaler comme non exécutée dans le bilan d'une story.
+- **Mutation (PIT, Stryker)** et tirs JMeter : même règle — en fin de semaine ou de nuit, ou sur demande explicite.
+- Ne jamais laisser tourner un traitement lourd en arrière-plan si l'utilisateur demande une pause.
 
 Tout test suit **Arrange / Act / Assert** (marqueurs explicites, une seule action, `Act & Assert` réservé aux exceptions,
 aucune logique). Annoncer les chiffres réels ; une porte non atteinte = livraison incomplète.

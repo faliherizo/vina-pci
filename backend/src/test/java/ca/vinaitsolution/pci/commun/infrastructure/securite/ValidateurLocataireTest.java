@@ -52,6 +52,44 @@ class ValidateurLocataireTest {
         assertThat(resultat.hasErrors()).isTrue();
     }
 
+    @Test
+    void doitAccepterUnJetonDePlateformeSansTenant() {
+        // Arrange
+        Jwt jeton = jeton("portee", "plateforme");
+
+        // Act
+        OAuth2TokenValidatorResult resultat = validateur.validate(jeton);
+
+        // Assert
+        assertThat(resultat.hasErrors()).isFalse();
+    }
+
+    @Test
+    void doitRejeterUnJetonDePlateformeQuiPorteAussiUnTenant() {
+        // Arrange
+        Jwt jeton = Jwt.withTokenValue("jeton").header("alg", "HS256").subject("sujet").claim("portee", "plateforme")
+                .claim("locataire", "0f3c2b1a-0000-4000-8000-00000000d3a0")
+                .issuedAt(Instant.EPOCH).expiresAt(Instant.EPOCH.plusSeconds(60)).build();
+
+        // Act
+        OAuth2TokenValidatorResult resultat = validateur.validate(jeton);
+
+        // Assert
+        assertThat(resultat.hasErrors()).isTrue();
+    }
+
+    @Test
+    void doitRejeterUnePorteeInconnueSansTenant() {
+        // Arrange
+        Jwt jeton = jeton("portee", "autre");
+
+        // Act
+        OAuth2TokenValidatorResult resultat = validateur.validate(jeton);
+
+        // Assert
+        assertThat(resultat.hasErrors()).isTrue();
+    }
+
     private static Jwt jeton(String revendication, String valeur) {
         return Jwt.withTokenValue("jeton").header("alg", "HS256").subject("sujet").claim(revendication, valeur)
                 .issuedAt(Instant.EPOCH).expiresAt(Instant.EPOCH.plusSeconds(60)).build();

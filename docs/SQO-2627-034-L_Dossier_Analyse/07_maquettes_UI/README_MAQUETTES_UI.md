@@ -258,7 +258,7 @@ Les écrans UI-17 à UI-30 couvrent les opérations de création, modification, 
 | UI-24 | Validation d’un résultat microbiologique |
 | UI-25 | Paramétrage d’une règle de surveillance |
 | UI-26 | Gestion des installations et unités — implanté par MT-03 : `PageInstallations` (création, unités, fermeture en modales `<dialog>`) ; type d'installation ajouté par MT-04 |
-| UI-27 | Création / édition d’un utilisateur et ses accès |
+| UI-27 | Création / édition d’un utilisateur et ses accès — implanté par MT-07 : `PageAcces` (rôles, utilisateurs, attributions par portée en modales `<dialog>`) |
 | UI-28 | Configuration d’un formulaire et de ses champs |
 | UI-29 | Configuration d’un connecteur et des mappings |
 | UI-30 | Saisie / validation d’une extraction |
@@ -283,3 +283,9 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Maquette | Exigences | Implantation |
 |---|---|---|---|
 | UI-34 Catalogues, valeurs datées, correspondances code source → valeur | `svg/UI-34_catalogues_et_correspondances.svg` | EF-016, EF-019, C-09 | `PageCatalogues`, `ModaleNouveauCatalogue`, `ModaleValeurs`, `ModaleRetraitValeur`, `ModaleCorrespondances` (modification des libellés et remplacement d'une correspondance : API seulement, écran avec MT-05) |
+
+## Écran UI-35 — paramètres du laboratoire (ST-01 bis, 11 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-35 Catalogues désignés (spécimens, organismes) et codes d'observation d'organisme | `svg/UI-35_parametres_laboratoire.svg` | EF-012, EF-018, C-06, ADR 0005 | `PageLaboratoire`, `ModaleParametresLaboratoire`, `ChampCodesObservation` (consultation des résultats : avec la validation des cas, ST-02) |

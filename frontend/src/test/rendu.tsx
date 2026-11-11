@@ -9,6 +9,12 @@ import { creerI18n } from "../commun/i18n/configuration/creerI18n";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
 import { OrganisationMemoire } from "./OrganisationMemoire";
 import type { PatientGateway } from "../patient/application/port/PatientGateway";
+import type { AccesGateway } from "../identite/application/port/AccesGateway";
+import { AccesMemoire } from "./AccesMemoire";
+import type { IntegrationGateway } from "../integration/application/port/IntegrationGateway";
+import { IntegrationMemoire } from "./IntegrationMemoire";
+import type { LaboratoireGateway } from "../laboratoire/application/port/LaboratoireGateway";
+import { LaboratoireMemoire } from "./LaboratoireMemoire";
 import type { CataloguesGateway } from "../referentiel/application/port/CataloguesGateway";
 import type { TypesIdentifiantGateway } from "../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesMemoire } from "./CataloguesMemoire";
@@ -22,6 +28,9 @@ interface Options {
   readonly typesIdentifiant?: TypesIdentifiantGateway;
   readonly organisation?: OrganisationGateway;
   readonly catalogues?: CataloguesGateway;
+  readonly acces?: AccesGateway;
+  readonly integration?: IntegrationGateway;
+  readonly laboratoire?: LaboratoireGateway;
   readonly langue?: string;
 }
 
@@ -33,6 +42,9 @@ export function rendreRoute(chemin: string, options: Options = {}): RenderResult
     typesIdentifiant: options.typesIdentifiant ?? new TypesIdentifiantMemoire([]),
     organisation: options.organisation ?? new OrganisationMemoire(),
     catalogues: options.catalogues ?? new CataloguesMemoire(),
+    acces: options.acces ?? new AccesMemoire(),
+    integration: options.integration ?? new IntegrationMemoire(),
+    laboratoire: options.laboratoire ?? new LaboratoireMemoire(),
   };
   return render(
     <Application dependances={dependances} i18n={creerI18n(options.langue)}>

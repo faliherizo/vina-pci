@@ -200,7 +200,8 @@ class PatientControllerTest extends IntegrationPostgres {
         Map<String, Object> consultation = proprietaire().sql("SELECT acteur, nature, motif "
                 + "FROM audit.consultation_sensible WHERE locataire_id = ? AND element_id = ?")
                 .params(locataire, UUID.fromString(identifiant)).query().singleRow();
-        assertThat(consultation).containsEntry("acteur", "utilisateur-test")
+        assertThat(consultation).containsEntry("acteur",
+                        Jetons.sujet("patient.lire", "patient.creer", "patient.identifiant.demasquer"))
                 .containsEntry("nature", "DEMASQUAGE_IDENTIFIANT").containsEntry("motif", "Déclaration SI-SPIN du cas");
     }
 

@@ -16,6 +16,8 @@ INSTALLATIONS_VOLUME = 22
 # Jeu « volume » des catalogues (referentiel/volume.sql) : 300 valeurs « pathogene », 5 000 correspondances SIL-P.
 VALEURS_VOLUME = 300
 CORRESPONDANCES_VOLUME = 5000
+# Codes d'organisme du système source PERF (ST-01 bis), chacun traduit par une correspondance créée au tir.
+ORGANISMES_ORU = ["MRSA", "VRE", "ESCO"]
 PRENOMS = ["Jeanne", "Marc", "Lucie", "Éric", "Sophie", "Louis", "Chloé", "Mathieu", "Émilie", "Gabriel"]
 
 
@@ -48,6 +50,17 @@ def main():
     catalogue = uuid_volume(f"{TENANT_VOLUME}Kpathogene")
     cibles = [(catalogue, uuid_volume(f"{TENANT_VOLUME}V{hasard.randint(1, VALEURS_VOLUME)}")) for _ in range(200)]
     ecrire("mt04-cibles.csv", ["catalogueId", "valeurId"], cibles)
+    # ST-01 : démographie des messages ADT (HL7 : naissance AAAAMMJJ) ; tirage distinct pour ne pas changer les fichiers ci-dessus.
+    hasard_adt = random.Random(20261111)
+    adt = [(f"Perf{hasard_adt.choice(NOMS)}", hasard_adt.choice(PRENOMS),
+            (origine + datetime.timedelta(days=hasard_adt.randrange(0, 33000))).strftime("%Y%m%d")) for _ in range(500)]
+    ecrire("st01-messages.csv", ["nom", "prenom", "naissanceHl7"], adt)
+    # ST-01 bis : démographie et organisme des ORU^R01 (codes du système source PERF, traduits par les correspondances du tir).
+    hasard_oru = random.Random(20261112)
+    oru = [(f"Perf{hasard_oru.choice(NOMS)}", hasard_oru.choice(PRENOMS),
+            (origine + datetime.timedelta(days=hasard_oru.randrange(0, 33000))).strftime("%Y%m%d"),
+            hasard_oru.choice(ORGANISMES_ORU)) for _ in range(500)]
+    ecrire("st01bis-resultats.csv", ["nom", "prenom", "naissanceHl7", "organisme"], oru)
 
 
 def installation_volume(rang):

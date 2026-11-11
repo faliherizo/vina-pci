@@ -1,6 +1,8 @@
 package ca.vinaitsolution.pci.commun.infrastructure.config;
 
+import ca.vinaitsolution.pci.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurLocataireActif;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,10 +22,11 @@ public class ConfigurationJetonOidc {
 
     @Bean
     JwtDecoder decodeurJeton(@Value("${pci.securite.jeton.emetteur}") String emetteur,
-                             @Value("${pci.securite.jeton.cles-publiques}") String clesPubliques) {
+                             @Value("${pci.securite.jeton.cles-publiques}") String clesPubliques,
+                             RegistreLocataires registre) {
         NimbusJwtDecoder decodeur = NimbusJwtDecoder.withJwkSetUri(clesPubliques).build();
         decodeur.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(emetteur),
-                new ValidateurLocataire()));
+                new ValidateurLocataire(), new ValidateurLocataireActif(registre)));
         return decodeur;
     }
 }

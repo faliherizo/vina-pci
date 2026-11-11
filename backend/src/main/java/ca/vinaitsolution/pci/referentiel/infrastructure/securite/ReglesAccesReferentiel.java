@@ -6,6 +6,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
+
 /** Matrice route × permission du module referentiel (ADR 0007). */
 @Component
 public class ReglesAccesReferentiel implements ReglesAcces {
@@ -15,6 +17,11 @@ public class ReglesAccesReferentiel implements ReglesAcces {
     static final String TYPES = "/api/v1/referentiels/types-identifiant";
     static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     static final String RESOLUTIONS = "/api/v1/referentiels/resolutions";
+
+    @Override
+    public Set<String> permissions() {
+        return Set.of(LIRE, ADMINISTRER);
+    }
 
     @Override
     public void appliquer(

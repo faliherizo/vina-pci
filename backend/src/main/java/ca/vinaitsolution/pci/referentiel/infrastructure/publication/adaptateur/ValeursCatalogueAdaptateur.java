@@ -2,12 +2,17 @@ package ca.vinaitsolution.pci.referentiel.infrastructure.publication.adaptateur;
 
 import ca.vinaitsolution.pci.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.referentiel.application.port.CatalogueLecture;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
 import ca.vinaitsolution.pci.referentiel.application.vue.ValeurCatalogueVue;
 import ca.vinaitsolution.pci.referentiel.application.vue.CatalogueVue;
+import ca.vinaitsolution.pci.referentiel.domaine.entite.Correspondance;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.CatalogueId;
+import ca.vinaitsolution.pci.referentiel.domaine.valeur.CodeCatalogue;
+import ca.vinaitsolution.pci.referentiel.domaine.valeur.CodeSource;
+import ca.vinaitsolution.pci.referentiel.domaine.valeur.SystemeSource;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -41,5 +46,22 @@ public class ValeursCatalogueAdaptateur implements ValeursCatalogue {
     @ReferentielBorne
     public List<ValeurCatalogueVue> valeurs(LocataireId locataire, String catalogueId) {
         return lecture.valeursBornees(locataire, new CatalogueId(UUID.fromString(catalogueId)), horloge.aujourdhui());
+    }
+
+    @Override
+    public Optional<ValeurCatalogueVue> resoudre(LocataireId locataire, String catalogueId, String systemeSource,
+                                                 String codeSource) {
+        Optional<CatalogueVue> catalogue = catalogue(locataire, catalogueId);
+        if (catalogue.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            Correspondance.Origine origine = new Correspondance.Origine(new SystemeSource(systemeSource),
+                    new CodeSource(codeSource));
+            return lecture.resoudre(locataire, new CodeCatalogue(catalogue.get().code()), origine, horloge.aujourdhui());
+        } catch (ValidationEchouee codeHorsFormat) {
+            // Un code reçu hors du format des correspondances ne peut correspondre à rien : « sans correspondance ».
+            return Optional.empty();
+        }
     }
 }

@@ -1,0 +1,62 @@
+package ca.vinaitsolution.pci.integration.application.commande.gestionnaire;
+
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.integration.domaine.entite.Connecteur;
+import ca.vinaitsolution.pci.integration.domaine.exception.EvenementNonPrisEnCharge;
+import ca.vinaitsolution.pci.integration.domaine.exception.FusionAValider;
+import ca.vinaitsolution.pci.integration.domaine.exception.UniteInconnue;
+import ca.vinaitsolution.pci.integration.domaine.valeur.MessageAdt;
+import ca.vinaitsolution.pci.integration.domaine.valeur.StatutMessage;
+import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
+import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
+import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
+
+import java.util.Optional;
+
+/**
+ * Applique un événement ADT (ST-01, règles 3, 4, 7) par les ports publiés des modules organisation, patient et parcours.
+ * L'unité est résolue avant toute écriture (une unité inconnue n'enregistre rien) ; le patient est rapproché par empreinte
+ * et créé s'il est inconnu ; une ambiguïté ou une fusion n'est jamais appliquée.
+ */
+public class TraitementAdtGestionnaire {
+
+    private final RepertoireInstallations installations;
+    private final RapprochementPatientGestionnaire rapprochement;
+    private final EnregistrementParcours parcours;
+
+    public TraitementAdtGestionnaire(RepertoireInstallations installations, RapprochementPatientGestionnaire rapprochement,
+                                     EnregistrementParcours parcours) {
+        this.installations = installations;
+        this.rapprochement = rapprochement;
+        this.parcours = parcours;
+    }
+
+    public StatutMessage appliquer(Connecteur connecteur, MessageAdt message) {
+        LocataireId locataire = connecteur.locataire();
+        String installation = connecteur.parametres().installation().toString();
+        MessageAdt.Visite visite = message.visite();
+        switch (message.evenement()) {
+            case "A01" -> {
+                String unite = unite(locataire, installation, visite);
+                parcours.admettre(locataire, new AdmissionVue(rapprochement.rapprocher(connecteur, message.patient()),
+                        installation, visite.numero(), unite, visite.moment()));
+            }
+            case "A02" -> parcours.passer(locataire, new PassageVue(installation, visite.numero(),
+                    Optional.of(unite(locataire, installation, visite)), visite.moment()));
+            case "A03" -> parcours.passer(locataire, new PassageVue(installation, visite.numero(), Optional.empty(),
+                    visite.moment()));
+            case "A08" -> {
+                return StatutMessage.SANS_EFFET;
+            }
+            case "A40" -> throw new FusionAValider();
+            default -> throw new EvenementNonPrisEnCharge();
+        }
+        return StatutMessage.TRAITE;
+    }
+
+    private String unite(LocataireId locataire, String installation, MessageAdt.Visite visite) {
+        return visite.unite().flatMap(code -> installations.unite(locataire, installation, code))
+                .map(unite -> unite.id().toString()).orElseThrow(UniteInconnue::new);
+    }
+}

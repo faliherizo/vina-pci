@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci;
 
 import ca.vinaitsolution.pci.commun.application.annotation.ReferentielBorne;
+import ca.vinaitsolution.pci.commun.application.annotation.RegistrePlateforme;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import com.tngtech.archunit.base.DescribedPredicate;
@@ -131,6 +132,20 @@ class ArchitectureTest {
                 }
             });
 
+    // ADR 0011 — l'exception « registre plateforme » (port couvrant tous les tenants) n'existe que dans le module locataire.
+    @ArchTest
+    static final ArchRule registrePlateformeReserveAuModuleLocataire = classes()
+            .that().areAnnotatedWith(RegistrePlateforme.class)
+            .should().resideInAPackage(RACINE + ".locataire..")
+            .because("seule la console plateforme lit le registre de tous les tenants (ADR 0011)");
+
+    // ADR 0011 — la portée plateforme (visibilité de tout le registre) n'est posée que par le module locataire.
+    @ArchTest
+    static final ArchRule porteePlateformeReserveeAuModuleLocataire = noClasses()
+            .that().resideOutsideOfPackages(RACINE + ".locataire..", RACINE + ".commun.infrastructure.locataire..")
+            .should().dependOnClassesThat().haveSimpleName("PorteePlateforme")
+            .because("la portée plateforme ne doit jamais servir à lire les données d'un tenant (ADR 0011)");
+
     // Pagination côté serveur : une lecture rend une Page ou un Optional, jamais une collection brute (sauf référentiel borné).
     @ArchTest
     static final ArchRule lecturesPaginees = methods().that(lectureExposee())
@@ -197,7 +212,8 @@ class ArchitectureTest {
             JavaClass port = methode.getOwner();
             boolean paquetDePort = port.getPackageName().endsWith(".domaine.port")
                     || port.getPackageName().endsWith(".application.port");
-            return paquetDePort && port.isInterface()
+            // Exception explicite et contrôlée par les règles ci-dessus : le registre plateforme (ADR 0011).
+            return paquetDePort && port.isInterface() && !port.isAnnotatedWith(RegistrePlateforme.class)
                     && (port.getSimpleName().endsWith("Repository") || port.getSimpleName().endsWith("Lecture"));
         });
     }

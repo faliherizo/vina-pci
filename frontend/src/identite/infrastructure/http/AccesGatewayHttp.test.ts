@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
+import { AccesGatewayHttp } from "./AccesGatewayHttp";
+
+const ACCES = "/api/v1/acces";
+
+function gateway() {
+  const http = new ClientHttpFactice({
+    [`${ACCES}/permissions`]: () => ["patient.lire"],
+    [`${ACCES}/roles`]: (corps?: unknown) => (corps === undefined ? [{ id: "r", code: "c", nom: "N", permissions: [] }] : { id: "r-2" }),
+    [`${ACCES}/utilisateurs?page=2&taille=20`]: () => ({ elements: [], page: 2, taille: 20, total: 0, totalPages: 0 }),
+    [`${ACCES}/utilisateurs`]: () => ({ id: "u-2" }),
+    [`${ACCES}/utilisateurs/u%2F1/desactivation`]: () => undefined,
+    [`${ACCES}/utilisateurs/u%2F1/reactivation`]: () => undefined,
+    [`${ACCES}/utilisateurs/u%2F1/attributions`]: (corps?: unknown) => (corps === undefined
+      ? [{ id: "a", roleId: "r", codeRole: "c" }] : { id: "a-2" }),
+    [`${ACCES}/utilisateurs/u%2F1/attributions/a%2F1/retrait`]: () => undefined,
+    "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull" }],
+  });
+  return { http, acces: new AccesGatewayHttp(http) };
+}
+
+describe("AccesGatewayHttp", () => {
+  it("lit les permissions, les rôles et les installations", async () => {
+    // Arrange
+    const { acces } = gateway();
+
+    // Act
+    const [permissions, roles, installations] = await Promise.all([acces.listerPermissions(), acces.listerRoles(),
+      acces.listerInstallations()]);
+
+    // Assert
+    expect(permissions).toEqual(["patient.lire"]);
+    expect(roles).toHaveLength(1);
+    expect(installations).toEqual([{ id: "i", code: "HULL", nom: "Hull" }]);
+  });
+
+  it("crée un rôle et inscrit un utilisateur", async () => {
+    // Arrange
+    const { acces } = gateway();
+
+    // Act
+    const ids = await Promise.all([acces.creerRole({ code: "c", nom: "N", permissions: ["patient.lire"] }),
+      acces.inscrireUtilisateur({ sujet: "j", nomAffiche: "Jeanne" })]);
+
+    // Assert
+    expect(ids).toEqual(["r-2", "u-2"]);
+  });
+
+  it("lit une page d'utilisateurs", async () => {
+    // Arrange
+    const { acces } = gateway();
+
+    // Act
+    const page = await acces.listerUtilisateurs(2);
+
+    // Assert
+    expect(page).toEqual({ elements: [], page: 2, totalPages: 0 });
+  });
+
+  it("désactive puis réactive un utilisateur en encodant son identifiant", async () => {
+    // Arrange
+    const { http, acces } = gateway();
+    await acces.changerEtat("u/1", false);
+
+    // Act
+    await acces.changerEtat("u/1", true);
+
+    // Assert
+    expect(http.appels.map((appel) => appel.chemin)).toEqual([`${ACCES}/utilisateurs/u%2F1/desactivation`,
+      `${ACCES}/utilisateurs/u%2F1/reactivation`]);
+  });
+
+  it("lit, attribue et retire des attributions", async () => {
+    // Arrange
+    const { http, acces } = gateway();
+    const attributions = await acces.listerAttributions("u/1");
+    const id = await acces.attribuer("u/1", { roleId: "r", installationId: "" });
+
+    // Act
+    await acces.retirerAttribution("u/1", "a/1");
+
+    // Assert
+    expect(attributions).toEqual([{ id: "a", roleId: "r", codeRole: "c", installationId: null }]);
+    expect(id).toBe("a-2");
+    expect(http.appels[1]).toEqual({ chemin: `${ACCES}/utilisateurs/u%2F1/attributions`, corps: { roleId: "r" } });
+  });
+});

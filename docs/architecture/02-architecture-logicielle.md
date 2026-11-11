@@ -23,11 +23,14 @@ Ports locaux : PostgreSQL **55433**, API **8091**, client **5181** (55432, 8090 
 | `referentiel` | **Livré (ST-13, MT-04)** | Types d'identifiant patient configurables ; politiques de validation `AUCUNE`, `MOTIF`, `LUHN` ; catalogues génériques (valeurs datées, retrait sans suppression) et correspondances de codes source → valeur (une seule en vigueur par origine, historique) ; ports publiés `VerificationIdentifiants` et `ValeursCatalogue` |
 | `patient` | **Livré (ST-13)** | Patient, identifiants chiffrés, recherche par empreinte, démasquage audité |
 | `audit` | **Livré (ST-13)** | Journal de consultation sensible, en ajout seul |
-| `locataire` | À venir (MT-01) | Registre des tenants, langues, fuseau, export et destruction |
-| `identite` | À venir (MT-07) | Utilisateurs, affectations, rôles (ensembles de permissions), portées |
+| `locataire` | **Livré (MT-01)** | Registre des tenants (code, langues, fuseau, administrateur initial), suspension / réactivation ; port `RegistreLocataires` (commun) implanté ici : tenant inconnu ou suspendu refusé à chaque requête (ADR 0011). Export et destruction : MT-09 |
+| `identite` | **Livré (MT-07, Spring Data JPA / Hibernate)** | Rôles du tenant (permissions déclarées par les modules), utilisateurs, attributions par portée (tenant ou installation) ; résolution des permissions **à chaque requête** (port `ResolutionPermissions`), portée par installation (`PorteeUtilisateur`) ; administrateur initial (MT-01) doté de l'administration des accès |
 | `organisation` | **Livré (MT-03, MT-04)** | Installations (période d'activité, fermeture, type tiré du catalogue que le tenant **désigne** dans ses paramètres, lu par le port `ValeursCatalogue`), unités ; port publié `RepertoireInstallations` lu par `patient` (portée « installation » d'un identifiant) |
 | `configuration` | À venir (MT-06) | Formulaires, champs configurables, workflows, menus versionnés |
-| `parcours`, `precaution`, `laboratoire`, `surveillance`, `eclosion`, `alerte`, `integration`, `analytique` | À venir (ST-01 à ST-08) | Voir le MCD §8 |
+| `parcours` | **Livré (ST-01, Spring Data JPA / Hibernate)** | Séjours et mouvements ; ports publiés `EnregistrementParcours` (admission, transfert, sortie) et `RepertoireSejours` (séjour par numéro de visite, ST-01 bis) |
+| `integration` | **Livré (ST-01, ST-01 bis, Spring Data JPA / Hibernate)** | Connecteurs, réception HL7 v2 ADT et ORU^R01 (analyseur sans bibliothèque tierce), idempotence par MSH-10, rapprochement d'identité, file des exceptions ; atomicité par `UniteDeTravail` (ADR 0012) |
+| `laboratoire` | **Livré (ST-01 bis, Spring Data JPA / Hibernate)** | Résultats et leurs versions (préliminaire, final, corrigé), traduction par les correspondances du tenant dans les catalogues qu'il **désigne** ; port publié `ReceptionResultats` |
+| `precaution`, `surveillance`, `eclosion`, `alerte`, `analytique` | À venir (ST-02 à ST-08) | Voir le MCD §8 |
 
 ## 3. Paquets et règles exécutables
 
@@ -97,8 +100,9 @@ façon **synchrone** : si la consignation échoue, la valeur démasquée n'est p
 enregistrement ⇄ agrégat/vue dans `…Mappeur`, paramètres nommés seulement, tri par liste blanche. Un schéma et un changelog
 Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant du tenant fictif), aucune donnée client versionnée.
 
-> **Question ouverte (relevée en cours de réalisation) :** utiliser Spring Data JDBC pour les écritures et lectures simples des
-> adaptateurs, en gardant `JdbcClient` pour les recherches dynamiques. Voir le §10.
+> **Tranché le 11 novembre 2026 ([ADR 0009](../adr/0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md)) :** les nouvelles
+> stories (depuis MT-07) passent par **Spring Data JPA + Hibernate 7** (entités `…Jpa` en infrastructure, dépôts `…Depot`,
+> `ddl-auto: none`) ; les modules livrés restent en `JdbcClient` jusqu'à leur migration.
 
 ## 6. Configuration dynamique et identifiants patient
 
@@ -131,6 +135,10 @@ Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant
 | `POST /api/v1/referentiels/catalogues`, `…/{id}/valeurs`, `…/valeurs/{valeurId}/retrait`, `…/{id}/correspondances`, `…/correspondances/{correspondanceId}/remplacement` ; `PUT …/valeurs/{valeurId}` | `referentiel.administrer` |
 | `GET /api/v1/installations`, `…/types`, `…/parametres`, `…/{id}/unites` | `organisation.lire` |
 | `POST /api/v1/installations`, `…/parametres`, `…/{id}/unites`, `…/{id}/fermeture` | `organisation.administrer` |
+| `GET /api/v1/plateforme/locataires`, `…/{id}` (jeton de portée plateforme seulement) | `plateforme.locataires.lire` |
+| `POST /api/v1/plateforme/locataires`, `…/{id}/suspension`, `…/{id}/reactivation` (idem) | `plateforme.locataires.administrer` |
+| `GET /api/v1/acces/permissions`, `…/roles`, `…/utilisateurs`, `…/utilisateurs/{id}/attributions` | `identite.lire` |
+| `POST /api/v1/acces/roles`, `…/utilisateurs`, `…/utilisateurs/{id}/desactivation`, `…/reactivation`, `…/attributions`, `…/attributions/{attributionId}/retrait` | `identite.administrer` |
 | Toute autre route | refusée (`denyAll`) |
 
 ## 8. Journalisation, audit et erreurs
@@ -142,31 +150,34 @@ Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant
 - **Écart connu** aux normes §3.4 : `ContexteJournal` (MDC) et l'intercepteur de journalisation des commandes ne sont pas encore
   livrés ; à faire avec MT-02.
 
-## 9. Portes de qualité (chiffres du 9 novembre 2026)
+## 9. Portes de qualité (chiffres du 11 novembre 2026, MT-04)
 
 | Porte | Backend | Frontend |
 |---|---|---|
-| Tests | 254, 0 échec (`./mvnw verify`) | 71, 0 échec (`npm run verifier`) |
-| Couverture lignes / branches (agrégé) | 100 % / 99,35 % | 100 % / 98,95 % |
+| Tests | 493, 0 échec (`./mvnw verify`) | 159, 0 échec (`npm run verifier`) |
+| Couverture lignes / branches (agrégé) | 100 % / 99,15 % | 100 % / 99,18 % |
 | Couverture par classe / fichier ≥ 96 % | respectée (JaCoCo `CLASS`) | respectée (Vitest `perFile`) |
 | Domaine 100 % lignes et branches | respecté | — |
 | Analyse statique | Checkstyle 0, ArchUnit 0 | ESLint 0, `tsc` 0 |
-| Mutation | PIT : MSI 84,4 % (588/697), domaine 90,1 % (183/203) | Stryker : non exécuté |
-| E2E | — | 40 / 40 (ST-13, 4 largeurs), `cd e2e && npm test` |
+| Mutation | PIT au 10 novembre (MT-03) : MSI 90,5 % (759/839), domaine 93,2 % ; MT-04 : à exécuter en fin de semaine | Stryker : non exécuté |
+| E2E | — | ciblés MT-03 + MT-04 + écrans : 68 / 68 (4 largeurs) ; dernière suite complète : 99 / 100 (1 dépassement de délai sous charge, MT-03 rejoué 60 / 60) |
+| Performance (JMeter) | MT-04 : SLO tenus à 1 et 10 utilisateurs ([verdicts](../../perf/rapports/)) | — |
+
+Cadence : suite E2E complète, mutation et tirs JMeter **en fin de semaine ou de nuit** (CLAUDE.md, poste partagé).
 
 ## 10. Décisions ouvertes
 
 | Sujet | Options | Statut |
 |---|---|---|
-| Persistance des adaptateurs | (a) `JdbcClient` partout (ADR 0008) ; (b) Spring Data JDBC pour les écritures et lectures simples, `JdbcClient` pour les recherches dynamiques | À trancher — ADR 0009 à rédiger si (b) |
-| Résolution des permissions | Revendication du jeton (squelette) → module `identite` (MT-07) | Planifié |
+| Persistance des adaptateurs | Spring Data JPA / Hibernate 7 pour les nouvelles stories (ADR 0009, tranché le 11 novembre 2026) ; migration de `referentiel`, `patient`, `audit`, `organisation`, `locataire` | Migration à planifier |
+| Résolution des permissions | Résolues côté serveur par `identite` (MT-07, livré) ; revendication `permissions` d'un jeton de tenant ignorée | Fait |
 | Émetteur OIDC par tenant | Un émetteur configuré → registre par tenant (MT-02) | Planifié |
 | Clé maîtresse par tenant (effacement cryptographique) | Dérivation d'une clé commune (actuel) → clé dédiée dans le coffre (MT-09) | Planifié |
 
 ## 11. Résultat des tests de mutation
 
-Exécution du 9 novembre 2026 (`./mvnw -Ppitest verify`, ~45 min) : **MSI global 84,4 %** (seuil 80 %), **domaine 90,1 %**
-(seuil 90 %, atteint de justesse). Mutants survivants concentrés dans les records de réponse/vue (copies défensives
-`List.copyOf`/`Map.copyOf` non observées) et les classes de câblage `Configuration…` : à renforcer par des tests d'immuabilité
-des vues avant que le domaine ne grossisse. La porte PIT (`mutationThreshold` 80) n'impose pas encore le seuil de 90 % au
-seul domaine : à ajouter dans le profil `pitest`.
+Exécution du 10 novembre 2026 (`./mvnw -Ppitest verify`, après MT-03) : **MSI global 90,5 %** (seuil 80 %), **domaine 93,2 %**
+(seuil 90 %) ; module `organisation` 96,0 % (domaine 97,1 %). Les 5 mutants survivants de MT-03 (accesseurs `nom` /
+`activeDu` non observés, borne de `NomStructure`) ont été tués par des tests ciblés. Exécution de MT-04 (catalogues,
+correspondances, paramètres) planifiée en fin de semaine. La porte PIT (`mutationThreshold` 80) n'impose pas encore le seuil
+de 90 % au seul domaine : à ajouter dans le profil `pitest`.

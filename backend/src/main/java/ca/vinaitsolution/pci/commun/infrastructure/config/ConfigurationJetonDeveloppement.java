@@ -1,6 +1,8 @@
 package ca.vinaitsolution.pci.commun.infrastructure.config;
 
+import ca.vinaitsolution.pci.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurLocataireActif;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,12 +24,13 @@ import java.nio.charset.StandardCharsets;
 public class ConfigurationJetonDeveloppement {
 
     @Bean
-    JwtDecoder decodeurJeton(@Value("${pci.securite.jeton.secret-developpement}") String secret) {
+    JwtDecoder decodeurJeton(@Value("${pci.securite.jeton.secret-developpement}") String secret,
+                             RegistreLocataires registre) {
         NimbusJwtDecoder decodeur = NimbusJwtDecoder
                 .withSecretKey(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"))
                 .build();
         decodeur.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(),
-                new ValidateurLocataire()));
+                new ValidateurLocataire(), new ValidateurLocataireActif(registre)));
         return decodeur;
     }
 }

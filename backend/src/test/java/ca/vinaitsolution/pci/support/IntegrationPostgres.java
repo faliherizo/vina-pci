@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.support;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -30,6 +31,12 @@ public abstract class IntegrationPostgres {
 
     @Autowired
     protected MockMvc mvc;
+
+    /** Tenants des jetons fabriqués avant les migrations (champs de la classe de test) : inscrits avant chaque test. */
+    @BeforeEach
+    void inscrireLesTenantsDesJetons() {
+        Jetons.inscrireEnAttente();
+    }
 
     /** Connexion du propriétaire (superutilisateur du conteneur, hors RLS) : vérifier ce que l'API ne peut pas lire. */
     protected static JdbcClient proprietaire() {

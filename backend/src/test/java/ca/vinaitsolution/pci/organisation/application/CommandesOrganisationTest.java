@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.organisation.application;
 
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -26,6 +27,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -36,6 +38,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class CommandesOrganisationTest {
 
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-11-10");
+    private static final PorteeUtilisateur TOUT_LE_TENANT = permission -> Optional.empty();
+    private static final PorteeUtilisateur AUCUNE_INSTALLATION = permission -> Optional.of(Set.of());
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final InstallationRepositoryMemoire memoire = new InstallationRepositoryMemoire();
     private static final TypeInstallationVue HOPITAL = new TypeInstallationVue(UUID.randomUUID(), "CH",
@@ -44,9 +48,9 @@ class CommandesOrganisationTest {
             Map.of("fr-CA", "CLSC"), false);
     private final CreerInstallationGestionnaire creation = new CreerInstallationGestionnaire(memoire, UUID::randomUUID,
             horloge(), tenant -> List.of(HOPITAL, RETIRE));
-    private final FermerInstallationGestionnaire fermeture = new FermerInstallationGestionnaire(memoire);
+    private final FermerInstallationGestionnaire fermeture = new FermerInstallationGestionnaire(memoire, TOUT_LE_TENANT);
     private final CreerUniteGestionnaire creationUnite = new CreerUniteGestionnaire(memoire, memoire,
-            UUID::randomUUID);
+            UUID::randomUUID, TOUT_LE_TENANT);
 
     @Test
     void doitOuvrirLInstallationAujourdhuiSansDateFournie() {
@@ -152,6 +156,27 @@ class CommandesOrganisationTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationUnite.traiter(commande));
+    }
+
+    @Test
+    void doitRefuserUneUniteDansUneInstallationHorsDeLaPortee() {
+        // Arrange
+        CreerUniteGestionnaire limitee = new CreerUniteGestionnaire(memoire, memoire, UUID::randomUUID, AUCUNE_INSTALLATION);
+        CreerUniteCommande commande = new CreerUniteCommande(locataire, installation(), "4E", "Médecine 4e est");
+
+        // Act & Assert
+        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> limitee.traiter(commande));
+    }
+
+    @Test
+    void doitRefuserDeFermerUneInstallationHorsDeLaPortee() {
+        // Arrange
+        FermerInstallationGestionnaire limitee = new FermerInstallationGestionnaire(memoire, AUCUNE_INSTALLATION);
+        FermerInstallationCommande commande = new FermerInstallationCommande(locataire, installation(),
+                LocalDate.parse("2027-03-31"));
+
+        // Act & Assert
+        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> limitee.traiter(commande));
     }
 
     @Test

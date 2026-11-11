@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.organisation.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.CreerInstallationGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.CreerUniteGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.FermerInstallationGestionnaire;
@@ -47,23 +48,26 @@ public class ConfigurationOrganisation {
     }
 
     @Bean
-    FermerInstallationGestionnaire fermerInstallationGestionnaire(InstallationRepository installations) {
-        return new FermerInstallationGestionnaire(installations);
+    FermerInstallationGestionnaire fermerInstallationGestionnaire(InstallationRepository installations,
+                                                                  PorteeUtilisateur portee) {
+        return new FermerInstallationGestionnaire(installations, portee);
     }
 
     @Bean
     CreerUniteGestionnaire creerUniteGestionnaire(InstallationRepository installations, UniteRepository unites,
-                                                  GenerateurIdentifiant generateur) {
-        return new CreerUniteGestionnaire(installations, unites, generateur);
+                                                  GenerateurIdentifiant generateur, PorteeUtilisateur portee) {
+        return new CreerUniteGestionnaire(installations, unites, generateur, portee);
     }
 
     @Bean
-    ListerInstallationsGestionnaire listerInstallationsGestionnaire(InstallationLecture installations, Horloge horloge) {
-        return new ListerInstallationsGestionnaire(installations, horloge);
+    ListerInstallationsGestionnaire listerInstallationsGestionnaire(InstallationLecture installations, Horloge horloge,
+                                                                    PorteeUtilisateur portee) {
+        return new ListerInstallationsGestionnaire(installations, horloge, portee);
     }
 
     @Bean
-    ListerUnitesGestionnaire listerUnitesGestionnaire(InstallationLecture installations, Horloge horloge) {
-        return new ListerUnitesGestionnaire(installations, horloge);
+    ListerUnitesGestionnaire listerUnitesGestionnaire(InstallationLecture installations, Horloge horloge,
+                                                      PorteeUtilisateur portee) {
+        return new ListerUnitesGestionnaire(installations, horloge, portee);
     }
 }

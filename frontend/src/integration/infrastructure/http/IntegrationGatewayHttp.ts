@@ -1,0 +1,38 @@
+import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
+import type { IntegrationGateway } from "../../application/port/IntegrationGateway";
+import type { Connecteur, InstallationEmettrice, NouveauConnecteur, PageExceptions } from "../../domaine/modele/Integration";
+import type { ConnecteurDto, IdentifiantCreeDto, PageMessagesDto, TypeIdentifiantDto } from "../dto/IntegrationDto";
+import { versConnecteur, versDemandeConnecteur, versMessage } from "../mappeur/mappeurIntegration";
+
+const INTEGRATION = "/api/v1/integration";
+const TAILLE_PAGE = 20;
+
+export class IntegrationGatewayHttp implements IntegrationGateway {
+  constructor(private readonly http: ClientHttp) {}
+
+  async listerConnecteurs(): Promise<readonly Connecteur[]> {
+    return (await this.http.lire<readonly ConnecteurDto[]>(`${INTEGRATION}/connecteurs`)).map(versConnecteur);
+  }
+
+  async creerConnecteur(nouveau: NouveauConnecteur): Promise<string> {
+    return (await this.http.envoyer<IdentifiantCreeDto>(`${INTEGRATION}/connecteurs`, versDemandeConnecteur(nouveau))).id;
+  }
+
+  async changerEtat(connecteur: string, actif: boolean): Promise<void> {
+    await this.http.envoyer<unknown>(`${INTEGRATION}/connecteurs/${encodeURIComponent(connecteur)}/${actif ? "reactivation" : "desactivation"}`, {});
+  }
+
+  async listerExceptions(page: number): Promise<PageExceptions> {
+    const dto = await this.http.lire<PageMessagesDto>(`${INTEGRATION}/exceptions?page=${String(page)}&taille=${String(TAILLE_PAGE)}`);
+    return { elements: dto.elements.map(versMessage), page: dto.page, totalPages: dto.totalPages };
+  }
+
+  listerInstallations(): Promise<readonly InstallationEmettrice[]> {
+    return this.http.lire<readonly InstallationEmettrice[]>("/api/v1/installations");
+  }
+
+  async listerTypesIdentifiant(): Promise<readonly string[]> {
+    const types = await this.http.lire<readonly TypeIdentifiantDto[]>("/api/v1/referentiels/types-identifiant");
+    return types.filter((type) => type.estActif).map((type) => type.code);
+  }
+}

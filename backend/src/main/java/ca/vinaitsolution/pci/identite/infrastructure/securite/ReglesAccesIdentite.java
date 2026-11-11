@@ -1,0 +1,35 @@
+package ca.vinaitsolution.pci.identite.infrastructure.securite;
+
+import ca.vinaitsolution.pci.commun.infrastructure.securite.ReglesAcces;
+import ca.vinaitsolution.pci.identite.application.requete.gestionnaire.ResoudrePermissionsGestionnaire;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
+import org.springframework.stereotype.Component;
+
+import java.util.Set;
+
+/** Matrice route × permission du module identite (MT-07). */
+@Component
+public class ReglesAccesIdentite implements ReglesAcces {
+
+    public static final String LIRE = ResoudrePermissionsGestionnaire.LIRE;
+    public static final String ADMINISTRER = ResoudrePermissionsGestionnaire.ADMINISTRER;
+    static final String ACCES = "/api/v1/acces";
+
+    @Override
+    public Set<String> permissions() {
+        return Set.of(LIRE, ADMINISTRER);
+    }
+
+    @Override
+    public void appliquer(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
+        autorisations.requestMatchers(HttpMethod.GET, ACCES + "/roles", ACCES + "/permissions", ACCES + "/utilisateurs",
+                        ACCES + "/utilisateurs/*/attributions").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, ACCES + "/roles", ACCES + "/utilisateurs",
+                        ACCES + "/utilisateurs/*/desactivation", ACCES + "/utilisateurs/*/reactivation",
+                        ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/attributions/*/retrait")
+                .hasAuthority(ADMINISTRER);
+    }
+}

@@ -1,5 +1,6 @@
 #!/bin/sh
-# DÉMONSTRATION LOCALE UNIQUEMENT (cible « demo ») : recopie le client et y insère un jeton HS256 de développement frais,
+# DÉMONSTRATION LOCALE UNIQUEMENT (cible « demo ») : recopie le client et y insère un jeton HS256 de développement frais
+# pour le sujet « developpeur-local » (ses droits viennent du rôle de démonstration du tenant, MT-07),
 # signé avec le secret public du profil « local » de l'API (même logique que backend/outils/jeton-dev.sh).
 set -eu
 : "${PCI_JETON_SECRET_DEVELOPPEMENT:?secret de développement attendu (profil local de l'API)}"
@@ -11,7 +12,7 @@ b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
 MAINTENANT=$(date +%s)
 LISTE=$(printf '%s' "$PERMISSIONS" | awk -F, '{for (i = 1; i <= NF; i++) printf "%s\"%s\"", (i > 1 ? "," : ""), $i}')
 ENTETE=$(printf '{"alg":"HS256","typ":"JWT"}' | b64)
-CHARGE=$(printf '{"sub":"demonstration","locataire":"%s","permissions":[%s],"iat":%s,"exp":%s}' \
+CHARGE=$(printf '{"sub":"developpeur-local","locataire":"%s","permissions":[%s],"iat":%s,"exp":%s}' \
   "$LOCATAIRE" "$LISTE" "$MAINTENANT" "$((MAINTENANT + DUREE))" | b64)
 SIGNATURE=$(printf '%s.%s' "$ENTETE" "$CHARGE" | openssl dgst -sha256 -hmac "$PCI_JETON_SECRET_DEVELOPPEMENT" -binary | b64)
 

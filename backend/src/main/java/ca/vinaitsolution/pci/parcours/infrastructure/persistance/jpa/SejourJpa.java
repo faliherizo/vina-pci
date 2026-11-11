@@ -1,0 +1,95 @@
+package ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa;
+
+import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Table;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** Entité JPA de {@code parcours.sejour} et de ses mouvements ordonnés (ADR 0009). */
+@Entity
+@Table(schema = "parcours", name = "sejour")
+public class SejourJpa {
+
+    @Id
+    private UUID id;
+
+    @Column(name = "locataire_id", nullable = false, updatable = false)
+    private UUID locataireId;
+
+    @Column(name = "patient_id", nullable = false, updatable = false)
+    private UUID patientId;
+
+    @Column(name = "installation_id", nullable = false, updatable = false)
+    private UUID installationId;
+
+    @Column(name = "numero_visite", nullable = false, updatable = false)
+    private String numeroVisite;
+
+    @Column(name = "admis_le", nullable = false, updatable = false)
+    private LocalDateTime admisLe;
+
+    @Column(name = "sorti_le")
+    private LocalDateTime sortiLe;
+
+    @ElementCollection
+    @CollectionTable(schema = "parcours", name = "mouvement", joinColumns = @JoinColumn(name = "sejour_id"))
+    @OrderColumn(name = "rang")
+    private List<MouvementJpa> mouvements = new ArrayList<>();
+
+    protected SejourJpa() {
+    }
+
+    public SejourJpa(Sejour sejour) {
+        this.id = sejour.id().valeur();
+        this.locataireId = sejour.locataire().valeur();
+        this.patientId = sejour.contexte().patient().valeur();
+        this.installationId = sejour.contexte().installation().valeur();
+        this.numeroVisite = sejour.contexte().numero().valeur();
+        this.admisLe = sejour.historique().mouvements().getFirst().debut();
+        this.sortiLe = sejour.historique().sortie().orElse(null);
+        this.mouvements = new ArrayList<>(sejour.historique().mouvements().stream()
+                .map(mouvement -> new MouvementJpa(locataireId, mouvement)).toList());
+    }
+
+    public UUID id() {
+        return id;
+    }
+
+    public UUID locataireId() {
+        return locataireId;
+    }
+
+    public UUID patientId() {
+        return patientId;
+    }
+
+    public UUID installationId() {
+        return installationId;
+    }
+
+    public String numeroVisite() {
+        return numeroVisite;
+    }
+
+    public LocalDateTime admisLe() {
+        return admisLe;
+    }
+
+    public LocalDateTime sortiLe() {
+        return sortiLe;
+    }
+
+    public List<MouvementJpa> mouvements() {
+        return mouvements;
+    }
+}

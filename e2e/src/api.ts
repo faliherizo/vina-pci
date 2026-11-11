@@ -104,3 +104,110 @@ export function creerCorrespondance(cible: CatalogueCible, origine: { readonly s
   valeurId: string): Promise<string> {
   return creer(cible.api, cible.tenant, `${CATALOGUES}/${cible.catalogue}/correspondances`, { ...origine, valeurId, effetDu: "2020-01-01" });
 }
+
+/** Jeton d'un utilisateur précis du tenant : ses droits sont ceux des rôles qui lui sont attribués (MT-07). */
+export function jetonSujet(tenant: string, sujet: string): string {
+  return execFileSync(OUTIL_JETON, [tenant], { encoding: "utf-8", env: { ...process.env, SUJET: sujet } }).trim();
+}
+
+/** Jeton d'opérateur de la console plateforme (ADR 0011) : portée « plateforme », sans tenant. */
+export function jetonPlateforme(): string {
+  return execFileSync(OUTIL_JETON, ["--plateforme"], { encoding: "utf-8" }).trim();
+}
+
+/** Crée une unité dans une installation par l'API (Arrange). */
+export async function creerUnite(api: APIRequestContext, tenant: string, installation: string,
+  unite: { readonly code: string; readonly nom: string }): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/installations/${installation}/unites`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: unite,
+  });
+  if (reponse.status() !== 201) throw new Error(`Unité refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
+/** Dépose un message HL7 v2 au connecteur, comme le moteur d'interface du tenant (ST-01). */
+export function envoyerHl7(api: APIRequestContext, tenant: string, connecteur: string, message: string) {
+  return api.post(`${ADRESSE_API}/api/v1/integration/connecteurs/${encodeURIComponent(connecteur)}/messages`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}`, "Content-Type": "text/plain" }, data: message,
+  });
+}
+
+/** Identifiant du patient portant ce numéro de dossier (recherche par empreinte), s'il existe. */
+async function patientDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<string | undefined> {
+  const recherche = await api.post(`${ADRESSE_API}/api/v1/patients/recherches`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { identifiant: { codeType: "DOSSIER", valeur: dossier } },
+  });
+  return ((await recherche.json()) as { elements: { id: string }[] }).elements[0]?.id;
+}
+
+/** Séjours du patient portant ce numéro de dossier. */
+export async function sejoursDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<unknown[]> {
+  const patient = await patientDuDossier(api, tenant, dossier);
+  if (patient === undefined) return [];
+  return (await (await api.get(`${ADRESSE_API}/api/v1/patients/${patient}/sejours`,
+    { headers: { Authorization: `Bearer ${jeton(tenant)}` } })).json()) as unknown[];
+}
+
+/** Résultats de laboratoire du patient portant ce numéro de dossier (ST-01 bis), chacun avec ses versions. */
+export async function resultatsDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<unknown[]> {
+  const patient = await patientDuDossier(api, tenant, dossier);
+  if (patient === undefined) return [];
+  const reponse = await api.get(`${ADRESSE_API}/api/v1/patients/${patient}/resultats`,
+    { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
+  return ((await reponse.json()) as { elements: unknown[] }).elements;
+}
+
+/** Crée, ou retrouve s'il existe (409), l'élément de ce code renvoyé par la liste (préparation partagée et idempotente). */
+async function creerOuRetrouver(api: APIRequestContext, tenant: string, chemins: { readonly creation: string; readonly liste: string },
+  corps: Readonly<Record<string, unknown>>): Promise<string> {
+  const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
+  const reponse = await api.post(`${ADRESSE_API}${chemins.creation}`, { headers: autorisation, data: corps });
+  if (reponse.status() === 201) return ((await reponse.json()) as { id: string }).id;
+  if (reponse.status() !== 409) throw new Error(`Création refusée (${chemins.creation}) : ${String(reponse.status())}`);
+  const liste = (await (await api.get(`${ADRESSE_API}${chemins.liste}`, { headers: autorisation })).json()) as
+    { id: string; code: string }[] | { elements: { id: string; code: string }[] };
+  const elements = Array.isArray(liste) ? liste : liste.elements;
+  const trouve = elements.find((element) => element.code === corps["code"]);
+  if (trouve === undefined) throw new Error(`Élément ${String(corps["code"])} introuvable après un 409`);
+  return trouve.id;
+}
+
+/** Catalogue fixe du tenant (créé au premier tir, réutilisé ensuite). */
+export function catalogueFixe(api: APIRequestContext, tenant: string, code: string, libelle: string): Promise<string> {
+  return creerOuRetrouver(api, tenant, { creation: CATALOGUES, liste: CATALOGUES }, { code, libelles: { "fr-CA": libelle } });
+}
+
+/** Valeur fixe d'un catalogue et sa correspondance depuis le système source (créées au premier tir, réutilisées ensuite). */
+export async function valeurFixe(cible: CatalogueCible, valeur: { readonly code: string; readonly libelle: string;
+  readonly codeSource: string }, systemeSource: string): Promise<string> {
+  const chemin = `${CATALOGUES}/${cible.catalogue}/valeurs`;
+  const id = await creerOuRetrouver(cible.api, cible.tenant, { creation: chemin, liste: `${chemin}?taille=100` },
+    { code: valeur.code, libelles: { "fr-CA": valeur.libelle }, effetDu: "2020-01-01" });
+  const reponse = await cible.api.post(`${ADRESSE_API}${CATALOGUES}/${cible.catalogue}/correspondances`, {
+    headers: { Authorization: `Bearer ${jeton(cible.tenant)}` },
+    data: { systemeSource, codeSource: valeur.codeSource, valeurId: id, effetDu: "2020-01-01" },
+  });
+  if (![201, 409].includes(reponse.status())) throw new Error(`Correspondance refusée : ${String(reponse.status())}`);
+  return id;
+}
+
+/** Désigne les catalogues et les codes d'observation du laboratoire du tenant (ST-01 bis). */
+export async function designerLaboratoire(api: APIRequestContext, tenant: string, designation: Readonly<Record<string, unknown>>):
+Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/laboratoire/parametres`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: designation,
+  });
+  if (reponse.status() !== 204) throw new Error(`Désignation refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
+export interface ConnecteurDemande {
+  readonly code: string; readonly nom: string; readonly systemeSource: string; readonly installationId: string;
+  readonly typeDossier: string;
+}
+
+/** Crée un connecteur par l'API (Arrange). */
+export async function creerConnecteur(api: APIRequestContext, tenant: string, demande: ConnecteurDemande): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/integration/connecteurs`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: demande,
+  });
+  if (reponse.status() !== 201) throw new Error(`Connecteur refusé : ${String(reponse.status())} ${await reponse.text()}`);
+}

@@ -1,0 +1,38 @@
+package ca.vinaitsolution.pci.parcours.api.controller;
+
+import ca.vinaitsolution.pci.commun.application.annotation.ReferentielBorne;
+import ca.vinaitsolution.pci.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.pci.parcours.api.dto.SejourReponse;
+import ca.vinaitsolution.pci.parcours.application.requete.ListerSejoursRequete;
+import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.ListerSejoursGestionnaire;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.PatientRef;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.UUID;
+
+/** Séjours d'un patient et leur chronologie (ST-01 ; enrichi par ST-04). */
+@RestController
+public class SejourController {
+
+    private final ContexteLocataire contexte;
+    private final ListerSejoursGestionnaire liste;
+
+    public SejourController(ContexteLocataire contexte, ListerSejoursGestionnaire liste) {
+        this.contexte = contexte;
+        this.liste = liste;
+    }
+
+    @GetMapping("/api/v1/patients/{id}/sejours")
+    @ReferentielBorne
+    public List<SejourReponse> lister(@PathVariable UUID id) {
+        return liste.traiter(new ListerSejoursRequete(contexte.locataireId(), new PatientRef(id))).stream()
+                .map(sejour -> new SejourReponse(sejour.id(), sejour.installationId(), sejour.numeroVisite(), sejour.admisLe(),
+                        sejour.sortiLe().orElse(null), sejour.mouvements().stream()
+                        .map(mouvement -> new SejourReponse.MouvementReponse(mouvement.uniteId(), mouvement.debut(),
+                                mouvement.nature())).toList()))
+                .toList();
+    }
+}

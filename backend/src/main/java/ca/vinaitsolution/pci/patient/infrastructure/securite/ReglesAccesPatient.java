@@ -6,6 +6,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
+
 /** Matrice route × permission du module patient (ADR 0007) ; le démasquage est une permission distincte (EF-026). */
 @Component
 public class ReglesAccesPatient implements ReglesAcces {
@@ -14,6 +16,11 @@ public class ReglesAccesPatient implements ReglesAcces {
     public static final String CREER = "patient.creer";
     public static final String DEMASQUER = "patient.identifiant.demasquer";
     static final String PATIENTS = "/api/v1/patients";
+
+    @Override
+    public Set<String> permissions() {
+        return Set.of(LIRE, CREER, DEMASQUER);
+    }
 
     @Override
     public void appliquer(

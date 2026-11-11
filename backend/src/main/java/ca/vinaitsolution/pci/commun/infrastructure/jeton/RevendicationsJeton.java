@@ -8,6 +8,12 @@ public final class RevendicationsJeton {
     /** Permissions effectives (ADR 0007) ; remplacées par la résolution côté serveur avec le module identite (MT-07). */
     public static final String PERMISSIONS = "permissions";
 
+    /** Portée du jeton : absente pour un utilisateur de tenant, {@value #PORTEE_PLATEFORME} pour un opérateur (ADR 0011). */
+    public static final String PORTEE = "portee";
+    public static final String PORTEE_PLATEFORME = "plateforme";
+    /** Préfixe des permissions de la console plateforme, jamais accordées à un jeton de tenant (et réciproquement). */
+    public static final String PREFIXE_PLATEFORME = "plateforme.";
+
     private RevendicationsJeton() {
     }
 }
