@@ -38,6 +38,15 @@ perf/outils/executer.sh st13 10 120           # plan, utilisateurs simultanés, 
 Unicité par tir : les NAM créés valent `PERF` + code de tir (minute courante) + compteur ; les types d'identifiant créés,
 `PERF-<tir>-<n>`. Rejouer le même tir dans la même minute provoquerait des 409 : attendre la minute suivante.
 
+### Variante conteneurisée (sans JMeter ni Python sur le poste — ADR 0010)
+
+```bash
+PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm perf mt04 10 120
+```
+
+L'image `perf` (JMeter 5.6.3, empreinte vérifiée) monte le dépôt et vise l'API conteneurisée (`HOTE=api`) ; les rapports
+restent dans `perf/rapports/`.
+
 ## 3. Ajouter une story
 
 1. Ajouter ses opérations au §3 de `docs/performance/sli-slo-sla.md` (`EngagementsServiceDocumentationTest` l'exige).

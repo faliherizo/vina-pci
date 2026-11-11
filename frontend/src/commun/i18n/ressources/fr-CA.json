@@ -4,7 +4,8 @@
     "navigation": "Navigation principale",
     "patients": "Patients",
     "typesIdentifiant": "Types d'identifiant",
-    "installations": "Installations"
+    "installations": "Installations",
+    "catalogues": "Catalogues"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -34,7 +35,25 @@
       "organisation.installation.fermee": "Cette installation est fermée : aucune unité ne peut y être ajoutée.",
       "organisation.installation.fermeture-invalide": "La date de fermeture doit suivre le début d'activité de l'installation.",
       "organisation.installation.date-requise": "Saisissez la date de fermeture.",
-      "patient.identifiant.installation-inconnue": "Choisissez une installation active de votre organisation."
+      "patient.identifiant.installation-inconnue": "Choisissez une installation active de votre organisation.",
+      "organisation.installation.type-inconnu": "Choisissez un type d'installation en vigueur.",
+      "referentiel.libelles.francais-requis": "Saisissez le libellé français.",
+      "referentiel.libelles.invalide": "Chaque libellé compte de 1 à 120 caractères.",
+      "referentiel.catalogue.code-invalide": "Saisissez un code de 1 à 40 caractères : minuscules, chiffres et trait d'union.",
+      "referentiel.catalogue.code-deja-utilise": "Ce code de catalogue est déjà utilisé.",
+      "referentiel.catalogue.introuvable": "Ce catalogue est introuvable.",
+      "referentiel.valeur.code-invalide": "Saisissez un code de 1 à 40 caractères : majuscules, chiffres, point, trait d'union ou soulignement.",
+      "referentiel.valeur.code-deja-utilise": "Ce code de valeur est déjà utilisé dans le catalogue.",
+      "referentiel.valeur.ordre-invalide": "Saisissez un ordre de 0 à 9999.",
+      "referentiel.valeur.retiree": "Cette valeur est déjà retirée.",
+      "referentiel.valeur.date-requise": "Saisissez la date de retrait.",
+      "referentiel.date-effet-invalide": "La date précède l'entrée en vigueur.",
+      "referentiel.correspondance.systeme-invalide": "Saisissez un système de 1 à 30 caractères : majuscules, chiffres, trait d'union ou soulignement.",
+      "referentiel.correspondance.code-source-invalide": "Saisissez le code source tel qu'émis (1 à 100 caractères imprimables).",
+      "referentiel.correspondance.cible-invalide": "Choisissez une valeur en vigueur de ce catalogue.",
+      "referentiel.correspondance.valeur-requise": "Choisissez la valeur du catalogue.",
+      "referentiel.correspondance.collision": "Une correspondance est déjà en vigueur pour ce code source.",
+      "referentiel.correspondance.remplacee": "Cette correspondance a déjà été remplacée."
     }
   },
   "patient": {
@@ -88,6 +107,80 @@
       "FAIBLE": "Faible",
       "MODEREE": "Modérée",
       "ELEVEE": "Élevée"
+    },
+    "periode": {
+      "depuis": "Depuis le {{debut}}",
+      "bornee": "Du {{debut}} jusqu'au {{fin}} (exclu)"
+    },
+    "etat": {
+      "enVigueur": "En vigueur",
+      "horsVigueur": "Hors vigueur"
+    },
+    "champ": {
+      "code": "Code",
+      "libelleFrancais": "Libellé français",
+      "libelleAnglais": "Libellé anglais (facultatif)",
+      "effetDu": "Entrée en vigueur (facultatif)",
+      "aideEffetDu": "Laissée vide, la date du jour s'applique."
+    },
+    "catalogues": {
+      "titre": "Catalogues et correspondances",
+      "nouveau": "Nouveau catalogue",
+      "aucun": "Aucun catalogue n'est configuré pour votre organisation.",
+      "colonne": {
+        "catalogue": "Catalogue",
+        "actions": "Actions"
+      },
+      "action": {
+        "valeurs": "Valeurs de {{code}}",
+        "correspondances": "Correspondances de {{code}}"
+      },
+      "creation": {
+        "titre": "Nouveau catalogue",
+        "aideCode": "Minuscules, chiffres et trait d'union (ex. type-precaution).",
+        "enregistrer": "Enregistrer le catalogue"
+      }
+    },
+    "valeurs": {
+      "titre": "Valeurs de {{code}}",
+      "aucune": "Aucune valeur dans ce catalogue.",
+      "aideCode": "Majuscules, chiffres, point, trait d'union ou soulignement (ex. SARM, C.DIFF).",
+      "ordre": "Ordre d'affichage (facultatif)",
+      "aideOrdre": "De 0 à 9999 ; les plus petits s'affichent en premier.",
+      "ajouter": "Ajouter la valeur",
+      "colonne": {
+        "valeur": "Valeur",
+        "ordre": "Ordre",
+        "periode": "Période d'effet",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "action": {
+        "retirer": "Retirer {{code}}"
+      }
+    },
+    "retrait": {
+      "titre": "Retirer la valeur {{code}}",
+      "explication": "La valeur reste en vigueur jusqu'à la veille de cette date et demeure dans l'historique.",
+      "date": "Date de retrait",
+      "confirmer": "Retirer la valeur"
+    },
+    "correspondances": {
+      "titre": "Correspondances de {{code}}",
+      "aucune": "Aucune correspondance dans ce catalogue.",
+      "systemeSource": "Système source",
+      "aideSysteme": "Majuscules (ex. SIL-P, ECLINIBASE).",
+      "codeSource": "Code source",
+      "aideCodeSource": "Tel qu'émis par le système (la casse compte).",
+      "cible": "Valeur du catalogue",
+      "choisir": "Choisir une valeur en vigueur",
+      "ajouter": "Ajouter la correspondance",
+      "colonne": {
+        "origine": "Code source",
+        "valeur": "Valeur",
+        "periode": "Période d'effet",
+        "etat": "État"
+      }
     }
   },
   "organisation": {
@@ -98,7 +191,8 @@
       "installation": "Installation",
       "periode": "Période d'activité",
       "etat": "État",
-      "actions": "Actions"
+      "actions": "Actions",
+      "type": "Type"
     },
     "periode": {
       "depuis": "Depuis le {{debut}}",
@@ -121,7 +215,8 @@
       "titre": "Nouvelle installation",
       "activeDu": "Début d'activité (facultatif)",
       "aideActiveDu": "Laissé vide, l'installation est active dès aujourd'hui.",
-      "enregistrer": "Enregistrer l'installation"
+      "enregistrer": "Enregistrer l'installation",
+      "type": "Type d'installation (facultatif)"
     },
     "fermeture": {
       "titre": "Fermer l'installation {{code}}",
@@ -135,6 +230,9 @@
       "aucune": "Aucune unité n'est rattachée à cette installation.",
       "ajouter": "Ajouter l'unité",
       "fermee": "Cette installation est fermée : aucune unité ne peut y être ajoutée."
+    },
+    "type": {
+      "aucun": "Aucun type"
     }
   }
 }

@@ -53,7 +53,9 @@ public final class InstallationRepositoryMemoire implements InstallationReposito
     }
 
     private static Installation copie(Installation installation) {
-        return new Installation(installation.id(), installation.locataire(), installation.description(),
+        Installation copie = new Installation(installation.id(), installation.locataire(), installation.description(),
                 installation.periode());
+        installation.type().ifPresent(copie::classer);
+        return copie;
     }
 }

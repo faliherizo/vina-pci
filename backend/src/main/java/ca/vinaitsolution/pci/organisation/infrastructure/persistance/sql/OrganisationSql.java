@@ -4,12 +4,12 @@ package ca.vinaitsolution.pci.organisation.infrastructure.persistance.sql;
 public final class OrganisationSql {
 
     public static final String INSERTION_INSTALLATION = "INSERT INTO organisation.installation (locataire_id, id, code, "
-            + "nom, active_du, active_au) VALUES (:locataire, :id, :code, :nom, :activeDu, :activeAu)";
+            + "nom, active_du, active_au, type_installation_id) VALUES (:locataire, :id, :code, :nom, :activeDu, :activeAu, :type)";
     public static final String FERMETURE = "UPDATE organisation.installation SET active_au = :activeAu "
             + "WHERE locataire_id = :locataire AND id = :id";
-    public static final String INSTALLATION = "SELECT id, locataire_id, code, nom, active_du, active_au "
-            + "FROM organisation.installation WHERE locataire_id = :locataire AND id = :id";
-    static final String VUE = "SELECT id, code, nom, active_du, active_au, "
+    public static final String INSTALLATION = "SELECT id, locataire_id, code, nom, active_du, active_au, "
+            + "type_installation_id FROM organisation.installation WHERE locataire_id = :locataire AND id = :id";
+    static final String VUE = "SELECT id, code, nom, active_du, active_au, type_installation_id, "
             + "(active_du <= :jour AND (active_au IS NULL OR :jour < active_au)) AS est_active FROM organisation.installation "
             + "WHERE locataire_id = :locataire";
     public static final String LISTE = VUE + " ORDER BY code LIMIT :limite";

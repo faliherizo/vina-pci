@@ -12,15 +12,22 @@ import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.Cree
 import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.FermerInstallationGestionnaire;
 import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.pci.organisation.domaine.exception.InstallationIntrouvable;
+import ca.vinaitsolution.pci.organisation.application.vue.TypeInstallationVue;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
 import ca.vinaitsolution.pci.organisation.doublure.InstallationRepositoryMemoire;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -31,8 +38,12 @@ class CommandesOrganisationTest {
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-11-10");
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final InstallationRepositoryMemoire memoire = new InstallationRepositoryMemoire();
+    private static final TypeInstallationVue HOPITAL = new TypeInstallationVue(UUID.randomUUID(), "CH",
+            Map.of("fr-CA", "Centre hospitalier"), true);
+    private static final TypeInstallationVue RETIRE = new TypeInstallationVue(UUID.randomUUID(), "CLSC",
+            Map.of("fr-CA", "CLSC"), false);
     private final CreerInstallationGestionnaire creation = new CreerInstallationGestionnaire(memoire, UUID::randomUUID,
-            horloge());
+            horloge(), tenant -> List.of(HOPITAL, RETIRE));
     private final FermerInstallationGestionnaire fermeture = new FermerInstallationGestionnaire(memoire);
     private final CreerUniteGestionnaire creationUnite = new CreerUniteGestionnaire(memoire, memoire,
             UUID::randomUUID);
@@ -41,7 +52,7 @@ class CommandesOrganisationTest {
     void doitOuvrirLInstallationAujourdhuiSansDateFournie() {
         // Act
         InstallationId id = creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
-                Optional.empty()));
+                Optional.empty(), Optional.empty()));
 
         // Assert
         assertThat(memoire.charger(locataire, id)).get().extracting(Installation::periode)
@@ -52,7 +63,7 @@ class CommandesOrganisationTest {
     void doitOuvrirLInstallationALaDateFournie() {
         // Act
         InstallationId id = creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
-                Optional.of(LocalDate.parse("2027-04-01"))));
+                Optional.of(LocalDate.parse("2027-04-01")), Optional.empty()));
 
         // Assert
         assertThat(memoire.charger(locataire, id)).get().extracting(installation -> installation.periode().activeDu())
@@ -62,12 +73,37 @@ class CommandesOrganisationTest {
     @Test
     void doitRapporterLeCodeEtLeNomInvalidesEnUnePasse() {
         // Arrange
-        CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "hgat", "H", Optional.empty());
+        CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "hgat", "H", Optional.empty(),
+                Optional.empty());
 
         // Act & Assert
         assertThatThrownBy(() -> creation.traiter(commande)).isInstanceOf(ValidationEchouee.class)
                 .extracting(e -> ((ValidationEchouee) e).erreurs()).asList().extracting(e -> ((ErreurChamp) e).champ())
                 .containsExactly("code", "nom");
+    }
+
+    @Test
+    void doitClasserLInstallationDansUnTypeEnVigueur() {
+        // Act
+        InstallationId id = creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
+                Optional.empty(), Optional.of(new TypeInstallationId(HOPITAL.id()))));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(Installation::type)
+                .isEqualTo(Optional.of(new TypeInstallationId(HOPITAL.id())));
+    }
+
+    @ParameterizedTest
+    @MethodSource("typesRefuses")
+    void doitRefuserUnTypeInconnuOuRetire(UUID type) {
+        // Arrange
+        CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
+                Optional.empty(), Optional.of(new TypeInstallationId(type)));
+
+        // Act & Assert
+        assertThatThrownBy(() -> creation.traiter(commande)).isInstanceOf(ValidationEchouee.class)
+                .extracting(e -> ((ValidationEchouee) e).erreurs()).asList()
+                .containsExactly(new ErreurChamp("typeId", "organisation.installation.type-inconnu"));
     }
 
     @Test
@@ -130,7 +166,11 @@ class CommandesOrganisationTest {
 
     private InstallationId installation() {
         return creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
-                Optional.of(LocalDate.parse("2020-01-01"))));
+                Optional.of(LocalDate.parse("2020-01-01")), Optional.empty()));
+    }
+
+    static Stream<UUID> typesRefuses() {
+        return Stream.of(UUID.randomUUID(), RETIRE.id());
     }
 
     private static Horloge horloge() {

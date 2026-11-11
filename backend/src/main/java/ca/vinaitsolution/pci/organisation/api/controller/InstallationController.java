@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.Cree
 import ca.vinaitsolution.pci.organisation.application.requete.ListerInstallationsRequete;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerInstallationsGestionnaire;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,7 +49,8 @@ public class InstallationController {
     @PostMapping
     public ResponseEntity<IdentifiantCreeReponse> creer(@RequestBody NouvelleInstallationDemande demande) {
         InstallationId id = creation.traiter(new CreerInstallationCommande(contexte.locataireId(), demande.code(),
-                demande.nom(), Optional.ofNullable(demande.activeDu())));
+                demande.nom(), Optional.ofNullable(demande.activeDu()),
+                Optional.ofNullable(demande.typeId()).map(TypeInstallationId::new)));
         return ResponseEntity.created(URI.create("/api/v1/installations/" + id.valeur()))
                 .body(new IdentifiantCreeReponse(id.valeur()));
     }

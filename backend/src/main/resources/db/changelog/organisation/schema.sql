@@ -52,3 +52,9 @@ GRANT SELECT, INSERT ON organisation.unite TO ${role_application};
 --rollback REVOKE ALL ON organisation.unite FROM ${role_application};
 --rollback REVOKE ALL ON organisation.installation FROM ${role_application};
 --rollback REVOKE USAGE ON SCHEMA organisation FROM ${role_application};
+
+--changeset pci:organisation:004-type-installation
+-- Type d'installation (MT-04) : valeur du catalogue « type-installation » du module referentiel. Aucune clé étrangère vers un
+-- autre module (isolation) : l'application vérifie le type par le port publié de referentiel.
+ALTER TABLE organisation.installation ADD COLUMN type_installation_id UUID;
+--rollback ALTER TABLE organisation.installation DROP COLUMN type_installation_id;

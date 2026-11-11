@@ -5,4 +5,5 @@ export interface InstallationDto {
   readonly activeDu: string;
   readonly activeAu?: string | null;
   readonly estActive: boolean;
+  readonly typeId?: string | null;
 }

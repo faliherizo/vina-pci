@@ -23,4 +23,28 @@ describe("routes", () => {
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Types d'identifiant patient" })).toBeInTheDocument();
   });
+
+  it("mène à l'administration des installations depuis la navigation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/patients");
+
+    // Act
+    await utilisateur.click(screen.getByRole("link", { name: "Installations" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Installations et unités" })).toBeInTheDocument();
+  });
+
+  it("mène à l'administration des catalogues depuis la navigation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/patients");
+
+    // Act
+    await utilisateur.click(screen.getByRole("link", { name: "Catalogues" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Catalogues et correspondances" })).toBeInTheDocument();
+  });
 });

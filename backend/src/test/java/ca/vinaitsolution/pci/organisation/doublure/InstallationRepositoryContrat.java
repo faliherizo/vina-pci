@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.pci.organisation.domaine.exception.CodeDejaUtilise;
 import ca.vinaitsolution.pci.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.pci.organisation.domaine.port.UniteRepository;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +36,20 @@ public interface InstallationRepositoryContrat {
 
         // Assert
         assertThat(relue).get().usingRecursiveComparison().isEqualTo(installation);
+    }
+
+    @Test
+    default void doitRelireLeTypeDUneInstallation() {
+        // Arrange
+        Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()), "HGAT");
+        installation.classer(new TypeInstallationId(UUID.randomUUID()));
+        installations().ajouter(installation);
+
+        // Act
+        Optional<Installation> relue = installations().charger(installation.locataire(), installation.id());
+
+        // Assert
+        assertThat(relue).get().extracting(Installation::type).isEqualTo(installation.type());
     }
 
     @Test

@@ -5,6 +5,7 @@ import { I18nextProvider } from "react-i18next";
 import { ContexteSession } from "../../commun/application/cas-utilisation/useSession";
 import { ContexteOrganisation } from "../../organisation/application/cas-utilisation/useOrganisationGateway";
 import { ContextePatient } from "../../patient/application/cas-utilisation/usePatientGateway";
+import { ContexteCatalogues } from "../../referentiel/application/cas-utilisation/useCataloguesGateway";
 import { ContexteTypesIdentifiant } from "../../referentiel/application/cas-utilisation/useTypesIdentifiantGateway";
 import type { Dependances } from "../composition/creerDependances";
 
@@ -23,7 +24,9 @@ export function Application({ dependances, i18n, children }: Proprietes) {
         <ContexteSession.Provider value={dependances.session}>
           <ContextePatient.Provider value={dependances.patients}>
             <ContexteTypesIdentifiant.Provider value={dependances.typesIdentifiant}>
-              <ContexteOrganisation.Provider value={dependances.organisation}>{children}</ContexteOrganisation.Provider>
+              <ContexteOrganisation.Provider value={dependances.organisation}>
+                <ContexteCatalogues.Provider value={dependances.catalogues}>{children}</ContexteCatalogues.Provider>
+              </ContexteOrganisation.Provider>
             </ContexteTypesIdentifiant.Provider>
           </ContextePatient.Provider>
         </ContexteSession.Provider>

@@ -257,7 +257,7 @@ Les écrans UI-17 à UI-30 couvrent les opérations de création, modification, 
 | UI-23 | Traitement d’une exception de données |
 | UI-24 | Validation d’un résultat microbiologique |
 | UI-25 | Paramétrage d’une règle de surveillance |
-| UI-26 | Gestion des installations et unités |
+| UI-26 | Gestion des installations et unités — implanté par MT-03 : `PageInstallations` (création, unités, fermeture en modales `<dialog>`) ; type d'installation ajouté par MT-04 |
 | UI-27 | Création / édition d’un utilisateur et ses accès |
 | UI-28 | Configuration d’un formulaire et de ses champs |
 | UI-29 | Configuration d’un connecteur et des mappings |
@@ -277,3 +277,9 @@ Voir `ANALYSE_ECRANS_SAISIE_ET_MANIPULATION.md` pour les champs détaillés, les
 
 Ces écrans remplacent les maquettes « NAS » du dossier `…_Complet_SVG`, qui figeaient le NAS comme champ de la fiche et
 montraient des données d'un autre organisme et un identifiant de tenant.
+
+## Écran UI-34 — catalogues et correspondances de codes (MT-04, 10 novembre 2026)
+
+| Écran | Maquette | Exigences | Implantation |
+|---|---|---|---|
+| UI-34 Catalogues, valeurs datées, correspondances code source → valeur | `svg/UI-34_catalogues_et_correspondances.svg` | EF-016, EF-019, C-09 | `PageCatalogues`, `ModaleNouveauCatalogue`, `ModaleValeurs`, `ModaleRetraitValeur`, `ModaleCorrespondances` (modification des libellés et remplacement d'une correspondance : API seulement, écran avec MT-05) |

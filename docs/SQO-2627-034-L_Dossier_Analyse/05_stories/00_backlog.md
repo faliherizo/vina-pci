@@ -29,8 +29,8 @@ Chaque dossier `ST-xx/` contient l'analyse (règles et critères vérifiables), 
 ## Épopée transverse à ajouter au backlog — Fondation multi-tenant et administration
 - MT-01 — Provisionner et gérer un tenant (console plateforme).
 - MT-02 — Résoudre le contexte tenant et appliquer l'isolation sur toutes les opérations.
-- MT-03 — Administrer les installations et unités par tenant — [fiche](MT-03/01_story_et_analyse.md) (en cours, 10 novembre 2026).
-- MT-04 — Administrer les référentiels, nomenclatures et mappings par tenant.
+- MT-03 — Administrer les installations et unités par tenant — [fiche](MT-03/01_story_et_analyse.md) (terminée, 10 novembre 2026).
+- MT-04 — Administrer les catalogues et les correspondances de codes par tenant — [fiche](MT-04/01_story_et_analyse.md) (implantée le 10 novembre 2026).
 - MT-05 — Créer, tester, approuver, publier et versionner les règles de surveillance.
 - MT-06 — Paramétrer les formulaires, workflows, menus et tableaux de bord par tenant.
 - MT-07 — Gérer utilisateurs, rôles, permissions et affectations multi-tenant.

@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.organisation.api.dto;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
-public record NouvelleInstallationDemande(String code, String nom, LocalDate activeDu) {
+public record NouvelleInstallationDemande(String code, String nom, LocalDate activeDu, UUID typeId) {
 }

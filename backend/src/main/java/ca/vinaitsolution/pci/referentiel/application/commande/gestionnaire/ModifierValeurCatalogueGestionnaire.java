@@ -1,0 +1,33 @@
+package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
+
+import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
+import ca.vinaitsolution.pci.referentiel.application.commande.ModifierValeurCatalogueCommande;
+import ca.vinaitsolution.pci.referentiel.domaine.entite.ValeurCatalogue;
+import ca.vinaitsolution.pci.referentiel.domaine.exception.ValeurCatalogueIntrouvable;
+import ca.vinaitsolution.pci.referentiel.domaine.port.ValeurCatalogueRepository;
+import ca.vinaitsolution.pci.referentiel.domaine.valeur.Libelles;
+import ca.vinaitsolution.pci.referentiel.domaine.valeur.OrdreAffichage;
+
+import java.util.Optional;
+
+/** Modifie libellés et ordre d'une valeur, sans toucher à son code ni à sa période d'effet (règle 4). */
+public class ModifierValeurCatalogueGestionnaire {
+
+    private final ValeurCatalogueRepository valeurs;
+
+    public ModifierValeurCatalogueGestionnaire(ValeurCatalogueRepository valeurs) {
+        this.valeurs = valeurs;
+    }
+
+    public void traiter(ModifierValeurCatalogueCommande commande) {
+        ErreursValidation erreurs = new ErreursValidation();
+        Optional<Libelles> libelles = erreurs.champ(() -> new Libelles(commande.libelles()));
+        Optional<OrdreAffichage> ordre = erreurs.champ(() -> new OrdreAffichage(commande.ordre()));
+        erreurs.verifier();
+        ValeurCatalogue valeur = valeurs.charger(commande.locataire(), commande.valeur())
+                .filter(trouvee -> trouvee.appartientA(commande.catalogue()))
+                .orElseThrow(ValeurCatalogueIntrouvable::new);
+        valeur.modifier(new ValeurCatalogue.Presentation(libelles.orElseThrow(), ordre.orElseThrow()));
+        valeurs.mettreAJour(valeur);
+    }
+}

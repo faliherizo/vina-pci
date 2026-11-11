@@ -5,38 +5,52 @@ import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.pci.organisation.application.commande.CreerInstallationCommande;
 import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
+import ca.vinaitsolution.pci.organisation.application.port.TypesInstallation;
 import ca.vinaitsolution.pci.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.CodeStructure;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.Description;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.NomStructure;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.PeriodeActivite;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
 
 import java.util.Optional;
 
-/** Crée une installation (MT-03, CA-1) ; l'unicité du code est garantie par la base. */
+/** Crée une installation (MT-03, CA-1), éventuellement typée (MT-04, CA-7) ; l'unicité du code est garantie par la base. */
 public class CreerInstallationGestionnaire {
+
+    static final String TYPE_INCONNU = "organisation.installation.type-inconnu";
 
     private final InstallationRepository installations;
     private final GenerateurIdentifiant generateur;
     private final Horloge horloge;
+    private final TypesInstallation types;
 
     public CreerInstallationGestionnaire(InstallationRepository installations, GenerateurIdentifiant generateur,
-                                         Horloge horloge) {
+                                         Horloge horloge, TypesInstallation types) {
         this.installations = installations;
         this.generateur = generateur;
         this.horloge = horloge;
+        this.types = types;
     }
 
     public InstallationId traiter(CreerInstallationCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<CodeStructure> code = erreurs.champ(() -> new CodeStructure(commande.code()));
         Optional<NomStructure> nom = erreurs.champ(() -> new NomStructure(commande.nom()));
+        commande.type().filter(type -> !estEnVigueur(commande, type))
+                .ifPresent(type -> erreurs.ajouter("typeId", TYPE_INCONNU));
         erreurs.verifier();
         Installation installation = new Installation(new InstallationId(generateur.nouveau()), commande.locataire(),
                 new Description(code.orElseThrow(), nom.orElseThrow()),
                 PeriodeActivite.ouverteLe(commande.activeDu().orElseGet(horloge::aujourdhui)));
+        commande.type().ifPresent(installation::classer);
         installations.ajouter(installation);
         return installation.id();
+    }
+
+    private boolean estEnVigueur(CreerInstallationCommande commande, TypeInstallationId type) {
+        return types.types(commande.locataire()).stream()
+                .anyMatch(connu -> connu.estEnVigueur() && connu.id().equals(type.valeur()));
     }
 }

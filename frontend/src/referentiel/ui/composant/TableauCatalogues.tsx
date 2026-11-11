@@ -1,0 +1,41 @@
+import { useTranslation } from "react-i18next";
+import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
+import type { Catalogue } from "../../domaine/modele/Catalogue";
+
+interface Proprietes {
+  readonly catalogues: readonly Catalogue[];
+  readonly onValeurs: (catalogue: Catalogue) => void;
+  readonly onCorrespondances: (catalogue: Catalogue) => void;
+}
+
+/** Catalogues du tenant ; chaque action nomme le catalogue visé (noms accessibles distincts). */
+export function TableauCatalogues({ catalogues, onValeurs, onCorrespondances }: Proprietes) {
+  const { t, i18n } = useTranslation();
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{t("referentiel.catalogues.colonne.catalogue")}</th>
+          <th scope="col">{t("referentiel.catalogues.colonne.actions")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {catalogues.map((catalogue) => (
+          <tr key={catalogue.id}>
+            <td>{`${catalogue.code} — ${libelleTraduit(catalogue.libelles, i18n.language, catalogue.code)}`}</td>
+            <td>
+              <div className="actions">
+                <button type="button" onClick={() => onValeurs(catalogue)}>
+                  {t("referentiel.catalogues.action.valeurs", { code: catalogue.code })}
+                </button>
+                <button type="button" onClick={() => onCorrespondances(catalogue)}>
+                  {t("referentiel.catalogues.action.correspondances", { code: catalogue.code })}
+                </button>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

@@ -4,7 +4,8 @@
     "navigation": "Main navigation",
     "patients": "Patients",
     "typesIdentifiant": "Identifier types",
-    "installations": "Facilities"
+    "installations": "Facilities",
+    "catalogues": "Catalogues"
   },
   "commun": {
     "chargement": "Loading…",
@@ -34,7 +35,25 @@
       "organisation.installation.fermee": "This facility is closed: no unit can be added to it.",
       "organisation.installation.fermeture-invalide": "The closing date must follow the facility's start of activity.",
       "organisation.installation.date-requise": "Enter the closing date.",
-      "patient.identifiant.installation-inconnue": "Choose an active facility of your organization."
+      "patient.identifiant.installation-inconnue": "Choose an active facility of your organization.",
+      "organisation.installation.type-inconnu": "Choose a facility type that is in effect.",
+      "referentiel.libelles.francais-requis": "Enter the French label.",
+      "referentiel.libelles.invalide": "Each label has 1 to 120 characters.",
+      "referentiel.catalogue.code-invalide": "Enter a code of 1 to 40 characters: lowercase letters, digits and hyphen.",
+      "referentiel.catalogue.code-deja-utilise": "This catalogue code is already in use.",
+      "referentiel.catalogue.introuvable": "This catalogue cannot be found.",
+      "referentiel.valeur.code-invalide": "Enter a code of 1 to 40 characters: uppercase letters, digits, period, hyphen or underscore.",
+      "referentiel.valeur.code-deja-utilise": "This value code is already used in the catalogue.",
+      "referentiel.valeur.ordre-invalide": "Enter an order from 0 to 9999.",
+      "referentiel.valeur.retiree": "This value is already retired.",
+      "referentiel.valeur.date-requise": "Enter the retirement date.",
+      "referentiel.date-effet-invalide": "The date precedes the effective date.",
+      "referentiel.correspondance.systeme-invalide": "Enter a system of 1 to 30 characters: uppercase letters, digits, hyphen or underscore.",
+      "referentiel.correspondance.code-source-invalide": "Enter the source code as sent (1 to 100 printable characters).",
+      "referentiel.correspondance.cible-invalide": "Choose a value of this catalogue that is in effect.",
+      "referentiel.correspondance.valeur-requise": "Choose the catalogue value.",
+      "referentiel.correspondance.collision": "A mapping is already in effect for this source code.",
+      "referentiel.correspondance.remplacee": "This mapping has already been replaced."
     }
   },
   "patient": {
@@ -88,6 +107,80 @@
       "FAIBLE": "Low",
       "MODEREE": "Moderate",
       "ELEVEE": "High"
+    },
+    "periode": {
+      "depuis": "Since {{debut}}",
+      "bornee": "From {{debut}} until {{fin}} (excluded)"
+    },
+    "etat": {
+      "enVigueur": "In effect",
+      "horsVigueur": "Not in effect"
+    },
+    "champ": {
+      "code": "Code",
+      "libelleFrancais": "French label",
+      "libelleAnglais": "English label (optional)",
+      "effetDu": "Effective date (optional)",
+      "aideEffetDu": "Left empty, today's date applies."
+    },
+    "catalogues": {
+      "titre": "Catalogues and mappings",
+      "nouveau": "New catalogue",
+      "aucun": "No catalogue is configured for your organization.",
+      "colonne": {
+        "catalogue": "Catalogue",
+        "actions": "Actions"
+      },
+      "action": {
+        "valeurs": "Values of {{code}}",
+        "correspondances": "Mappings of {{code}}"
+      },
+      "creation": {
+        "titre": "New catalogue",
+        "aideCode": "Lowercase letters, digits and hyphen (e.g. precaution-type).",
+        "enregistrer": "Save the catalogue"
+      }
+    },
+    "valeurs": {
+      "titre": "Values of {{code}}",
+      "aucune": "No value in this catalogue.",
+      "aideCode": "Uppercase letters, digits, period, hyphen or underscore (e.g. MRSA, C.DIFF).",
+      "ordre": "Display order (optional)",
+      "aideOrdre": "From 0 to 9999; smaller numbers are shown first.",
+      "ajouter": "Add the value",
+      "colonne": {
+        "valeur": "Value",
+        "ordre": "Order",
+        "periode": "Effective period",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "action": {
+        "retirer": "Retire {{code}}"
+      }
+    },
+    "retrait": {
+      "titre": "Retire the value {{code}}",
+      "explication": "The value stays in effect until the day before this date and remains in the history.",
+      "date": "Retirement date",
+      "confirmer": "Retire the value"
+    },
+    "correspondances": {
+      "titre": "Mappings of {{code}}",
+      "aucune": "No mapping in this catalogue.",
+      "systemeSource": "Source system",
+      "aideSysteme": "Uppercase (e.g. SIL-P, ECLINIBASE).",
+      "codeSource": "Source code",
+      "aideCodeSource": "As sent by the system (case matters).",
+      "cible": "Catalogue value",
+      "choisir": "Choose a value in effect",
+      "ajouter": "Add the mapping",
+      "colonne": {
+        "origine": "Source code",
+        "valeur": "Value",
+        "periode": "Effective period",
+        "etat": "Status"
+      }
     }
   },
   "organisation": {
@@ -98,7 +191,8 @@
       "installation": "Facility",
       "periode": "Period of activity",
       "etat": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "type": "Type"
     },
     "periode": {
       "depuis": "Since {{debut}}",
@@ -121,7 +215,8 @@
       "titre": "New facility",
       "activeDu": "Start of activity (optional)",
       "aideActiveDu": "If left empty, the facility is active from today.",
-      "enregistrer": "Save the facility"
+      "enregistrer": "Save the facility",
+      "type": "Facility type (optional)"
     },
     "fermeture": {
       "titre": "Close facility {{code}}",
@@ -135,6 +230,9 @@
       "aucune": "No unit is attached to this facility.",
       "ajouter": "Add the unit",
       "fermee": "This facility is closed: no unit can be added to it."
+    },
+    "type": {
+      "aucun": "No type"
     }
   }
 }

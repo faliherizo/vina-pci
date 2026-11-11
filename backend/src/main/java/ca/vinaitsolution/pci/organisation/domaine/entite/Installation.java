@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.organisation.domaine.exception.InstallationFermee;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.Description;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.PeriodeActivite;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
 
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ public final class Installation {
     private final LocataireId locataire;
     private final Description description;
     private PeriodeActivite periode;
+    private Optional<TypeInstallationId> type = Optional.empty();
 
     public Installation(InstallationId id, LocataireId locataire, Description description, PeriodeActivite periode) {
         this.id = Objects.requireNonNull(id, "id");
@@ -47,6 +49,11 @@ public final class Installation {
         return new Unite(unite, locataire, id, descriptionUnite);
     }
 
+    /** Range l'installation dans un type du catalogue du tenant ; la vigueur du type est vérifiée par l'application. */
+    public void classer(TypeInstallationId nouveauType) {
+        type = Optional.of(nouveauType);
+    }
+
     public InstallationId id() {
         return id;
     }
@@ -61,5 +68,9 @@ public final class Installation {
 
     public PeriodeActivite periode() {
         return periode;
+    }
+
+    public Optional<TypeInstallationId> type() {
+        return type;
     }
 }

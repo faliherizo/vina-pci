@@ -41,3 +41,88 @@ GRANT USAGE ON SCHEMA referentiel TO ${role_application};
 GRANT SELECT, INSERT, UPDATE ON referentiel.type_identifiant TO ${role_application};
 --rollback REVOKE ALL ON referentiel.type_identifiant FROM ${role_application};
 --rollback REVOKE USAGE ON SCHEMA referentiel FROM ${role_application};
+
+--changeset pci:referentiel:004-catalogue
+-- Catalogues génériques du tenant (ADR 0005, MT-04) : aucune liste ni valeur n'est versionnée ici.
+CREATE TABLE referentiel.catalogue (
+    locataire_id UUID        NOT NULL,
+    id           UUID        NOT NULL,
+    code         VARCHAR(40) NOT NULL,
+    libelles     JSONB       NOT NULL,
+    cree_le      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT catalogue_pk PRIMARY KEY (locataire_id, id),
+    CONSTRAINT catalogue_code_uk UNIQUE (locataire_id, code)
+);
+CREATE TABLE referentiel.valeur_catalogue (
+    locataire_id UUID        NOT NULL,
+    id           UUID        NOT NULL,
+    catalogue_id UUID        NOT NULL,
+    code         VARCHAR(40) NOT NULL,
+    libelles     JSONB       NOT NULL,
+    ordre        INTEGER     NOT NULL CONSTRAINT valeur_catalogue_ordre_ck CHECK (ordre BETWEEN 0 AND 9999),
+    effet_du     DATE        NOT NULL,
+    effet_au     DATE,
+    cree_le      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT valeur_catalogue_pk PRIMARY KEY (locataire_id, id),
+    -- Clé composite : une valeur ne peut appartenir au catalogue d'un autre tenant.
+    CONSTRAINT valeur_catalogue_catalogue_fk FOREIGN KEY (locataire_id, catalogue_id)
+        REFERENCES referentiel.catalogue (locataire_id, id),
+    CONSTRAINT valeur_catalogue_code_uk UNIQUE (locataire_id, catalogue_id, code),
+    CONSTRAINT valeur_catalogue_periode_ck CHECK (effet_au IS NULL OR effet_au >= effet_du),
+    -- Cible des clés composites (catalogue, valeur) des correspondances.
+    CONSTRAINT valeur_catalogue_cible_uk UNIQUE (locataire_id, catalogue_id, id)
+);
+CREATE INDEX valeur_catalogue_liste_ix ON referentiel.valeur_catalogue (locataire_id, catalogue_id, ordre, code);
+CREATE TABLE referentiel.correspondance_code (
+    locataire_id        UUID         NOT NULL,
+    id                  UUID         NOT NULL,
+    catalogue_id        UUID         NOT NULL,
+    systeme_source      VARCHAR(30)  NOT NULL,
+    code_source         VARCHAR(100) NOT NULL,
+    valeur_catalogue_id UUID         NOT NULL,
+    effet_du            DATE         NOT NULL,
+    effet_au            DATE,
+    cree_le             TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT correspondance_code_pk PRIMARY KEY (locataire_id, id),
+    -- La cible appartient au même tenant ET au même catalogue que la correspondance.
+    CONSTRAINT correspondance_code_cible_fk FOREIGN KEY (locataire_id, catalogue_id, valeur_catalogue_id)
+        REFERENCES referentiel.valeur_catalogue (locataire_id, catalogue_id, id),
+    CONSTRAINT correspondance_code_periode_ck CHECK (effet_au IS NULL OR effet_au >= effet_du)
+);
+-- Règle 5 : une seule correspondance non fermée par origine, garantie même entre deux administrateurs concurrents.
+CREATE UNIQUE INDEX correspondance_code_en_vigueur_uk ON referentiel.correspondance_code
+    (locataire_id, catalogue_id, systeme_source, code_source) WHERE effet_au IS NULL;
+CREATE INDEX correspondance_code_resolution_ix ON referentiel.correspondance_code
+    (locataire_id, catalogue_id, systeme_source, code_source, effet_du);
+--rollback DROP TABLE referentiel.correspondance_code;
+--rollback DROP TABLE referentiel.valeur_catalogue;
+--rollback DROP TABLE referentiel.catalogue;
+
+--changeset pci:referentiel:005-catalogue-isolation-locataire
+ALTER TABLE referentiel.catalogue ENABLE ROW LEVEL SECURITY;
+ALTER TABLE referentiel.catalogue FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON referentiel.catalogue
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE referentiel.valeur_catalogue ENABLE ROW LEVEL SECURITY;
+ALTER TABLE referentiel.valeur_catalogue FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON referentiel.valeur_catalogue
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE referentiel.correspondance_code ENABLE ROW LEVEL SECURITY;
+ALTER TABLE referentiel.correspondance_code FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON referentiel.correspondance_code
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+--rollback DROP POLICY isolation_locataire ON referentiel.correspondance_code;
+--rollback DROP POLICY isolation_locataire ON referentiel.valeur_catalogue;
+--rollback DROP POLICY isolation_locataire ON referentiel.catalogue;
+
+--changeset pci:referentiel:006-catalogue-droits-application
+-- Aucune suppression : une valeur se retire, une correspondance se ferme (historique, résultats calculés).
+GRANT SELECT, INSERT ON referentiel.catalogue TO ${role_application};
+GRANT SELECT, INSERT, UPDATE ON referentiel.valeur_catalogue TO ${role_application};
+GRANT SELECT, INSERT, UPDATE ON referentiel.correspondance_code TO ${role_application};
+--rollback REVOKE ALL ON referentiel.correspondance_code FROM ${role_application};
+--rollback REVOKE ALL ON referentiel.valeur_catalogue FROM ${role_application};
+--rollback REVOKE ALL ON referentiel.catalogue FROM ${role_application};

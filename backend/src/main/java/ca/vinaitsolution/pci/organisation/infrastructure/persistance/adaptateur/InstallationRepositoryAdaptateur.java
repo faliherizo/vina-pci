@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.pci.organisation.domaine.exception.CodeDejaUtilise;
 import ca.vinaitsolution.pci.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
 import ca.vinaitsolution.pci.organisation.infrastructure.persistance.mappeur.OrganisationLigneMappeur;
 import ca.vinaitsolution.pci.organisation.infrastructure.persistance.sql.OrganisationSql;
 import org.springframework.dao.DuplicateKeyException;
@@ -39,6 +40,7 @@ public class InstallationRepositoryAdaptateur implements InstallationRepository 
                     .param("nom", installation.description().nom().valeur())
                     .param("activeDu", installation.periode().activeDu())
                     .param("activeAu", installation.periode().activeAu().orElse(null), Types.DATE)
+                    .param("type", installation.type().map(TypeInstallationId::valeur).orElse(null), Types.OTHER)
                     .update();
         } catch (DuplicateKeyException exception) {
             throw new CodeDejaUtilise(CodeDejaUtilise.INSTALLATION);

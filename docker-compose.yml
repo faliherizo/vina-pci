@@ -1,7 +1,14 @@
-# PostgreSQL de développement local. Identifiants : valeurs de développement uniquement.
+# Pile locale de la plateforme PCI. Identifiants : valeurs de développement uniquement (profil « local » de l'API).
 # - pci_proprietaire : propriétaire des schémas (migrations Liquibase) ;
 # - pci_application  : rôle de connexion de l'API, non propriétaire, soumis à la RLS (créé par docker/postgres/initdb).
-# Ports choisis pour ne pas entrer en conflit avec les autres projets du poste (55432, 8090, 5180 déjà pris).
+# Ports choisis pour ne pas entrer en conflit avec les autres projets du poste (55432, 8090 et 5180 déjà pris ; 8091, 8092 et
+# 5181 servent à l'API de mesure, aux E2E et au client Vite lancés hors conteneur).
+#
+#   docker compose up -d postgres                       base seule (développement avec mvnw / npm run dev, inchangé)
+#   docker compose --profile application up -d --build  base + API (8093) + client de démonstration (5182)
+#   docker compose --profile e2e run --rm e2e           tests Playwright contre la pile conteneurisée
+#   docker compose --profile perf run --rm perf st13 10 120   tir JMeter (outils/executer.sh) contre l'API conteneurisée
+#   docker compose build                                construit toutes les images (chaîne d'intégration)
 services:
   postgres:
     image: postgres:17
@@ -20,6 +27,71 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    profiles: ["application", "e2e", "perf"]
+    build:
+      context: ./backend
+    image: pci-api:local
+    container_name: pci-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Profil « local » : secrets de développement publics, données d'exemple (contexte Liquibase demo).
+      SPRING_PROFILES_ACTIVE: ${PCI_PROFILS:-local}
+      PCI_DB_URL: jdbc:postgresql://postgres:5432/${PCI_BASE:-pci}
+    ports:
+      - "8093:8091"
+
+  web:
+    profiles: ["application", "e2e"]
+    build:
+      context: ./frontend
+      target: demo
+    image: pci-web-demo:local
+    container_name: pci-web
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PCI_API_AMONT: http://api:8091
+      # Secret PUBLIC du profil « local » (backend/src/main/resources/application-local.yml) : jamais ailleurs.
+      PCI_JETON_SECRET_DEVELOPPEMENT: secret-de-developpement-pci-local-non-confidentiel-32o
+      PCI_DEMO_LOCATAIRE: ${PCI_DEMO_LOCATAIRE:-0f3c2b1a-0000-4000-8000-00000000d3a0}
+    ports:
+      - "5182:8080"
+
+  e2e:
+    profiles: ["e2e"]
+    build:
+      context: .
+      dockerfile: e2e/Dockerfile
+    image: pci-e2e:local
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      PCI_E2E_API: http://api:8091
+      PCI_E2E_CLIENT: http://web:8080
+    volumes:
+      - ./e2e/rapport:/depot/e2e/rapport
+
+  perf:
+    profiles: ["perf"]
+    build:
+      context: ./perf
+    image: pci-perf:local
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      HOTE: api
+      PORT: "8091"
+    # Dépôt monté : plans, CSV, outils de jeton et document des SLO ; les rapports restent dans perf/rapports.
+    volumes:
+      - .:/depot
+    working_dir: /depot/perf
 
 volumes:
   pci-postgres-donnees:

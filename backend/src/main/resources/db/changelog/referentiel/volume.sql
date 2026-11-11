@@ -15,3 +15,34 @@ CROSS JOIN (VALUES ('NAM', '{"fr-CA": "Numéro d''assurance maladie"}', 'LOCATAI
                    ('DOSSIER', '{"fr-CA": "Numéro de dossier"}', 'INSTALLATION', 'AUCUNE', NULL, 'MODEREE', false))
      AS t(code, libelles, portee, algorithme, parametre, sensibilite, motif);
 --rollback DELETE FROM referentiel.type_identifiant WHERE locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+
+--changeset pci:referentiel:volume-002-catalogues context:volume
+-- Jeu « volume » des catalogues (MT-04) : par tenant de mesure, un catalogue « pathogene » de 300 valeurs et 5 000
+-- correspondances SIL-P (ordre de grandeur d'une table de codes de laboratoire), et un catalogue « type-installation ».
+-- Identifiants : catalogue = md5(tenant || 'K' || code), valeur = md5(tenant || 'V' || n) ; perf/outils/generer-donnees
+-- les recalcule sans lire la base.
+INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles)
+SELECT l.locataire::uuid, md5(l.locataire || 'K' || k.code)::uuid, k.code, k.libelles::jsonb
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),
+             ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS l(locataire)
+CROSS JOIN (VALUES ('pathogene', '{"fr-CA": "Pathogènes"}'), ('type-installation', '{"fr-CA": "Types d''installation"}'))
+     AS k(code, libelles);
+INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
+SELECT k.locataire_id, md5(k.locataire_id::text || 'V' || n)::uuid, k.id, 'P' || lpad(n::text, 3, '0'),
+       jsonb_build_object('fr-CA', 'Pathogène ' || n), n, DATE '2020-01-01'
+FROM referentiel.catalogue k CROSS JOIN generate_series(1, 300) AS n
+WHERE k.code = 'pathogene' AND k.locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
+SELECT k.locataire_id, md5(k.locataire_id::text || 'T' || n)::uuid, k.id, 'TYPE-' || n,
+       jsonb_build_object('fr-CA', 'Type ' || n), n, DATE '2020-01-01'
+FROM referentiel.catalogue k CROSS JOIN generate_series(1, 5) AS n
+WHERE k.code = 'type-installation' AND k.locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+INSERT INTO referentiel.correspondance_code (locataire_id, id, catalogue_id, systeme_source, code_source, valeur_catalogue_id,
+                                             effet_du)
+SELECT k.locataire_id, md5(k.locataire_id::text || 'C' || n)::uuid, k.id, 'SIL-P', 'SRC-' || lpad(n::text, 5, '0'),
+       md5(k.locataire_id::text || 'V' || (n % 300 + 1))::uuid, DATE '2020-01-01'
+FROM referentiel.catalogue k CROSS JOIN generate_series(1, 5000) AS n
+WHERE k.code = 'pathogene' AND k.locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+--rollback DELETE FROM referentiel.correspondance_code WHERE locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+--rollback DELETE FROM referentiel.catalogue WHERE locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';

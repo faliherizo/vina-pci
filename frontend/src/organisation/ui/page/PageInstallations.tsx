@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useInstallations } from "../../application/cas-utilisation/useInstallations";
+import { useTypesInstallation } from "../../application/cas-utilisation/useTypesInstallation";
 import type { Installation } from "../../domaine/modele/Installation";
 import { TableauInstallations } from "../composant/TableauInstallations";
 import { ModaleFermetureInstallation } from "../modale/ModaleFermetureInstallation";
@@ -38,11 +39,12 @@ interface ProprietesListe {
 function ListeInstallations({ onOuvrir }: ProprietesListe) {
   const { t } = useTranslation();
   const installations = useInstallations();
+  const types = useTypesInstallation();
   if (installations.isPending) return <p role="status">{t("commun.chargement")}</p>;
   if (installations.isError) return <AlerteErreur erreur={installations.error} />;
   if (installations.data.length === 0) return <p>{t("organisation.aucune")}</p>;
   return (
-    <TableauInstallations installations={installations.data}
+    <TableauInstallations installations={installations.data} types={types.data ?? []}
       onUnites={(installation) => onOuvrir({ nature: "unites", installation })}
       onFermer={(installation) => onOuvrir({ nature: "fermeture", installation })} />
   );

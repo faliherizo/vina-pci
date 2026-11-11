@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.organisation.domaine.exception.InstallationFermee;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.CodeStructure;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.NomStructure;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.PeriodeActivite;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
 import ca.vinaitsolution.pci.organisation.doublure.OrganisationFabrique;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,27 @@ class OrganisationDomaineTest {
 
     private final Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()),
             "HGAT");
+
+    @Test
+    void doitNaitreSansType() {
+        // Act
+        Optional<TypeInstallationId> type = installation.type();
+
+        // Assert
+        assertThat(type).isEmpty();
+    }
+
+    @Test
+    void doitClasserLInstallationDansUnType() {
+        // Arrange
+        TypeInstallationId type = new TypeInstallationId(UUID.randomUUID());
+
+        // Act
+        installation.classer(type);
+
+        // Assert
+        assertThat(installation.type()).contains(type);
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"HGAT", "4E", "MED-4E", "CH_PONTIAC"})
@@ -59,6 +81,16 @@ class OrganisationDomaineTest {
     void doitRefuserUnNomTropLong() {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new NomStructure("n".repeat(151)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2, 150})
+    void doitAccepterUnNomAuxBornesDeLongueur(int longueur) {
+        // Act
+        NomStructure nom = new NomStructure("n".repeat(longueur));
+
+        // Assert
+        assertThat(nom.valeur()).hasSize(longueur);
     }
 
     @Test

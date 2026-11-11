@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.organisation.domaine.valeur.Description;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.NomStructure;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.PeriodeActivite;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -23,17 +24,21 @@ public final class OrganisationLigneMappeur {
     }
 
     public static Installation installation(ResultSet ligne) throws SQLException {
-        return new Installation(new InstallationId(ligne.getObject("id", UUID.class)),
+        Installation installation = new Installation(new InstallationId(ligne.getObject("id", UUID.class)),
                 new LocataireId(ligne.getObject("locataire_id", UUID.class)),
                 new Description(new CodeStructure(ligne.getString("code")), new NomStructure(ligne.getString("nom"))),
                 new PeriodeActivite(ligne.getObject("active_du", LocalDate.class),
                         Optional.ofNullable(ligne.getObject("active_au", LocalDate.class))));
+        Optional.ofNullable(ligne.getObject("type_installation_id", UUID.class)).map(TypeInstallationId::new)
+                .ifPresent(installation::classer);
+        return installation;
     }
 
     public static InstallationVue vue(ResultSet ligne) throws SQLException {
         return new InstallationVue(ligne.getObject("id", UUID.class), ligne.getString("code"), ligne.getString("nom"),
                 ligne.getObject("active_du", LocalDate.class),
-                Optional.ofNullable(ligne.getObject("active_au", LocalDate.class)), ligne.getBoolean("est_active"));
+                Optional.ofNullable(ligne.getObject("active_au", LocalDate.class)), ligne.getBoolean("est_active"),
+                Optional.ofNullable(ligne.getObject("type_installation_id", UUID.class)));
     }
 
     public static UniteVue unite(ResultSet ligne) throws SQLException {

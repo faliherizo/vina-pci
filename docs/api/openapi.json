@@ -11,7 +11,7 @@
   "paths" : {
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_1",
+        "operationId" : "lister_4",
         "responses" : {
           "200" : {
             "content" : {
@@ -30,7 +30,7 @@
         "tags" : [ "installation-controller" ]
       },
       "post" : {
-        "operationId" : "creer_2",
+        "operationId" : "creer_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -54,6 +54,27 @@
           }
         },
         "tags" : [ "installation-controller" ]
+      }
+    },
+    "/api/v1/installations/types" : {
+      "get" : {
+        "operationId" : "lister_6",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TypeInstallationReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "type-installation-controller" ]
       }
     },
     "/api/v1/installations/{id}/fermeture" : {
@@ -88,7 +109,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_2",
+        "operationId" : "lister_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -116,7 +137,7 @@
         "tags" : [ "unite-controller" ]
       },
       "post" : {
-        "operationId" : "creer_3",
+        "operationId" : "creer_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -153,7 +174,7 @@
     },
     "/api/v1/patients" : {
       "post" : {
-        "operationId" : "creer_1",
+        "operationId" : "creer_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -278,6 +299,398 @@
         "tags" : [ "demasquage-identifiant-controller" ]
       }
     },
+    "/api/v1/referentiels/catalogues" : {
+      "get" : {
+        "operationId" : "lister_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CatalogueReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "catalogue-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouveauCatalogueDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "catalogue-controller" ]
+      }
+    },
+    "/api/v1/referentiels/catalogues/{id}/correspondances" : {
+      "get" : {
+        "operationId" : "lister_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "enVigueurLe",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCorrespondanceReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "correspondance-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleCorrespondanceDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "correspondance-controller" ]
+      }
+    },
+    "/api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement" : {
+      "post" : {
+        "operationId" : "remplacer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "correspondanceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RemplacementCorrespondanceDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "remplacement-correspondance-controller" ]
+      }
+    },
+    "/api/v1/referentiels/catalogues/{id}/valeurs" : {
+      "get" : {
+        "operationId" : "lister_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "enVigueurLe",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseValeurCatalogueReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "valeur-catalogue-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleValeurCatalogueDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "valeur-catalogue-controller" ]
+      }
+    },
+    "/api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}" : {
+      "put" : {
+        "operationId" : "modifier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "valeurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModificationValeurCatalogueDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "valeur-catalogue-controller" ]
+      }
+    },
+    "/api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait" : {
+      "post" : {
+        "operationId" : "retirer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "valeurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetraitValeurCatalogueDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "retrait-valeur-catalogue-controller" ]
+      }
+    },
+    "/api/v1/referentiels/resolutions" : {
+      "get" : {
+        "operationId" : "resoudre",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "systemeSource",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "catalogue",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "codeSource",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResolutionCodeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "resolution-code-controller" ]
+      }
+    },
     "/api/v1/referentiels/types-identifiant" : {
       "get" : {
         "operationId" : "lister",
@@ -394,6 +807,61 @@
           }
         }
       },
+      "CatalogueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "CorrespondanceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "codeSource" : {
+            "type" : "string"
+          },
+          "codeValeur" : {
+            "type" : "string"
+          },
+          "effetAu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "systemeSource" : {
+            "type" : "string"
+          },
+          "valeurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "DemasquageDemande" : {
         "type" : "object",
         "properties" : {
@@ -489,6 +957,39 @@
           },
           "nom" : {
             "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ModificationValeurCatalogueDemande" : {
+        "type" : "object",
+        "properties" : {
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "ordre" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "NouveauCatalogueDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -549,6 +1050,25 @@
           }
         }
       },
+      "NouvelleCorrespondanceDemande" : {
+        "type" : "object",
+        "properties" : {
+          "codeSource" : {
+            "type" : "string"
+          },
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "systemeSource" : {
+            "type" : "string"
+          },
+          "valeurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouvelleInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -561,6 +1081,10 @@
           },
           "nom" : {
             "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -575,6 +1099,55 @@
           }
         }
       },
+      "NouvelleValeurCatalogueDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "ordre" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageReponseCorrespondanceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CorrespondanceReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponsePatientResumeReponse" : {
         "type" : "object",
         "properties" : {
@@ -582,6 +1155,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PatientResumeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseValeurCatalogueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurCatalogueReponse"
             }
           },
           "page" : {
@@ -687,6 +1287,39 @@
           }
         }
       },
+      "RemplacementCorrespondanceDemande" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "valeurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ResolutionCodeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "estResolu" : {
+            "type" : "boolean"
+          },
+          "valeur" : {
+            "$ref" : "#/components/schemas/ValeurCatalogueReponse"
+          }
+        }
+      },
+      "RetraitValeurCatalogueDemande" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "TypeIdentifiantCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -742,6 +1375,27 @@
           }
         }
       },
+      "TypeInstallationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "UniteReponse" : {
         "type" : "object",
         "properties" : {
@@ -758,6 +1412,43 @@
           },
           "nom" : {
             "type" : "string"
+          }
+        }
+      },
+      "ValeurCatalogueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "effetAu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "ordre" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

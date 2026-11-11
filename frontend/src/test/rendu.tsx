@@ -9,7 +9,9 @@ import { creerI18n } from "../commun/i18n/configuration/creerI18n";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
 import { OrganisationMemoire } from "./OrganisationMemoire";
 import type { PatientGateway } from "../patient/application/port/PatientGateway";
+import type { CataloguesGateway } from "../referentiel/application/port/CataloguesGateway";
 import type { TypesIdentifiantGateway } from "../referentiel/application/port/TypesIdentifiantGateway";
+import { CataloguesMemoire } from "./CataloguesMemoire";
 import { PatientMemoire } from "./PatientMemoire";
 import { TypesIdentifiantMemoire } from "./TypesIdentifiantMemoire";
 
@@ -19,6 +21,7 @@ interface Options {
   readonly patients?: PatientGateway;
   readonly typesIdentifiant?: TypesIdentifiantGateway;
   readonly organisation?: OrganisationGateway;
+  readonly catalogues?: CataloguesGateway;
   readonly langue?: string;
 }
 
@@ -29,6 +32,7 @@ export function rendreRoute(chemin: string, options: Options = {}): RenderResult
     patients: options.patients ?? new PatientMemoire([]),
     typesIdentifiant: options.typesIdentifiant ?? new TypesIdentifiantMemoire([]),
     organisation: options.organisation ?? new OrganisationMemoire(),
+    catalogues: options.catalogues ?? new CataloguesMemoire(),
   };
   return render(
     <Application dependances={dependances} i18n={creerI18n(options.langue)}>

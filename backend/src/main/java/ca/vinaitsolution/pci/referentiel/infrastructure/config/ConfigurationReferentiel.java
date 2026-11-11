@@ -7,9 +7,25 @@ import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.Desac
 import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
 import ca.vinaitsolution.pci.referentiel.application.requete.gestionnaire.ListerTypesIdentifiantGestionnaire;
 import ca.vinaitsolution.pci.referentiel.application.requete.gestionnaire.VerifierIdentifiantGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.validator.CreerCorrespondanceValidator;
 import ca.vinaitsolution.pci.referentiel.application.validator.CreerTypeIdentifiantValidator;
 import ca.vinaitsolution.pci.referentiel.domaine.politique.PolitiquesValidationIdentifiant;
 import ca.vinaitsolution.pci.referentiel.domaine.port.TypeIdentifiantRepository;
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.CreerCatalogueGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.CreerCorrespondanceGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.CreerValeurCatalogueGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.ModifierValeurCatalogueGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.RemplacerCorrespondanceGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.RetirerValeurCatalogueGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.port.CatalogueLecture;
+import ca.vinaitsolution.pci.referentiel.application.requete.gestionnaire.ListerCataloguesGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.requete.gestionnaire.ListerCorrespondancesGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.requete.gestionnaire.ListerValeursCatalogueGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.requete.gestionnaire.ResoudreCodeGestionnaire;
+import ca.vinaitsolution.pci.referentiel.domaine.port.CatalogueRepository;
+import ca.vinaitsolution.pci.referentiel.domaine.port.CorrespondanceRepository;
+import ca.vinaitsolution.pci.referentiel.domaine.port.ValeurCatalogueRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -48,5 +64,69 @@ public class ConfigurationReferentiel {
     VerifierIdentifiantGestionnaire verifierIdentifiantGestionnaire(TypeIdentifiantLecture types,
                                                                     PolitiquesValidationIdentifiant politiques) {
         return new VerifierIdentifiantGestionnaire(types, politiques);
+    }
+
+    @Bean
+    CreerCatalogueGestionnaire creerCatalogueGestionnaire(CatalogueRepository catalogues,
+                                                          GenerateurIdentifiant generateur) {
+        return new CreerCatalogueGestionnaire(catalogues, generateur);
+    }
+
+    @Bean
+    CreerValeurCatalogueGestionnaire creerValeurCatalogueGestionnaire(CatalogueRepository catalogues,
+                                                                      ValeurCatalogueRepository valeurs,
+                                                                      GenerateurIdentifiant generateur,
+                                                                      Horloge horloge) {
+        return new CreerValeurCatalogueGestionnaire(catalogues, valeurs, generateur, horloge);
+    }
+
+    @Bean
+    ModifierValeurCatalogueGestionnaire modifierValeurCatalogueGestionnaire(ValeurCatalogueRepository valeurs) {
+        return new ModifierValeurCatalogueGestionnaire(valeurs);
+    }
+
+    @Bean
+    RetirerValeurCatalogueGestionnaire retirerValeurCatalogueGestionnaire(ValeurCatalogueRepository valeurs) {
+        return new RetirerValeurCatalogueGestionnaire(valeurs);
+    }
+
+    @Bean
+    CreerCorrespondanceValidator creerCorrespondanceValidator(CatalogueRepository catalogues,
+                                                              ValeurCatalogueRepository valeurs, Horloge horloge) {
+        return new CreerCorrespondanceValidator(catalogues, valeurs, horloge);
+    }
+
+    @Bean
+    CreerCorrespondanceGestionnaire creerCorrespondanceGestionnaire(CreerCorrespondanceValidator validator,
+                                                                    CorrespondanceRepository correspondances,
+                                                                    GenerateurIdentifiant generateur) {
+        return new CreerCorrespondanceGestionnaire(validator, correspondances, generateur);
+    }
+
+    @Bean
+    RemplacerCorrespondanceGestionnaire remplacerCorrespondanceGestionnaire(ValeurCatalogueRepository valeurs,
+                                                                            CorrespondanceRepository correspondances,
+                                                                            GenerateurIdentifiant generateur) {
+        return new RemplacerCorrespondanceGestionnaire(valeurs, correspondances, generateur);
+    }
+
+    @Bean
+    ListerCataloguesGestionnaire listerCataloguesGestionnaire(CatalogueLecture lecture) {
+        return new ListerCataloguesGestionnaire(lecture);
+    }
+
+    @Bean
+    ListerValeursCatalogueGestionnaire listerValeursCatalogueGestionnaire(CatalogueLecture lecture, Horloge horloge) {
+        return new ListerValeursCatalogueGestionnaire(lecture, horloge);
+    }
+
+    @Bean
+    ListerCorrespondancesGestionnaire listerCorrespondancesGestionnaire(CatalogueLecture lecture, Horloge horloge) {
+        return new ListerCorrespondancesGestionnaire(lecture, horloge);
+    }
+
+    @Bean
+    ResoudreCodeGestionnaire resoudreCodeGestionnaire(CatalogueLecture lecture, Horloge horloge) {
+        return new ResoudreCodeGestionnaire(lecture, horloge);
     }
 }

@@ -37,11 +37,22 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/patients/{id}` | L1 | 150 ms | 1 util. : 146 ms ✔ · nominal : 552 ms ✘ (poste saturé) |
 | `POST /api/v1/patients/recherches` | L2 | 300 ms | 1 util. : 172 ms ✔ · nominal : 642 ms ✘ (poste saturé) — était 22 s avant correctif |
 | `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | E1 | 500 ms | 1 util. : 265 ms ✔ · nominal : 982 ms ✘ (poste saturé) |
-| `GET /api/v1/installations` | L2 | 300 ms | à mesurer (MT-03) |
-| `POST /api/v1/installations` | E1 | 500 ms | à mesurer (MT-03) |
-| `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | à mesurer (MT-03) |
-| `GET /api/v1/installations/{id}/unites` | L2 | 300 ms | à mesurer (MT-03) |
-| `POST /api/v1/installations/{id}/unites` | E1 | 500 ms | à mesurer (MT-03) |
+| `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ (MT-03) |
+| `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ (MT-03) |
+| `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ (MT-03) |
+| `GET /api/v1/installations/{id}/unites` | L2 | 300 ms | 1 util. : 27 ms ✔ · nominal : 68 ms ✔ (MT-03) |
+| `POST /api/v1/installations/{id}/unites` | E1 | 500 ms | 1 util. : 31 ms ✔ · nominal : 76 ms ✔ (MT-03) |
+| `GET /api/v1/installations/types` | L2 | 300 ms | à mesurer (MT-04) |
+| `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | à mesurer (MT-04) |
+| `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | à mesurer (MT-04) |
+| `GET /api/v1/referentiels/catalogues/{id}/valeurs` | L2 | 300 ms | à mesurer (MT-04) |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs` | E1 | 500 ms | à mesurer (MT-04) |
+| `PUT /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}` | E1 | 500 ms | à mesurer (MT-04) |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait` | E1 | 500 ms | à mesurer (MT-04) |
+| `GET /api/v1/referentiels/catalogues/{id}/correspondances` | L2 | 300 ms | à mesurer (MT-04) |
+| `POST /api/v1/referentiels/catalogues/{id}/correspondances` | E1 | 500 ms | à mesurer (MT-04) |
+| `POST /api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement` | E1 | 500 ms | à mesurer (MT-04) |
+| `GET /api/v1/referentiels/resolutions` | L1 | 150 ms | à mesurer (MT-04) — chemin chaud de l'intégration (ST-01) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

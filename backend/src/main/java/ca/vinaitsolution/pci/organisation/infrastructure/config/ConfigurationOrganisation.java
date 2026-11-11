@@ -6,6 +6,8 @@ import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.Cree
 import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.CreerUniteGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.FermerInstallationGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.port.InstallationLecture;
+import ca.vinaitsolution.pci.organisation.application.port.TypesInstallation;
+import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerTypesInstallationGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerInstallationsGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerUnitesGestionnaire;
 import ca.vinaitsolution.pci.organisation.domaine.port.InstallationRepository;
@@ -18,8 +20,14 @@ public class ConfigurationOrganisation {
 
     @Bean
     CreerInstallationGestionnaire creerInstallationGestionnaire(InstallationRepository installations,
-                                                                GenerateurIdentifiant generateur, Horloge horloge) {
-        return new CreerInstallationGestionnaire(installations, generateur, horloge);
+                                                                GenerateurIdentifiant generateur, Horloge horloge,
+                                                                TypesInstallation types) {
+        return new CreerInstallationGestionnaire(installations, generateur, horloge, types);
+    }
+
+    @Bean
+    ListerTypesInstallationGestionnaire listerTypesInstallationGestionnaire(TypesInstallation types) {
+        return new ListerTypesInstallationGestionnaire(types);
     }
 
     @Bean

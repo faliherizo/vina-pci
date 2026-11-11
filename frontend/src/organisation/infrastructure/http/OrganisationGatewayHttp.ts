@@ -1,10 +1,11 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { OrganisationGateway } from "../../application/port/OrganisationGateway";
-import type { Installation, NouvelleInstallation, NouvelleStructure, Unite } from "../../domaine/modele/Installation";
+import type { Installation, NouvelleInstallation, NouvelleStructure, TypeInstallation, Unite } from "../../domaine/modele/Installation";
 import type { IdentifiantCreeDto } from "../dto/IdentifiantCreeDto";
 import type { InstallationDto } from "../dto/InstallationDto";
+import type { TypeInstallationDto } from "../dto/TypeInstallationDto";
 import type { UniteDto } from "../dto/UniteDto";
-import { versDemandeInstallation, versInstallation } from "../mappeur/mappeurOrganisation";
+import { versDemandeInstallation, versInstallation, versTypeInstallation } from "../mappeur/mappeurOrganisation";
 
 const INSTALLATIONS = "/api/v1/installations";
 
@@ -14,6 +15,11 @@ export class OrganisationGatewayHttp implements OrganisationGateway {
   async listerInstallations(): Promise<readonly Installation[]> {
     const dtos = await this.http.lire<readonly InstallationDto[]>(INSTALLATIONS);
     return dtos.map(versInstallation);
+  }
+
+  async listerTypes(): Promise<readonly TypeInstallation[]> {
+    const dtos = await this.http.lire<readonly TypeInstallationDto[]>(`${INSTALLATIONS}/types`);
+    return dtos.map(versTypeInstallation);
   }
 
   async creerInstallation(nouvelle: NouvelleInstallation): Promise<string> {

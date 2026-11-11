@@ -18,7 +18,7 @@
 
 | Story | Verdict | Constats propres | Dépendances |
 |---|---|---|---|
-| **ST-13** Identifiants patient | **Prête — implantée** (manquaient E2E et JMeter) | CA-1 à CA-7 couverts par tests d'intégration. La portée « installation » ne vérifie pas encore que l'installation existe. | MT-03 pour la vérification d'installation |
+| **ST-13** Identifiants patient | **Prête — implantée** (manquaient E2E et JMeter) | CA-1 à CA-7 couverts par tests d'intégration. La portée « installation » vérifie l'existence et l'activité de l'installation depuis MT-03 (CA-5). | MT-03 pour la vérification d'installation |
 | **ST-01** Données des systèmes sources | Prête après dépendances | Ajouter les événements ADT de **fusion** (A40) et de **mise à jour** (A08) ; le rapprochement d'identité réutilise l'empreinte de ST-13 ; transport ESV2 inconnu (Q-07) → livrer d'abord un connecteur HL7 v2 générique derrière un port. | MT-03, MT-04, ST-13 |
 | **ST-02** Valider les cas | Prête après dépendances | Les candidats sont produits par ST-03 : **ST-03 avant ST-02**. Le workflow configurable dépend de MT-06 ; à défaut, workflow d'amorçage minimal versionné. | ST-03, MT-06 |
 | **ST-03** Définitions versionnées | Prête après dépendances | CA « simulation sur 90 jours » exige des données historiques (ST-01 ou ST-10). Dénominateurs ISO / hémodialyse dépendent de GIC et Renal insight (Q-04). | ST-01, MT-04, MT-05 |
@@ -37,8 +37,8 @@
 | Rang | Story | Raison |
 |---|---|---|
 | 1 | **ST-13** — compléter : E2E JSON + JMeter CSV (+ PERF-01 : projet `perf/`) | Seule story implantée ; établit l'outillage E2E et performance réutilisé ensuite |
-| 2 | **MT-03** — installations et unités | Prérequis de ST-13 (portée installation), ST-01, ST-04 |
-| 3 | MT-04 — catalogues et correspondances | Prérequis de ST-01, ST-03, ST-04 |
+| 2 | **MT-03** — installations et unités — **terminée le 10 novembre 2026** | Prérequis de ST-13 (portée installation), ST-01, ST-04 |
+| 3 | **MT-04** — catalogues et correspondances — **implantée le 10 novembre 2026** ([fiche](MT-04/01_story_et_analyse.md)) | Prérequis de ST-01, ST-03, ST-04 |
 | 4 | MT-07 / ST-09 — utilisateurs, rôles, portées | Remplace les permissions du jeton |
 | 5 | ST-01 → ST-04 → ST-03 → ST-02 → ST-05 → ST-06 → ST-08 | Chaîne de dépendances métier |
 | — | ST-07, ST-10 | Après réponse à Q-07 et Q-05 |

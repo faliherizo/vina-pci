@@ -1,13 +1,23 @@
-import type { Installation, NouvelleInstallation } from "../../domaine/modele/Installation";
+import type { Installation, NouvelleInstallation, TypeInstallation } from "../../domaine/modele/Installation";
 import type { InstallationDto } from "../dto/InstallationDto";
+import type { TypeInstallationDto } from "../dto/TypeInstallationDto";
 
-/** Un `activeAu` absent du JSON (installation ouverte) devient `null`. */
+/** Un `activeAu` ou un `typeId` absent du JSON devient `null`. */
 export function versInstallation(dto: InstallationDto): Installation {
-  return { id: dto.id, code: dto.code, nom: dto.nom, activeDu: dto.activeDu, activeAu: dto.activeAu ?? null, estActive: dto.estActive };
+  return { id: dto.id, code: dto.code, nom: dto.nom, activeDu: dto.activeDu, activeAu: dto.activeAu ?? null, estActive: dto.estActive,
+    typeId: dto.typeId ?? null };
 }
 
-/** Une date d'ouverture vide n'est pas envoyée : le serveur retient sa propre date du jour. */
+/** Une date d'ouverture ou un type vides ne sont pas envoyés : le serveur retient sa date du jour, et aucun type. */
 export function versDemandeInstallation(nouvelle: NouvelleInstallation): Record<string, string> {
-  const demande = { code: nouvelle.code, nom: nouvelle.nom };
-  return nouvelle.activeDu === "" ? demande : { ...demande, activeDu: nouvelle.activeDu };
+  return {
+    code: nouvelle.code,
+    nom: nouvelle.nom,
+    ...(nouvelle.activeDu === "" ? {} : { activeDu: nouvelle.activeDu }),
+    ...(nouvelle.typeId === "" ? {} : { typeId: nouvelle.typeId }),
+  };
+}
+
+export function versTypeInstallation(dto: TypeInstallationDto): TypeInstallation {
+  return { id: dto.id, code: dto.code, libelles: dto.libelles, estEnVigueur: dto.estEnVigueur };
 }

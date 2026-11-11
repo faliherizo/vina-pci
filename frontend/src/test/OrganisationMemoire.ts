@@ -1,6 +1,6 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
-import type { Installation, NouvelleInstallation, NouvelleStructure, Unite } from "../organisation/domaine/modele/Installation";
+import type { Installation, NouvelleInstallation, NouvelleStructure, TypeInstallation, Unite } from "../organisation/domaine/modele/Installation";
 
 const CODE = /^[A-Z0-9][A-Z0-9_-]{0,29}$/;
 
@@ -10,8 +10,13 @@ export class OrganisationMemoire implements OrganisationGateway {
   private readonly unites: Unite[] = [];
   private compteur = 0;
 
-  constructor(installations: readonly Installation[] = [], private readonly panne?: Error) {
+  constructor(installations: readonly Installation[] = [], private readonly panne?: Error,
+    private readonly types: readonly TypeInstallation[] = []) {
     this.installations = [...installations];
+  }
+
+  listerTypes(): Promise<readonly TypeInstallation[]> {
+    return Promise.resolve([...this.types]);
   }
 
   listerInstallations(): Promise<readonly Installation[]> {
@@ -21,11 +26,15 @@ export class OrganisationMemoire implements OrganisationGateway {
   creerInstallation(nouvelle: NouvelleInstallation): Promise<string> {
     return this.executer(() => {
       OrganisationMemoire.valider(nouvelle);
+      if (nouvelle.typeId !== "" && !this.types.some((type) => type.id === nouvelle.typeId && type.estEnVigueur)) {
+        throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "typeId", code: "organisation.installation.type-inconnu" }]);
+      }
       if (this.installations.some((installation) => installation.code === nouvelle.code)) {
         throw new ErreurApi(409, "organisation.installation.code-deja-utilise");
       }
       const id = this.nouvelId();
-      this.installations.push({ id, code: nouvelle.code, nom: nouvelle.nom, activeDu: nouvelle.activeDu || "2026-11-10", activeAu: null, estActive: true });
+      this.installations.push({ id, code: nouvelle.code, nom: nouvelle.nom, activeDu: nouvelle.activeDu || "2026-11-10", activeAu: null, estActive: true,
+        typeId: nouvelle.typeId === "" ? null : nouvelle.typeId });
       return id;
     });
   }

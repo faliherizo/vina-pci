@@ -3,12 +3,19 @@
 des fichiers identiques. Aucune valeur unique ici : les NAM uniques sont dérivés au tir (code de tir + compteur)."""
 import csv
 import datetime
+import hashlib
 import pathlib
 import random
 
 DONNEES = pathlib.Path(__file__).resolve().parent.parent / "donnees"
 NOMS = ["Tremblay", "Gagnon", "Roy", "Côté", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Gagné", "Ouellet",
         "Pelletier", "Bélanger", "Lévesque", "Bergeron", "Leblanc", "Paquette", "Girard", "Simard", "Boucher"]
+# Tenant mesuré (même valeur que TENANT_VOLUME dans executer.sh) et nombre d'installations du jeu « volume ».
+TENANT_VOLUME = "0f3c2b1a-0000-4000-8000-0000000001f0"
+INSTALLATIONS_VOLUME = 22
+# Jeu « volume » des catalogues (referentiel/volume.sql) : 300 valeurs « pathogene », 5 000 correspondances SIL-P.
+VALEURS_VOLUME = 300
+CORRESPONDANCES_VOLUME = 5000
 PRENOMS = ["Jeanne", "Marc", "Lucie", "Éric", "Sophie", "Louis", "Chloé", "Mathieu", "Émilie", "Gabriel"]
 
 
@@ -29,6 +36,28 @@ def main():
     prefixes = [(nom[:3],) for nom in NOMS for _ in range(5)]
     hasard.shuffle(prefixes)
     ecrire("st13-recherches.csv", ["prefixe"], prefixes)
+    # Identifiants déterministes du jeu « volume » (organisation/volume.sql : md5(tenant || 'I' || n)::uuid).
+    installations = [(installation_volume(n),) for n in range(1, INSTALLATIONS_VOLUME + 1)]
+    hasard.shuffle(installations)
+    ecrire("mt03-installations.csv", ["installationId"], installations)
+    # Résolutions : 90 % de codes connus, 10 % sans correspondance (chemin « exception » de ST-01).
+    codes = [(f"SRC-{hasard.randint(1, CORRESPONDANCES_VOLUME):05d}",) for _ in range(450)]
+    codes += [(f"INCONNU-{n:03d}",) for n in range(50)]
+    hasard.shuffle(codes)
+    ecrire("mt04-resolutions.csv", ["codeSource"], codes)
+    catalogue = uuid_volume(f"{TENANT_VOLUME}Kpathogene")
+    cibles = [(catalogue, uuid_volume(f"{TENANT_VOLUME}V{hasard.randint(1, VALEURS_VOLUME)}")) for _ in range(200)]
+    ecrire("mt04-cibles.csv", ["catalogueId", "valeurId"], cibles)
+
+
+def installation_volume(rang):
+    return uuid_volume(f"{TENANT_VOLUME}I{rang}")
+
+
+def uuid_volume(graine):
+    """Même dérivation que les jeux « volume » SQL : md5(texte)::uuid."""
+    empreinte = hashlib.md5(graine.encode()).hexdigest()
+    return f"{empreinte[:8]}-{empreinte[8:12]}-{empreinte[12:16]}-{empreinte[16:20]}-{empreinte[20:]}"
 
 
 if __name__ == "__main__":

@@ -20,12 +20,12 @@ Ports locaux : PostgreSQL **55433**, API **8091**, client **5181** (55432, 8090 
 | Module | État | Responsabilité |
 |---|---|---|
 | `commun` | **Livré** | Noyau minimal : `LocataireId`, `Acteur`, exceptions métier, pagination, horloge et identifiants injectés, sécurité, erreurs RFC 9457 |
-| `referentiel` | **Livré (ST-13)** | Types d'identifiant patient configurables ; politiques de validation `AUCUNE`, `MOTIF`, `LUHN` ; catalogues génériques à venir |
+| `referentiel` | **Livré (ST-13, MT-04)** | Types d'identifiant patient configurables ; politiques de validation `AUCUNE`, `MOTIF`, `LUHN` ; catalogues génériques (valeurs datées, retrait sans suppression) et correspondances de codes source → valeur (une seule en vigueur par origine, historique) ; ports publiés `VerificationIdentifiants` et `ValeursCatalogue` |
 | `patient` | **Livré (ST-13)** | Patient, identifiants chiffrés, recherche par empreinte, démasquage audité |
 | `audit` | **Livré (ST-13)** | Journal de consultation sensible, en ajout seul |
 | `locataire` | À venir (MT-01) | Registre des tenants, langues, fuseau, export et destruction |
 | `identite` | À venir (MT-07) | Utilisateurs, affectations, rôles (ensembles de permissions), portées |
-| `organisation` | À venir (MT-03) | Installations, unités |
+| `organisation` | **Livré (MT-03, MT-04)** | Installations (période d'activité, fermeture, type tiré du catalogue `type-installation` par le port `ValeursCatalogue`), unités ; port publié `RepertoireInstallations` lu par `patient` (portée « installation » d'un identifiant) |
 | `configuration` | À venir (MT-06) | Formulaires, champs configurables, workflows, menus versionnés |
 | `parcours`, `precaution`, `laboratoire`, `surveillance`, `eclosion`, `alerte`, `integration`, `analytique` | À venir (ST-01 à ST-08) | Voir le MCD §8 |
 
@@ -127,6 +127,10 @@ Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant
 | `GET /api/v1/patients/{id}`, `POST /api/v1/patients/recherches` | `patient.lire` |
 | `POST /api/v1/patients` | `patient.creer` |
 | `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | `patient.identifiant.demasquer` |
+| `GET /api/v1/referentiels/catalogues`, `…/{id}/valeurs`, `…/{id}/correspondances`, `GET /api/v1/referentiels/resolutions` | `referentiel.lire` |
+| `POST /api/v1/referentiels/catalogues`, `…/{id}/valeurs`, `…/valeurs/{valeurId}/retrait`, `…/{id}/correspondances`, `…/correspondances/{correspondanceId}/remplacement` ; `PUT …/valeurs/{valeurId}` | `referentiel.administrer` |
+| `GET /api/v1/installations`, `GET /api/v1/installations/types`, `GET /api/v1/installations/{id}/unites` | `organisation.lire` |
+| `POST /api/v1/installations`, `…/{id}/unites`, `…/{id}/fermeture` | `organisation.administrer` |
 | Toute autre route | refusée (`denyAll`) |
 
 ## 8. Journalisation, audit et erreurs

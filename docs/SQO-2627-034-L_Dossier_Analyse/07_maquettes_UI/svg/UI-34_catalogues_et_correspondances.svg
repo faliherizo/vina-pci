@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000">
+<rect width="1440" height="1000" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="72" fill="#10243a"/>
+<text x="34" y="44" fill="#ffffff" font-size="23" font-family="Arial" font-weight="700">PCI • Espace de travail</text>
+<text x="1050" y="30" fill="#d8e4f0" font-size="13" font-family="Arial">TENANT ACTIF : contexte résolu côté serveur</text>
+<text x="1050" y="51" fill="#ffffff" font-size="14" font-family="Arial">Conseillère PCI  ▾   Aide   •   Profil</text>
+<rect x="0" y="72" width="248" height="928" fill="#18334f"/>
+<rect x="16" y="100" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="125" fill="#c6d4e2" font-size="15" font-family="Arial">Vue d’ensemble</text>
+<rect x="16" y="148" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="173" fill="#c6d4e2" font-size="15" font-family="Arial">Surveillance</text>
+<rect x="16" y="196" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="221" fill="#c6d4e2" font-size="15" font-family="Arial">Patients</text>
+<rect x="16" y="244" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="269" fill="#c6d4e2" font-size="15" font-family="Arial">Flux patients</text>
+<rect x="16" y="292" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="317" fill="#c6d4e2" font-size="15" font-family="Arial">Éclosions</text>
+<rect x="16" y="340" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="365" fill="#c6d4e2" font-size="15" font-family="Arial">Interopérabilité</text>
+<rect x="16" y="388" width="216" height="38" rx="7" fill="none"/>
+<text x="34" y="413" fill="#c6d4e2" font-size="15" font-family="Arial">Analytique</text>
+<rect x="16" y="436" width="216" height="38" rx="7" fill="#315777"/>
+<text x="34" y="461" fill="#ffffff" font-size="15" font-family="Arial">Administration tenant</text>
+<text x="278" y="111" fill="#63758a" font-size="13" font-family="Arial">Accueil  /  Administration tenant &gt; Catalogues et correspondances</text>
+<text x="278" y="151" fill="#172b43" font-size="28" font-family="Arial" font-weight="700">UI-34 — Catalogues et correspondances de codes (MT-04)</text>
+<text x="278" y="180" fill="#607286" font-size="14" font-family="Arial">Administrateur du tenant • Aucune liste figée dans le logiciel : valeurs et correspondances sont des données du tenant</text>
+<rect x="278" y="198" width="1128" height="48" rx="8" fill="#e7f0f8" stroke="#c6d7e6"/>
+<text x="298" y="228" fill="#244766" font-size="14" font-family="Arial">Retrait daté (jamais de suppression) • une seule correspondance en vigueur par code source • historique consultable</text>
+<rect x="278" y="262" width="190" height="44" rx="8" fill="#176b83" stroke="#176b83"/>
+<text x="300" y="290" fill="#ffffff" font-size="15" font-family="Arial" font-weight="700">Nouveau catalogue</text>
+<rect x="278" y="322" width="540" height="300" rx="8" fill="#ffffff" stroke="#c6d7e6"/>
+<text x="298" y="352" fill="#172b43" font-size="14" font-family="Arial" font-weight="700">Catalogue</text>
+<text x="560" y="352" fill="#172b43" font-size="14" font-family="Arial" font-weight="700">Actions</text>
+<text x="298" y="392" fill="#172b43" font-size="14" font-family="Arial">pathogene — Pathogènes</text>
+<rect x="560" y="370" width="110" height="34" rx="6" fill="#ffffff" stroke="#176b83"/>
+<text x="570" y="392" fill="#176b83" font-size="13" font-family="Arial">Valeurs de …</text>
+<rect x="680" y="370" width="124" height="34" rx="6" fill="#ffffff" stroke="#176b83"/>
+<text x="688" y="392" fill="#176b83" font-size="13" font-family="Arial">Correspondances</text>
+<text x="298" y="452" fill="#172b43" font-size="14" font-family="Arial">type-installation — Types d'installation</text>
+<rect x="560" y="430" width="110" height="34" rx="6" fill="#ffffff" stroke="#176b83"/>
+<text x="570" y="452" fill="#176b83" font-size="13" font-family="Arial">Valeurs de …</text>
+<rect x="680" y="430" width="124" height="34" rx="6" fill="#ffffff" stroke="#176b83"/>
+<text x="688" y="452" fill="#176b83" font-size="13" font-family="Arial">Correspondances</text>
+<text x="298" y="512" fill="#172b43" font-size="14" font-family="Arial">type-precaution — Types de précaution</text>
+<rect x="560" y="490" width="110" height="34" rx="6" fill="#ffffff" stroke="#176b83"/>
+<text x="570" y="512" fill="#176b83" font-size="13" font-family="Arial">Valeurs de …</text>
+<rect x="680" y="490" width="124" height="34" rx="6" fill="#ffffff" stroke="#176b83"/>
+<text x="688" y="512" fill="#176b83" font-size="13" font-family="Arial">Correspondances</text>
+<rect x="840" y="262" width="566" height="700" rx="8" fill="#ffffff" stroke="#6b7c89"/>
+<text x="862" y="298" fill="#172b43" font-size="20" font-family="Arial" font-weight="700">Valeurs de pathogene</text>
+<rect x="1320" y="276" width="70" height="32" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="1330" y="298" fill="#172b43" font-size="13" font-family="Arial">Fermer</text>
+<text x="862" y="338" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Valeur</text>
+<text x="1080" y="338" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Ordre</text>
+<text x="1130" y="338" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Période d'effet</text>
+<text x="1300" y="338" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">État</text>
+<text x="862" y="372" fill="#172b43" font-size="13" font-family="Arial">SARM — Staphylococcus aureus résistant</text>
+<text x="1090" y="372" fill="#172b43" font-size="13" font-family="Arial">1</text>
+<text x="1130" y="372" fill="#172b43" font-size="12" font-family="Arial">Depuis le 2020-01-01</text>
+<text x="1300" y="372" fill="#176b83" font-size="13" font-family="Arial">En vigueur</text>
+<rect x="1130" y="380" width="120" height="30" rx="6" fill="#ffffff" stroke="#a4262c"/>
+<text x="1140" y="400" fill="#a4262c" font-size="12" font-family="Arial">Retirer SARM</text>
+<text x="862" y="434" fill="#172b43" font-size="13" font-family="Arial">ERV — Entérocoque résistant</text>
+<text x="1090" y="434" fill="#172b43" font-size="13" font-family="Arial">2</text>
+<text x="1130" y="434" fill="#172b43" font-size="12" font-family="Arial">Depuis le 2020-01-01</text>
+<text x="1300" y="434" fill="#176b83" font-size="13" font-family="Arial">En vigueur</text>
+<rect x="1130" y="442" width="120" height="30" rx="6" fill="#ffffff" stroke="#a4262c"/>
+<text x="1140" y="462" fill="#a4262c" font-size="12" font-family="Arial">Retirer ERV</text>
+<text x="862" y="496" fill="#172b43" font-size="13" font-family="Arial">EPC — Entérobactérie productrice…</text>
+<text x="1090" y="496" fill="#172b43" font-size="13" font-family="Arial">3</text>
+<text x="1130" y="496" fill="#172b43" font-size="12" font-family="Arial">Du 2020-01-01 jusqu'au 2025-01-01</text>
+<text x="1300" y="496" fill="#a4262c" font-size="13" font-family="Arial">Hors vigueur</text>
+<text x="862" y="562" fill="#607286" font-size="13" font-family="Arial">◀ Page précédente     Page 1 sur 15     Page suivante ▶</text>
+<text x="862" y="598" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Code (ex. SARM, C.DIFF)</text>
+<rect x="862" y="606" width="520" height="36" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="862" y="662" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Libellé français</text>
+<rect x="862" y="670" width="520" height="36" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="862" y="726" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Libellé anglais (facultatif)</text>
+<rect x="862" y="734" width="520" height="36" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="862" y="790" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Ordre d'affichage (facultatif)</text>
+<rect x="862" y="798" width="520" height="36" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="862" y="854" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Entrée en vigueur (facultatif)</text>
+<rect x="862" y="862" width="520" height="36" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<rect x="862" y="914" width="170" height="40" rx="6" fill="#176b83" stroke="#176b83"/>
+<text x="884" y="939" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Ajouter la valeur</text>
+<rect x="278" y="646" width="540" height="316" rx="8" fill="#ffffff" stroke="#c6d7e6"/>
+<text x="298" y="676" fill="#172b43" font-size="16" font-family="Arial" font-weight="700">Correspondances de pathogene (modale)</text>
+<text x="298" y="706" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Code source</text>
+<text x="470" y="706" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Valeur</text>
+<text x="560" y="706" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">Période</text>
+<text x="736" y="706" fill="#172b43" font-size="13" font-family="Arial" font-weight="700">État</text>
+<text x="298" y="736" fill="#172b43" font-size="13" font-family="Arial">SIL-P : MRSA</text>
+<text x="470" y="736" fill="#172b43" font-size="13" font-family="Arial">SARM</text>
+<text x="560" y="736" fill="#172b43" font-size="12" font-family="Arial">Depuis le 2020-01-01</text>
+<text x="736" y="736" fill="#172b43" font-size="12" font-family="Arial">En vigueur</text>
+<text x="298" y="766" fill="#172b43" font-size="13" font-family="Arial">SIL-P : VRE</text>
+<text x="470" y="766" fill="#172b43" font-size="13" font-family="Arial">ERV</text>
+<text x="560" y="766" fill="#172b43" font-size="12" font-family="Arial">Depuis le 2020-01-01</text>
+<text x="736" y="766" fill="#172b43" font-size="12" font-family="Arial">En vigueur</text>
+<text x="298" y="796" fill="#172b43" font-size="13" font-family="Arial">SIL-P : CPE</text>
+<text x="470" y="796" fill="#172b43" font-size="13" font-family="Arial">EPC</text>
+<text x="560" y="796" fill="#172b43" font-size="12" font-family="Arial">2020-01-01 → 2025-01-01</text>
+<text x="736" y="796" fill="#172b43" font-size="12" font-family="Arial">Hors vigueur</text>
+<text x="298" y="838" fill="#607286" font-size="12" font-family="Arial">Système source • Code source • Valeur du catalogue (en vigueur) • Entrée en vigueur</text>
+<rect x="298" y="852" width="200" height="38" rx="6" fill="#176b83" stroke="#176b83"/>
+<text x="312" y="876" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Ajouter la correspondance</text>
+<text x="278" y="985" fill="#607286" font-size="12" font-family="Arial">Modales natives &lt;dialog&gt; • cibles ≥ 44 px • erreurs annoncées sous chaque champ • fr-CA / en-CA</text>
+</svg>

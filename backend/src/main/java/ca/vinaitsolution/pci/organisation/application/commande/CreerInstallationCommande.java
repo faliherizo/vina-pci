@@ -2,9 +2,12 @@ package ca.vinaitsolution.pci.organisation.application.commande;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 
+import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
+
 import java.time.LocalDate;
 import java.util.Optional;
 
-/** Nouvelle installation ; sans date de début, elle est active dès aujourd'hui. */
-public record CreerInstallationCommande(LocataireId locataire, String code, String nom, Optional<LocalDate> activeDu) {
+/** Nouvelle installation ; sans date de début, elle est active dès aujourd'hui ; le type est facultatif (MT-04). */
+public record CreerInstallationCommande(LocataireId locataire, String code, String nom, Optional<LocalDate> activeDu,
+                                        Optional<TypeInstallationId> type) {
 }

@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** MT-03 de bout en bout sur PostgreSQL réel : critères CA-1 à CA-4, CA-6 et CA-7 de la fiche du récit. */
+/** MT-03 de bout en bout sur PostgreSQL réel (CA-1 à CA-4, CA-6, CA-7) et type d'installation de MT-04 (CA-7). */
 class InstallationControllerTest extends IntegrationPostgres {
 
     private static final String INSTALLATIONS = "/api/v1/installations";
@@ -40,6 +40,8 @@ class InstallationControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(id))
                 .andExpect(jsonPath("$[0].code").value("HGAT"))
+                .andExpect(jsonPath("$[0].nom").value("Hôpital de Gatineau"))
+                .andExpect(jsonPath("$[0].activeDu").value("2020-01-01"))
                 .andExpect(jsonPath("$[0].estActive").value(true));
     }
 
@@ -233,6 +235,58 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitNeProposerAucunTypeSansCatalogueDesTypesDInstallation() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/types").header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void doitProposerLesTypesDuCatalogueDuTenant() throws Exception {
+        // Arrange
+        String type = typeInstallation("CH");
+
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/types").header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(type))
+                .andExpect(jsonPath("$[0].code").value("CH"))
+                .andExpect(jsonPath("$[0].libelles.fr-CA").value("Centre hospitalier"))
+                .andExpect(jsonPath("$[0].estEnVigueur").value(true));
+    }
+
+    @Test
+    void doitListerLeTypeDUneInstallationClassee() throws Exception {
+        // Arrange
+        String type = typeInstallation("CH");
+        creer("{\"code\": \"HGAT\", \"nom\": \"Hôpital de Gatineau\", \"typeId\": \"" + type + "\"}",
+                administrateur).andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS).header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(jsonPath("$[0].typeId").value(type));
+    }
+
+    @Test
+    void doitRefuserUnTypeDInstallationInconnu() throws Exception {
+        // Act
+        ResultActions reponse = creer("{\"code\": \"HGAT\", \"nom\": \"Hôpital de Gatineau\", \"typeId\": \""
+                + UUID.randomUUID() + "\"}", administrateur);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("typeId"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("organisation.installation.type-inconnu"));
+    }
+
+    @Test
     void doitRefuserLaCreationSansPermissionDAdministrer() throws Exception {
         // Act
         ResultActions reponse = creer(HGAT, Jetons.porteur(locataire, "organisation.lire"));
@@ -249,6 +303,18 @@ class InstallationControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isForbidden());
+    }
+
+    /** Prépare le catalogue « type-installation » du tenant et une valeur, par l'API du module referentiel (MT-04). */
+    private String typeInstallation(String code) throws Exception {
+        String referentiel = Jetons.porteur(locataire, "referentiel.administrer");
+        String catalogue = idCree(mvc.perform(post("/api/v1/referentiels/catalogues")
+                .header(HttpHeaders.AUTHORIZATION, referentiel).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\": \"type-installation\", \"libelles\": {\"fr-CA\": \"Types d'installation\"}}")));
+        return idCree(mvc.perform(post("/api/v1/referentiels/catalogues/" + catalogue + "/valeurs")
+                .header(HttpHeaders.AUTHORIZATION, referentiel).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"Centre hospitalier\"}, "
+                        + "\"effetDu\": \"2020-01-01\"}")));
     }
 
     private ResultActions creer(String corps, String jeton) throws Exception {
