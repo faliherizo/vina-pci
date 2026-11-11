@@ -22,6 +22,7 @@ import ca.vinaitsolution.pci.integration.doublure.IntegrationFabrique;
 import ca.vinaitsolution.pci.integration.doublure.IntegrationMemoire;
 import ca.vinaitsolution.pci.integration.doublure.PortsVoisinsFixes;
 import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
+import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
 import ca.vinaitsolution.pci.parcours.domaine.exception.SejourDejaExistant;
 import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
@@ -167,6 +168,18 @@ class RecevoirMessageTest {
         assertThat(vue.statut()).isEqualTo("TRAITE");
         assertThat(voisins.passages()).containsExactly(new PassageVue(installation.toString(), "V-1001", Optional.empty(),
                 MOMENT));
+    }
+
+    @ParameterizedTest(name = "{0} → annulation {1}")
+    @CsvSource({"A12, TRANSFERT", "A13, SORTIE"})
+    void doitTransmettreLAnnulationAuParcours(String evenement, String nature) {
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt(evenement, "M1").texte());
+
+        // Assert
+        assertThat(vue.statut()).isEqualTo("TRAITE");
+        assertThat(voisins.annulations()).containsExactly(new AnnulationVue(installation.toString(), "V-1001", nature, MOMENT));
+        assertThat(voisins.inscrits()).isEmpty();
     }
 
     @ParameterizedTest

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
@@ -12,8 +12,13 @@ interface Selection {
   readonly libelle: string;
 }
 
-/** Fiche patient (UI-32) : état civil, identifiants masqués, démasquage audité. */
-export function PageFichePatient() {
+interface Proprietes {
+  /** Sections d'autres modules (parcours, précautions…), composées par les routes : un module n'en importe jamais un autre. */
+  readonly complements?: ReactNode;
+}
+
+/** Fiche patient (UI-32, UI-36) : état civil, identifiants masqués, démasquage audité, sections composées. */
+export function PageFichePatient({ complements }: Proprietes) {
   const { t } = useTranslation();
   const { id = "" } = useParams();
   const fiche = useFichePatient(id);
@@ -31,6 +36,7 @@ export function PageFichePatient() {
           <h3>{t("patient.fiche.identifiants")}</h3>
           <ListeIdentifiants identifiants={fiche.data.identifiants} types={types.data ?? []}
             onAfficher={(identifiant, libelle) => setSelection({ identifiant: identifiant.id, libelle })} />
+          {complements}
         </>
       )}
       {selection !== null && (

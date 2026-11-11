@@ -2,11 +2,14 @@ package ca.vinaitsolution.pci.parcours.infrastructure.publication.adaptateur;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.parcours.application.commande.AdmettreCommande;
+import ca.vinaitsolution.pci.parcours.application.commande.AnnulerCommande;
 import ca.vinaitsolution.pci.parcours.application.commande.PasserCommande;
 import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.AdmettreGestionnaire;
+import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.AnnulerGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.PasserGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
 import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
+import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
 import org.springframework.stereotype.Component;
 
@@ -16,10 +19,13 @@ public class EnregistrementParcoursAdaptateur implements EnregistrementParcours 
 
     private final AdmettreGestionnaire admission;
     private final PasserGestionnaire passage;
+    private final AnnulerGestionnaire annulation;
 
-    public EnregistrementParcoursAdaptateur(AdmettreGestionnaire admission, PasserGestionnaire passage) {
+    public EnregistrementParcoursAdaptateur(AdmettreGestionnaire admission, PasserGestionnaire passage,
+                                            AnnulerGestionnaire annulation) {
         this.admission = admission;
         this.passage = passage;
+        this.annulation = annulation;
     }
 
     @Override
@@ -30,5 +36,10 @@ public class EnregistrementParcoursAdaptateur implements EnregistrementParcours 
     @Override
     public void passer(LocataireId locataire, PassageVue passe) {
         passage.traiter(new PasserCommande(locataire, passe));
+    }
+
+    @Override
+    public void annuler(LocataireId locataire, AnnulationVue annulee) {
+        annulation.traiter(new AnnulerCommande(locataire, annulee));
     }
 }

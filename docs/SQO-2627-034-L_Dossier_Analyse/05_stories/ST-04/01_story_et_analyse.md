@@ -92,11 +92,11 @@ Dépendances livrées : MT-03 (installations, unités), MT-04 (catalogues désig
 ## Plan de tests
 | Critère | Unitaire | Intégration (PostgreSQL réel) | E2E (JSON) | Performance (CSV) |
 |---|---|---|---|---|
-| CA-1, CA-4 | `ParcoursDomaineTest`, `ListerSejoursTest` | `SejourControllerTest` (portée) | `st04-parcours.spec.ts` (`donnees/st04-parcours.json`) | `plans/st04.jmx` : séjours et précautions d'un patient |
-| CA-3, CA-5, règle 5 | `ParcoursDomaineTest`, `CommandesParcoursTest`, `RecevoirMessageTest` (A12, A13) | `IntegrationControllerTest` | `st04-parcours.spec.ts` | — |
-| CA-2, CA-6, règles 6–7 | `PrecautionDomaineTest`, `CommandesPrecautionTest` | `PrecautionControllerTest` | `st04-parcours.spec.ts` (modales) | déclaration, levée |
-| CA-7 | `CommandesPrecautionTest`, `PagePrecautions.test.tsx` | `PrecautionControllerTest` | `ecrans.spec.ts` | `GET /precaution/parametres` |
-| CA-T | contrats `SejourRepositoryContrat`, `PrecautionRepositoryContrat` (doublure **et** PostgreSQL) | contrôleurs (second tenant) | — | — |
+| CA-1, CA-4 | `ParcoursDomaineTest`, `CommandesParcoursTest` (portée), `SectionParcours.test.tsx`, `ParcoursGatewayHttp.test.ts` | `IntegrationControllerTest` (séjours de deux installations, portée limitée) | `st04-parcours.spec.ts` (`donnees/st04-parcours.json`) | `plans/st04.jmx` : séjours et précautions d'un patient |
+| CA-3, CA-5, règle 5 | `ParcoursDomaineTest`, `CommandesParcoursTest`, `RecevoirMessageTest` (A12, A13) | `IntegrationControllerTest`, `SejourRepositoryAdaptateurTest` (annulations persistées, migration) | `st04-parcours.spec.ts` | — |
+| CA-2, CA-6, règles 6–7 | `PrecautionDomaineTest`, `CommandesPrecautionTest`, `PagePrecautionsPatient.test.tsx`, `PrecautionGatewayHttp.test.ts`, `mappeurPrecaution.test.ts` | `PrecautionControllerTest` | `st04-parcours.spec.ts` (modales) | déclaration, levée (`donnees/st04-precautions.csv`) |
+| CA-7 | `CommandesPrecautionTest`, `PagePrecautions.test.tsx` | `PrecautionControllerTest` | `st04-parcours.spec.ts`, `ecrans.spec.ts` | `GET /precaution/parametres` |
+| CA-T | contrats `SejourRepositoryContrat`, `PrecautionRepositoryContrat` (doublure **et** PostgreSQL) | `PrecautionControllerTest` (second tenant : liste vide, levée 404) | — | — |
 
 Écrans : section « Parcours et précautions » de la fiche patient (modales `<dialog>` de déclaration et de levée) ; page
 `PagePrecautions` (`/administration/precautions`, désignation des catalogues). Maquettes

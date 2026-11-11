@@ -23,6 +23,9 @@ public class MouvementJpa {
     @Column(nullable = false)
     private String nature;
 
+    @Column(name = "annule_le")
+    private LocalDateTime annuleLe;
+
     protected MouvementJpa() {
     }
 
@@ -31,6 +34,7 @@ public class MouvementJpa {
         this.uniteId = mouvement.unite().valeur();
         this.debut = mouvement.debut();
         this.nature = mouvement.nature().name();
+        this.annuleLe = mouvement.annuleLe().orElse(null);
     }
 
     public UUID uniteId() {
@@ -43,5 +47,9 @@ public class MouvementJpa {
 
     public String nature() {
         return nature;
+    }
+
+    public LocalDateTime annuleLe() {
+        return annuleLe;
     }
 }

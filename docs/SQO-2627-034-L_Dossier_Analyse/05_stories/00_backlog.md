@@ -28,6 +28,7 @@ Les stories ci-dessous sont dérivées du Devis; elles ne remplacent pas la gril
 Chaque dossier `ST-xx/` contient l'analyse (règles et critères vérifiables), la décision, le MCD local et la séquence propres au récit.
 
 Découpages : ST-01 = flux ADT ([fiche](ST-01/01_story_et_analyse.md), implantée le 11 novembre 2026) ; **ST-01 bis** = résultats de laboratoire ORU^R01 ([fiche](ST-01-bis/01_story_et_analyse.md), implantée le 11 novembre 2026).
+ST-04 — parcours et précautions ([fiche](ST-04/01_story_et_analyse.md), implantée le 11 novembre 2026).
 ## Épopée transverse à ajouter au backlog — Fondation multi-tenant et administration
 - MT-01 — Provisionner et gérer un tenant (console plateforme) — [fiche](MT-01/01_story_et_analyse.md) (implantée le 11 novembre 2026 ; écran de la console : MT-01 bis).
 - MT-02 — Résoudre le contexte tenant et appliquer l'isolation sur toutes les opérations.

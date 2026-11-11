@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_9",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -142,7 +142,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -275,7 +275,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_6",
+        "operationId" : "lister_7",
         "responses" : {
           "200" : {
             "content" : {
@@ -322,7 +322,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_1",
+        "operationId" : "lire_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -338,7 +338,7 @@
         "tags" : [ "parametres-organisation-controller" ]
       },
       "post" : {
-        "operationId" : "designer_1",
+        "operationId" : "designer_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -359,7 +359,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_14",
         "responses" : {
           "200" : {
             "content" : {
@@ -410,7 +410,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_7",
+        "operationId" : "lister_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -475,7 +475,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_5",
+        "operationId" : "lister_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -598,7 +598,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -635,7 +635,7 @@
     },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
-        "operationId" : "lire",
+        "operationId" : "lire_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -651,7 +651,7 @@
         "tags" : [ "parametres-laboratoire-controller" ]
       },
       "post" : {
-        "operationId" : "designer",
+        "operationId" : "designer_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -797,9 +797,127 @@
         "tags" : [ "demasquage-identifiant-controller" ]
       }
     },
+    "/api/v1/patients/{id}/precautions" : {
+      "get" : {
+        "operationId" : "lister_5",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponsePrecautionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "precaution-controller" ]
+      },
+      "post" : {
+        "operationId" : "declarer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvellePrecautionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantPrecautionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "precaution-controller" ]
+      }
+    },
+    "/api/v1/patients/{id}/precautions/{precautionId}/levee" : {
+      "post" : {
+        "operationId" : "lever",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "precautionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LeveePrecautionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "precaution-controller" ]
+      }
+    },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -844,7 +962,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -937,7 +1055,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_2",
+        "operationId" : "lire_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1010,6 +1128,43 @@
           }
         },
         "tags" : [ "statut-locataire-controller" ]
+      }
+    },
+    "/api/v1/precaution/parametres" : {
+      "get" : {
+        "operationId" : "lire",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresPrecautionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-precaution-controller" ]
+      },
+      "post" : {
+        "operationId" : "designer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DesignationPrecautionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-precaution-controller" ]
       }
     },
     "/api/v1/referentiels/catalogues" : {
@@ -1576,6 +1731,24 @@
           }
         }
       },
+      "CataloguePrecautionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "CatalogueReponse" : {
         "type" : "object",
         "properties" : {
@@ -1698,6 +1871,23 @@
           }
         }
       },
+      "DesignationPrecautionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueMotifsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueMotifsLeveeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueTypesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "FermetureInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -1733,6 +1923,15 @@
           },
           "valeurMasquee" : {
             "type" : "string"
+          }
+        }
+      },
+      "IdentifiantPrecautionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -1787,6 +1986,19 @@
             "type" : "string"
           },
           "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "LeveePrecautionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "fin" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motifLevee" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -1881,6 +2093,10 @@
       "MouvementReponse" : {
         "type" : "object",
         "properties" : {
+          "annuleLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
           "debut" : {
             "type" : "string",
             "format" : "date-time"
@@ -2092,6 +2308,27 @@
           }
         }
       },
+      "NouvellePrecautionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motifId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouvelleUniteDemande" : {
         "type" : "object",
         "properties" : {
@@ -2233,6 +2470,33 @@
           }
         }
       },
+      "PageReponsePrecautionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PrecautionReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseResultatReponse" : {
         "type" : "object",
         "properties" : {
@@ -2354,6 +2618,47 @@
           }
         }
       },
+      "ParametresPrecautionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueMotifsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueMotifsLeveeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueTypesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CataloguePrecautionReponse"
+            }
+          },
+          "motifs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurPrecautionReponse"
+            }
+          },
+          "motifsLevee" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurPrecautionReponse"
+            }
+          },
+          "types" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurPrecautionReponse"
+            }
+          }
+        }
+      },
       "PatientCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -2410,6 +2715,39 @@
           },
           "prenom" : {
             "type" : "string"
+          }
+        }
+      },
+      "PrecautionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motifId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motifLeveeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -2555,6 +2893,10 @@
           "sortiLe" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "uniteCouranteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -2721,6 +3063,27 @@
         "properties" : {
           "valeur" : {
             "type" : "string"
+          }
+        }
+      },
+      "ValeurPrecautionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },

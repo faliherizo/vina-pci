@@ -38,3 +38,11 @@ SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
 CROSS JOIN (VALUES ('laboratoire.lire'), ('laboratoire.administrer')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission IN ('laboratoire.lire', 'laboratoire.administrer') AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+
+--changeset pci:identite:demo-004-precaution context:demo
+-- ST-04 : le rôle d'administration fictif reçoit les permissions du module precaution.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
+CROSS JOIN (VALUES ('precaution.lire'), ('precaution.gerer'), ('precaution.administrer')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission IN ('precaution.lire', 'precaution.gerer', 'precaution.administrer') AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));

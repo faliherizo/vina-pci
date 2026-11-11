@@ -34,6 +34,11 @@
       "nom": "Paramètres du laboratoire",
       "chemin": "/administration/laboratoire",
       "titre": "Paramètres du laboratoire"
+    },
+    {
+      "nom": "Paramètres des précautions",
+      "chemin": "/administration/precautions",
+      "titre": "Paramètres des précautions"
     }
   ]
 }

@@ -1,5 +1,8 @@
 package ca.vinaitsolution.pci.parcours.application;
 
+import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
+import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.AnnulerGestionnaire;
+import ca.vinaitsolution.pci.parcours.application.commande.AnnulerCommande;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.parcours.application.commande.AdmettreCommande;
 import ca.vinaitsolution.pci.parcours.application.commande.PasserCommande;
@@ -23,15 +26,18 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-/** Admission, transfert et sortie par les cas d'utilisation du parcours (ST-01, A01 à A03). */
+/** Admission, transfert, sortie et annulation par les cas d'utilisation du parcours (ST-01 : A01 à A03 ; ST-04 : A12, A13, portée). */
 class CommandesParcoursTest {
 
     private static final LocalDateTime ADMIS = LocalDateTime.parse("2026-11-02T08:30");
+    private static final UUID HULL = UUID.randomUUID();
+    private static final UUID GATINEAU = UUID.randomUUID();
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final UUID identifiant = UUID.randomUUID();
     private final String installation = UUID.randomUUID().toString();
@@ -40,6 +46,7 @@ class CommandesParcoursTest {
     private final SejourRepositoryMemoire sejours = new SejourRepositoryMemoire();
     private final AdmettreGestionnaire admission = new AdmettreGestionnaire(sejours, () -> identifiant);
     private final PasserGestionnaire passage = new PasserGestionnaire(sejours);
+    private final AnnulerGestionnaire annulation = new AnnulerGestionnaire(sejours);
 
     @Test
     void doitAdmettreLePatientDansLUniteAuMomentTransmis() {
@@ -81,7 +88,7 @@ class CommandesParcoursTest {
                 ADMIS.plusDays(2))));
 
         // Assert
-        assertThat(seul().historique().sortie()).contains(ADMIS.plusDays(2));
+        assertThat(seul().sortie()).contains(ADMIS.plusDays(2));
     }
 
     @Test
@@ -95,18 +102,60 @@ class CommandesParcoursTest {
     }
 
     @Test
-    void doitListerLesSejoursDuPatientParLaLecture() {
+    void doitAnnulerLeTransfertDuSejour() {
         // Arrange
-        SejourVue vue = new SejourVue(identifiant, UUID.fromString(installation), "V-1", ADMIS, Optional.empty(), List.of());
-        ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire((tenant, refPatient) ->
-                tenant.equals(locataire) ? List.of(vue) : List.of());
+        admettre();
+        passage.traiter(new PasserCommande(locataire, new PassageVue(installation, "V-1",
+                Optional.of(UUID.randomUUID().toString()), ADMIS.plusHours(6))));
 
         // Act
-        List<SejourVue> sejoursDuPatient = liste.traiter(new ListerSejoursRequete(locataire,
-                new PatientRef(UUID.fromString(patient))));
+        annulation.traiter(new AnnulerCommande(locataire, new AnnulationVue(installation, "V-1", "TRANSFERT",
+                ADMIS.plusHours(7))));
 
         // Assert
-        assertThat(sejoursDuPatient).containsExactly(vue);
+        assertThat(seul().historique().mouvements()).last().extracting(Mouvement::annuleLe)
+                .isEqualTo(Optional.of(ADMIS.plusHours(7)));
+        assertThat(seul().localisation()).contains(new UniteRef(UUID.fromString(urgence)));
+    }
+
+    @Test
+    void doitRefuserLAnnulationDUnSejourInconnu() {
+        // Arrange
+        AnnulerCommande commande = new AnnulerCommande(locataire, new AnnulationVue(installation, "V-404", "SORTIE", ADMIS));
+
+        // Act & Assert
+        assertThatExceptionOfType(SejourIntrouvable.class).isThrownBy(() -> annulation.traiter(commande));
+    }
+
+    @Test
+    void doitListerTousLesSejoursPourUnePorteeSurToutLeTenant() {
+        // Arrange
+        ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire((tenant, refPatient) -> List.of(vue(HULL), vue(GATINEAU)),
+                permission -> Optional.empty());
+
+        // Act
+        List<SejourVue> visibles = liste.traiter(new ListerSejoursRequete(locataire, new PatientRef(UUID.fromString(patient))));
+
+        // Assert
+        assertThat(visibles).extracting(SejourVue::installationId).containsExactly(HULL, GATINEAU);
+    }
+
+    @Test
+    void doitNeListerQueLesSejoursDesInstallationsDeLaPortee() {
+        // Arrange
+        ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire((tenant, refPatient) -> List.of(vue(HULL), vue(GATINEAU)),
+                permission -> Optional.of(Set.of(GATINEAU)));
+
+        // Act
+        List<SejourVue> visibles = liste.traiter(new ListerSejoursRequete(locataire, new PatientRef(UUID.fromString(patient))));
+
+        // Assert
+        assertThat(visibles).extracting(SejourVue::installationId).containsExactly(GATINEAU);
+    }
+
+    private static SejourVue vue(UUID installationId) {
+        return new SejourVue(UUID.randomUUID(), installationId, "V-1", ADMIS, new SejourVue.Etat(Optional.empty(),
+                Optional.empty()), List.of());
     }
 
     private void admettre() {

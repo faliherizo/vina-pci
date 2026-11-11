@@ -80,6 +80,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (ST-01 bis, fin de semaine) |
 | `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (ST-01 bis, fin de semaine) |
 | `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (ST-01 bis, fin de semaine) |
+| `GET /api/v1/patients/{id}/precautions` | L2 | 300 ms | à mesurer (ST-04, fin de semaine) |
+| `POST /api/v1/patients/{id}/precautions` | E1 | 500 ms | à mesurer (ST-04, fin de semaine) |
+| `POST /api/v1/patients/{id}/precautions/{precautionId}/levee` | E1 | 500 ms | à mesurer (ST-04, fin de semaine) |
+| `GET /api/v1/precaution/parametres` | L2 | 300 ms | à mesurer (ST-04, fin de semaine) |
+| `POST /api/v1/precaution/parametres` | E1 | 500 ms | à mesurer (ST-04, fin de semaine) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

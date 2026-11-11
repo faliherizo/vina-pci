@@ -1,7 +1,8 @@
 package ca.vinaitsolution.pci.parcours.domaine.valeur;
 
-/** Invariant technique du parcours : un mouvement ouvre le séjour (admission) ou le déplace (transfert). */
+/** Nature d'un mouvement : la sortie est un mouvement, pour qu'une annulation (A13) laisse sa trace dans l'historique. */
 public enum NatureMouvement {
     ADMISSION,
-    TRANSFERT
+    TRANSFERT,
+    SORTIE
 }

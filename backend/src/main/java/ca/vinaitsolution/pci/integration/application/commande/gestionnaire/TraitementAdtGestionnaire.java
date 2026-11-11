@@ -10,12 +10,13 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.StatutMessage;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
 import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
+import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
 
 import java.util.Optional;
 
 /**
- * Applique un événement ADT (ST-01, règles 3, 4, 7) par les ports publiés des modules organisation, patient et parcours.
+ * Applique un événement ADT (ST-01, règles 3, 4, 7 ; ST-04 : annulations A12, A13) par les ports publiés des modules organisation, patient et parcours.
  * L'unité est résolue avant toute écriture (une unité inconnue n'enregistre rien) ; le patient est rapproché par empreinte
  * et créé s'il est inconnu ; une ambiguïté ou une fusion n'est jamais appliquée.
  */
@@ -45,6 +46,10 @@ public class TraitementAdtGestionnaire {
             case "A02" -> parcours.passer(locataire, new PassageVue(installation, visite.numero(),
                     Optional.of(unite(locataire, installation, visite)), visite.moment()));
             case "A03" -> parcours.passer(locataire, new PassageVue(installation, visite.numero(), Optional.empty(),
+                    visite.moment()));
+            case "A12" -> parcours.annuler(locataire, new AnnulationVue(installation, visite.numero(), "TRANSFERT",
+                    visite.moment()));
+            case "A13" -> parcours.annuler(locataire, new AnnulationVue(installation, visite.numero(), "SORTIE",
                     visite.moment()));
             case "A08" -> {
                 return StatutMessage.SANS_EFFET;

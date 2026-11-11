@@ -5,6 +5,7 @@ import mt04 from "../donnees/mt04-catalogues.json" with { type: "json" };
 import mt07 from "../donnees/mt07-acces.json" with { type: "json" };
 import st01 from "../donnees/st01-messages.json" with { type: "json" };
 import st01bis from "../donnees/st01bis-resultats.json" with { type: "json" };
+import st04 from "../donnees/st04-parcours.json" with { type: "json" };
 import st13 from "../donnees/st13-patients.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
@@ -212,6 +213,25 @@ export const ST01BIS = {
   connecteur: { ...st01bis.connecteur, systemeSource: texte(st01bis.connecteur.systemeSource, "connecteur.systemeSource") },
   message: { evenement: "R01", segments: st01bis.message.segments } satisfies GabaritHl7,
   attendus: { ...st01bis.attendus, motifOrganismeAbsent: texte(st01bis.attendus.motifOrganismeAbsent, "attendus.motifOrganismeAbsent") },
+};
+
+structure(st04.installations.hull, "installations.hull");
+structure(st04.installations.gatineau, "installations.gatineau");
+structure(st04.connecteur, "connecteur");
+valeursAuGabarit(st04.patient.gabaritDossier);
+valeursAuGabarit(st04.patient.gabaritNam);
+valeursAuGabarit(st04.visite.gabaritNumero);
+exiger(Object.values(st04.moments).every((moment) => /^\d{12}$/.test(moment)), "moments au format HL7 AAAAMMJJHHMM");
+
+/** ST-04 — parcours régional (deux installations, A12) et précautions sur des catalogues fixes du tenant de démonstration. */
+export const ST04 = {
+  ...st04,
+  tenant: texte(st04.tenant, "tenant"),
+  admission: gabaritHl7(st04.messages.admission, "admission"),
+  transfert: gabaritHl7(st04.messages.transfert, "transfert"),
+  annulationTransfert: gabaritHl7(st04.messages.annulationTransfert, "annulationTransfert"),
+  sortie: gabaritHl7(st04.messages.sortie, "sortie"),
+  attendus: { ...st04.attendus, motifLeveeRequis: texte(st04.attendus.motifLeveeRequis, "attendus.motifLeveeRequis") },
 };
 
 /** Message HL7 du gabarit, champs remplacés ; segments séparés par CR (HL7 v2). */

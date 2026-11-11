@@ -8,7 +8,8 @@
     "catalogues": "Catalogues",
     "acces": "Access",
     "integration": "Integration",
-    "laboratoire": "Laboratory"
+    "laboratoire": "Laboratory",
+    "precautions": "Precautions"
   },
   "commun": {
     "chargement": "Loading…",
@@ -105,7 +106,23 @@
       "laboratoire.resultat.patient-different": "The result belongs to another patient: manual review required.",
       "laboratoire.resultat.versions-epuisees": "Maximum number of versions reached for this result.",
       "laboratoire.resultat.reception-concurrente": "Result received at the same time by another message: resend the message.",
-      "laboratoire.resultat.origine-invalide": "Invalid source identifier of the result."
+      "laboratoire.resultat.origine-invalide": "Invalid source identifier of the result.",
+      "parcours.annulation-impossible": "The stay's last movement is not the one the cancellation targets: check the message order, then resend the message.",
+      "precaution.deja-levee": "This precaution is already lifted.",
+      "precaution.introuvable": "Precaution not found.",
+      "precaution.patient-introuvable": "Patient not found.",
+      "precaution.periode-invalide": "The end must follow the start of the precaution.",
+      "precaution.installation-requise": "Choose the facility.",
+      "precaution.installation-inconnue": "Choose an active facility within your scope.",
+      "precaution.type-requis": "Choose the precaution type.",
+      "precaution.type-inconnu": "Choose a current precaution type.",
+      "precaution.motif-requis": "Choose the reason.",
+      "precaution.motif-inconnu": "Choose a current reason.",
+      "precaution.motif-levee-requis": "Choose the lifting reason.",
+      "precaution.motif-levee-inconnu": "Choose a current lifting reason.",
+      "precaution.debut-requis": "Enter the start of the precaution.",
+      "precaution.fin-requise": "Enter the end of the precaution.",
+      "precaution.parametres.catalogue-inconnu": "Choose a catalogue of your organization."
     }
   },
   "patient": {
@@ -415,6 +432,61 @@
       "modification": "Laboratory settings",
       "aideCodes": "LOINC or local codes of the observations that carry an organism (e.g. 11475-1), separated by commas or one per line; at most 20.",
       "enregistrer": "Save settings"
+    }
+  },
+  "parcours": {
+    "titre": "Patient journey",
+    "aucun": "No visible stay for this patient.",
+    "visite": "visit {{numero}}",
+    "present": "Present: {{unite}}",
+    "sorti": "Discharged",
+    "annule": "cancelled on {{moment}}",
+    "nature": {
+      "ADMISSION": "Admission",
+      "TRANSFERT": "Transfer",
+      "SORTIE": "Discharge"
+    }
+  },
+  "precaution": {
+    "titre": "Precautions",
+    "aucune": "No visible precaution for this patient.",
+    "choisir": "Choose",
+    "aucun": "None",
+    "champ": {
+      "installation": "Facility",
+      "type": "Precaution type",
+      "motif": "Reason",
+      "debut": "Start",
+      "fin": "End",
+      "motifLevee": "Lifting reason"
+    },
+    "colonne": {
+      "etat": "Status"
+    },
+    "action": {
+      "declarer": "Declare a precaution",
+      "lever": "Lift {{precaution}}"
+    },
+    "declaration": {
+      "titre": "Declare a precaution",
+      "enregistrer": "Save the precaution"
+    },
+    "levee": {
+      "titre": "Lift {{precaution}}",
+      "enregistrer": "Lift the precaution",
+      "etat": "Lifted on {{fin}} ({{motif}})"
+    },
+    "parametres": {
+      "titre": "Precaution settings",
+      "explication": "Designate your organization's catalogues that provide the precaution types, reasons and lifting reasons: only their current values are offered.",
+      "modifier": "Edit settings",
+      "modification": "Precaution settings",
+      "enregistrer": "Save settings",
+      "catalogue": {
+        "types": "Precaution type catalogue",
+        "motifs": "Reason catalogue",
+        "motifsLevee": "Lifting reason catalogue"
+      }
     }
   }
 }

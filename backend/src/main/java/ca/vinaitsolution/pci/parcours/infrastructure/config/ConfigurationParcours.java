@@ -1,7 +1,9 @@
 package ca.vinaitsolution.pci.parcours.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.AdmettreGestionnaire;
+import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.AnnulerGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.PasserGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.port.SejourLecture;
 import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.ListerSejoursGestionnaire;
@@ -23,7 +25,12 @@ public class ConfigurationParcours {
     }
 
     @Bean
-    ListerSejoursGestionnaire listerSejoursGestionnaire(SejourLecture lecture) {
-        return new ListerSejoursGestionnaire(lecture);
+    AnnulerGestionnaire annulerGestionnaire(SejourRepository sejours) {
+        return new AnnulerGestionnaire(sejours);
+    }
+
+    @Bean
+    ListerSejoursGestionnaire listerSejoursGestionnaire(SejourLecture lecture, PorteeUtilisateur portee) {
+        return new ListerSejoursGestionnaire(lecture, portee);
     }
 }

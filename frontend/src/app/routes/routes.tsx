@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { PageAcces } from "../../identite/ui/page/PageAcces";
 import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
+import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
+import { PagePrecautions } from "../../precaution/ui/page/PagePrecautions";
+import { PagePrecautionsPatient } from "../../precaution/ui/page/PagePrecautionsPatient";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
 import { PageRecherchePatients } from "../../patient/ui/page/PageRecherchePatients";
@@ -23,7 +26,8 @@ function Gabarit() {
           <NavLink to="/administration/catalogues">{t("application.catalogues")}</NavLink>{" "}
           <NavLink to="/administration/acces">{t("application.acces")}</NavLink>{" "}
           <NavLink to="/administration/integration">{t("application.integration")}</NavLink>{" "}
-          <NavLink to="/administration/laboratoire">{t("application.laboratoire")}</NavLink>
+          <NavLink to="/administration/laboratoire">{t("application.laboratoire")}</NavLink>{" "}
+          <NavLink to="/administration/precautions">{t("application.precautions")}</NavLink>
         </nav>
       </header>
       <Outlet />
@@ -37,13 +41,14 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <PageRecherchePatients /> },
       { path: "/patients", element: <PageRecherchePatients /> },
-      { path: "/patients/:id", element: <PageFichePatient /> },
+      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /></>} /> },
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant /> },
       { path: "/administration/installations", element: <PageInstallations /> },
       { path: "/administration/catalogues", element: <PageCatalogues /> },
       { path: "/administration/acces", element: <PageAcces /> },
       { path: "/administration/integration", element: <PageIntegration /> },
       { path: "/administration/laboratoire", element: <PageLaboratoire /> },
+      { path: "/administration/precautions", element: <PagePrecautions /> },
     ],
   },
 ];

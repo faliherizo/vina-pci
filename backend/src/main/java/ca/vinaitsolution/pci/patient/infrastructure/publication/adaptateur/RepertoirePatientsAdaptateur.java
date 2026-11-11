@@ -8,8 +8,11 @@ import ca.vinaitsolution.pci.patient.application.commande.gestionnaire.CreerPati
 import ca.vinaitsolution.pci.patient.application.critere.ChampTriPatient;
 import ca.vinaitsolution.pci.patient.application.critere.CriteresRecherchePatients;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.patient.application.requete.ConsulterPatientRequete;
 import ca.vinaitsolution.pci.patient.application.requete.RechercherPatientsRequete;
+import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.ConsulterPatientGestionnaire;
 import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.RechercherPatientsGestionnaire;
+import ca.vinaitsolution.pci.patient.domaine.valeur.PatientId;
 import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import org.springframework.stereotype.Component;
 
@@ -26,10 +29,19 @@ public class RepertoirePatientsAdaptateur implements RepertoirePatients {
 
     private final RechercherPatientsGestionnaire recherche;
     private final CreerPatientGestionnaire creation;
+    private final ConsulterPatientGestionnaire consultation;
 
-    public RepertoirePatientsAdaptateur(RechercherPatientsGestionnaire recherche, CreerPatientGestionnaire creation) {
+    public RepertoirePatientsAdaptateur(RechercherPatientsGestionnaire recherche, CreerPatientGestionnaire creation,
+                                        ConsulterPatientGestionnaire consultation) {
         this.recherche = recherche;
         this.creation = creation;
+        this.consultation = consultation;
+    }
+
+    @Override
+    public boolean existe(LocataireId locataire, String patientId) {
+        return consultation.traiter(new ConsulterPatientRequete(locataire, new PatientId(UUID.fromString(patientId))))
+                .isPresent();
     }
 
     @Override

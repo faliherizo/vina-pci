@@ -61,6 +61,15 @@ def main():
             (origine + datetime.timedelta(days=hasard_oru.randrange(0, 33000))).strftime("%Y%m%d"),
             hasard_oru.choice(ORGANISMES_ORU)) for _ in range(500)]
     ecrire("st01bis-resultats.csv", ["nom", "prenom", "naissanceHl7", "organisme"], oru)
+    # ST-04 : périodes des précautions (début, fin quelques heures à quelques jours plus tard), au format ISO local de l'API.
+    hasard_precaution = random.Random(20261113)
+    debut_annee = datetime.datetime(2026, 1, 1, 8, 0)
+    periodes = []
+    for _ in range(500):
+        debut = debut_annee + datetime.timedelta(hours=hasard_precaution.randrange(0, 7000))
+        fin = debut + datetime.timedelta(hours=hasard_precaution.randrange(4, 240))
+        periodes.append((debut.isoformat(), fin.isoformat()))
+    ecrire("st04-precautions.csv", ["debut", "fin"], periodes)
 
 
 def installation_volume(rang):

@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
+import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
@@ -38,6 +39,7 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private final List<PatientSourceVue> inscrits = new ArrayList<>();
     private final List<AdmissionVue> admissions = new ArrayList<>();
     private final List<PassageVue> passages = new ArrayList<>();
+    private final List<AnnulationVue> annulations = new ArrayList<>();
     private final Map<String, TypeIdentifiantVue> types = new HashMap<>();
     private Optional<Supplier<RuntimeException>> refusParcours = Optional.empty();
     private final Map<String, SejourRefVue> sejours = new HashMap<>();
@@ -109,6 +111,11 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     }
 
     @Override
+    public boolean existe(LocataireId locataire, String patientId) {
+        return patients.values().stream().anyMatch(identifiants -> identifiants.contains(patientId));
+    }
+
+    @Override
     public String inscrire(LocataireId locataire, PatientSourceVue patient) {
         inscrits.add(patient);
         return PATIENT_INSCRIT;
@@ -125,6 +132,15 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     @Override
     public void passer(LocataireId locataire, PassageVue passage) {
         passages.add(passage);
+    }
+
+    @Override
+    public void annuler(LocataireId locataire, AnnulationVue annulation) {
+        annulations.add(annulation);
+    }
+
+    public List<AnnulationVue> annulations() {
+        return List.copyOf(annulations);
     }
 
     @Override

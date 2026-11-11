@@ -8,7 +8,8 @@
     "catalogues": "Catalogues",
     "acces": "Accès",
     "integration": "Intégration",
-    "laboratoire": "Laboratoire"
+    "laboratoire": "Laboratoire",
+    "precautions": "Précautions"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -105,7 +106,23 @@
       "laboratoire.resultat.patient-different": "Le résultat appartient à un autre patient : vérification manuelle requise.",
       "laboratoire.resultat.versions-epuisees": "Nombre maximal de versions atteint pour ce résultat.",
       "laboratoire.resultat.reception-concurrente": "Résultat reçu en même temps par un autre message : faites renvoyer le message.",
-      "laboratoire.resultat.origine-invalide": "Identifiant du résultat chez la source invalide."
+      "laboratoire.resultat.origine-invalide": "Identifiant du résultat chez la source invalide.",
+      "parcours.annulation-impossible": "Le dernier mouvement du séjour n'est pas celui que l'annulation vise : vérifiez l'ordre des messages, puis faites renvoyer le message.",
+      "precaution.deja-levee": "Cette précaution est déjà levée.",
+      "precaution.introuvable": "Précaution introuvable.",
+      "precaution.patient-introuvable": "Patient introuvable.",
+      "precaution.periode-invalide": "La fin doit suivre le début de la précaution.",
+      "precaution.installation-requise": "Choisissez l'installation.",
+      "precaution.installation-inconnue": "Choisissez une installation active de votre portée.",
+      "precaution.type-requis": "Choisissez le type de précaution.",
+      "precaution.type-inconnu": "Choisissez un type de précaution en vigueur.",
+      "precaution.motif-requis": "Choisissez le motif.",
+      "precaution.motif-inconnu": "Choisissez un motif en vigueur.",
+      "precaution.motif-levee-requis": "Choisissez le motif de levée.",
+      "precaution.motif-levee-inconnu": "Choisissez un motif de levée en vigueur.",
+      "precaution.debut-requis": "Indiquez le début de la précaution.",
+      "precaution.fin-requise": "Indiquez la fin de la précaution.",
+      "precaution.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation."
     }
   },
   "patient": {
@@ -415,6 +432,61 @@
       "modification": "Paramètres du laboratoire",
       "aideCodes": "Codes LOINC ou locaux des observations qui portent un organisme (ex. 11475-1), séparés par des virgules ou un par ligne ; au plus 20.",
       "enregistrer": "Enregistrer les paramètres"
+    }
+  },
+  "parcours": {
+    "titre": "Parcours",
+    "aucun": "Aucun séjour visible pour ce patient.",
+    "visite": "visite {{numero}}",
+    "present": "Présent : {{unite}}",
+    "sorti": "Sorti",
+    "annule": "annulé le {{moment}}",
+    "nature": {
+      "ADMISSION": "Admission",
+      "TRANSFERT": "Transfert",
+      "SORTIE": "Sortie"
+    }
+  },
+  "precaution": {
+    "titre": "Précautions",
+    "aucune": "Aucune précaution visible pour ce patient.",
+    "choisir": "Choisir",
+    "aucun": "Aucun",
+    "champ": {
+      "installation": "Installation",
+      "type": "Type de précaution",
+      "motif": "Motif",
+      "debut": "Début",
+      "fin": "Fin",
+      "motifLevee": "Motif de levée"
+    },
+    "colonne": {
+      "etat": "État"
+    },
+    "action": {
+      "declarer": "Déclarer une précaution",
+      "lever": "Lever {{precaution}}"
+    },
+    "declaration": {
+      "titre": "Déclarer une précaution",
+      "enregistrer": "Enregistrer la précaution"
+    },
+    "levee": {
+      "titre": "Lever {{precaution}}",
+      "enregistrer": "Lever la précaution",
+      "etat": "Levée le {{fin}} ({{motif}})"
+    },
+    "parametres": {
+      "titre": "Paramètres des précautions",
+      "explication": "Désignez les catalogues de votre organisation qui fournissent les types de précaution, les motifs et les motifs de levée : seules leurs valeurs en vigueur sont proposées.",
+      "modifier": "Modifier les paramètres",
+      "modification": "Paramètres des précautions",
+      "enregistrer": "Enregistrer les paramètres",
+      "catalogue": {
+        "types": "Catalogue des types de précaution",
+        "motifs": "Catalogue des motifs",
+        "motifsLevee": "Catalogue des motifs de levée"
+      }
     }
   }
 }

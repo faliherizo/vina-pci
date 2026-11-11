@@ -289,3 +289,9 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-35 Catalogues désignés (spécimens, organismes) et codes d'observation d'organisme | `svg/UI-35_parametres_laboratoire.svg` | EF-012, EF-018, C-06, ADR 0005 | `PageLaboratoire`, `ModaleParametresLaboratoire`, `ChampCodesObservation` (consultation des résultats : avec la validation des cas, ST-02) |
+
+## Écran UI-36 — parcours et précautions d'un patient (ST-04, 11 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-36 Séjours de toutes les installations visibles (mouvements annulés marqués), précautions paginées, déclaration et levée | `svg/UI-36_parcours_et_precautions.svg` | EF-004, EF-006, EF-018, EF-020 | `SectionParcours` (parcours), `PagePrecautionsPatient`, `TableauPrecautions`, `ModaleDeclarationPrecaution`, `ModaleLeveePrecaution`, `ChampMoment` (precaution), composées dans `PageFichePatient` par les routes ; `PagePrecautions` et `ModaleParametresPrecaution` (désignation des catalogues) |

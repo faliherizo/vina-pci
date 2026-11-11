@@ -6,6 +6,10 @@ import type { IntegrationGateway } from "../../integration/application/port/Inte
 import { IntegrationGatewayHttp } from "../../integration/infrastructure/http/IntegrationGatewayHttp";
 import type { LaboratoireGateway } from "../../laboratoire/application/port/LaboratoireGateway";
 import { LaboratoireGatewayHttp } from "../../laboratoire/infrastructure/http/LaboratoireGatewayHttp";
+import type { ParcoursGateway } from "../../parcours/application/port/ParcoursGateway";
+import { ParcoursGatewayHttp } from "../../parcours/infrastructure/http/ParcoursGatewayHttp";
+import type { PrecautionGateway } from "../../precaution/application/port/PrecautionGateway";
+import { PrecautionGatewayHttp } from "../../precaution/infrastructure/http/PrecautionGatewayHttp";
 import type { OrganisationGateway } from "../../organisation/application/port/OrganisationGateway";
 import { OrganisationGatewayHttp } from "../../organisation/infrastructure/http/OrganisationGatewayHttp";
 import type { PatientGateway } from "../../patient/application/port/PatientGateway";
@@ -25,6 +29,8 @@ export interface Dependances {
   readonly acces: AccesGateway;
   readonly integration: IntegrationGateway;
   readonly laboratoire: LaboratoireGateway;
+  readonly parcours: ParcoursGateway;
+  readonly precaution: PrecautionGateway;
 }
 
 export function creerDependances(session: FournisseurJeton, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -38,5 +44,7 @@ export function creerDependances(session: FournisseurJeton, langue: () => string
     acces: new AccesGatewayHttp(http),
     integration: new IntegrationGatewayHttp(http),
     laboratoire: new LaboratoireGatewayHttp(http),
+    parcours: new ParcoursGatewayHttp(http),
+    precaution: new PrecautionGatewayHttp(http),
   };
 }

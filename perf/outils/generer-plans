@@ -358,9 +358,56 @@ ST01BIS = plan("ST-01 bis — réception des résultats de laboratoire (ORU^R01)
            requete("GET /api/v1/laboratoire/parametres", LABORATOIRE + "/parametres", "200")),
 ])
 
+PRECAUTION = "/api/v1/precaution"
+PARTAGE_ST04 = ("props.put('typeSt04', vars.get('typeSt04')); props.put('motifSt04', vars.get('motifSt04')); "
+                "props.put('leveeSt04', vars.get('leveeSt04')); props.put('installationSt04', vars.get('installationSt04'))")
+
+
+def catalogue_du_tir(variable, code, valeur, extrait):
+    """Catalogue propre au tir et une valeur en vigueur, dont l'identifiant est extrait dans {extrait}."""
+    return (requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                    '{"code": "perf-${__P(tir)}-' + code + '", "libelles": {"fr-CA": "Catalogue de mesure"}}',
+                    extraire(variable, "$.id"))
+            + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${" + variable + "}/valeurs", "201",
+                      '{"code": "' + valeur + '", "libelles": {"fr-CA": "' + valeur + '"}, "effetDu": "2020-01-01"}',
+                      extraire(extrait, "$.id")))
+
+
+ST04 = plan("ST-04 — parcours et précautions d'un patient", [
+    preparation("Paramètres des précautions du tir (catalogues désignés, installation partagée)",
+                catalogue_du_tir("catalogueTypesSt04", "types", "CONTACT", "typeSt04")
+                + catalogue_du_tir("catalogueMotifsSt04", "motifs", "COLONISATION", "motifSt04")
+                + catalogue_du_tir("catalogueLeveesSt04", "levees", "NEGATIVATION", "leveeSt04")
+                + requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                          '{"code": "PERF-${__P(tir)}-ST04", "nom": "Installation de mesure ST-04", "activeDu": "2020-01-01"}',
+                          extraire("installationSt04", "$.id"))
+                + requete("POST /api/v1/precaution/parametres", PRECAUTION + "/parametres", "204",
+                          '{"catalogueTypesId": "${catalogueTypesSt04}", "catalogueMotifsId": "${catalogueMotifsSt04}", '
+                          '"catalogueMotifsLeveeId": "${catalogueLeveesSt04}"}',
+                          script("Partage des identifiants du tir", PARTAGE_ST04))),
+    groupe("Conseillères PCI (un patient par fil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Périodes des précautions", "st04-precautions.csv") + compteur("compteurPatient")
+           + une_fois("Patient du fil",
+                      requete("POST /api/v1/patients", PATIENTS, "201",
+                              '{"nom": "PerfParcours", "prenom": "Rose", "dateNaissance": "1979-06-15", '
+                              '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}',
+                              script("NAM unique du tir", NAM_UNIQUE) + extraire("patientSt04", "$.id")))
+           + requete("POST /api/v1/patients/{id}/precautions", PATIENTS + "/${patientSt04}/precautions", "201",
+                     '{"installationId": "${__P(installationSt04)}", "typeId": "${__P(typeSt04)}", '
+                     '"motifId": "${__P(motifSt04)}", "debut": "${debut}"}', extraire("precautionSt04", "$.id"))
+           + requete("GET /api/v1/patients/{id}/precautions", PATIENTS + "/${patientSt04}/precautions?taille=20", "200")
+           + requete("POST /api/v1/patients/{id}/precautions/{precautionId}/levee",
+                     PATIENTS + "/${patientSt04}/precautions/${precautionSt04}/levee", "204",
+                     '{"fin": "${fin}", "motifLevee": "${__P(leveeSt04)}"}')
+           + requete("GET /api/v1/patients/{id}/sejours", PATIENTS + "/${patientSt04}/sejours", "200")),
+    groupe("Administration PCI (paramètres)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/precaution/parametres", PRECAUTION + "/parametres", "200")),
+])
+
 
 if __name__ == "__main__":
     (PLANS / "st01bis.jmx").write_text(ST01BIS, encoding="utf-8")
+    (PLANS / "st04.jmx").write_text(ST04, encoding="utf-8")
     (PLANS / "st01.jmx").write_text(ST01, encoding="utf-8")
     (PLANS / "mt07.jmx").write_text(MT07, encoding="utf-8")
     (PLANS / "mt01.jmx").write_text(MT01, encoding="utf-8")

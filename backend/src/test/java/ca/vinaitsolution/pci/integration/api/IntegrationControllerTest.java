@@ -97,10 +97,83 @@ class IntegrationControllerTest extends IntegrationPostgres {
         ResultActions reponse = sejours(patientParDossier("H-123"));
 
         // Assert
-        reponse.andExpect(jsonPath("$[0].mouvements", hasSize(2)))
+        reponse.andExpect(jsonPath("$[0].mouvements", hasSize(3)))
                 .andExpect(jsonPath("$[0].mouvements[1].uniteId").value(medecine))
                 .andExpect(jsonPath("$[0].mouvements[1].debut").value("2026-11-03T10:00:00"))
-                .andExpect(jsonPath("$[0].sortiLe").value("2026-11-05T11:30:00"));
+                .andExpect(jsonPath("$[0].mouvements[2].nature").value("SORTIE"))
+                .andExpect(jsonPath("$[0].mouvements[2].uniteId").value(medecine))
+                .andExpect(jsonPath("$[0].sortiLe").value("2026-11-05T11:30:00"))
+                .andExpect(jsonPath("$[0].uniteCouranteId").doesNotExist());
+    }
+
+    @Test
+    void doitAnnulerLeTransfertParUnA12SansLEffacer() throws Exception {
+        // Arrange
+        recevoir(Hl7Fabrique.adt("A01", "MSG-0001").texte(), moteur);
+        recevoir(Hl7Fabrique.adt("A02", "MSG-0002").unite("MED").texte("202611031000"), moteur);
+        recevoir(Hl7Fabrique.adt("A12", "MSG-0003").texte("202611031100"), moteur).andExpect(jsonPath("$.statut").value("TRAITE"));
+
+        // Act
+        ResultActions reponse = sejours(patientParDossier("H-123"));
+
+        // Assert
+        reponse.andExpect(jsonPath("$[0].mouvements", hasSize(2)))
+                .andExpect(jsonPath("$[0].mouvements[1].nature").value("TRANSFERT"))
+                .andExpect(jsonPath("$[0].mouvements[1].annuleLe").value("2026-11-03T11:00:00"))
+                .andExpect(jsonPath("$[0].uniteCouranteId").value(urgence));
+    }
+
+    @Test
+    void doitRouvrirLeSejourParUnA13() throws Exception {
+        // Arrange
+        recevoir(Hl7Fabrique.adt("A01", "MSG-0001").texte(), moteur);
+        recevoir(Hl7Fabrique.adt("A03", "MSG-0002").texte("202611051130"), moteur);
+        recevoir(Hl7Fabrique.adt("A13", "MSG-0003").texte("202611051200"), moteur);
+
+        // Act
+        ResultActions reponse = sejours(patientParDossier("H-123"));
+
+        // Assert
+        reponse.andExpect(jsonPath("$[0].sortiLe").doesNotExist())
+                .andExpect(jsonPath("$[0].uniteCouranteId").value(urgence))
+                .andExpect(jsonPath("$[0].mouvements[1].nature").value("SORTIE"))
+                .andExpect(jsonPath("$[0].mouvements[1].annuleLe").value("2026-11-05T12:00:00"));
+    }
+
+    @Test
+    void doitMettreEnExceptionUneAnnulationSansTransfert() throws Exception {
+        // Arrange
+        recevoir(Hl7Fabrique.adt("A01", "MSG-0001").texte(), moteur);
+
+        // Act
+        ResultActions reponse = recevoir(Hl7Fabrique.adt("A12", "MSG-0002").texte(), moteur);
+
+        // Assert
+        reponse.andExpect(jsonPath("$.statut").value("EXCEPTION"))
+                .andExpect(jsonPath("$.motif").value("parcours.annulation-impossible"));
+    }
+
+    @Test
+    void doitNeMontrerQueLesSejoursDeLInstallationDeLaPortee() throws Exception {
+        // Arrange
+        String gatineau = idCree(envoyer("/api/v1/installations",
+                "{\"code\": \"GAT\", \"nom\": \"Hôpital de Gatineau\", \"activeDu\": \"2020-01-01\"}"));
+        idCree(envoyer("/api/v1/installations/" + gatineau + "/unites", "{\"code\": \"URG\", \"nom\": \"Urgence\"}"));
+        idCree(connecteur("CLINIBASE-GAT", gatineau));
+        recevoir(Hl7Fabrique.adt("A01", "MSG-0001").texte(), moteur);
+        mvc.perform(post(CONNECTEURS + "/CLINIBASE-GAT/messages").header(HttpHeaders.AUTHORIZATION, moteur)
+                .contentType(MediaType.TEXT_PLAIN).content(Hl7Fabrique.adt("A01", "MSG-0002").texte()))
+                .andExpect(jsonPath("$.statut").value("TRAITE"));
+        String patient = patientParDossier("H-123");
+        sejours(patient).andExpect(jsonPath("$", hasSize(2)));
+
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/patients/" + patient + "/sejours")
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteurLimite(locataire, UUID.fromString(gatineau), "parcours.lire")));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].installationId").value(gatineau));
     }
 
     @Test

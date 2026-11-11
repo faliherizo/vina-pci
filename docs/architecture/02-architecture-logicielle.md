@@ -27,10 +27,11 @@ Ports locaux : PostgreSQL **55433**, API **8091**, client **5181** (55432, 8090 
 | `identite` | **Livré (MT-07, Spring Data JPA / Hibernate)** | Rôles du tenant (permissions déclarées par les modules), utilisateurs, attributions par portée (tenant ou installation) ; résolution des permissions **à chaque requête** (port `ResolutionPermissions`), portée par installation (`PorteeUtilisateur`) ; administrateur initial (MT-01) doté de l'administration des accès |
 | `organisation` | **Livré (MT-03, MT-04)** | Installations (période d'activité, fermeture, type tiré du catalogue que le tenant **désigne** dans ses paramètres, lu par le port `ValeursCatalogue`), unités ; port publié `RepertoireInstallations` lu par `patient` (portée « installation » d'un identifiant) |
 | `configuration` | À venir (MT-06) | Formulaires, champs configurables, workflows, menus versionnés |
-| `parcours` | **Livré (ST-01, Spring Data JPA / Hibernate)** | Séjours et mouvements ; ports publiés `EnregistrementParcours` (admission, transfert, sortie) et `RepertoireSejours` (séjour par numéro de visite, ST-01 bis) |
+| `parcours` | **Livré (ST-01, ST-04, Spring Data JPA / Hibernate)** | Séjours et mouvements (la sortie est un mouvement ; annulations A12/A13 marquées, localisation calculée) ; ports publiés `EnregistrementParcours` (admission, transfert, sortie, annulation) et `RepertoireSejours` (ST-01 bis) ; lecture filtrée par la portée (MT-07) |
+| `precaution` | **Livré (ST-04, Spring Data JPA / Hibernate)** | Précautions d'un patient par installation (déclaration, levée définitive), catalogues des types, motifs et motifs de levée **désignés** par le tenant ; portée par installation en lecture et en écriture |
 | `integration` | **Livré (ST-01, ST-01 bis, Spring Data JPA / Hibernate)** | Connecteurs, réception HL7 v2 ADT et ORU^R01 (analyseur sans bibliothèque tierce), idempotence par MSH-10, rapprochement d'identité, file des exceptions ; atomicité par `UniteDeTravail` (ADR 0012) |
 | `laboratoire` | **Livré (ST-01 bis, Spring Data JPA / Hibernate)** | Résultats et leurs versions (préliminaire, final, corrigé), traduction par les correspondances du tenant dans les catalogues qu'il **désigne** ; port publié `ReceptionResultats` |
-| `precaution`, `surveillance`, `eclosion`, `alerte`, `analytique` | À venir (ST-02 à ST-08) | Voir le MCD §8 |
+| `surveillance`, `eclosion`, `alerte`, `analytique` | À venir (ST-02, ST-03, ST-05 à ST-08) | Voir le MCD §8 |
 
 ## 3. Paquets et règles exécutables
 

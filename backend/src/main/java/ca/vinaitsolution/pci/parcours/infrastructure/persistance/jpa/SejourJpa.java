@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Entité JPA de {@code parcours.sejour} et de ses mouvements ordonnés (ADR 0009). */
+/** Entité JPA de {@code parcours.sejour} et de ses mouvements ordonnés (ADR 0009) ; {@code sorti_le} : projection calculée. */
 @Entity
 @Table(schema = "parcours", name = "sejour")
 public class SejourJpa {
@@ -56,7 +56,7 @@ public class SejourJpa {
         this.installationId = sejour.contexte().installation().valeur();
         this.numeroVisite = sejour.contexte().numero().valeur();
         this.admisLe = sejour.historique().mouvements().getFirst().debut();
-        this.sortiLe = sejour.historique().sortie().orElse(null);
+        this.sortiLe = sejour.sortie().orElse(null);
         this.mouvements = new ArrayList<>(sejour.historique().mouvements().stream()
                 .map(mouvement -> new MouvementJpa(locataireId, mouvement)).toList());
     }
@@ -83,10 +83,6 @@ public class SejourJpa {
 
     public LocalDateTime admisLe() {
         return admisLe;
-    }
-
-    public LocalDateTime sortiLe() {
-        return sortiLe;
     }
 
     public List<MouvementJpa> mouvements() {

@@ -15,6 +15,10 @@ import type { IntegrationGateway } from "../integration/application/port/Integra
 import { IntegrationMemoire } from "./IntegrationMemoire";
 import type { LaboratoireGateway } from "../laboratoire/application/port/LaboratoireGateway";
 import { LaboratoireMemoire } from "./LaboratoireMemoire";
+import type { ParcoursGateway } from "../parcours/application/port/ParcoursGateway";
+import { ParcoursMemoire } from "./ParcoursMemoire";
+import type { PrecautionGateway } from "../precaution/application/port/PrecautionGateway";
+import { PrecautionMemoire } from "./PrecautionMemoire";
 import type { CataloguesGateway } from "../referentiel/application/port/CataloguesGateway";
 import type { TypesIdentifiantGateway } from "../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesMemoire } from "./CataloguesMemoire";
@@ -31,23 +35,27 @@ interface Options {
   readonly acces?: AccesGateway;
   readonly integration?: IntegrationGateway;
   readonly laboratoire?: LaboratoireGateway;
+  readonly parcours?: ParcoursGateway;
+  readonly precaution?: PrecautionGateway;
   readonly langue?: string;
+}
+
+/** Doublures en mémoire par défaut, remplacées une à une par les options d'un test. */
+function defauts() {
+  return {
+    session: SESSION, patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
+    organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
+    integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), parcours: new ParcoursMemoire(),
+    precaution: new PrecautionMemoire(),
+  };
 }
 
 /** Rend l'application complète sur une route, avec des doublures en mémoire à la place des adaptateurs HTTP. */
 export function rendreRoute(chemin: string, options: Options = {}): RenderResult {
-  const dependances = {
-    session: SESSION,
-    patients: options.patients ?? new PatientMemoire([]),
-    typesIdentifiant: options.typesIdentifiant ?? new TypesIdentifiantMemoire([]),
-    organisation: options.organisation ?? new OrganisationMemoire(),
-    catalogues: options.catalogues ?? new CataloguesMemoire(),
-    acces: options.acces ?? new AccesMemoire(),
-    integration: options.integration ?? new IntegrationMemoire(),
-    laboratoire: options.laboratoire ?? new LaboratoireMemoire(),
-  };
+  const { langue, ...surcharges } = options;
+  const dependances = { ...defauts(), ...surcharges };
   return render(
-    <Application dependances={dependances} i18n={creerI18n(options.langue)}>
+    <Application dependances={dependances} i18n={creerI18n(langue)}>
       <RouterProvider router={createMemoryRouter(routes, { initialEntries: [chemin] })} />
     </Application>,
   );

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000">
+<rect width="1440" height="1000" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="72" fill="#10243a"/>
+<text x="34" y="44" fill="#ffffff" font-size="23" font-family="Arial" font-weight="700">PCI • Espace de travail</text>
+<text x="290" y="120" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Fiche patient — Jeanne Tremblay</text>
+<text x="290" y="148" fill="#3d4f63" font-size="14" font-family="Arial">ST-04 • parcours régional dans la portée de l’utilisateur ; précautions déclarées et levées en modales</text>
+<rect x="290" y="172" width="1110" height="330" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="318" y="206" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Parcours</text>
+<text x="318" y="240" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">HULL — Hôpital de Hull · visite V-1001</text>
+<text x="1080" y="240" fill="#1f2d3d" font-size="15" font-family="Arial">Sorti</text>
+<text x="336" y="268" fill="#1f2d3d" font-size="14" font-family="Arial">02/11/2026 08:30 · Admission · URG — Urgence</text>
+<text x="336" y="292" fill="#1f2d3d" font-size="14" font-family="Arial">03/11/2026 10:00 · Transfert · MED — Médecine</text>
+<text x="700" y="292" fill="#8a1c1c" font-size="14" font-family="Arial" font-weight="700">— annulé le 03/11/2026 11:00 (A12)</text>
+<text x="336" y="316" fill="#1f2d3d" font-size="14" font-family="Arial">05/11/2026 11:30 · Sortie · URG — Urgence</text>
+<text x="318" y="358" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">GAT — Hôpital de Gatineau · visite V-2002</text>
+<text x="1040" y="358" fill="#1f2d3d" font-size="15" font-family="Arial">Présent : URG — Urgence</text>
+<text x="336" y="386" fill="#1f2d3d" font-size="14" font-family="Arial">05/11/2026 14:00 · Admission · URG — Urgence</text>
+<text x="318" y="440" fill="#3d4f63" font-size="13" font-family="Arial">Un mouvement annulé reste dans l’historique ; la localisation courante est calculée sur les mouvements effectifs.</text>
+<rect x="290" y="524" width="1110" height="230" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="318" y="558" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Précautions</text>
+<rect x="1150" y="536" width="226" height="44" rx="6" fill="#1d5fa8"/>
+<text x="1166" y="564" fill="#ffffff" font-size="15" font-family="Arial" font-weight="700">Déclarer une précaution</text>
+<text x="318" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Type de précaution</text>
+<text x="560" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Motif</text>
+<text x="800" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Installation</text>
+<text x="940" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Début</text>
+<text x="1100" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">État</text>
+<text x="318" y="640" fill="#1f2d3d" font-size="14" font-family="Arial">CONTACT — Précautions contact</text>
+<text x="560" y="640" fill="#1f2d3d" font-size="14" font-family="Arial">COLONISATION — SARM</text>
+<text x="800" y="640" fill="#1f2d3d" font-size="14" font-family="Arial">HULL</text>
+<text x="940" y="640" fill="#1f2d3d" font-size="14" font-family="Arial">02/11/2026 09:00</text>
+<rect x="1100" y="620" width="270" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="1114" y="648" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Lever CONTACT — Précautions contact</text>
+<text x="318" y="690" fill="#1f2d3d" font-size="14" font-family="Arial">GOUTTELETTES — Gouttelettes</text>
+<text x="560" y="690" fill="#1f2d3d" font-size="14" font-family="Arial">SYMPTOMES — Symptômes</text>
+<text x="800" y="690" fill="#1f2d3d" font-size="14" font-family="Arial">GAT</text>
+<text x="940" y="690" fill="#1f2d3d" font-size="14" font-family="Arial">20/10/2026 08:00</text>
+<text x="1100" y="690" fill="#1f2d3d" font-size="14" font-family="Arial">Levée le 24/10/2026 (NEGATIVATION)</text>
+<text x="318" y="734" fill="#3d4f63" font-size="13" font-family="Arial">Pagination côté serveur (20 par page) • seules les précautions des installations de la portée sont listées</text>
+<rect x="520" y="776" width="720" height="200" rx="10" fill="#ffffff" stroke="#1d5fa8" stroke-width="2"/>
+<text x="548" y="812" fill="#10243a" font-size="17" font-family="Arial" font-weight="700">Lever CONTACT — Précautions contact (modale &lt;dialog&gt;)</text>
+<text x="548" y="846" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Fin</text>
+<rect x="620" y="828" width="300" height="40" rx="6" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="634" y="854" fill="#1f2d3d" font-size="14" font-family="Arial">2026-11-06 10:00</text>
+<text x="548" y="898" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Motif de levée</text>
+<rect x="680" y="878" width="400" height="40" rx="6" fill="#ffffff" stroke="#b00020" stroke-width="2"/>
+<text x="694" y="904" fill="#1f2d3d" font-size="14" font-family="Arial">Choisir ▾</text>
+<text x="680" y="938" fill="#b00020" font-size="13" font-family="Arial">Choisissez le motif de levée. (400 sur motifLevee, CA-2)</text>
+<rect x="1090" y="920" width="130" height="44" rx="6" fill="#1d5fa8"/>
+<text x="1104" y="948" fill="#ffffff" font-size="15" font-family="Arial" font-weight="700">Lever</text>
+</svg>

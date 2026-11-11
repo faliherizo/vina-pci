@@ -40,7 +40,7 @@ test.describe("ST-01 — réception des messages ADT", () => {
     const sejours = await sejoursDuDossier(request, ST01.tenant, champs.dossier);
     expect(sejours).toHaveLength(1);
     expect(sejours[0]).toMatchObject({ numeroVisite: champs.visite, sortiLe: "2026-11-05T11:30:00",
-      mouvements: [{ nature: "ADMISSION" }] });
+      mouvements: [{ nature: "ADMISSION" }, { nature: "SORTIE" }] });
   });
 
   test("un message à l'unité inconnue apparaît dans la file des exceptions, sans rien enregistrer (CA-3)", async ({ page, request }) => {

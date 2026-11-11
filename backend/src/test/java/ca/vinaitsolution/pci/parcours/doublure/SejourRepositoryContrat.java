@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
 import ca.vinaitsolution.pci.parcours.domaine.exception.SejourDejaExistant;
 import ca.vinaitsolution.pci.parcours.domaine.port.SejourRepository;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
 import org.junit.jupiter.api.Test;
 
@@ -71,6 +72,25 @@ public interface SejourRepositoryContrat {
         sejours().ajouter(sejour);
         sejour.transferer(new UniteRef(UUID.randomUUID()), ParcoursFabrique.ADMISSION.plusDays(1));
         sejour.sortir(ParcoursFabrique.ADMISSION.plusDays(3));
+
+        // Act
+        sejours().mettreAJour(sejour);
+
+        // Assert
+        assertThat(sejours().parNumero(sejour.locataire(), sejour.contexte().installation(), sejour.contexte().numero()))
+                .get().usingRecursiveComparison().isEqualTo(sejour);
+    }
+
+    @Test
+    default void doitConserverLesMouvementsAnnulesEtLaSortieRecalculee() {
+        // Arrange
+        Sejour sejour = ParcoursFabrique.sejour(new LocataireId(UUID.randomUUID()), new InstallationRef(UUID.randomUUID()),
+                "V-3003");
+        sejours().ajouter(sejour);
+        sejour.transferer(new UniteRef(UUID.randomUUID()), ParcoursFabrique.ADMISSION.plusHours(2));
+        sejour.annuler(NatureMouvement.TRANSFERT, ParcoursFabrique.ADMISSION.plusHours(3));
+        sejour.sortir(ParcoursFabrique.ADMISSION.plusDays(1));
+        sejour.annuler(NatureMouvement.SORTIE, ParcoursFabrique.ADMISSION.plusDays(1).plusHours(1));
 
         // Act
         sejours().mettreAJour(sejour);

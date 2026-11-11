@@ -43,7 +43,8 @@
 | 5 | **MT-07 / ST-09** — utilisateurs, rôles, portées ([fiche](MT-07/01_story_et_analyse.md)) — **implantée le 11 novembre 2026** (Spring Data JPA) | Remplace les permissions du jeton |
 | 6 | **ST-01** — flux ADT ([fiche](ST-01/01_story_et_analyse.md)) — **implantée le 11 novembre 2026** (modules `integration` et `parcours`, Spring Data JPA, [ADR 0012](../../adr/0012-unite-de-travail-pour-les-commandes-inter-modules.md)) | Prérequis de ST-04, ST-03 |
 | 7 | **ST-01 bis** — résultats ORU^R01 ([fiche](ST-01-bis/01_story_et_analyse.md)) — **implantée le 11 novembre 2026** (module `laboratoire`, Spring Data JPA) | Prérequis de ST-03 |
-| 8 | ST-04 → ST-03 → ST-02 → ST-05 → ST-06 → ST-08 | Chaîne de dépendances métier |
+| 8 | **ST-04** — parcours et précautions ([fiche](ST-04/01_story_et_analyse.md)) — **implantée le 11 novembre 2026** (module `precaution`, annulations A12/A13, portée) | Prérequis de ST-05 |
+| 9 | ST-03 → ST-02 → ST-05 → ST-06 → ST-08 | Chaîne de dépendances métier |
 | — | ST-07, ST-10 | Après réponse à Q-07 et Q-05 |
 
 Une story n'est commencée que lorsque la précédente est **terminée** au sens de la définition de « terminé » (CLAUDE.md).

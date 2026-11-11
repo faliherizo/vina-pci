@@ -71,4 +71,16 @@ describe("routes", () => {
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Intégration des systèmes sources" })).toBeInTheDocument();
   });
+
+  it("mène aux paramètres des précautions depuis la navigation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/patients");
+
+    // Act
+    await utilisateur.click(screen.getByRole("link", { name: "Précautions" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Paramètres des précautions" })).toBeInTheDocument();
+  });
 });

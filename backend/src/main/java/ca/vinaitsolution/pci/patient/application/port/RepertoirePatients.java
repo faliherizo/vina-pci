@@ -6,7 +6,7 @@ import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import java.util.List;
 
 /**
- * Port publié aux autres modules (ST-01) : rapprochement d'identité par empreinte et inscription d'un patient transmis par un
+ * Port publié aux autres modules (ST-01, ST-04) : existence, rapprochement d'identité par empreinte et inscription d'un patient transmis par un
  * système source. Aucune valeur d'identifiant ne transite ailleurs qu'en paramètre (jamais dans un journal ni une URL).
  */
 public interface RepertoirePatients {
@@ -16,4 +16,7 @@ public interface RepertoirePatients {
 
     /** Inscrit le patient et rend son identifiant (UUID textuel) ; refus métier propagé (validation, type inconnu…). */
     String inscrire(LocataireId locataire, PatientSourceVue patient);
+
+    /** Le patient de cet identifiant (UUID textuel) existe-t-il dans le tenant (ST-04) ? */
+    boolean existe(LocataireId locataire, String patientId);
 }

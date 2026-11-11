@@ -26,14 +26,17 @@ public final class ParcoursPersistanceMappeur {
                 new ContexteSejour(new PatientRef(ligne.patientId()), new InstallationRef(ligne.installationId()),
                         new NumeroVisite(ligne.numeroVisite())),
                 new Sejour.Historique(ligne.mouvements().stream().map(mouvement -> new Mouvement(
-                        new UniteRef(mouvement.uniteId()), mouvement.debut(), NatureMouvement.valueOf(mouvement.nature())))
-                        .toList(), Optional.ofNullable(ligne.sortiLe())));
+                        new UniteRef(mouvement.uniteId()), mouvement.debut(), NatureMouvement.valueOf(mouvement.nature()),
+                        Optional.ofNullable(mouvement.annuleLe()))).toList()));
     }
 
+    /** Vue calculée par l'agrégat : sortie et localisation ne tiennent compte que des mouvements effectifs. */
     public static SejourVue vue(SejourJpa ligne) {
+        Sejour sejour = sejour(ligne);
         return new SejourVue(ligne.id(), ligne.installationId(), ligne.numeroVisite(), ligne.admisLe(),
-                Optional.ofNullable(ligne.sortiLe()), ligne.mouvements().stream()
-                .map(mouvement -> new SejourVue.MouvementVue(mouvement.uniteId(), mouvement.debut(), mouvement.nature()))
-                .toList());
+                new SejourVue.Etat(sejour.sortie(), sejour.localisation().map(UniteRef::valeur)),
+                sejour.historique().mouvements().stream().map(mouvement -> new SejourVue.MouvementVue(
+                        mouvement.unite().valeur(), mouvement.debut(), mouvement.nature().name(), mouvement.annuleLe()))
+                        .toList());
     }
 }

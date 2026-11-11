@@ -30,9 +30,9 @@ public class SejourController {
     public List<SejourReponse> lister(@PathVariable UUID id) {
         return liste.traiter(new ListerSejoursRequete(contexte.locataireId(), new PatientRef(id))).stream()
                 .map(sejour -> new SejourReponse(sejour.id(), sejour.installationId(), sejour.numeroVisite(), sejour.admisLe(),
-                        sejour.sortiLe().orElse(null), sejour.mouvements().stream()
-                        .map(mouvement -> new SejourReponse.MouvementReponse(mouvement.uniteId(), mouvement.debut(),
-                                mouvement.nature())).toList()))
+                        sejour.etat().sortiLe().orElse(null), sejour.etat().uniteCourante().orElse(null), sejour.mouvements()
+                        .stream().map(mouvement -> new SejourReponse.MouvementReponse(mouvement.uniteId(), mouvement.debut(),
+                                mouvement.nature(), mouvement.annuleLe().orElse(null))).toList()))
                 .toList();
     }
 }

@@ -132,7 +132,7 @@ export function envoyerHl7(api: APIRequestContext, tenant: string, connecteur: s
 }
 
 /** Identifiant du patient portant ce numéro de dossier (recherche par empreinte), s'il existe. */
-async function patientDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<string | undefined> {
+export async function patientDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<string | undefined> {
   const recherche = await api.post(`${ADRESSE_API}/api/v1/patients/recherches`, {
     headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { identifiant: { codeType: "DOSSIER", valeur: dossier } },
   });
@@ -176,12 +176,17 @@ export function catalogueFixe(api: APIRequestContext, tenant: string, code: stri
   return creerOuRetrouver(api, tenant, { creation: CATALOGUES, liste: CATALOGUES }, { code, libelles: { "fr-CA": libelle } });
 }
 
+/** Valeur fixe d'un catalogue, en vigueur depuis 2020 (créée au premier tir, réutilisée ensuite). */
+export function valeurDuCatalogue(cible: CatalogueCible, valeur: { readonly code: string; readonly libelle: string }): Promise<string> {
+  const chemin = `${CATALOGUES}/${cible.catalogue}/valeurs`;
+  return creerOuRetrouver(cible.api, cible.tenant, { creation: chemin, liste: `${chemin}?taille=100` },
+    { code: valeur.code, libelles: { "fr-CA": valeur.libelle }, effetDu: "2020-01-01" });
+}
+
 /** Valeur fixe d'un catalogue et sa correspondance depuis le système source (créées au premier tir, réutilisées ensuite). */
 export async function valeurFixe(cible: CatalogueCible, valeur: { readonly code: string; readonly libelle: string;
   readonly codeSource: string }, systemeSource: string): Promise<string> {
-  const chemin = `${CATALOGUES}/${cible.catalogue}/valeurs`;
-  const id = await creerOuRetrouver(cible.api, cible.tenant, { creation: chemin, liste: `${chemin}?taille=100` },
-    { code: valeur.code, libelles: { "fr-CA": valeur.libelle }, effetDu: "2020-01-01" });
+  const id = await valeurDuCatalogue(cible, valeur);
   const reponse = await cible.api.post(`${ADRESSE_API}${CATALOGUES}/${cible.catalogue}/correspondances`, {
     headers: { Authorization: `Bearer ${jeton(cible.tenant)}` },
     data: { systemeSource, codeSource: valeur.codeSource, valeurId: id, effetDu: "2020-01-01" },
@@ -201,7 +206,7 @@ Promise<void> {
 
 export interface ConnecteurDemande {
   readonly code: string; readonly nom: string; readonly systemeSource: string; readonly installationId: string;
-  readonly typeDossier: string;
+  readonly typeDossier: string; readonly typeProvincial?: string;
 }
 
 /** Crée un connecteur par l'API (Arrange). */
@@ -210,4 +215,31 @@ export async function creerConnecteur(api: APIRequestContext, tenant: string, de
     headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: demande,
   });
   if (reponse.status() !== 201) throw new Error(`Connecteur refusé : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
+/** Crée un patient portant ce NAM (Arrange) et renvoie son identifiant. */
+export async function creerPatientAuNam(api: APIRequestContext, tenant: string,
+  patient: { readonly nom: string; readonly prenom: string; readonly dateNaissance: string; readonly nam: string }): Promise<string> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/patients`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` },
+    data: { nom: patient.nom, prenom: patient.prenom, dateNaissance: patient.dateNaissance,
+      identifiants: [{ codeType: "NAM", valeur: patient.nam }] },
+  });
+  if (reponse.status() !== 201) throw new Error(`Création du patient refusée : ${String(reponse.status())} ${await reponse.text()}`);
+  return ((await reponse.json()) as { id: string }).id;
+}
+
+/** Lève une précaution par l'API, comme un second utilisateur (CA-6). */
+export function leverPrecaution(api: APIRequestContext, tenant: string, cible: { readonly patient: string; readonly precaution: string },
+  levee: Readonly<Record<string, string>>) {
+  return api.post(`${ADRESSE_API}/api/v1/patients/${cible.patient}/precautions/${cible.precaution}/levee`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: levee,
+  });
+}
+
+/** Précautions du patient lues par l'API (vérification). */
+export async function precautionsDuPatient(api: APIRequestContext, tenant: string, patient: string): Promise<{ id: string }[]> {
+  const reponse = await api.get(`${ADRESSE_API}/api/v1/patients/${patient}/precautions`,
+    { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
+  return ((await reponse.json()) as { elements: { id: string }[] }).elements;
 }
