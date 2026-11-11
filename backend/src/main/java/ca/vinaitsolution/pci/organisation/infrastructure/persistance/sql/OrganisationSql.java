@@ -19,6 +19,12 @@ public final class OrganisationSql {
     public static final String UNITES = "SELECT id, installation_id, code, nom FROM organisation.unite "
             + "WHERE locataire_id = :locataire AND installation_id = :installation ORDER BY code LIMIT :limite";
 
+    public static final String PARAMETRES = "SELECT catalogue_types_installation_id FROM organisation.parametre_organisation "
+            + "WHERE locataire_id = :locataire";
+    public static final String ENREGISTREMENT_PARAMETRES = "INSERT INTO organisation.parametre_organisation (locataire_id, "
+            + "catalogue_types_installation_id) VALUES (:locataire, :catalogue) ON CONFLICT (locataire_id) "
+            + "DO UPDATE SET catalogue_types_installation_id = EXCLUDED.catalogue_types_installation_id, modifie_le = now()";
+
     private OrganisationSql() {
     }
 }

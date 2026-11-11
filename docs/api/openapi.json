@@ -56,6 +56,43 @@
         "tags" : [ "installation-controller" ]
       }
     },
+    "/api/v1/installations/parametres" : {
+      "get" : {
+        "operationId" : "lire",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresOrganisationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-organisation-controller" ]
+      },
+      "post" : {
+        "operationId" : "designer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DesignationCatalogueTypesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-organisation-controller" ]
+      }
+    },
     "/api/v1/installations/types" : {
       "get" : {
         "operationId" : "lister_6",
@@ -807,6 +844,24 @@
           }
         }
       },
+      "CatalogueDisponibleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "CatalogueReponse" : {
         "type" : "object",
         "properties" : {
@@ -867,6 +922,15 @@
         "properties" : {
           "motif" : {
             "type" : "string"
+          }
+        }
+      },
+      "DesignationCatalogueTypesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueTypesInstallationId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -1199,6 +1263,21 @@
           "totalPages" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "ParametresOrganisationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueTypesInstallationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogueDisponibleReponse"
+            }
           }
         }
       },

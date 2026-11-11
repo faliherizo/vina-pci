@@ -29,9 +29,8 @@ public final class CatalogueSql {
     public static final String VALEURS = VUE_VALEUR + FILTRE_VALEURS
             + " ORDER BY v.ordre, v.code LIMIT :limite OFFSET :decalage";
     public static final String NOMBRE_VALEURS = "SELECT count(*) FROM referentiel.valeur_catalogue v " + FILTRE_VALEURS;
-    public static final String VALEURS_PAR_CODE = VUE_VALEUR + "JOIN referentiel.catalogue k "
-            + "ON k.locataire_id = v.locataire_id AND k.id = v.catalogue_id "
-            + "WHERE v.locataire_id = :locataire AND k.code = :code ORDER BY v.ordre, v.code LIMIT :limite";
+    public static final String VALEURS_BORNEES = VUE_VALEUR
+            + "WHERE v.locataire_id = :locataire AND v.catalogue_id = :catalogue ORDER BY v.ordre, v.code LIMIT :limite";
 
     public static final String INSERTION_CORRESPONDANCE = "INSERT INTO referentiel.correspondance_code (locataire_id, id, "
             + "catalogue_id, systeme_source, code_source, valeur_catalogue_id, effet_du, effet_au) VALUES (:locataire, :id, "

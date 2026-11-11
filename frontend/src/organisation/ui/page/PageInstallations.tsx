@@ -7,10 +7,12 @@ import type { Installation } from "../../domaine/modele/Installation";
 import { TableauInstallations } from "../composant/TableauInstallations";
 import { ModaleFermetureInstallation } from "../modale/ModaleFermetureInstallation";
 import { ModaleNouvelleInstallation } from "../modale/ModaleNouvelleInstallation";
+import { ModaleParametresOrganisation } from "../modale/ModaleParametresOrganisation";
 import { ModaleUnites } from "../modale/ModaleUnites";
 
 type Modale =
   | { readonly nature: "creation" }
+  | { readonly nature: "parametres" }
   | { readonly nature: "unites"; readonly installation: Installation }
   | { readonly nature: "fermeture"; readonly installation: Installation };
 
@@ -24,6 +26,8 @@ function ModaleCourante({ modale, onFermer }: ProprietesModale) {
   switch (modale.nature) {
     case "creation":
       return <ModaleNouvelleInstallation onFermer={onFermer} />;
+    case "parametres":
+      return <ModaleParametresOrganisation onFermer={onFermer} />;
     case "unites":
       return <ModaleUnites installation={modale.installation} onFermer={onFermer} />;
     case "fermeture":
@@ -57,7 +61,10 @@ export function PageInstallations() {
   return (
     <main>
       <h1>{t("organisation.titre")}</h1>
-      <button type="button" onClick={() => setModale({ nature: "creation" })}>{t("organisation.nouvelle")}</button>
+      <div className="actions">
+        <button type="button" onClick={() => setModale({ nature: "creation" })}>{t("organisation.nouvelle")}</button>
+        <button type="button" onClick={() => setModale({ nature: "parametres" })}>{t("organisation.parametres.ouvrir")}</button>
+      </div>
       <ListeInstallations onOuvrir={setModale} />
       {modale !== null && <ModaleCourante modale={modale} onFermer={() => setModale(null)} />}
     </main>

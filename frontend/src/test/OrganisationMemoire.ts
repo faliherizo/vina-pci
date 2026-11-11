@@ -1,6 +1,8 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
-import type { Installation, NouvelleInstallation, NouvelleStructure, TypeInstallation, Unite } from "../organisation/domaine/modele/Installation";
+import type {
+  Installation, NouvelleInstallation, NouvelleStructure, ParametresOrganisation, TypeInstallation, Unite,
+} from "../organisation/domaine/modele/Installation";
 
 const CODE = /^[A-Z0-9][A-Z0-9_-]{0,29}$/;
 
@@ -15,8 +17,25 @@ export class OrganisationMemoire implements OrganisationGateway {
     this.installations = [...installations];
   }
 
+  /** Paramètres renvoyés et désignations reçues ; un catalogue absent de la liste est refusé comme par l'API. */
+  parametres: ParametresOrganisation = { catalogueTypesInstallationId: null, catalogues: [] };
+
   listerTypes(): Promise<readonly TypeInstallation[]> {
     return Promise.resolve([...this.types]);
+  }
+
+  lireParametres(): Promise<ParametresOrganisation> {
+    return Promise.resolve(this.parametres);
+  }
+
+  designerCatalogueTypes(catalogue: string): Promise<void> {
+    return this.executer(() => {
+      if (catalogue !== "" && !this.parametres.catalogues.some((candidat) => candidat.id === catalogue)) {
+        throw new ErreurApi(400, "commun.validation.invalide",
+          [{ champ: "catalogueTypesInstallationId", code: "organisation.parametres.catalogue-inconnu" }]);
+      }
+      this.parametres = { ...this.parametres, catalogueTypesInstallationId: catalogue === "" ? null : catalogue };
+    });
   }
 
   listerInstallations(): Promise<readonly Installation[]> {

@@ -42,17 +42,19 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ (MT-03) |
 | `GET /api/v1/installations/{id}/unites` | L2 | 300 ms | 1 util. : 27 ms ✔ · nominal : 68 ms ✔ (MT-03) |
 | `POST /api/v1/installations/{id}/unites` | E1 | 500 ms | 1 util. : 31 ms ✔ · nominal : 76 ms ✔ (MT-03) |
-| `GET /api/v1/installations/types` | L2 | 300 ms | à mesurer (MT-04) |
-| `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | à mesurer (MT-04) |
-| `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | à mesurer (MT-04) |
-| `GET /api/v1/referentiels/catalogues/{id}/valeurs` | L2 | 300 ms | à mesurer (MT-04) |
-| `POST /api/v1/referentiels/catalogues/{id}/valeurs` | E1 | 500 ms | à mesurer (MT-04) |
-| `PUT /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}` | E1 | 500 ms | à mesurer (MT-04) |
-| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait` | E1 | 500 ms | à mesurer (MT-04) |
-| `GET /api/v1/referentiels/catalogues/{id}/correspondances` | L2 | 300 ms | à mesurer (MT-04) |
-| `POST /api/v1/referentiels/catalogues/{id}/correspondances` | E1 | 500 ms | à mesurer (MT-04) |
-| `POST /api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement` | E1 | 500 ms | à mesurer (MT-04) |
-| `GET /api/v1/referentiels/resolutions` | L1 | 150 ms | à mesurer (MT-04) — chemin chaud de l'intégration (ST-01) |
+| `GET /api/v1/installations/types` | L2 | 300 ms | 1 util. : 17 ms ✔ · nominal : 58 ms ✔ (MT-04) |
+| `GET /api/v1/installations/parametres` | L2 | 300 ms | 1 util. : 26 ms ✔ · nominal : 76 ms ✔ (MT-04) |
+| `POST /api/v1/installations/parametres` | E1 | 500 ms | 1 util. : 24 ms ✔ · nominal : 81 ms ✔ (MT-04) |
+| `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ (MT-04) |
+| `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ (MT-04) |
+| `GET /api/v1/referentiels/catalogues/{id}/valeurs` | L2 | 300 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ (MT-04) |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 66 ms ✔ (MT-04) |
+| `PUT /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}` | E1 | 500 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ (MT-04) |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait` | E1 | 500 ms | 1 util. : 19 ms ✔ · nominal : 65 ms ✔ (MT-04) |
+| `GET /api/v1/referentiels/catalogues/{id}/correspondances` | L2 | 300 ms | 1 util. : 94 ms ✔ · nominal : 157 ms ✔ (MT-04) |
+| `POST /api/v1/referentiels/catalogues/{id}/correspondances` | E1 | 500 ms | 1 util. : 27 ms ✔ · nominal : 85 ms ✔ (MT-04) |
+| `POST /api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 85 ms ✔ (MT-04) |
+| `GET /api/v1/referentiels/resolutions` | L1 | 150 ms | 1 util. : 11 ms ✔ · nominal : 37 ms ✔ (MT-04) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

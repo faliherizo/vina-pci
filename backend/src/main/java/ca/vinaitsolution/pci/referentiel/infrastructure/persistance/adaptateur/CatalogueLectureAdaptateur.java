@@ -73,10 +73,10 @@ public class CatalogueLectureAdaptateur implements CatalogueLecture {
     @Override
     @ReferentielBorne
     @Transactional(readOnly = true)
-    public List<ValeurCatalogueVue> valeursParCode(LocataireId locataire, CodeCatalogue catalogue, LocalDate aujourdhui) {
+    public List<ValeurCatalogueVue> valeursBornees(LocataireId locataire, CatalogueId catalogue, LocalDate aujourdhui) {
         portee.appliquer(locataire);
-        return jdbc.sql(CatalogueSql.VALEURS_PAR_CODE).param("locataire", locataire.valeur())
-                .param("code", catalogue.valeur()).param("jour", aujourdhui).param("limite", ReferentielBorne.MAXIMUM)
+        return jdbc.sql(CatalogueSql.VALEURS_BORNEES).param("locataire", locataire.valeur())
+                .param("catalogue", catalogue.valeur()).param("jour", aujourdhui).param("limite", ReferentielBorne.MAXIMUM)
                 .query((ligne, rang) -> lignes.valeurVue(ligne)).list();
     }
 

@@ -3,9 +3,11 @@ package ca.vinaitsolution.pci.organisation.domaine;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
+import ca.vinaitsolution.pci.organisation.domaine.entite.ParametresOrganisation;
 import ca.vinaitsolution.pci.organisation.domaine.entite.Unite;
 import ca.vinaitsolution.pci.organisation.domaine.exception.FermetureInvalide;
 import ca.vinaitsolution.pci.organisation.domaine.exception.InstallationFermee;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.CatalogueTypesId;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.CodeStructure;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.NomStructure;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.PeriodeActivite;
@@ -29,6 +31,29 @@ class OrganisationDomaineTest {
 
     private final Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()),
             "HGAT");
+
+    @Test
+    void doitNaitreSansCatalogueDesTypesDesigne() {
+        // Act
+        ParametresOrganisation parametres = ParametresOrganisation.initiaux(installation.locataire());
+
+        // Assert
+        assertThat(parametres.catalogueTypes()).isEmpty();
+        assertThat(parametres.locataire()).isEqualTo(installation.locataire());
+    }
+
+    @Test
+    void doitDesignerPuisRetirerLeCatalogueDesTypes() {
+        // Arrange
+        ParametresOrganisation parametres = ParametresOrganisation.initiaux(installation.locataire());
+        parametres.designerCatalogueTypes(Optional.of(new CatalogueTypesId(UUID.randomUUID())));
+
+        // Act
+        parametres.designerCatalogueTypes(Optional.empty());
+
+        // Assert
+        assertThat(parametres.catalogueTypes()).isEmpty();
+    }
 
     @Test
     void doitNaitreSansType() {

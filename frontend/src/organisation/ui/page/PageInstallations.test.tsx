@@ -283,4 +283,73 @@ describe("PageInstallations", () => {
     expect(type).toHaveAccessibleDescription("Choisissez un type d'installation en vigueur.");
     expect(await violations(container)).toEqual([]);
   });
+
+  it("désigne un catalogue quelconque du tenant comme catalogue des types", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = new OrganisationMemoire();
+    organisation.parametres = { catalogueTypesInstallationId: null,
+      catalogues: [{ id: "k-natures", code: "natures-de-site", libelles: { "fr-CA": "Natures de site" } }] };
+    const { container } = rendreRoute(CHEMIN, { organisation });
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+    const catalogue = await within(modale()).findByLabelText("Catalogue des types d'installation");
+    expect(catalogue).toHaveValue("");
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.selectOptions(catalogue, "natures-de-site — Natures de site");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les paramètres" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(organisation.parametres.catalogueTypesInstallationId).toBe("k-natures");
+  });
+
+  it("présélectionne le catalogue déjà désigné", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = new OrganisationMemoire();
+    organisation.parametres = { catalogueTypesInstallationId: "k-natures",
+      catalogues: [{ id: "k-natures", code: "natures-de-site", libelles: { "fr-CA": "Natures de site" } }] };
+    rendreRoute(CHEMIN, { organisation });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+
+    // Assert
+    expect(await within(modale()).findByLabelText("Catalogue des types d'installation")).toHaveValue("k-natures");
+  });
+
+  it("annonce un refus de lecture des paramètres", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = new OrganisationMemoire();
+    organisation.lireParametres = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    rendreRoute(CHEMIN, { organisation });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent("Vous n'avez pas la permission pour cette action.");
+  });
+
+  it("explique un catalogue refusé par le serveur", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = new OrganisationMemoire();
+    organisation.parametres = { catalogueTypesInstallationId: null,
+      catalogues: [{ id: "k-natures", code: "natures-de-site", libelles: { "fr-CA": "Natures de site" } }] };
+    organisation.designerCatalogueTypes = () => Promise.reject(new ErreurApi(400, "commun.validation.invalide",
+      [{ champ: "catalogueTypesInstallationId", code: "organisation.parametres.catalogue-inconnu" }]));
+    rendreRoute(CHEMIN, { organisation });
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+    await within(modale()).findByLabelText("Catalogue des types d'installation");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les paramètres" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Choisissez un catalogue de votre organisation.")).toBeInTheDocument();
+  });
 });

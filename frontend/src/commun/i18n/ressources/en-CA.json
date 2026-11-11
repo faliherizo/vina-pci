@@ -53,7 +53,8 @@
       "referentiel.correspondance.cible-invalide": "Choose a value of this catalogue that is in effect.",
       "referentiel.correspondance.valeur-requise": "Choose the catalogue value.",
       "referentiel.correspondance.collision": "A mapping is already in effect for this source code.",
-      "referentiel.correspondance.remplacee": "This mapping has already been replaced."
+      "referentiel.correspondance.remplacee": "This mapping has already been replaced.",
+      "organisation.parametres.catalogue-inconnu": "Choose a catalogue of your organization."
     }
   },
   "patient": {
@@ -233,6 +234,14 @@
     },
     "type": {
       "aucun": "No type"
+    },
+    "parametres": {
+      "ouvrir": "Settings",
+      "titre": "Structure settings",
+      "explication": "Choose which of your catalogues provides the facility types. Without a designated catalogue, facilities have no type.",
+      "catalogue": "Facility type catalogue",
+      "aucun": "None (facilities without type)",
+      "enregistrer": "Save the settings"
     }
   }
 }

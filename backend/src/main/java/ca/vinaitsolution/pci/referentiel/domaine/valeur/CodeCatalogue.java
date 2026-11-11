@@ -4,7 +4,7 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 
 import java.util.regex.Pattern;
 
-/** Code d'un catalogue du tenant (ex. {@code type-installation}, {@code pathogene}) : contrat entre un module et sa liste. */
+/** Code choisi par le tenant pour un catalogue (ex. {@code pathogene}) ; aucun code n'est attendu par le logiciel. */
 public record CodeCatalogue(String valeur) {
 
     static final String INVALIDE = "referentiel.catalogue.code-invalide";

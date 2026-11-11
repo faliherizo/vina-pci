@@ -9,6 +9,8 @@ function gateway() {
     "/api/v1/installations": (corps?: unknown) => (corps === undefined
       ? [{ id: "i", code: "HGAT", nom: "Hôpital", activeDu: "2020-01-01", estActive: true }]
       : { id: "nouvelle" }),
+    "/api/v1/installations/parametres": (corps?: unknown) => (corps === undefined
+      ? { catalogues: [{ id: "k", code: "natures", libelles: { "fr-CA": "Natures" } }] } : undefined),
     "/api/v1/installations/types": () => [{ id: "t", code: "CH", libelles: { "fr-CA": "Centre hospitalier" }, estEnVigueur: true }],
     "/api/v1/installations/i%2F1/fermeture": () => undefined,
     "/api/v1/installations/i%2F1/unites": (corps?: unknown) => (corps === undefined ? [UNITE] : { id: "u-2" }),
@@ -50,6 +52,32 @@ describe("OrganisationGatewayHttp", () => {
 
     // Assert
     expect(types).toEqual([{ id: "t", code: "CH", libelles: { "fr-CA": "Centre hospitalier" }, estEnVigueur: true }]);
+  });
+
+  it("lit les paramètres sans catalogue désigné", async () => {
+    // Arrange
+    const { organisation } = gateway();
+
+    // Act
+    const parametres = await organisation.lireParametres();
+
+    // Assert
+    expect(parametres).toEqual({ catalogueTypesInstallationId: null, catalogues: [{ id: "k", code: "natures", libelles: { "fr-CA": "Natures" } }] });
+  });
+
+  it("désigne un catalogue puis retire la désignation", async () => {
+    // Arrange
+    const { http, organisation } = gateway();
+    await organisation.designerCatalogueTypes("k");
+
+    // Act
+    await organisation.designerCatalogueTypes("");
+
+    // Assert
+    expect(http.appels).toEqual([
+      { chemin: "/api/v1/installations/parametres", corps: { catalogueTypesInstallationId: "k" } },
+      { chemin: "/api/v1/installations/parametres", corps: { catalogueTypesInstallationId: null } },
+    ]);
   });
 
   it("ferme une installation en encodant son identifiant dans le chemin", async () => {

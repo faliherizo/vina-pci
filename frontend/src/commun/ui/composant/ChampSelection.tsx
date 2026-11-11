@@ -14,17 +14,19 @@ interface Proprietes {
   readonly erreur: unknown;
   /** Libellé de l'option vide (valeur ""), proposée en premier quand le choix est facultatif. */
   readonly optionVide?: string;
+  /** Valeur sélectionnée à l'ouverture (ex. le choix actuellement enregistré). */
+  readonly valeurInitiale?: string;
 }
 
 /** Liste native libellée ; l'erreur renvoyée par l'API pour ce chemin est affichée et reliée comme pour un champ texte. */
-export function ChampSelection({ libelle, nom, options, erreur, optionVide }: Proprietes) {
+export function ChampSelection({ libelle, nom, options, erreur, optionVide, valeurInitiale }: Proprietes) {
   const { t } = useTranslation();
   const id = useId();
   const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp(nom) : undefined;
   return (
     <div className="champ">
       <label htmlFor={id}>{libelle}</label>
-      <select id={id} name={nom} aria-invalid={code !== undefined} aria-describedby={code === undefined ? undefined : `${id}-erreur`}>
+      <select id={id} name={nom} defaultValue={valeurInitiale} aria-invalid={code !== undefined} aria-describedby={code === undefined ? undefined : `${id}-erreur`}>
         {optionVide !== undefined && <option value="">{optionVide}</option>}
         {options.map((option) => <option key={option.valeur} value={option.valeur}>{option.libelle}</option>)}
       </select>

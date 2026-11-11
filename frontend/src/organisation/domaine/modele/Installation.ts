@@ -8,11 +8,24 @@ export interface Installation {
   readonly activeDu: string;
   readonly activeAu: string | null;
   readonly estActive: boolean;
-  /** Valeur du catalogue « type-installation » du tenant (MT-04), ou aucune. */
+  /** Valeur du catalogue désigné par le tenant pour ses types d'installation (MT-04), ou aucune. */
   readonly typeId: string | null;
 }
 
-/** Type d'installation proposé par le catalogue du tenant (MT-04) ; seuls ceux en vigueur s'attribuent. */
+/** Catalogue du tenant pouvant servir de catalogue des types d'installation (aucun nom n'est attendu par le logiciel). */
+export interface CatalogueDisponible {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: Libelles;
+}
+
+/** Catalogue désigné par le tenant pour typer ses installations (`null` : aucun) et catalogues proposés au choix. */
+export interface ParametresOrganisation {
+  readonly catalogueTypesInstallationId: string | null;
+  readonly catalogues: readonly CatalogueDisponible[];
+}
+
+/** Type d'installation : valeur du catalogue désigné par le tenant (MT-04) ; seuls ceux en vigueur s'attribuent. */
 export interface TypeInstallation {
   readonly id: string;
   readonly code: string;

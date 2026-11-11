@@ -58,3 +58,20 @@ GRANT SELECT, INSERT ON organisation.unite TO ${role_application};
 -- autre module (isolation) : l'application vérifie le type par le port publié de referentiel.
 ALTER TABLE organisation.installation ADD COLUMN type_installation_id UUID;
 --rollback ALTER TABLE organisation.installation DROP COLUMN type_installation_id;
+
+--changeset pci:organisation:005-parametre-organisation
+-- Paramètres de structure du tenant (MT-04) : le catalogue du module referentiel qui fournit les types d'installation est
+-- DÉSIGNÉ par le tenant, jamais nommé par le logiciel. Référence logique, sans clé étrangère vers un autre module.
+CREATE TABLE organisation.parametre_organisation (
+    locataire_id                    UUID        NOT NULL,
+    catalogue_types_installation_id UUID,
+    modifie_le                      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT parametre_organisation_pk PRIMARY KEY (locataire_id)
+);
+ALTER TABLE organisation.parametre_organisation ENABLE ROW LEVEL SECURITY;
+ALTER TABLE organisation.parametre_organisation FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON organisation.parametre_organisation
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE ON organisation.parametre_organisation TO ${role_application};
+--rollback DROP TABLE organisation.parametre_organisation;

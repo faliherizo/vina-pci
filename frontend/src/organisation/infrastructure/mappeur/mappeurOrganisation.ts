@@ -1,5 +1,6 @@
-import type { Installation, NouvelleInstallation, TypeInstallation } from "../../domaine/modele/Installation";
+import type { Installation, NouvelleInstallation, ParametresOrganisation, TypeInstallation } from "../../domaine/modele/Installation";
 import type { InstallationDto } from "../dto/InstallationDto";
+import type { ParametresOrganisationDto } from "../dto/ParametresOrganisationDto";
 import type { TypeInstallationDto } from "../dto/TypeInstallationDto";
 
 /** Un `activeAu` ou un `typeId` absent du JSON devient `null`. */
@@ -20,4 +21,9 @@ export function versDemandeInstallation(nouvelle: NouvelleInstallation): Record<
 
 export function versTypeInstallation(dto: TypeInstallationDto): TypeInstallation {
   return { id: dto.id, code: dto.code, libelles: dto.libelles, estEnVigueur: dto.estEnVigueur };
+}
+
+/** Une désignation absente du JSON devient `null`. */
+export function versParametres(dto: ParametresOrganisationDto): ParametresOrganisation {
+  return { catalogueTypesInstallationId: dto.catalogueTypesInstallationId ?? null, catalogues: dto.catalogues };
 }

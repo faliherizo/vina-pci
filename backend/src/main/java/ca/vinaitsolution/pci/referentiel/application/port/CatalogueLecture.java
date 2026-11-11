@@ -26,9 +26,9 @@ public interface CatalogueLecture {
 
     Page<ValeurCatalogueVue> valeurs(LocataireId locataire, CriteresLectureCatalogue criteres, Pagination pagination);
 
-    /** Valeurs d'un catalogue désigné par son code, par ordre d'affichage (les {@value ReferentielBorne#MAXIMUM} premières). */
+    /** Valeurs d'un catalogue, par ordre d'affichage (les {@value ReferentielBorne#MAXIMUM} premières), retirées comprises. */
     @ReferentielBorne
-    List<ValeurCatalogueVue> valeursParCode(LocataireId locataire, CodeCatalogue catalogue, LocalDate aujourdhui);
+    List<ValeurCatalogueVue> valeursBornees(LocataireId locataire, CatalogueId catalogue, LocalDate aujourdhui);
 
     Page<CorrespondanceVue> correspondances(LocataireId locataire, CriteresLectureCatalogue criteres,
                                             Pagination pagination);

@@ -7,7 +7,7 @@ import ca.vinaitsolution.pci.organisation.application.vue.TypeInstallationVue;
 
 import java.util.List;
 
-/** Types d'installation du tenant, historique compris (une installation peut porter un type retiré depuis). */
+/** Types d'installation du tenant (catalogue qu'il a désigné), historique compris ; aucun si rien n'est désigné. */
 public class ListerTypesInstallationGestionnaire {
 
     private final TypesInstallation types;

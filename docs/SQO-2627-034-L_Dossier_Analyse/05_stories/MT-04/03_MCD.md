@@ -7,6 +7,7 @@ erDiagram
   CATALOGUE ||--o{ VALEUR_CATALOGUE : contient
   VALEUR_CATALOGUE ||--o{ CORRESPONDANCE_CODE : "est la cible"
   VALEUR_CATALOGUE |o--o{ INSTALLATION : "type d'installation (module organisation)"
+  CATALOGUE |o--o| PARAMETRE_ORGANISATION : "designe comme catalogue des types (module organisation)"
   CATALOGUE {
     uuid id PK
     string code "unique par tenant : type-installation, pathogene..."
@@ -31,5 +32,8 @@ erDiagram
     date effet_au "remplacement, exclue"
   }
 ```
+
+`PARAMETRE_ORGANISATION` : une ligne par tenant (`locataire_id` clé primaire), `catalogue_types_installation_id` facultatif,
+référence logique sans clé étrangère vers le module referentiel.
 
 Contrainte : index unique partiel `(locataire_id, systeme_source, catalogue_id, code_source) WHERE effet_au IS NULL`.

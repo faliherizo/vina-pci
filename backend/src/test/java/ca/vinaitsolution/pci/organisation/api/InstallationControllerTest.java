@@ -235,6 +235,75 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitProposerLesCataloguesDuTenantSansDesignationInitiale() throws Exception {
+        // Arrange
+        String catalogue = catalogue(Jetons.porteur(locataire, "referentiel.administrer"), "natures-de-site");
+
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/parametres")
+                .header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(status().isOk())
+                .andExpect(jsonPath("$.catalogueTypesInstallationId").doesNotExist())
+                .andExpect(jsonPath("$.catalogues[0].id").value(catalogue))
+                .andExpect(jsonPath("$.catalogues[0].code").value("natures-de-site"))
+                .andExpect(jsonPath("$.catalogues[0].libelles.fr-CA").value("Natures de site"));
+    }
+
+    @Test
+    void doitRelireLeCatalogueDesigne() throws Exception {
+        // Arrange
+        String catalogue = catalogue(Jetons.porteur(locataire, "referentiel.administrer"), "natures-de-site");
+        designer("\"" + catalogue + "\"").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/parametres")
+                .header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(jsonPath("$.catalogueTypesInstallationId").value(catalogue));
+    }
+
+    @Test
+    void doitRefuserDeDesignerLeCatalogueDUnAutreTenant() throws Exception {
+        // Arrange
+        String catalogue = catalogue(Jetons.porteur(UUID.randomUUID(), "referentiel.administrer"), "natures-de-site");
+
+        // Act
+        ResultActions reponse = designer("\"" + catalogue + "\"");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("catalogueTypesInstallationId"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("organisation.parametres.catalogue-inconnu"));
+    }
+
+    @Test
+    void doitNeProposerAucunTypeApresRetraitDeLaDesignation() throws Exception {
+        // Arrange
+        typeInstallation("CH");
+        designer("null").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/types").header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void doitRefuserLaDesignationSansPermissionDAdministrer() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(post(INSTALLATIONS + "/parametres")
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "organisation.lire"))
+                .contentType(MediaType.APPLICATION_JSON).content("{}"));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
     void doitNeProposerAucunTypeSansCatalogueDesTypesDInstallation() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/types").header(HttpHeaders.AUTHORIZATION, administrateur));
@@ -305,16 +374,29 @@ class InstallationControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isForbidden());
     }
 
-    /** Prépare le catalogue « type-installation » du tenant et une valeur, par l'API du module referentiel (MT-04). */
+    /**
+     * Prépare un catalogue de nom quelconque (aucun nom n'est attendu par le logiciel), une valeur, et le désigne comme
+     * catalogue des types d'installation du tenant (MT-04).
+     */
     private String typeInstallation(String code) throws Exception {
         String referentiel = Jetons.porteur(locataire, "referentiel.administrer");
-        String catalogue = idCree(mvc.perform(post("/api/v1/referentiels/catalogues")
-                .header(HttpHeaders.AUTHORIZATION, referentiel).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"code\": \"type-installation\", \"libelles\": {\"fr-CA\": \"Types d'installation\"}}")));
+        String catalogue = catalogue(referentiel, "natures-de-site");
+        designer("\"" + catalogue + "\"").andExpect(status().isNoContent());
         return idCree(mvc.perform(post("/api/v1/referentiels/catalogues/" + catalogue + "/valeurs")
                 .header(HttpHeaders.AUTHORIZATION, referentiel).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"Centre hospitalier\"}, "
                         + "\"effetDu\": \"2020-01-01\"}")));
+    }
+
+    private String catalogue(String jeton, String code) throws Exception {
+        return idCree(mvc.perform(post("/api/v1/referentiels/catalogues")
+                .header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"Natures de site\"}}")));
+    }
+
+    private ResultActions designer(String catalogue) throws Exception {
+        return mvc.perform(post(INSTALLATIONS + "/parametres").header(HttpHeaders.AUTHORIZATION, administrateur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"catalogueTypesInstallationId\": " + catalogue + "}"));
     }
 
     private ResultActions creer(String corps, String jeton) throws Exception {

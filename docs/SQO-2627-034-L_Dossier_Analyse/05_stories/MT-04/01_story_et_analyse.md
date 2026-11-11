@@ -21,8 +21,9 @@ les surveillances (ST-01, ST-03, ST-04) consomment des valeurs du tenant — san
   - Le **cycle d'approbation** (brouillon → publication) relève de MT-05. Les catalogues sont ici de **faible criticité** :
     publication directe ([source unique §6](../../03_architecture/07_architecture_multitenant_parametrage.md)). Les valeurs
     cliniques (pathogènes, définitions) passeront par MT-05.
-  - Le **code d'un catalogue** est le contrat entre un module et une liste (`type-installation` pour `organisation`) ; les
-    **valeurs** restent des données. Le gabarit d'amorçage (MT-01) créera ces catalogues ; le contexte `demo` le simule.
+  - **Aucun nom de catalogue n'est figé** : le tenant **désigne** lequel de ses catalogues fournit les types d'installation
+    (paramètre de structure, décision de l'utilisateur du 10 novembre 2026). Le logiciel ne connaît que la notion de « catalogue
+    des types d'installation du tenant ». Le gabarit d'amorçage (MT-01) proposera une désignation ; le contexte `demo` la simule.
 - Hors périmètre : import en masse de correspondances (ST-01), héritage plateforme → tenant (MT-01), journal des modifications
   de configuration (MT-05), alias multiples d'une valeur.
 
@@ -39,7 +40,9 @@ les surveillances (ST-01, ST-03, ST-04) consomment des valeurs du tenant — san
 6. Remplacer une correspondance la **ferme** et en crée une nouvelle : l'historique reste consultable (date d'effet).
 7. La **résolution** d'un code source à une date rend la valeur cible, ou « sans correspondance » (jamais d'erreur) : ST-01
    placera le message en exception (UI-23).
-8. Une installation peut porter un **type** : une valeur en vigueur du catalogue `type-installation` du tenant, sinon 400 sur `typeId`.
+8. Le tenant **désigne** (ou retire) le catalogue de ses types d'installation : un catalogue d'un autre tenant ou inconnu est
+   refusé (400 sur `catalogueTypesInstallationId`). Une installation peut porter un **type** : une valeur en vigueur du catalogue
+   désigné, sinon 400 sur `typeId` ; sans désignation, aucun type n'est proposé.
 9. Listes : catalogues bornés (≤ 200) ; valeurs et correspondances **paginées côté serveur** (taille ≤ 100).
 
 ## Critères d'acceptation
@@ -51,7 +54,7 @@ les surveillances (ST-01, ST-03, ST-04) consomment des valeurs du tenant — san
 | CA-4 | **Étant donné** la correspondance (SIL-P, pathogene, « MRSA ») → SARM, **lorsqu'on** résout « MRSA » de SIL-P, **alors** on obtient SARM ; un code inconnu donne « sans correspondance ». |
 | CA-5 | **Étant donné** une correspondance en vigueur pour (SIL-P, pathogene, « MRSA »), **lorsqu'il** en crée une seconde, **alors** la réponse est 409 `referentiel.correspondance.collision` ; après remplacement, la résolution rend la nouvelle cible et l'ancienne reste dans l'historique. |
 | CA-6 | **Étant donné** une valeur d'un autre catalogue ou retirée, **lorsqu'il** en fait la cible d'une correspondance, **alors** la réponse est 400 sur `valeurId`. |
-| CA-7 | **Étant donné** le catalogue `type-installation`, **lorsqu'il** crée une installation avec un type en vigueur, **alors** le type apparaît dans la liste ; un type inconnu ou retiré donne 400 sur `typeId` (`organisation.installation.type-inconnu`). |
+| CA-7 | **Étant donné** un catalogue de nom quelconque que l'administrateur a désigné comme catalogue des types d'installation, **lorsqu'il** crée une installation avec un type en vigueur, **alors** le type apparaît dans la liste ; un type inconnu ou retiré donne 400 sur `typeId` (`organisation.installation.type-inconnu`) ; désigner le catalogue d'un autre tenant donne 400 (`organisation.parametres.catalogue-inconnu`). |
 | CA-8 | **Étant donné** un catalogue du tenant A, **lorsqu'un** utilisateur de B le lit, y ajoute une valeur ou résout un code, **alors** la réponse est 404 (ou « sans correspondance » pour la résolution). |
 | CA-9 | **Étant donné** un utilisateur sans `referentiel.administrer`, **lorsqu'il** crée un catalogue, une valeur ou une correspondance, **alors** la réponse est 403. |
 
@@ -72,7 +75,7 @@ les surveillances (ST-01, ST-03, ST-04) consomment des valeurs du tenant — san
 | CA-2, CA-5 | contrat `CataloguesContrat` (doublure **et** PostgreSQL) | idem | idem | — |
 | CA-3 | `CataloguesEntitesTest`, `ValeursCatalogueTest` (période d'effet) | `CatalogueControllerTest` | idem | retrait |
 | CA-4, CA-5, CA-6 | `CommandesCatalogueTest`, `CataloguesEntitesTest` | `CorrespondanceControllerTest` | idem | résolution (chemin chaud de ST-01), création, remplacement |
-| CA-7 | `CommandesOrganisationTest`, `OrganisationDomaineTest`, `PageInstallations.test.tsx` | `InstallationControllerTest` | `mt04-catalogues.spec.ts` (type) | `GET /installations/types` |
+| CA-7 | `CommandesOrganisationTest`, `ParametresOrganisationTest`, `OrganisationDomaineTest`, contrat `ParametresOrganisationContrat`, `PageInstallations.test.tsx` | `InstallationControllerTest` (désignation, autre tenant, retrait) | `mt04-catalogues.spec.ts` (type) | `GET /installations/types`, `GET`/`POST /installations/parametres` |
 | CA-8 | contrats (autre tenant → vide) | contrôleurs (lecture, ajout, résolution) | idem (API) | — |
 | CA-9 | — | contrôleurs (403) | — | — |
 
@@ -85,5 +88,5 @@ La modification des libellés (règle 4) et le **remplacement** d'une correspond
 (comme l'activation des types d'identifiant de UI-33) ; l'écran viendra avec le cycle de publication de MT-05.
 
 ## Portée tenant
-Exécutée dans le tenant du jeton ; aucun catalogue ni aucune valeur n'est défini par le logiciel, seul le code de catalogue
-attendu par un module (`type-installation`) est un contrat ([source unique](../../03_architecture/07_architecture_multitenant_parametrage.md)).
+Exécutée dans le tenant du jeton ; aucun catalogue, aucune valeur ni aucun **nom** de catalogue n'est défini par le logiciel :
+le rôle d'un catalogue (types d'installation) est une désignation du tenant ([source unique](../../03_architecture/07_architecture_multitenant_parametrage.md)).

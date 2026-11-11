@@ -53,7 +53,8 @@
       "referentiel.correspondance.cible-invalide": "Choisissez une valeur en vigueur de ce catalogue.",
       "referentiel.correspondance.valeur-requise": "Choisissez la valeur du catalogue.",
       "referentiel.correspondance.collision": "Une correspondance est déjà en vigueur pour ce code source.",
-      "referentiel.correspondance.remplacee": "Cette correspondance a déjà été remplacée."
+      "referentiel.correspondance.remplacee": "Cette correspondance a déjà été remplacée.",
+      "organisation.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation."
     }
   },
   "patient": {
@@ -233,6 +234,14 @@
     },
     "type": {
       "aucun": "Aucun type"
+    },
+    "parametres": {
+      "ouvrir": "Paramètres",
+      "titre": "Paramètres de la structure",
+      "explication": "Choisissez lequel de vos catalogues fournit les types d'installation. Sans catalogue désigné, les installations n'ont pas de type.",
+      "catalogue": "Catalogue des types d'installation",
+      "aucun": "Aucun (installations sans type)",
+      "enregistrer": "Enregistrer les paramètres"
     }
   }
 }

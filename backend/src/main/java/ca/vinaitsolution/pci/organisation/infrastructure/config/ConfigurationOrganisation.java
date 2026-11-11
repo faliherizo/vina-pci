@@ -6,7 +6,11 @@ import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.Cree
 import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.CreerUniteGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.FermerInstallationGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.port.InstallationLecture;
+import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.DesignerCatalogueTypesGestionnaire;
+import ca.vinaitsolution.pci.organisation.application.port.CataloguesReferentiel;
 import ca.vinaitsolution.pci.organisation.application.port.TypesInstallation;
+import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.LireParametresOrganisationGestionnaire;
+import ca.vinaitsolution.pci.organisation.domaine.port.ParametresOrganisationRepository;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerTypesInstallationGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerInstallationsGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerUnitesGestionnaire;
@@ -28,6 +32,18 @@ public class ConfigurationOrganisation {
     @Bean
     ListerTypesInstallationGestionnaire listerTypesInstallationGestionnaire(TypesInstallation types) {
         return new ListerTypesInstallationGestionnaire(types);
+    }
+
+    @Bean
+    LireParametresOrganisationGestionnaire lireParametresOrganisationGestionnaire(
+            ParametresOrganisationRepository parametres, CataloguesReferentiel catalogues) {
+        return new LireParametresOrganisationGestionnaire(parametres, catalogues);
+    }
+
+    @Bean
+    DesignerCatalogueTypesGestionnaire designerCatalogueTypesGestionnaire(ParametresOrganisationRepository parametres,
+                                                                          CataloguesReferentiel catalogues) {
+        return new DesignerCatalogueTypesGestionnaire(parametres, catalogues);
     }
 
     @Bean

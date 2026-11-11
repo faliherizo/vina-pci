@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { versDemandeInstallation, versInstallation } from "./mappeurOrganisation";
+import { versDemandeInstallation, versInstallation, versParametres } from "./mappeurOrganisation";
 
 describe("mappeurOrganisation", () => {
   it("traduit une installation ouverte et sans type dont activeAu et typeId sont absents", () => {
@@ -17,6 +17,14 @@ describe("mappeurOrganisation", () => {
 
     // Assert
     expect(installation.typeId).toBe("t");
+  });
+
+  it("conserve le catalogue désigné", () => {
+    // Act
+    const parametres = versParametres({ catalogueTypesInstallationId: "k", catalogues: [] });
+
+    // Assert
+    expect(parametres.catalogueTypesInstallationId).toBe("k");
   });
 
   it("conserve la date de fermeture", () => {

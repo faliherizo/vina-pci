@@ -2,8 +2,11 @@ package ca.vinaitsolution.pci.organisation.api.mappeur;
 
 import ca.vinaitsolution.pci.organisation.api.dto.InstallationReponse;
 import ca.vinaitsolution.pci.organisation.api.dto.UniteReponse;
+import ca.vinaitsolution.pci.organisation.api.dto.CatalogueDisponibleReponse;
+import ca.vinaitsolution.pci.organisation.api.dto.ParametresOrganisationReponse;
 import ca.vinaitsolution.pci.organisation.api.dto.TypeInstallationReponse;
 import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
+import ca.vinaitsolution.pci.organisation.application.vue.ParametresOrganisationVue;
 import ca.vinaitsolution.pci.organisation.application.vue.TypeInstallationVue;
 import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
 
@@ -20,6 +23,12 @@ public final class OrganisationMappeur {
 
     public static TypeInstallationReponse type(TypeInstallationVue vue) {
         return new TypeInstallationReponse(vue.id(), vue.code(), vue.libelles(), vue.estEnVigueur());
+    }
+
+    public static ParametresOrganisationReponse parametres(ParametresOrganisationVue vue) {
+        return new ParametresOrganisationReponse(vue.catalogueTypesInstallationId().orElse(null), vue.catalogues().stream()
+                .map(catalogue -> new CatalogueDisponibleReponse(catalogue.id(), catalogue.code(), catalogue.libelles()))
+                .toList());
     }
 
     public static UniteReponse unite(UniteVue vue) {

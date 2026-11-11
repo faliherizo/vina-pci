@@ -17,8 +17,9 @@ public class ReglesAccesOrganisation implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, INSTALLATIONS, INSTALLATIONS + "/types", INSTALLATIONS + "/*/unites").hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, INSTALLATIONS, INSTALLATIONS + "/*/unites",
+        autorisations.requestMatchers(HttpMethod.GET, INSTALLATIONS, INSTALLATIONS + "/types", INSTALLATIONS + "/parametres",
+                        INSTALLATIONS + "/*/unites").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, INSTALLATIONS, INSTALLATIONS + "/parametres", INSTALLATIONS + "/*/unites",
                         INSTALLATIONS + "/*/fermeture").hasAuthority(ADMINISTRER);
     }
 }

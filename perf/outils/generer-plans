@@ -163,9 +163,14 @@ MT04 = plan("MT-04 — catalogues et correspondances", [
                      CATALOGUES + "/${catalogueId}/valeurs?enVigueurLe=2026-06-01&taille=50", "200")
            + requete("GET /api/v1/referentiels/catalogues/{id}/correspondances",
                      CATALOGUES + "/${catalogueId}/correspondances?page=${__Random(1,100)}&taille=50", "200")
-           + requete("GET /api/v1/installations/types", INSTALLATIONS + "/types", "200")),
+           + requete("GET /api/v1/installations/types", INSTALLATIONS + "/types", "200")
+           + requete("GET /api/v1/installations/parametres", INSTALLATIONS + "/parametres", "200")),
     groupe("Administrateur du tenant", "1", "${__P(duree,120)}",
            csv("Catalogue et cibles du jeu volume", "mt04-cibles.csv") + compteur("compteurValeur")
+           + requete("GET /api/v1/installations/parametres", INSTALLATIONS + "/parametres", "200",
+                     enfants=extraire("catalogueTypes", "$.catalogueTypesInstallationId"))
+           + requete("POST /api/v1/installations/parametres", INSTALLATIONS + "/parametres", "204",
+                     '{"catalogueTypesInstallationId": "${catalogueTypes}"}')
            + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
                      '{"code": "perf-${__P(tir)}-${compteurValeur}", "libelles": {"fr-CA": "Catalogue de mesure"}}')
            + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${catalogueId}/valeurs", "201",

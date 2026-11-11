@@ -6,7 +6,7 @@ import ca.vinaitsolution.pci.organisation.application.vue.TypeInstallationVue;
 
 import java.util.List;
 
-/** Types d'installation du tenant (catalogue {@code type-installation}, module referentiel) ; vide si le catalogue n'existe pas. */
+/** Types d'installation du tenant : valeurs du catalogue qu'il a désigné (MT-04) ; vide si aucun n'est désigné. */
 public interface TypesInstallation {
 
     @ReferentielBorne
