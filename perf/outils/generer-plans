@@ -404,10 +404,69 @@ ST04 = plan("ST-04 — parcours et précautions d'un patient", [
            requete("GET /api/v1/precaution/parametres", PRECAUTION + "/parametres", "200")),
 ])
 
+SURVEILLANCE = "/api/v1/surveillance"
+
+
+def jeton_approbateur():
+    """En-tête d'une seule requête : jeton du second sujet, qui prime sur celui du plan (approbation, ST-03 règle 2)."""
+    return ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Jeton approbateur" enabled="true">'
+            '<collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+            f'{chaine("Header.name", "Authorization")}{chaine("Header.value", "Bearer ${__P(jetonApprobateur)}")}'
+            '</elementProp></collectionProp></HeaderManager><hashTree/>')
+
+
+PARTAGE_ST03 = "props.put('definitionSt03', vars.get('definitionSt03'))"
+ST03 = plan("ST-03 — évaluation des résultats reçus (définitions publiées) et simulation", [
+    preparation("Laboratoire et définition publiée du tir (rédigée par le plan, approuvée par un second sujet)",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-specimens-st03", "libelles": {"fr-CA": "Spécimens"}}',
+                        extraire("catalogueSpecimens", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                          '{"code": "perf-${__P(tir)}-organismes-st03", "libelles": {"fr-CA": "Organismes"}}',
+                          extraire("catalogueOrganismes", "$.id"))
+                + valeur_traduite("catalogueSpecimens", "HEMOC", "BC")
+                + valeur_traduite("catalogueOrganismes", "SARM", "MRSA")
+                + valeur_traduite("catalogueOrganismes", "ERV", "VRE")
+                + valeur_traduite("catalogueOrganismes", "ECOLI", "ESCO")
+                + requete("POST /api/v1/laboratoire/parametres", LABORATOIRE + "/parametres", "204",
+                          '{"catalogueSpecimensId": "${catalogueSpecimens}", "catalogueOrganismesId": '
+                          '"${catalogueOrganismes}", "codesObservationOrganisme": ["11475-1"]}')
+                + catalogue_du_tir("catalogueProgrammesSt03", "programmes", "SARM", "programmeSt03")
+                + requete("POST /api/v1/surveillance/parametres", SURVEILLANCE + "/parametres", "204",
+                          '{"catalogueProgrammesId": "${catalogueProgrammesSt03}"}')
+                + requete("POST /api/v1/surveillance/definitions", SURVEILLANCE + "/definitions", "201",
+                          '{"code": "perf-${__P(tir)}-sarm", "libelles": {"fr-CA": "SARM nosocomial"}, '
+                          '"programmeId": "${programmeSt03}"}', extraire("definitionSt03", "$.id"))
+                + requete("POST /api/v1/surveillance/definitions/{id}/versions", SURVEILLANCE + "/definitions/${definitionSt03}/versions",
+                          "200", '{"criteres": [{"type": "ORGANISME", "valeurs": ["${valeurSARM}"]}, '
+                          '{"type": "SPECIMEN", "valeurs": ["${valeurHEMOC}"]}, {"type": "DELAI_ADMISSION", "heures": 48}]}')
+                + requete("POST /api/v1/surveillance/definitions/{id}/publication",
+                          SURVEILLANCE + "/definitions/${definitionSt03}/publication", "200", '{"effetDu": "2020-01-01"}',
+                          jeton_approbateur() + script("Partage de la définition du tir", PARTAGE_ST03))),
+    groupe("Moteur d'interface du SIL (résultats évalués à la réception)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Démographie et organismes ORU", "st01bis-resultats.csv") + compteur("compteurResultat")
+           + une_fois("Préparation du connecteur du fil",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL + '", "nom": "Installation de mesure ST-03", "activeDu": "2020-01-01"}',
+                              extraire("installationOru", "$.id"))
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL + '", "nom": "SIL de mesure", "systemeSource": "PERF", '
+                                '"installationId": "${installationOru}", "typeDossier": "DOSSIER"}'))
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200", RESULTAT_PRELIMINAIRE, TEXTE_HL7)
+           + requete("GET /api/v1/surveillance/cas", SURVEILLANCE + "/cas?taille=20", "200")),
+    groupe("Équipe PCI (définitions, simulation)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/surveillance/definitions", SURVEILLANCE + "/definitions", "200")
+           + requete("GET /api/v1/surveillance/parametres", SURVEILLANCE + "/parametres", "200")
+           + requete("GET /api/v1/surveillance/definitions/{id}/versions/{numero}/simulation",
+                     SURVEILLANCE + "/definitions/${__P(definitionSt03)}/versions/1/simulation?jours=30", "200")),
+])
+
 
 if __name__ == "__main__":
     (PLANS / "st01bis.jmx").write_text(ST01BIS, encoding="utf-8")
     (PLANS / "st04.jmx").write_text(ST04, encoding="utf-8")
+    (PLANS / "st03.jmx").write_text(ST03, encoding="utf-8")
     (PLANS / "st01.jmx").write_text(ST01, encoding="utf-8")
     (PLANS / "mt07.jmx").write_text(MT07, encoding="utf-8")
     (PLANS / "mt01.jmx").write_text(MT01, encoding="utf-8")

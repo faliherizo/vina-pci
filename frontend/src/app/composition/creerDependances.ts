@@ -10,6 +10,8 @@ import type { ParcoursGateway } from "../../parcours/application/port/ParcoursGa
 import { ParcoursGatewayHttp } from "../../parcours/infrastructure/http/ParcoursGatewayHttp";
 import type { PrecautionGateway } from "../../precaution/application/port/PrecautionGateway";
 import { PrecautionGatewayHttp } from "../../precaution/infrastructure/http/PrecautionGatewayHttp";
+import type { SurveillanceGateway } from "../../surveillance/application/port/SurveillanceGateway";
+import { SurveillanceGatewayHttp } from "../../surveillance/infrastructure/http/SurveillanceGatewayHttp";
 import type { OrganisationGateway } from "../../organisation/application/port/OrganisationGateway";
 import { OrganisationGatewayHttp } from "../../organisation/infrastructure/http/OrganisationGatewayHttp";
 import type { PatientGateway } from "../../patient/application/port/PatientGateway";
@@ -31,6 +33,7 @@ export interface Dependances {
   readonly laboratoire: LaboratoireGateway;
   readonly parcours: ParcoursGateway;
   readonly precaution: PrecautionGateway;
+  readonly surveillance: SurveillanceGateway;
 }
 
 export function creerDependances(session: FournisseurJeton, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -46,5 +49,6 @@ export function creerDependances(session: FournisseurJeton, langue: () => string
     laboratoire: new LaboratoireGatewayHttp(http),
     parcours: new ParcoursGatewayHttp(http),
     precaution: new PrecautionGatewayHttp(http),
+    surveillance: new SurveillanceGatewayHttp(http),
   };
 }

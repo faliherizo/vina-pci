@@ -243,3 +243,33 @@ export async function precautionsDuPatient(api: APIRequestContext, tenant: strin
     { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
   return ((await reponse.json()) as { elements: { id: string }[] }).elements;
 }
+
+/** Désigne le catalogue des programmes de surveillance du tenant (ST-03). */
+export async function designerProgrammes(api: APIRequestContext, tenant: string, catalogue: string): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/surveillance/parametres`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { catalogueProgrammesId: catalogue },
+  });
+  if (reponse.status() !== 204) throw new Error(`Désignation refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
+/** Identifiant de la définition de surveillance de ce code. */
+export async function definitionDuCode(api: APIRequestContext, tenant: string, code: string): Promise<string | undefined> {
+  const reponse = await api.get(`${ADRESSE_API}/api/v1/surveillance/definitions`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
+  return ((await reponse.json()) as { id: string; code: string }[]).find((definition) => definition.code === code)?.id;
+}
+
+/** Publie le brouillon d'une définition avec le jeton d'un autre sujet que son auteur (ST-03, règle 2). */
+export function publierDefinition(api: APIRequestContext, jetonApprobateur: string, definition: string, effetDu: string) {
+  return api.post(`${ADRESSE_API}/api/v1/surveillance/definitions/${definition}/publication`, {
+    headers: { Authorization: `Bearer ${jetonApprobateur}` }, data: { effetDu },
+  });
+}
+
+/** Cas candidats récents (100 au plus) de ce patient pour cette définition. */
+export async function casDuPatient(api: APIRequestContext, tenant: string, cible: { readonly patient: string; readonly definition: string }):
+Promise<unknown[]> {
+  const reponse = await api.get(`${ADRESSE_API}/api/v1/surveillance/cas?taille=100`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
+  return ((await reponse.json()) as { elements: { patientId: string; definitionId: string }[] }).elements
+    .filter((cas) => cas.patientId === cible.patient && cas.definitionId === cible.definition);
+}
+

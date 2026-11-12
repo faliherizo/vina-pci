@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.laboratoire.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.laboratoire.application.commande.gestionnaire.DesignerParametresLaboratoireGestionnaire;
 import ca.vinaitsolution.pci.laboratoire.application.commande.gestionnaire.RecevoirResultatGestionnaire;
 import ca.vinaitsolution.pci.laboratoire.application.commande.gestionnaire.TraductionResultatGestionnaire;
@@ -24,10 +25,16 @@ public class ConfigurationLaboratoire {
     }
 
     @Bean
+    RecevoirResultatGestionnaire.Services servicesReceptionResultat(GenerateurIdentifiant generateur, Horloge horloge,
+                                                                     PublicateurEvenements publicateur) {
+        return new RecevoirResultatGestionnaire.Services(generateur, horloge, publicateur);
+    }
+
+    @Bean
     RecevoirResultatGestionnaire recevoirResultatGestionnaire(ResultatRepository resultats,
                                                               TraductionResultatGestionnaire traduction,
-                                                              GenerateurIdentifiant generateur, Horloge horloge) {
-        return new RecevoirResultatGestionnaire(resultats, traduction, generateur, horloge);
+                                                              RecevoirResultatGestionnaire.Services services) {
+        return new RecevoirResultatGestionnaire(resultats, traduction, services);
     }
 
     @Bean

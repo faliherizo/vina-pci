@@ -6,6 +6,7 @@ import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PagePrecautions } from "../../precaution/ui/page/PagePrecautions";
 import { PagePrecautionsPatient } from "../../precaution/ui/page/PagePrecautionsPatient";
+import { PageSurveillance } from "../../surveillance/ui/page/PageSurveillance";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
 import { PageRecherchePatients } from "../../patient/ui/page/PageRecherchePatients";
@@ -27,7 +28,8 @@ function Gabarit() {
           <NavLink to="/administration/acces">{t("application.acces")}</NavLink>{" "}
           <NavLink to="/administration/integration">{t("application.integration")}</NavLink>{" "}
           <NavLink to="/administration/laboratoire">{t("application.laboratoire")}</NavLink>{" "}
-          <NavLink to="/administration/precautions">{t("application.precautions")}</NavLink>
+          <NavLink to="/administration/precautions">{t("application.precautions")}</NavLink>{" "}
+          <NavLink to="/administration/surveillance">{t("application.surveillance")}</NavLink>
         </nav>
       </header>
       <Outlet />
@@ -49,6 +51,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/integration", element: <PageIntegration /> },
       { path: "/administration/laboratoire", element: <PageLaboratoire /> },
       { path: "/administration/precautions", element: <PagePrecautions /> },
+      { path: "/administration/surveillance", element: <PageSurveillance /> },
     ],
   },
 ];

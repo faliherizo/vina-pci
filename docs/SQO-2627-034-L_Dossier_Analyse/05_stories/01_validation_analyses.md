@@ -34,6 +34,9 @@
 
 ## 3. Ordre de traitement retenu (une story à la fois)
 
+> Ordre détaillé, état d'avancement et validation au regard du besoin du client : **[planificateur](02_planificateur.md)** (source à jour).
+
+
 | Rang | Story | Raison |
 |---|---|---|
 | 1 | **ST-13** — compléter : E2E JSON + JMeter CSV (+ PERF-01 : projet `perf/`) | Seule story implantée ; établit l'outillage E2E et performance réutilisé ensuite |
@@ -44,7 +47,8 @@
 | 6 | **ST-01** — flux ADT ([fiche](ST-01/01_story_et_analyse.md)) — **implantée le 11 novembre 2026** (modules `integration` et `parcours`, Spring Data JPA, [ADR 0012](../../adr/0012-unite-de-travail-pour-les-commandes-inter-modules.md)) | Prérequis de ST-04, ST-03 |
 | 7 | **ST-01 bis** — résultats ORU^R01 ([fiche](ST-01-bis/01_story_et_analyse.md)) — **implantée le 11 novembre 2026** (module `laboratoire`, Spring Data JPA) | Prérequis de ST-03 |
 | 8 | **ST-04** — parcours et précautions ([fiche](ST-04/01_story_et_analyse.md)) — **implantée le 11 novembre 2026** (module `precaution`, annulations A12/A13, portée) | Prérequis de ST-05 |
-| 9 | ST-03 → ST-02 → ST-05 → ST-06 → ST-08 | Chaîne de dépendances métier |
+| 9 | **ST-03** — définitions de surveillance ([fiche](ST-03/01_story_et_analyse.md)) — **implantée le 11 novembre 2026** (module `surveillance`) | Prérequis de ST-02 |
+| 10 | Suite : voir le [planificateur](02_planificateur.md) | — |
 | — | ST-07, ST-10 | Après réponse à Q-07 et Q-05 |
 
 Une story n'est commencée que lorsque la précédente est **terminée** au sens de la définition de « terminé » (CLAUDE.md).

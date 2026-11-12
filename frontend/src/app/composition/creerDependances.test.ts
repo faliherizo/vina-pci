@@ -21,5 +21,6 @@ describe("creerDependances", () => {
     expect(dependances.laboratoire).toBeDefined();
     expect(dependances.parcours).toBeDefined();
     expect(dependances.precaution).toBeDefined();
+    expect(dependances.surveillance).toBeDefined();
   });
 });

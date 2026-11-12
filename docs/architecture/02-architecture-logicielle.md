@@ -31,7 +31,8 @@ Ports locaux : PostgreSQL **55433**, API **8091**, client **5181** (55432, 8090 
 | `precaution` | **Livré (ST-04, Spring Data JPA / Hibernate)** | Précautions d'un patient par installation (déclaration, levée définitive), catalogues des types, motifs et motifs de levée **désignés** par le tenant ; portée par installation en lecture et en écriture |
 | `integration` | **Livré (ST-01, ST-01 bis, Spring Data JPA / Hibernate)** | Connecteurs, réception HL7 v2 ADT et ORU^R01 (analyseur sans bibliothèque tierce), idempotence par MSH-10, rapprochement d'identité, file des exceptions ; atomicité par `UniteDeTravail` (ADR 0012) |
 | `laboratoire` | **Livré (ST-01 bis, Spring Data JPA / Hibernate)** | Résultats et leurs versions (préliminaire, final, corrigé), traduction par les correspondances du tenant dans les catalogues qu'il **désigne** ; port publié `ReceptionResultats` |
-| `surveillance`, `eclosion`, `alerte`, `analytique` | À venir (ST-02, ST-03, ST-05 à ST-08) | Voir le MCD §8 |
+| `surveillance` | **Livré (ST-03, Spring Data JPA / Hibernate)** | Définitions versionnées (critères = types fermés du code, paramètres = valeurs du tenant), approbation par une autre personne, évaluation synchrone de chaque résultat reçu (événement `ResultatRecu`), cas candidats, simulation ; validation des cas : ST-02 |
+| `eclosion`, `alerte`, `analytique` | À venir (ST-05 à ST-08) | Voir le MCD §8 |
 
 ## 3. Paquets et règles exécutables
 

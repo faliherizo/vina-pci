@@ -18,6 +18,7 @@
 | L1 | Lecture unitaire (fiche, démasquage) | 150 ms | 400 ms | p95 ≤ 300 ms |
 | L2 | Liste, recherche paginée, référentiel borné | 300 ms | 800 ms | p95 ≤ 600 ms |
 | E1 | Écriture (création, activation) | 500 ms | 1 s | p95 ≤ 1 s |
+| T1 | Traitement analytique borné (simulation d'une définition, export) | 5 s | 10 s | p95 ≤ 10 s |
 | T1 | Traitement lourd (export, calcul d'indicateurs) | 2 s | 5 s | p95 ≤ 4 s |
 
 Disponibilité : SLO 99,9 % mensuel (heures 7 h–19 h), SLA proposé 99,5 %. Erreurs 5xx < 0,1 %.
@@ -85,6 +86,14 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/patients/{id}/precautions/{precautionId}/levee` | E1 | 500 ms | à mesurer (ST-04, fin de semaine) |
 | `GET /api/v1/precaution/parametres` | L2 | 300 ms | à mesurer (ST-04, fin de semaine) |
 | `POST /api/v1/precaution/parametres` | E1 | 500 ms | à mesurer (ST-04, fin de semaine) |
+| `GET /api/v1/surveillance/definitions` | L2 | 300 ms | à mesurer (ST-03, fin de semaine) |
+| `POST /api/v1/surveillance/definitions` | E1 | 500 ms | à mesurer (ST-03, fin de semaine) |
+| `POST /api/v1/surveillance/definitions/{id}/versions` | E1 | 500 ms | à mesurer (ST-03, fin de semaine) |
+| `POST /api/v1/surveillance/definitions/{id}/publication` | E1 | 500 ms | à mesurer (ST-03, fin de semaine) |
+| `GET /api/v1/surveillance/definitions/{id}/versions/{numero}/simulation` | T1 | 5 s | à mesurer (ST-03, fin de semaine) — jusqu'à 10 000 résultats |
+| `GET /api/v1/surveillance/parametres` | L2 | 300 ms | à mesurer (ST-03, fin de semaine) |
+| `POST /api/v1/surveillance/parametres` | E1 | 500 ms | à mesurer (ST-03, fin de semaine) |
+| `GET /api/v1/surveillance/cas` | L2 | 300 ms | à mesurer (ST-03, fin de semaine) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

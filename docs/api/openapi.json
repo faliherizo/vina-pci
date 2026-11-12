@@ -51,7 +51,7 @@
         "tags" : [ "role-controller" ]
       },
       "post" : {
-        "operationId" : "creer_8",
+        "operationId" : "creer_9",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_10",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -142,7 +142,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -275,7 +275,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_7",
+        "operationId" : "lister_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -294,7 +294,7 @@
         "tags" : [ "installation-controller" ]
       },
       "post" : {
-        "operationId" : "creer_6",
+        "operationId" : "creer_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -322,7 +322,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_2",
+        "operationId" : "lire_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -338,7 +338,7 @@
         "tags" : [ "parametres-organisation-controller" ]
       },
       "post" : {
-        "operationId" : "designer_2",
+        "operationId" : "designer_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -359,7 +359,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_16",
         "responses" : {
           "200" : {
             "content" : {
@@ -410,7 +410,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -438,7 +438,7 @@
         "tags" : [ "unite-controller" ]
       },
       "post" : {
-        "operationId" : "creer_7",
+        "operationId" : "creer_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -475,7 +475,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_6",
+        "operationId" : "lister_7",
         "responses" : {
           "200" : {
             "content" : {
@@ -494,7 +494,7 @@
         "tags" : [ "connecteur-controller" ]
       },
       "post" : {
-        "operationId" : "creer_5",
+        "operationId" : "creer_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -598,7 +598,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -635,7 +635,7 @@
     },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
-        "operationId" : "lire_1",
+        "operationId" : "lire_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -651,7 +651,7 @@
         "tags" : [ "parametres-laboratoire-controller" ]
       },
       "post" : {
-        "operationId" : "designer_1",
+        "operationId" : "designer_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -672,7 +672,7 @@
     },
     "/api/v1/patients" : {
       "post" : {
-        "operationId" : "creer_4",
+        "operationId" : "creer_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -799,7 +799,7 @@
     },
     "/api/v1/patients/{id}/precautions" : {
       "get" : {
-        "operationId" : "lister_5",
+        "operationId" : "lister_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -917,7 +917,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -962,7 +962,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -992,7 +992,7 @@
     },
     "/api/v1/plateforme/locataires" : {
       "get" : {
-        "operationId" : "lister_4",
+        "operationId" : "lister_5",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1055,7 +1055,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_3",
+        "operationId" : "lire_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1132,7 +1132,7 @@
     },
     "/api/v1/precaution/parametres" : {
       "get" : {
-        "operationId" : "lire",
+        "operationId" : "lire_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -1148,7 +1148,7 @@
         "tags" : [ "parametres-precaution-controller" ]
       },
       "post" : {
-        "operationId" : "designer",
+        "operationId" : "designer_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1169,7 +1169,7 @@
     },
     "/api/v1/referentiels/catalogues" : {
       "get" : {
-        "operationId" : "lister_1",
+        "operationId" : "lister_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -1188,7 +1188,7 @@
         "tags" : [ "catalogue-controller" ]
       },
       "post" : {
-        "operationId" : "creer_1",
+        "operationId" : "creer_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1216,7 +1216,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/correspondances" : {
       "get" : {
-        "operationId" : "lister_3",
+        "operationId" : "lister_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1267,7 +1267,7 @@
         "tags" : [ "correspondance-controller" ]
       },
       "post" : {
-        "operationId" : "creer_3",
+        "operationId" : "creer_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1349,7 +1349,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/valeurs" : {
       "get" : {
-        "operationId" : "lister_2",
+        "operationId" : "lister_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1400,7 +1400,7 @@
         "tags" : [ "valeur-catalogue-controller" ]
       },
       "post" : {
-        "operationId" : "creer_2",
+        "operationId" : "creer_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1561,7 +1561,7 @@
     },
     "/api/v1/referentiels/types-identifiant" : {
       "get" : {
-        "operationId" : "lister",
+        "operationId" : "lister_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "actifsSeulement",
@@ -1589,7 +1589,7 @@
         "tags" : [ "type-identifiant-controller" ]
       },
       "post" : {
-        "operationId" : "creer",
+        "operationId" : "creer_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1663,6 +1663,245 @@
         },
         "tags" : [ "activation-type-identifiant-controller" ]
       }
+    },
+    "/api/v1/surveillance/cas" : {
+      "get" : {
+        "operationId" : "lister_12",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCasReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "cas-controller" ]
+      }
+    },
+    "/api/v1/surveillance/definitions" : {
+      "get" : {
+        "operationId" : "lister",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DefinitionReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "definition-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleDefinitionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantDefinitionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "definition-controller" ]
+      }
+    },
+    "/api/v1/surveillance/definitions/{id}/publication" : {
+      "post" : {
+        "operationId" : "publier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublicationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NumeroVersionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "version-definition-controller" ]
+      }
+    },
+    "/api/v1/surveillance/definitions/{id}/versions" : {
+      "post" : {
+        "operationId" : "rediger",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VersionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NumeroVersionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "version-definition-controller" ]
+      }
+    },
+    "/api/v1/surveillance/definitions/{id}/versions/{numero}/simulation" : {
+      "get" : {
+        "operationId" : "simuler",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "numero",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jours",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 90
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SimulationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "simulation-controller" ]
+      }
+    },
+    "/api/v1/surveillance/parametres" : {
+      "get" : {
+        "operationId" : "lire",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresSurveillanceReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-surveillance-controller" ]
+      },
+      "post" : {
+        "operationId" : "designer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DesignationSurveillanceDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-surveillance-controller" ]
+      }
     }
   },
   "components" : {
@@ -1690,6 +1929,39 @@
             "format" : "uuid"
           },
           "roleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CasReponse" : {
+        "type" : "object",
+        "properties" : {
+          "definitionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "detecteLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numeroVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "resultatId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -1750,6 +2022,24 @@
         }
       },
       "CatalogueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "CatalogueSurveillanceReponse" : {
         "type" : "object",
         "properties" : {
           "code" : {
@@ -1835,6 +2125,72 @@
           }
         }
       },
+      "CritereDemande" : {
+        "type" : "object",
+        "properties" : {
+          "heures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "valeurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
+      "CritereReponse" : {
+        "type" : "object",
+        "properties" : {
+          "heures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "valeurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
+      "DefinitionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VersionReponse"
+            }
+          }
+        }
+      },
       "DemasquageDemande" : {
         "type" : "object",
         "properties" : {
@@ -1888,6 +2244,15 @@
           }
         }
       },
+      "DesignationSurveillanceDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueProgrammesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "FermetureInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -1898,6 +2263,15 @@
         }
       },
       "IdentifiantCreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "IdentifiantDefinitionReponse" : {
         "type" : "object",
         "properties" : {
           "id" : {
@@ -2289,6 +2663,24 @@
           }
         }
       },
+      "NouvelleDefinitionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouvelleInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -2359,6 +2751,46 @@
           "ordre" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "NumeroVersionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageReponseCasReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CasReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -2659,6 +3091,39 @@
           }
         }
       },
+      "ParametresSurveillanceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueProgrammesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogueSurveillanceReponse"
+            }
+          },
+          "organismes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          },
+          "programmes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          },
+          "specimens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          }
+        }
+      },
       "PatientCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -2748,6 +3213,15 @@
           "typeId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "PublicationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
           }
         }
       },
@@ -2897,6 +3371,22 @@
           "uniteCouranteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "SimulationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "candidats" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "estTronquee" : {
+            "type" : "boolean"
+          },
+          "resultatsEvalues" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -3084,6 +3574,63 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "ValeurSurveillanceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "VersionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "criteres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CritereDemande"
+            }
+          }
+        }
+      },
+      "VersionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "approbateur" : {
+            "type" : "string"
+          },
+          "auteur" : {
+            "type" : "string"
+          },
+          "criteres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CritereReponse"
+            }
+          },
+          "effetDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

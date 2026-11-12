@@ -40,6 +40,7 @@ import static org.assertj.core.api.Assertions.tuple;
 class RecevoirResultatOruTest {
 
     private static final LocalDateTime PRELEVEMENT = LocalDateTime.parse("2026-11-02T07:00");
+    private static final LocalDateTime ADMISSION = LocalDateTime.parse("2026-11-01T07:00");
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final UUID installation = UUID.randomUUID();
     private final IntegrationMemoire memoire = new IntegrationMemoire();
@@ -121,7 +122,7 @@ class RecevoirResultatOruTest {
         String connu = UUID.randomUUID().toString();
         UUID sejour = UUID.randomUUID();
         voisins.patient("DOSSIER", "H-123", connu);
-        voisins.sejour(installation, "V-1001", new SejourRefVue(sejour, UUID.fromString(connu)));
+        voisins.sejour(installation, "V-1001", new SejourRefVue(sejour, UUID.fromString(connu), installation, ADMISSION));
 
         // Act
         recevoir(OruFabrique.oru("ORU-1").visite("V-1001").texte());
@@ -144,7 +145,7 @@ class RecevoirResultatOruTest {
     void doitMettreEnExceptionLeSejourDUnAutrePatient() {
         // Arrange
         voisins.patient("DOSSIER", "H-123", UUID.randomUUID().toString());
-        voisins.sejour(installation, "V-1001", new SejourRefVue(UUID.randomUUID(), UUID.randomUUID()));
+        voisins.sejour(installation, "V-1001", new SejourRefVue(UUID.randomUUID(), UUID.randomUUID(), installation, ADMISSION));
 
         // Act
         ReceptionVue vue = recevoir(OruFabrique.oru("ORU-1").visite("V-1001").texte());

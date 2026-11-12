@@ -295,3 +295,9 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-36 Séjours de toutes les installations visibles (mouvements annulés marqués), précautions paginées, déclaration et levée | `svg/UI-36_parcours_et_precautions.svg` | EF-004, EF-006, EF-018, EF-020 | `SectionParcours` (parcours), `PagePrecautionsPatient`, `TableauPrecautions`, `ModaleDeclarationPrecaution`, `ModaleLeveePrecaution`, `ChampMoment` (precaution), composées dans `PageFichePatient` par les routes ; `PagePrecautions` et `ModaleParametresPrecaution` (désignation des catalogues) |
+
+## Écran UI-37 — définitions de surveillance (ST-03, 11 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-37 Catalogue des programmes, définitions versionnées, critères, approbation par une autre personne, simulation | `svg/UI-37_definitions_de_surveillance.svg` | EF-001, EF-002, EF-016, EF-019 | `PageSurveillance`, `TableauDefinitions`, `CasesValeurs`, `ModaleNouvelleDefinition`, `ModaleVersion`, `ModalePublication`, `ModaleSimulation`, `ModaleParametresSurveillance` (liste et validation des cas candidats : ST-02) |

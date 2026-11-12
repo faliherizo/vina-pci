@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.laboratoire.application;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -20,6 +21,7 @@ import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatRecuVue;
 import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatVue;
 import ca.vinaitsolution.pci.laboratoire.domaine.entite.ParametresLaboratoire;
 import ca.vinaitsolution.pci.laboratoire.domaine.entite.Resultat;
+import ca.vinaitsolution.pci.laboratoire.domaine.evenement.ResultatRecu;
 import ca.vinaitsolution.pci.laboratoire.domaine.exception.CorrectionAttendue;
 import ca.vinaitsolution.pci.laboratoire.domaine.exception.CorrespondanceAbsente;
 import ca.vinaitsolution.pci.laboratoire.domaine.exception.ParametresIncomplets;
@@ -39,6 +41,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -56,8 +59,10 @@ class CommandesLaboratoireTest {
     private final LaboratoireMemoire memoire = new LaboratoireMemoire();
     private final CataloguesFixes catalogues = new CataloguesFixes();
     private final UUID resultatCree = UUID.randomUUID();
+    private final List<EvenementDomaine> publies = new ArrayList<>();
     private final RecevoirResultatGestionnaire reception = new RecevoirResultatGestionnaire(memoire,
-            new TraductionResultatGestionnaire(memoire, catalogues), () -> resultatCree, horloge());
+            new TraductionResultatGestionnaire(memoire, catalogues),
+            new RecevoirResultatGestionnaire.Services(() -> resultatCree, horloge(), publies::add));
     private final DesignerParametresLaboratoireGestionnaire designation =
             new DesignerParametresLaboratoireGestionnaire(memoire, catalogues);
     private UUID specimens;
@@ -84,6 +89,8 @@ class CommandesLaboratoireTest {
         reception.traiter(commande("PRELIMINAIRE", "BC", observation("MRSA"), new ResultatRecuVue.Observation("GRAM", "GPC")));
 
         // Assert
+        assertThat(publies).containsExactly(new ResultatRecu(locataire, resultatCree, UUID.fromString(patient), Optional.empty(),
+                hemoculture, List.of(sarm), PRELEVEMENT));
         assertThat(resultat()).satisfies(resultat -> {
             assertThat(resultat.id().valeur()).isEqualTo(resultatCree);
             assertThat(resultat.rattachement().patient().valeur()).hasToString(patient);

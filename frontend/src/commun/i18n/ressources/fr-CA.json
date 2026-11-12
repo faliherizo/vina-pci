@@ -9,7 +9,8 @@
     "acces": "Accès",
     "integration": "Intégration",
     "laboratoire": "Laboratoire",
-    "precautions": "Précautions"
+    "precautions": "Précautions",
+    "surveillance": "Surveillance"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -122,7 +123,21 @@
       "precaution.motif-levee-inconnu": "Choisissez un motif de levée en vigueur.",
       "precaution.debut-requis": "Indiquez le début de la précaution.",
       "precaution.fin-requise": "Indiquez la fin de la précaution.",
-      "precaution.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation."
+      "precaution.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "surveillance.definition.code-invalide": "Code invalide : minuscules, chiffres et -, 1 à 40 caractères.",
+      "surveillance.definition.libelles-invalides": "Indiquez un libellé français de 1 à 120 caractères.",
+      "surveillance.definition.programme-inconnu": "Choisissez un programme en vigueur de votre organisation.",
+      "surveillance.definition.code-deja-utilise": "Ce code de définition est déjà utilisé.",
+      "surveillance.definition.introuvable": "Définition ou version introuvable.",
+      "surveillance.definition.auto-approbation": "Vous êtes l'auteur de ce brouillon : une autre personne doit l'approuver.",
+      "surveillance.definition.aucun-brouillon": "Aucun brouillon à publier.",
+      "surveillance.definition.effet-anterieur": "La date d'effet doit suivre celle de la dernière version publiée.",
+      "surveillance.critere.type-inconnu": "Type de critère inconnu.",
+      "surveillance.critere.valeurs-invalides": "Choisissez de 1 à 50 valeurs en vigueur des catalogues du laboratoire.",
+      "surveillance.critere.delai-invalide": "Indiquez un délai de 0 à 8 760 heures.",
+      "surveillance.criteres.nombre-invalide": "Renseignez au moins un critère (10 au plus).",
+      "surveillance.simulation.periode-invalide": "Indiquez une période de 1 à 90 jours.",
+      "surveillance.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation."
     }
   },
   "patient": {
@@ -487,6 +502,71 @@
         "motifs": "Catalogue des motifs",
         "motifsLevee": "Catalogue des motifs de levée"
       }
+    }
+  },
+  "surveillance": {
+    "titre": "Définitions de surveillance",
+    "explication": "Chaque résultat de laboratoire reçu est évalué à l'instant contre les définitions publiées ; un cas candidat n'est jamais confirmé automatiquement.",
+    "choisir": "Choisir",
+    "aucun": "Aucun",
+    "champ": {
+      "code": "Code",
+      "libelle": "Libellé (français)",
+      "programme": "Programme"
+    },
+    "colonne": {
+      "etat": "Versions",
+      "actions": "Actions"
+    },
+    "parametres": {
+      "titre": "Programmes de surveillance",
+      "aucun": "Aucun catalogue des programmes n'est désigné.",
+      "catalogue": "Catalogue des programmes",
+      "modifier": "Désigner le catalogue des programmes",
+      "enregistrer": "Enregistrer la désignation"
+    },
+    "definitions": {
+      "titre": "Définitions",
+      "aucune": "Aucune définition de surveillance.",
+      "nouvelle": "Nouvelle définition",
+      "aucunePublication": "Aucune version publiée",
+      "publiee": "Version {{numero}} en vigueur depuis le {{effet}}",
+      "brouillon": "brouillon {{numero}}",
+      "creation": {
+        "titre": "Nouvelle définition",
+        "aideCode": "Minuscules, chiffres et - (ex. sarm-nosocomial).",
+        "enregistrer": "Enregistrer la définition"
+      }
+    },
+    "action": {
+      "rediger": "Rédiger une version de {{code}}",
+      "publier": "Approuver et publier {{code}}",
+      "simuler": "Simuler {{code}}"
+    },
+    "version": {
+      "titre": "Version de {{code}}",
+      "explication": "Tous les critères renseignés doivent être satisfaits. Les organismes et les types de spécimen sont ceux des catalogues désignés par le laboratoire.",
+      "organismes": "Organismes identifiés (au moins un)",
+      "specimens": "Types de spécimen",
+      "heures": "Délai minimal depuis l'admission (heures)",
+      "aideHeures": "Ex. 48 pour une acquisition nosocomiale ; laissez vide pour ne pas l'exiger.",
+      "aucuneValeur": "Aucune valeur en vigueur : désignez les catalogues du laboratoire.",
+      "enregistrer": "Enregistrer le brouillon"
+    },
+    "publication": {
+      "titre": "Approuver et publier {{code}}",
+      "explication": "L'approbation est réservée à une autre personne que l'auteur du brouillon. La version publiée ne se modifie plus.",
+      "effetDu": "Date d'effet",
+      "aideEffet": "Laissez vide pour aujourd'hui ; elle doit suivre celle de la version publiée précédente.",
+      "enregistrer": "Approuver et publier"
+    },
+    "simulation": {
+      "titre": "Simuler la version {{numero}} de {{code}}",
+      "jours": "Nombre de jours de résultats",
+      "aideJours": "De 1 à 90 jours, jusqu'à aujourd'hui ; aucun cas n'est créé.",
+      "lancer": "Lancer la simulation",
+      "resultat": "{{evalues}} résultats évalués, {{candidats}} cas candidats.",
+      "tronquee": "Simulation tronquée à 10 000 résultats."
     }
   }
 }

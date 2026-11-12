@@ -19,6 +19,9 @@ Les stories ci-dessous sont dérivées du Devis; elles ne remplacent pas la gril
 | ST-12 | Exploitation | En tant que gestionnaire de service, je veux suivre les incidents et SLA afin de maintenir le service. | Must |
 
 ## Ordonnancement
+
+> Ordre détaillé, état d'avancement et validation au regard du besoin du client : **[planificateur](02_planificateur.md)** (source à jour).
+
 - **Squelette livré** (novembre 2026) : fondation multi-tenant (MT-02), référentiel des types d'identifiant et module patient de ST-13 — voir `backend/`, `frontend/`.
 - MVP transversal : MT-01 à MT-04, ST-13, ST-01, ST-09, ST-02, ST-03, ST-04.
 - Capacité PCI complète : ST-05, ST-06, ST-08.

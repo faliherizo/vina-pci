@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000">
+<rect width="1440" height="1000" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="72" fill="#10243a"/>
+<text x="34" y="44" fill="#ffffff" font-size="23" font-family="Arial" font-weight="700">PCI • Espace de travail</text>
+<text x="290" y="120" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Définitions de surveillance</text>
+<text x="290" y="148" fill="#3d4f63" font-size="14" font-family="Arial">ST-03 • chaque résultat reçu est évalué à l’instant contre les définitions publiées ; aucun cas n’est confirmé automatiquement</text>
+<rect x="290" y="168" width="1110" height="110" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="318" y="202" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Programmes de surveillance</text>
+<text x="318" y="236" fill="#1f2d3d" font-size="14" font-family="Arial">programme — Programmes PCI (catalogue désigné par le tenant)</text>
+<rect x="1110" y="214" width="268" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="1122" y="242" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Désigner le catalogue des programmes</text>
+<rect x="290" y="296" width="1110" height="250" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="318" y="330" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Définitions</text>
+<rect x="1220" y="308" width="158" height="44" rx="6" fill="#1d5fa8"/>
+<text x="1234" y="336" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Nouvelle définition</text>
+<text x="318" y="382" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Code</text>
+<text x="620" y="382" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Programme</text>
+<text x="760" y="382" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Versions</text>
+<text x="1100" y="382" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Actions</text>
+<text x="318" y="418" fill="#1f2d3d" font-size="14" font-family="Arial">sarm-nosocomial — SARM nosocomial</text>
+<text x="620" y="418" fill="#1f2d3d" font-size="14" font-family="Arial">SARM</text>
+<text x="760" y="418" fill="#1f2d3d" font-size="14" font-family="Arial">Version 1 en vigueur depuis le 2026-01-01 · brouillon 2</text>
+<text x="1100" y="418" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Rédiger · Approuver et publier · Simuler</text>
+<text x="318" y="458" fill="#1f2d3d" font-size="14" font-family="Arial">dacd-48h — DACD acquise à l’hôpital</text>
+<text x="620" y="458" fill="#1f2d3d" font-size="14" font-family="Arial">DACD</text>
+<text x="760" y="458" fill="#1f2d3d" font-size="14" font-family="Arial">Aucune version publiée</text>
+<text x="1100" y="458" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Rédiger</text>
+<text x="318" y="516" fill="#3d4f63" font-size="13" font-family="Arial">L’approbation est réservée à une autre personne que l’auteur du brouillon (permission distincte « surveillance.approuver »).</text>
+<rect x="420" y="568" width="900" height="400" rx="10" fill="#ffffff" stroke="#1d5fa8" stroke-width="2"/>
+<text x="448" y="604" fill="#10243a" font-size="17" font-family="Arial" font-weight="700">Version de sarm-nosocomial (modale &lt;dialog&gt;)</text>
+<text x="448" y="640" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Organismes identifiés (au moins un)</text>
+<rect x="448" y="652" width="24" height="24" fill="#1d5fa8"/>
+<text x="482" y="670" fill="#1f2d3d" font-size="14" font-family="Arial">SARM — Staphylococcus aureus résistant à la méticilline</text>
+<rect x="448" y="688" width="24" height="24" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="482" y="706" fill="#1f2d3d" font-size="14" font-family="Arial">ERV — Entérocoque résistant à la vancomycine</text>
+<text x="448" y="748" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Types de spécimen</text>
+<rect x="448" y="760" width="24" height="24" fill="#1d5fa8"/>
+<text x="482" y="778" fill="#1f2d3d" font-size="14" font-family="Arial">HEMOC — Hémoculture</text>
+<text x="448" y="820" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Délai minimal depuis l’admission (heures)</text>
+<rect x="448" y="832" width="200" height="40" rx="6" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="462" y="858" fill="#1f2d3d" font-size="14" font-family="Arial">48</text>
+<text x="664" y="858" fill="#3d4f63" font-size="13" font-family="Arial">Tous les critères renseignés doivent être satisfaits (ET).</text>
+<rect x="448" y="896" width="210" height="44" rx="6" fill="#1d5fa8"/>
+<text x="466" y="924" fill="#ffffff" font-size="15" font-family="Arial" font-weight="700">Enregistrer le brouillon</text>
+</svg>

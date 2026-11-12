@@ -8,6 +8,7 @@ import { ContexteIntegration } from "../../integration/application/cas-utilisati
 import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisation/useLaboratoireGateway";
 import { ContexteParcours } from "../../parcours/application/cas-utilisation/useParcoursGateway";
 import { ContextePrecaution } from "../../precaution/application/cas-utilisation/usePrecautionGateway";
+import { ContexteSurveillance } from "../../surveillance/application/cas-utilisation/useSurveillanceGateway";
 import { ContexteOrganisation } from "../../organisation/application/cas-utilisation/useOrganisationGateway";
 import { ContextePatient } from "../../patient/application/cas-utilisation/usePatientGateway";
 import { ContexteCatalogues } from "../../referentiel/application/cas-utilisation/useCataloguesGateway";
@@ -35,7 +36,9 @@ export function Application({ dependances, i18n, children }: Proprietes) {
                     <ContexteIntegration.Provider value={dependances.integration}>
                       <ContexteLaboratoire.Provider value={dependances.laboratoire}>
                         <ContexteParcours.Provider value={dependances.parcours}>
-                          <ContextePrecaution.Provider value={dependances.precaution}>{children}</ContextePrecaution.Provider>
+                          <ContextePrecaution.Provider value={dependances.precaution}>
+                            <ContexteSurveillance.Provider value={dependances.surveillance}>{children}</ContexteSurveillance.Provider>
+                          </ContextePrecaution.Provider>
                         </ContexteParcours.Provider>
                       </ContexteLaboratoire.Provider>
                     </ContexteIntegration.Provider>

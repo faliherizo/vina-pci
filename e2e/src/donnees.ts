@@ -6,6 +6,7 @@ import mt07 from "../donnees/mt07-acces.json" with { type: "json" };
 import st01 from "../donnees/st01-messages.json" with { type: "json" };
 import st01bis from "../donnees/st01bis-resultats.json" with { type: "json" };
 import st04 from "../donnees/st04-parcours.json" with { type: "json" };
+import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
 import st13 from "../donnees/st13-patients.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
@@ -232,6 +233,22 @@ export const ST04 = {
   annulationTransfert: gabaritHl7(st04.messages.annulationTransfert, "annulationTransfert"),
   sortie: gabaritHl7(st04.messages.sortie, "sortie"),
   attendus: { ...st04.attendus, motifLeveeRequis: texte(st04.attendus.motifLeveeRequis, "attendus.motifLeveeRequis") },
+};
+
+structure(st03.installation, "installation");
+valeursAuGabarit(st03.definition.gabaritCode);
+valeursAuGabarit(st03.patient.gabaritDossier);
+valeursAuGabarit(st03.visite.gabaritNumero);
+exiger(st03.messages.resultat.some((segment) => segment.startsWith("OBR|") && segment.split("|")[7] === "{prelevement}"),
+  "messages.resultat : {prelevement} en OBR-7");
+
+/** ST-03 — définition rédigée dans l'interface, publiée par un second sujet, puis un ORU évalué à sa réception. */
+export const ST03 = {
+  ...st03,
+  tenant: texte(st03.tenant, "tenant"),
+  approbateur: texte(st03.approbateur, "approbateur"),
+  admission: gabaritHl7(st03.messages.admission, "admission"),
+  resultat: { evenement: "R01", segments: st03.messages.resultat } satisfies GabaritHl7,
 };
 
 /** Message HL7 du gabarit, champs remplacés ; segments séparés par CR (HL7 v2). */

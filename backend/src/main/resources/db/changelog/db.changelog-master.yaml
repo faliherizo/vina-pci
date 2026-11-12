@@ -32,3 +32,6 @@ databaseChangeLog:
   - include:
       file: precaution/precaution.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: surveillance/surveillance.changelog.yaml
+      relativeToChangelogFile: true

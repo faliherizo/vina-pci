@@ -46,3 +46,34 @@ SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
 CROSS JOIN (VALUES ('precaution.lire'), ('precaution.gerer'), ('precaution.administrer')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission IN ('precaution.lire', 'precaution.gerer', 'precaution.administrer') AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+
+--changeset pci:identite:demo-005-surveillance context:demo
+-- ST-03 : le rôle d'administration fictif reçoit les permissions du module surveillance. L'approbation d'une définition exige
+-- en plus une autre personne que son auteur (règle du domaine) : un seul sujet ne peut pas publier son propre brouillon.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
+CROSS JOIN (VALUES ('surveillance.lire'), ('surveillance.administrer'), ('surveillance.approuver')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission IN ('surveillance.lire', 'surveillance.administrer', 'surveillance.approuver') AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+
+--changeset pci:identite:demo-006-approbateur-surveillance context:demo
+-- ST-03 : une définition est publiée par une autre personne que son auteur. Utilisateur FICTIF « approbateur-surveillance »
+-- (sujet des jetons SUJET=approbateur-surveillance outils/jeton-dev.sh) doté d'un rôle d'approbation, pour les essais.
+INSERT INTO identite.role (locataire_id, id, code, nom)
+SELECT t.id::uuid, md5(t.id || 'role-approbation-surveillance')::uuid, 'approbation-surveillance', 'Approbation des définitions (fictif)'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-approbation-surveillance')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
+CROSS JOIN (VALUES ('surveillance.lire'), ('surveillance.approuver')) AS p(permission);
+INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif)
+SELECT t.id::uuid, md5(t.id || 'approbateur-surveillance')::uuid, 'approbateur-surveillance', 'Approbateur (fictif)', true
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id)
+SELECT t.id::uuid, md5(t.id || 'attribution-approbation')::uuid, md5(t.id || 'approbateur-surveillance')::uuid,
+       md5(t.id || 'role-approbation-surveillance')::uuid
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+--rollback DELETE FROM identite.attribution WHERE id IN (SELECT md5(t.id || 'attribution-approbation')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+--rollback DELETE FROM identite.utilisateur WHERE id IN (SELECT md5(t.id || 'approbateur-surveillance')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+--rollback DELETE FROM identite.permission_role WHERE role_id IN (SELECT md5(t.id || 'role-approbation-surveillance')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+--rollback DELETE FROM identite.role WHERE id IN (SELECT md5(t.id || 'role-approbation-surveillance')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));

@@ -41,3 +41,7 @@ Exécutée dans le tenant établi par le jeton ; listes, règles, rôles et para
 | Tests de performance (JMeter, données CSV) | Calcul d'indicateur (T1), export (T1). |
 
 Synthèse et ordre de traitement : [validation des analyses](../01_validation_analyses.md).
+
+## Validation au regard du besoin du client (11 novembre 2026)
+
+Écarts relevés et corrections retenues : [planificateur §3](../02_planificateur.md#3-validation-des-analyses-restantes-au-regard-du-besoin-du-client-11-novembre-2026). Ils sont intégrés à cette fiche au moment de son traitement.

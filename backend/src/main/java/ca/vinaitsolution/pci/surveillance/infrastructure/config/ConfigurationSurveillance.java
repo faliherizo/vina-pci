@@ -1,0 +1,105 @@
+package ca.vinaitsolution.pci.surveillance.infrastructure.config;
+
+import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
+import ca.vinaitsolution.pci.laboratoire.application.port.HistoriqueResultats;
+import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.CreerDefinitionGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DesignerParametresSurveillanceGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.EvaluerResultatGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.FabriqueCriteresGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.FaitsResultatGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.PublierVersionGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.RedigerVersionGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.port.SurveillanceLecture;
+import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.LireParametresSurveillanceGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.ListerCasGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.ListerDefinitionsGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.SimulerVersionGestionnaire;
+import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
+import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
+import ca.vinaitsolution.pci.surveillance.domaine.port.EvaluationRepository;
+import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
+import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class ConfigurationSurveillance {
+
+    @Bean
+    FabriqueCriteresGestionnaire fabriqueCriteresGestionnaire(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues) {
+        return new FabriqueCriteresGestionnaire(laboratoire, catalogues);
+    }
+
+    @Bean
+    FaitsResultatGestionnaire faitsResultatGestionnaire(RepertoireSejours sejours) {
+        return new FaitsResultatGestionnaire(sejours);
+    }
+
+    @Bean
+    CreerDefinitionGestionnaire creerDefinitionGestionnaire(DefinitionRepository definitions,
+                                                            ParametresSurveillanceRepository parametres,
+                                                            ValeursCatalogue catalogues, GenerateurIdentifiant generateur) {
+        return new CreerDefinitionGestionnaire(definitions, parametres, catalogues, generateur);
+    }
+
+    @Bean
+    RedigerVersionGestionnaire redigerVersionGestionnaire(DefinitionRepository definitions, FabriqueCriteresGestionnaire fabrique) {
+        return new RedigerVersionGestionnaire(definitions, fabrique);
+    }
+
+    @Bean
+    PublierVersionGestionnaire publierVersionGestionnaire(DefinitionRepository definitions, Horloge horloge) {
+        return new PublierVersionGestionnaire(definitions, horloge);
+    }
+
+    @Bean
+    EvaluerResultatGestionnaire.Journal journalEvaluation(CasRepository cas, EvaluationRepository evaluations) {
+        return new EvaluerResultatGestionnaire.Journal(cas, evaluations);
+    }
+
+    @Bean
+    EvaluerResultatGestionnaire.Services servicesEvaluation(GenerateurIdentifiant generateur, Horloge horloge) {
+        return new EvaluerResultatGestionnaire.Services(generateur, horloge);
+    }
+
+    @Bean
+    EvaluerResultatGestionnaire evaluerResultatGestionnaire(DefinitionRepository definitions,
+                                                            EvaluerResultatGestionnaire.Journal journal,
+                                                            FaitsResultatGestionnaire faits,
+                                                            EvaluerResultatGestionnaire.Services services) {
+        return new EvaluerResultatGestionnaire(definitions, journal, faits, services);
+    }
+
+    @Bean
+    DesignerParametresSurveillanceGestionnaire designerParametresSurveillanceGestionnaire(
+            ParametresSurveillanceRepository parametres, ValeursCatalogue catalogues) {
+        return new DesignerParametresSurveillanceGestionnaire(parametres, catalogues);
+    }
+
+    @Bean
+    LireParametresSurveillanceGestionnaire lireParametresSurveillanceGestionnaire(ParametresSurveillanceRepository parametres,
+                                                                                  ValeursCatalogue catalogues,
+                                                                                  CataloguesLaboratoire laboratoire) {
+        return new LireParametresSurveillanceGestionnaire(parametres, catalogues, laboratoire);
+    }
+
+    @Bean
+    SimulerVersionGestionnaire simulerVersionGestionnaire(DefinitionRepository definitions, HistoriqueResultats historique,
+                                                          FaitsResultatGestionnaire faits, Horloge horloge) {
+        return new SimulerVersionGestionnaire(definitions, historique, faits, horloge);
+    }
+
+    @Bean
+    ListerDefinitionsGestionnaire listerDefinitionsGestionnaire(SurveillanceLecture lecture) {
+        return new ListerDefinitionsGestionnaire(lecture);
+    }
+
+    @Bean
+    ListerCasGestionnaire listerCasGestionnaire(SurveillanceLecture lecture, PorteeUtilisateur portee) {
+        return new ListerCasGestionnaire(lecture, portee);
+    }
+}

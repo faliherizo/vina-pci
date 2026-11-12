@@ -1,0 +1,263 @@
+package ca.vinaitsolution.pci.surveillance.application;
+
+import ca.vinaitsolution.pci.commun.application.pagination.Page;
+import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.laboratoire.application.port.HistoriqueResultats;
+import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatHistoriqueVue;
+import ca.vinaitsolution.pci.surveillance.application.commande.EvaluerResultatCommande;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.EvaluerResultatGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.FaitsResultatGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.port.SurveillanceLecture;
+import ca.vinaitsolution.pci.surveillance.application.requete.ListerCasRequete;
+import ca.vinaitsolution.pci.surveillance.application.requete.SimulerVersionRequete;
+import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.ListerCasGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.SimulerVersionGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.vue.CasVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.DefinitionVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.SimulationVue;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
+import ca.vinaitsolution.pci.surveillance.domaine.exception.DefinitionIntrouvable;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.Critere;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.Criteres;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.TypeCritere;
+import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceFabrique;
+import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceMemoire;
+import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+/** Évaluation d'un résultat reçu, simulation et lecture des cas (ST-03, règles 3, 8, 9 ; CA-2, CA-3, CA-5, CA-6). */
+class EvaluerResultatTest {
+
+    private static final Instant MAINTENANT = Instant.parse("2026-03-15T13:00:00Z");
+    private final LocataireId locataire = new LocataireId(UUID.randomUUID());
+    private final UUID patient = UUID.randomUUID();
+    private final UUID sejour = UUID.randomUUID();
+    private final UUID hull = UUID.randomUUID();
+    private final SurveillanceMemoire memoire = new SurveillanceMemoire();
+    private final VoisinsSurveillanceFixes voisins = new VoisinsSurveillanceFixes();
+    private final FaitsResultatGestionnaire faits = new FaitsResultatGestionnaire(voisins);
+    private final EvaluerResultatGestionnaire evaluation = new EvaluerResultatGestionnaire(memoire,
+            new EvaluerResultatGestionnaire.Journal(memoire, memoire), faits,
+            new EvaluerResultatGestionnaire.Services(UUID::randomUUID, horloge()));
+    private Definition definition;
+
+    @BeforeEach
+    void configurer() {
+        definition = SurveillanceFabrique.publiee(locataire, "sarm-48h", LocalDate.parse("2026-01-01"));
+        memoire.ajouter(definition);
+        voisins.sejour(sejour, hull, SurveillanceFabrique.ADMISSION);
+    }
+
+    @Test
+    void doitCreerUnCasCandidatPourUnSarmNosocomial() {
+        // Arrange
+        ResultatHistoriqueVue recu = resultat(72, Optional.of(sejour));
+
+        // Act
+        evaluation.traiter(new EvaluerResultatCommande(locataire, recu));
+
+        // Assert
+        assertThat(memoire.cas()).singleElement().satisfies(cas -> {
+            assertThat(cas.sujet().patient().valeur()).isEqualTo(patient);
+            assertThat(cas.sujet().installation()).contains(new InstallationRef(hull));
+            assertThat(cas.origine()).isEqualTo(new Evaluation.Application(definition.id(), 1,
+                    new ResultatRef(recu.resultat())));
+            assertThat(cas.detecteLe()).isEqualTo(MAINTENANT);
+        });
+        assertThat(memoire.evaluations()).singleElement().satisfies(trace -> {
+            assertThat(trace.estSatisfaite()).isTrue();
+            assertThat(trace.criteresSatisfaits()).containsExactly(TypeCritere.ORGANISME, TypeCritere.SPECIMEN,
+                    TypeCritere.DELAI_ADMISSION);
+        });
+    }
+
+    @Test
+    void doitTracerUneEvaluationNegativeSansCas() {
+        // Act
+        evaluation.traiter(new EvaluerResultatCommande(locataire, resultat(24, Optional.of(sejour))));
+
+        // Assert
+        assertThat(memoire.cas()).isEmpty();
+        assertThat(memoire.evaluations()).singleElement().extracting(Evaluation::estSatisfaite).isEqualTo(false);
+    }
+
+    @Test
+    void doitNeCreerQuUnCasPourUneCorrectionDuMemeResultat() {
+        // Arrange
+        ResultatHistoriqueVue recu = resultat(72, Optional.of(sejour));
+        evaluation.traiter(new EvaluerResultatCommande(locataire, recu));
+
+        // Act
+        evaluation.traiter(new EvaluerResultatCommande(locataire, recu));
+
+        // Assert
+        assertThat(memoire.cas()).hasSize(1);
+        assertThat(memoire.evaluations()).hasSize(2);
+    }
+
+    @Test
+    void doitIgnorerUneDefinitionSansVersionEnVigueurALaDateDuPrelevement() {
+        // Act
+        evaluation.traiter(new EvaluerResultatCommande(locataire, new ResultatHistoriqueVue(UUID.randomUUID(), patient,
+                Optional.of(sejour), SurveillanceFabrique.HEMOCULTURE.valeur(), List.of(SurveillanceFabrique.SARM.valeur()),
+                LocalDateTime.parse("2025-12-31T10:00"))));
+
+        // Assert
+        assertThat(memoire.evaluations()).isEmpty();
+    }
+
+    @Test
+    void doitEvaluerSansSejourConnuSansInstallation() {
+        // Arrange
+        Definition sansDelai = SurveillanceFabrique.definition(locataire, "sarm-tout");
+        sansDelai.rediger(new Criteres(List.of(new Critere.Organisme(
+                Set.of(SurveillanceFabrique.SARM)))), SurveillanceFabrique.AUTEURE);
+        sansDelai.publier(LocalDate.parse("2026-01-01"), SurveillanceFabrique.APPROBATRICE);
+        memoire.ajouter(sansDelai);
+
+        // Act
+        evaluation.traiter(new EvaluerResultatCommande(locataire, resultat(72, Optional.empty())));
+
+        // Assert
+        assertThat(memoire.cas()).singleElement().extracting(cas -> cas.sujet().installation()).isEqualTo(Optional.empty());
+    }
+
+    @Test
+    void doitSimulerUneVersionSansCreerDeCas() {
+        // Arrange
+        voisins.historique(resultat(72, Optional.of(sejour)));
+        voisins.historique(resultat(24, Optional.of(sejour)));
+        voisins.historique(resultat(96, Optional.empty()));
+        SimulerVersionGestionnaire simulation = new SimulerVersionGestionnaire(memoire, voisins, faits, horloge());
+
+        // Act
+        SimulationVue vue = simulation.traiter(new SimulerVersionRequete(locataire, definition.id().valeur(), 1, 90));
+
+        // Assert
+        assertThat(vue).isEqualTo(new SimulationVue(3, 1, false));
+        assertThat(memoire.cas()).isEmpty();
+        assertThat(memoire.evaluations()).isEmpty();
+    }
+
+    @Test
+    void doitSignalerUneSimulationTronquee() {
+        // Arrange
+        HistoriqueBorne borne = new HistoriqueBorne(resultat(72, Optional.of(sejour)));
+        SimulerVersionGestionnaire simulation = new SimulerVersionGestionnaire(memoire, borne, faits, horloge());
+
+        // Act
+        SimulationVue vue = simulation.traiter(new SimulerVersionRequete(locataire, definition.id().valeur(), 1, 1));
+
+        // Assert
+        assertThat(vue.estTronquee()).isTrue();
+        assertThat(borne.debut.get()).isEqualTo(LocalDateTime.parse("2026-03-15T00:00"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 91})
+    void doitRefuserUnePeriodeDeSimulationHorsBornes(int jours) {
+        // Arrange
+        SimulerVersionGestionnaire simulation = new SimulerVersionGestionnaire(memoire, voisins, faits, horloge());
+        SimulerVersionRequete requete = new SimulerVersionRequete(locataire, definition.id().valeur(), 1, jours);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> simulation.traiter(requete));
+    }
+
+    @Test
+    void doitRefuserLaSimulationDUneVersionInconnue() {
+        // Arrange
+        SimulerVersionGestionnaire simulation = new SimulerVersionGestionnaire(memoire, voisins, faits, horloge());
+        SimulerVersionRequete requete = new SimulerVersionRequete(locataire, definition.id().valeur(), 9, 30);
+
+        // Act & Assert
+        assertThatExceptionOfType(DefinitionIntrouvable.class).isThrownBy(() -> simulation.traiter(requete));
+    }
+
+    @Test
+    void doitTransmettreLaPorteeDeLUtilisateurALaLecture() {
+        // Arrange
+        AtomicReference<Optional<Set<InstallationRef>>> transmise = new AtomicReference<>();
+        ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(transmise), permission -> Optional.of(Set.of(hull)));
+
+        // Act
+        liste.traiter(new ListerCasRequete(locataire, new Pagination(1, 20)));
+
+        // Assert
+        assertThat(transmise.get()).contains(Set.of(new InstallationRef(hull)));
+    }
+
+    private ResultatHistoriqueVue resultat(long heuresApresAdmission, Optional<UUID> sejourDuResultat) {
+        return new ResultatHistoriqueVue(UUID.randomUUID(), patient, sejourDuResultat, SurveillanceFabrique.HEMOCULTURE.valeur(),
+                List.of(SurveillanceFabrique.SARM.valeur()), SurveillanceFabrique.ADMISSION.plusHours(heuresApresAdmission));
+    }
+
+    private static Horloge horloge() {
+        return new Horloge() {
+            @Override
+            public Instant maintenant() {
+                return MAINTENANT;
+            }
+
+            @Override
+            public LocalDate aujourdhui() {
+                return LocalDate.parse("2026-03-15");
+            }
+        };
+    }
+
+    /** Historique qui rend exactement la borne de résultats : la simulation est alors signalée tronquée. */
+    private static final class HistoriqueBorne implements HistoriqueResultats {
+
+        private final ResultatHistoriqueVue modele;
+        private final AtomicReference<LocalDateTime> debut = new AtomicReference<>();
+
+        private HistoriqueBorne(ResultatHistoriqueVue modele) {
+            this.modele = modele;
+        }
+
+        @Override
+        public List<ResultatHistoriqueVue> prelevesEntre(LocataireId locataire, LocalDateTime debutPeriode, LocalDateTime fin,
+                                                         int limite) {
+            debut.set(debutPeriode);
+            return Collections.nCopies(limite, modele);
+        }
+    }
+
+    /** Lecture qui retient la portée reçue. */
+    private record LectureObservee(AtomicReference<Optional<Set<InstallationRef>>> transmise) implements SurveillanceLecture {
+
+        @Override
+        public List<DefinitionVue> definitions(LocataireId locataire) {
+            return List.of();
+        }
+
+        @Override
+        public Page<CasVue> cas(LocataireId locataire, Optional<Set<InstallationRef>> visibles, Pagination pagination) {
+            transmise.set(visibles);
+            return new Page<>(List.of(), 1, 20, 0);
+        }
+    }
+}

@@ -9,7 +9,8 @@
     "acces": "Access",
     "integration": "Integration",
     "laboratoire": "Laboratory",
-    "precautions": "Precautions"
+    "precautions": "Precautions",
+    "surveillance": "Surveillance"
   },
   "commun": {
     "chargement": "Loading…",
@@ -122,7 +123,21 @@
       "precaution.motif-levee-inconnu": "Choose a current lifting reason.",
       "precaution.debut-requis": "Enter the start of the precaution.",
       "precaution.fin-requise": "Enter the end of the precaution.",
-      "precaution.parametres.catalogue-inconnu": "Choose a catalogue of your organization."
+      "precaution.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "surveillance.definition.code-invalide": "Invalid code: lowercase, digits and -, 1 to 40 characters.",
+      "surveillance.definition.libelles-invalides": "Enter a French label of 1 to 120 characters.",
+      "surveillance.definition.programme-inconnu": "Choose a current program of your organization.",
+      "surveillance.definition.code-deja-utilise": "This definition code is already used.",
+      "surveillance.definition.introuvable": "Definition or version not found.",
+      "surveillance.definition.auto-approbation": "You wrote this draft: someone else must approve it.",
+      "surveillance.definition.aucun-brouillon": "No draft to publish.",
+      "surveillance.definition.effet-anterieur": "The effective date must follow the last published version's.",
+      "surveillance.critere.type-inconnu": "Unknown criterion type.",
+      "surveillance.critere.valeurs-invalides": "Choose 1 to 50 current values of the laboratory catalogues.",
+      "surveillance.critere.delai-invalide": "Enter a delay of 0 to 8,760 hours.",
+      "surveillance.criteres.nombre-invalide": "Enter at least one criterion (at most 10).",
+      "surveillance.simulation.periode-invalide": "Enter a period of 1 to 90 days.",
+      "surveillance.parametres.catalogue-inconnu": "Choose a catalogue of your organization."
     }
   },
   "patient": {
@@ -487,6 +502,71 @@
         "motifs": "Reason catalogue",
         "motifsLevee": "Lifting reason catalogue"
       }
+    }
+  },
+  "surveillance": {
+    "titre": "Surveillance definitions",
+    "explication": "Each received laboratory result is evaluated at once against the published definitions; a candidate case is never confirmed automatically.",
+    "choisir": "Choose",
+    "aucun": "None",
+    "champ": {
+      "code": "Code",
+      "libelle": "Label (French)",
+      "programme": "Program"
+    },
+    "colonne": {
+      "etat": "Versions",
+      "actions": "Actions"
+    },
+    "parametres": {
+      "titre": "Surveillance programs",
+      "aucun": "No program catalogue is designated.",
+      "catalogue": "Program catalogue",
+      "modifier": "Designate the program catalogue",
+      "enregistrer": "Save the designation"
+    },
+    "definitions": {
+      "titre": "Definitions",
+      "aucune": "No surveillance definition.",
+      "nouvelle": "New definition",
+      "aucunePublication": "No published version",
+      "publiee": "Version {{numero}} effective since {{effet}}",
+      "brouillon": "draft {{numero}}",
+      "creation": {
+        "titre": "New definition",
+        "aideCode": "Lowercase, digits and - (e.g. sarm-nosocomial).",
+        "enregistrer": "Save the definition"
+      }
+    },
+    "action": {
+      "rediger": "Write a version of {{code}}",
+      "publier": "Approve and publish {{code}}",
+      "simuler": "Simulate {{code}}"
+    },
+    "version": {
+      "titre": "Version of {{code}}",
+      "explication": "All entered criteria must be met. Organisms and specimen types come from the catalogues designated by the laboratory.",
+      "organismes": "Identified organisms (at least one)",
+      "specimens": "Specimen types",
+      "heures": "Minimum delay since admission (hours)",
+      "aideHeures": "E.g. 48 for a hospital-acquired case; leave empty not to require it.",
+      "aucuneValeur": "No current value: designate the laboratory catalogues.",
+      "enregistrer": "Save the draft"
+    },
+    "publication": {
+      "titre": "Approve and publish {{code}}",
+      "explication": "Approval is reserved to someone other than the draft's author. A published version can no longer change.",
+      "effetDu": "Effective date",
+      "aideEffet": "Leave empty for today; it must follow the previous published version's.",
+      "enregistrer": "Approve and publish"
+    },
+    "simulation": {
+      "titre": "Simulate version {{numero}} of {{code}}",
+      "jours": "Number of days of results",
+      "aideJours": "From 1 to 90 days, up to today; no case is created.",
+      "lancer": "Run the simulation",
+      "resultat": "{{evalues}} results evaluated, {{candidats}} candidate cases.",
+      "tronquee": "Simulation truncated to 10,000 results."
     }
   }
 }

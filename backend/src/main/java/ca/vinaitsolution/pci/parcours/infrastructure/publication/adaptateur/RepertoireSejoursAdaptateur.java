@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.depot.SejourDepot;
+import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.SejourJpa;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,17 @@ public class RepertoireSejoursAdaptateur implements RepertoireSejours {
     public Optional<SejourRefVue> parNumero(LocataireId locataire, String installationId, String numeroVisite) {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndInstallationIdAndNumeroVisite(locataire.valeur(), UUID.fromString(installationId),
-                numeroVisite).map(sejour -> new SejourRefVue(sejour.id(), sejour.patientId()));
+                numeroVisite).map(RepertoireSejoursAdaptateur::vue);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<SejourRefVue> parId(LocataireId locataire, String sejourId) {
+        portee.appliquer(locataire);
+        return depot.findByLocataireIdAndId(locataire.valeur(), UUID.fromString(sejourId)).map(RepertoireSejoursAdaptateur::vue);
+    }
+
+    private static SejourRefVue vue(SejourJpa sejour) {
+        return new SejourRefVue(sejour.id(), sejour.patientId(), sejour.installationId(), sejour.admisLe());
     }
 }

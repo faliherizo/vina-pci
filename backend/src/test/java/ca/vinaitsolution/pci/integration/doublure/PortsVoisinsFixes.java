@@ -60,6 +60,11 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     }
 
     @Override
+    public Optional<SejourRefVue> parId(LocataireId locataire, String sejourId) {
+        return sejours.values().stream().filter(sejour -> sejour.id().toString().equals(sejourId)).findFirst();
+    }
+
+    @Override
     public void recevoir(LocataireId locataire, ResultatRecuVue resultat) {
         refusLaboratoire.ifPresent(refus -> {
             throw refus.get();

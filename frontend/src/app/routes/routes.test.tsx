@@ -83,4 +83,16 @@ describe("routes", () => {
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Paramètres des précautions" })).toBeInTheDocument();
   });
+
+  it("mène aux définitions de surveillance depuis la navigation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/patients");
+
+    // Act
+    await utilisateur.click(screen.getByRole("link", { name: "Surveillance" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Définitions de surveillance" })).toBeInTheDocument();
+  });
 });

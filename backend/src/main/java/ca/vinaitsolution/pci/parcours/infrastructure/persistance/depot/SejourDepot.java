@@ -13,5 +13,7 @@ public interface SejourDepot extends JpaRepository<SejourJpa, UUID> {
     Optional<SejourJpa> findByLocataireIdAndInstallationIdAndNumeroVisite(UUID locataireId, UUID installationId,
                                                                           String numeroVisite);
 
+    Optional<SejourJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
+
     List<SejourJpa> findFirst200ByLocataireIdAndPatientIdOrderByAdmisLeDesc(UUID locataireId, UUID patientId);
 }

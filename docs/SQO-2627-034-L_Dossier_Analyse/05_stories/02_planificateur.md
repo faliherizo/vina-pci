@@ -1,0 +1,77 @@
+# Planificateur de traitement des stories — SQO-2627-034-L
+
+> Tenu à jour à chaque story terminée. Une story n'est commencée que lorsque la précédente est **terminée** au sens de la
+> définition de « terminé » (CLAUDE.md). Sources du besoin : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md),
+> [exigences fonctionnelles](../02_exigences/01_exigences_fonctionnelles.md), [non fonctionnelles](../02_exigences/02_exigences_non_fonctionnelles.md).
+> Dernière mise à jour : 11 novembre 2026.
+
+## 1. Méthode appliquée à chaque story (une à la fois, sans multi-agent)
+
+1. **Valider l'analyse contre le besoin du client** : chaque règle et critère rattaché à une exigence (EF, ENF, DV, CT) ; écart
+   ou exigence orpheline → règle ou critère ajouté, ou découpage consigné ici.
+2. **Valider l'ADR** de la story (options écartées, conséquences) ; ADR de projet si la décision est structurante.
+3. Fiche complétée : règles vérifiables, critères, grille OWASP, plan de tests (classes réelles), maquette UI.
+4. Implanter : backend (DDD / Clean / CQRS, Spring Data JPA pour tout nouveau module), frontend, migrations, permissions.
+5. Tests : unitaires AAA, contrats (doublure **et** PostgreSQL), intégration API, E2E JSON ciblés (4 largeurs), plan JMeter + CSV.
+6. Portes : `./mvnw verify` (couverture ≥ 96 % globale et par classe, 100 % domaine), `npm run verifier`, OpenAPI et SLO à jour.
+7. Bilan avec chiffres réels ; suite E2E complète, PIT et tirs JMeter signalés « prévus en fin de semaine ».
+
+## 2. État d'avancement
+
+| Rang | Story | Statut | Exigences couvertes | Fiche |
+|---|---|---|---|---|
+| — | MT-02 — contexte tenant, RLS | **Livrée** (squelette) | MT-CA-1 à 4, ENF-021 | [ADR 0004](../../adr/0004-multi-locataire-base-partagee-rls.md) |
+| 1 | ST-13 — identifiants patient | **Livrée** | EF-023 à EF-027, ENF-022 | [fiche](ST-13/01_story_et_analyse.md) |
+| 2 | MT-03 — installations, unités | **Livrée** | EF-007, C-09 | [fiche](MT-03/01_story_et_analyse.md) |
+| 3 | MT-04 — catalogues, correspondances | **Livrée** | EF-016, EF-019, C-09, Q-34 | [fiche](MT-04/01_story_et_analyse.md) |
+| 4 | MT-01 — tenants (API console) | **Livrée** | C-05 (tenant de formation), ENF-027 partiel | [fiche](MT-01/01_story_et_analyse.md) |
+| 5 | MT-07 / ST-09 — utilisateurs, rôles, portées | **Livrée** | EF-014, EF-017, ENF-022 | [fiche](MT-07/01_story_et_analyse.md) |
+| 6 | ST-01 — flux ADT | **Livrée** | EF-011, EF-012, EF-018, ENF-021 | [fiche](ST-01/01_story_et_analyse.md) |
+| 7 | ST-01 bis — résultats ORU^R01 | **Livrée** | EF-012, EF-018, C-06 | [fiche](ST-01-bis/01_story_et_analyse.md) |
+| 8 | ST-04 — parcours, précautions | **Livrée** | EF-004, EF-006 (partiel), EF-018, EF-020 | [fiche](ST-04/01_story_et_analyse.md) |
+| 9 | **ST-03** — définitions versionnées et évaluation | **Livrée** (11 novembre 2026) | EF-001, EF-002, EF-003, EF-016, EF-019 | [fiche](ST-03/01_story_et_analyse.md) |
+| 10 | ST-02 — validation des cas **et déclaration manuelle** | **À traiter (suivante)** | EF-001, EF-002, EF-014, EF-018 | [fiche](ST-02/01_story_et_analyse.md) |
+| 11 | ST-05 — porteurs de BMR et alertes | À traiter | EF-006, EF-004 | [fiche](ST-05/01_story_et_analyse.md) |
+| 12 | ST-06 — éclosions | À traiter | EF-005, EF-021, EF-008 (ligne du temps) | [fiche](ST-06/01_story_et_analyse.md) |
+| 13 | ST-03 bis — expositions et dénominateurs | À traiter (dénominateurs GIC / Renal insight : Q-04) | EF-003, EF-008 | à créer |
+| 14 | ST-08 — indicateurs, courbes, exports | À traiter | EF-007, EF-008, EF-009, ENF-022 | [fiche](ST-08/01_story_et_analyse.md) |
+| 15 | MT-05 — journal et publication de la configuration | À traiter | EF-018, EF-019, ENF-025 | à créer |
+| 16 | MT-06 — formulaires, workflows, menus, tableaux de bord | À traiter | EF-015, EF-022 | à créer |
+| 17 | MT-08 — notifications, rétention | À traiter | ENF-023, ST-05 (canaux) | à créer |
+| 18 | MT-09 — audit, export complet, destruction d'un tenant | À traiter | ENF-025, ENF-027, ENF-029 | à créer |
+| 19 | MT-02 bis — journalisation corrélée (MDC) | À traiter | ENF-028 (preuve), normes §3.4 | à créer |
+| 20 | MT-01 bis — écran de la console plateforme | À traiter | MT-01 | à créer |
+| 21 | ST-12 (part logicielle) — SLI par tenant, détection d'accès anormal | À traiter | ENF-028, CT SLA | [fiche](ST-12/01_story_et_analyse.md) |
+| 22 | ST-07 — boîte d'envoi générique seulement | **Bloquée** (Q-07 : contrat SI-SPIN, ESV2) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
+| 23 | ST-10 — migration | **Bloquée** (Q-05 : extractions, volumes) | EF-013, C-04 | [fiche](ST-10/01_story_et_analyse.md) |
+| — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
+
+## 3. Validation des analyses restantes au regard du besoin du client (11 novembre 2026)
+
+| Story | Écart constaté par rapport au besoin | Correction retenue |
+|---|---|---|
+| ST-03 | **EF-001 « temps réel »** : la fiche ne dit pas *quand* une définition est évaluée. | Évaluation **déclenchée par l'arrivée d'un résultat** (ST-01 bis) ; le candidat naît dans la même minute, jamais confirmé (ST-02). |
+| ST-03 | Rang 2 (approbation par une autre personne) dépendait de MT-05, non livré. | Le cycle brouillon → approuvée → publiée **des définitions** est livré dans ST-03 ; MT-05 généralise ensuite au reste de la configuration. |
+| ST-03 | **EF-002** cite des programmes sans résultat de laboratoire (gastroentérite, influenza clinique, **surveillance syndromique**). | Ils passent par la **déclaration manuelle** (ajoutée à ST-02) ; ST-03 se limite aux critères calculables. |
+| ST-03 | **EF-003** (PAV, bactériémies sur cathéter d'hémodialyse, infections urinaires sur sonde, ISO) exige des **expositions** (dispositifs, interventions) qu'aucune story ne collecte. | Nouvelle story **ST-03 bis** (expositions saisies ou reçues, dénominateurs) ; GIC et Renal insight restent la question Q-04. Patients-jours calculés depuis les séjours (ST-01). |
+| ST-02 | **EF-014** « création, modification et validation » : la fiche ne couvre que la validation. | Ajout de la **déclaration manuelle d'un cas** (programme, patient, installation, date) et de sa modification avant décision. |
+| ST-02 | Dépendance MT-06 (workflow) non livrée. | Workflow **minimal configurable** (états, transitions, motifs = données du tenant) dans `surveillance` ; MT-06 le généralise. |
+| ST-05 | EF-006 : « pendant tout leur parcours » ; la fiche suppose un portage issu d'un cas confirmé seulement. | Portage créé depuis un cas confirmé **ou** déclaré manuellement ; alerte aussi à l'**admission** via ADT (ST-01) ; lien avec les précautions de ST-04 (proposition de précaution). |
+| ST-05 | Canal courriel M365 non confirmé. | Notification **dans l'application** d'abord ; canal courriel derrière un port (MT-08), contenu sans identifiant (CA-4). |
+| ST-06 | **EF-008** « lignes du temps, courbes épidémiologiques » : la fiche n'en parle pas. | Ligne du temps et courbe épidémique **de l'éclosion** ajoutées (cas par date de début) ; les courbes générales relèvent de ST-08. |
+| ST-08 | EF-008 cite courbes épidémiologiques et lignes du temps ; la fiche ne parle que de taux. | Ajout : courbe épidémique par programme et période, ventilation installation / unité (**EF-007**). |
+| ST-08 | Définitions officielles des taux absentes (Q-01, INSPQ). | Formules = données du tenant (numérateur : définition ST-03 ; dénominateur : ST-03 bis) ; aucune formule figée. |
+| ST-08 | Formats Word / PowerPoint : bibliothèque à choisir. | ADR à rédiger au début de ST-08 (Apache POI : XLSX, DOCX, PPTX). |
+| Transverse | **ENF-023, ENF-027, ENF-029** (rétention, export complet, destruction) : aucune story métier. | MT-08 et MT-09 placés avant la livraison ; ENF-025 (preuves exportables) avec MT-05 et MT-09. |
+| Transverse | **ENF-028** (événement de sécurité, détection d'accès anormal). | Part logicielle de ST-12 et MT-02 bis (journal corrélé). |
+| Transverse | **EF-022** vues par rôle (microbiologiste, gestionnaire). | Tableaux de bord configurables : MT-06. |
+
+## 4. Questions ouvertes qui bornent le périmètre
+
+| Question | Bloque | Hypothèse de travail |
+|---|---|---|
+| Q-01 grille A/B officielle | Rattachement final des énoncés | Exigences du Devis et du Contrat |
+| Q-04 GIC, Renal insight, Medurge | Dénominateurs ISO et hémodialyse (ST-03 bis) | Saisie manuelle des expositions |
+| Q-05 extractions historiques | ST-10 | Bloquée |
+| Q-07 SI-SPIN, ESV2 | ST-07 | Boîte d'envoi générique seulement |
+| Q-11 politiques de gouvernance | Durées de rétention (MT-08) | Durées configurables, aucune valeur par défaut figée |
