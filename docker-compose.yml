@@ -4,11 +4,13 @@
 # Ports choisis pour ne pas entrer en conflit avec les autres projets du poste (55432, 8090 et 5180 déjà pris ; 8091, 8092 et
 # 5181 servent à l'API de mesure, aux E2E et au client Vite lancés hors conteneur).
 #
+#   docker compose up -d --build                        application complète : base + API (8093) + client de démonstration (5182)
 #   docker compose up -d postgres                       base seule (développement avec mvnw / npm run dev, inchangé)
-#   docker compose --profile application up -d --build  base + API (8093) + client de démonstration (5182)
 #   docker compose --profile e2e run --rm e2e           tests Playwright contre la pile conteneurisée
+#   PCI_BASE=pci_e2e docker compose --profile e2e run --rm e2e   mêmes tests sur une base neuve (créée avant : createdb pci_e2e) ;
+#                                                        exporter PCI_BASE pour toute la séquence, sinon « run » recrée l'API sur pci
 #   docker compose --profile perf run --rm perf st13 10 120   tir JMeter (outils/executer.sh) contre l'API conteneurisée
-#   docker compose build                                construit toutes les images (chaîne d'intégration)
+#   docker compose --profile e2e --profile perf build   construit toutes les images, outillage compris (chaîne d'intégration)
 services:
   postgres:
     image: postgres:17
@@ -29,7 +31,6 @@ services:
       retries: 10
 
   api:
-    profiles: ["application", "e2e", "perf"]
     build:
       context: ./backend
     image: pci-api:local
@@ -45,7 +46,6 @@ services:
       - "8093:8091"
 
   web:
-    profiles: ["application", "e2e"]
     build:
       context: ./frontend
       target: demo

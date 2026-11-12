@@ -39,6 +39,7 @@ export interface PageDto<T> {
   readonly elements: readonly T[];
   readonly page: number;
   readonly totalPages: number;
+  readonly total: number;
 }
 
 export interface IdentifiantCreeDto {

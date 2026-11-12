@@ -8,6 +8,7 @@ import { useRediger } from "../../application/cas-utilisation/useCommandesSurvei
 import type { Definition, ParametresSurveillance } from "../../domaine/modele/Surveillance";
 import { composerCriteres } from "../../domaine/regle/criteres";
 import { CasesValeurs } from "../composant/CasesValeurs";
+import { ChampsExposition } from "../composant/ChampsExposition";
 
 interface Proprietes {
   readonly definition: Definition;
@@ -26,7 +27,9 @@ export function ModaleVersion({ definition, parametres, onFermer }: Proprietes) 
     evenement.preventDefault();
     const donnees = new FormData(evenement.currentTarget);
     const coches = (nom: string) => donnees.getAll(nom).filter((valeur): valeur is string => typeof valeur === "string");
-    redaction.mutate(composerCriteres(coches("organismes"), coches("specimens"), valeurDuChamp(donnees, "heures")),
+    redaction.mutate(composerCriteres(coches("organismes"), coches("specimens"), valeurDuChamp(donnees, "heures"), {
+      types: coches("expositions"), heures: valeurDuChamp(donnees, "heuresExposition"),
+      heuresRetrait: valeurDuChamp(donnees, "heuresRetrait") }),
       { onSuccess: onFermer });
   };
   return (
@@ -41,6 +44,7 @@ export function ModaleVersion({ definition, parametres, onFermer }: Proprietes) 
           descriptionId={description} />
         <ChampFormulaire libelle={t("surveillance.version.heures")} aide={t("surveillance.version.aideHeures")} nom="heures"
           erreur={redaction.error} />
+        <ChampsExposition expositions={parametres.expositions ?? []} descriptionId={description} erreur={redaction.error} />
         <button type="submit" disabled={redaction.isPending}>{t("surveillance.version.enregistrer")}</button>
       </form>
     </ModaleDialogue>

@@ -1,15 +1,49 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { violations } from "../../test/accessibilite";
+import { AlerteMemoire } from "../../test/AlerteMemoire";
 import { rendreRoute } from "../../test/rendu";
 
 describe("routes", () => {
-  it("mène à la recherche de patients par défaut", async () => {
+  it("mène au tableau de bord par défaut, indicateurs de la portée compris (UI-01)", async () => {
     // Act
-    rendreRoute("/");
+    const { container } = rendreRoute("/");
 
     // Assert
-    expect(await screen.findByRole("heading", { level: 1, name: "Recherche de patients" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Tableau de bord" })).toBeInTheDocument();
+    const indicateurs = screen.getByRole("list", { name: "Indicateurs de la portée" });
+    expect(within(indicateurs).getAllByRole("listitem")).toHaveLength(5);
+    await waitFor(() => expect(within(indicateurs).getAllByText("0")).toHaveLength(5));
+    expect(screen.getByRole("navigation", { name: "Fil d'Ariane" })).toHaveTextContent("Vue d'ensemble");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce un indicateur non disponible", async () => {
+    // Arrange
+    const alerte = new AlerteMemoire();
+    alerte.listerAlertes = () => Promise.reject(new Error("refus"));
+
+    // Act
+    rendreRoute("/", { alerte });
+
+    // Assert
+    expect(await screen.findByText("Non disponible")).toBeInTheDocument();
+  });
+
+  it("situe la vue dans le fil d'Ariane et mène à l'accueil", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/patients");
+    const fil = screen.getByRole("navigation", { name: "Fil d'Ariane" });
+
+    // Act
+    await utilisateur.click(within(fil).getByRole("link", { name: "Accueil" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Tableau de bord" })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Fil d'Ariane" })).getByText("Tableau de bord"))
+      .toHaveAttribute("aria-current", "page");
   });
 
   it("mène à l'administration des types d'identifiant depuis la navigation", async () => {
@@ -30,7 +64,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Installations" }));
+    await utilisateur.click(screen.getByRole("link", { name: "Installations et unités" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Installations et unités" })).toBeInTheDocument();
@@ -42,7 +76,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Catalogues" }));
+    await utilisateur.click(screen.getByRole("link", { name: "Catalogues et correspondances" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Catalogues et correspondances" })).toBeInTheDocument();
@@ -54,7 +88,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Accès" }));
+    await utilisateur.click(screen.getByRole("link", { name: "Utilisateurs et rôles" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Accès et rôles" })).toBeInTheDocument();
@@ -66,7 +100,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Intégration" }));
+    await utilisateur.click(screen.getByRole("link", { name: "Flux et exceptions" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Intégration des systèmes sources" })).toBeInTheDocument();
@@ -90,9 +124,19 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Surveillance" }));
+    await utilisateur.click(screen.getByRole("link", { name: "Définitions de surveillance" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Définitions de surveillance" })).toBeInTheDocument();
+  });
+
+  it("présente un chemin inconnu dans le gabarit, sans fil d'Ariane", async () => {
+    // Act
+    rendreRoute("/inconnue");
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Page introuvable" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Fil d'Ariane" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Retour au tableau de bord" })).toHaveAttribute("href", "/");
   });
 });

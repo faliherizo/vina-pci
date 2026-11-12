@@ -93,3 +93,19 @@ SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
 CROSS JOIN (VALUES ('alerte.lire'), ('alerte.accuser'), ('alerte.gerer'), ('alerte.administrer')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission LIKE 'alerte.%' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
+
+--changeset pci:identite:volume-009-eclosions context:volume
+-- ST-06 : le rôle d'administration fictif reçoit les permissions du module eclosion.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
+CROSS JOIN (VALUES ('eclosion.lire'), ('eclosion.gerer'), ('eclosion.administrer')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission LIKE 'eclosion.%' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
+
+--changeset pci:identite:volume-010-expositions context:volume
+-- ST-03 bis : le rôle d'administration fictif reçoit les permissions du module exposition.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
+CROSS JOIN (VALUES ('exposition.lire'), ('exposition.gerer'), ('exposition.administrer')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission LIKE 'exposition.%' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));

@@ -1,10 +1,12 @@
-export type TypeCritere = "ORGANISME" | "SPECIMEN" | "DELAI_ADMISSION";
+export type TypeCritere = "ORGANISME" | "SPECIMEN" | "DELAI_ADMISSION" | "EXPOSITION";
 
 /** Critère d'une version : type du code, valeurs de catalogue du tenant ou seuil en heures. */
 export interface Critere {
   readonly type: TypeCritere;
   readonly valeurs: readonly string[];
   readonly heures: number | null;
+  /** Critère d'exposition (ST-03 bis) : délai maximal depuis le retrait, en heures. */
+  readonly heuresRetrait?: number;
 }
 
 /** Version d'une définition ; `effetDu` nul : brouillon. */
@@ -60,6 +62,8 @@ export interface ParametresSurveillance {
   readonly specimens: readonly ValeurCatalogue[];
   readonly etats: readonly ValeurCatalogue[];
   readonly motifs: readonly ValeurCatalogue[];
+  /** Types d'exposition désignés dans le module exposition (ST-03 bis) ; absents : aucun. */
+  readonly expositions?: readonly ValeurCatalogue[];
 }
 
 export interface NouvelleDefinition {
@@ -94,6 +98,8 @@ export interface PageCas {
   readonly elements: readonly Cas[];
   readonly page: number;
   readonly totalPages: number;
+  /** Nombre d'éléments de toutes les pages (indicateurs des maquettes). */
+  readonly total: number;
 }
 
 export interface DecisionCas {

@@ -34,6 +34,8 @@ export interface PageExceptions {
   readonly elements: readonly MessageEnException[];
   readonly page: number;
   readonly totalPages: number;
+  /** Nombre d'éléments de toutes les pages (indicateurs des maquettes). */
+  readonly total: number;
 }
 
 /** Installation proposée comme émettrice d'un connecteur. */

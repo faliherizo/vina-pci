@@ -303,6 +303,12 @@ Promise<{ id: string; version: number; etatId?: string | null; debut: string }[]
   return ((await reponse.json()) as { elements: { id: string; version: number; etatId?: string | null; debut: string }[] }).elements;
 }
 
+/** Déclaration d'un cas de surveillance par l'API (Arrange, ST-06) ; rend son identifiant. */
+export function declarerCas(api: APIRequestContext, tenant: string,
+  cas: { readonly patientId: string; readonly programmeId: string; readonly installationId: string; readonly debut: string }): Promise<string> {
+  return creer(api, tenant, "/api/v1/surveillance/cas", cas);
+}
+
 /** Décision sur un cas par l'API, comme une seconde personne (ST-02, CA-4). */
 export function deciderCas(api: APIRequestContext, tenant: string, cas: string, decision: Readonly<Record<string, unknown>>) {
   return api.post(`${ADRESSE_API}/api/v1/surveillance/cas/${cas}/decisions`, {

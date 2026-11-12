@@ -7,7 +7,8 @@ import java.util.Optional;
 public enum TypeCritere {
     ORGANISME,
     SPECIMEN,
-    DELAI_ADMISSION;
+    DELAI_ADMISSION,
+    EXPOSITION;
 
     /** Le type de ce nom, s'il existe ; jamais d'interprétation d'un type inconnu (CA-4). */
     public static Optional<TypeCritere> parNom(String nom) {

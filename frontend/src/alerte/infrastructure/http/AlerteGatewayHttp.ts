@@ -5,9 +5,9 @@ import type {
 } from "../../domaine/modele/Alerte";
 import type { AlerteDto, IdentifiantCreeDto, InstallationDto, PageDto, ParametresAlerteDto, PortageDto } from "../dto/AlerteDto";
 import { sansVides, versAlerte, versParametres, versPortage } from "../mappeur/mappeurAlerte";
+import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const ALERTES = "/api/v1/alertes";
-const TAILLE_PAGE = 20;
 
 function portages(patient: string): string {
   return `/api/v1/patients/${encodeURIComponent(patient)}/portages`;
@@ -19,7 +19,7 @@ export class AlerteGatewayHttp implements AlerteGateway {
   async listerAlertes(page: number, enAttente: boolean): Promise<Page<Alerte>> {
     const dto = await this.http.lire<PageDto<AlerteDto>>(
       `${ALERTES}?enAttente=${String(enAttente)}&page=${String(page)}&taille=${String(TAILLE_PAGE)}`);
-    return { elements: dto.elements.map(versAlerte), page: dto.page, totalPages: dto.totalPages };
+    return { elements: dto.elements.map(versAlerte), page: dto.page, totalPages: dto.totalPages, total: dto.total };
   }
 
   async accuser(alerte: string): Promise<void> {
@@ -28,7 +28,7 @@ export class AlerteGatewayHttp implements AlerteGateway {
 
   async listerPortages(patient: string, page: number): Promise<Page<Portage>> {
     const dto = await this.http.lire<PageDto<PortageDto>>(`${portages(patient)}?page=${String(page)}&taille=${String(TAILLE_PAGE)}`);
-    return { elements: dto.elements.map(versPortage), page: dto.page, totalPages: dto.totalPages };
+    return { elements: dto.elements.map(versPortage), page: dto.page, totalPages: dto.totalPages, total: dto.total };
   }
 
   async declarerPortage(patient: string, nouveau: NouveauPortage): Promise<string> {

@@ -8,6 +8,8 @@ import { ContexteIntegration } from "../../integration/application/cas-utilisati
 import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisation/useLaboratoireGateway";
 import { ContexteParcours } from "../../parcours/application/cas-utilisation/useParcoursGateway";
 import { ContextePrecaution } from "../../precaution/application/cas-utilisation/usePrecautionGateway";
+import { ContexteEclosion } from "../../eclosion/application/cas-utilisation/useEclosionGateway";
+import { ContexteExposition } from "../../exposition/application/cas-utilisation/useExpositionGateway";
 import { ContexteAlerte } from "../../alerte/application/cas-utilisation/useAlerteGateway";
 import { ContexteSurveillance } from "../../surveillance/application/cas-utilisation/useSurveillanceGateway";
 import { ContexteOrganisation } from "../../organisation/application/cas-utilisation/useOrganisationGateway";
@@ -39,7 +41,11 @@ export function Application({ dependances, i18n, children }: Proprietes) {
                         <ContexteParcours.Provider value={dependances.parcours}>
                           <ContextePrecaution.Provider value={dependances.precaution}>
                             <ContexteSurveillance.Provider value={dependances.surveillance}>
-                              <ContexteAlerte.Provider value={dependances.alerte}>{children}</ContexteAlerte.Provider>
+                              <ContexteAlerte.Provider value={dependances.alerte}>
+                                <ContexteEclosion.Provider value={dependances.eclosion}>
+                                  <ContexteExposition.Provider value={dependances.exposition}>{children}</ContexteExposition.Provider>
+                                </ContexteEclosion.Provider>
+                              </ContexteAlerte.Provider>
                             </ContexteSurveillance.Provider>
                           </ContextePrecaution.Provider>
                         </ContexteParcours.Provider>

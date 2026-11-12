@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { RangeeIndicateurs } from "../../../commun/ui/composant/Indicateurs";
+import { IndicateurCasSuivis } from "../composant/IndicateursCas";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import {
@@ -50,6 +52,7 @@ export function PageRegistreCas() {
     <main>
       <h1>{t("surveillance.cas.titre")}</h1>
       <p>{t("surveillance.cas.explication")}</p>
+      <RangeeIndicateurs libelle={t("surveillance.indicateur.titre")}><IndicateurCasSuivis /></RangeeIndicateurs>
       {parametres.isPending && <p role="status">{t("commun.chargement")}</p>}
       {parametres.isError && <AlerteErreur erreur={parametres.error} />}
       {parametres.data !== undefined && (

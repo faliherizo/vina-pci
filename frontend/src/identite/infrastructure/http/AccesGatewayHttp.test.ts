@@ -8,7 +8,7 @@ function gateway() {
   const http = new ClientHttpFactice({
     [`${ACCES}/permissions`]: () => ["patient.lire"],
     [`${ACCES}/roles`]: (corps?: unknown) => (corps === undefined ? [{ id: "r", code: "c", nom: "N", permissions: [] }] : { id: "r-2" }),
-    [`${ACCES}/utilisateurs?page=2&taille=20`]: () => ({ elements: [], page: 2, taille: 20, total: 0, totalPages: 0 }),
+    [`${ACCES}/utilisateurs?page=2&taille=10`]: () => ({ elements: [], page: 2, taille: 20, total: 0, totalPages: 0 }),
     [`${ACCES}/utilisateurs`]: () => ({ id: "u-2" }),
     [`${ACCES}/utilisateurs/u%2F1/desactivation`]: () => undefined,
     [`${ACCES}/utilisateurs/u%2F1/reactivation`]: () => undefined,

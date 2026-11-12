@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
+import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import type { Connecteur } from "../../domaine/modele/Integration";
 
 interface Proprietes {
@@ -9,8 +11,10 @@ interface Proprietes {
 /** Connecteurs du tenant ; chaque action nomme le connecteur visé. */
 export function TableauConnecteurs({ connecteurs, onChangerEtat }: Proprietes) {
   const { t } = useTranslation();
+  const liste = useListePaginee(connecteurs, (connecteur) => `${connecteur.code} ${connecteur.nom}`);
   return (
-    <table>
+    <NavigationListe liste={liste} total={connecteurs.length}>
+      <table>
       <thead>
         <tr>
           <th scope="col">{t("integration.connecteurs.colonne.connecteur")}</th>
@@ -21,7 +25,7 @@ export function TableauConnecteurs({ connecteurs, onChangerEtat }: Proprietes) {
         </tr>
       </thead>
       <tbody>
-        {connecteurs.map((connecteur) => (
+        {liste.visibles.map((connecteur) => (
           <tr key={connecteur.id}>
             <td>{`${connecteur.code} — ${connecteur.nom}`}</td>
             <td>{connecteur.systemeSource}</td>
@@ -37,5 +41,6 @@ export function TableauConnecteurs({ connecteurs, onChangerEtat }: Proprietes) {
         ))}
       </tbody>
     </table>
+    </NavigationListe>
   );
 }

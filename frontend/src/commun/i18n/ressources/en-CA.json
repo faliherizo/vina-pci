@@ -1,19 +1,44 @@
 {
   "application": {
-    "titre": "Infection prevention and control",
+    "titre": "Regional infection prevention and control platform",
     "navigation": "Main navigation",
-    "patients": "Patients",
+    "patients": "Patient search",
     "typesIdentifiant": "Identifier types",
-    "installations": "Facilities",
-    "catalogues": "Catalogues",
-    "acces": "Access",
-    "integration": "Integration",
+    "installations": "Facilities and units",
+    "catalogues": "Catalogues and mappings",
+    "acces": "Users and roles",
+    "integration": "Feeds and exceptions",
     "laboratoire": "Laboratory",
     "precautions": "Precautions",
-    "surveillance": "Surveillance",
-    "cas": "Cases",
-    "alertes": "Alerts",
-    "parametresAlertes": "Alert settings"
+    "surveillance": "Surveillance definitions",
+    "cas": "Case register",
+    "alertes": "MDRO carrier alerts",
+    "parametresAlertes": "Alert settings",
+    "eclosions": "Outbreak register",
+    "parametresEclosions": "Outbreak settings",
+    "tableauDeBord": "Dashboard",
+    "accueil": "Home",
+    "filAriane": "Breadcrumb",
+    "groupe": {
+      "ensemble": "Overview",
+      "surveillance": "Surveillance",
+      "patients": "Patients",
+      "eclosions": "Outbreaks",
+      "interoperabilite": "Interoperability",
+      "administration": "Administration"
+    },
+    "tableau": {
+      "explication": "Consolidated view of infection prevention and control in the facilities within your scope.",
+      "indicateurs": "Indicators within your scope",
+      "accesRapides": "Quick access"
+    },
+    "introuvable": {
+      "titre": "Page not found",
+      "explication": "This address matches no view of the platform.",
+      "retour": "Back to the dashboard"
+    },
+    "denominateurs": "Denominators",
+    "parametresExpositions": "Exposure settings"
   },
   "commun": {
     "chargement": "Loading…",
@@ -177,7 +202,65 @@
       "alerte.portage.fin-anterieure": "The end date cannot precede the start of the carriage.",
       "alerte.portage.motif-requis": "Choose the end reason.",
       "alerte.portage.motif-inconnu": "Choose an end reason in effect in your organization.",
-      "alerte.parametres.catalogue-inconnu": "Choose a catalogue of your organization."
+      "alerte.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "eclosion.introuvable": "Outbreak not found.",
+      "eclosion.cas.introuvable": "Surveillance case not found.",
+      "eclosion.cloturee": "This outbreak is closed and can no longer be changed.",
+      "eclosion.cas.deja-rattache": "This case is already linked to this outbreak.",
+      "eclosion.cas.trop-nombreux": "This outbreak already groups the maximum number of cases.",
+      "eclosion.cloture.anterieure-dernier-cas": "The end date cannot precede the onset of the last linked case.",
+      "eclosion.numero.deja-utilise": "This number already belongs to another outbreak.",
+      "eclosion.modifiee-entre-temps": "The outbreak was changed in the meantime: reload it.",
+      "eclosion.cloture.fin-anterieure-debut": "The end date cannot precede the start of the outbreak.",
+      "eclosion.cloture.fin-requise": "Enter the end date.",
+      "eclosion.cloture.fin-future": "The end date cannot be in the future.",
+      "eclosion.lieux-requis": "Choose at least one affected facility.",
+      "eclosion.lieu-inconnu": "Choose facilities within your scope.",
+      "eclosion.mesure-inconnue": "Choose measures in effect in your organization.",
+      "eclosion.numero-requis": "Enter the outbreak number.",
+      "eclosion.numero-invalide": "The number has 1 to 30 letters, digits, periods, hyphens or underscores.",
+      "eclosion.categorie-requise": "Choose the category.",
+      "eclosion.categorie-inconnue": "Choose a category in effect in your organization.",
+      "eclosion.agent-inconnu": "Choose an agent in effect in your organization.",
+      "eclosion.debut-requis": "Enter the start date.",
+      "eclosion.debut-futur": "The start date cannot be in the future.",
+      "eclosion.cas-requis": "Choose the case to link.",
+      "eclosion.justification-requise": "Justify the link.",
+      "eclosion.justification-trop-longue": "The justification has at most 500 characters.",
+      "eclosion.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "eclosion.signal.trop-de-regles": "Define at most 50 signal rules.",
+      "eclosion.signal.programme-inconnu": "Choose a program in effect in the designated catalogue.",
+      "eclosion.signal.programme-en-double": "A program has only one signal rule.",
+      "eclosion.signal.seuil-invalide": "The threshold is 2 to 50 cases.",
+      "eclosion.signal.fenetre-invalide": "The window is 1 to 14 days.",
+      "exposition.introuvable": "Exposure not found.",
+      "exposition.deja-retiree": "This exposure is already removed.",
+      "exposition.patient.introuvable": "Patient not found.",
+      "exposition.installation.introuvable": "Facility not found.",
+      "exposition.fin-anterieure": "The end cannot precede the start of the exposure.",
+      "exposition.type-requis": "Choose the exposure type.",
+      "exposition.type-inconnu": "Choose an exposure type in effect in your organization.",
+      "exposition.installation-requise": "Choose the facility.",
+      "exposition.installation-hors-portee": "Choose a facility within your scope.",
+      "exposition.debut-requis": "Enter the start.",
+      "exposition.debut-futur": "The start cannot be in the future.",
+      "exposition.fin-requise": "Enter the end.",
+      "exposition.fin-future": "The end cannot be in the future.",
+      "exposition.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "exposition.denombrement.type-inconnu": "Choose types in effect in the designated catalogue.",
+      "exposition.denombrement.mode-inconnu": "Choose \"days\" or \"events\".",
+      "exposition.denombrement.type-en-double": "A type has only one counting mode.",
+      "exposition.periode.debut-requis": "Enter the start of the period.",
+      "exposition.periode.fin-requise": "Enter the end of the period.",
+      "exposition.periode.invalide": "The period runs from start to end and spans at most 366 days."
+    },
+    "liste": {
+      "filtrer": "Filter the list",
+      "aucunResultat": "No item matches the filter."
+    },
+    "indicateur": {
+      "chargement": "…",
+      "indisponible": "Not available"
     }
   },
   "patient": {
@@ -470,6 +553,13 @@
         "message": "Message",
         "motif": "Reason"
       }
+    },
+    "indicateur": {
+      "titre": "Feed indicators",
+      "exceptions": "Messages in exception",
+      "exceptionsPrecision": "To handle",
+      "connecteurs": "Monitored feeds",
+      "connecteursPrecision": "Active connectors"
     }
   },
   "laboratoire": {
@@ -591,7 +681,12 @@
       "heures": "Minimum delay since admission (hours)",
       "aideHeures": "E.g. 48 for a hospital-acquired case; leave empty not to require it.",
       "aucuneValeur": "No current value: designate the laboratory catalogues.",
-      "enregistrer": "Save the draft"
+      "enregistrer": "Save the draft",
+      "expositions": "Patient exposures (at least one, exposure criterion)",
+      "heuresExposition": "Minimum exposure duration (hours)",
+      "aideHeuresExposition": "Exposure started at least this many hours before the specimen.",
+      "heuresRetrait": "Maximum delay since removal (hours)",
+      "aideHeuresRetrait": "Exposure in place at specimen time, or removed at most this many hours earlier."
     },
     "publication": {
       "titre": "Approve and publish {{code}}",
@@ -677,6 +772,11 @@
       "aucunEtat": "No state in effect: designate then save the states catalogue.",
       "transition": "{{depart}} → {{arrivee}}",
       "enregistrerRegles": "Save the rules"
+    },
+    "indicateur": {
+      "titre": "Case indicators",
+      "cas": "Cases followed",
+      "casPrecision": "Detected or declared, within your scope"
     }
   },
   "alerte": {
@@ -729,6 +829,185 @@
         "agents": "Agents catalogue (MDRO)",
         "motifsFin": "Carriage end reasons catalogue"
       }
+    },
+    "indicateur": {
+      "titre": "Alert indicators",
+      "aTraiter": "Alerts to handle",
+      "aTraiterPrecision": "Awaiting acknowledgement",
+      "emises": "Alerts issued",
+      "emisesPrecision": "Acknowledged included"
+    }
+  },
+  "eclosion": {
+    "titre": "Outbreaks",
+    "explication": "Group and follow potentially related cases. A cluster signal proposes an investigation; no outbreak is opened without your decision.",
+    "registre": "Outbreak register",
+    "ouvertesSeulement": "Open outbreaks only",
+    "aucune": "No outbreak.",
+    "choisir": "Choose",
+    "aucun": "None",
+    "agentInconnu": "Agent not identified",
+    "ouverteDepuis": "Open since {{debut}}",
+    "periode": "From {{debut}} to {{fin}}",
+    "mesures": "Measures",
+    "aucuneMesure": "No measure",
+    "aucuneInstallation": "No facility within your scope.",
+    "aucuneValeur": "No value in effect in the designated catalogue.",
+    "ouvertePar": "Opened by",
+    "fiche": "Outbreak {{numero}}",
+    "retour": "Back to the outbreak register",
+    "ligneDuTemps": "Timeline",
+    "colonne": {
+      "numero": "Number",
+      "categorie": "Category",
+      "agent": "Agent",
+      "lieux": "Facilities",
+      "periode": "Period",
+      "cas": "Cases"
+    },
+    "jalon": {
+      "ouverture": "Start of the outbreak",
+      "cas": "Onset of a linked case ({{justification}})",
+      "cloture": "End of the outbreak"
+    },
+    "courbe": {
+      "titre": "Epidemic curve",
+      "vide": "No linked case: the curve is empty.",
+      "legende": "Number of cases by onset date (details in the table below).",
+      "tableau": "Cases by onset date",
+      "jour": "Onset date",
+      "nombre": "Number of cases"
+    },
+    "cas": {
+      "titre": "Linked cases",
+      "aucun": "No linked case.",
+      "debut": "Onset date",
+      "justification": "Justification",
+      "rattache": "Link",
+      "patient": "Patient",
+      "fiche": "Patient record",
+      "illisible": "Not available",
+      "par": "By {{par}} on {{le}}"
+    },
+    "signal": {
+      "titre": "Cluster signals",
+      "aucun": "No cluster to investigate.",
+      "description": "{{nombre}} {{programme}} cases at {{installation}} within {{jours}} days",
+      "investiguer": "Open an outbreak for {{programme}} at {{installation}}",
+      "regles": "Signal rules",
+      "explication": "For each program, enter the number of cases (2 to 50) that raises a signal within a window of 1 to 14 days. Leave the threshold empty to not monitor this program.",
+      "aucunProgramme": "First designate the program catalogue.",
+      "seuil": "Threshold (number of cases)",
+      "fenetre": "Window (days)",
+      "enregistrer": "Save the rules",
+      "modifier": "Change the signal rules",
+      "aucuneRegle": "No signal rule.",
+      "regle": "{{programme}}: {{seuil}} cases within {{jours}} days"
+    },
+    "ouverture": {
+      "titre": "Open an outbreak",
+      "numero": "Number",
+      "aideNumero": "Following your convention: 1 to 30 letters, digits, periods, hyphens or underscores.",
+      "debut": "Start date",
+      "enregistrer": "Open the outbreak"
+    },
+    "perimetre": {
+      "titre": "Adjust facilities and measures",
+      "enregistrer": "Save"
+    },
+    "rattachement": {
+      "titre": "Link a case",
+      "cas": "Surveillance case",
+      "justification": "Justification",
+      "enregistrer": "Link the case",
+      "candidat": "{{debut}} — {{programme}} — {{installation}}"
+    },
+    "cloture": {
+      "action": "Close the outbreak",
+      "titre": "Close outbreak {{numero}}",
+      "explication": "The end date cannot precede the start of the outbreak or the onset of the last linked case. A closed outbreak can no longer be changed.",
+      "fin": "End date",
+      "enregistrer": "Close"
+    },
+    "parametres": {
+      "titre": "Outbreak settings",
+      "explication": "Categories, agents, measures and programs are values of the catalogues you designate; changing the program catalogue clears the signal rules.",
+      "modifier": "Change the catalogues",
+      "modification": "Outbreak catalogues",
+      "enregistrer": "Save the catalogues",
+      "catalogue": {
+        "categories": "Outbreak category catalogue",
+        "agents": "Agent catalogue",
+        "mesures": "Measure catalogue",
+        "programmes": "Program catalogue"
+      }
+    },
+    "indicateur": {
+      "titre": "Outbreak indicators",
+      "ouvertes": "Open outbreaks",
+      "ouvertesPrecision": "Within your scope",
+      "signaux": "Signals to investigate",
+      "signauxPrecision": "Tenant rules",
+      "registre": "Outbreaks in register",
+      "registrePrecision": "Closed included"
+    }
+  },
+  "exposition": {
+    "titre": "Exposures",
+    "aucune": "No exposure for this patient.",
+    "declarer": "Declare an exposure",
+    "declaration": "Declare an exposure",
+    "choisir": "Choose",
+    "aucun": "None",
+    "debut": "Start",
+    "fin": "End",
+    "enregistrer": "Save the exposure",
+    "enregistrerRetrait": "Remove",
+    "enPlace": "In place since {{debut}}",
+    "retiree": "From {{debut}} to {{fin}}",
+    "colonne": {
+      "type": "Exposure type",
+      "installation": "Facility",
+      "periode": "Period",
+      "provenance": "Origin",
+      "actions": "Actions"
+    },
+    "provenance": {
+      "SAISIE": "Entered",
+      "INTERFACE": "Interface"
+    },
+    "action": {
+      "retirer": "Remove exposure {{type}}"
+    },
+    "mode": {
+      "JOURS": "Exposure days",
+      "EVENEMENTS": "Number of exposures",
+      "aucun": "Not counted"
+    },
+    "denominateurs": {
+      "titre": "Denominators",
+      "explication": "Patient-days and exposures of a facility over a period (at most 366 days): the start day is counted, the end day is not.",
+      "formulaire": "Period and facility",
+      "debut": "First day",
+      "fin": "Last day",
+      "calculer": "Calculate",
+      "resultats": "Denominators of the period",
+      "denominateur": "Denominator",
+      "mode": "Mode",
+      "valeur": "Value",
+      "patientsJours": "Patient-days"
+    },
+    "parametres": {
+      "titre": "Exposure settings",
+      "explication": "Exposure types are values of the catalogue you designate; each type is counted in exposure days or number of exposures.",
+      "catalogue": "Exposure type catalogue",
+      "avertissement": "Changing the catalogue clears the counting modes.",
+      "modifierCatalogue": "Change the catalogue",
+      "modifierModes": "Change the counting modes",
+      "modes": "Counting modes",
+      "aucunType": "First designate a catalogue with types in effect.",
+      "enregistrer": "Save the catalogue",
+      "enregistrerModes": "Save the modes"
     }
   }
 }

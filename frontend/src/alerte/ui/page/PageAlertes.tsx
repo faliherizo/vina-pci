@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { RangeeIndicateurs } from "../../../commun/ui/composant/Indicateurs";
+import { IndicateurAlertesATraiter, IndicateurAlertesEmises } from "../composant/IndicateursAlertes";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useAccuser } from "../../application/cas-utilisation/useCommandesAlerte";
@@ -41,6 +43,10 @@ export function PageAlertes() {
     <main>
       <h1>{t("alerte.titre")}</h1>
       <p>{t("alerte.explication")}</p>
+      <RangeeIndicateurs libelle={t("alerte.indicateur.titre")}>
+        <IndicateurAlertesATraiter />
+        <IndicateurAlertesEmises />
+      </RangeeIndicateurs>
       <label className="case">
         <input type="checkbox" checked={!enAttente} onChange={(evenement) => setEnAttente(!evenement.currentTarget.checked)} />
         {` ${t("alerte.historique")}`}

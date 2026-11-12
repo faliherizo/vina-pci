@@ -107,6 +107,23 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/patients/{patient}/portages` | L2 | 300 ms | à mesurer (ST-05, fin de semaine) |
 | `POST /api/v1/patients/{patient}/portages` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |
 | `POST /api/v1/patients/{patient}/portages/{portage}/levee` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |
+| `GET /api/v1/eclosions` | L2 | 300 ms | à mesurer (ST-06, fin de semaine) — registre paginé de la portée |
+| `GET /api/v1/eclosions/{id}` | L2 | 300 ms | à mesurer (ST-06, fin de semaine) — fiche, ligne du temps, courbe (≤ 1 000 cas) |
+| `GET /api/v1/eclosions/signaux` | L2 | 500 ms | à mesurer (ST-06, fin de semaine) — calcul à la lecture, ≤ 2 000 cas récents |
+| `POST /api/v1/eclosions` | E1 | 500 ms | à mesurer (ST-06, fin de semaine) |
+| `POST /api/v1/eclosions/{id}/perimetre` | E1 | 500 ms | à mesurer (ST-06, fin de semaine) |
+| `POST /api/v1/eclosions/{id}/cas` | E1 | 500 ms | à mesurer (ST-06, fin de semaine) |
+| `POST /api/v1/eclosions/{id}/cloture` | E1 | 500 ms | à mesurer (ST-06, fin de semaine) |
+| `GET /api/v1/eclosions/parametres` | L2 | 300 ms | à mesurer (ST-06, fin de semaine) |
+| `POST /api/v1/eclosions/parametres/catalogues` | E1 | 500 ms | à mesurer (ST-06, fin de semaine) |
+| `POST /api/v1/eclosions/parametres/signaux` | E1 | 500 ms | à mesurer (ST-06, fin de semaine) |
+| `GET /api/v1/patients/{patient}/expositions` | L2 | 300 ms | à mesurer (ST-03 bis, fin de semaine) |
+| `POST /api/v1/patients/{patient}/expositions` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |
+| `POST /api/v1/patients/{patient}/expositions/{exposition}/retrait` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |
+| `GET /api/v1/expositions/denominateurs` | L2 | 500 ms | à mesurer (ST-03 bis, fin de semaine) — agrégats SQL, période ≤ 366 jours |
+| `GET /api/v1/expositions/parametres` | L2 | 300 ms | à mesurer (ST-03 bis, fin de semaine) |
+| `POST /api/v1/expositions/parametres/catalogue` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |
+| `POST /api/v1/expositions/parametres/denombrements` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

@@ -48,6 +48,8 @@ export interface Page<T> {
   readonly elements: readonly T[];
   readonly page: number;
   readonly totalPages: number;
+  /** Nombre d'éléments de toutes les pages (indicateurs des maquettes). */
+  readonly total: number;
 }
 
 /** Saisie d'un portage ; une valeur vide est refusée par l'API sur son champ. */

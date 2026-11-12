@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
+import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import { useChangerEtat } from "../../application/cas-utilisation/useCommandesAcces";
 import { useRoles, useUtilisateurs } from "../../application/cas-utilisation/useLecturesAcces";
 import type { Utilisateur } from "../../domaine/modele/Acces";
@@ -27,13 +29,16 @@ function ModaleCourante({ modale, onFermer }: { readonly modale: Modale; readonl
 function ListeRoles() {
   const { t } = useTranslation();
   const roles = useRoles();
+  const liste = useListePaginee(roles.data ?? [], (role) => `${role.code} ${role.nom}`);
   if (roles.isPending) return <p role="status">{t("commun.chargement")}</p>;
   if (roles.isError) return <AlerteErreur erreur={roles.error} />;
   if (roles.data.length === 0) return <p>{t("identite.roles.aucun")}</p>;
   return (
-    <ul aria-label={t("identite.roles.titre")}>
-      {roles.data.map((role) => <li key={role.id}>{`${role.code} — ${role.nom} : ${role.permissions.join(", ")}`}</li>)}
-    </ul>
+    <NavigationListe liste={liste} total={roles.data.length}>
+      <ul aria-label={t("identite.roles.titre")}>
+        {liste.visibles.map((role) => <li key={role.id}>{`${role.code} — ${role.nom} : ${role.permissions.join(", ")}`}</li>)}
+      </ul>
+    </NavigationListe>
   );
 }
 

@@ -4,6 +4,7 @@ import {
   designerProgrammes, envoyerHl7, jetonSujet, nomUnique, patientDuDossier, publierDefinition, valeurDuCatalogue, valeurFixe,
   valeurUnique,
 } from "../src/api";
+import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST01BIS, ST03 } from "../src/donnees";
 
@@ -43,6 +44,7 @@ test.describe("ST-03 — définitions de surveillance et évaluation des résult
       await creation.getByLabel("Libellé (français)").fill(ST03.definition.libelle);
       await creation.getByLabel("Programme").selectOption({ label: `${ST03.programmes.valeur.code} — ${ST03.programmes.valeur.libelle}` });
       await creation.getByRole("button", { name: "Enregistrer la définition" }).click();
+      await filtrerListe(page, code);
       await page.getByRole("button", { name: `Rédiger une version de ${code}` }).click();
       const version = page.getByRole("dialog");
       await version.getByRole("checkbox", { name: `${ST01BIS.valeurs.organisme.code} — ${ST01BIS.valeurs.organisme.libelle}` }).check();
@@ -79,6 +81,7 @@ test.describe("ST-03 — définitions de surveillance et évaluation des résult
       const patient = await patientDuDossier(request, ST03.tenant, champs.dossier) ?? "";
       expect(await casDuPatient(request, ST03.tenant, { patient, definition })).toHaveLength(1);
       await page.reload();
+      await filtrerListe(page, code);
       await expect(page.getByRole("row").filter({ hasText: code }).getByRole("cell", { name: ST03.attendus.versionPubliee }))
         .toBeVisible();
       await verifierConformite(page);

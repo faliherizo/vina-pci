@@ -1,0 +1,35 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "catalogue": {
+    "code": "e2e-type-exposition",
+    "libelle": "Types d'exposition (E2E)"
+  },
+  "ventilateur": {
+    "code": "VENTILATEUR-E2E",
+    "libelle": "Ventilation mécanique"
+  },
+  "intervention": {
+    "code": "INTERVENTION-E2E",
+    "libelle": "Intervention chirurgicale"
+  },
+  "installation": {
+    "code": "E2E-EXP",
+    "nom": "Hôpital E2E (expositions)"
+  },
+  "connecteur": {
+    "code": "E2E-ADT-EXP"
+  },
+  "exposition": {
+    "debut": "2026-11-02T09:00",
+    "fin": "2026-11-05T07:00"
+  },
+  "periode": {
+    "debut": "2026-11-01",
+    "fin": "2026-11-30"
+  },
+  "attendus": {
+    "dejaRetiree": "Cette exposition est déjà retirée.",
+    "patientsJours": "Patients-jours",
+    "jours": "Jours-exposition"
+  }
+}

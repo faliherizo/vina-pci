@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1500" viewBox="0 0 1440 1500">
+<rect width="1440" height="1500" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="72" fill="#10243a"/>
+<text x="34" y="44" fill="#ffffff" font-size="23" font-family="Arial" font-weight="700">PCI • Espace de travail</text>
+<text x="40" y="120" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Éclosions</text>
+<text x="40" y="148" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">ST-06 • un signal de regroupement propose une investigation ; aucune éclosion n’est ouverte sans décision (règle 2)</text>
+<rect x="40" y="166" width="1360" height="150" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="68" y="200" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Signaux de regroupement (calculés à la lecture, règles du tenant)</text>
+<text x="68" y="236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">3 cas GASTRO — Gastroentérite à HULL en 2 jours</text>
+<rect x="68" y="250" width="420" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/><text x="80" y="278" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Ouvrir une éclosion pour GASTRO — Gastroentérite à HULL</text>
+<rect x="40" y="330" width="220" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/><text x="52" y="358" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Ouvrir une éclosion</text>
+<rect x="40" y="390" width="1360" height="330" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="68" y="424" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Registre des éclosions (paginé côté serveur, 10 par page)</text>
+<rect x="68" y="440" width="24" height="24" rx="4" fill="#ffffff" stroke="#7a8796"/>
+<text x="102" y="458" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Éclosions ouvertes seulement</text>
+<text x="68" y="500" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Numéro</text>
+<text x="260" y="500" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Catégorie</text>
+<text x="520" y="500" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Agent</text>
+<text x="760" y="500" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Installations</text>
+<text x="960" y="500" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Période</text>
+<text x="1260" y="500" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Cas</text>
+<text x="68" y="540" fill="#1d5fa8" font-size="14" font-family="Arial" font-weight="400">ECL-2026-014</text>
+<text x="260" y="540" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">COURTE-DUREE — Soins de courte durée</text>
+<text x="520" y="540" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">NOROVIRUS — Norovirus</text>
+<text x="760" y="540" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">HULL</text>
+<text x="960" y="540" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Ouverte depuis le 2026-03-01</text>
+<text x="1260" y="540" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">3</text>
+<text x="68" y="580" fill="#1d5fa8" font-size="14" font-family="Arial" font-weight="400">ECL-2026-009</text>
+<text x="260" y="580" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">LONGUE-DUREE — CHSLD</text>
+<text x="520" y="580" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Agent non identifié</text>
+<text x="760" y="580" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">GAT, MAN</text>
+<text x="960" y="580" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Du 2026-02-02 au 2026-02-20</text>
+<text x="1260" y="580" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">7</text>
+<rect x="68" y="640" width="170" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/><text x="80" y="668" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Page précédente</text>
+<text x="258" y="668" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Page 1 sur 2</text>
+<rect x="370" y="640" width="150" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/><text x="382" y="668" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Page suivante</text>
+<text x="40" y="770" fill="#10243a" font-size="22" font-family="Arial" font-weight="700">Fiche « Éclosion ECL-2026-014 » (/eclosions/:id)</text>
+<rect x="40" y="786" width="180" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/><text x="52" y="814" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Rattacher un cas</text>
+<rect x="232" y="786" width="380" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/><text x="244" y="814" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Ajuster les installations et les mesures</text>
+<rect x="624" y="786" width="200" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/><text x="636" y="814" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Clôturer l’éclosion</text>
+<rect x="40" y="846" width="660" height="300" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="68" y="880" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Ligne du temps (liste ordonnée)</text>
+<text x="68" y="916" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-03-01 — Début de l’éclosion</text>
+<text x="68" y="946" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-03-02 — Début d’un cas rattaché (Même unité, même semaine)</text>
+<text x="68" y="976" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-03-04 — Début d’un cas rattaché (Contact de chambre)</text>
+<text x="68" y="1006" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-03-04 — Début d’un cas rattaché (Même agent)</text>
+<rect x="740" y="846" width="660" height="300" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="768" y="880" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Courbe épidémique (cas par date de début)</text>
+<rect x="800" y="980" width="60" height="60" fill="#1d5fa8"/>
+<text x="800" y="1062" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">03-02</text>
+<rect x="890" y="1040" width="60" height="0" fill="#1d5fa8"/>
+<text x="890" y="1062" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">03-03</text>
+<rect x="980" y="920" width="60" height="120" fill="#1d5fa8"/>
+<text x="980" y="1062" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">03-04</text>
+<text x="768" y="1100" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Doublée d’un tableau « Cas par date de début » (jours sans cas compris)</text>
+<rect x="40" y="1166" width="1360" height="190" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="68" y="1200" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Cas rattachés (10 par page)</text>
+<text x="68" y="1236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Date de début</text>
+<text x="260" y="1236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Installations</text>
+<text x="440" y="1236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Justification</text>
+<text x="760" y="1236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Rattachement</text>
+<text x="1160" y="1236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Patient</text>
+<text x="68" y="1272" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-03-02</text>
+<text x="260" y="1272" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">HULL</text>
+<text x="440" y="1272" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Même unité, même semaine</text>
+<text x="760" y="1272" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Par conseillere-1 le 2026-03-04 10:12</text>
+<text x="1160" y="1272" fill="#1d5fa8" font-size="14" font-family="Arial" font-weight="400">Fiche du patient</text>
+<text x="68" y="1330" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Modales natives &lt;dialog&gt; : ouverture (numéro, catégorie, agent, début, lieux, mesures), rattachement (cas paginés + justification), clôture (date de fin).</text>
+<text x="40" y="1400" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Paramètres des éclosions (/administration/eclosions) : catalogues désignés (catégories, agents, mesures, programmes) et règles de signal par programme (seuil 2–50, fenêtre 1–14 jours).</text>
+<text x="40" y="1440" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Contrôles : axe-core sans violation dans chaque état, cibles ≥ 44 px, 390 / 768 / 1280 / 1680 px sans défilement horizontal ni superposition.</text>
+</svg>

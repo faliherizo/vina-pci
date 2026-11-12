@@ -24,8 +24,8 @@ function gateway() {
     [`${RACINE}/parametres`]: (corps?: unknown) => (corps === undefined ? PARAMETRES : undefined),
     [`${RACINE}/parametres/workflow/catalogues`]: () => undefined,
     [`${RACINE}/parametres/workflow/regles`]: () => undefined,
-    [`${RACINE}/cas?page=1&taille=20`]: () => ({ elements: [DETECTE, DECLARE], page: 1, totalPages: 1 }),
-    [`${RACINE}/cas?page=2&taille=20&patientId=p%2F1`]: () => ({ elements: [], page: 2, totalPages: 1 }),
+    [`${RACINE}/cas?page=1&taille=10`]: () => ({ elements: [DETECTE, DECLARE], page: 1, totalPages: 1 }),
+    [`${RACINE}/cas?page=2&taille=10&patientId=p%2F1`]: () => ({ elements: [], page: 2, totalPages: 1 }),
     [`${RACINE}/cas/c%2F1`]: () => ({ cas: DECLARE, decisions: [{ id: "x", departId: "e1", arriveeId: "e2", motifId: "m",
       auteur: "moi", decideLe: "2026-11-11T15:00:00Z" }, { id: "y", departId: "e2", arriveeId: "e1", motifId: "m", auteur: "moi",
       decideLe: "2026-11-11T16:00:00Z", numeroVersion: 3 }] }),
@@ -249,5 +249,23 @@ describe("SurveillanceGatewayHttp", () => {
 
     // Assert
     expect(installations).toEqual([{ id: "i-1", code: "HULL", nom: "Hull" }]);
+  });
+
+  it("rédige et relit un critère d'exposition avec son délai depuis le retrait (ST-03 bis)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      [`${RACINE}/definitions/d%2F2/versions`]: () => ({ numero: 1 }),
+      [`${RACINE}/definitions`]: () => [{ id: "d/2", code: "pav", libelles: { "fr-CA": "PAV" }, programmeId: "p", versions: [
+        { numero: 1, criteres: [{ type: "EXPOSITION", valeurs: ["x"], heures: 48, heuresRetrait: 24 }], auteur: "a" }] }],
+    });
+    const surveillance = new SurveillanceGatewayHttp(http);
+    await surveillance.rediger("d/2", [{ type: "EXPOSITION", valeurs: ["x"], heures: 48, heuresRetrait: 24 }]);
+
+    // Act
+    const [definition] = await surveillance.listerDefinitions();
+
+    // Assert
+    expect(http.appels[0]?.corps).toEqual({ criteres: [{ type: "EXPOSITION", valeurs: ["x"], heures: 48, heuresRetrait: 24 }] });
+    expect(definition?.versions[0]?.criteres).toEqual([{ type: "EXPOSITION", valeurs: ["x"], heures: 48, heuresRetrait: 24 }]);
   });
 });

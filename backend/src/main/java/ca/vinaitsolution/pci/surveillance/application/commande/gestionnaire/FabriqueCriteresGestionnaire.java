@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire;
 
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
 import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
 import ca.vinaitsolution.pci.surveillance.application.vue.CritereSaisiVue;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Critere;
@@ -19,7 +20,8 @@ import java.util.stream.Collectors;
 
 /**
  * Construit les critères saisis (ST-03, règle 6, CA-4) : type connu du code, valeurs du catalogue que le laboratoire a désigné
- * pour ce type (organismes, spécimens) ; jamais un type ni une valeur arbitraire.
+ * pour ce type (organismes, spécimens), ou que le tenant a désigné pour ses expositions (ST-03 bis) ; jamais un type ni une
+ * valeur arbitraire.
  */
 public class FabriqueCriteresGestionnaire {
 
@@ -27,10 +29,13 @@ public class FabriqueCriteresGestionnaire {
 
     private final CataloguesLaboratoire laboratoire;
     private final ValeursCatalogue catalogues;
+    private final RepertoireExpositions expositions;
 
-    public FabriqueCriteresGestionnaire(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues) {
+    public FabriqueCriteresGestionnaire(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues,
+                                        RepertoireExpositions expositions) {
         this.laboratoire = laboratoire;
         this.catalogues = catalogues;
+        this.expositions = expositions;
     }
 
     public Criteres criteres(LocataireId locataire, List<CritereSaisiVue> saisis) {
@@ -45,6 +50,9 @@ public class FabriqueCriteresGestionnaire {
             case SPECIMEN -> new Critere.Specimen(valeurs(locataire, laboratoire.catalogueSpecimens(locataire), saisi));
             case DELAI_ADMISSION -> new Critere.DelaiAdmission(saisi.heures()
                     .orElseThrow(() -> ValidationEchouee.surLeChamp("criteres", Critere.DELAI_INVALIDE)));
+            case EXPOSITION -> new Critere.Exposition(valeurs(locataire, expositions.catalogueTypes(locataire), saisi),
+                    saisi.heures().orElseThrow(() -> ValidationEchouee.surLeChamp("criteres", Critere.DELAI_INVALIDE)),
+                    saisi.heuresRetrait().orElseThrow(() -> ValidationEchouee.surLeChamp("criteres", Critere.DELAI_INVALIDE)));
         };
     }
 

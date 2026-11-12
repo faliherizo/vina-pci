@@ -20,10 +20,13 @@ Option 3.
   sans script ni style en ligne. Cible `production` sans jeton ; cible `demo` qui génère un **jeton de développement au
   démarrage** (jamais figé dans une image), réservée à la démonstration locale.
 - `e2e/Dockerfile` (Playwright à la version du projet) et `perf/Dockerfile` (JMeter 5.6.3 à empreinte SHA-512 vérifiée).
-- `docker-compose.yml` : profils `application`, `e2e`, `perf` ; `docker compose up -d postgres` reste le mode de développement.
+- `docker-compose.yml` : base, API et client démarrent sans profil (`docker compose up -d --build` déploie l'application
+  complète) ; l'outillage reste derrière les profils `e2e` et `perf` ; `docker compose up -d postgres` reste le mode de
+  développement. Révisé le 12 novembre 2026 : le profil `application` est retiré, car `docker compose up` sans profil ne
+  démarrait que la base.
 
 ## Conséquences
-- (+) Construction reproductible (`docker compose --profile application --profile e2e --profile perf build`) ; démonstration
+- (+) Construction reproductible (`docker compose --profile e2e --profile perf build`) ; démonstration
   complète sur 5182 (client) et 8093 (API) sans conflit avec les ports de développement.
 - (−) La cible `demo` accorde à tout visiteur les permissions du jeton généré : elle ne sort jamais du poste ; la cible
   `production` attend l'authentification OIDC (MT-02).

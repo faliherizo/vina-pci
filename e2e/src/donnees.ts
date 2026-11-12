@@ -7,6 +7,8 @@ import st01 from "../donnees/st01-messages.json" with { type: "json" };
 import st01bis from "../donnees/st01bis-resultats.json" with { type: "json" };
 import st04 from "../donnees/st04-parcours.json" with { type: "json" };
 import st05 from "../donnees/st05-portages.json" with { type: "json" };
+import st06 from "../donnees/st06-eclosions.json" with { type: "json" };
+import st03bis from "../donnees/st03bis-expositions.json" with { type: "json" };
 import st02 from "../donnees/st02-cas.json" with { type: "json" };
 import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
 import st13 from "../donnees/st13-patients.json" with { type: "json" };
@@ -279,6 +281,26 @@ exiger(st05.portage.debut < `${st04.moments.transfert.slice(0, 4)}-${st04.moment
 
 /** ST-05 — portage déclaré dans la fiche, transfert ADT (gabarits de ST-04) rejoué, alerte unique accusée dans la file. */
 export const ST05 = { ...st05, tenant: texte(st05.tenant, "tenant") };
+
+structureFixe(st06.installation, "installation");
+valeursAuGabarit(st06.patient.gabaritNam);
+valeursAuGabarit(st06.gabaritNumero);
+exiger(/^[A-Za-z0-9._-]{1,30}$/.test(st06.gabaritNumero.replace(/#/g, "0")), "gabaritNumero : 1 à 30 lettres, chiffres, . _ -");
+exiger(st06.regle.seuil >= 2 && st06.regle.seuil <= 50 && st06.regle.fenetreJours >= 1 && st06.regle.fenetreJours <= 14,
+  "regle : seuil 2 à 50, fenêtre 1 à 14 jours");
+exiger(st06.joursAvantDebutEclosion > st06.joursAvantCloture && st06.joursAvantCloture >= 1,
+  "la clôture refusée tombe après le début de l'éclosion et avant le cas du jour (CA-3)");
+
+structureFixe(st03bis.installation, "installation");
+exiger(st03bis.exposition.debut < st03bis.exposition.fin, "exposition : début avant la fin");
+exiger(st03bis.periode.debut <= st03bis.exposition.debut.slice(0, 10) && st03bis.exposition.fin.slice(0, 10) <= st03bis.periode.fin,
+  "la période des dénominateurs couvre l'exposition");
+
+/** ST-03 bis — paramétrage des expositions, déclaration et retrait dans la fiche, dénominateurs de la période. */
+export const ST03BIS = { ...st03bis, tenant: texte(st03bis.tenant, "tenant") };
+
+/** ST-06 — signal de regroupement, éclosion ouverte depuis le signal, cas rattaché, clôture refusée avant le dernier cas. */
+export const ST06 = { ...st06, tenant: texte(st06.tenant, "tenant") };
 
 /** Message HL7 du gabarit, champs remplacés ; segments séparés par CR (HL7 v2). */
 export function messageHl7(gabarit: GabaritHl7, champs: Readonly<Record<string, string>>): string {

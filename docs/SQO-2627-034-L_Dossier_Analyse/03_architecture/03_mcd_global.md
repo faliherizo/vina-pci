@@ -485,7 +485,8 @@ aucune suppression hors purge de rétention. Ils ne contiennent jamais la valeur
 | `parcours` | SEJOUR, MOUVEMENT |
 | `precaution` | PRECAUTION, PORTAGE |
 | `laboratoire` | RESULTAT_LABO |
-| `surveillance` | DEFINITION_SURVEILLANCE, VERSION_DEFINITION, CAS, DECISION_CAS, EXPOSITION |
+| `surveillance` | DEFINITION_SURVEILLANCE, VERSION_DEFINITION, CAS, DECISION_CAS |
+| `exposition` | EXPOSITION, PARAMETRES_EXPOSITION (ADR de ST-03 bis) |
 | `eclosion` | ECLOSION, CAS_ECLOSION, LIEU_ECLOSION, MESURE_ECLOSION |
 | `alerte` | ALERTE |
 | `integration` | CONNECTEUR, MESSAGE_ENTRANT, EXCEPTION_INTEGRATION, TRANSMISSION_SORTANTE |

@@ -42,7 +42,7 @@ export class IntegrationMemoire implements IntegrationGateway {
 
   listerExceptions(page: number): Promise<PageExceptions> {
     return Promise.resolve({ elements: this.exceptions.slice((page - 1) * 2, page * 2), page,
-      totalPages: Math.ceil(this.exceptions.length / 2) });
+      totalPages: Math.ceil(this.exceptions.length / 2), total: this.exceptions.length });
   }
 
   listerInstallations(): Promise<readonly InstallationEmettrice[]> {

@@ -15,11 +15,11 @@ function gateway() {
   const http = new ClientHttpFactice({
     [BASE]: (corps?: unknown) => (corps === undefined ? [{ id: "c/1", code: "pathogene", libelles: { "fr-CA": "Pathogènes" } }]
       : { id: "nouveau" }),
-    [`${BASE}/c%2F1/valeurs?page=2&taille=20`]: () => page(VALEUR),
+    [`${BASE}/c%2F1/valeurs?page=2&taille=10`]: () => page(VALEUR),
     [`${BASE}/c%2F1/valeurs?enVigueurLe=2026-11-10&taille=100`]: () => page(VALEUR),
     [`${BASE}/c%2F1/valeurs`]: () => ({ id: "v-2" }),
     [`${BASE}/c%2F1/valeurs/v%2F2/retrait`]: () => undefined,
-    [`${BASE}/c%2F1/correspondances?page=1&taille=20`]: () => page(CORRESPONDANCE),
+    [`${BASE}/c%2F1/correspondances?page=1&taille=10`]: () => page(CORRESPONDANCE),
     [`${BASE}/c%2F1/correspondances`]: () => ({ id: "k-2" }),
   });
   return { http, catalogues: new CataloguesGatewayHttp(http) };

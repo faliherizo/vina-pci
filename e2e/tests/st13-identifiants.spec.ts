@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { configurerType, creerPatient, masque, normaliser } from "../src/api";
+import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { ST13 } from "../src/donnees";
 
@@ -60,6 +61,7 @@ test.describe("ST-13 — identifiants patient", () => {
     test(`type ${type.code} : sensibilité ${type.sensibilite}, ${type.etat.toLowerCase()} (UI-33)`, async ({ page }) => {
       // Arrange
       await page.goto("/administration/types-identifiant");
+      await filtrerListe(page, type.libelle);
 
       // Act
       const ligne = page.getByRole("row").filter({ hasText: type.libelle });

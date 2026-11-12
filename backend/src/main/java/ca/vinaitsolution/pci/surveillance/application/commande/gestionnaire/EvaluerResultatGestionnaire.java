@@ -54,7 +54,7 @@ public class EvaluerResultatGestionnaire {
         LocataireId locataire = commande.locataire();
         ResultatHistoriqueVue resultat = commande.resultat();
         Optional<SejourRefVue> sejour = faits.sejour(locataire, resultat);
-        FaitsResultat constats = faits.faits(resultat, sejour);
+        FaitsResultat constats = faits.faits(locataire, resultat, sejour);
         Sujet sujet = new Sujet(new PatientRef(resultat.patient()),
                 sejour.map(trouve -> new InstallationRef(trouve.installationId())), resultat.preleveLe().toLocalDate());
         for (Definition definition : definitions.publiees(locataire)) {

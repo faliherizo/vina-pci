@@ -549,12 +549,96 @@ ST05 = plan("ST-05 — alertes porteurs émises aux admissions et transferts (po
 ])
 
 
+PARTAGE_ST06 = ("props.put('programmeSt06', vars.get('programmeSt06')); props.put('categorieSt06', vars.get('categorieSt06')); "
+                "props.put('mesureSt06', vars.get('mesureSt06')); props.put('installationSt06', vars.get('installationSt06'))")
+ECLOSIONS = "/api/v1/eclosions"
+ST06 = plan("ST-06 — éclosions : ouverture, rattachement justifié, fiche (courbe), clôture ; registre et signaux", [
+    preparation("Catalogues du tir (programmes, catégories, mesures), installation, désignations et règle de signal",
+                catalogue_du_tir("catalogueProgrammesSt06", "programmes-st06", "GASTRO", "programmeSt06")
+                + catalogue_du_tir("catalogueCategoriesSt06", "categories-st06", "COURTE-DUREE", "categorieSt06")
+                + catalogue_du_tir("catalogueMesuresSt06", "mesures-st06", "COHORTE", "mesureSt06")
+                + requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                          '{"code": "PERF-${__P(tir)}-ST06", "nom": "Installation de mesure ST-06", "activeDu": "2020-01-01"}',
+                          extraire("installationSt06", "$.id"))
+                + requete("POST /api/v1/surveillance/parametres", SURVEILLANCE + "/parametres", "204",
+                          '{"catalogueProgrammesId": "${catalogueProgrammesSt06}"}')
+                + requete("POST /api/v1/eclosions/parametres/catalogues", ECLOSIONS + "/parametres/catalogues", "204",
+                          '{"catalogueCategoriesId": "${catalogueCategoriesSt06}", "catalogueMesuresId": "${catalogueMesuresSt06}", '
+                          '"catalogueProgrammesId": "${catalogueProgrammesSt06}"}')
+                + requete("POST /api/v1/eclosions/parametres/signaux", ECLOSIONS + "/parametres/signaux", "204",
+                          '{"regles": [{"programmeId": "${programmeSt06}", "seuil": 3, "fenetreJours": 2}]}',
+                          script("Partage des identifiants du tir", PARTAGE_ST06))),
+    groupe("Conseillères PCI (une éclosion par itération : ouverture, cas rattaché, fiche, clôture)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Débuts des cas et justifications", "st06-eclosions.csv") + compteur("compteurEclosion")
+           + une_fois("Patient du fil",
+                      requete("POST /api/v1/patients", PATIENTS, "201",
+                              '{"nom": "PerfEclosion", "prenom": "Rose", "dateNaissance": "1958-04-11", '
+                              '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}',
+                              script("NAM unique du tir", NAM_UNIQUE) + extraire("patientSt06", "$.id")))
+           + requete("POST /api/v1/surveillance/cas", SURVEILLANCE + "/cas", "201",
+                     '{"patientId": "${patientSt06}", "programmeId": "${__P(programmeSt06)}", '
+                     '"installationId": "${__P(installationSt06)}", "debut": "${debut}"}', extraire("casSt06", "$.id"))
+           + requete("POST /api/v1/eclosions", ECLOSIONS, "201",
+                     '{"numero": "P${__P(tir)}-${__threadNum}-${compteurEclosion}", "categorieId": "${__P(categorieSt06)}", '
+                     '"debut": "2026-01-01", "lieux": ["${__P(installationSt06)}"], "mesures": ["${__P(mesureSt06)}"]}',
+                     extraire("eclosionSt06", "$.id"))
+           + requete("POST /api/v1/eclosions/{id}/cas", ECLOSIONS + "/${eclosionSt06}/cas", "204",
+                     '{"casId": "${casSt06}", "justification": "${justification}"}')
+           + requete("GET /api/v1/eclosions/{id}", ECLOSIONS + "/${eclosionSt06}", "200")
+           + requete("POST /api/v1/eclosions/{id}/perimetre", ECLOSIONS + "/${eclosionSt06}/perimetre", "204",
+                     '{"lieux": ["${__P(installationSt06)}"], "mesures": []}')
+           + requete("POST /api/v1/eclosions/{id}/cloture", ECLOSIONS + "/${eclosionSt06}/cloture", "204",
+                     '{"fin": "${__time(yyyy-MM-dd)}"}')),
+    groupe("Équipe PCI (registre, signaux, paramètres)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/eclosions", ECLOSIONS + "?taille=20", "200")
+           + requete("GET /api/v1/eclosions/signaux", ECLOSIONS + "/signaux", "200")
+           + requete("GET /api/v1/eclosions/parametres", ECLOSIONS + "/parametres", "200")),
+])
+
+
+PARTAGE_ST03BIS = ("props.put('ventilateurSt03bis', vars.get('ventilateurSt03bis')); "
+                   "props.put('installationSt03bis', vars.get('installationSt03bis'))")
+EXPOSITIONS = "/api/v1/expositions"
+ST03BIS = plan("ST-03 bis — expositions déclarées et retirées, dénominateurs d'une installation", [
+    preparation("Catalogue des types du tir, désigné, mode « jours » ; installation du tir",
+                catalogue_du_tir("catalogueTypesSt03bis", "types-st03bis", "VENTILATEUR", "ventilateurSt03bis")
+                + requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                          '{"code": "PERF-${__P(tir)}-ST03B", "nom": "Installation de mesure ST-03 bis", "activeDu": "2020-01-01"}',
+                          extraire("installationSt03bis", "$.id"))
+                + requete("POST /api/v1/expositions/parametres/catalogue", EXPOSITIONS + "/parametres/catalogue", "204",
+                          '{"catalogueTypesId": "${catalogueTypesSt03bis}"}')
+                + requete("POST /api/v1/expositions/parametres/denombrements", EXPOSITIONS + "/parametres/denombrements", "204",
+                          '{"denombrements": [{"typeId": "${ventilateurSt03bis}", "mode": "JOURS"}]}',
+                          script("Partage des identifiants du tir", PARTAGE_ST03BIS))),
+    groupe("Conseillères PCI (un patient par fil, une exposition par itération)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Débuts et fins des expositions", "st03bis-expositions.csv")
+           + une_fois("Patient du fil",
+                      requete("POST /api/v1/patients", PATIENTS, "201",
+                              '{"nom": "PerfExposition", "prenom": "Rose", "dateNaissance": "1958-04-11", '
+                              '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}',
+                              script("NAM unique du tir", NAM_UNIQUE) + extraire("patientSt03bis", "$.id")))
+           + requete("POST /api/v1/patients/{patient}/expositions", PATIENTS + "/${patientSt03bis}/expositions", "201",
+                     '{"typeId": "${__P(ventilateurSt03bis)}", "installationId": "${__P(installationSt03bis)}", "debut": "${debut}"}',
+                     extraire("expositionSt03bis", "$.id"))
+           + requete("POST /api/v1/patients/{patient}/expositions/{exposition}/retrait",
+                     PATIENTS + "/${patientSt03bis}/expositions/${expositionSt03bis}/retrait", "204", '{"fin": "${fin}"}')
+           + requete("GET /api/v1/patients/{patient}/expositions", PATIENTS + "/${patientSt03bis}/expositions?taille=10", "200")),
+    groupe("Équipe PCI (dénominateurs annuels, paramètres)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/expositions/denominateurs", EXPOSITIONS + "/denominateurs?installationId=${__P(installationSt03bis)}"
+                   "&debut=2026-01-01&fin=2026-10-31", "200")
+           + requete("GET /api/v1/expositions/parametres", EXPOSITIONS + "/parametres", "200")),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "st01bis.jmx").write_text(ST01BIS, encoding="utf-8")
     (PLANS / "st04.jmx").write_text(ST04, encoding="utf-8")
     (PLANS / "st03.jmx").write_text(ST03, encoding="utf-8")
     (PLANS / "st02.jmx").write_text(ST02, encoding="utf-8")
     (PLANS / "st05.jmx").write_text(ST05, encoding="utf-8")
+    (PLANS / "st06.jmx").write_text(ST06, encoding="utf-8")
+    (PLANS / "st03bis.jmx").write_text(ST03BIS, encoding="utf-8")
     (PLANS / "st01.jmx").write_text(ST01, encoding="utf-8")
     (PLANS / "mt07.jmx").write_text(MT07, encoding="utf-8")
     (PLANS / "mt01.jmx").write_text(MT01, encoding="utf-8")

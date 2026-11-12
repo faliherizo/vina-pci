@@ -1,8 +1,20 @@
-import { NavLink, Outlet, type RouteObject } from "react-router";
+import { Link, NavLink, Outlet, useMatches, type RouteObject } from "react-router";
 import { useTranslation } from "react-i18next";
 import { PageAlertes } from "../../alerte/ui/page/PageAlertes";
 import { PageParametresAlerte } from "../../alerte/ui/page/PageParametresAlerte";
 import { PagePortagesPatient } from "../../alerte/ui/page/PagePortagesPatient";
+import { PageEclosion } from "../../eclosion/ui/page/PageEclosion";
+import { PageEclosions } from "../../eclosion/ui/page/PageEclosions";
+import { PageParametresEclosion } from "../../eclosion/ui/page/PageParametresEclosion";
+import { IndicateurAlertesATraiter } from "../../alerte/ui/composant/IndicateursAlertes";
+import { PageIntrouvable } from "../../commun/ui/page/PageIntrouvable";
+import { PageTableauDeBord } from "../../commun/ui/page/PageTableauDeBord";
+import { IndicateurEclosionsOuvertes, IndicateurSignaux } from "../../eclosion/ui/composant/IndicateursEclosions";
+import { IndicateurExceptions } from "../../integration/ui/composant/IndicateursIntegration";
+import { IndicateurCasSuivis } from "../../surveillance/ui/composant/IndicateursCas";
+import { PageDenominateurs } from "../../exposition/ui/page/PageDenominateurs";
+import { PageExpositionsPatient } from "../../exposition/ui/page/PageExpositionsPatient";
+import { PageParametresExposition } from "../../exposition/ui/page/PageParametresExposition";
 import { PageAcces } from "../../identite/ui/page/PageAcces";
 import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
@@ -18,51 +30,115 @@ import { PageRecherchePatients } from "../../patient/ui/page/PageRecherchePatien
 import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
 import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentifiant";
 
-/** Gabarit : en-tête dans le flux (aucun élément fixe qui recouvrirait le contenu), navigation principale. */
+/** Groupe de la barre latérale des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
+interface Groupe {
+  readonly cle: string;
+  readonly liens: readonly { readonly chemin: string; readonly libelle: string }[];
+}
+
+const GROUPES: readonly Groupe[] = [
+  { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }] },
+  { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas" }, { chemin: "/administration/surveillance", libelle: "surveillance" },
+    { chemin: "/surveillance/denominateurs", libelle: "denominateurs" }] },
+  { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients" }, { chemin: "/alertes", libelle: "alertes" }] },
+  { cle: "eclosions", liens: [{ chemin: "/eclosions", libelle: "eclosions" }] },
+  { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration" },
+    { chemin: "/administration/laboratoire", libelle: "laboratoire" }] },
+  { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces" },
+    { chemin: "/administration/installations", libelle: "installations" }, { chemin: "/administration/catalogues", libelle: "catalogues" },
+    { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant" },
+    { chemin: "/administration/precautions", libelle: "precautions" }, { chemin: "/administration/alertes", libelle: "parametresAlertes" },
+    { chemin: "/administration/eclosions", libelle: "parametresEclosions" },
+    { chemin: "/administration/expositions", libelle: "parametresExpositions" }] },
+];
+
+/** Repères d'une route pour le fil d'Ariane : groupe de navigation et libellé de la vue. */
+interface Reperes {
+  readonly groupe: string;
+  readonly vue: string;
+}
+
+/** Seules les routes de ce fichier portent un `handle`, toujours des repères. */
+function estReperes(valeur: unknown): valeur is Reperes {
+  return valeur !== undefined;
+}
+
+/** Fil d'Ariane des maquettes : Accueil / groupe / vue courante (annoncée par `aria-current`). */
+function FilAriane() {
+  const { t } = useTranslation();
+  const reperes = useMatches().map((correspondance) => correspondance.handle).filter(estReperes).at(-1);
+  if (reperes === undefined) return null;
+  return (
+    <nav aria-label={t("application.filAriane")} className="fil-ariane">
+      <ol>
+        <li><Link to="/">{t("application.accueil")}</Link></li>
+        <li>{t(`application.groupe.${reperes.groupe}`)}</li>
+        <li aria-current="page">{t(`application.${reperes.vue}`)}</li>
+      </ol>
+    </nav>
+  );
+}
+
+/**
+ * Gabarit des maquettes : bandeau, barre latérale de navigation groupée, fil d'Ariane et contenu. Tout reste dans le flux
+ * (aucun élément fixe ni collant) : la barre latérale passe au-dessus du contenu sous 1024 px.
+ */
 function Gabarit() {
   const { t } = useTranslation();
   return (
     <>
-      <header>
+      <header className="bandeau">
         <p>{t("application.titre")}</p>
-        <nav aria-label={t("application.navigation")}>
-          <NavLink to="/patients">{t("application.patients")}</NavLink>{" "}
-          <NavLink to="/surveillance/cas">{t("application.cas")}</NavLink>{" "}
-          <NavLink to="/alertes">{t("application.alertes")}</NavLink>{" "}
-          <NavLink to="/administration/types-identifiant">{t("application.typesIdentifiant")}</NavLink>{" "}
-          <NavLink to="/administration/installations">{t("application.installations")}</NavLink>{" "}
-          <NavLink to="/administration/catalogues">{t("application.catalogues")}</NavLink>{" "}
-          <NavLink to="/administration/acces">{t("application.acces")}</NavLink>{" "}
-          <NavLink to="/administration/integration">{t("application.integration")}</NavLink>{" "}
-          <NavLink to="/administration/laboratoire">{t("application.laboratoire")}</NavLink>{" "}
-          <NavLink to="/administration/precautions">{t("application.precautions")}</NavLink>{" "}
-          <NavLink to="/administration/surveillance">{t("application.surveillance")}</NavLink>{" "}
-          <NavLink to="/administration/alertes">{t("application.parametresAlertes")}</NavLink>
-        </nav>
       </header>
-      <Outlet />
+      <div className="cadre">
+        <nav aria-label={t("application.navigation")} className="navigation-laterale">
+          {GROUPES.map((groupe) => (
+            <div key={groupe.cle}>
+              <p className="groupe-navigation" id={`groupe-${groupe.cle}`}>{t(`application.groupe.${groupe.cle}`)}</p>
+              <ul aria-labelledby={`groupe-${groupe.cle}`}>
+                {groupe.liens.map((lien) => (
+                  <li key={lien.chemin}><NavLink to={lien.chemin} end>{t(`application.${lien.libelle}`)}</NavLink></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="contenu">
+          <FilAriane />
+          <Outlet />
+        </div>
+      </div>
     </>
   );
 }
+
+const reperes = (groupe: string, vue: string): Reperes => ({ groupe, vue });
 
 export const routes: RouteObject[] = [
   {
     element: <Gabarit />,
     children: [
-      { path: "/", element: <PageRecherchePatients /> },
-      { path: "/patients", element: <PageRecherchePatients /> },
-      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageCasPatient /></>} /> },
-      { path: "/surveillance/cas", element: <PageRegistreCas /> },
-      { path: "/alertes", element: <PageAlertes /> },
-      { path: "/administration/alertes", element: <PageParametresAlerte /> },
-      { path: "/administration/types-identifiant", element: <PageTypesIdentifiant /> },
-      { path: "/administration/installations", element: <PageInstallations /> },
-      { path: "/administration/catalogues", element: <PageCatalogues /> },
-      { path: "/administration/acces", element: <PageAcces /> },
-      { path: "/administration/integration", element: <PageIntegration /> },
-      { path: "/administration/laboratoire", element: <PageLaboratoire /> },
-      { path: "/administration/precautions", element: <PagePrecautions /> },
-      { path: "/administration/surveillance", element: <PageSurveillance /> },
+      { path: "/", element: <PageTableauDeBord indicateurs={<><IndicateurCasSuivis /><IndicateurAlertesATraiter /><IndicateurEclosionsOuvertes />
+        <IndicateurSignaux /><IndicateurExceptions /></>} />, handle: reperes("ensemble", "tableauDeBord") },
+      { path: "/patients", element: <PageRecherchePatients />, handle: reperes("patients", "patients") },
+      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients") },
+      { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
+      { path: "/alertes", element: <PageAlertes />, handle: reperes("patients", "alertes") },
+      { path: "/administration/alertes", element: <PageParametresAlerte />, handle: reperes("administration", "parametresAlertes") },
+      { path: "/eclosions", element: <PageEclosions />, handle: reperes("eclosions", "eclosions") },
+      { path: "/eclosions/:id", element: <PageEclosion />, handle: reperes("eclosions", "eclosions") },
+      { path: "/administration/eclosions", element: <PageParametresEclosion />, handle: reperes("administration", "parametresEclosions") },
+      { path: "/administration/types-identifiant", element: <PageTypesIdentifiant />, handle: reperes("administration", "typesIdentifiant") },
+      { path: "/administration/installations", element: <PageInstallations />, handle: reperes("administration", "installations") },
+      { path: "/administration/catalogues", element: <PageCatalogues />, handle: reperes("administration", "catalogues") },
+      { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
+      { path: "/administration/integration", element: <PageIntegration />, handle: reperes("interoperabilite", "integration") },
+      { path: "/administration/laboratoire", element: <PageLaboratoire />, handle: reperes("interoperabilite", "laboratoire") },
+      { path: "/administration/precautions", element: <PagePrecautions />, handle: reperes("administration", "precautions") },
+      { path: "/administration/surveillance", element: <PageSurveillance />, handle: reperes("surveillance", "surveillance") },
+      { path: "/surveillance/denominateurs", element: <PageDenominateurs />, handle: reperes("surveillance", "denominateurs") },
+      { path: "/administration/expositions", element: <PageParametresExposition />, handle: reperes("administration", "parametresExpositions") },
+      { path: "*", element: <PageIntrouvable /> },
     ],
   },
 ];

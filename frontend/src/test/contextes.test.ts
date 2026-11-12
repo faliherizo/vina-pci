@@ -6,6 +6,8 @@ import { useIntegrationGateway } from "../integration/application/cas-utilisatio
 import { useLaboratoireGateway } from "../laboratoire/application/cas-utilisation/useLaboratoireGateway";
 import { useParcoursGateway } from "../parcours/application/cas-utilisation/useParcoursGateway";
 import { usePrecautionGateway } from "../precaution/application/cas-utilisation/usePrecautionGateway";
+import { useEclosionGateway } from "../eclosion/application/cas-utilisation/useEclosionGateway";
+import { useExpositionGateway } from "../exposition/application/cas-utilisation/useExpositionGateway";
 import { useAlerteGateway } from "../alerte/application/cas-utilisation/useAlerteGateway";
 import { useSurveillanceGateway } from "../surveillance/application/cas-utilisation/useSurveillanceGateway";
 import { useAccesGateway } from "../identite/application/cas-utilisation/useAccesGateway";
@@ -17,7 +19,9 @@ describe("contextes de composition", () => {
   it.each([["session", useSession], ["patients", usePatientGateway], ["types d'identifiant", useTypesIdentifiantGateway],
     ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
     ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["parcours", useParcoursGateway],
-    ["précautions", usePrecautionGateway], ["surveillance", useSurveillanceGateway], ["alertes", useAlerteGateway]])(
+    ["précautions", usePrecautionGateway], ["surveillance", useSurveillanceGateway], ["alertes", useAlerteGateway],
+    ["éclosions", useEclosionGateway],
+    ["expositions", useExpositionGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

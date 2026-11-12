@@ -18,11 +18,21 @@ public record ParametresSurveillanceVue(Optional<UUID> catalogueProgrammesId, Wo
         catalogues = List.copyOf(catalogues);
     }
 
-    /** Programmes (désignés ici), organismes et spécimens (désignés par le laboratoire), états et motifs (workflow). */
-    public record Valeurs(List<ValeurCatalogueVue> programmes, Laboratoire laboratoire, Workflow workflow) {
+    /**
+     * Programmes (désignés ici), organismes et spécimens (désignés par le laboratoire), états et motifs (workflow), types
+     * d'exposition (désignés dans le module exposition, ST-03 bis).
+     */
+    public record Valeurs(List<ValeurCatalogueVue> programmes, Laboratoire laboratoire, Workflow workflow,
+                          List<ValeurCatalogueVue> expositions) {
 
         public Valeurs {
             programmes = List.copyOf(programmes);
+            expositions = List.copyOf(expositions);
+        }
+
+        /** Valeurs sans type d'exposition désigné. */
+        public Valeurs(List<ValeurCatalogueVue> programmes, Laboratoire laboratoire, Workflow workflow) {
+            this(programmes, laboratoire, workflow, List.of());
         }
     }
 

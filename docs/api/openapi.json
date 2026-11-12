@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_14",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -142,7 +142,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -207,7 +207,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait" : {
       "post" : {
-        "operationId" : "retirer_1",
+        "operationId" : "retirer_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -275,7 +275,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -336,7 +336,7 @@
         "tags" : [ "parametres-alerte-controller" ]
       },
       "post" : {
-        "operationId" : "designer_5",
+        "operationId" : "designer_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -375,9 +375,381 @@
         "tags" : [ "alerte-controller" ]
       }
     },
+    "/api/v1/eclosions" : {
+      "get" : {
+        "operationId" : "lister_13",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "ouvertes",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseEclosionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "eclosion-controller" ]
+      },
+      "post" : {
+        "operationId" : "ouvrir",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EclosionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantEclosionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "ouverture-eclosion-controller" ]
+      }
+    },
+    "/api/v1/eclosions/parametres" : {
+      "get" : {
+        "operationId" : "lire_9",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresEclosionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-eclosion-controller" ]
+      }
+    },
+    "/api/v1/eclosions/parametres/catalogues" : {
+      "post" : {
+        "operationId" : "designer_6",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CataloguesEclosionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-eclosion-controller" ]
+      }
+    },
+    "/api/v1/eclosions/parametres/signaux" : {
+      "post" : {
+        "operationId" : "definir_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReglesSignalDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-eclosion-controller" ]
+      }
+    },
+    "/api/v1/eclosions/signaux" : {
+      "get" : {
+        "operationId" : "lister_20",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SignalReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "signal-eclosion-controller" ]
+      }
+    },
+    "/api/v1/eclosions/{id}" : {
+      "get" : {
+        "operationId" : "lire_8",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EclosionDetailReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "eclosion-controller" ]
+      }
+    },
+    "/api/v1/eclosions/{id}/cas" : {
+      "post" : {
+        "operationId" : "rattacher",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RattachementDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "suivi-eclosion-controller" ]
+      }
+    },
+    "/api/v1/eclosions/{id}/cloture" : {
+      "post" : {
+        "operationId" : "cloturer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClotureDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "suivi-eclosion-controller" ]
+      }
+    },
+    "/api/v1/eclosions/{id}/perimetre" : {
+      "post" : {
+        "operationId" : "ajuster",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PerimetreDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "perimetre-eclosion-controller" ]
+      }
+    },
+    "/api/v1/expositions/denominateurs" : {
+      "get" : {
+        "operationId" : "calculer",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "installationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DenominateursReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "denominateurs-controller" ]
+      }
+    },
+    "/api/v1/expositions/parametres" : {
+      "get" : {
+        "operationId" : "lire_7",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresExpositionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-exposition-controller" ]
+      }
+    },
+    "/api/v1/expositions/parametres/catalogue" : {
+      "post" : {
+        "operationId" : "designer_5",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CatalogueTypesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-exposition-controller" ]
+      }
+    },
+    "/api/v1/expositions/parametres/denombrements" : {
+      "post" : {
+        "operationId" : "definir_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DenombrementsDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-exposition-controller" ]
+      }
+    },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_11",
         "responses" : {
           "200" : {
             "content" : {
@@ -461,7 +833,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -512,7 +884,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -577,7 +949,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -700,7 +1072,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -901,7 +1273,7 @@
     },
     "/api/v1/patients/{id}/precautions" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -944,7 +1316,7 @@
         "tags" : [ "precaution-controller" ]
       },
       "post" : {
-        "operationId" : "declarer_2",
+        "operationId" : "declarer_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1019,7 +1391,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1064,7 +1436,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1090,6 +1462,124 @@
           }
         },
         "tags" : [ "sejour-controller" ]
+      }
+    },
+    "/api/v1/patients/{patient}/expositions" : {
+      "get" : {
+        "operationId" : "lister_8",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseExpositionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "exposition-controller" ]
+      },
+      "post" : {
+        "operationId" : "declarer_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpositionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantExpositionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "exposition-controller" ]
+      }
+    },
+    "/api/v1/patients/{patient}/expositions/{exposition}/retrait" : {
+      "post" : {
+        "operationId" : "retirer_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "exposition",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetraitDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "retrait-exposition-controller" ]
       }
     },
     "/api/v1/patients/{patient}/portages" : {
@@ -2374,6 +2864,41 @@
           }
         }
       },
+      "CasRattacheReponse" : {
+        "type" : "object",
+        "properties" : {
+          "casId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "justification" : {
+            "type" : "string"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rattacheLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "rattachePar" : {
+            "type" : "string"
+          }
+        }
+      },
       "CasReponse" : {
         "type" : "object",
         "properties" : {
@@ -2436,6 +2961,42 @@
         }
       },
       "CatalogueDisponibleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "CatalogueEclosionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "CatalogueExpositionReponse" : {
         "type" : "object",
         "properties" : {
           "code" : {
@@ -2525,6 +3086,36 @@
           }
         }
       },
+      "CatalogueTypesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueTypesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CataloguesEclosionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueAgentsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueCategoriesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueMesuresId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueProgrammesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "CataloguesWorkflowDemande" : {
         "type" : "object",
         "properties" : {
@@ -2535,6 +3126,15 @@
           "catalogueMotifsId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "ClotureDemande" : {
+        "type" : "object",
+        "properties" : {
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
           }
         }
       },
@@ -2613,6 +3213,10 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "heuresRetrait" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "type" : {
             "type" : "string"
           },
@@ -2629,6 +3233,10 @@
         "type" : "object",
         "properties" : {
           "heures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "heuresRetrait" : {
             "type" : "integer",
             "format" : "int32"
           },
@@ -2729,6 +3337,84 @@
           }
         }
       },
+      "DenombrementDemande" : {
+        "type" : "object",
+        "properties" : {
+          "mode" : {
+            "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "DenombrementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "mode" : {
+            "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "DenombrementsDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denombrements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DenombrementDemande"
+            }
+          }
+        }
+      },
+      "DenominateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "mode" : {
+            "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "DenominateursReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "patientsJours" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "valeurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DenominateurReponse"
+            }
+          }
+        }
+      },
       "DesignationAlerteDemande" : {
         "type" : "object",
         "properties" : {
@@ -2813,6 +3499,176 @@
           }
         }
       },
+      "EclosionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "agentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lieux" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "mesures" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EclosionDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CasRattacheReponse"
+            }
+          },
+          "clotureeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "clotureePar" : {
+            "type" : "string"
+          },
+          "courbe" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PointCourbeReponse"
+            }
+          },
+          "eclosion" : {
+            "$ref" : "#/components/schemas/EclosionReponse"
+          },
+          "mesures" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "ouverteLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "ouvertePar" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "EclosionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "agentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lieux" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "nombreCas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExpositionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ExpositionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "declareLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "declarePar" : {
+            "type" : "string"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "provenance" : {
+            "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "FermetureInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -2841,6 +3697,24 @@
         }
       },
       "IdentifiantDefinitionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "IdentifiantEclosionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "IdentifiantExpositionReponse" : {
         "type" : "object",
         "properties" : {
           "id" : {
@@ -3439,6 +4313,60 @@
           }
         }
       },
+      "PageReponseEclosionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EclosionReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseExpositionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExpositionReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseLocataireReponse" : {
         "type" : "object",
         "properties" : {
@@ -3686,6 +4614,90 @@
           }
         }
       },
+      "ParametresEclosionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "agents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurEclosionReponse"
+            }
+          },
+          "catalogueAgentsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueCategoriesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueMesuresId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueProgrammesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogueEclosionReponse"
+            }
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurEclosionReponse"
+            }
+          },
+          "mesures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurEclosionReponse"
+            }
+          },
+          "programmes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurEclosionReponse"
+            }
+          },
+          "regles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RegleSignalReponse"
+            }
+          }
+        }
+      },
+      "ParametresExpositionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueTypesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogueExpositionReponse"
+            }
+          },
+          "denombrements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DenombrementReponse"
+            }
+          },
+          "types" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurExpositionReponse"
+            }
+          }
+        }
+      },
       "ParametresLaboratoireReponse" : {
         "type" : "object",
         "properties" : {
@@ -3847,6 +4859,38 @@
           }
         }
       },
+      "PerimetreDemande" : {
+        "type" : "object",
+        "properties" : {
+          "lieux" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "mesures" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
+      "PointCourbeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PortageDemande" : {
         "type" : "object",
         "properties" : {
@@ -3942,6 +4986,18 @@
           }
         }
       },
+      "RattachementDemande" : {
+        "type" : "object",
+        "properties" : {
+          "casId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "justification" : {
+            "type" : "string"
+          }
+        }
+      },
       "ReceptionReponse" : {
         "type" : "object",
         "properties" : {
@@ -3979,6 +5035,51 @@
           },
           "tri" : {
             "type" : "string"
+          }
+        }
+      },
+      "RegleSignalDemande" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "RegleSignalReponse" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ReglesSignalDemande" : {
+        "type" : "object",
+        "properties" : {
+          "regles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RegleSignalDemande"
+            }
           }
         }
       },
@@ -4039,6 +5140,15 @@
             "items" : {
               "$ref" : "#/components/schemas/VersionResultatReponse"
             }
+          }
+        }
+      },
+      "RetraitDemande" : {
+        "type" : "object",
+        "properties" : {
+          "fin" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -4128,6 +5238,34 @@
           "uniteCouranteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "SignalReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -4347,6 +5485,48 @@
           }
         }
       },
+      "ValeurEclosionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ValeurExpositionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "ValeurPrecautionReponse" : {
         "type" : "object",
         "properties" : {
@@ -4393,6 +5573,12 @@
         "type" : "object",
         "properties" : {
           "etats" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          },
+          "expositions" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ValeurSurveillanceReponse"

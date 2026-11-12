@@ -23,5 +23,7 @@ describe("creerDependances", () => {
     expect(dependances.precaution).toBeDefined();
     expect(dependances.surveillance).toBeDefined();
     expect(dependances.alerte).toBeDefined();
+    expect(dependances.eclosion).toBeDefined();
+    expect(dependances.exposition).toBeDefined();
   });
 });

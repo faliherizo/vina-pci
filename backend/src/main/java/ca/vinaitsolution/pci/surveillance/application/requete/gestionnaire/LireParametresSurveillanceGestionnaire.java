@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire;
 
 import ca.vinaitsolution.pci.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
 import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
 import ca.vinaitsolution.pci.surveillance.application.requete.LireParametresSurveillanceRequete;
 import ca.vinaitsolution.pci.surveillance.application.vue.DecisionCasVue;
@@ -17,18 +18,23 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-/** Paramètres de surveillance et valeurs proposées : programmes, organismes, spécimens, états et motifs (référentiels bornés). */
+/**
+ * Paramètres de surveillance et valeurs proposées : programmes, organismes, spécimens, états, motifs et types d'exposition
+ * (référentiels bornés).
+ */
 public class LireParametresSurveillanceGestionnaire {
 
     private final ParametresSurveillanceRepository parametres;
     private final ValeursCatalogue catalogues;
     private final CataloguesLaboratoire laboratoire;
+    private final RepertoireExpositions expositions;
 
     public LireParametresSurveillanceGestionnaire(ParametresSurveillanceRepository parametres, ValeursCatalogue catalogues,
-                                                  CataloguesLaboratoire laboratoire) {
+                                                  CataloguesLaboratoire laboratoire, RepertoireExpositions expositions) {
         this.parametres = parametres;
         this.catalogues = catalogues;
         this.laboratoire = laboratoire;
+        this.expositions = expositions;
     }
 
     @ReferentielBorne
@@ -41,7 +47,7 @@ public class LireParametresSurveillanceGestionnaire {
                 new ParametresSurveillanceVue.Laboratoire(valeurs(locataire, laboratoire.catalogueOrganismes(locataire)),
                         valeurs(locataire, laboratoire.catalogueSpecimens(locataire))),
                 new ParametresSurveillanceVue.Workflow(valeurs(locataire, texte(workflow.etats())),
-                        valeurs(locataire, texte(workflow.motifs())))));
+                        valeurs(locataire, texte(workflow.motifs()))), valeurs(locataire, expositions.catalogueTypes(locataire))));
     }
 
     private static ParametresSurveillanceVue.WorkflowVue vue(WorkflowCas workflow) {

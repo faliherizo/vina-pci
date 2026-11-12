@@ -21,6 +21,10 @@ import type { PrecautionGateway } from "../precaution/application/port/Precautio
 import { PrecautionMemoire } from "./PrecautionMemoire";
 import type { AlerteGateway } from "../alerte/application/port/AlerteGateway";
 import { AlerteMemoire } from "./AlerteMemoire";
+import type { EclosionGateway } from "../eclosion/application/port/EclosionGateway";
+import { EclosionMemoire } from "./EclosionMemoire";
+import type { ExpositionGateway } from "../exposition/application/port/ExpositionGateway";
+import { ExpositionMemoire } from "./ExpositionMemoire";
 import type { SurveillanceGateway } from "../surveillance/application/port/SurveillanceGateway";
 import { SurveillanceMemoire } from "./SurveillanceMemoire";
 import type { CataloguesGateway } from "../referentiel/application/port/CataloguesGateway";
@@ -43,6 +47,8 @@ interface Options {
   readonly precaution?: PrecautionGateway;
   readonly surveillance?: SurveillanceGateway;
   readonly alerte?: AlerteGateway;
+  readonly eclosion?: EclosionGateway;
+  readonly exposition?: ExpositionGateway;
   readonly langue?: string;
 }
 
@@ -52,7 +58,7 @@ function defauts() {
     session: SESSION, patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
     organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), parcours: new ParcoursMemoire(),
-    precaution: new PrecautionMemoire(), surveillance: new SurveillanceMemoire(), alerte: new AlerteMemoire(),
+    precaution: new PrecautionMemoire(), surveillance: new SurveillanceMemoire(), alerte: new AlerteMemoire(), eclosion: new EclosionMemoire(), exposition: new ExpositionMemoire(),
   };
 }
 

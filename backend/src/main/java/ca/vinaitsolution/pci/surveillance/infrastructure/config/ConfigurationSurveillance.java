@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.surveillance.infrastructure.config;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
 import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
 import ca.vinaitsolution.pci.laboratoire.application.port.HistoriqueResultats;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
@@ -44,13 +45,14 @@ import org.springframework.context.annotation.Configuration;
 public class ConfigurationSurveillance {
 
     @Bean
-    FabriqueCriteresGestionnaire fabriqueCriteresGestionnaire(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues) {
-        return new FabriqueCriteresGestionnaire(laboratoire, catalogues);
+    FabriqueCriteresGestionnaire fabriqueCriteresGestionnaire(CataloguesLaboratoire laboratoire, ValeursCatalogue catalogues,
+                                                              RepertoireExpositions expositions) {
+        return new FabriqueCriteresGestionnaire(laboratoire, catalogues, expositions);
     }
 
     @Bean
-    FaitsResultatGestionnaire faitsResultatGestionnaire(RepertoireSejours sejours) {
-        return new FaitsResultatGestionnaire(sejours);
+    FaitsResultatGestionnaire faitsResultatGestionnaire(RepertoireSejours sejours, RepertoireExpositions expositions) {
+        return new FaitsResultatGestionnaire(sejours, expositions);
     }
 
     @Bean
@@ -97,8 +99,9 @@ public class ConfigurationSurveillance {
     @Bean
     LireParametresSurveillanceGestionnaire lireParametresSurveillanceGestionnaire(ParametresSurveillanceRepository parametres,
                                                                                   ValeursCatalogue catalogues,
-                                                                                  CataloguesLaboratoire laboratoire) {
-        return new LireParametresSurveillanceGestionnaire(parametres, catalogues, laboratoire);
+                                                                                  CataloguesLaboratoire laboratoire,
+                                                                                  RepertoireExpositions expositions) {
+        return new LireParametresSurveillanceGestionnaire(parametres, catalogues, laboratoire, expositions);
     }
 
     @Bean

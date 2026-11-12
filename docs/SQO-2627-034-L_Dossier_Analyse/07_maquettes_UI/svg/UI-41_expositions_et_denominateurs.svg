@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1080" viewBox="0 0 1440 1080">
+<rect width="1440" height="1080" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" fill="#10243a"/>
+<text x="24" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="0" y="60" width="256" height="1020" fill="#10243a"/>
+<text x="24" y="100" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">VUE D’ENSEMBLE</text>
+<text x="24" y="126" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Tableau de bord</text>
+<text x="24" y="162" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">SURVEILLANCE</text>
+<text x="24" y="188" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Registre des cas</text>
+<text x="24" y="214" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Définitions de surveillance</text>
+<text x="24" y="240" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Dénominateurs</text>
+<text x="24" y="276" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PATIENTS</text>
+<text x="24" y="302" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Recherche patient</text>
+<text x="24" y="328" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Alertes porteurs BMR</text>
+<text x="24" y="364" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ADMINISTRATION</text>
+<text x="24" y="390" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Paramètres des expositions</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Accueil  /  Surveillance  /  Dénominateurs</text>
+<text x="288" y="130" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Dénominateurs</text>
+<text x="288" y="158" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">ST-03 bis • patients-jours et expositions d’une installation sur une période (≤ 366 jours) ; jour de début compté, jour de fin non compté</text>
+<rect x="288" y="176" width="1120" height="120" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="312" y="206" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Installation</text>
+<rect x="312" y="214" width="300" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="324" y="242" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">HULL — Hôpital de Hull</text>
+<text x="640" y="206" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Premier jour</text>
+<rect x="640" y="214" width="180" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="652" y="242" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-03-01</text>
+<text x="840" y="206" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Dernier jour</text>
+<rect x="840" y="214" width="180" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="852" y="242" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-03-31</text>
+<rect x="1040" y="214" width="120" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/><text x="1052" y="242" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Calculer</text>
+<rect x="288" y="316" width="1120" height="210" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="312" y="348" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Dénominateurs de la période</text>
+<text x="312" y="384" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Dénominateur</text>
+<text x="760" y="384" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Mode</text>
+<text x="1060" y="384" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Valeur</text>
+<text x="312" y="420" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Patients-jours</text>
+<text x="760" y="420" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Jours-exposition</text>
+<text x="1060" y="420" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">412</text>
+<text x="312" y="456" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">VENTILATEUR — Ventilation mécanique</text>
+<text x="760" y="456" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Jours-exposition</text>
+<text x="1060" y="456" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">37</text>
+<text x="312" y="492" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">INTERVENTION — Intervention chirurgicale</text>
+<text x="760" y="492" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Nombre d’expositions</text>
+<text x="1060" y="492" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">18</text>
+<text x="288" y="570" fill="#10243a" font-size="22" font-family="Arial" font-weight="700">Fiche patient — section « Expositions »</text>
+<rect x="288" y="586" width="1120" height="210" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<rect x="312" y="606" width="240" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/><text x="324" y="634" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Déclarer une exposition</text>
+<text x="312" y="680" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="700">Type d’exposition</text>
+<text x="640" y="680" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="700">Installation</text>
+<text x="800" y="680" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="700">Période</text>
+<text x="1120" y="680" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="700">Provenance</text>
+<text x="1230" y="680" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="700">Actions</text>
+<text x="312" y="716" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">VENTILATEUR — Ventilation mécanique</text>
+<text x="640" y="716" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">HULL</text>
+<text x="800" y="716" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">En place depuis le 2026-03-10 09:00</text>
+<text x="1120" y="716" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Saisie</text>
+<text x="1230" y="716" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="400">Retirer l’exposition …</text>
+<text x="312" y="752" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">INTERVENTION — Intervention chirurgicale</text>
+<text x="640" y="752" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">HULL</text>
+<text x="800" y="752" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Du 2026-03-02 08:00 au 2026-03-02 11:00</text>
+<text x="1120" y="752" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Saisie</text>
+<text x="1230" y="752" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="400"></text>
+<text x="288" y="840" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Paramètres des expositions (/administration/expositions) : catalogue des types désigné ; mode par type : Jours-exposition, Nombre d’expositions ou Non dénombré.</text>
+<text x="288" y="870" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Définitions de surveillance : critère « Exposition » (types, durée minimale avant le prélèvement, délai maximal depuis le retrait) dans la rédaction d’une version.</text>
+<text x="288" y="900" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Cible : UI-05 (surveillance des procédures) et UI-21 ; taux par secteur : ST-08. Contrôles : axe-core sans violation, 390 / 768 / 1280 / 1680 px.</text>
+</svg>

@@ -1,7 +1,8 @@
 export interface CritereDto {
-  readonly type: "ORGANISME" | "SPECIMEN" | "DELAI_ADMISSION";
+  readonly type: "ORGANISME" | "SPECIMEN" | "DELAI_ADMISSION" | "EXPOSITION";
   readonly valeurs: readonly string[];
   readonly heures?: number | null;
+  readonly heuresRetrait?: number | null;
 }
 
 export interface VersionDto {
@@ -42,6 +43,7 @@ export interface ParametresSurveillanceDto {
     readonly specimens: readonly ValeurDto[];
     readonly etats: readonly ValeurDto[];
     readonly motifs: readonly ValeurDto[];
+    readonly expositions?: readonly ValeurDto[];
   };
 }
 
@@ -62,6 +64,7 @@ export interface PageCasDto {
   readonly elements: readonly CasDto[];
   readonly page: number;
   readonly totalPages: number;
+  readonly total: number;
 }
 
 export interface DetailCasDto {

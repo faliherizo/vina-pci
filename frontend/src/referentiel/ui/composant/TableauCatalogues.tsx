@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
+import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import type { Catalogue } from "../../domaine/modele/Catalogue";
 
@@ -11,8 +13,10 @@ interface Proprietes {
 /** Catalogues du tenant ; chaque action nomme le catalogue visé (noms accessibles distincts). */
 export function TableauCatalogues({ catalogues, onValeurs, onCorrespondances }: Proprietes) {
   const { t, i18n } = useTranslation();
+  const liste = useListePaginee(catalogues, (catalogue) => `${catalogue.code} ${libelleTraduit(catalogue.libelles, i18n.language, catalogue.code)}`);
   return (
-    <table>
+    <NavigationListe liste={liste} total={catalogues.length}>
+      <table>
       <thead>
         <tr>
           <th scope="col">{t("referentiel.catalogues.colonne.catalogue")}</th>
@@ -20,7 +24,7 @@ export function TableauCatalogues({ catalogues, onValeurs, onCorrespondances }: 
         </tr>
       </thead>
       <tbody>
-        {catalogues.map((catalogue) => (
+        {liste.visibles.map((catalogue) => (
           <tr key={catalogue.id}>
             <td>{`${catalogue.code} — ${libelleTraduit(catalogue.libelles, i18n.language, catalogue.code)}`}</td>
             <td>
@@ -37,5 +41,6 @@ export function TableauCatalogues({ catalogues, onValeurs, onCorrespondances }: 
         ))}
       </tbody>
     </table>
+    </NavigationListe>
   );
 }

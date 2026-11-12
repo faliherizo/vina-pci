@@ -1,8 +1,8 @@
 import type { CriteresRecherche, EtatIdentite, FichePatient, PagePatients, PatientResume } from "../../domaine/modele/Patient";
 import type { PagePatientsDto, PatientDto, PatientResumeDto } from "../dto/PatientDto";
+import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const ETATS: readonly EtatIdentite[] = ["PROVISOIRE", "CONFIRMEE", "FUSIONNEE"];
-const TAILLE_PAGE = 20;
 
 export function versPatientResume(dto: PatientResumeDto): PatientResume {
   const etatIdentite = ETATS.find((etat) => etat === dto.etatIdentite) ?? "PROVISOIRE";

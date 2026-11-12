@@ -12,10 +12,10 @@ import {
   versCas, versDefinition, versDemandeCriteres, versDemandeDecision, versDemandeDefinition, versDemandeSaisie, versDetailCas,
   versParametres,
 } from "../mappeur/mappeurSurveillance";
+import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const SURVEILLANCE = "/api/v1/surveillance";
 const CAS = `${SURVEILLANCE}/cas`;
-const TAILLE_PAGE = 20;
 
 function definitionDe(id: string): string {
   return `${SURVEILLANCE}/definitions/${encodeURIComponent(id)}`;
@@ -66,7 +66,7 @@ export class SurveillanceGatewayHttp implements SurveillanceGateway {
   async listerCas(page: number, patient: string | null): Promise<PageCas> {
     const filtre = patient === null ? "" : `&patientId=${encodeURIComponent(patient)}`;
     const dto = await this.http.lire<PageCasDto>(`${CAS}?page=${String(page)}&taille=${String(TAILLE_PAGE)}${filtre}`);
-    return { elements: dto.elements.map(versCas), page: dto.page, totalPages: dto.totalPages };
+    return { elements: dto.elements.map(versCas), page: dto.page, totalPages: dto.totalPages, total: dto.total };
   }
 
   async lireCas(id: string): Promise<DetailCas> {

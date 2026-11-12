@@ -47,8 +47,8 @@ public class SurveillancePersistanceMappeur {
 
     private final JsonMapper json;
 
-    /** Forme stockée d'un critère : type, valeurs de catalogue triées, seuil en heures. */
-    record CritereJson(String type, List<UUID> valeurs, Integer heures) {
+    /** Forme stockée d'un critère : type, valeurs de catalogue triées, seuil en heures, délai depuis le retrait (exposition). */
+    record CritereJson(String type, List<UUID> valeurs, Integer heures, Integer heuresRetrait) {
     }
 
     /** Forme stockée des règles du workflow : état initial et transitions triées. */
@@ -84,7 +84,8 @@ public class SurveillancePersistanceMappeur {
         return new DefinitionVue(jpa.id(), jpa.code(), json.readValue(jpa.libelles(), LIBELLES), jpa.programmeId(),
                 jpa.versions().stream().map(version -> new DefinitionVue.VersionVue(version.numero(),
                         lus(version.criteres()).stream().map(critere -> new CritereSaisiVue(critere.type(), critere.valeurs(),
-                                Optional.ofNullable(critere.heures()))).toList(), version.auteur(),
+                                Optional.ofNullable(critere.heures()), Optional.ofNullable(critere.heuresRetrait()))).toList(),
+                        version.auteur(),
                         Optional.ofNullable(version.effetDu()), Optional.ofNullable(version.approbateur()))).toList());
     }
 
@@ -129,6 +130,7 @@ public class SurveillancePersistanceMappeur {
             case ORGANISME -> new Critere.Organisme(valeurs(stocke));
             case SPECIMEN -> new Critere.Specimen(valeurs(stocke));
             case DELAI_ADMISSION -> new Critere.DelaiAdmission(stocke.heures());
+            case EXPOSITION -> new Critere.Exposition(valeurs(stocke), stocke.heures(), stocke.heuresRetrait());
         };
     }
 
@@ -138,9 +140,11 @@ public class SurveillancePersistanceMappeur {
 
     private static List<CritereJson> stockes(Criteres criteres) {
         return criteres.liste().stream().map(critere -> switch (critere) {
-            case Critere.Organisme organisme -> new CritereJson(critere.type().name(), tries(organisme.organismes()), null);
-            case Critere.Specimen specimen -> new CritereJson(critere.type().name(), tries(specimen.specimens()), null);
-            case Critere.DelaiAdmission delai -> new CritereJson(critere.type().name(), List.of(), delai.heuresMinimum());
+            case Critere.Organisme organisme -> new CritereJson(critere.type().name(), tries(organisme.organismes()), null, null);
+            case Critere.Specimen specimen -> new CritereJson(critere.type().name(), tries(specimen.specimens()), null, null);
+            case Critere.DelaiAdmission delai -> new CritereJson(critere.type().name(), List.of(), delai.heuresMinimum(), null);
+            case Critere.Exposition exposition -> new CritereJson(critere.type().name(), tries(exposition.types()),
+                    exposition.heuresMinimum(), exposition.heuresDepuisRetrait());
         }).toList();
     }
 

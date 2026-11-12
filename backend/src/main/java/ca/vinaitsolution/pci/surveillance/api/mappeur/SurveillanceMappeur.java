@@ -26,13 +26,14 @@ public final class SurveillanceMappeur {
     public static List<CritereSaisiVue> criteres(List<CritereDemande> demandes) {
         return Objects.requireNonNullElse(demandes, List.<CritereDemande>of()).stream().map(demande -> new CritereSaisiVue(
                 Objects.requireNonNullElse(demande.type(), ""), Objects.requireNonNullElse(demande.valeurs(), List.of()),
-                Optional.ofNullable(demande.heures()))).toList();
+                Optional.ofNullable(demande.heures()), Optional.ofNullable(demande.heuresRetrait()))).toList();
     }
 
     public static DefinitionReponse definition(DefinitionVue vue) {
         return new DefinitionReponse(vue.id(), vue.code(), vue.libelles(), vue.programmeId(), vue.versions().stream()
                 .map(version -> new VersionReponse(version.numero(), version.criteres().stream()
-                        .map(critere -> new CritereReponse(critere.type(), critere.valeurs(), critere.heures().orElse(null))).toList(),
+                        .map(critere -> new CritereReponse(critere.type(), critere.valeurs(), critere.heures().orElse(null),
+                                critere.heuresRetrait().orElse(null))).toList(),
                         version.auteur(), version.effetDu().orElse(null), version.approbateur().orElse(null))).toList());
     }
 
@@ -47,7 +48,8 @@ public final class SurveillanceMappeur {
                         catalogue.libelles())).toList(),
                 new ParametresSurveillanceReponse.Valeurs(valeurs(vue.valeurs().programmes()),
                         valeurs(vue.valeurs().laboratoire().organismes()), valeurs(vue.valeurs().laboratoire().specimens()),
-                        valeurs(vue.valeurs().workflow().etats()), valeurs(vue.valeurs().workflow().motifs())));
+                        valeurs(vue.valeurs().workflow().etats()), valeurs(vue.valeurs().workflow().motifs()),
+                        valeurs(vue.valeurs().expositions())));
     }
 
     private static List<ValeurSurveillanceReponse> valeurs(List<ValeurCatalogueVue> valeurs) {

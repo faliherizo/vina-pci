@@ -45,9 +45,11 @@ cd backend  && outils/jeton-dev.sh [tenant] [permissions]       # jeton HS256 de
 cd frontend && npm run verifier                                 # ESLint (frontières) + tsc + tests + couverture
 cd frontend && VITE_JETON_DEVELOPPEMENT=$(../backend/outils/jeton-dev.sh) npm run dev
 cd e2e      && npm install && npx playwright install && npm test
-docker compose --profile application --profile e2e --profile perf build   # toutes les images (ADR 0010)
-docker compose --profile application up -d                      # pile de démonstration : client 5182, API 8093
-docker compose --profile e2e run --rm e2e                       # E2E contre la pile conteneurisée
+docker compose up -d --build                                    # application complète : base, API 8093, client 5182 (ADR 0010)
+docker compose --profile e2e --profile perf build               # toutes les images, outillage E2E et JMeter compris
+docker compose --profile e2e run --rm e2e                       # E2E contre la pile conteneurisée (base de démonstration)
+docker exec pci-postgres dropdb -U pci_proprietaire --if-exists pci_e2e && docker exec pci-postgres createdb -U pci_proprietaire pci_e2e
+PCI_BASE=pci_e2e docker compose --profile e2e run --rm e2e     # E2E sur une base neuve (PCI_BASE à exporter pour toute la séquence)
 PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm perf mt04 10 120   # tir JMeter
 ```
 
@@ -58,7 +60,7 @@ PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm 
 ## Architecture — règles non négociables
 
 1. **Un module = un contexte métier** : `commun`, `referentiel`, `patient`, `audit`, `organisation`, `locataire`, `identite`, `parcours`,
-   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte` (livrés) ; `configuration`, `eclosion`, `analytique` (à venir).
+   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte`, `eclosion`, `exposition` (livrés) ; `configuration`, `analytique` (à venir).
 2. **Une responsabilité = un paquet** ([ADR 0002](docs/adr/0002-ddd-clean-architecture-paquets.md)) :
    ```
    <module>/domaine/{entite, valeur, evenement, exception, service, politique, fabrique, port}

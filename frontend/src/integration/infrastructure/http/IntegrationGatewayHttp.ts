@@ -3,9 +3,9 @@ import type { IntegrationGateway } from "../../application/port/IntegrationGatew
 import type { Connecteur, InstallationEmettrice, NouveauConnecteur, PageExceptions } from "../../domaine/modele/Integration";
 import type { ConnecteurDto, IdentifiantCreeDto, PageMessagesDto, TypeIdentifiantDto } from "../dto/IntegrationDto";
 import { versConnecteur, versDemandeConnecteur, versMessage } from "../mappeur/mappeurIntegration";
+import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const INTEGRATION = "/api/v1/integration";
-const TAILLE_PAGE = 20;
 
 export class IntegrationGatewayHttp implements IntegrationGateway {
   constructor(private readonly http: ClientHttp) {}
@@ -24,7 +24,7 @@ export class IntegrationGatewayHttp implements IntegrationGateway {
 
   async listerExceptions(page: number): Promise<PageExceptions> {
     const dto = await this.http.lire<PageMessagesDto>(`${INTEGRATION}/exceptions?page=${String(page)}&taille=${String(TAILLE_PAGE)}`);
-    return { elements: dto.elements.map(versMessage), page: dto.page, totalPages: dto.totalPages };
+    return { elements: dto.elements.map(versMessage), page: dto.page, totalPages: dto.totalPages, total: dto.total };
   }
 
   listerInstallations(): Promise<readonly InstallationEmettrice[]> {

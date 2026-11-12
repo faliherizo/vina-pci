@@ -18,26 +18,37 @@
 
 ## 2. Jetons de design (`frontend/src/app/demarrage/styles.css`)
 
-Aucune couleur n'est utilisée hors de cette table. Ratios **calculés** (formule de luminance relative WCAG 2.x) le 10 novembre 2026.
+Aucune couleur n'est utilisée hors de cette table. Palette **alignée sur les maquettes** (`07_maquettes_UI/svg` : bandeau
+foncé, page gris-bleu, cartes blanches, bleu primaire) le 12 novembre 2026 ; ratios **calculés** (formule de luminance relative
+WCAG 2.x) le même jour.
 
 | Paire (thème clair) | Ratio | Exigence |
 |---|---:|---|
-| texte `#1F2D3A` / fond `#FFFFFF` | 14,05:1 | ≥ 4,5 |
-| texte `#1F2D3A` / surface `#F4F7FA` | 13,07:1 | ≥ 4,5 |
-| primaire (liens) `#176B83` / fond `#FFFFFF` | 6,06:1 | ≥ 4,5 |
-| primaire `#176B83` / surface `#F4F7FA` | 5,63:1 | ≥ 4,5 |
-| texte `#FFFFFF` / bouton `#176B83` | 6,06:1 | ≥ 4,5 |
-| erreur `#A4262C` / fond `#FFFFFF` | 7,26:1 | ≥ 4,5 |
-| bordure de champ `#6B7C89` / fond `#FFFFFF` | 4,31:1 | ≥ 3 (1.4.11) |
+| texte `#1F2D3D` / carte `#FFFFFF` | 13,99:1 | ≥ 4,5 |
+| texte `#1F2D3D` / page et surface `#F4F6FA` | 12,93:1 | ≥ 4,5 |
+| titre `#10243A` / page `#F4F6FA` | 14,53:1 | ≥ 4,5 |
+| primaire (liens) `#1D5FA8` / carte `#FFFFFF` | 6,45:1 | ≥ 4,5 |
+| primaire `#1D5FA8` / page `#F4F6FA` | 5,96:1 | ≥ 4,5 |
+| texte `#FFFFFF` / bouton `#1D5FA8` | 6,45:1 | ≥ 4,5 |
+| texte et focus `#FFFFFF` / bandeau `#10243A` | 15,72:1 | ≥ 4,5 (le focus bleu, 2,4:1 sur le bandeau, y est remplacé par le blanc) |
+| erreur `#A4262C` / carte `#FFFFFF` | 7,26:1 | ≥ 4,5 |
+| bordure de champ `#6B7C89` / carte `#FFFFFF` | 4,31:1 | ≥ 3 (1.4.11) |
+| bordure de champ `#6B7C89` / page `#F4F6FA` | 3,99:1 | ≥ 3 (1.4.11) |
 
 | Paire (thème sombre) | Ratio | Exigence |
 |---|---:|---|
-| texte `#E6EDF3` / fond `#11181F` | 15,13:1 | ≥ 4,5 |
-| texte `#E6EDF3` / surface `#1B252E` | 13,16:1 | ≥ 4,5 |
-| primaire `#7CC4D8` / fond `#11181F` | 9,15:1 | ≥ 4,5 |
-| texte `#11181F` / bouton `#7CC4D8` | 9,15:1 | ≥ 4,5 |
-| erreur `#FF9C9C` / fond `#11181F` | 8,93:1 | ≥ 4,5 |
-| bordure `#8A99A6` / fond `#11181F` | 6,12:1 | ≥ 3 (1.4.11) |
+| texte `#E6EDF3` / page `#11181F` | 15,13:1 | ≥ 4,5 |
+| texte `#E6EDF3` / carte et surface `#1B252E` | 13,16:1 | ≥ 4,5 |
+| texte `#E6EDF3` / bandeau `#0B1A2A` | 14,87:1 | ≥ 4,5 |
+| primaire `#8CC0F5` / page `#11181F` | 9,34:1 | ≥ 4,5 |
+| primaire `#8CC0F5` / carte `#1B252E` | 8,12:1 | ≥ 4,5 |
+| texte `#11181F` / bouton `#8CC0F5` | 9,34:1 | ≥ 4,5 |
+| erreur `#FF9C9C` / carte `#1B252E` | 7,76:1 | ≥ 4,5 |
+| bordure `#8A99A6` / carte `#1B252E` | 5,32:1 | ≥ 3 (1.4.11) |
+
+Les bordures de carte (`#C9D3DF`, `#3A4A58`) sont décoratives : elles ne délimitent aucun composant interactif (1.4.11 non
+applicable). **Listes** : dix éléments par page partout ; une liste paginée par l'API l'est côté serveur, une liste référentielle
+(bornée à 200) est filtrée (champ « Filtrer la liste ») et paginée côté client dès qu'elle dépasse dix éléments.
 
 Cibles : `--cible: 44px` (hauteur minimale de tout lien, bouton et champ, vérifiée en E2E par `verifierConformite`). En-tête dans
 le flux (aucun élément fixe), tableaux à colonnes fixes avec retour à la ligne (aucun défilement horizontal), modale plein écran sous 768 px.

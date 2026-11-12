@@ -38,3 +38,9 @@ databaseChangeLog:
   - include:
       file: alerte/alerte.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: eclosion/eclosion.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: exposition/exposition.changelog.yaml
+      relativeToChangelogFile: true

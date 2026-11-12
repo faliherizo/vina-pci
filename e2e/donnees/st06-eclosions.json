@@ -1,0 +1,43 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "catalogues": {
+    "categories": {
+      "code": "e2e-categorie-eclosion",
+      "libelle": "Catégories d'éclosion (E2E)"
+    },
+    "mesures": {
+      "code": "e2e-mesure-eclosion",
+      "libelle": "Mesures d'éclosion (E2E)"
+    }
+  },
+  "categorie": {
+    "code": "COURTE-DUREE-E2E",
+    "libelle": "Soins de courte durée"
+  },
+  "mesure": {
+    "code": "COHORTE-E2E",
+    "libelle": "Cohorte du personnel"
+  },
+  "regle": {
+    "seuil": 3,
+    "fenetreJours": 2
+  },
+  "installation": {
+    "code": "E2E-ECL",
+    "nom": "Hôpital E2E (éclosions)"
+  },
+  "patient": {
+    "gabaritNam": "ECLO########",
+    "nom": "Fictive",
+    "prenom": "Rose",
+    "dateNaissance": "1958-04-11"
+  },
+  "gabaritNumero": "ECL-E2E-######",
+  "joursAvantDebutEclosion": 3,
+  "joursAvantCloture": 1,
+  "justification": "Même unité, même semaine",
+  "attendus": {
+    "clotureRefusee": "La date de fin ne peut pas précéder le début du dernier cas rattaché.",
+    "jalonOuverture": "Début de l'éclosion"
+  }
+}

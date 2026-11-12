@@ -11,9 +11,9 @@ import type { ValeurCatalogueDto } from "../dto/ValeurCatalogueDto";
 import {
   versCorrespondance, versDemandeCatalogue, versDemandeCorrespondance, versDemandeValeur, versPage, versValeur,
 } from "../mappeur/mappeurCatalogue";
+import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const CATALOGUES = "/api/v1/referentiels/catalogues";
-const TAILLE_PAGE = 20;
 const TAILLE_MAXIMALE = 100;
 
 function chemin(catalogue: string, suite: string): string {

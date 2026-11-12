@@ -8,7 +8,7 @@ const VALEUR = { id: "v", code: "CONTACT", libelles: { "fr-CA": "Contact" }, est
 
 function gateway() {
   const http = new ClientHttpFactice({
-    [`${PRECAUTIONS}?page=2&taille=20`]: () => ({ elements: [{ id: "p", installationId: "i", typeId: "t", motifId: "m",
+    [`${PRECAUTIONS}?page=2&taille=10`]: () => ({ elements: [{ id: "p", installationId: "i", typeId: "t", motifId: "m",
       debut: "2026-11-02T09:00:00" }], page: 2, taille: 20, total: 21, totalPages: 2 }),
     [PRECAUTIONS]: () => ({ id: "p-2" }),
     [`${PRECAUTIONS}/p%2F2/levee`]: () => undefined,

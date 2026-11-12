@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ADRESSE_API, creerInstallation, jeton, valeurUnique } from "../src/api";
+import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { MT03 } from "../src/donnees";
 
@@ -21,6 +22,7 @@ test.describe("MT-03 — installations et unités", () => {
     await modale.getByRole("button", { name: "Enregistrer l'installation" }).click();
 
     // Assert
+    await filtrerListe(page, code);
     const ligne = page.getByRole("row", { name: new RegExp(`^${code} — `) });
     await expect(ligne).toContainText(MT03.attendus.active);
     await expect(modale).toBeHidden();
@@ -51,6 +53,7 @@ test.describe("MT-03 — installations et unités", () => {
     const unite = valeurUnique(MT03.unite.gabaritCode);
     await creerInstallation(request, MT03.tenant, code, CREATION.nom);
     await page.goto("/administration/installations");
+    await filtrerListe(page, code);
     await page.getByRole("button", { name: `Unités de ${code}` }).click();
     const modale = page.getByRole("dialog");
     await modale.getByLabel("Code", { exact: true }).fill(unite);
@@ -69,6 +72,7 @@ test.describe("MT-03 — installations et unités", () => {
     const code = valeurUnique(FERMETURE.gabaritCode);
     await creerInstallation(request, MT03.tenant, code, FERMETURE.nom);
     await page.goto("/administration/installations");
+    await filtrerListe(page, code);
     await page.getByRole("button", { name: `Fermer ${code}` }).click();
     await page.getByRole("dialog").getByLabel("Date de fermeture").fill(MT03.dateFermeture);
 

@@ -114,6 +114,24 @@ describe("PageSurveillance", () => {
       { type: "DELAI_ADMISSION", valeurs: [], heures: 48 }] }]);
   });
 
+  it("rédige un critère d'exposition quand le tenant a désigné ses types (ST-03 bis)", async () => {
+    // Arrange
+    const surveillance = new SurveillanceMemoire({ ...PARAMETRES, expositions: [valeur("x-vent", "VENTILATEUR")] });
+    surveillance.definitions = [ERV];
+    const { utilisateur } = await ouvrir(surveillance, "Rédiger une version de erv");
+    await utilisateur.click(within(modale()).getByRole("checkbox", { name: "VENTILATEUR — VENTILATEUR" }));
+    await utilisateur.type(within(modale()).getByLabelText("Durée minimale d'exposition (heures)"), "48");
+    await utilisateur.type(within(modale()).getByLabelText("Délai maximal depuis le retrait (heures)"), "24");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le brouillon" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); });
+    expect(surveillance.definitions[0]?.versions.at(-1)?.criteres).toEqual([
+      { type: "EXPOSITION", valeurs: ["x-vent"], heures: 48, heuresRetrait: 24 }]);
+  });
+
   it("explique qu'au moins un critère est requis", async () => {
     // Arrange
     const { utilisateur, container } = await ouvrir(memoire(ERV), "Rédiger une version de erv");

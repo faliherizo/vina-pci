@@ -22,6 +22,7 @@ export interface PageMessagesDto {
   readonly elements: readonly MessageDto[];
   readonly page: number;
   readonly totalPages: number;
+  readonly total: number;
 }
 
 export interface TypeIdentifiantDto {

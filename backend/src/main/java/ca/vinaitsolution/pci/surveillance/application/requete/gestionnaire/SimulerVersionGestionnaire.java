@@ -49,7 +49,7 @@ public class SimulerVersionGestionnaire {
         List<ResultatHistoriqueVue> resultats = historique.prelevesEntre(requete.locataire(), fin.minusDays(requete.jours()),
                 fin, RESULTATS_MAXIMUM);
         long candidats = resultats.stream().filter(resultat -> version.criteres()
-                .sontSatisfaits(faits.faits(resultat, faits.sejour(requete.locataire(), resultat)))).count();
+                .sontSatisfaits(faits.faits(requete.locataire(), resultat, faits.sejour(requete.locataire(), resultat)))).count();
         return new SimulationVue(resultats.size(), Math.toIntExact(candidats), resultats.size() == RESULTATS_MAXIMUM);
     }
 }

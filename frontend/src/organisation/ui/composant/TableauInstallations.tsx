@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
+import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import { peutEtreFermee, type Installation, type TypeInstallation } from "../../domaine/modele/Installation";
 
@@ -46,8 +48,10 @@ function LigneInstallation({ installation, types, onUnites, onFermer }: Propriet
 /** Installations du tenant ; chaque action nomme l'installation visée (noms accessibles distincts). */
 export function TableauInstallations({ installations, ...actions }: Proprietes) {
   const { t } = useTranslation();
+  const liste = useListePaginee(installations, (installation) => `${installation.code} ${installation.nom}`);
   return (
-    <table>
+    <NavigationListe liste={liste} total={installations.length}>
+      <table>
       <thead>
         <tr>
           <th scope="col">{t("organisation.colonne.installation")}</th>
@@ -58,8 +62,9 @@ export function TableauInstallations({ installations, ...actions }: Proprietes) 
         </tr>
       </thead>
       <tbody>
-        {installations.map((installation) => <LigneInstallation key={installation.id} installation={installation} {...actions} />)}
+        {liste.visibles.map((installation) => <LigneInstallation key={installation.id} installation={installation} {...actions} />)}
       </tbody>
     </table>
+    </NavigationListe>
   );
 }

@@ -12,9 +12,9 @@ const ACCUSE_INCOMPLET = { ...EN_ATTENTE, id: "a-3", accusePar: "moi" };
 
 function gateway() {
   const http = new ClientHttpFactice({
-    "/api/v1/alertes?enAttente=false&page=1&taille=20": () => ({ elements: [EN_ATTENTE, ACCUSEE, ACCUSE_INCOMPLET], page: 1, totalPages: 1 }),
+    "/api/v1/alertes?enAttente=false&page=1&taille=10": () => ({ elements: [EN_ATTENTE, ACCUSEE, ACCUSE_INCOMPLET], page: 1, totalPages: 1 }),
     "/api/v1/alertes/a%2F1/accuse": () => undefined,
-    "/api/v1/patients/p%2F1/portages?page=2&taille=20": () => ({ elements: [ACTIF, LEVE, INCOMPLET], page: 2, totalPages: 2 }),
+    "/api/v1/patients/p%2F1/portages?page=2&taille=10": () => ({ elements: [ACTIF, LEVE, INCOMPLET], page: 2, totalPages: 2 }),
     "/api/v1/patients/p%2F1/portages": () => ({ id: "po-9" }),
     "/api/v1/patients/p%2F1/portages/po%2F1/levee": () => undefined,
     "/api/v1/alertes/parametres": (corps?: unknown) => (corps === undefined ? { catalogues: [], agents: [], motifsFin: [] } : undefined),

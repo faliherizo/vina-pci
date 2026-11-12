@@ -6,7 +6,8 @@ import type { CasDto, CritereDto, DefinitionDto, DetailCasDto, ParametresSurveil
 export function versDefinition(dto: DefinitionDto): Definition {
   return { ...dto, versions: dto.versions.map((version) => ({ numero: version.numero, auteur: version.auteur,
     effetDu: version.effetDu ?? null, approbateur: version.approbateur ?? null,
-    criteres: version.criteres.map((critere) => ({ type: critere.type, valeurs: critere.valeurs, heures: critere.heures ?? null })) })) };
+    criteres: version.criteres.map((critere) => ({ type: critere.type, valeurs: critere.valeurs, heures: critere.heures ?? null,
+      ...(critere.heuresRetrait == null ? {} : { heuresRetrait: critere.heuresRetrait }) })) })) };
 }
 
 export function versParametres(dto: ParametresSurveillanceDto): ParametresSurveillance {
@@ -50,5 +51,6 @@ export function versDemandeDefinition(nouvelle: NouvelleDefinition): Readonly<Re
 
 export function versDemandeCriteres(criteres: readonly Critere[]): { readonly criteres: readonly CritereDto[] } {
   return { criteres: criteres.map((critere) => ({ type: critere.type, valeurs: critere.valeurs,
-    ...(critere.heures === null ? {} : { heures: critere.heures }) })) };
+    ...(critere.heures === null ? {} : { heures: critere.heures }),
+    ...(critere.heuresRetrait === undefined ? {} : { heuresRetrait: critere.heuresRetrait }) })) };
 }

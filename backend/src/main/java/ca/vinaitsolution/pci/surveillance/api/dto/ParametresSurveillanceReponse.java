@@ -12,7 +12,7 @@ public record ParametresSurveillanceReponse(UUID catalogueProgrammesId, Workflow
 
     public record Valeurs(List<ValeurSurveillanceReponse> programmes, List<ValeurSurveillanceReponse> organismes,
                           List<ValeurSurveillanceReponse> specimens, List<ValeurSurveillanceReponse> etats,
-                          List<ValeurSurveillanceReponse> motifs) {
+                          List<ValeurSurveillanceReponse> motifs, List<ValeurSurveillanceReponse> expositions) {
     }
 
     /** Catalogues désignés et règles ; {@code etatInitialId} nul : workflow non configuré. */

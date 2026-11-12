@@ -174,3 +174,8 @@ GRANT SELECT, INSERT ON surveillance.decision_cas TO ${role_application};
 --rollback ALTER TABLE surveillance.cas DROP COLUMN debut;
 --rollback ALTER TABLE surveillance.cas DROP COLUMN programme_id;
 --rollback ALTER TABLE surveillance.cas RENAME COLUMN signale_le TO detecte_le;
+
+--changeset pci:surveillance:004-observation-des-cas
+-- ST-06 : le signal de regroupement lit les cas récents d'un programme (port publié ObservationCas).
+CREATE INDEX cas_programme_debut_ix ON surveillance.cas (locataire_id, programme_id, debut DESC);
+--rollback DROP INDEX surveillance.cas_programme_debut_ix;

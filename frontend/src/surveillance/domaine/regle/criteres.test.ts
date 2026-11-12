@@ -36,4 +36,12 @@ describe("criteres", () => {
     expect(brouillon(DEFINITION)).toBeUndefined();
     expect(versionPubliee({ ...DEFINITION, versions: [] })).toBeUndefined();
   });
+
+  it("compose un critère d'exposition avec ses deux délais (ST-03 bis)", () => {
+    // Act
+    const criteres = composerCriteres([], [], "", { types: ["x-vent"], heures: "48", heuresRetrait: "24" });
+
+    // Assert
+    expect(criteres).toEqual([{ type: "EXPOSITION", valeurs: ["x-vent"], heures: 48, heuresRetrait: 24 }]);
+  });
 });

@@ -7,7 +7,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 
+import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,6 +25,14 @@ public interface CasDepot extends JpaRepository<CasJpa, UUID> {
     /** Verrou de ligne (SELECT … FOR UPDATE) : la version est comparée sans écriture concurrente possible (CA-4). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<CasJpa> findForUpdateByLocataireIdAndId(UUID locataireId, UUID id);
+
+    List<CasJpa> findByLocataireIdAndIdIn(UUID locataireId, Collection<UUID> ids);
+
+    /** Cas récents des programmes surveillés par un signal (ST-06) ; la pagination porte la borne. */
+    List<CasJpa> findByLocataireIdAndProgrammeIdInAndDebutGreaterThanEqualOrderByDebutDescIdAsc(UUID locataireId,
+                                                                                                Collection<UUID> programmes,
+                                                                                                LocalDate depuis,
+                                                                                                Pageable pagination);
 
     Page<CasJpa> findByLocataireIdOrderBySignaleLeDescIdAsc(UUID locataireId, Pageable pagination);
 

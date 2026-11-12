@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ADRESSE_API, jetonSujet, valeurUnique } from "../src/api";
+import { allerJusqua } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { MT07 } from "../src/donnees";
 
@@ -22,6 +23,7 @@ test.describe("MT-07 — accès et rôles", () => {
     await modale.getByLabel("Identifiant de connexion").fill(sujet);
     await modale.getByLabel("Nom affiché").fill(nom);
     await modale.getByRole("button", { name: "Inscrire l'utilisateur" }).click();
+    await allerJusqua(page.getByRole("region", { name: "Utilisateurs" }), page.getByRole("button", { name: `Accès de ${nom}`, exact: true }));
     await page.getByRole("button", { name: `Accès de ${nom}`, exact: true }).click();
     await modale.getByLabel("Rôle", { exact: true }).selectOption({ label: `${code} — ${MT07.role.nom}` });
     await modale.getByRole("button", { name: "Attribuer le rôle" }).click();

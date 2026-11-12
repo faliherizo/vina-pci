@@ -1,19 +1,44 @@
 {
   "application": {
-    "titre": "Prévention et contrôle des infections",
+    "titre": "Plateforme régionale de prévention et contrôle des infections",
     "navigation": "Navigation principale",
-    "patients": "Patients",
+    "patients": "Recherche patient",
     "typesIdentifiant": "Types d'identifiant",
-    "installations": "Installations",
-    "catalogues": "Catalogues",
-    "acces": "Accès",
-    "integration": "Intégration",
+    "installations": "Installations et unités",
+    "catalogues": "Catalogues et correspondances",
+    "acces": "Utilisateurs et rôles",
+    "integration": "Flux et exceptions",
     "laboratoire": "Laboratoire",
     "precautions": "Précautions",
-    "surveillance": "Surveillance",
-    "cas": "Cas",
-    "alertes": "Alertes",
-    "parametresAlertes": "Paramètres des alertes"
+    "surveillance": "Définitions de surveillance",
+    "cas": "Registre des cas",
+    "alertes": "Alertes porteurs BMR",
+    "parametresAlertes": "Paramètres des alertes",
+    "eclosions": "Registre des éclosions",
+    "parametresEclosions": "Paramètres des éclosions",
+    "tableauDeBord": "Tableau de bord",
+    "accueil": "Accueil",
+    "filAriane": "Fil d'Ariane",
+    "groupe": {
+      "ensemble": "Vue d'ensemble",
+      "surveillance": "Surveillance",
+      "patients": "Patients",
+      "eclosions": "Éclosions",
+      "interoperabilite": "Interopérabilité",
+      "administration": "Administration"
+    },
+    "tableau": {
+      "explication": "Vue consolidée de la prévention et du contrôle des infections dans les installations de votre portée.",
+      "indicateurs": "Indicateurs de la portée",
+      "accesRapides": "Accès rapides"
+    },
+    "introuvable": {
+      "titre": "Page introuvable",
+      "explication": "Cette adresse ne correspond à aucune vue de la plateforme.",
+      "retour": "Retour au tableau de bord"
+    },
+    "denominateurs": "Dénominateurs",
+    "parametresExpositions": "Paramètres des expositions"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -177,7 +202,65 @@
       "alerte.portage.fin-anterieure": "La date de fin ne peut pas précéder le début du portage.",
       "alerte.portage.motif-requis": "Choisissez le motif de fin.",
       "alerte.portage.motif-inconnu": "Choisissez un motif de fin en vigueur de votre organisation.",
-      "alerte.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation."
+      "alerte.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "eclosion.introuvable": "Éclosion introuvable.",
+      "eclosion.cas.introuvable": "Cas de surveillance introuvable.",
+      "eclosion.cloturee": "Cette éclosion est clôturée et ne se modifie plus.",
+      "eclosion.cas.deja-rattache": "Ce cas est déjà rattaché à cette éclosion.",
+      "eclosion.cas.trop-nombreux": "Cette éclosion regroupe déjà le nombre maximal de cas.",
+      "eclosion.cloture.anterieure-dernier-cas": "La date de fin ne peut pas précéder le début du dernier cas rattaché.",
+      "eclosion.numero.deja-utilise": "Ce numéro est déjà celui d'une autre éclosion.",
+      "eclosion.modifiee-entre-temps": "L'éclosion a été modifiée entre-temps : rechargez la fiche.",
+      "eclosion.cloture.fin-anterieure-debut": "La date de fin ne peut pas précéder le début de l'éclosion.",
+      "eclosion.cloture.fin-requise": "Indiquez la date de fin.",
+      "eclosion.cloture.fin-future": "La date de fin ne peut pas être dans le futur.",
+      "eclosion.lieux-requis": "Choisissez au moins une installation touchée.",
+      "eclosion.lieu-inconnu": "Choisissez des installations de votre portée.",
+      "eclosion.mesure-inconnue": "Choisissez des mesures en vigueur de votre organisation.",
+      "eclosion.numero-requis": "Indiquez le numéro de l'éclosion.",
+      "eclosion.numero-invalide": "Le numéro compte de 1 à 30 lettres, chiffres, points, traits d'union ou soulignés.",
+      "eclosion.categorie-requise": "Choisissez la catégorie.",
+      "eclosion.categorie-inconnue": "Choisissez une catégorie en vigueur de votre organisation.",
+      "eclosion.agent-inconnu": "Choisissez un agent en vigueur de votre organisation.",
+      "eclosion.debut-requis": "Indiquez la date de début.",
+      "eclosion.debut-futur": "La date de début ne peut pas être dans le futur.",
+      "eclosion.cas-requis": "Choisissez le cas à rattacher.",
+      "eclosion.justification-requise": "Justifiez le rattachement.",
+      "eclosion.justification-trop-longue": "La justification compte au plus 500 caractères.",
+      "eclosion.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "eclosion.signal.trop-de-regles": "Définissez au plus 50 règles de signal.",
+      "eclosion.signal.programme-inconnu": "Choisissez un programme en vigueur du catalogue désigné.",
+      "eclosion.signal.programme-en-double": "Un programme n'a qu'une règle de signal.",
+      "eclosion.signal.seuil-invalide": "Le seuil compte de 2 à 50 cas.",
+      "eclosion.signal.fenetre-invalide": "La fenêtre compte de 1 à 14 jours.",
+      "exposition.introuvable": "Exposition introuvable.",
+      "exposition.deja-retiree": "Cette exposition est déjà retirée.",
+      "exposition.patient.introuvable": "Patient introuvable.",
+      "exposition.installation.introuvable": "Installation introuvable.",
+      "exposition.fin-anterieure": "La fin ne peut pas précéder le début de l'exposition.",
+      "exposition.type-requis": "Choisissez le type d'exposition.",
+      "exposition.type-inconnu": "Choisissez un type d'exposition en vigueur de votre organisation.",
+      "exposition.installation-requise": "Choisissez l'installation.",
+      "exposition.installation-hors-portee": "Choisissez une installation de votre portée.",
+      "exposition.debut-requis": "Indiquez le début.",
+      "exposition.debut-futur": "Le début ne peut pas être dans le futur.",
+      "exposition.fin-requise": "Indiquez la fin.",
+      "exposition.fin-future": "La fin ne peut pas être dans le futur.",
+      "exposition.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "exposition.denombrement.type-inconnu": "Choisissez des types en vigueur du catalogue désigné.",
+      "exposition.denombrement.mode-inconnu": "Choisissez « jours » ou « événements ».",
+      "exposition.denombrement.type-en-double": "Un type n'a qu'un mode de dénombrement.",
+      "exposition.periode.debut-requis": "Indiquez le début de la période.",
+      "exposition.periode.fin-requise": "Indiquez la fin de la période.",
+      "exposition.periode.invalide": "La période va du début à la fin et compte au plus 366 jours."
+    },
+    "liste": {
+      "filtrer": "Filtrer la liste",
+      "aucunResultat": "Aucun élément ne correspond au filtre."
+    },
+    "indicateur": {
+      "chargement": "…",
+      "indisponible": "Non disponible"
     }
   },
   "patient": {
@@ -470,6 +553,13 @@
         "message": "Message",
         "motif": "Motif"
       }
+    },
+    "indicateur": {
+      "titre": "Indicateurs des flux",
+      "exceptions": "Messages en exception",
+      "exceptionsPrecision": "À traiter",
+      "connecteurs": "Flux surveillés",
+      "connecteursPrecision": "Connecteurs actifs"
     }
   },
   "laboratoire": {
@@ -591,7 +681,12 @@
       "heures": "Délai minimal depuis l'admission (heures)",
       "aideHeures": "Ex. 48 pour une acquisition nosocomiale ; laissez vide pour ne pas l'exiger.",
       "aucuneValeur": "Aucune valeur en vigueur : désignez les catalogues du laboratoire.",
-      "enregistrer": "Enregistrer le brouillon"
+      "enregistrer": "Enregistrer le brouillon",
+      "expositions": "Expositions du patient (au moins une, critère d'exposition)",
+      "heuresExposition": "Durée minimale d'exposition (heures)",
+      "aideHeuresExposition": "Exposition commencée au moins tant d'heures avant le prélèvement.",
+      "heuresRetrait": "Délai maximal depuis le retrait (heures)",
+      "aideHeuresRetrait": "Exposition en place au prélèvement, ou retirée depuis au plus tant d'heures."
     },
     "publication": {
       "titre": "Approuver et publier {{code}}",
@@ -677,6 +772,11 @@
       "aucunEtat": "Aucun état en vigueur : désignez puis enregistrez le catalogue des états.",
       "transition": "{{depart}} → {{arrivee}}",
       "enregistrerRegles": "Enregistrer les règles"
+    },
+    "indicateur": {
+      "titre": "Indicateurs des cas",
+      "cas": "Cas suivis",
+      "casPrecision": "Détectés ou déclarés, dans votre portée"
     }
   },
   "alerte": {
@@ -729,6 +829,185 @@
         "agents": "Catalogue des agents (BMR)",
         "motifsFin": "Catalogue des motifs de fin de portage"
       }
+    },
+    "indicateur": {
+      "titre": "Indicateurs des alertes",
+      "aTraiter": "Alertes à traiter",
+      "aTraiterPrecision": "En attente d'accusé",
+      "emises": "Alertes émises",
+      "emisesPrecision": "Accusées comprises"
+    }
+  },
+  "eclosion": {
+    "titre": "Éclosions",
+    "explication": "Regroupez et suivez les cas potentiellement liés. Un signal de regroupement propose une investigation ; aucune éclosion n'est ouverte sans votre décision.",
+    "registre": "Registre des éclosions",
+    "ouvertesSeulement": "Éclosions ouvertes seulement",
+    "aucune": "Aucune éclosion.",
+    "choisir": "Choisir",
+    "aucun": "Aucun",
+    "agentInconnu": "Agent non identifié",
+    "ouverteDepuis": "Ouverte depuis le {{debut}}",
+    "periode": "Du {{debut}} au {{fin}}",
+    "mesures": "Mesures",
+    "aucuneMesure": "Aucune mesure",
+    "aucuneInstallation": "Aucune installation dans votre portée.",
+    "aucuneValeur": "Aucune valeur en vigueur dans le catalogue désigné.",
+    "ouvertePar": "Ouverte par",
+    "fiche": "Éclosion {{numero}}",
+    "retour": "Retour au registre des éclosions",
+    "ligneDuTemps": "Ligne du temps",
+    "colonne": {
+      "numero": "Numéro",
+      "categorie": "Catégorie",
+      "agent": "Agent",
+      "lieux": "Installations",
+      "periode": "Période",
+      "cas": "Cas"
+    },
+    "jalon": {
+      "ouverture": "Début de l'éclosion",
+      "cas": "Début d'un cas rattaché ({{justification}})",
+      "cloture": "Fin de l'éclosion"
+    },
+    "courbe": {
+      "titre": "Courbe épidémique",
+      "vide": "Aucun cas rattaché : la courbe est vide.",
+      "legende": "Nombre de cas par date de début (détail dans le tableau ci-dessous).",
+      "tableau": "Cas par date de début",
+      "jour": "Date de début",
+      "nombre": "Nombre de cas"
+    },
+    "cas": {
+      "titre": "Cas rattachés",
+      "aucun": "Aucun cas rattaché.",
+      "debut": "Date de début",
+      "justification": "Justification",
+      "rattache": "Rattachement",
+      "patient": "Patient",
+      "fiche": "Fiche du patient",
+      "illisible": "Non disponible",
+      "par": "Par {{par}} le {{le}}"
+    },
+    "signal": {
+      "titre": "Signaux de regroupement",
+      "aucun": "Aucun regroupement à investiguer.",
+      "description": "{{nombre}} cas {{programme}} à {{installation}} en {{jours}} jours",
+      "investiguer": "Ouvrir une éclosion pour {{programme}} à {{installation}}",
+      "regles": "Règles de signal",
+      "explication": "Pour chaque programme, indiquez le nombre de cas (2 à 50) qui déclenche un signal dans une fenêtre de 1 à 14 jours. Laissez le seuil vide pour ne pas surveiller ce programme.",
+      "aucunProgramme": "Désignez d'abord le catalogue des programmes.",
+      "seuil": "Seuil (nombre de cas)",
+      "fenetre": "Fenêtre (jours)",
+      "enregistrer": "Enregistrer les règles",
+      "modifier": "Modifier les règles de signal",
+      "aucuneRegle": "Aucune règle de signal.",
+      "regle": "{{programme}} : {{seuil}} cas en {{jours}} jours"
+    },
+    "ouverture": {
+      "titre": "Ouvrir une éclosion",
+      "numero": "Numéro",
+      "aideNumero": "Selon votre convention : 1 à 30 lettres, chiffres, points, traits d'union ou soulignés.",
+      "debut": "Date de début",
+      "enregistrer": "Ouvrir l'éclosion"
+    },
+    "perimetre": {
+      "titre": "Ajuster les installations et les mesures",
+      "enregistrer": "Enregistrer"
+    },
+    "rattachement": {
+      "titre": "Rattacher un cas",
+      "cas": "Cas de surveillance",
+      "justification": "Justification",
+      "enregistrer": "Rattacher le cas",
+      "candidat": "{{debut}} — {{programme}} — {{installation}}"
+    },
+    "cloture": {
+      "action": "Clôturer l'éclosion",
+      "titre": "Clôturer l'éclosion {{numero}}",
+      "explication": "La date de fin ne peut précéder ni le début de l'éclosion ni celui du dernier cas rattaché. Une éclosion clôturée ne se modifie plus.",
+      "fin": "Date de fin",
+      "enregistrer": "Clôturer"
+    },
+    "parametres": {
+      "titre": "Paramètres des éclosions",
+      "explication": "Catégories, agents, mesures et programmes sont des valeurs des catalogues que vous désignez ; changer le catalogue des programmes efface les règles de signal.",
+      "modifier": "Modifier les catalogues",
+      "modification": "Catalogues des éclosions",
+      "enregistrer": "Enregistrer les catalogues",
+      "catalogue": {
+        "categories": "Catalogue des catégories d'éclosion",
+        "agents": "Catalogue des agents",
+        "mesures": "Catalogue des mesures",
+        "programmes": "Catalogue des programmes"
+      }
+    },
+    "indicateur": {
+      "titre": "Indicateurs des éclosions",
+      "ouvertes": "Éclosions ouvertes",
+      "ouvertesPrecision": "Dans votre portée",
+      "signaux": "Signaux à investiguer",
+      "signauxPrecision": "Règles du tenant",
+      "registre": "Éclosions au registre",
+      "registrePrecision": "Clôturées comprises"
+    }
+  },
+  "exposition": {
+    "titre": "Expositions",
+    "aucune": "Aucune exposition pour ce patient.",
+    "declarer": "Déclarer une exposition",
+    "declaration": "Déclarer une exposition",
+    "choisir": "Choisir",
+    "aucun": "Aucun",
+    "debut": "Début",
+    "fin": "Fin",
+    "enregistrer": "Enregistrer l'exposition",
+    "enregistrerRetrait": "Retirer",
+    "enPlace": "En place depuis le {{debut}}",
+    "retiree": "Du {{debut}} au {{fin}}",
+    "colonne": {
+      "type": "Type d'exposition",
+      "installation": "Installation",
+      "periode": "Période",
+      "provenance": "Provenance",
+      "actions": "Actions"
+    },
+    "provenance": {
+      "SAISIE": "Saisie",
+      "INTERFACE": "Interface"
+    },
+    "action": {
+      "retirer": "Retirer l'exposition {{type}}"
+    },
+    "mode": {
+      "JOURS": "Jours-exposition",
+      "EVENEMENTS": "Nombre d'expositions",
+      "aucun": "Non dénombré"
+    },
+    "denominateurs": {
+      "titre": "Dénominateurs",
+      "explication": "Patients-jours et expositions d'une installation sur une période (au plus 366 jours) : le jour de début est compté, le jour de fin ne l'est pas.",
+      "formulaire": "Période et installation",
+      "debut": "Premier jour",
+      "fin": "Dernier jour",
+      "calculer": "Calculer",
+      "resultats": "Dénominateurs de la période",
+      "denominateur": "Dénominateur",
+      "mode": "Mode",
+      "valeur": "Valeur",
+      "patientsJours": "Patients-jours"
+    },
+    "parametres": {
+      "titre": "Paramètres des expositions",
+      "explication": "Les types d'exposition sont les valeurs du catalogue que vous désignez ; chaque type est dénombré en jours-exposition ou en nombre d'expositions.",
+      "catalogue": "Catalogue des types d'exposition",
+      "avertissement": "Changer de catalogue efface les modes de dénombrement.",
+      "modifierCatalogue": "Modifier le catalogue",
+      "modifierModes": "Modifier les modes de dénombrement",
+      "modes": "Modes de dénombrement",
+      "aucunType": "Désignez d'abord un catalogue de types en vigueur.",
+      "enregistrer": "Enregistrer le catalogue",
+      "enregistrerModes": "Enregistrer les modes"
     }
   }
 }

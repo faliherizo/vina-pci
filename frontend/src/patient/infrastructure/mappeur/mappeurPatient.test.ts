@@ -15,6 +15,6 @@ describe("mappeurPatient", () => {
     const demande = versDemandeRecherche({ nom: "  ", dateNaissance: "", page: 1 });
 
     // Assert
-    expect(demande).toEqual({ page: 1, taille: 20, tri: "nom" });
+    expect(demande).toEqual({ page: 1, taille: 10, tri: "nom" });
   });
 });

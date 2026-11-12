@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { creerConnecteur, creerInstallation, creerUnite, envoyerHl7, nomUnique, sejoursDuDossier, valeurUnique } from "../src/api";
+import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST01 } from "../src/donnees";
 
@@ -22,6 +23,7 @@ test.describe("ST-01 — réception des messages ADT", () => {
     await modale.getByLabel("Type d'identifiant provincial (JHN)").selectOption(ST01.connecteur.typeProvincial);
     await verifierConformite(page);
     await modale.getByRole("button", { name: "Enregistrer le connecteur" }).click();
+    await filtrerListe(page, code);
     await expect(page.getByRole("cell", { name: `${code} — ${ST01.connecteur.nom}` })).toBeVisible();
     await verifierConformite(page);
     const champs = { dossier: valeurUnique(ST01.patient.gabaritDossier), visite: valeurUnique(ST01.visite.gabaritNumero),

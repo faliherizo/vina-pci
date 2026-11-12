@@ -5,9 +5,9 @@ import type {
 } from "../../domaine/modele/Acces";
 import type { AttributionDto, IdentifiantCreeDto, PageUtilisateursDto } from "../dto/AccesDto";
 import { versAttribution, versDemandeAttribution } from "../mappeur/mappeurAcces";
+import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const ACCES = "/api/v1/acces";
-const TAILLE_PAGE = 20;
 
 function utilisateur(id: string): string {
   return `${ACCES}/utilisateurs/${encodeURIComponent(id)}`;

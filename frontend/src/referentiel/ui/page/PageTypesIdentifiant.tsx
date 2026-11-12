@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
+import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import { useTypesIdentifiant } from "../../application/cas-utilisation/useTypesIdentifiant";
 import { libelleDe } from "../../domaine/modele/TypeIdentifiant";
 
@@ -7,6 +9,7 @@ import { libelleDe } from "../../domaine/modele/TypeIdentifiant";
 export function PageTypesIdentifiant() {
   const { t, i18n } = useTranslation();
   const types = useTypesIdentifiant();
+  const liste = useListePaginee(types.data ?? [], (type) => `${type.code} ${libelleDe(type, i18n.language)}`);
   return (
     <main>
       <h1>{t("referentiel.typesIdentifiant.titre")}</h1>
@@ -14,6 +17,7 @@ export function PageTypesIdentifiant() {
       {types.isError && <AlerteErreur erreur={types.error} />}
       {types.data?.length === 0 && <p>{t("referentiel.typesIdentifiant.aucun")}</p>}
       {types.data !== undefined && types.data.length > 0 && (
+        <NavigationListe liste={liste} total={types.data.length}>
         <table>
           <thead>
             <tr>
@@ -24,7 +28,7 @@ export function PageTypesIdentifiant() {
             </tr>
           </thead>
           <tbody>
-            {types.data.map((type) => (
+            {liste.visibles.map((type) => (
               <tr key={type.id}>
                 <td>{type.code}</td>
                 <td>{libelleDe(type, i18n.language)}</td>
@@ -34,6 +38,7 @@ export function PageTypesIdentifiant() {
             ))}
           </tbody>
         </table>
+        </NavigationListe>
       )}
     </main>
   );

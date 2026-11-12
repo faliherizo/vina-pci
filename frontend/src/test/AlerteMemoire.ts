@@ -21,7 +21,8 @@ export class AlerteMemoire implements AlerteGateway {
   constructor(public parametres: ParametresAlerte = PARAMETRES_ALERTE_VIDES) {}
 
   listerAlertes(page: number, enAttente: boolean): Promise<Page<Alerte>> {
-    return Promise.resolve({ elements: this.alertes.filter((alerte) => !enAttente || alerte.accuse === null), page, totalPages: 1 });
+    const retenues = this.alertes.filter((alerte) => !enAttente || alerte.accuse === null);
+    return Promise.resolve({ elements: retenues, page, totalPages: 1, total: retenues.length });
   }
 
   accuser(id: string): Promise<void> {
@@ -34,7 +35,7 @@ export class AlerteMemoire implements AlerteGateway {
   }
 
   listerPortages(_patient: string, page: number): Promise<Page<Portage>> {
-    return Promise.resolve({ elements: [...this.portages], page, totalPages: 1 });
+    return Promise.resolve({ elements: [...this.portages], page, totalPages: 1, total: this.portages.length });
   }
 
   declarerPortage(_patient: string, nouveau: NouveauPortage): Promise<string> {

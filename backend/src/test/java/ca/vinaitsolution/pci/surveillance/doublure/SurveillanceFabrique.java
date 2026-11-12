@@ -75,7 +75,7 @@ public final class SurveillanceFabrique {
     /** Hémoculture à SARM prélevée tant d'heures après l'admission. */
     public static FaitsResultat faits(long heuresApresAdmission) {
         return new FaitsResultat(new ResultatRef(UUID.randomUUID()), HEMOCULTURE, Set.of(SARM),
-                ADMISSION.plusHours(heuresApresAdmission), Optional.of(ADMISSION));
+                ADMISSION.plusHours(heuresApresAdmission), Optional.of(ADMISSION), List.of());
     }
 
     /** Workflow « à valider → confirmé | exclu », « exclu → à valider » (données de test, aucun état figé dans le code). */

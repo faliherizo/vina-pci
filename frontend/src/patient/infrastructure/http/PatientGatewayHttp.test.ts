@@ -30,7 +30,7 @@ describe("PatientGatewayHttp", () => {
     await new PatientGatewayHttp(http).rechercher({ nom: " Tre ", dateNaissance: "1985-04-12", page: 2 });
 
     // Assert
-    expect(http.appels).toEqual([{ chemin: "/api/v1/patients/recherches", corps: { nom: "Tre", dateNaissance: "1985-04-12", page: 2, taille: 20, tri: "nom" } }]);
+    expect(http.appels).toEqual([{ chemin: "/api/v1/patients/recherches", corps: { nom: "Tre", dateNaissance: "1985-04-12", page: 2, taille: 10, tri: "nom" } }]);
   });
 
   it("encode les identifiants placés dans le chemin", async () => {

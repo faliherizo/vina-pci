@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.exposition.doublure.ExpositionsFixes;
 import ca.vinaitsolution.pci.surveillance.application.commande.CreerDefinitionCommande;
 import ca.vinaitsolution.pci.surveillance.application.commande.DesignerParametresSurveillanceCommande;
 import ca.vinaitsolution.pci.surveillance.application.commande.PublierVersionCommande;
@@ -55,13 +56,14 @@ class CommandesDefinitionTest {
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final SurveillanceMemoire memoire = new SurveillanceMemoire();
     private final VoisinsSurveillanceFixes voisins = new VoisinsSurveillanceFixes();
+    private final ExpositionsFixes expositions = new ExpositionsFixes();
     private final UUID creee = UUID.randomUUID();
     private final UUID programme = UUID.randomUUID();
     private final UUID programmeRetire = UUID.randomUUID();
     private final UUID sarm = UUID.randomUUID();
     private final UUID hemoculture = UUID.randomUUID();
     private final RedigerVersionGestionnaire redaction = new RedigerVersionGestionnaire(memoire,
-            new FabriqueCriteresGestionnaire(voisins, voisins));
+            new FabriqueCriteresGestionnaire(voisins, voisins, expositions));
     private final PublierVersionGestionnaire publication = new PublierVersionGestionnaire(memoire, horloge());
     private UUID programmes;
 
@@ -162,7 +164,7 @@ class CommandesDefinitionTest {
         // Arrange
         VoisinsSurveillanceFixes sansLaboratoire = new VoisinsSurveillanceFixes();
         RedigerVersionGestionnaire redactionSansLaboratoire = new RedigerVersionGestionnaire(memoire,
-                new FabriqueCriteresGestionnaire(sansLaboratoire, sansLaboratoire));
+                new FabriqueCriteresGestionnaire(sansLaboratoire, sansLaboratoire, expositions));
         RedigerVersionCommande commande = rediger(creer("sarm", Optional.of(programme)),
                 List.of(new CritereSaisiVue("SPECIMEN", List.of(hemoculture), Optional.empty())));
 
@@ -222,7 +224,7 @@ class CommandesDefinitionTest {
         // Arrange
         new DesignerParametresSurveillanceGestionnaire(memoire, voisins)
                 .traiter(new DesignerParametresSurveillanceCommande(locataire, Optional.of(programmes)));
-        LireParametresSurveillanceGestionnaire lecture = new LireParametresSurveillanceGestionnaire(memoire, voisins, voisins);
+        LireParametresSurveillanceGestionnaire lecture = new LireParametresSurveillanceGestionnaire(memoire, voisins, voisins, expositions);
 
         // Act
         ParametresSurveillanceVue vue = lecture.traiter(new LireParametresSurveillanceRequete(locataire));
@@ -240,7 +242,7 @@ class CommandesDefinitionTest {
         // Arrange
         VoisinsSurveillanceFixes sansLaboratoire = new VoisinsSurveillanceFixes();
         LireParametresSurveillanceGestionnaire lecture = new LireParametresSurveillanceGestionnaire(new SurveillanceMemoire(),
-                sansLaboratoire, sansLaboratoire);
+                sansLaboratoire, sansLaboratoire, expositions);
 
         // Act
         ParametresSurveillanceVue vue = lecture.traiter(new LireParametresSurveillanceRequete(locataire));

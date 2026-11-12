@@ -1,11 +1,20 @@
-/* Jetons de design : seules couleurs admises ; contrastes calculés dans docs/architecture/03-design-ux-accessibilite.md §2. */
+/*
+ * Jetons de design, alignés sur les maquettes (docs/SQO-2627-034-L_Dossier_Analyse/07_maquettes_UI/svg) : bandeau foncé, page
+ * gris-bleu, cartes blanches, bleu primaire. Seules couleurs admises ; contrastes calculés dans
+ * docs/architecture/03-design-ux-accessibilite.md §2.
+ */
 :root {
-  --texte: #1f2d3a;
+  --texte: #1f2d3d;
+  --titre: #10243a;
   --fond: #ffffff;
-  --surface: #f4f7fa;
-  --primaire: #176b83;
+  --page: #f4f6fa;
+  --surface: #f4f6fa;
+  --entete: #10243a;
+  --sur-entete: #ffffff;
+  --primaire: #1d5fa8;
   --sur-primaire: #ffffff;
   --bordure: #6b7c89;
+  --carte: #c9d3df;
   --erreur: #a4262c;
   --espace: 1rem;
   --cible: 44px;
@@ -15,11 +24,16 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --texte: #e6edf3;
-    --fond: #11181f;
+    --titre: #e6edf3;
+    --fond: #1b252e;
+    --page: #11181f;
     --surface: #1b252e;
-    --primaire: #7cc4d8;
+    --entete: #0b1a2a;
+    --sur-entete: #e6edf3;
+    --primaire: #8cc0f5;
     --sur-primaire: #11181f;
     --bordure: #8a99a6;
+    --carte: #3a4a58;
     --erreur: #ff9c9c;
   }
 }
@@ -32,13 +46,51 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   color: var(--texte);
-  background: var(--fond);
+  background: var(--page);
 }
 
-/* En-tête dans le flux : jamais fixe ni collant, rien n'est recouvert. */
-header { background: var(--surface); padding: var(--espace); border-bottom: 1px solid var(--bordure); }
-header nav { display: flex; flex-wrap: wrap; gap: var(--espace); }
+/* Bandeau des maquettes, dans le flux : jamais fixe ni collant, rien n'est recouvert. */
+header.bandeau { background: var(--entete); color: var(--sur-entete); padding: 0.75rem var(--espace); }
+header.bandeau p { margin: 0; font-weight: 700; font-size: 1.25rem; }
+
+/* Barre latérale groupée des maquettes : colonne à gauche dès 1024 px, au-dessus du contenu en deçà (aucun défilement horizontal). */
+.cadre { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .cadre { grid-template-columns: 16rem minmax(0, 1fr); } }
+.navigation-laterale { background: var(--entete); color: var(--sur-entete); padding: 0.5rem var(--espace) var(--espace); }
+.navigation-laterale ul { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; column-gap: var(--espace); }
+@media (min-width: 1024px) { .navigation-laterale ul { display: block; } }
+.groupe-navigation { margin: 0.75rem 0 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.navigation-laterale a { color: var(--sur-entete); text-decoration: none; }
+.navigation-laterale a:hover, .navigation-laterale a[aria-current="page"] { text-decoration: underline; text-underline-offset: 0.3em; }
+.navigation-laterale a[aria-current="page"] { font-weight: 700; }
+/* Le bleu primaire n'atteint pas 3:1 sur le bandeau : le contour de focus y est de la couleur du texte (2.4.7, 1.4.11). */
+.bandeau :focus-visible, .navigation-laterale :focus-visible { outline-color: var(--sur-entete); }
+.contenu { min-width: 0; }
+.fil-ariane { padding: 0.5rem var(--espace) 0; }
+.fil-ariane ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; }
+.fil-ariane li + li::before { content: "/"; padding: 0 0.5rem; }
+
+/* Cartes d'indicateurs des maquettes : rangée qui passe à la ligne, aucune largeur fixe. */
+.indicateurs { list-style: none; padding: 0; margin: 0 0 var(--espace); display: grid; gap: var(--espace);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.indicateur { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace);
+  display: grid; gap: 0.25rem; }
+.indicateur-libelle { font-weight: 600; }
+.indicateur-valeur { font-size: 2rem; line-height: 1.1; color: var(--titre); }
 main { padding: var(--espace); max-width: 1400px; overflow-wrap: anywhere; }
+h1, h2, h3 { color: var(--titre); }
+h1 { margin-top: 0.5rem; }
+
+/* Cartes des maquettes : chaque section, figure et tableau se détache de la page. */
+main section, main figure, main > table, main > dl, main > ul:not(.indicateurs) {
+  background: var(--fond);
+  border: 1px solid var(--carte);
+  border-radius: 10px;
+  padding: var(--espace);
+  margin: 0 0 var(--espace);
+}
+main section table, main figure table { background: transparent; }
+th { background: var(--surface); }
 
 a { color: var(--primaire); }
 a, button, input, textarea, select {
@@ -100,3 +152,12 @@ output { font-weight: 700; font-size: 1.25rem; }
 /* Case à cocher libellée (MT-07) : la case elle-même est une cible de 44 px (WCAG 2.5.8, public élargi). */
 .case { display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible); }
 .case input { width: var(--cible); height: var(--cible); margin: 0; }
+
+/* ST-06 : courbe épidémique (barres de la couleur primaire, doublées d'un tableau), ligne du temps et signaux en cartes. */
+.courbe-graphique { display: block; width: 100%; height: 8rem; }
+.courbe-graphique rect { fill: var(--primaire); }
+.ligne-du-temps { padding-inline-start: 1.5rem; }
+.ligne-du-temps li { padding: 0.25rem 0; }
+.signaux { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--espace); }
+.signaux li { border-inline-start: 4px solid var(--primaire); padding-inline-start: var(--espace); }
+.signaux p { margin: 0 0 0.5rem; }

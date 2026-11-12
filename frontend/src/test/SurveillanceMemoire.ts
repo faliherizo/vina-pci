@@ -1,4 +1,5 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
+import { TAILLE_PAGE } from "../commun/domaine/regle/pagination";
 import type { SurveillanceGateway } from "../surveillance/application/port/SurveillanceGateway";
 import type {
   Cas, ChoixDecision, Critere, DecisionCas, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas,
@@ -9,8 +10,6 @@ export const WORKFLOW_VIDE = { catalogueEtatsId: null, catalogueMotifsId: null, 
 
 export const PARAMETRES_SANS_DESIGNATION: ParametresSurveillance = { catalogueProgrammesId: null, workflow: WORKFLOW_VIDE,
   catalogues: [], programmes: [], organismes: [], specimens: [], etats: [], motifs: [] };
-
-const TAILLE_PAGE = 20;
 
 function refus(erreurs: readonly { readonly champ: string; readonly code: string }[]): Promise<never> {
   return Promise.reject(new ErreurApi(400, "commun.validation.invalide", erreurs));
@@ -98,7 +97,7 @@ export class SurveillanceMemoire implements SurveillanceGateway {
   listerCas(page: number, patient: string | null): Promise<PageCas> {
     const retenus = this.cas.filter((cas) => patient === null || cas.patientId === patient);
     return Promise.resolve({ elements: retenus.slice((page - 1) * TAILLE_PAGE, page * TAILLE_PAGE), page,
-      totalPages: Math.ceil(retenus.length / TAILLE_PAGE) });
+      totalPages: Math.ceil(retenus.length / TAILLE_PAGE), total: retenus.length });
   }
 
   lireCas(id: string): Promise<DetailCas> {

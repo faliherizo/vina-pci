@@ -5,9 +5,33 @@ entité (omis du diagramme) ; tout attribut de type, catégorie ou motif référ
 
 ```mermaid
 erDiagram
-  ECLOSION ||--o{ CAS_ECLOSION : regroupe
-  CAS ||--o{ CAS_ECLOSION : "est rattache"
-  ECLOSION ||--o{ LIEU_ECLOSION : touche
+  ECLOSION ||--o{ RATTACHEMENT : regroupe
+  CAS ||--o{ RATTACHEMENT : "est rattache"
+  ECLOSION ||--|{ LIEU_ECLOSION : touche
   ECLOSION ||--o{ MESURE_ECLOSION : prescrit
   VALEUR_CATALOGUE ||--o{ ECLOSION : "categorie, agent"
+  PARAMETRES_ECLOSION ||--o{ REGLE_SIGNAL : definit
+  ECLOSION {
+    uuid id
+    string numero "unique par tenant"
+    uuid categorie_id
+    uuid agent_id "facultatif"
+    date debut
+    date fin "a la cloture"
+    int version
+  }
+  RATTACHEMENT {
+    uuid cas_id "reference logique (surveillance)"
+    string justification
+    string rattache_par
+    timestamptz rattache_le
+  }
+  REGLE_SIGNAL {
+    uuid programme_id
+    int seuil "2 a 50"
+    int fenetre_jours "1 a 14"
+  }
 ```
+
+Tables : `eclosion.eclosion`, `eclosion.lieu`, `eclosion.mesure`, `eclosion.rattachement`, `eclosion.parametres` (règles de signal
+en JSON typé). Aucune clé étrangère vers un autre module.

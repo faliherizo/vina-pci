@@ -78,6 +78,21 @@ def main():
     hasard_portage = random.Random(20261115)
     portages = [((datetime.date(2026, 1, 1) + datetime.timedelta(days=hasard_portage.randrange(0, 300))).isoformat(),) for _ in range(500)]
     ecrire("st05-portages.csv", ["debut"], portages)
+    # ST-06 : date de début de chaque cas rattaché (après le début des éclosions du plan, 1er janvier 2026 ; jamais future) et
+    # justification du rattachement (vocabulaire fictif, sans renseignement personnel).
+    hasard_eclosion = random.Random(20261116)
+    justifications = ["Même unité, même semaine", "Même agent", "Contact de chambre", "Même équipe de soins", "Visiteur commun"]
+    rattachements = [((datetime.date(2026, 1, 2) + datetime.timedelta(days=hasard_eclosion.randrange(0, 300))).isoformat(),
+                      hasard_eclosion.choice(justifications)) for _ in range(500)]
+    ecrire("st06-eclosions.csv", ["debut", "justification"], rattachements)
+    # ST-03 bis : début de chaque exposition (2026, jamais futur) et durée en heures avant son retrait (4 h à 10 jours).
+    hasard_exposition = random.Random(20261117)
+    expositions = []
+    for _ in range(500):
+        debut = datetime.datetime(2026, 1, 1, 8, 0) + datetime.timedelta(hours=hasard_exposition.randrange(0, 6500))
+        fin = debut + datetime.timedelta(hours=hasard_exposition.randrange(4, 240))
+        expositions.append((debut.isoformat(timespec="minutes"), fin.isoformat(timespec="minutes")))
+    ecrire("st03bis-expositions.csv", ["debut", "fin"], expositions)
 
 
 def installation_volume(rang):

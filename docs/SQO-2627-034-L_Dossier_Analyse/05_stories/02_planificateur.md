@@ -3,7 +3,7 @@
 > Tenu à jour à chaque story terminée. Une story n'est commencée que lorsque la précédente est **terminée** au sens de la
 > définition de « terminé » (CLAUDE.md). Sources du besoin : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md),
 > [exigences fonctionnelles](../02_exigences/01_exigences_fonctionnelles.md), [non fonctionnelles](../02_exigences/02_exigences_non_fonctionnelles.md).
-> Dernière mise à jour : 11 novembre 2026.
+> Dernière mise à jour : 12 novembre 2026.
 
 ## 1. Méthode appliquée à chaque story (une à la fois, sans multi-agent)
 
@@ -32,9 +32,9 @@
 | 9 | **ST-03** — définitions versionnées et évaluation | **Livrée** (11 novembre 2026) | EF-001, EF-002, EF-003, EF-016, EF-019 | [fiche](ST-03/01_story_et_analyse.md) |
 | 10 | **ST-02** — validation des cas **et déclaration manuelle** | **Livrée** (11 novembre 2026) | EF-001, EF-002, EF-014, EF-018 | [fiche](ST-02/01_story_et_analyse.md) |
 | 11 | **ST-05** — porteurs de BMR et alertes | **Livrée** (11 novembre 2026 ; CA-4 courriel → MT-08) | EF-006, EF-004 | [fiche](ST-05/01_story_et_analyse.md) |
-| 12 | ST-06 — éclosions | **À traiter (suivante)** | EF-005, EF-021, EF-008 (ligne du temps) | [fiche](ST-06/01_story_et_analyse.md) |
-| 13 | ST-03 bis — expositions et dénominateurs | À traiter (dénominateurs GIC / Renal insight : Q-04) | EF-003, EF-008 | à créer |
-| 14 | ST-08 — indicateurs, courbes, exports | À traiter | EF-007, EF-008, EF-009, ENF-022 | [fiche](ST-08/01_story_et_analyse.md) |
+| 12 | **ST-06** — éclosions | **Livrée** (12 novembre 2026 ; signal par installation tant que le cas ne porte pas l'unité) | EF-005, EF-021, EF-008 (ligne du temps, courbe) | [fiche](ST-06/01_story_et_analyse.md) |
+| 13 | **ST-03 bis** — expositions et dénominateurs | **Livrée** (12 novembre 2026 ; expositions saisies, interfaces GIC / Renal insight : Q-04) | EF-003, EF-008 | [fiche](ST-03-bis/01_story_et_analyse.md) |
+| 14 | ST-08 — indicateurs, courbes, exports | **À traiter (suivante)** | EF-007, EF-008, EF-009, ENF-022 | [fiche](ST-08/01_story_et_analyse.md) |
 | 15 | MT-05 — journal et publication de la configuration | À traiter | EF-018, EF-019, ENF-025 | à créer |
 | 16 | MT-06 — formulaires, workflows, menus, tableaux de bord | À traiter | EF-015, EF-022 | à créer |
 | 17 | MT-08 — notifications, rétention | À traiter | ENF-023, ST-05 (canaux) | à créer |
@@ -81,5 +81,6 @@
 | Risque | Constat (11 novembre 2026) | Traitement |
 |---|---|---|
 | Tenant de démonstration saturé par les E2E | 198 installations créées par les tirs successifs, pour un référentiel borné à 200 : écran Installations lent (délais axe-core), MT-03 en échec intermittent ; collisions de codes aléatoires à 4 chiffres. | Gabarits élargis à 6 chiffres ; ST-02 et ST-05 réutilisent une installation **fixe** (`installationFixe`). Reste à faire : tenant E2E dédié, recréé à chaque tir de nuit (MT-01 le permet), et migration des anciens scénarios vers des structures fixes. |
+| Tenant de démonstration au-delà de la borne (12 novembre 2026) | 244 installations pour une liste bornée à 200 : une installation créée n'est plus listée (MT-03 CA-4, MT-04 CA-7 en échec). | **Base E2E dédiée** `pci_e2e`, recréée avant le tir (`PCI_BASE=pci_e2e`, commande dans CLAUDE.md) : 176/176 aux 4 largeurs. La borne de 200 du référentiel des installations reste à confronter au besoin réel de Santé Québec Outaouais (MT-03). |
 | Test d'ordre instable | Deux décisions au même horodatage, triées ensuite par UUID aléatoire. | Test corrigé (horodatages distincts) ; l'ordre métier reste horodatage puis identifiant. |
 

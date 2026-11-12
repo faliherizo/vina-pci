@@ -10,8 +10,8 @@ function gateway() {
     [`${INTEGRATION}/connecteurs`]: (corps?: unknown) => (corps === undefined ? [CONNECTEUR] : { id: "c-2" }),
     [`${INTEGRATION}/connecteurs/c%2F1/desactivation`]: () => undefined,
     [`${INTEGRATION}/connecteurs/c%2F1/reactivation`]: () => undefined,
-    [`${INTEGRATION}/exceptions?page=2&taille=20`]: () => ({ elements: [{ id: "m", connecteurId: "c", controle: "M1",
-      evenement: "A01", motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z" }], page: 2, taille: 20, total: 21,
+    [`${INTEGRATION}/exceptions?page=2&taille=10`]: () => ({ elements: [{ id: "m", connecteurId: "c", controle: "M1",
+      evenement: "A01", motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z" }], page: 2, taille: 10, total: 21,
     totalPages: 2 }),
     "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull" }],
     "/api/v1/referentiels/types-identifiant": () => [{ code: "DOSSIER", estActif: true }, { code: "NAS", estActif: false }],
@@ -70,6 +70,6 @@ describe("IntegrationGatewayHttp", () => {
 
     // Assert
     expect(page).toEqual({ elements: [{ id: "m", connecteurId: "c", controle: "M1", evenement: "A01",
-      motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z" }], page: 2, totalPages: 2 });
+      motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z" }], page: 2, totalPages: 2, total: 21 });
   });
 });

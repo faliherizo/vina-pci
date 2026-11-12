@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ADRESSE_API, creerCatalogue, creerCorrespondance, creerValeur, jeton, valeurUnique } from "../src/api";
+import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { MT04 } from "../src/donnees";
 
@@ -22,6 +23,7 @@ test.describe("MT-04 — catalogues et correspondances", () => {
     await modale.getByLabel("Code", { exact: true }).fill(code);
     await modale.getByLabel("Libellé français").fill(MT04.catalogue.libelle);
     await modale.getByRole("button", { name: "Enregistrer le catalogue" }).click();
+    await filtrerListe(page, code);
     await page.getByRole("button", { name: `Valeurs de ${code}` }).click();
     await modale.getByLabel("Code", { exact: true }).fill(valeur);
     await modale.getByLabel("Libellé français").fill(SARM.libelle);
@@ -42,6 +44,7 @@ test.describe("MT-04 — catalogues et correspondances", () => {
     const catalogue = await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
     await creerValeur({ api: request, tenant: MT04.tenant, catalogue }, valeur, SARM.libelle);
     await page.goto("/administration/catalogues");
+    await filtrerListe(page, code);
     await page.getByRole("button", { name: `Valeurs de ${code}` }).click();
     const modale = page.getByRole("dialog");
     await modale.getByLabel("Code", { exact: true }).fill(valeur);
@@ -62,6 +65,7 @@ test.describe("MT-04 — catalogues et correspondances", () => {
     const catalogue = await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
     await creerValeur({ api: request, tenant: MT04.tenant, catalogue }, valeur, SARM.libelle);
     await page.goto("/administration/catalogues");
+    await filtrerListe(page, code);
     await page.getByRole("button", { name: `Valeurs de ${code}` }).click();
     const modale = page.getByRole("dialog");
     await modale.getByRole("button", { name: `Retirer ${valeur}` }).click();
@@ -84,6 +88,7 @@ test.describe("MT-04 — catalogues et correspondances", () => {
     const catalogue = await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
     await creerValeur({ api: request, tenant: MT04.tenant, catalogue }, valeur, SARM.libelle);
     await page.goto("/administration/catalogues");
+    await filtrerListe(page, code);
     await page.getByRole("button", { name: `Correspondances de ${code}` }).click();
     const modale = page.getByRole("dialog");
     await modale.getByLabel("Système source").fill(MT04.systemeSource);
@@ -106,6 +111,7 @@ test.describe("MT-04 — catalogues et correspondances", () => {
     const code = valeurUnique(MT04.catalogue.gabaritCode);
     await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
     await page.goto("/administration/catalogues");
+    await filtrerListe(page, code);
     await page.getByRole("button", { name: `Correspondances de ${code}` }).click();
     const modale = page.getByRole("dialog");
     await modale.getByLabel("Système source").fill(MT04.systemeSource);
@@ -176,6 +182,7 @@ test.describe("MT-04 — catalogues et correspondances", () => {
     await modale.getByRole("button", { name: "Enregistrer l'installation" }).click();
 
     // Assert
+    await filtrerListe(page, code);
     await expect(page.getByRole("row", { name: new RegExp(`^${code} — `) })).toContainText(MT04.typeInstallation.type);
     await verifierConformite(page);
   });

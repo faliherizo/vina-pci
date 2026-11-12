@@ -1,5 +1,7 @@
 package ca.vinaitsolution.pci.surveillance.domaine;
 
+import java.time.LocalDateTime;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.ExpositionFait;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Critere;
@@ -35,6 +37,7 @@ class CriteresTest {
 
     private static final ValeurRef ERV = new ValeurRef(UUID.randomUUID());
     private static final ValeurRef URINE = new ValeurRef(UUID.randomUUID());
+    private static final ValeurRef VENTILATEUR = new ValeurRef(UUID.randomUUID());
 
     @ParameterizedTest(name = "{0} h après l'admission → {1}")
     @CsvSource({"72, true", "48, true", "47, false", "24, false"})
@@ -46,11 +49,55 @@ class CriteresTest {
         assertThat(resultat).isEqualTo(satisfait);
     }
 
+    /** ST-03 bis, règle 5 : ventilation ≥ 48 h avant le prélèvement, en place ou retirée depuis au plus 24 h. */
+    @ParameterizedTest(name = "début {0} h avant, retrait {1} h avant → {2}")
+    @CsvSource(nullValues = "-", value = {"72, -, true", "48, -, true", "47, -, false", "72, 24, true", "72, 25, false", "72, 0, true"})
+    void doitSatisfaireLExpositionSelonDureeEtRetrait(long debutAvant, Long retraitAvant, boolean attendu) {
+        // Arrange
+        LocalDateTime prelevement = SurveillanceFabrique.ADMISSION.plusDays(10);
+        Critere.Exposition critere = new Critere.Exposition(Set.of(VENTILATEUR), 48, 24);
+        FaitsResultat faits = faitsAvecExposition(prelevement, new ExpositionFait(VENTILATEUR, prelevement.minusHours(debutAvant),
+                Optional.ofNullable(retraitAvant).map(prelevement::minusHours)));
+
+        // Act
+        boolean satisfait = critere.estSatisfait(faits);
+
+        // Assert
+        assertThat(satisfait).isEqualTo(attendu);
+        assertThat(critere.type()).isEqualTo(TypeCritere.EXPOSITION);
+    }
+
+    @Test
+    void doitIgnorerUneExpositionDUnAutreType() {
+        // Arrange
+        LocalDateTime prelevement = SurveillanceFabrique.ADMISSION.plusDays(10);
+        FaitsResultat faits = faitsAvecExposition(prelevement, new ExpositionFait(new ValeurRef(UUID.randomUUID()),
+                prelevement.minusDays(5), Optional.empty()));
+
+        // Act
+        boolean satisfait = new Critere.Exposition(Set.of(VENTILATEUR), 48, 24).estSatisfait(faits);
+
+        // Assert
+        assertThat(satisfait).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"-1, 0", "8761, 0", "0, -1", "0, 8761"})
+    void doitRefuserDesDelaisDExpositionHorsBornes(int minimum, int retrait) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new Critere.Exposition(Set.of(VENTILATEUR), minimum, retrait));
+    }
+
+    private static FaitsResultat faitsAvecExposition(LocalDateTime prelevement, ExpositionFait exposition) {
+        return new FaitsResultat(new ResultatRef(UUID.randomUUID()), SurveillanceFabrique.HEMOCULTURE, Set.of(), prelevement,
+                Optional.empty(), List.of(exposition));
+    }
+
     @Test
     void doitNePasSatisfaireLeDelaiSansSejourConnu() {
         // Arrange
         FaitsResultat sansSejour = new FaitsResultat(new ResultatRef(UUID.randomUUID()), SurveillanceFabrique.HEMOCULTURE,
-                Set.of(SurveillanceFabrique.SARM), SurveillanceFabrique.ADMISSION, Optional.empty());
+                Set.of(SurveillanceFabrique.SARM), SurveillanceFabrique.ADMISSION, Optional.empty(), List.of());
 
         // Act
         List<TypeCritere> satisfaits = SurveillanceFabrique.sarmEnHemocultureApres48h().satisfaits(sansSejour);
@@ -63,7 +110,7 @@ class CriteresTest {
     void doitExigerUnOrganismeEtUnSpecimenListes() {
         // Arrange
         FaitsResultat autre = new FaitsResultat(new ResultatRef(UUID.randomUUID()), URINE, Set.of(ERV),
-                SurveillanceFabrique.ADMISSION.plusDays(5), Optional.of(SurveillanceFabrique.ADMISSION));
+                SurveillanceFabrique.ADMISSION.plusDays(5), Optional.of(SurveillanceFabrique.ADMISSION), List.of());
 
         // Act
         List<TypeCritere> satisfaits = SurveillanceFabrique.sarmEnHemocultureApres48h().satisfaits(autre);
@@ -96,7 +143,7 @@ class CriteresTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"EXPOSITION", "organisme", "Runtime.exec"})
+    @ValueSource(strings = {"DISPOSITIF", "organisme", "Runtime.exec"})
     void doitIgnorerUnTypeInconnu(String nom) {
         // Act
         Optional<TypeCritere> type = TypeCritere.parNom(nom);
@@ -154,10 +201,10 @@ class CriteresTest {
     static Stream<ThrowingCallable> nullites() {
         ResultatRef resultat = new ResultatRef(UUID.randomUUID());
         return Stream.of(
-                () -> new FaitsResultat(null, SurveillanceFabrique.HEMOCULTURE, Set.of(), SurveillanceFabrique.ADMISSION, Optional.empty()),
-                () -> new FaitsResultat(resultat, null, Set.of(), SurveillanceFabrique.ADMISSION, Optional.empty()),
-                () -> new FaitsResultat(resultat, SurveillanceFabrique.HEMOCULTURE, Set.of(), null, Optional.empty()),
-                () -> new FaitsResultat(resultat, SurveillanceFabrique.HEMOCULTURE, Set.of(), SurveillanceFabrique.ADMISSION, null),
+                () -> new FaitsResultat(null, SurveillanceFabrique.HEMOCULTURE, Set.of(), SurveillanceFabrique.ADMISSION, Optional.empty(), List.of()),
+                () -> new FaitsResultat(resultat, null, Set.of(), SurveillanceFabrique.ADMISSION, Optional.empty(), List.of()),
+                () -> new FaitsResultat(resultat, SurveillanceFabrique.HEMOCULTURE, Set.of(), null, Optional.empty(), List.of()),
+                () -> new FaitsResultat(resultat, SurveillanceFabrique.HEMOCULTURE, Set.of(), SurveillanceFabrique.ADMISSION, null, List.of()),
                 () -> new ValeurRef(null));
     }
 }

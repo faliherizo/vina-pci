@@ -313,3 +313,64 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-39 File des alertes porteurs de la portée, accusé, historique ; statut porteur dans la fiche patient ; paramètres des alertes | `svg/UI-39_alertes_porteurs.svg` | EF-004, EF-006, EF-018 | `PageAlertes`, `TableauAlertes`, `PagePortagesPatient`, `TableauPortages`, `ModaleDeclarationPortage`, `ModaleLeveePortage`, `PageParametresAlerte`, `ModaleParametresAlerte` |
+
+## Écran UI-40 — éclosions (ST-06, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-40 Signaux de regroupement et registre des éclosions ; fiche (ligne du temps, courbe épidémique, cas rattachés, rattachement, ajustement, clôture) ; paramètres des éclosions | `svg/UI-40_eclosions.svg` | EF-005, EF-008, EF-018, EF-021 | `PageEclosions`, `ListeSignaux`, `TableauEclosions`, `ModaleOuvertureEclosion`, `PageEclosion`, `LigneDuTemps`, `CourbeEpidemique`, `TableauCasRattaches`, `ModaleRattachement`, `ModalePerimetre`, `ModaleCloture`, `PageParametresEclosion`, `ModaleParametresEclosion`, `ModaleReglesSignal` |
+
+## Écran UI-41 — expositions et dénominateurs (ST-03 bis, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-41 Dénominateurs d'une installation et d'une période ; expositions dans la fiche patient ; paramètres des expositions ; critère d'exposition | `svg/UI-41_expositions_et_denominateurs.svg` | EF-003, EF-008, EF-018 | `PageDenominateurs`, `PageExpositionsPatient`, `TableauExpositions`, `ModaleDeclarationExposition`, `ModaleRetraitExposition`, `PageParametresExposition`, `ModaleCatalogueExposition`, `ModaleDenombrements`, `ChampsExposition` |
+
+## Intégration des maquettes dans l'application (12 novembre 2026)
+
+**Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
+Surveillance, Patients, Éclosions, Interopérabilité, Administration ; seules les vues livrées y figurent), fil d'Ariane
+« Accueil / groupe / vue », titre et sous-titre, rangée de cartes d'indicateurs (registre des cas, alertes, éclosions, flux et
+exceptions, tableau de bord), cartes de contenu. La barre latérale passe au-dessus du contenu sous 1024 px (aucun élément fixe).
+Chemin inconnu : page « introuvable » dans le gabarit.
+
+**Langage visuel** : les jetons de `frontend/src/app/demarrage/styles.css` reprennent la palette commune à toutes les maquettes
+(bandeau `#10243A`, page `#F4F6FA`, cartes blanches bordées, bleu primaire `#1D5FA8`), contrastes recalculés dans
+[03-design-ux-accessibilite §2](../../../architecture/03-design-ux-accessibilite.md). **Listes** : dix éléments par page, filtre
+« Filtrer la liste » sur les listes référentielles de plus de dix éléments (installations, catalogues, définitions, connecteurs,
+types d'identifiant, rôles, signaux).
+
+| Maquette | Statut | Écran de l'application ou story porteuse |
+|---|---|---|
+| UI-01 tableau de bord régional | **Partielle** | `/` : indicateurs de la portée (cas suivis, alertes à traiter, éclosions ouvertes, signaux, messages en exception) et accès rapides ; situation par installation et tendances : ST-08 ; tableaux configurables : MT-06 |
+| UI-02 surveillance régionale | À venir | ST-08 |
+| UI-03 registre des cas | **Intégrée** | `/surveillance/cas` (affinée par UI-38) ; indicateur « cas suivis » ; compteurs par état : ST-08 |
+| UI-04 fiche patient et parcours | **Intégrée** | `/patients/:id` (affinée par UI-32, UI-36) |
+| UI-05 surveillance des procédures | **Partielle** | `/surveillance/denominateurs` (dénominateurs, UI-41) et critère d'exposition ; taux par programme et unité : ST-08 |
+| UI-06 isolements et transferts | **Intégrée** | `/patients/:id` (précautions, parcours), `/administration/precautions` (UI-36) |
+| UI-07 alertes porteurs BMR | **Intégrée** | `/alertes` (indicateurs « à traiter », « émises »), `/administration/alertes` (UI-39) |
+| UI-08 gestion des éclosions | **Intégrée** | `/eclosions` (indicateurs ouvertes, signaux, registre ; UI-40) |
+| UI-09 flux et exceptions | **Intégrée** | `/administration/integration` (indicateurs flux surveillés, exceptions) |
+| UI-10 échanges SI-SPIN | Bloquée | ST-07 (Q-07 : contrat SI-SPIN, ESV2) |
+| UI-11 rapports analytiques | À venir | ST-08 |
+| UI-12 exports Microsoft | À venir | ST-08 (ADR Apache POI à rédiger) |
+| UI-13 règles et référentiels | **Intégrée** | `/administration/catalogues`, `/administration/surveillance` (UI-34, UI-37) |
+| UI-14 utilisateurs, rôles, accès | **Intégrée** | `/administration/acces` |
+| UI-15 journal d'audit et sécurité | À venir | MT-09, ST-12 |
+| UI-16 administration du tenant | À venir | MT-01 bis (console plateforme ; API livrée par MT-01) |
+| UI-17 création et édition d'un cas | **Intégrée** | modales de déclaration et de correction (UI-38) |
+| UI-18 saisie d'un événement dans la fiche | Partielle | précautions et portages livrés (ST-04, ST-05) ; formulaires d'événement : MT-06 |
+| UI-19 isolement | **Intégrée** | modales de précaution (ST-04) |
+| UI-20 saisie d'un transfert | Par flux | transferts reçus par ADT (ST-01) ; aucune saisie manuelle prévue au Devis |
+| UI-21 infection associée aux procédures | **Partielle** | expositions de la fiche patient et critère `EXPOSITION` des définitions (ST-03 bis) ; formulaire clinique dédié : MT-06 |
+| UI-22 création et suivi d'une éclosion | **Intégrée** | `/eclosions/:id` (UI-40) |
+| UI-23 exception de données | **Intégrée** | `/administration/integration` (messages en exception) |
+| UI-24 validation d'un résultat microbiologique | **Intégrée** | résultats ORU (ST-01 bis) et décision sur le cas (`/surveillance/cas`) |
+| UI-25 règle de surveillance | **Intégrée** | `/administration/surveillance` (définitions versionnées, ST-03) |
+| UI-26 installations et unités | **Intégrée** | `/administration/installations` |
+| UI-27 utilisateur et accès | **Intégrée** | `/administration/acces` |
+| UI-28 formulaires et champs | À venir | MT-06 |
+| UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
+| UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
+| UI-31 recherche patient | **Intégrée** | `/patients` |
+| UI-32 à UI-41 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

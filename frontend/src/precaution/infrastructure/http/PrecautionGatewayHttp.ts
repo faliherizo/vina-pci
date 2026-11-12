@@ -7,8 +7,8 @@ import type { IdentifiantCreeDto, InstallationDto, PagePrecautionsDto, Parametre
 import {
   versDemandeDeclaration, versDemandeDesignation, versDemandeLevee, versParametres, versPrecaution,
 } from "../mappeur/mappeurPrecaution";
+import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
-const TAILLE_PAGE = 20;
 const PARAMETRES = "/api/v1/precaution/parametres";
 
 function precautions(patient: string): string {

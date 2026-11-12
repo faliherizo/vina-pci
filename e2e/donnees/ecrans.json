@@ -1,6 +1,11 @@
 {
   "ecrans": [
     {
+      "nom": "Tableau de bord",
+      "chemin": "/",
+      "titre": "Tableau de bord"
+    },
+    {
       "nom": "Recherche de patients",
       "chemin": "/patients",
       "titre": "Recherche de patients"
@@ -14,6 +19,11 @@
       "nom": "Alertes porteurs",
       "chemin": "/alertes",
       "titre": "Alertes porteurs"
+    },
+    {
+      "nom": "Éclosions",
+      "chemin": "/eclosions",
+      "titre": "Éclosions"
     },
     {
       "nom": "Types d'identifiant",
@@ -59,6 +69,21 @@
       "nom": "Paramètres des alertes",
       "chemin": "/administration/alertes",
       "titre": "Paramètres des alertes"
+    },
+    {
+      "nom": "Paramètres des éclosions",
+      "chemin": "/administration/eclosions",
+      "titre": "Paramètres des éclosions"
+    },
+    {
+      "nom": "Dénominateurs",
+      "chemin": "/surveillance/denominateurs",
+      "titre": "Dénominateurs"
+    },
+    {
+      "nom": "Paramètres des expositions",
+      "chemin": "/administration/expositions",
+      "titre": "Paramètres des expositions"
     }
   ]
 }

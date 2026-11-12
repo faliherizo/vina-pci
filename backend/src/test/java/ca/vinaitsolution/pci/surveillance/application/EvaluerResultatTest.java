@@ -1,5 +1,8 @@
 package ca.vinaitsolution.pci.surveillance.application;
 
+import org.junit.jupiter.params.provider.CsvSource;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
+import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
@@ -7,6 +10,7 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.laboratoire.application.port.HistoriqueResultats;
 import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatHistoriqueVue;
+import ca.vinaitsolution.pci.exposition.doublure.ExpositionsFixes;
 import ca.vinaitsolution.pci.surveillance.application.commande.EvaluerResultatCommande;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.EvaluerResultatGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.FaitsResultatGestionnaire;
@@ -61,7 +65,8 @@ class EvaluerResultatTest {
     private final UUID hull = UUID.randomUUID();
     private final SurveillanceMemoire memoire = new SurveillanceMemoire();
     private final VoisinsSurveillanceFixes voisins = new VoisinsSurveillanceFixes();
-    private final FaitsResultatGestionnaire faits = new FaitsResultatGestionnaire(voisins);
+    private final ExpositionsFixes expositions = new ExpositionsFixes();
+    private final FaitsResultatGestionnaire faits = new FaitsResultatGestionnaire(voisins, expositions);
     private final EvaluerResultatGestionnaire evaluation = new EvaluerResultatGestionnaire(memoire,
             new EvaluerResultatGestionnaire.Journal(memoire, memoire), faits,
             new EvaluerResultatGestionnaire.Services(UUID::randomUUID, horloge()));
@@ -98,6 +103,28 @@ class EvaluerResultatTest {
             assertThat(trace.criteresSatisfaits()).containsExactly(TypeCritere.ORGANISME, TypeCritere.SPECIMEN,
                     TypeCritere.DELAI_ADMISSION);
         });
+    }
+
+    /** ST-03 bis, CA-4 : une définition PAV (ventilateur ≥ 48 h) crée un cas 3 jours après le début de la ventilation, pas 1 jour. */
+    @ParameterizedTest(name = "prélevé {0} h après le début de la ventilation → {1} cas")
+    @CsvSource({"72, 1", "24, 0"})
+    void doitAppliquerLeCritereDExposition(long heures, int casAttendus) {
+        // Arrange
+        ValeurRef ventilateur = new ValeurRef(UUID.randomUUID());
+        Definition pav = SurveillanceFabrique.definition(locataire, "pav-48h");
+        pav.rediger(new Criteres(List.of(new Critere.Exposition(Set.of(ventilateur), 48, 48))), SurveillanceFabrique.AUTEURE);
+        pav.publier(LocalDate.parse("2026-01-01"), SurveillanceFabrique.APPROBATRICE);
+        memoire.ajouter(pav);
+        expositions.ajouter(new RepertoireExpositions.ExpositionObservee(ventilateur.valeur(), SurveillanceFabrique.ADMISSION,
+                Optional.empty()));
+        ResultatHistoriqueVue recu = resultat(heures, Optional.of(sejour));
+
+        // Act
+        evaluation.traiter(new EvaluerResultatCommande(locataire, recu));
+
+        // Assert
+        assertThat(memoire.cas().stream().filter(cas -> cas.application().map(application -> application.definition().equals(pav.id()))
+                .orElse(false))).hasSize(casAttendus);
     }
 
     @Test
