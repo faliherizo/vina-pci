@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.identite.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.identite.application.commande.CreerRoleCommande;
 import ca.vinaitsolution.pci.identite.application.validator.CreerRoleValidator;
@@ -20,6 +21,7 @@ public class CreerRoleGestionnaire {
         this.generateur = generateur;
     }
 
+    @ConfigurationJournalisee(domaine = "identite.role.creer")
     public RoleId traiter(CreerRoleCommande commande) {
         CreerRoleValidator.RoleValidee valide = validator.valider(commande);
         Role role = new Role(new RoleId(generateur.nouveau()), commande.locataire(), valide.definition(),

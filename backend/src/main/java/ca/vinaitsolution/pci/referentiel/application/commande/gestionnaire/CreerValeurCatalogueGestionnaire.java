@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
@@ -32,6 +33,7 @@ public class CreerValeurCatalogueGestionnaire {
         this.horloge = horloge;
     }
 
+    @ConfigurationJournalisee(domaine = "referentiel.valeur.creer")
     public ValeurCatalogueId traiter(CreerValeurCatalogueCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<CodeValeur> code = erreurs.champ(() -> new CodeValeur(commande.code()));

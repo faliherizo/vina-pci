@@ -1,0 +1,46 @@
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useSession } from "../../../commun/application/cas-utilisation/useSession";
+import type {
+  Courbe, DemandeCourbe, DemandeResultat, Indicateur, InstallationAnalytique, ParametresAnalytique, ResultatIndicateur,
+} from "../../domaine/modele/Analytique";
+import { clesAnalytique } from "../cle/clesAnalytique";
+import { useAnalytiqueGateway } from "./useAnalytiqueGateway";
+
+const RESULTAT_VIDE: DemandeResultat = { indicateurId: "", installationId: "", debut: "", fin: "" };
+const COURBE_VIDE: DemandeCourbe = { programmeId: "", installationId: "", debut: "", fin: "", granularite: "" };
+
+export function useIndicateurs(): UseQueryResult<readonly Indicateur[]> {
+  const gateway = useAnalytiqueGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesAnalytique.indicateurs(session.locataire()), queryFn: () => gateway.listerIndicateurs() });
+}
+
+/** Résultat de la demande soumise ; aucune requête tant qu'aucune demande n'est soumise. */
+export function useResultat(demande: DemandeResultat | null): UseQueryResult<ResultatIndicateur> {
+  const gateway = useAnalytiqueGateway();
+  const session = useSession();
+  const cible = demande ?? RESULTAT_VIDE;
+  return useQuery({ queryKey: clesAnalytique.resultat(session.locataire(), cible), queryFn: () => gateway.calculer(cible),
+    enabled: demande !== null });
+}
+
+/** Courbe de la demande soumise ; aucune requête tant qu'aucune demande n'est soumise. */
+export function useCourbe(demande: DemandeCourbe | null): UseQueryResult<Courbe> {
+  const gateway = useAnalytiqueGateway();
+  const session = useSession();
+  const cible = demande ?? COURBE_VIDE;
+  return useQuery({ queryKey: clesAnalytique.courbe(session.locataire(), cible), queryFn: () => gateway.calculerCourbe(cible),
+    enabled: demande !== null });
+}
+
+export function useParametresAnalytique(): UseQueryResult<ParametresAnalytique> {
+  const gateway = useAnalytiqueGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesAnalytique.parametres(session.locataire()), queryFn: () => gateway.lireParametres() });
+}
+
+export function useInstallationsAnalytique(): UseQueryResult<readonly InstallationAnalytique[]> {
+  const gateway = useAnalytiqueGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesAnalytique.installations(session.locataire()), queryFn: () => gateway.listerInstallations() });
+}

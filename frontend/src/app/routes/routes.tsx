@@ -12,6 +12,9 @@ import { PageTableauDeBord } from "../../commun/ui/page/PageTableauDeBord";
 import { IndicateurEclosionsOuvertes, IndicateurSignaux } from "../../eclosion/ui/composant/IndicateursEclosions";
 import { IndicateurExceptions } from "../../integration/ui/composant/IndicateursIntegration";
 import { IndicateurCasSuivis } from "../../surveillance/ui/composant/IndicateursCas";
+import { PageExports } from "../../analytique/ui/page/PageExports";
+import { PageIndicateurs } from "../../analytique/ui/page/PageIndicateurs";
+import { PageRapports } from "../../analytique/ui/page/PageRapports";
 import { PageDenominateurs } from "../../exposition/ui/page/PageDenominateurs";
 import { PageExpositionsPatient } from "../../exposition/ui/page/PageExpositionsPatient";
 import { PageParametresExposition } from "../../exposition/ui/page/PageParametresExposition";
@@ -42,6 +45,7 @@ const GROUPES: readonly Groupe[] = [
     { chemin: "/surveillance/denominateurs", libelle: "denominateurs" }] },
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients" }, { chemin: "/alertes", libelle: "alertes" }] },
   { cle: "eclosions", liens: [{ chemin: "/eclosions", libelle: "eclosions" }] },
+  { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports" }, { chemin: "/analytique/exports", libelle: "exports" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire" }] },
   { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces" },
@@ -49,7 +53,8 @@ const GROUPES: readonly Groupe[] = [
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant" },
     { chemin: "/administration/precautions", libelle: "precautions" }, { chemin: "/administration/alertes", libelle: "parametresAlertes" },
     { chemin: "/administration/eclosions", libelle: "parametresEclosions" },
-    { chemin: "/administration/expositions", libelle: "parametresExpositions" }] },
+    { chemin: "/administration/expositions", libelle: "parametresExpositions" },
+    { chemin: "/administration/indicateurs", libelle: "indicateurs" }] },
 ];
 
 /** Repères d'une route pour le fil d'Ariane : groupe de navigation et libellé de la vue. */
@@ -138,6 +143,9 @@ export const routes: RouteObject[] = [
       { path: "/administration/surveillance", element: <PageSurveillance />, handle: reperes("surveillance", "surveillance") },
       { path: "/surveillance/denominateurs", element: <PageDenominateurs />, handle: reperes("surveillance", "denominateurs") },
       { path: "/administration/expositions", element: <PageParametresExposition />, handle: reperes("administration", "parametresExpositions") },
+      { path: "/analytique/rapports", element: <PageRapports />, handle: reperes("analytique", "rapports") },
+      { path: "/analytique/exports", element: <PageExports />, handle: reperes("analytique", "exports") },
+      { path: "/administration/indicateurs", element: <PageIndicateurs />, handle: reperes("administration", "indicateurs") },
       { path: "*", element: <PageIntrouvable /> },
     ],
   },

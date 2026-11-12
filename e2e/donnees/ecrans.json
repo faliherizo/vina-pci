@@ -84,6 +84,21 @@
       "nom": "Paramètres des expositions",
       "chemin": "/administration/expositions",
       "titre": "Paramètres des expositions"
+    },
+    {
+      "nom": "Rapports et analyses",
+      "chemin": "/analytique/rapports",
+      "titre": "Rapports et analyses"
+    },
+    {
+      "nom": "Exports et extractions",
+      "chemin": "/analytique/exports",
+      "titre": "Exports et extractions"
+    },
+    {
+      "nom": "Indicateurs",
+      "chemin": "/administration/indicateurs",
+      "titre": "Indicateurs"
     }
   ]
 }

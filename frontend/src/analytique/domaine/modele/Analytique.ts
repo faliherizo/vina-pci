@@ -1,0 +1,113 @@
+import type { Libelles } from "../../../commun/domaine/modele/Libelles";
+
+/** Dénominateurs proposés par le code (stratégies) ; le type d'exposition est une valeur du tenant. */
+export type NomDenominateur = "PATIENTS_JOURS" | "EXPOSITION";
+export type Granularite = "JOUR" | "SEMAINE";
+export type FormatExport = "CSV" | "XLSX" | "DOCX" | "PPTX";
+
+/** Formule d'un indicateur (ST-08, règle 1) : cas du programme aux états retenus (aucun : tous) ÷ dénominateur × multiplicateur. */
+export interface Formule {
+  readonly programmeId: string;
+  readonly etats: readonly string[];
+  readonly denominateur: NomDenominateur;
+  readonly typeExpositionId: string | null;
+  readonly multiplicateur: number;
+}
+
+export interface Indicateur {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: Libelles;
+  readonly formule: Formule;
+  readonly version: number;
+}
+
+/** Saisie brute d'une formule : champs vides possibles, refusés par champ par l'API. */
+export interface SaisieFormule {
+  readonly programmeId: string;
+  readonly etats: readonly string[];
+  readonly denominateur: string;
+  readonly typeExpositionId: string;
+  readonly multiplicateur: string;
+}
+
+export interface NouvelIndicateur {
+  readonly code: string;
+  readonly libelleFr: string;
+  readonly libelleEn: string;
+  readonly formule: SaisieFormule;
+}
+
+export interface DemandeResultat {
+  readonly indicateurId: string;
+  readonly installationId: string;
+  readonly debut: string;
+  readonly fin: string;
+}
+
+/** Résultat d'un indicateur (CA-1) : valeur nulle si le dénominateur est nul (non calculable). */
+export interface ResultatIndicateur {
+  readonly indicateur: Indicateur;
+  readonly installationId: string;
+  readonly debut: string;
+  readonly fin: string;
+  readonly numerateur: number;
+  readonly denominateur: number;
+  readonly valeur: number | null;
+}
+
+export interface DemandeCourbe {
+  readonly programmeId: string;
+  readonly installationId: string;
+  readonly debut: string;
+  readonly fin: string;
+  readonly granularite: string;
+}
+
+export interface PointCourbe {
+  readonly debut: string;
+  readonly cas: number;
+}
+
+export interface VentilationCourbe {
+  readonly installationId: string;
+  readonly cas: number;
+}
+
+/** Courbe épidémique (CA-4) : pas sans cas compris, ventilation par installation de la portée. */
+export interface Courbe {
+  readonly programmeId: string;
+  readonly granularite: Granularite;
+  readonly points: readonly PointCourbe[];
+  readonly ventilation: readonly VentilationCourbe[];
+}
+
+/** Extraction de la liste des cas (CA-2, CA-3) : dé-identifiée sauf permission et motif. */
+export interface DemandeExportCas {
+  readonly programmeId: string;
+  readonly installationId: string;
+  readonly debut: string;
+  readonly fin: string;
+  readonly format: string;
+  readonly nominatif: boolean;
+  readonly motif: string;
+}
+
+export interface ValeurAnalytique {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: Libelles;
+  readonly estEnVigueur: boolean;
+}
+
+export interface ParametresAnalytique {
+  readonly programmes: readonly ValeurAnalytique[];
+  readonly etats: readonly ValeurAnalytique[];
+  readonly typesExposition: readonly ValeurAnalytique[];
+}
+
+export interface InstallationAnalytique {
+  readonly id: string;
+  readonly code: string;
+  readonly nom: string;
+}

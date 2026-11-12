@@ -25,7 +25,8 @@
       "patients": "Patients",
       "eclosions": "Éclosions",
       "interoperabilite": "Interopérabilité",
-      "administration": "Administration"
+      "administration": "Administration",
+      "analytique": "Analytique"
     },
     "tableau": {
       "explication": "Vue consolidée de la prévention et du contrôle des infections dans les installations de votre portée.",
@@ -38,7 +39,10 @@
       "retour": "Retour au tableau de bord"
     },
     "denominateurs": "Dénominateurs",
-    "parametresExpositions": "Paramètres des expositions"
+    "parametresExpositions": "Paramètres des expositions",
+    "rapports": "Rapports et analyses",
+    "exports": "Exports et extractions",
+    "indicateurs": "Indicateurs"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -252,7 +256,27 @@
       "exposition.denombrement.type-en-double": "Un type n'a qu'un mode de dénombrement.",
       "exposition.periode.debut-requis": "Indiquez le début de la période.",
       "exposition.periode.fin-requise": "Indiquez la fin de la période.",
-      "exposition.periode.invalide": "La période va du début à la fin et compte au plus 366 jours."
+      "exposition.periode.invalide": "La période va du début à la fin et compte au plus 366 jours.",
+      "analytique.indicateur.introuvable": "Indicateur introuvable.",
+      "analytique.indicateur.code-deja-utilise": "Ce code est déjà utilisé par un autre indicateur.",
+      "analytique.indicateur.code-invalide": "Le code compte de 1 à 40 caractères : lettres minuscules, chiffres ou traits d'union.",
+      "analytique.indicateur.libelle-requis": "Indiquez le libellé en français.",
+      "analytique.indicateur.trop-nombreux": "Votre organisation a atteint le nombre maximal d'indicateurs.",
+      "analytique.installation.introuvable": "Choisissez une installation de votre portée.",
+      "analytique.installation.requise": "Choisissez l'installation.",
+      "analytique.formule.programme-inconnu": "Choisissez un programme en vigueur de votre organisation.",
+      "analytique.formule.etat-inconnu": "Choisissez des états en vigueur du workflow des cas.",
+      "analytique.formule.denominateur-inconnu": "Choisissez le dénominateur : patients-jours ou exposition.",
+      "analytique.formule.type-inconnu": "Choisissez un type d'exposition en vigueur de votre organisation.",
+      "analytique.formule.multiplicateur-invalide": "Le multiplicateur est un nombre entier de 1 à 100 000.",
+      "analytique.periode.debut-requis": "Indiquez le début de la période.",
+      "analytique.periode.fin-requise": "Indiquez la fin de la période.",
+      "analytique.periode.invalide": "La période va du début à la fin et compte au plus 366 jours.",
+      "analytique.courbe.programme-requis": "Choisissez le programme de surveillance.",
+      "analytique.courbe.granularite-inconnue": "Choisissez « jour » ou « semaine ».",
+      "analytique.export.programme-requis": "Choisissez le programme de surveillance.",
+      "analytique.export.motif-requis": "Indiquez le motif de l'export nominatif (500 caractères au plus).",
+      "analytique.export.format-inconnu": "Choisissez le format Excel, CSV, Word ou PowerPoint."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1008,6 +1032,99 @@
       "aucunType": "Désignez d'abord un catalogue de types en vigueur.",
       "enregistrer": "Enregistrer le catalogue",
       "enregistrerModes": "Enregistrer les modes"
+    }
+  },
+  "analytique": {
+    "choisir": "Choisir",
+    "aucun": "Aucun",
+    "toutePortee": "Toute ma portée",
+    "champ": {
+      "installation": "Installation",
+      "debut": "Premier jour",
+      "fin": "Dernier jour"
+    },
+    "denominateur": {
+      "PATIENTS_JOURS": "Patients-jours",
+      "EXPOSITION": "Exposition"
+    },
+    "formule": {
+      "programme": "Programme de surveillance",
+      "etats": "États retenus",
+      "etatsAide": "Aucun état coché : tous les cas du programme sont comptés.",
+      "tousEtats": "Tous les états",
+      "denominateur": "Dénominateur",
+      "typeExposition": "Type d'exposition (dénominateur « exposition »)",
+      "multiplicateur": "Multiplicateur",
+      "multiplicateurAide": "Taux exprimé pour ce nombre d'unités du dénominateur, par exemple 1000 pour 1 000 patients-jours."
+    },
+    "indicateurs": {
+      "titre": "Indicateurs",
+      "explication": "Chaque indicateur compte les cas d'un programme sur un dénominateur ; toute révision de la formule crée une nouvelle version, affichée avec chaque résultat.",
+      "nouveau": "Nouvel indicateur",
+      "liste": "Indicateurs de votre organisation",
+      "aucun": "Aucun indicateur n'est encore défini.",
+      "indicateur": "Indicateur",
+      "code": "Code",
+      "codeAide": "De 1 à 40 lettres minuscules, chiffres ou traits d'union, unique dans votre organisation.",
+      "libelleFr": "Libellé (français)",
+      "libelleEn": "Libellé (anglais)",
+      "enregistrer": "Enregistrer l'indicateur",
+      "version": "Version",
+      "actions": "Actions",
+      "reviser": "Réviser {{code}}",
+      "versionSuivante": "La formule révisée deviendra la version {{version}}.",
+      "enregistrerVersion": "Enregistrer la nouvelle version"
+    },
+    "rapports": {
+      "titre": "Rapports et analyses",
+      "explication": "Taux, courbes épidémiques et ventilation par installation, calculés dans votre portée sur une période d'au plus 366 jours.",
+      "taux": "Taux d'un indicateur",
+      "calculer": "Calculer",
+      "courbe": "Courbe épidémique",
+      "tracer": "Tracer la courbe"
+    },
+    "resultat": {
+      "valeur": "Résultat",
+      "taux": "{{valeur}} pour {{multiplicateur}}",
+      "nonCalculable": "Non calculable : le dénominateur est nul.",
+      "numerateur": "Numérateur (cas)",
+      "denominateur": "Dénominateur",
+      "perimetre": "Périmètre",
+      "periode": "Période",
+      "duAu": "Du {{debut}} au {{fin}}",
+      "exporter": "Exporter en {{format}}"
+    },
+    "courbe": {
+      "granularite": "Pas",
+      "pas": {
+        "JOUR": "Jour",
+        "SEMAINE": "Semaine (débutant le)"
+      },
+      "legende": {
+        "JOUR": "Cas par jour de début",
+        "SEMAINE": "Cas par semaine de début"
+      },
+      "tableau": "Cas par pas de la période",
+      "cas": "Cas",
+      "ventilation": "Cas par installation",
+      "aucunCas": "Aucun cas sur la période."
+    },
+    "exports": {
+      "titre": "Exports et extractions",
+      "explication": "La liste des cas est dé-identifiée par défaut. L'export nominatif exige la permission et un motif ; chaque patient exporté est consigné au journal de consultation.",
+      "preparer": "Préparer une extraction",
+      "format": "Format",
+      "formats": {
+        "XLSX": "Excel (.xlsx)",
+        "CSV": "CSV (.csv)",
+        "DOCX": "Word (.docx)",
+        "PPTX": "PowerPoint (.pptx)"
+      },
+      "nominatif": "Export nominatif (permission requise)",
+      "motif": "Motif de l'export nominatif",
+      "motifAide": "Obligatoire pour un export nominatif ; consigné au journal de consultation.",
+      "exporter": "Exporter",
+      "remis": "Fichier {{nom}} remis."
     }
   }
 }

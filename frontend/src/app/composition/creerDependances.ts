@@ -1,3 +1,5 @@
+import type { AnalytiqueGateway } from "../../analytique/application/port/AnalytiqueGateway";
+import { AnalytiqueGatewayHttp } from "../../analytique/infrastructure/http/AnalytiqueGatewayHttp";
 import type { AlerteGateway } from "../../alerte/application/port/AlerteGateway";
 import { AlerteGatewayHttp } from "../../alerte/infrastructure/http/AlerteGatewayHttp";
 import type { EclosionGateway } from "../../eclosion/application/port/EclosionGateway";
@@ -43,6 +45,7 @@ export interface Dependances {
   readonly alerte: AlerteGateway;
   readonly eclosion: EclosionGateway;
   readonly exposition: ExpositionGateway;
+  readonly analytique: AnalytiqueGateway;
 }
 
 export function creerDependances(session: FournisseurJeton, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -62,5 +65,6 @@ export function creerDependances(session: FournisseurJeton, langue: () => string
     alerte: new AlerteGatewayHttp(http),
     eclosion: new EclosionGatewayHttp(http),
     exposition: new ExpositionGatewayHttp(http),
+    analytique: new AnalytiqueGatewayHttp(http),
   };
 }

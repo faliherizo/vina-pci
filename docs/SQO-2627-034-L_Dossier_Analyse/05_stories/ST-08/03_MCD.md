@@ -1,11 +1,19 @@
 # ST-08 — MCD local
 
-Extrait du [MCD global validé](../../03_architecture/03_mcd_global.md) limité à ce récit. `locataire_id` est présent sur chaque
-entité (omis du diagramme) ; tout attribut de type, catégorie ou motif référence une valeur de catalogue du tenant.
-
 ```mermaid
 erDiagram
-  DEFINITION_INDICATEUR ||--o{ VALEUR_INDICATEUR : calcule
-  MODELE_RAPPORT ||--o{ EXPORT : produit
-  EXPORT ||--o| CONSULTATION_SENSIBLE : "si nominatif"
+  INDICATEUR }o--|| VALEUR_CATALOGUE : "programme"
+  INDICATEUR }o--o{ VALEUR_CATALOGUE : "etats retenus"
+  INDICATEUR }o--o| VALEUR_CATALOGUE : "type d'exposition (denominateur)"
+  INDICATEUR {
+    uuid id
+    string code "unique par tenant"
+    json libelles
+    string denominateur "PATIENTS_JOURS, EXPOSITION"
+    int multiplicateur
+    int version
+  }
 ```
+
+Table : `analytique.indicateur` (états retenus en JSON typé). Le journal `EXPORT_NOMINATIF` est écrit dans
+`audit.consultation_sensible` par le module `audit` (événement `ExportNominatifProduit`).

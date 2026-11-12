@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.identite.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.pci.identite.application.commande.InscrireUtilisateurCommande;
@@ -23,6 +24,7 @@ public class InscrireUtilisateurGestionnaire {
         this.generateur = generateur;
     }
 
+    @ConfigurationJournalisee(domaine = "identite.utilisateur.inscrire")
     public UtilisateurId traiter(InscrireUtilisateurCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<SujetUtilisateur> sujet = erreurs.champ(() -> new SujetUtilisateur(commande.sujet()));

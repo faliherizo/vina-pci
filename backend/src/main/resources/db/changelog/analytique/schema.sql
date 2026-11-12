@@ -1,0 +1,39 @@
+--liquibase formatted sql
+
+--changeset pci:analytique:001-indicateurs
+-- Indicateurs du tenant (ST-08) : formules = données (Q-01) ; numérateurs et dénominateurs sont calculés à la lecture par les
+-- ports publiés des autres modules (aucune donnée dupliquée). Références logiques aux valeurs de catalogue.
+CREATE SCHEMA IF NOT EXISTS analytique;
+CREATE TABLE analytique.indicateur (
+    locataire_id        UUID         NOT NULL,
+    id                  UUID         NOT NULL,
+    code                VARCHAR(40)  NOT NULL,
+    libelles            JSONB        NOT NULL,
+    programme_id        UUID         NOT NULL,
+    etats               JSONB        NOT NULL DEFAULT '[]'::jsonb,
+    denominateur        VARCHAR(20)  NOT NULL,
+    type_exposition_id  UUID,
+    multiplicateur      INTEGER      NOT NULL,
+    version             INTEGER      NOT NULL,
+    signe_par           VARCHAR(255) NOT NULL,
+    signe_le            TIMESTAMPTZ  NOT NULL,
+    CONSTRAINT indicateur_pk PRIMARY KEY (locataire_id, id),
+    CONSTRAINT indicateur_code_uk UNIQUE (locataire_id, code),
+    CONSTRAINT indicateur_denominateur_ck CHECK ((denominateur = 'PATIENTS_JOURS' AND type_exposition_id IS NULL)
+        OR (denominateur = 'EXPOSITION' AND type_exposition_id IS NOT NULL)),
+    CONSTRAINT indicateur_multiplicateur_ck CHECK (multiplicateur BETWEEN 1 AND 100000)
+);
+--rollback DROP TABLE analytique.indicateur;
+--rollback DROP SCHEMA analytique;
+
+--changeset pci:analytique:002-isolation
+ALTER TABLE analytique.indicateur ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytique.indicateur FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON analytique.indicateur
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT USAGE ON SCHEMA analytique TO ${role_application};
+-- Un indicateur se révise (UPDATE) ; rien ne se supprime (EF-018).
+GRANT SELECT, INSERT, UPDATE ON analytique.indicateur TO ${role_application};
+--rollback REVOKE ALL ON analytique.indicateur FROM ${role_application};
+--rollback REVOKE USAGE ON SCHEMA analytique FROM ${role_application};

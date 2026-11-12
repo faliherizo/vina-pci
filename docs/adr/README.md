@@ -17,6 +17,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0010](0010-images-conteneurs.md) | Images de conteneur : API, client (production / démo), E2E, performance | Accepté |
 | [0011](0011-portee-plateforme-et-registre-des-tenants.md) | Portée « plateforme », registre des tenants sous RLS forcée, contrôle du tenant actif | Accepté |
 | [0012](0012-unite-de-travail-pour-les-commandes-inter-modules.md) | Unité de travail (port d'application) pour une commande qui écrit dans plusieurs modules | Accepté |
+| [0013](0013-journal-de-configuration-par-interception.md) | Journal de configuration : annotation des commandes, aspect transactionnel, chaîne d'empreintes par tenant | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

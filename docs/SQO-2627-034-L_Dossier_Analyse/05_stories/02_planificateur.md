@@ -34,8 +34,8 @@
 | 11 | **ST-05** — porteurs de BMR et alertes | **Livrée** (11 novembre 2026 ; CA-4 courriel → MT-08) | EF-006, EF-004 | [fiche](ST-05/01_story_et_analyse.md) |
 | 12 | **ST-06** — éclosions | **Livrée** (12 novembre 2026 ; signal par installation tant que le cas ne porte pas l'unité) | EF-005, EF-021, EF-008 (ligne du temps, courbe) | [fiche](ST-06/01_story_et_analyse.md) |
 | 13 | **ST-03 bis** — expositions et dénominateurs | **Livrée** (12 novembre 2026 ; expositions saisies, interfaces GIC / Renal insight : Q-04) | EF-003, EF-008 | [fiche](ST-03-bis/01_story_et_analyse.md) |
-| 14 | ST-08 — indicateurs, courbes, exports | **À traiter (suivante)** | EF-007, EF-008, EF-009, ENF-022 | [fiche](ST-08/01_story_et_analyse.md) |
-| 15 | MT-05 — journal et publication de la configuration | À traiter | EF-018, EF-019, ENF-025 | à créer |
+| 14 | **ST-08** — indicateurs, courbes, exports | **Livrée** (12 novembre 2026 ; formules du tenant en attendant Q-01, Apache POI) | EF-007, EF-008, EF-009, ENF-022 | [fiche](ST-08/01_story_et_analyse.md) |
+| 15 | MT-05 — journal et versions de la configuration | **En cours** (analyse et ADR 0013 validés le 12 novembre 2026) | EF-018, EF-019, ENF-025 | [fiche](MT-05/01_story_et_analyse.md) |
 | 16 | MT-06 — formulaires, workflows, menus, tableaux de bord | À traiter | EF-015, EF-022 | à créer |
 | 17 | MT-08 — notifications, rétention | À traiter | ENF-023, ST-05 (canaux) | à créer |
 | 18 | MT-09 — audit, export complet, destruction d'un tenant | À traiter | ENF-025, ENF-027, ENF-029 | à créer |
@@ -61,7 +61,7 @@
 | ST-06 | **EF-008** « lignes du temps, courbes épidémiologiques » : la fiche n'en parle pas. | Ligne du temps et courbe épidémique **de l'éclosion** ajoutées (cas par date de début) ; les courbes générales relèvent de ST-08. |
 | ST-08 | EF-008 cite courbes épidémiologiques et lignes du temps ; la fiche ne parle que de taux. | Ajout : courbe épidémique par programme et période, ventilation installation / unité (**EF-007**). |
 | ST-08 | Définitions officielles des taux absentes (Q-01, INSPQ). | Formules = données du tenant (numérateur : définition ST-03 ; dénominateur : ST-03 bis) ; aucune formule figée. |
-| ST-08 | Formats Word / PowerPoint : bibliothèque à choisir. | ADR à rédiger au début de ST-08 (Apache POI : XLSX, DOCX, PPTX). |
+| ST-08 | Formats Word / PowerPoint : bibliothèque à choisir. | Tranché : [ADR de ST-08](ST-08/02_ADR.md) (Apache POI 5.4 : XLSX, DOCX, PPTX ; CSV maison). |
 | Transverse | **ENF-023, ENF-027, ENF-029** (rétention, export complet, destruction) : aucune story métier. | MT-08 et MT-09 placés avant la livraison ; ENF-025 (preuves exportables) avec MT-05 et MT-09. |
 | Transverse | **ENF-028** (événement de sécurité, détection d'accès anormal). | Part logicielle de ST-12 et MT-02 bis (journal corrélé). |
 | Transverse | **EF-022** vues par rôle (microbiologiste, gestionnaire). | Tableaux de bord configurables : MT-06. |

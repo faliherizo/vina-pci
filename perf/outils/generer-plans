@@ -631,7 +631,48 @@ ST03BIS = plan("ST-03 bis — expositions déclarées et retirées, dénominateu
 ])
 
 
+PARTAGE_ST08 = ("props.put('programmeSt08', vars.get('programmeSt08')); props.put('installationSt08', vars.get('installationSt08')); "
+                "props.put('indicateurSt08', vars.get('indicateurSt08'))")
+ANALYTIQUE = "/api/v1/analytique"
+ST08 = plan("ST-08 — cas déclarés ; taux d'un indicateur, courbe, exports (agrégats SQL, Apache POI)", [
+    preparation("Catalogue des programmes du tir, désigné ; installation du tir ; indicateur pour 1 000 patients-jours",
+                catalogue_du_tir("catalogueProgrammesSt08", "programmes-st08", "SARM", "programmeSt08")
+                + requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                          '{"code": "PERF-${__P(tir)}-ST08", "nom": "Installation de mesure ST-08", "activeDu": "2020-01-01"}',
+                          extraire("installationSt08", "$.id"))
+                + requete("POST /api/v1/surveillance/parametres", SURVEILLANCE + "/parametres", "204",
+                          '{"catalogueProgrammesId": "${catalogueProgrammesSt08}"}')
+                + requete("POST /api/v1/analytique/indicateurs", ANALYTIQUE + "/indicateurs", "201",
+                          '{"code": "perf-${__P(tir)}", "libelles": {"fr-CA": "Taux de mesure ST-08"}, "formule": {"programmeId": '
+                          '"${programmeSt08}", "etats": [], "denominateur": "PATIENTS_JOURS", "multiplicateur": 1000}}',
+                          extraire("indicateurSt08", "$.id") + script("Partage des identifiants du tir", PARTAGE_ST08))),
+    groupe("Conseillères PCI (un patient par fil, un cas déclaré par itération)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Débuts des cas", "st08-cas.csv")
+           + une_fois("Patient du fil",
+                      requete("POST /api/v1/patients", PATIENTS, "201",
+                              '{"nom": "PerfAnalytique", "prenom": "Paul", "dateNaissance": "1949-09-23", '
+                              '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}',
+                              script("NAM unique du tir", NAM_UNIQUE) + extraire("patientSt08", "$.id")))
+           + requete("POST /api/v1/surveillance/cas", SURVEILLANCE + "/cas", "201",
+                     '{"patientId": "${patientSt08}", "programmeId": "${__P(programmeSt08)}", '
+                     '"installationId": "${__P(installationSt08)}", "debut": "${debut}"}')),
+    groupe("Équipe PCI (taux, courbe hebdomadaire, exports CSV et Excel)", "${__P(analystes,2)}", "${__P(duree,120)}",
+           csv("Périodes analysées", "st08-periodes.csv")
+           + requete("GET /api/v1/analytique/indicateurs/{id}/resultat", ANALYTIQUE + "/indicateurs/${__P(indicateurSt08)}/resultat"
+                     "?installationId=${__P(installationSt08)}&debut=${periodeDebut}&fin=${periodeFin}", "200")
+           + requete("GET /api/v1/analytique/courbe", ANALYTIQUE + "/courbe?programmeId=${__P(programmeSt08)}"
+                     "&debut=${periodeDebut}&fin=${periodeFin}&granularite=SEMAINE", "200")
+           + requete("POST /api/v1/analytique/exports/cas", ANALYTIQUE + "/exports/cas", "200",
+                     '{"programmeId": "${__P(programmeSt08)}", "debut": "${periodeDebut}", "fin": "${periodeFin}", "format": "CSV"}')
+           + requete("GET /api/v1/analytique/indicateurs/{id}/resultat/export", ANALYTIQUE + "/indicateurs/${__P(indicateurSt08)}"
+                     "/resultat/export?installationId=${__P(installationSt08)}&debut=${periodeDebut}&fin=${periodeFin}&format=XLSX", "200")
+           + requete("GET /api/v1/analytique/indicateurs", ANALYTIQUE + "/indicateurs", "200")
+           + requete("GET /api/v1/analytique/parametres", ANALYTIQUE + "/parametres", "200")),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "st08.jmx").write_text(ST08, encoding="utf-8")
     (PLANS / "st01bis.jmx").write_text(ST01BIS, encoding="utf-8")
     (PLANS / "st04.jmx").write_text(ST04, encoding="utf-8")
     (PLANS / "st03.jmx").write_text(ST03, encoding="utf-8")

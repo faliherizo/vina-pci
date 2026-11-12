@@ -15,7 +15,14 @@ function installerDialogue(): void {
   };
 }
 
+/** jsdom n'implémente pas les adresses `blob:` : adresses factices pour l'enregistrement d'un fichier exporté. */
+function installerAdressesFichier(): void {
+  URL.createObjectURL = () => "blob:fichier-exporte";
+  URL.revokeObjectURL = () => undefined;
+}
+
 installerDialogue();
+installerAdressesFichier();
 
 afterEach(() => {
   cleanup();

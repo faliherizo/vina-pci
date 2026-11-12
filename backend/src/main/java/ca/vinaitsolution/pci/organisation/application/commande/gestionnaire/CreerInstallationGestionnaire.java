@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.organisation.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
@@ -34,6 +35,7 @@ public class CreerInstallationGestionnaire {
         this.types = types;
     }
 
+    @ConfigurationJournalisee(domaine = "organisation.installation.creer")
     public InstallationId traiter(CreerInstallationCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<CodeStructure> code = erreurs.champ(() -> new CodeStructure(commande.code()));

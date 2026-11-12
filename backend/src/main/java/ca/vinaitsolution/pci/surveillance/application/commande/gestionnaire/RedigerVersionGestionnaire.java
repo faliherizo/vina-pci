@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.surveillance.application.commande.RedigerVersionCommande;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.DefinitionIntrouvable;
@@ -17,6 +18,7 @@ public class RedigerVersionGestionnaire {
         this.fabrique = fabrique;
     }
 
+    @ConfigurationJournalisee(domaine = "surveillance.definition.rediger", objet = "definition")
     public int traiter(RedigerVersionCommande commande) {
         Definition definition = definitions.charger(commande.locataire(), new DefinitionId(commande.definition()))
                 .orElseThrow(DefinitionIntrouvable::new);

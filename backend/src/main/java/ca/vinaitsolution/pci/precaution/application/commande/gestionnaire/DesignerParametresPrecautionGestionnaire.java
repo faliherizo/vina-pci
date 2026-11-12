@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.precaution.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -27,6 +28,7 @@ public class DesignerParametresPrecautionGestionnaire {
         this.catalogues = catalogues;
     }
 
+    @ConfigurationJournalisee(domaine = "precaution.parametres.designer")
     public void traiter(DesignerParametresPrecautionCommande commande) {
         LocataireId locataire = commande.locataire();
         List<ErreurChamp> erreurs = Stream.of(inconnu(locataire, "catalogueTypesId", commande.types()),

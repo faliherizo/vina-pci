@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.alerte.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.alerte.application.commande.DesignerParametresAlerteCommande;
 import ca.vinaitsolution.pci.alerte.domaine.entite.ParametresAlerte;
 import ca.vinaitsolution.pci.alerte.domaine.port.ParametresAlerteRepository;
@@ -25,6 +26,7 @@ public class DesignerParametresAlerteGestionnaire {
         this.valeurs = valeurs;
     }
 
+    @ConfigurationJournalisee(domaine = "alerte.parametres.designer")
     public void traiter(DesignerParametresAlerteCommande commande) {
         List<ErreurChamp> erreurs = Stream.of(erreur(commande, commande.agents(), "catalogueAgentsId"),
                 erreur(commande, commande.motifsFin(), "catalogueMotifsFinId")).flatMap(Optional::stream).toList();

@@ -60,7 +60,7 @@ PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm 
 ## Architecture — règles non négociables
 
 1. **Un module = un contexte métier** : `commun`, `referentiel`, `patient`, `audit`, `organisation`, `locataire`, `identite`, `parcours`,
-   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte`, `eclosion`, `exposition` (livrés) ; `configuration`, `analytique` (à venir).
+   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte`, `eclosion`, `exposition`, `analytique` (livrés) ; `configuration` (à venir).
 2. **Une responsabilité = un paquet** ([ADR 0002](docs/adr/0002-ddd-clean-architecture-paquets.md)) :
    ```
    <module>/domaine/{entite, valeur, evenement, exception, service, politique, fabrique, port}

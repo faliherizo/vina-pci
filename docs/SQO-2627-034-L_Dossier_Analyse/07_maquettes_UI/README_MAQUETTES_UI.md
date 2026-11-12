@@ -326,10 +326,16 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-41 Dénominateurs d'une installation et d'une période ; expositions dans la fiche patient ; paramètres des expositions ; critère d'exposition | `svg/UI-41_expositions_et_denominateurs.svg` | EF-003, EF-008, EF-018 | `PageDenominateurs`, `PageExpositionsPatient`, `TableauExpositions`, `ModaleDeclarationExposition`, `ModaleRetraitExposition`, `PageParametresExposition`, `ModaleCatalogueExposition`, `ModaleDenombrements`, `ChampsExposition` |
 
+## Écran UI-42 — indicateurs, rapports et exports (ST-08, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-42 Rapports et analyses (taux d'un indicateur avec définition, version, périmètre et période ; courbe épidémique et ventilation) ; exports et extractions (liste des cas dé-identifiée ou nominative motivée) ; indicateurs du tenant (création, révision) | `svg/UI-42_indicateurs_et_exports.svg` | EF-007, EF-008, EF-009, EF-016, EF-018 | `PageRapports`, `SectionTaux`, `ResultatIndicateur`, `SectionCourbe`, `CourbeAnalytique`, `TableauVentilation`, `PageExports`, `PageIndicateurs`, `TableauIndicateurs`, `LigneIndicateur`, `ModaleIndicateur`, `ModaleRevisionIndicateur`, `ChampsFormule` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
-Surveillance, Patients, Éclosions, Interopérabilité, Administration ; seules les vues livrées y figurent), fil d'Ariane
+Surveillance, Patients, Éclosions, Analytique, Interopérabilité, Administration ; seules les vues livrées y figurent), fil d'Ariane
 « Accueil / groupe / vue », titre et sous-titre, rangée de cartes d'indicateurs (registre des cas, alertes, éclosions, flux et
 exceptions, tableau de bord), cartes de contenu. La barre latérale passe au-dessus du contenu sous 1024 px (aucun élément fixe).
 Chemin inconnu : page « introuvable » dans le gabarit.
@@ -343,17 +349,17 @@ types d'identifiant, rôles, signaux).
 | Maquette | Statut | Écran de l'application ou story porteuse |
 |---|---|---|
 | UI-01 tableau de bord régional | **Partielle** | `/` : indicateurs de la portée (cas suivis, alertes à traiter, éclosions ouvertes, signaux, messages en exception) et accès rapides ; situation par installation et tendances : ST-08 ; tableaux configurables : MT-06 |
-| UI-02 surveillance régionale | À venir | ST-08 |
+| UI-02 surveillance régionale | **Partielle** | ventilation des cas par installation de la portée (`/analytique/rapports`, UI-42) ; tableaux configurables : MT-06 |
 | UI-03 registre des cas | **Intégrée** | `/surveillance/cas` (affinée par UI-38) ; indicateur « cas suivis » ; compteurs par état : ST-08 |
 | UI-04 fiche patient et parcours | **Intégrée** | `/patients/:id` (affinée par UI-32, UI-36) |
-| UI-05 surveillance des procédures | **Partielle** | `/surveillance/denominateurs` (dénominateurs, UI-41) et critère d'exposition ; taux par programme et unité : ST-08 |
+| UI-05 surveillance des procédures | **Intégrée** | `/surveillance/denominateurs` (dénominateurs, UI-41), critère d'exposition, taux sur le dénominateur « exposition » (`/analytique/rapports`, UI-42) |
 | UI-06 isolements et transferts | **Intégrée** | `/patients/:id` (précautions, parcours), `/administration/precautions` (UI-36) |
 | UI-07 alertes porteurs BMR | **Intégrée** | `/alertes` (indicateurs « à traiter », « émises »), `/administration/alertes` (UI-39) |
 | UI-08 gestion des éclosions | **Intégrée** | `/eclosions` (indicateurs ouvertes, signaux, registre ; UI-40) |
 | UI-09 flux et exceptions | **Intégrée** | `/administration/integration` (indicateurs flux surveillés, exceptions) |
 | UI-10 échanges SI-SPIN | Bloquée | ST-07 (Q-07 : contrat SI-SPIN, ESV2) |
-| UI-11 rapports analytiques | À venir | ST-08 |
-| UI-12 exports Microsoft | À venir | ST-08 (ADR Apache POI à rédiger) |
+| UI-11 rapports analytiques | **Intégrée** | `/analytique/rapports` : taux d'un indicateur, courbe épidémique hebdomadaire ou quotidienne, ventilation par installation (UI-42) |
+| UI-12 exports Microsoft | **Intégrée** | `/analytique/exports` (Excel, CSV, Word, PowerPoint ; ADR de ST-08, Apache POI) et exports d'un résultat (UI-42) |
 | UI-13 règles et référentiels | **Intégrée** | `/administration/catalogues`, `/administration/surveillance` (UI-34, UI-37) |
 | UI-14 utilisateurs, rôles, accès | **Intégrée** | `/administration/acces` |
 | UI-15 journal d'audit et sécurité | À venir | MT-09, ST-12 |
@@ -373,4 +379,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-41 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-42 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

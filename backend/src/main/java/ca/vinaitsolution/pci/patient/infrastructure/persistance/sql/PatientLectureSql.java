@@ -6,6 +6,10 @@ public final class PatientLectureSql {
     public static final String PATIENT = "SELECT id, nom, prenom, date_naissance, etat_identite FROM patient.patient "
             + "WHERE locataire_id = :locataire AND id = :id";
 
+    /** Identités d'un export nominatif (ST-08), bornées. */
+    public static final String IDENTITES = "SELECT id, nom, prenom, date_naissance FROM patient.patient "
+            + "WHERE locataire_id = :locataire AND id IN (:patients) ORDER BY nom, prenom, id LIMIT :borne";
+
     public static final String IDENTIFIANTS = "SELECT id, type_identifiant_id, installation_id, longueur, "
             + "suffixe_visible FROM patient.identifiant_patient WHERE locataire_id = :locataire AND patient_id = :patient "
             + "ORDER BY type_identifiant_id, id";

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.identite.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.identite.application.commande.DesactiverUtilisateurCommande;
 import ca.vinaitsolution.pci.identite.application.commande.ReactiverUtilisateurCommande;
 import ca.vinaitsolution.pci.identite.domaine.entite.Utilisateur;
@@ -15,6 +16,7 @@ public class ChangerEtatUtilisateurGestionnaire {
         this.utilisateurs = utilisateurs;
     }
 
+    @ConfigurationJournalisee(domaine = "identite.utilisateur.desactiver", objet = "utilisateur")
     public void traiter(DesactiverUtilisateurCommande commande) {
         Utilisateur utilisateur = utilisateurs.charger(commande.locataire(), commande.utilisateur())
                 .orElseThrow(UtilisateurIntrouvable::new);
@@ -22,6 +24,7 @@ public class ChangerEtatUtilisateurGestionnaire {
         utilisateurs.mettreAJour(utilisateur);
     }
 
+    @ConfigurationJournalisee(domaine = "identite.utilisateur.reactiver", objet = "utilisateur")
     public void traiter(ReactiverUtilisateurCommande commande) {
         Utilisateur utilisateur = utilisateurs.charger(commande.locataire(), commande.utilisateur())
                 .orElseThrow(UtilisateurIntrouvable::new);

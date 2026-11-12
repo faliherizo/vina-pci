@@ -1,4 +1,5 @@
 import type { ClientHttp } from "../commun/application/port/ClientHttp";
+import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 
 /** Client HTTP factice : répond selon le chemin, mémorise les appels (chemin, corps). */
 export class ClientHttpFactice implements ClientHttp {
@@ -12,6 +13,12 @@ export class ClientHttpFactice implements ClientHttp {
 
   envoyer<T>(chemin: string, corps?: unknown): Promise<T> {
     return this.repondre<T>(chemin, corps);
+  }
+
+  /** La réponse du chemin est le texte du fichier, nommé d'après le dernier segment du chemin. */
+  async telecharger(chemin: string, corps?: unknown): Promise<FichierTelecharge> {
+    const texte = await this.repondre<string>(chemin, corps);
+    return { nom: chemin.split("/").at(-1) ?? chemin, contenu: new Blob([texte]) };
   }
 
   private repondre<T>(chemin: string, corps?: unknown): Promise<T> {

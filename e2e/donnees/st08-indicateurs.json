@@ -1,0 +1,36 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": {
+    "code": "E2E-ANA",
+    "nom": "Hôpital E2E (analytique)"
+  },
+  "connecteur": {
+    "code": "E2E-ADT-ANA"
+  },
+  "patient": {
+    "gabaritNam": "ANAL########",
+    "nom": "Fictif",
+    "prenom": "Paul",
+    "dateNaissance": "1949-09-23"
+  },
+  "joursAvantCas": 3,
+  "joursAvantAdmission": 5,
+  "joursPeriode": 30,
+  "indicateur": {
+    "gabaritCode": "e2e-taux-######",
+    "libelle": "Taux SARM (E2E)",
+    "multiplicateur": "1000",
+    "revision": "100"
+  },
+  "export": {
+    "format": "CSV",
+    "motif": "Enquête d'éclosion (E2E)"
+  },
+  "attendus": {
+    "versionDeux": "La formule révisée deviendra la version 2.",
+    "parCent": "pour 100",
+    "motifRequis": "Indiquez le motif de l'export nominatif (500 caractères au plus).",
+    "fichierCas": "^cas-\\d{4}-\\d{2}-\\d{2}_\\d{4}-\\d{2}-\\d{2}\\.csv$",
+    "fichierIndicateur": "^indicateur-e2e-taux-\\d{6}-.*\\.xlsx$"
+  }
+}

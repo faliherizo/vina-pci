@@ -1,0 +1,55 @@
+/** Libellés par langue, tels que l'API les renvoie. */
+type LibellesDto = Readonly<Record<string, string>>;
+
+export interface IndicateurDto {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: LibellesDto;
+  readonly programmeId: string;
+  readonly etats: readonly string[];
+  readonly denominateur: string;
+  readonly typeExpositionId?: string | null;
+  readonly multiplicateur: number;
+  readonly version: number;
+}
+
+export interface ResultatIndicateurDto {
+  readonly indicateur: IndicateurDto;
+  readonly installationId: string;
+  readonly debut: string;
+  readonly fin: string;
+  readonly numerateur: number;
+  readonly denominateur: number;
+  readonly valeur?: number | null;
+}
+
+export interface CourbeDto {
+  readonly programmeId: string;
+  readonly granularite: string;
+  readonly points: readonly { readonly debut: string; readonly cas: number }[];
+  readonly ventilation: readonly { readonly installationId: string; readonly cas: number }[];
+}
+
+export interface ValeurAnalytiqueDto {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: LibellesDto;
+  readonly estEnVigueur: boolean;
+}
+
+export interface ParametresAnalytiqueDto {
+  readonly programmes: readonly ValeurAnalytiqueDto[];
+  readonly etats: readonly ValeurAnalytiqueDto[];
+  readonly typesExposition: readonly ValeurAnalytiqueDto[];
+}
+
+export interface InstallationDto {
+  readonly id: string;
+  readonly code: string;
+  readonly nom: string;
+  readonly estActive: boolean;
+}
+
+export interface IdentifiantCreeDto {
+  readonly id: string;
+}

@@ -44,3 +44,6 @@ databaseChangeLog:
   - include:
       file: exposition/exposition.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: analytique/analytique.changelog.yaml
+      relativeToChangelogFile: true

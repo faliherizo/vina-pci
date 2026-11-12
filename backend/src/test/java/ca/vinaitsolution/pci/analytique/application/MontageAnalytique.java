@@ -1,0 +1,151 @@
+package ca.vinaitsolution.pci.analytique.application;
+
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CatalogueFormatsGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CreerIndicateurGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ExporterCasGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.FabriqueFormuleGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.PorteeAnalytiqueGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ReviserIndicateurGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ValeursAnalytiqueGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerCourbeGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ExporterResultatGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.LireParametresAnalytiqueGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerIndicateursGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.vue.SaisieFormuleVue;
+import ca.vinaitsolution.pci.analytique.doublure.AnalytiqueFabrique;
+import ca.vinaitsolution.pci.analytique.doublure.FormatFixe;
+import ca.vinaitsolution.pci.analytique.doublure.IndicateurMemoire;
+import ca.vinaitsolution.pci.analytique.doublure.VoisinsAnalytiqueFixes;
+import ca.vinaitsolution.pci.analytique.domaine.port.IndicateurRepository;
+import ca.vinaitsolution.pci.analytique.domaine.valeur.FormatFichier;
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.pci.exposition.doublure.ExpositionsFixes;
+import ca.vinaitsolution.pci.surveillance.doublure.VoisinsCasFixes;
+import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Montage des gestionnaires analytiques sur doublures (ST-08) : catalogues (programmes, états, types d'exposition) désignés, une
+ * valeur en vigueur et une échue dans chacun, installation de Hull connue.
+ */
+final class MontageAnalytique {
+
+    static final String EXPORT_NOMINATIF = "analytique.exporter-nominatif";
+
+    final IndicateurMemoire memoire = new IndicateurMemoire();
+    final VoisinsAnalytiqueFixes voisins = new VoisinsAnalytiqueFixes();
+    final VoisinsSurveillanceFixes catalogues = new VoisinsSurveillanceFixes();
+    final VoisinsCasFixes installations = new VoisinsCasFixes();
+    final ExpositionsFixes expositions = new ExpositionsFixes();
+    final FormatFixe csv = new FormatFixe(FormatFichier.CSV);
+    final UUID hull = UUID.randomUUID();
+    final UUID programme = AnalytiqueFabrique.PROGRAMME.valeur();
+    final UUID confirme = AnalytiqueFabrique.CONFIRME.valeur();
+    final UUID aValider = UUID.randomUUID();
+    final UUID echu = UUID.randomUUID();
+    final UUID ventilateur = AnalytiqueFabrique.VENTILATEUR.valeur();
+    final ValeursAnalytiqueGestionnaire valeurs = new ValeursAnalytiqueGestionnaire(catalogues, voisins, expositions);
+    final FabriqueFormuleGestionnaire fabrique = new FabriqueFormuleGestionnaire(valeurs);
+    final CatalogueFormatsGestionnaire formats = new CatalogueFormatsGestionnaire(List.of(csv, new FormatFixe(FormatFichier.XLSX)));
+    final MontageAnalytique.Portee portee = new Portee();
+
+    MontageAnalytique() {
+        installations.installation(hull, true);
+        UUID programmes = catalogues.catalogue("programme");
+        catalogues.valeur(programmes, programme, true);
+        catalogues.valeur(programmes, echu, false);
+        UUID etats = catalogues.catalogue("etat-cas");
+        catalogues.valeur(etats, confirme, true);
+        catalogues.valeur(etats, aValider, true);
+        voisins.catalogues(programmes, etats);
+        UUID types = catalogues.catalogue("types-exposition");
+        catalogues.valeur(types, ventilateur, true);
+        expositions.designer(types.toString());
+    }
+
+    CreerIndicateurGestionnaire creation(IndicateurRepository depot) {
+        return new CreerIndicateurGestionnaire(depot, fabrique, new CreerIndicateurGestionnaire.Services(UUID::randomUUID, horloge()));
+    }
+
+    ReviserIndicateurGestionnaire revision() {
+        return new ReviserIndicateurGestionnaire(memoire, fabrique, horloge());
+    }
+
+    PorteeAnalytiqueGestionnaire porteeAnalytique() {
+        return new PorteeAnalytiqueGestionnaire(portee);
+    }
+
+    CalculerIndicateurGestionnaire calcul() {
+        return new CalculerIndicateurGestionnaire(memoire, voisins, voisins, porteeAnalytique());
+    }
+
+    CalculerCourbeGestionnaire courbe() {
+        return new CalculerCourbeGestionnaire(voisins, porteeAnalytique());
+    }
+
+    ExporterResultatGestionnaire exportResultat() {
+        return new ExporterResultatGestionnaire(calcul(), formats, installations);
+    }
+
+    ExporterCasGestionnaire exportCas() {
+        return new ExporterCasGestionnaire(voisins, new ExporterCasGestionnaire.Voisins(voisins, installations, valeurs),
+                new ExporterCasGestionnaire.Sortie(formats, voisins, UUID::randomUUID), porteeAnalytique());
+    }
+
+    ListerIndicateursGestionnaire liste() {
+        return new ListerIndicateursGestionnaire(memoire);
+    }
+
+    LireParametresAnalytiqueGestionnaire parametres() {
+        return new LireParametresAnalytiqueGestionnaire(valeurs);
+    }
+
+    /** Cas confirmés du programme pour 1 000 patients-jours. */
+    SaisieFormuleVue formule() {
+        return new SaisieFormuleVue(Optional.of(programme), Set.of(confirme), Optional.of("PATIENTS_JOURS"), Optional.empty(),
+                Optional.of(1000));
+    }
+
+    static Horloge horloge() {
+        return new Horloge() {
+            @Override
+            public Instant maintenant() {
+                return AnalytiqueFabrique.LE;
+            }
+
+            @Override
+            public LocalDate aujourdhui() {
+                return AnalytiqueFabrique.LE.atZone(ZoneOffset.UTC).toLocalDate();
+            }
+        };
+    }
+
+    /** Portée par permission : lecture et export nominatif réglables séparément (vide : tout le tenant). */
+    static final class Portee implements PorteeUtilisateur {
+
+        private Optional<Set<UUID>> lecture = Optional.empty();
+        private Optional<Set<UUID>> nominatif = Optional.empty();
+
+        void lecture(Set<UUID> installations) {
+            lecture = Optional.of(Set.copyOf(installations));
+        }
+
+        void nominatif(Set<UUID> installations) {
+            nominatif = Optional.of(Set.copyOf(installations));
+        }
+
+        @Override
+        public Optional<Set<UUID>> installationsAutorisees(String permission) {
+            return EXPORT_NOMINATIF.equals(permission) ? nominatif : lecture;
+        }
+    }
+}

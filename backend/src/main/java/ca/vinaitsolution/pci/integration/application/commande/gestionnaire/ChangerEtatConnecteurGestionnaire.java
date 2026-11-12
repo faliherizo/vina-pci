@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.integration.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.integration.application.commande.ChangerEtatConnecteurCommande;
 import ca.vinaitsolution.pci.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurIntrouvable;
@@ -14,6 +15,7 @@ public class ChangerEtatConnecteurGestionnaire {
         this.connecteurs = connecteurs;
     }
 
+    @ConfigurationJournalisee(domaine = "integration.connecteur.changer-etat", objet = "connecteur")
     public void traiter(ChangerEtatConnecteurCommande commande) {
         Connecteur connecteur = connecteurs.charger(commande.locataire(), commande.connecteur())
                 .orElseThrow(ConnecteurIntrouvable::new);

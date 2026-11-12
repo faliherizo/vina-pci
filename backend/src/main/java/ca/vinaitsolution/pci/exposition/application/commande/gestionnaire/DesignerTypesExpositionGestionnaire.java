@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.exposition.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.exposition.application.commande.DesignerTypesExpositionCommande;
 import ca.vinaitsolution.pci.exposition.domaine.entite.ParametresExposition;
@@ -19,6 +20,7 @@ public class DesignerTypesExpositionGestionnaire {
         this.valeurs = valeurs;
     }
 
+    @ConfigurationJournalisee(domaine = "exposition.parametres.designer")
     public void traiter(DesignerTypesExpositionCommande commande) {
         if (commande.catalogue().filter(id -> !valeurs.existe(commande.locataire(), id)).isPresent()) {
             throw ValidationEchouee.surLeChamp("catalogueTypesId", CATALOGUE_INCONNU);

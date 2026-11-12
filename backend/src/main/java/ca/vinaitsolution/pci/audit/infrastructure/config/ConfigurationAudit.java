@@ -1,11 +1,23 @@
 package ca.vinaitsolution.pci.audit.infrastructure.config;
 
 import ca.vinaitsolution.pci.audit.application.commande.gestionnaire.ConsignerConsultationGestionnaire;
+import ca.vinaitsolution.pci.audit.application.commande.gestionnaire.ExporterJournalGestionnaire;
+import ca.vinaitsolution.pci.audit.application.commande.gestionnaire.JournaliserModificationGestionnaire;
+import ca.vinaitsolution.pci.audit.application.port.CalculEmpreinte;
+import ca.vinaitsolution.pci.audit.application.port.FormatJournal;
+import ca.vinaitsolution.pci.audit.application.port.JournalConfigurationLecture;
+import ca.vinaitsolution.pci.audit.application.requete.gestionnaire.LireVersionsGestionnaire;
+import ca.vinaitsolution.pci.audit.application.requete.gestionnaire.ListerJournalGestionnaire;
+import ca.vinaitsolution.pci.audit.application.requete.gestionnaire.VerifierChaineGestionnaire;
 import ca.vinaitsolution.pci.audit.domaine.port.ConsultationSensibleRepository;
+import ca.vinaitsolution.pci.audit.domaine.port.JournalConfigurationRepository;
+import ca.vinaitsolution.pci.audit.infrastructure.empreinte.adaptateur.EmpreinteSha256Adaptateur;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
 
 @Configuration
 public class ConfigurationAudit {
@@ -15,5 +27,37 @@ public class ConfigurationAudit {
                                                                         GenerateurIdentifiant generateur,
                                                                         Horloge horloge) {
         return new ConsignerConsultationGestionnaire(journal, generateur, horloge);
+    }
+
+    @Bean
+    CalculEmpreinte calculEmpreinte() {
+        return new EmpreinteSha256Adaptateur(EmpreinteSha256Adaptateur.SHA_256);
+    }
+
+    @Bean
+    JournaliserModificationGestionnaire journaliserModificationGestionnaire(JournalConfigurationRepository journal, Horloge horloge,
+                                                                            CalculEmpreinte calcul) {
+        return new JournaliserModificationGestionnaire(journal, horloge, calcul);
+    }
+
+    @Bean
+    ListerJournalGestionnaire listerJournalGestionnaire(JournalConfigurationLecture lecture) {
+        return new ListerJournalGestionnaire(lecture);
+    }
+
+    @Bean
+    LireVersionsGestionnaire lireVersionsGestionnaire(JournalConfigurationLecture lecture) {
+        return new LireVersionsGestionnaire(lecture);
+    }
+
+    @Bean
+    VerifierChaineGestionnaire verifierChaineGestionnaire(JournalConfigurationLecture lecture, CalculEmpreinte calcul) {
+        return new VerifierChaineGestionnaire(lecture, calcul);
+    }
+
+    @Bean
+    ExporterJournalGestionnaire exporterJournalGestionnaire(JournalConfigurationLecture lecture, VerifierChaineGestionnaire verification,
+                                                            List<FormatJournal> formats) {
+        return new ExporterJournalGestionnaire(lecture, verification, formats);
     }
 }

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.referentiel.application.commande.RetirerValeurCatalogueCommande;
 import ca.vinaitsolution.pci.referentiel.domaine.entite.ValeurCatalogue;
 import ca.vinaitsolution.pci.referentiel.domaine.exception.ValeurCatalogueIntrouvable;
@@ -14,6 +15,7 @@ public class RetirerValeurCatalogueGestionnaire {
         this.valeurs = valeurs;
     }
 
+    @ConfigurationJournalisee(domaine = "referentiel.valeur.retirer", objet = "valeur")
     public void traiter(RetirerValeurCatalogueCommande commande) {
         ValeurCatalogue valeur = valeurs.charger(commande.locataire(), commande.valeur())
                 .filter(trouvee -> trouvee.appartientA(commande.catalogue()))

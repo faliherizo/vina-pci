@@ -8,6 +8,7 @@ import st01bis from "../donnees/st01bis-resultats.json" with { type: "json" };
 import st04 from "../donnees/st04-parcours.json" with { type: "json" };
 import st05 from "../donnees/st05-portages.json" with { type: "json" };
 import st06 from "../donnees/st06-eclosions.json" with { type: "json" };
+import st08 from "../donnees/st08-indicateurs.json" with { type: "json" };
 import st03bis from "../donnees/st03bis-expositions.json" with { type: "json" };
 import st02 from "../donnees/st02-cas.json" with { type: "json" };
 import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
@@ -298,6 +299,19 @@ exiger(st03bis.periode.debut <= st03bis.exposition.debut.slice(0, 10) && st03bis
 
 /** ST-03 bis — paramétrage des expositions, déclaration et retrait dans la fiche, dénominateurs de la période. */
 export const ST03BIS = { ...st03bis, tenant: texte(st03bis.tenant, "tenant") };
+
+structureFixe(st08.installation, "installation");
+valeursAuGabarit(st08.patient.gabaritNam);
+valeursAuGabarit(st08.indicateur.gabaritCode);
+exiger(/^[a-z0-9-]{1,40}$/.test(st08.indicateur.gabaritCode.replace(/#/g, "0")), "indicateur : code de 1 à 40 minuscules, chiffres, -");
+exiger(st08.joursAvantCas >= 1 && st08.joursAvantCas < st08.joursPeriode && st08.joursPeriode <= 365,
+  "le cas tombe dans la période analysée (au plus 366 jours)");
+exiger(st08.joursAvantAdmission >= 1 && st08.joursAvantAdmission < st08.joursPeriode,
+  "l'admission ADT tombe dans la période analysée (patients-jours non nuls)");
+exiger(["CSV", "XLSX", "DOCX", "PPTX"].includes(st08.export.format), "export : format CSV, XLSX, DOCX ou PPTX");
+
+/** ST-08 — indicateur créé et révisé, taux avec sa définition, courbe, exports dé-identifié et nominatif motivé. */
+export const ST08 = { ...st08, tenant: texte(st08.tenant, "tenant") };
 
 /** ST-06 — signal de regroupement, éclosion ouverte depuis le signal, cas rattaché, clôture refusée avant le dernier cas. */
 export const ST06 = { ...st06, tenant: texte(st06.tenant, "tenant") };

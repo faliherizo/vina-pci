@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.referentiel.application.commande.ActiverTypeIdentifiantCommande;
 import ca.vinaitsolution.pci.referentiel.domaine.entite.TypeIdentifiant;
 import ca.vinaitsolution.pci.referentiel.domaine.exception.TypeIdentifiantIntrouvable;
@@ -15,6 +16,7 @@ public class ActiverTypeIdentifiantGestionnaire {
         this.types = types;
     }
 
+    @ConfigurationJournalisee(domaine = "referentiel.type-identifiant.activer", objet = "type")
     public void traiter(ActiverTypeIdentifiantCommande commande) {
         TypeIdentifiant type = types.charger(commande.locataire(), commande.type())
                 .orElseThrow(TypeIdentifiantIntrouvable::new);

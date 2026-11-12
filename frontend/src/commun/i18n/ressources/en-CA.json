@@ -25,7 +25,8 @@
       "patients": "Patients",
       "eclosions": "Outbreaks",
       "interoperabilite": "Interoperability",
-      "administration": "Administration"
+      "administration": "Administration",
+      "analytique": "Analytics"
     },
     "tableau": {
       "explication": "Consolidated view of infection prevention and control in the facilities within your scope.",
@@ -38,7 +39,10 @@
       "retour": "Back to the dashboard"
     },
     "denominateurs": "Denominators",
-    "parametresExpositions": "Exposure settings"
+    "parametresExpositions": "Exposure settings",
+    "rapports": "Reports and analyses",
+    "exports": "Exports and extractions",
+    "indicateurs": "Indicators"
   },
   "commun": {
     "chargement": "Loading…",
@@ -252,7 +256,27 @@
       "exposition.denombrement.type-en-double": "A type has only one counting mode.",
       "exposition.periode.debut-requis": "Enter the start of the period.",
       "exposition.periode.fin-requise": "Enter the end of the period.",
-      "exposition.periode.invalide": "The period runs from start to end and spans at most 366 days."
+      "exposition.periode.invalide": "The period runs from start to end and spans at most 366 days.",
+      "analytique.indicateur.introuvable": "Indicator not found.",
+      "analytique.indicateur.code-deja-utilise": "This code is already used by another indicator.",
+      "analytique.indicateur.code-invalide": "The code has 1 to 40 characters: lowercase letters, digits or hyphens.",
+      "analytique.indicateur.libelle-requis": "Enter the French label.",
+      "analytique.indicateur.trop-nombreux": "Your organization has reached the maximum number of indicators.",
+      "analytique.installation.introuvable": "Choose a facility within your scope.",
+      "analytique.installation.requise": "Choose the facility.",
+      "analytique.formule.programme-inconnu": "Choose an active program of your organization.",
+      "analytique.formule.etat-inconnu": "Choose active states of the case workflow.",
+      "analytique.formule.denominateur-inconnu": "Choose the denominator: patient-days or exposure.",
+      "analytique.formule.type-inconnu": "Choose an active exposure type of your organization.",
+      "analytique.formule.multiplicateur-invalide": "The multiplier is a whole number from 1 to 100,000.",
+      "analytique.periode.debut-requis": "Enter the start of the period.",
+      "analytique.periode.fin-requise": "Enter the end of the period.",
+      "analytique.periode.invalide": "The period runs from start to end and spans at most 366 days.",
+      "analytique.courbe.programme-requis": "Choose the surveillance program.",
+      "analytique.courbe.granularite-inconnue": "Choose \"day\" or \"week\".",
+      "analytique.export.programme-requis": "Choose the surveillance program.",
+      "analytique.export.motif-requis": "Enter the reason for the identified export (500 characters at most).",
+      "analytique.export.format-inconnu": "Choose the Excel, CSV, Word or PowerPoint format."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1008,6 +1032,99 @@
       "aucunType": "First designate a catalogue with types in effect.",
       "enregistrer": "Save the catalogue",
       "enregistrerModes": "Save the modes"
+    }
+  },
+  "analytique": {
+    "choisir": "Choose",
+    "aucun": "None",
+    "toutePortee": "My whole scope",
+    "champ": {
+      "installation": "Facility",
+      "debut": "First day",
+      "fin": "Last day"
+    },
+    "denominateur": {
+      "PATIENTS_JOURS": "Patient-days",
+      "EXPOSITION": "Exposure"
+    },
+    "formule": {
+      "programme": "Surveillance program",
+      "etats": "Retained states",
+      "etatsAide": "No state checked: every case of the program is counted.",
+      "tousEtats": "All states",
+      "denominateur": "Denominator",
+      "typeExposition": "Exposure type (\"exposure\" denominator)",
+      "multiplicateur": "Multiplier",
+      "multiplicateurAide": "Rate expressed per this number of denominator units, for example 1000 for 1,000 patient-days."
+    },
+    "indicateurs": {
+      "titre": "Indicators",
+      "explication": "Each indicator counts the cases of a program over a denominator; every formula revision creates a new version, shown with each result.",
+      "nouveau": "New indicator",
+      "liste": "Indicators of your organization",
+      "aucun": "No indicator is defined yet.",
+      "indicateur": "Indicator",
+      "code": "Code",
+      "codeAide": "1 to 40 lowercase letters, digits or hyphens, unique in your organization.",
+      "libelleFr": "Label (French)",
+      "libelleEn": "Label (English)",
+      "enregistrer": "Save the indicator",
+      "version": "Version",
+      "actions": "Actions",
+      "reviser": "Revise {{code}}",
+      "versionSuivante": "The revised formula will become version {{version}}.",
+      "enregistrerVersion": "Save the new version"
+    },
+    "rapports": {
+      "titre": "Reports and analyses",
+      "explication": "Rates, epidemic curves and breakdown by facility, computed within your scope over a period of at most 366 days.",
+      "taux": "Indicator rate",
+      "calculer": "Calculate",
+      "courbe": "Epidemic curve",
+      "tracer": "Draw the curve"
+    },
+    "resultat": {
+      "valeur": "Result",
+      "taux": "{{valeur}} per {{multiplicateur}}",
+      "nonCalculable": "Not computable: the denominator is zero.",
+      "numerateur": "Numerator (cases)",
+      "denominateur": "Denominator",
+      "perimetre": "Scope",
+      "periode": "Period",
+      "duAu": "From {{debut}} to {{fin}}",
+      "exporter": "Export as {{format}}"
+    },
+    "courbe": {
+      "granularite": "Step",
+      "pas": {
+        "JOUR": "Day",
+        "SEMAINE": "Week (starting on)"
+      },
+      "legende": {
+        "JOUR": "Cases by onset day",
+        "SEMAINE": "Cases by onset week"
+      },
+      "tableau": "Cases by step of the period",
+      "cas": "Cases",
+      "ventilation": "Cases by facility",
+      "aucunCas": "No case over the period."
+    },
+    "exports": {
+      "titre": "Exports and extractions",
+      "explication": "The case list is de-identified by default. An identified export requires the permission and a reason; each exported patient is recorded in the access log.",
+      "preparer": "Prepare an extraction",
+      "format": "Format",
+      "formats": {
+        "XLSX": "Excel (.xlsx)",
+        "CSV": "CSV (.csv)",
+        "DOCX": "Word (.docx)",
+        "PPTX": "PowerPoint (.pptx)"
+      },
+      "nominatif": "Identified export (permission required)",
+      "motif": "Reason for the identified export",
+      "motifAide": "Required for an identified export; recorded in the access log.",
+      "exporter": "Export",
+      "remis": "File {{nom}} delivered."
     }
   }
 }

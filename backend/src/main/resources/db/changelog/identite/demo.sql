@@ -109,3 +109,11 @@ SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
 CROSS JOIN (VALUES ('exposition.lire'), ('exposition.gerer'), ('exposition.administrer')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission LIKE 'exposition.%' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+
+--changeset pci:identite:demo-011-analytique context:demo
+-- ST-08 : le rôle d'administration fictif reçoit les permissions du module analytique, export nominatif compris.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
+CROSS JOIN (VALUES ('analytique.lire'), ('analytique.administrer'), ('analytique.exporter-nominatif')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission LIKE 'analytique.%' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));

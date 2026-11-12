@@ -1,5 +1,6 @@
 import type { ClientHttp } from "../../application/port/ClientHttp";
 import type { FournisseurJeton } from "../../application/port/FournisseurJeton";
+import type { FichierTelecharge } from "../../domaine/modele/FichierTelecharge";
 import { ErreurApi, type ErreurDeChamp } from "../../domaine/erreur/ErreursApi";
 
 interface ProblemeDto {
@@ -8,6 +9,15 @@ interface ProblemeDto {
 }
 
 const CODE_INCONNU = "commun.erreur-interne";
+const NOM_PAR_DEFAUT = "export";
+
+/** Nom de fichier de l'en-tête `Content-Disposition` (RFC 6266) : forme encodée `filename*` d'abord, puis `filename`. */
+export function nomDuFichier(disposition: string | null): string {
+  const encode = /filename\*=UTF-8''([^;]+)/i.exec(disposition ?? "");
+  if (encode?.[1] !== undefined) return decodeURIComponent(encode[1]);
+  const simple = /filename="?([^";]+)"?/i.exec(disposition ?? "");
+  return simple?.[1] ?? NOM_PAR_DEFAUT;
+}
 
 /** `fetch` vers l'API : jeton porteur, langue négociée, problèmes RFC 9457 convertis en {@link ErreurApi}. */
 export class ClientHttpFetch implements ClientHttp {
@@ -25,7 +35,18 @@ export class ClientHttpFetch implements ClientHttp {
     return this.executer<T>(chemin, { method: "POST", body: JSON.stringify(corps ?? {}) });
   }
 
+  async telecharger(chemin: string, corps?: unknown): Promise<FichierTelecharge> {
+    const reponse = await this.transmettre(chemin, corps === undefined ? { method: "GET" } : { method: "POST", body: JSON.stringify(corps) });
+    return { nom: nomDuFichier(reponse.headers.get("Content-Disposition")), contenu: await reponse.blob() };
+  }
+
   private async executer<T>(chemin: string, requete: RequestInit): Promise<T> {
+    const reponse = await this.transmettre(chemin, requete);
+    if (reponse.status === 204) return undefined as T;
+    return (await reponse.json()) as T;
+  }
+
+  private async transmettre(chemin: string, requete: RequestInit): Promise<Response> {
     // Appel détaché : le fetch du navigateur lève « Illegal invocation » s'il est appelé avec ce client pour « this ».
     const transport = this.transport;
     const reponse = await transport(chemin, {
@@ -37,8 +58,7 @@ export class ClientHttpFetch implements ClientHttp {
       },
     });
     if (!reponse.ok) throw await ClientHttpFetch.probleme(reponse);
-    if (reponse.status === 204) return undefined as T;
-    return (await reponse.json()) as T;
+    return reponse;
   }
 
   private static async probleme(reponse: Response): Promise<ErreurApi> {

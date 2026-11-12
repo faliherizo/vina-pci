@@ -1,0 +1,269 @@
+package ca.vinaitsolution.pci.analytique.api;
+
+import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
+import ca.vinaitsolution.pci.support.IntegrationPostgres;
+import ca.vinaitsolution.pci.support.Jetons;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * ST-08 de bout en bout sur PostgreSQL réel : taux pour 1 000 patients-jours (CA-1) et sa révision (CA-5), courbe (CA-4), export
+ * dé-identifié par défaut (CA-2), export nominatif motivé et consigné (CA-3), portée et autre tenant (CA-T), permissions.
+ */
+class AnalytiqueControllerTest extends IntegrationPostgres {
+
+    private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
+    private static final String INDICATEURS = "/api/v1/analytique/indicateurs";
+    private static final String EXPORT_CAS = "/api/v1/analytique/exports/cas";
+    private static final String MARS = "&debut=2026-03-01&fin=2026-03-31";
+    private final UUID locataire = UUID.randomUUID();
+    private final String administrateur = Jetons.porteur(locataire, "integration.lire", "integration.administrer",
+            "referentiel.lire", "referentiel.administrer", "organisation.lire", "organisation.administrer", "patient.lire",
+            "patient.creer", "surveillance.lire", "surveillance.administrer", "surveillance.declarer", "surveillance.valider",
+            "analytique.lire", "analytique.administrer");
+    private final String analyste = Jetons.porteur(locataire, "analytique.lire");
+    private final String enqueteuse = Jetons.porteur(locataire, "analytique.lire", "analytique.exporter-nominatif");
+    private String installation;
+    private String patient;
+    private String programme;
+    private String confirme;
+    private String motif;
+
+    @BeforeEach
+    void configurerLeTenant() throws Exception {
+        envoyer(administrateur, "/api/v1/referentiels/types-identifiant", "{\"code\": \"DOSSIER\", \"libelles\": {\"fr-CA\": \"Dossier\"}, "
+                + "\"portee\": \"INSTALLATION\", \"algorithmeValidation\": \"AUCUNE\", \"sensibilite\": \"MODEREE\", "
+                + "\"caracteresVisibles\": 2, \"estUnique\": true, \"exigeMotifDemasquage\": false}");
+        installation = idCree(envoyer(administrateur, "/api/v1/installations",
+                "{\"code\": \"HULL\", \"nom\": \"Hôpital de Hull\", \"activeDu\": \"2020-01-01\"}"));
+        idCree(envoyer(administrateur, "/api/v1/installations/" + installation + "/unites", "{\"code\": \"URG\", \"nom\": \"Urgence\"}"));
+        idCree(envoyer(administrateur, "/api/v1/integration/connecteurs", "{\"code\": \"CLINIBASE-HULL\", \"nom\": \"ADT\", "
+                + "\"systemeSource\": \"CLINIBASE\", \"installationId\": \"" + installation + "\", \"typeDossier\": \"DOSSIER\"}"));
+        mvc.perform(post("/api/v1/integration/connecteurs/CLINIBASE-HULL/messages")
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "integration.recevoir"))
+                .contentType(MediaType.TEXT_PLAIN).content(Hl7Fabrique.adt("A01", "ADT-1").texte("202603100800")))
+                .andExpect(jsonPath("$.statut").value("TRAITE"));
+        patient = proprietaire().sql("SELECT id::text FROM patient.patient WHERE locataire_id = :locataire")
+                .param("locataire", locataire).query(String.class).single();
+        String programmes = catalogue("programme");
+        programme = valeur(programmes, "SARM");
+        envoyer(administrateur, "/api/v1/surveillance/parametres", "{\"catalogueProgrammesId\": \"" + programmes + "\"}");
+        String etats = catalogue("etat-cas");
+        String aValider = valeur(etats, "A-VALIDER");
+        confirme = valeur(etats, "CONFIRME");
+        String motifs = catalogue("motif-decision");
+        motif = valeur(motifs, "CRITERES-REMPLIS");
+        envoyer(administrateur, "/api/v1/surveillance/parametres/workflow/catalogues", "{\"catalogueEtatsId\": \"" + etats
+                + "\", \"catalogueMotifsId\": \"" + motifs + "\"}").andExpect(status().isNoContent());
+        envoyer(administrateur, "/api/v1/surveillance/parametres/workflow/regles", "{\"etatInitialId\": \"" + aValider
+                + "\", \"transitions\": [{\"departId\": \"" + aValider + "\", \"arriveeId\": \"" + confirme + "\"}]}")
+                .andExpect(status().isNoContent());
+        confirmer(declarer("2026-03-12"));
+        confirmer(declarer("2026-03-20"));
+        declarer("2026-03-21");
+    }
+
+    @Test
+    void doitCalculerLeTauxPourMillePatientsJoursAvecSaDefinition() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+
+        // Act
+        ResultActions reponse = lire(analyste, resultat(indicateur));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.numerateur").value(2)).andExpect(jsonPath("$.denominateur").value(22))
+                .andExpect(jsonPath("$.valeur").value(90.91)).andExpect(jsonPath("$.indicateur.version").value(1))
+                .andExpect(jsonPath("$.indicateur.code").value("sarm-1000")).andExpect(jsonPath("$.installationId").value(installation));
+    }
+
+    @Test
+    void doitAfficherLaNouvelleVersionApresRevisionDeLaFormule() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+
+        // Act
+        ResultActions reponse = envoyer(administrateur, INDICATEURS + "/" + indicateur + "/revision", formule("[]", 100));
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        lire(analyste, resultat(indicateur)).andExpect(jsonPath("$.numerateur").value(3)).andExpect(jsonPath("$.valeur").value(13.64))
+                .andExpect(jsonPath("$.indicateur.version").value(2));
+        lire(analyste, INDICATEURS).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].multiplicateur").value(100));
+    }
+
+    @Test
+    void doitTracerLaCourbeHebdomadaireEtLaVentilation() throws Exception {
+        // Act
+        ResultActions reponse = lire(analyste, "/api/v1/analytique/courbe?programmeId=" + programme + MARS + "&granularite=SEMAINE");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.points", hasSize(5)))
+                .andExpect(jsonPath("$.points[1].cas").value(1)).andExpect(jsonPath("$.points[2].cas").value(2))
+                .andExpect(jsonPath("$.ventilation[0].installationId").value(installation)).andExpect(jsonPath("$.ventilation[0].cas").value(3));
+        lire(analyste, "/api/v1/analytique/courbe?programmeId=" + programme + MARS + "&granularite=MOIS").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("granularite"));
+    }
+
+    @Test
+    void doitExporterDeIdentifieSansPermissionNominativeNiJournal() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(analyste, EXPORT_CAS, exportCas("csv", true, "Enquête"));
+
+        // Assert
+        String contenu = reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("text/csv")))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("cas-2026-03-01_2026-03-31.csv")))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(contenu).contains("\"Patient\"").contains("\"P-").doesNotContain("Tremblay").doesNotContain(patient);
+        assertThat(journal()).isZero();
+    }
+
+    @Test
+    void doitConsignerChaquePatientAvantDeRemettreUnExportNominatif() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(enqueteuse, EXPORT_CAS, exportCas("xlsx", true, "Enquête d'éclosion"));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("spreadsheetml")));
+        assertThat(proprietaire().sql("SELECT nature, motif FROM audit.consultation_sensible WHERE locataire_id = ? AND patient_id = ?")
+                .params(locataire, UUID.fromString(patient)).query().singleRow())
+                .containsEntry("nature", "EXPORT_NOMINATIF").containsEntry("motif", "Enquête d'éclosion");
+        envoyer(enqueteuse, EXPORT_CAS, exportCas("csv", true, " ")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("motif"));
+    }
+
+    @Test
+    void doitExporterLeResultatDansChaqueFormat() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[]", 1000);
+
+        // Act
+        ResultActions reponse = lire(analyste, resultat(indicateur).replace("/resultat?", "/resultat/export?") + "&format=docx");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("wordprocessingml")))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("indicateur-sarm-1000-2026-03-01_2026-03-31.docx")));
+        lire(analyste, resultat(indicateur).replace("/resultat?", "/resultat/export?") + "&format=pptx")
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("presentationml")));
+        lire(analyste, resultat(indicateur).replace("/resultat?", "/resultat/export?") + "&format=pdf").andExpect(status().isBadRequest());
+        lire(analyste, resultat(UUID.randomUUID().toString()).replace("/resultat?", "/resultat/export?") + "&format=csv")
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitRespecterLaPorteeEtLeTenant() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[]", 1000);
+        String ailleurs = Jetons.porteurLimite(locataire, UUID.randomUUID(), "analytique.lire");
+
+        // Act
+        ResultActions reponse = lire(ailleurs, resultat(indicateur));
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("analytique.installation.introuvable"));
+        lire(ailleurs, "/api/v1/analytique/courbe?programmeId=" + programme + MARS).andExpect(jsonPath("$.ventilation", hasSize(0)));
+        lire(Jetons.porteur(UUID.randomUUID(), "analytique.lire"), resultat(indicateur)).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("analytique.indicateur.introuvable"));
+        lire(Jetons.porteur(UUID.randomUUID(), "analytique.lire"), INDICATEURS).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void doitValiderLaSaisieEtRefuserUnePermissionManquante() throws Exception {
+        // Arrange
+        creer("sarm-1000", "[]", 1000);
+
+        // Act
+        ResultActions reponse = envoyer(administrateur, INDICATEURS, "{\"code\": \"sarm-1000\", \"libelles\": {\"fr-CA\": \"Doublon\"}, "
+                + "\"formule\": " + formule("[]", 1000) + "}");
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("analytique.indicateur.code-deja-utilise"));
+        envoyer(administrateur, INDICATEURS, "{}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs", hasSize(5)));
+        envoyer(analyste, INDICATEURS, "{}").andExpect(status().isForbidden());
+        envoyer(administrateur, INDICATEURS + "/" + UUID.randomUUID() + "/revision", "{}").andExpect(status().isNotFound());
+        lire(analyste, INDICATEURS + "/" + UUID.randomUUID() + "/resultat?debut=2026-03-01").andExpect(status().isBadRequest());
+        lire(Jetons.porteur(locataire, "surveillance.lire"), INDICATEURS).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitProposerLesValeursDesCataloguesDesignes() throws Exception {
+        // Act
+        ResultActions reponse = lire(analyste, "/api/v1/analytique/parametres");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.programmes", hasSize(1))).andExpect(jsonPath("$.etats", hasSize(2)))
+                .andExpect(jsonPath("$.typesExposition", hasSize(0)));
+    }
+
+    private String creer(String code, String etats, int multiplicateur) throws Exception {
+        return idCree(envoyer(administrateur, INDICATEURS, "{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"SARM nosocomial\"}, "
+                + "\"formule\": " + formule(etats, multiplicateur) + "}"));
+    }
+
+    private String formule(String etats, int multiplicateur) {
+        return "{\"programmeId\": \"" + programme + "\", \"etats\": " + etats + ", \"denominateur\": \"PATIENTS_JOURS\", "
+                + "\"multiplicateur\": " + multiplicateur + "}";
+    }
+
+    private String resultat(String indicateur) {
+        return INDICATEURS + "/" + indicateur + "/resultat?installationId=" + installation + MARS;
+    }
+
+    private String exportCas(String format, boolean nominatif, String raison) {
+        return "{\"programmeId\": \"" + programme + "\", \"debut\": \"2026-03-01\", \"fin\": \"2026-03-31\", \"format\": \"" + format
+                + "\", \"nominatif\": " + nominatif + ", \"motif\": \"" + raison + "\"}";
+    }
+
+    private long journal() {
+        return proprietaire().sql("SELECT count(*) FROM audit.consultation_sensible WHERE locataire_id = ?").param(locataire)
+                .query(Long.class).single();
+    }
+
+    private String declarer(String debut) throws Exception {
+        return idCree(envoyer(administrateur, "/api/v1/surveillance/cas", "{\"patientId\": \"" + patient + "\", \"programmeId\": \""
+                + programme + "\", \"installationId\": \"" + installation + "\", \"debut\": \"" + debut + "\"}"));
+    }
+
+    private void confirmer(String cas) throws Exception {
+        envoyer(administrateur, "/api/v1/surveillance/cas/" + cas + "/decisions", "{\"version\": 0, \"etatId\": \"" + confirme
+                + "\", \"motifId\": \"" + motif + "\"}").andExpect(status().isNoContent());
+    }
+
+    private String catalogue(String code) throws Exception {
+        return idCree(envoyer(administrateur, CATALOGUES, "{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"" + code + "\"}}"));
+    }
+
+    private String valeur(String catalogue, String code) throws Exception {
+        return idCree(envoyer(administrateur, CATALOGUES + "/" + catalogue + "/valeurs", "{\"code\": \"" + code
+                + "\", \"libelles\": {\"fr-CA\": \"" + code + "\"}, \"ordre\": 1, \"effetDu\": \"2020-01-01\"}"));
+    }
+
+    private ResultActions lire(String jeton, String chemin) throws Exception {
+        return mvc.perform(get(chemin).header(HttpHeaders.AUTHORIZATION, jeton));
+    }
+
+    private ResultActions envoyer(String jeton, String chemin, String corps) throws Exception {
+        return mvc.perform(post(chemin).header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
+                .content(corps));
+    }
+
+    private static String idCree(ResultActions reponse) throws Exception {
+        return JsonPath.read(reponse.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+    }
+}

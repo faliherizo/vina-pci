@@ -51,7 +51,7 @@
         "tags" : [ "role-controller" ]
       },
       "post" : {
-        "operationId" : "creer_9",
+        "operationId" : "creer_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -142,7 +142,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -275,7 +275,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_22",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -373,6 +373,305 @@
           }
         },
         "tags" : [ "alerte-controller" ]
+      }
+    },
+    "/api/v1/analytique/courbe" : {
+      "get" : {
+        "operationId" : "calculer_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "programmeId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "installationId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "granularite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CourbeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "courbe-controller" ]
+      }
+    },
+    "/api/v1/analytique/exports/cas" : {
+      "post" : {
+        "operationId" : "exporter",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExportCasDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "export-cas-controller" ]
+      }
+    },
+    "/api/v1/analytique/indicateurs" : {
+      "get" : {
+        "operationId" : "lister_14",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IndicateurReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "indicateur-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_9",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IndicateurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantIndicateurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "indicateur-controller" ]
+      }
+    },
+    "/api/v1/analytique/indicateurs/{id}/resultat" : {
+      "get" : {
+        "operationId" : "calculer_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "installationId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatIndicateurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "resultat-indicateur-controller" ]
+      }
+    },
+    "/api/v1/analytique/indicateurs/{id}/resultat/export" : {
+      "get" : {
+        "operationId" : "exporter_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "installationId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "resultat-indicateur-controller" ]
+      }
+    },
+    "/api/v1/analytique/indicateurs/{id}/revision" : {
+      "post" : {
+        "operationId" : "reviser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FormuleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "revision-indicateur-controller" ]
+      }
+    },
+    "/api/v1/analytique/parametres" : {
+      "get" : {
+        "operationId" : "lire_10",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresAnalytiqueReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-analytique-controller" ]
       }
     },
     "/api/v1/eclosions" : {
@@ -508,7 +807,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_21",
         "responses" : {
           "200" : {
             "content" : {
@@ -833,7 +1132,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_20",
         "responses" : {
           "200" : {
             "content" : {
@@ -1072,7 +1371,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1391,7 +1690,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1436,7 +1735,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3206,6 +3505,30 @@
           }
         }
       },
+      "CourbeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "granularite" : {
+            "type" : "string"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PointCourbeReponse"
+            }
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ventilation" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VentilationReponse"
+            }
+          }
+        }
+      },
       "CritereDemande" : {
         "type" : "object",
         "properties" : {
@@ -3617,6 +3940,36 @@
           }
         }
       },
+      "ExportCasDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "nominatif" : {
+            "type" : "boolean"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ExpositionDemande" : {
         "type" : "object",
         "properties" : {
@@ -3678,6 +4031,33 @@
           }
         }
       },
+      "FormuleDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denominateur" : {
+            "type" : "string"
+          },
+          "etats" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "multiplicateur" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeExpositionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "IdentifiantCasReponse" : {
         "type" : "object",
         "properties" : {
@@ -3715,6 +4095,15 @@
         }
       },
       "IdentifiantExpositionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "IdentifiantIndicateurReponse" : {
         "type" : "object",
         "properties" : {
           "id" : {
@@ -3784,6 +4173,67 @@
           },
           "valeur" : {
             "type" : "string"
+          }
+        }
+      },
+      "IndicateurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "formule" : {
+            "$ref" : "#/components/schemas/FormuleDemande"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "IndicateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "denominateur" : {
+            "type" : "string"
+          },
+          "etats" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "multiplicateur" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeExpositionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -4614,6 +5064,29 @@
           }
         }
       },
+      "ParametresAnalytiqueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "etats" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurAnalytiqueReponse"
+            }
+          },
+          "programmes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurAnalytiqueReponse"
+            }
+          },
+          "typesExposition" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurAnalytiqueReponse"
+            }
+          }
+        }
+      },
       "ParametresEclosionReponse" : {
         "type" : "object",
         "properties" : {
@@ -5122,6 +5595,37 @@
           }
         }
       },
+      "ResultatIndicateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "denominateur" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "indicateur" : {
+            "$ref" : "#/components/schemas/IndicateurReponse"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numerateur" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
       "ResultatReponse" : {
         "type" : "object",
         "properties" : {
@@ -5440,6 +5944,27 @@
           }
         }
       },
+      "ValeurAnalytiqueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "ValeurCatalogueReponse" : {
         "type" : "object",
         "properties" : {
@@ -5607,6 +6132,19 @@
             "items" : {
               "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
             }
+          }
+        }
+      },
+      "VentilationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },

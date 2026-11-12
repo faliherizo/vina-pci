@@ -93,6 +93,16 @@ def main():
         fin = debut + datetime.timedelta(hours=hasard_exposition.randrange(4, 240))
         expositions.append((debut.isoformat(timespec="minutes"), fin.isoformat(timespec="minutes")))
     ecrire("st03bis-expositions.csv", ["debut", "fin"], expositions)
+    # ST-08 : début de chaque cas déclaré (2026, jamais futur) et périodes analysées (30 à 180 jours, bornes incluses, 2026).
+    hasard_analytique = random.Random(20261118)
+    debuts_cas = [((datetime.date(2026, 1, 1) + datetime.timedelta(days=hasard_analytique.randrange(0, 300))).isoformat(),)
+                  for _ in range(500)]
+    ecrire("st08-cas.csv", ["debut"], debuts_cas)
+    periodes = []
+    for _ in range(200):
+        debut = datetime.date(2026, 1, 1) + datetime.timedelta(days=hasard_analytique.randrange(0, 120))
+        periodes.append((debut.isoformat(), (debut + datetime.timedelta(days=hasard_analytique.randrange(29, 180))).isoformat()))
+    ecrire("st08-periodes.csv", ["periodeDebut", "periodeFin"], periodes)
 
 
 def installation_volume(rang):

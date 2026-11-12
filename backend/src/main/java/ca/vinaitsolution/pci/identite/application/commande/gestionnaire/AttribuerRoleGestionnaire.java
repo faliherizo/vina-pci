@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.identite.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.identite.application.commande.AttribuerRoleCommande;
 import ca.vinaitsolution.pci.identite.application.validator.AttribuerRoleValidator;
@@ -21,6 +22,7 @@ public class AttribuerRoleGestionnaire {
         this.generateur = generateur;
     }
 
+    @ConfigurationJournalisee(domaine = "identite.attribution.attribuer")
     public AttributionId traiter(AttribuerRoleCommande commande) {
         AttribuerRoleValidator.AttributionValidee valide = validator.valider(commande);
         Attribution attribution = valide.utilisateur().attribuer(new AttributionId(generateur.nouveau()), valide.role(),

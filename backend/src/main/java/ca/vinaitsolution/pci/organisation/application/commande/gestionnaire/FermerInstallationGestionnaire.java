@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.organisation.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.organisation.application.commande.FermerInstallationCommande;
 import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
@@ -17,6 +18,7 @@ public class FermerInstallationGestionnaire {
         this.portee = portee;
     }
 
+    @ConfigurationJournalisee(domaine = "organisation.installation.fermer", objet = "installation")
     public void traiter(FermerInstallationCommande commande) {
         Installation installation = installations.charger(commande.locataire(), commande.installation())
                 .filter(trouvee -> portee.autorise(PermissionOrganisation.ADMINISTRER.code(), trouvee.id().valeur().toString()))

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ErreurApi } from "../../domaine/erreur/ErreursApi";
-import { ClientHttpFetch } from "./ClientHttpFetch";
+import { ClientHttpFetch, nomDuFichier } from "./ClientHttpFetch";
 
 const SESSION = { jeton: () => "jeton-abc", locataire: () => "tenant-a" };
 
@@ -77,5 +77,50 @@ describe("ClientHttpFetch", () => {
 
     // Assert
     expect(transport.mock.contexts[0]).toBeUndefined();
+  });
+
+  it("télécharge un fichier nommé par la forme encodée de Content-Disposition", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response("a;b", { status: 200,
+      headers: { "Content-Disposition": "attachment; filename=\"cas.csv\"; filename*=UTF-8''cas%20mars.csv" } }));
+
+    // Act
+    const fichier = await new ClientHttpFetch(SESSION, () => "fr-CA", transport).telecharger("/api/v1/x");
+
+    // Assert
+    expect(fichier.nom).toBe("cas mars.csv");
+    expect(await fichier.contenu.text()).toBe("a;b");
+    expect(transport).toHaveBeenCalledWith("/api/v1/x", expect.objectContaining({ method: "GET" }));
+  });
+
+  it("demande un fichier par POST avec son corps", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response("x", { status: 200,
+      headers: { "Content-Disposition": "attachment; filename=\"cas.xlsx\"" } }));
+
+    // Act
+    const fichier = await new ClientHttpFetch(SESSION, () => "fr-CA", transport).telecharger("/api/v1/x", { format: "xlsx" });
+
+    // Assert
+    expect(fichier.nom).toBe("cas.xlsx");
+    expect(transport).toHaveBeenCalledWith("/api/v1/x", expect.objectContaining({ method: "POST", body: "{\"format\":\"xlsx\"}" }));
+  });
+
+  it("nomme « export » un fichier sans Content-Disposition", () => {
+    // Act
+    const noms = [nomDuFichier(null), nomDuFichier("attachment")];
+
+    // Assert
+    expect(noms).toEqual(["export", "export"]);
+  });
+
+  it("convertit le refus d'un téléchargement en ErreurApi", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(400, { code: "commun.validation.invalide",
+      erreurs: [{ champ: "motif", code: "analytique.export.motif-requis" }] }));
+
+    // Act & Assert
+    await expect(new ClientHttpFetch(SESSION, () => "fr-CA", transport).telecharger("/api/v1/x", {})).rejects.toEqual(
+      new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "analytique.export.motif-requis" }]));
   });
 });

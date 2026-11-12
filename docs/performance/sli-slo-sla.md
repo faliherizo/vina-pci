@@ -124,6 +124,14 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/expositions/parametres` | L2 | 300 ms | à mesurer (ST-03 bis, fin de semaine) |
 | `POST /api/v1/expositions/parametres/catalogue` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |
 | `POST /api/v1/expositions/parametres/denombrements` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |
+| `GET /api/v1/analytique/indicateurs` | L2 | 300 ms | à mesurer (ST-08, fin de semaine) |
+| `POST /api/v1/analytique/indicateurs` | E1 | 500 ms | à mesurer (ST-08, fin de semaine) |
+| `POST /api/v1/analytique/indicateurs/{id}/revision` | E1 | 500 ms | à mesurer (ST-08, fin de semaine) |
+| `GET /api/v1/analytique/indicateurs/{id}/resultat` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — agrégats SQL, période ≤ 366 jours |
+| `GET /api/v1/analytique/indicateurs/{id}/resultat/export` | T1 | 2 s | à mesurer (ST-08, fin de semaine) |
+| `GET /api/v1/analytique/courbe` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — agrégats SQL par jour |
+| `POST /api/v1/analytique/exports/cas` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — au plus 1 000 cas |
+| `GET /api/v1/analytique/parametres` | L2 | 300 ms | à mesurer (ST-08, fin de semaine) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

@@ -2,20 +2,26 @@ package ca.vinaitsolution.pci.exposition.infrastructure;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.exposition.application.port.ExpositionLecture;
+import ca.vinaitsolution.pci.exposition.application.port.RepertoireDenominateurs;
 import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
+import ca.vinaitsolution.pci.exposition.application.vue.PeriodeDenominateurVue;
 import ca.vinaitsolution.pci.exposition.domaine.entite.Exposition;
 import ca.vinaitsolution.pci.exposition.domaine.entite.ParametresExposition;
 import ca.vinaitsolution.pci.exposition.domaine.port.ExpositionRepository;
 import ca.vinaitsolution.pci.exposition.domaine.port.ParametresExpositionRepository;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.Denombrements;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.ModeDenombrement;
 import ca.vinaitsolution.pci.exposition.doublure.ExpositionFabrique;
 import ca.vinaitsolution.pci.exposition.doublure.ExpositionRepositoryContrat;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,6 +41,9 @@ class ExpositionAdaptateursTest extends IntegrationPostgres implements Expositio
 
     @Autowired
     private RepertoireExpositions repertoire;
+
+    @Autowired
+    private RepertoireDenominateurs denominateurs;
 
     @Override
     public ExpositionRepository expositions() {
@@ -86,5 +95,28 @@ class ExpositionAdaptateursTest extends IntegrationPostgres implements Expositio
         // Assert
         assertThat(designe).contains(catalogue.toString());
         assertThat(repertoire.catalogueTypes(new LocataireId(UUID.randomUUID()))).isEmpty();
+    }
+
+    @Test
+    void doitPublierLesDenominateursSelonLeModeDuTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        parametres.enregistrer(new ParametresExposition(locataire, Optional.of(new CatalogueRef(UUID.randomUUID())),
+                new Denombrements(Map.of(ExpositionFabrique.INTERVENTION, ModeDenombrement.EVENEMENTS))));
+        Exposition ventilation = ExpositionFabrique.exposition(locataire, ExpositionFabrique.VENTILATEUR, LocalDateTime.parse("2026-03-10T09:00"));
+        ventilation.retirer(ExpositionFabrique.retrait(LocalDateTime.parse("2026-03-13T07:00")));
+        expositions.ajouter(ventilation);
+        expositions.ajouter(ExpositionFabrique.exposition(locataire, ExpositionFabrique.INTERVENTION, LocalDateTime.parse("2026-03-05T08:00")));
+        PeriodeDenominateurVue mars = new PeriodeDenominateurVue(ExpositionFabrique.HULL.valeur().toString(), LocalDate.parse("2026-03-01"),
+                LocalDate.parse("2026-03-31"));
+
+        // Act
+        long joursVentilateur = denominateurs.exposition(locataire, mars, ExpositionFabrique.VENTILATEUR.valeur().toString());
+
+        // Assert
+        assertThat(joursVentilateur).isEqualTo(3);
+        assertThat(denominateurs.exposition(locataire, mars, ExpositionFabrique.INTERVENTION.valeur().toString())).isEqualTo(1);
+        assertThat(denominateurs.exposition(locataire, mars, UUID.randomUUID().toString())).isZero();
+        assertThat(denominateurs.patientsJours(locataire, mars)).isZero();
     }
 }

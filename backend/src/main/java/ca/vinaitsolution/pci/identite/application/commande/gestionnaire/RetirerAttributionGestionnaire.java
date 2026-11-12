@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.identite.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.identite.application.commande.RetirerAttributionCommande;
 import ca.vinaitsolution.pci.identite.domaine.entite.Attribution;
 import ca.vinaitsolution.pci.identite.domaine.exception.AttributionIntrouvable;
@@ -14,6 +15,7 @@ public class RetirerAttributionGestionnaire {
         this.attributions = attributions;
     }
 
+    @ConfigurationJournalisee(domaine = "identite.attribution.retirer", objet = "attribution")
     public void traiter(RetirerAttributionCommande commande) {
         Attribution attribution = attributions.charger(commande.locataire(), commande.attribution())
                 .filter(trouvee -> trouvee.cible().utilisateur().equals(commande.utilisateur()))

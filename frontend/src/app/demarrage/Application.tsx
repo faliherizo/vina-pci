@@ -9,6 +9,7 @@ import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisati
 import { ContexteParcours } from "../../parcours/application/cas-utilisation/useParcoursGateway";
 import { ContextePrecaution } from "../../precaution/application/cas-utilisation/usePrecautionGateway";
 import { ContexteEclosion } from "../../eclosion/application/cas-utilisation/useEclosionGateway";
+import { ContexteAnalytique } from "../../analytique/application/cas-utilisation/useAnalytiqueGateway";
 import { ContexteExposition } from "../../exposition/application/cas-utilisation/useExpositionGateway";
 import { ContexteAlerte } from "../../alerte/application/cas-utilisation/useAlerteGateway";
 import { ContexteSurveillance } from "../../surveillance/application/cas-utilisation/useSurveillanceGateway";
@@ -43,7 +44,9 @@ export function Application({ dependances, i18n, children }: Proprietes) {
                             <ContexteSurveillance.Provider value={dependances.surveillance}>
                               <ContexteAlerte.Provider value={dependances.alerte}>
                                 <ContexteEclosion.Provider value={dependances.eclosion}>
-                                  <ContexteExposition.Provider value={dependances.exposition}>{children}</ContexteExposition.Provider>
+                                  <ContexteExposition.Provider value={dependances.exposition}>
+                                    <ContexteAnalytique.Provider value={dependances.analytique}>{children}</ContexteAnalytique.Provider>
+                                  </ContexteExposition.Provider>
                                 </ContexteEclosion.Provider>
                               </ContexteAlerte.Provider>
                             </ContexteSurveillance.Provider>

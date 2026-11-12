@@ -23,6 +23,8 @@ import type { AlerteGateway } from "../alerte/application/port/AlerteGateway";
 import { AlerteMemoire } from "./AlerteMemoire";
 import type { EclosionGateway } from "../eclosion/application/port/EclosionGateway";
 import { EclosionMemoire } from "./EclosionMemoire";
+import type { AnalytiqueGateway } from "../analytique/application/port/AnalytiqueGateway";
+import { AnalytiqueMemoire } from "./AnalytiqueMemoire";
 import type { ExpositionGateway } from "../exposition/application/port/ExpositionGateway";
 import { ExpositionMemoire } from "./ExpositionMemoire";
 import type { SurveillanceGateway } from "../surveillance/application/port/SurveillanceGateway";
@@ -49,6 +51,7 @@ interface Options {
   readonly alerte?: AlerteGateway;
   readonly eclosion?: EclosionGateway;
   readonly exposition?: ExpositionGateway;
+  readonly analytique?: AnalytiqueGateway;
   readonly langue?: string;
 }
 
@@ -59,6 +62,7 @@ function defauts() {
     organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), parcours: new ParcoursMemoire(),
     precaution: new PrecautionMemoire(), surveillance: new SurveillanceMemoire(), alerte: new AlerteMemoire(), eclosion: new EclosionMemoire(), exposition: new ExpositionMemoire(),
+    analytique: new AnalytiqueMemoire(),
   };
 }
 

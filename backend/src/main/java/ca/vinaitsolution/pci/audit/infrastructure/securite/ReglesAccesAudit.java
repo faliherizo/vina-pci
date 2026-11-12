@@ -1,0 +1,31 @@
+package ca.vinaitsolution.pci.audit.infrastructure.securite;
+
+import ca.vinaitsolution.pci.audit.domaine.valeur.PermissionAudit;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.ReglesAcces;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
+import org.springframework.stereotype.Component;
+
+import java.util.Set;
+
+/** Matrice route × permission du journal de configuration (MT-05) : consulter et vérifier, exporter. */
+@Component
+public class ReglesAccesAudit implements ReglesAcces {
+
+    public static final String LIRE = PermissionAudit.CONFIGURATION_LIRE.code();
+    public static final String EXPORTER = PermissionAudit.CONFIGURATION_EXPORTER.code();
+    static final String RACINE = "/api/v1/audit/configuration";
+
+    @Override
+    public Set<String> permissions() {
+        return Set.of(LIRE, EXPORTER);
+    }
+
+    @Override
+    public void appliquer(
+            AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
+        autorisations.requestMatchers(HttpMethod.GET, RACINE, RACINE + "/versions", RACINE + "/verification").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, RACINE + "/exports").hasAuthority(EXPORTER);
+    }
+}

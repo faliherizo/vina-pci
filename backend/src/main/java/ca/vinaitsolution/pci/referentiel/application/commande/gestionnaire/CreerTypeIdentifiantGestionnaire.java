@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.referentiel.application.commande.CreerTypeIdentifiantCommande;
 import ca.vinaitsolution.pci.referentiel.application.validator.CreerTypeIdentifiantValidator;
@@ -21,6 +22,7 @@ public class CreerTypeIdentifiantGestionnaire {
         this.generateur = generateur;
     }
 
+    @ConfigurationJournalisee(domaine = "referentiel.type-identifiant.creer")
     public TypeIdentifiantId traiter(CreerTypeIdentifiantCommande commande) {
         TypeIdentifiant type = TypeIdentifiant.creer(new TypeIdentifiantId(generateur.nouveau()), commande.locataire(),
                 validator.valider(commande));
