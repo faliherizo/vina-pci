@@ -6,14 +6,20 @@ import { PagePortagesPatient } from "../../alerte/ui/page/PagePortagesPatient";
 import { PageEclosion } from "../../eclosion/ui/page/PageEclosion";
 import { PageEclosions } from "../../eclosion/ui/page/PageEclosions";
 import { PageParametresEclosion } from "../../eclosion/ui/page/PageParametresEclosion";
-import { IndicateurAlertesATraiter } from "../../alerte/ui/composant/IndicateursAlertes";
+import { IndicateurAlertesATraiter, IndicateurAlertesEmises } from "../../alerte/ui/composant/IndicateursAlertes";
 import { NavigationPrincipale, type GroupeNavigation } from "../../commun/ui/composant/NavigationPrincipale";
 import { useMenuPrincipal } from "../../commun/ui/composant/useMenuPrincipal";
 import { PageIntrouvable } from "../../commun/ui/page/PageIntrouvable";
 import { PageTableauDeBord } from "../../commun/ui/page/PageTableauDeBord";
 import { IndicateurEclosionsOuvertes, IndicateurSignaux } from "../../eclosion/ui/composant/IndicateursEclosions";
-import { IndicateurExceptions } from "../../integration/ui/composant/IndicateursIntegration";
+import { IndicateurConnecteursActifs, IndicateurExceptions } from "../../integration/ui/composant/IndicateursIntegration";
 import { IndicateurCasSuivis } from "../../surveillance/ui/composant/IndicateursCas";
+import { PageJournal } from "../../audit/ui/page/PageJournal";
+import { IndicateursConfigures } from "../../configuration/ui/composant/IndicateursConfigures";
+import { usePermissions } from "../../configuration/ui/composant/usePermissions";
+import { PageFormulaires } from "../../configuration/ui/page/PageFormulaires";
+import { PageEvenementsPatient } from "../../evenement/ui/page/PageEvenementsPatient";
+import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
 import { PageExports } from "../../analytique/ui/page/PageExports";
 import { PageIndicateurs } from "../../analytique/ui/page/PageIndicateurs";
 import { PageRapports } from "../../analytique/ui/page/PageRapports";
@@ -32,26 +38,44 @@ import { PageSurveillance } from "../../surveillance/ui/page/PageSurveillance";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
 import { PageRecherchePatients } from "../../patient/ui/page/PageRecherchePatients";
+import { PageErreurInattendue } from "../../commun/ui/page/PageErreurInattendue";
+import { PagePreuves } from "../../audit/ui/page/PagePreuves";
+import { PagePortabilite } from "../../portabilite/ui/page/PagePortabilite";
+import { PageRetention } from "../../retention/ui/page/PageRetention";
+import { PageNotifications } from "../../notification/ui/page/PageNotifications";
 import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
 import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentifiant";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }] },
-  { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas" }, { chemin: "/administration/surveillance", libelle: "surveillance" },
-    { chemin: "/surveillance/denominateurs", libelle: "denominateurs" }] },
-  { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients" }, { chemin: "/alertes", libelle: "alertes" }] },
-  { cle: "eclosions", liens: [{ chemin: "/eclosions", libelle: "eclosions" }] },
-  { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration" },
-    { chemin: "/administration/laboratoire", libelle: "laboratoire" }] },
-  { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports" }, { chemin: "/analytique/exports", libelle: "exports" }] },
-  { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues" },
-    { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant" }, { chemin: "/administration/precautions", libelle: "precautions" },
-    { chemin: "/administration/alertes", libelle: "parametresAlertes" }, { chemin: "/administration/eclosions", libelle: "parametresEclosions" },
-    { chemin: "/administration/expositions", libelle: "parametresExpositions" }, { chemin: "/administration/indicateurs", libelle: "indicateurs" }] },
-  { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces" },
-    { chemin: "/administration/installations", libelle: "installations" }] },
+  { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas", permission: "surveillance.lire" }, { chemin: "/administration/surveillance", libelle: "surveillance", permission: "surveillance.lire" },
+    { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
+  { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" }] },
+  { cle: "eclosions", liens: [{ chemin: "/eclosions", libelle: "eclosions", permission: "eclosion.lire" }] },
+  { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
+    { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" }] },
+  { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports", permission: "analytique.lire" }, { chemin: "/analytique/exports", libelle: "exports", permission: "analytique.lire" }] },
+  { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
+    { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" }, { chemin: "/administration/precautions", libelle: "precautions", permission: "precaution.lire" },
+    { chemin: "/administration/alertes", libelle: "parametresAlertes", permission: "alerte.lire" }, { chemin: "/administration/eclosions", libelle: "parametresEclosions", permission: "eclosion.lire" },
+    { chemin: "/administration/expositions", libelle: "parametresExpositions", permission: "exposition.lire" }, { chemin: "/administration/indicateurs", libelle: "indicateurs", permission: "analytique.lire" },
+    { chemin: "/administration/formulaires", libelle: "formulaires", permission: "configuration.administrer" }] },
+  { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces", permission: "identite.lire" },
+    { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
+    { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
+    { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
+    { chemin: "/administration/retention", libelle: "retention", permission: "retention.administrer" },
+    { chemin: "/administration/portabilite", libelle: "portabilite", permission: "portabilite.exporter" },
+    { chemin: "/administration/preuves", libelle: "preuves", permission: "audit.consultations.lire" }] },
 ];
+
+/** Indicateurs du code (MT-06 a, règle 3) : le tenant en choisit et en ordonne, les permissions de l'utilisateur filtrent. */
+const INDICATEURS = {
+  CAS_SUIVIS: <IndicateurCasSuivis />, ALERTES_A_TRAITER: <IndicateurAlertesATraiter />, ALERTES_EMISES: <IndicateurAlertesEmises />,
+  ECLOSIONS_OUVERTES: <IndicateurEclosionsOuvertes />, SIGNAUX: <IndicateurSignaux />, EXCEPTIONS: <IndicateurExceptions />,
+  CONNECTEURS_ACTIFS: <IndicateurConnecteursActifs />,
+};
 
 /** Repères d'une route pour le fil d'Ariane : groupe de navigation et libellé de la vue. */
 interface Reperes {
@@ -84,9 +108,16 @@ function FilAriane() {
  * Gabarit des maquettes : bandeau (bouton « Menu »), barre latérale à sous-menus repliables, fil d'Ariane et contenu. Tout reste
  * dans le flux (aucun élément fixe ni collant) : sous 1024 px, la navigation repliée se déplie au-dessus du contenu.
  */
+/** Seuls les liens permis à l'utilisateur (MT-06 a, règle 2) ; un groupe sans lien permis disparaît. */
+function groupesPermis(permissions: ReadonlySet<string> | null): readonly GroupeNavigation[] {
+  return GROUPES.map((groupe) => ({ ...groupe, liens: groupe.liens.filter((lien) => lien.permission === undefined
+    || permissions?.has(lien.permission) === true) })).filter((groupe) => groupe.liens.length > 0);
+}
+
 function Gabarit() {
   const { t } = useTranslation();
   const menu = useMenuPrincipal();
+  const permissions = usePermissions();
   return (
     <>
       <a className="lien-evitement" href="#contenu">{t("application.allerAuContenu")}</a>
@@ -99,7 +130,7 @@ function Gabarit() {
         <p>{t("application.titre")}</p>
       </header>
       <div className={menu.estOuvert ? "cadre" : "cadre cadre-replie"}>
-        {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={GROUPES} onNaviguer={menu.apresNavigation} />}
+        {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={groupesPermis(permissions)} onNaviguer={menu.apresNavigation} />}
         <div className="contenu" id="contenu" tabIndex={-1}>
           <FilAriane />
           <Outlet />
@@ -114,11 +145,11 @@ const reperes = (groupe: string, vue: string): Reperes => ({ groupe, vue });
 export const routes: RouteObject[] = [
   {
     element: <Gabarit />,
+    errorElement: <PageErreurInattendue />,
     children: [
-      { path: "/", element: <PageTableauDeBord indicateurs={<><IndicateurCasSuivis /><IndicateurAlertesATraiter /><IndicateurEclosionsOuvertes />
-        <IndicateurSignaux /><IndicateurExceptions /></>} />, handle: reperes("ensemble", "tableauDeBord") },
+      { path: "/", element: <PageTableauDeBord indicateurs={<IndicateursConfigures catalogue={INDICATEURS} />} />, handle: reperes("ensemble", "tableauDeBord") },
       { path: "/patients", element: <PageRecherchePatients />, handle: reperes("patients", "patients") },
-      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients") },
+      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><PageEvenementsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients") },
       { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
       { path: "/alertes", element: <PageAlertes />, handle: reperes("patients", "alertes") },
       { path: "/administration/alertes", element: <PageParametresAlerte />, handle: reperes("configuration", "parametresAlertes") },
@@ -138,6 +169,13 @@ export const routes: RouteObject[] = [
       { path: "/analytique/rapports", element: <PageRapports />, handle: reperes("analytique", "rapports") },
       { path: "/analytique/exports", element: <PageExports />, handle: reperes("analytique", "exports") },
       { path: "/administration/indicateurs", element: <PageIndicateurs />, handle: reperes("configuration", "indicateurs") },
+      { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
+      { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },
+      { path: "/administration/tableau-de-bord", element: <PageParametresTableauDeBord />, handle: reperes("administration", "tableauDeBordTenant") },
+      { path: "/administration/notifications", element: <PageNotifications />, handle: reperes("administration", "notifications") },
+      { path: "/administration/retention", element: <PageRetention />, handle: reperes("administration", "retention") },
+      { path: "/administration/portabilite", element: <PagePortabilite />, handle: reperes("administration", "portabilite") },
+      { path: "/administration/preuves", element: <PagePreuves />, handle: reperes("administration", "preuves") },
       { path: "*", element: <PageIntrouvable /> },
     ],
   },

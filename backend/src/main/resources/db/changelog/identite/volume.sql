@@ -125,3 +125,47 @@ SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
 CROSS JOIN (VALUES ('audit.configuration.lire'), ('audit.configuration.exporter')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission LIKE 'audit.configuration.%' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
+
+--changeset pci:identite:volume-013-configuration context:volume
+-- MT-06 a : le rôle d'administration fictif compose le tableau de bord du tenant.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'configuration.administrer'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'configuration.administrer';
+
+--changeset pci:identite:volume-014-formulaires-evenements context:volume
+-- MT-06 b : le rôle d'administration fictif publie les formulaires, consulte et saisit les événements de la fiche.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
+CROSS JOIN (VALUES ('configuration.formulaire.publier'), ('evenement.lire'), ('evenement.saisir')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission IN ('configuration.formulaire.publier', 'evenement.lire', 'evenement.saisir');
+
+--changeset pci:identite:volume-015-notifications context:volume
+-- MT-08 a : le rôle d'administration fictif désigne les destinataires des notifications et consulte la boîte d'envoi.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'notification.administrer'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'notification.administrer';
+
+--changeset pci:identite:volume-016-retention context:volume
+-- MT-08 b : le rôle d'administration fictif fixe les durées de conservation et consulte le registre des purges.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'retention.administrer'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'retention.administrer';
+
+--changeset pci:identite:volume-017-portabilite context:volume
+-- MT-09 a : le rôle d'administration fictif demande l'export complet du tenant et consulte le registre des exports.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'portabilite.exporter'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'portabilite.exporter';
+
+--changeset pci:identite:volume-018-preuves context:volume
+-- MT-09 c : le rôle d'administration fictif consulte le journal des consultations sensibles et produit le dossier de preuves.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
+CROSS JOIN (VALUES ('audit.consultations.lire'), ('audit.preuves.exporter')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission IN ('audit.consultations.lire', 'audit.preuves.exporter');

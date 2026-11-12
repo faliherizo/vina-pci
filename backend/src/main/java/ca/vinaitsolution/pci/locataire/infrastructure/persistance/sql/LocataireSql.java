@@ -16,6 +16,14 @@ public final class LocataireSql {
     public static final String LISTE = "SELECT " + COLONNES + " FROM locataire.locataire ORDER BY code "
             + "LIMIT :limite OFFSET :decalage";
     public static final String NOMBRE = "SELECT count(*) FROM locataire.locataire";
+    public static final String ACTIFS = "SELECT locataire_id::text FROM locataire.locataire WHERE motif_suspension IS NULL "
+            + "ORDER BY locataire_id LIMIT :taille OFFSET :decalage";
+    public static final String NOMBRE_ACTIFS = "SELECT count(*) FROM locataire.locataire WHERE motif_suspension IS NULL";
+    /** Demande et attestation de destruction (MT-09 b) : absente si aucune demande. */
+    public static final String DESTRUCTION = "SELECT CAST(destruction AS text) FROM locataire.locataire WHERE locataire_id = :id "
+            + "AND destruction IS NOT NULL";
+    public static final String ENREGISTRER_DESTRUCTION = "UPDATE locataire.locataire SET destruction = CAST(:destruction AS jsonb), "
+            + "modifie_le = now() WHERE locataire_id = :id";
     public static final String EST_ACTIF = "SELECT motif_suspension IS NULL FROM locataire.locataire WHERE locataire_id = :id";
 
     public static final String EST_ADMINISTRATEUR_INITIAL = "SELECT administrateur_initial = :sujet FROM locataire.locataire "

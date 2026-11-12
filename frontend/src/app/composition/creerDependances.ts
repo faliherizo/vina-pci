@@ -1,5 +1,17 @@
 import type { AnalytiqueGateway } from "../../analytique/application/port/AnalytiqueGateway";
 import { AnalytiqueGatewayHttp } from "../../analytique/infrastructure/http/AnalytiqueGatewayHttp";
+import type { EvenementGateway } from "../../evenement/application/port/EvenementGateway";
+import type { PortabiliteGateway } from "../../portabilite/application/port/PortabiliteGateway";
+import { PortabiliteGatewayHttp } from "../../portabilite/infrastructure/http/PortabiliteGatewayHttp";
+import type { RetentionGateway } from "../../retention/application/port/RetentionGateway";
+import { RetentionGatewayHttp } from "../../retention/infrastructure/http/RetentionGatewayHttp";
+import type { NotificationGateway } from "../../notification/application/port/NotificationGateway";
+import { NotificationGatewayHttp } from "../../notification/infrastructure/http/NotificationGatewayHttp";
+import { EvenementGatewayHttp } from "../../evenement/infrastructure/http/EvenementGatewayHttp";
+import type { ConfigurationGateway } from "../../configuration/application/port/ConfigurationGateway";
+import { ConfigurationGatewayHttp } from "../../configuration/infrastructure/http/ConfigurationGatewayHttp";
+import type { AuditGateway } from "../../audit/application/port/AuditGateway";
+import { AuditGatewayHttp } from "../../audit/infrastructure/http/AuditGatewayHttp";
 import type { AlerteGateway } from "../../alerte/application/port/AlerteGateway";
 import { AlerteGatewayHttp } from "../../alerte/infrastructure/http/AlerteGatewayHttp";
 import type { EclosionGateway } from "../../eclosion/application/port/EclosionGateway";
@@ -46,6 +58,12 @@ export interface Dependances {
   readonly eclosion: EclosionGateway;
   readonly exposition: ExpositionGateway;
   readonly analytique: AnalytiqueGateway;
+  readonly audit: AuditGateway;
+  readonly configuration: ConfigurationGateway;
+  readonly evenement: EvenementGateway;
+  readonly notification: NotificationGateway;
+  readonly retention: RetentionGateway;
+  readonly portabilite: PortabiliteGateway;
 }
 
 export function creerDependances(session: FournisseurJeton, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -66,5 +84,11 @@ export function creerDependances(session: FournisseurJeton, langue: () => string
     eclosion: new EclosionGatewayHttp(http),
     exposition: new ExpositionGatewayHttp(http),
     analytique: new AnalytiqueGatewayHttp(http),
+    audit: new AuditGatewayHttp(http),
+    configuration: new ConfigurationGatewayHttp(http),
+    evenement: new EvenementGatewayHttp(http),
+    notification: new NotificationGatewayHttp(http),
+    retention: new RetentionGatewayHttp(http),
+    portabilite: new PortabiliteGatewayHttp(http),
   };
 }

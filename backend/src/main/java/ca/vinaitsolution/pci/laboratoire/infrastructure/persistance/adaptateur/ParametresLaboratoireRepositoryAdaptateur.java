@@ -38,6 +38,7 @@ public class ParametresLaboratoireRepositoryAdaptateur implements ParametresLabo
     @Transactional
     public void enregistrer(ParametresLaboratoire parametres) {
         portee.appliquer(parametres.locataire());
+        depot.initialiser(parametres.locataire().valeur());
         entites.merge(new ParametresLaboratoireJpa(parametres));
     }
 }

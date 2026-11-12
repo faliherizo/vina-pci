@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
 
 /** jsdom n'implémente pas `showModal()` : comportement minimal du `<dialog>` modal natif. */
@@ -20,6 +20,9 @@ function installerAdressesFichier(): void {
   URL.createObjectURL = () => "blob:fichier-exporte";
   URL.revokeObjectURL = () => undefined;
 }
+
+/** Attente des éléments asynchrones : 5 s sous la charge de la couverture (le gabarit attend aussi la session, MT-06 a). */
+configure({ asyncUtilTimeout: 5000 });
 
 installerDialogue();
 installerAdressesFichier();

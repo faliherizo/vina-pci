@@ -38,6 +38,7 @@ public class ParametresPrecautionRepositoryAdaptateur implements ParametresPreca
     @Transactional
     public void enregistrer(ParametresPrecaution parametres) {
         portee.appliquer(parametres.locataire());
+        depot.initialiser(parametres.locataire().valeur());
         entites.merge(new ParametresPrecautionJpa(parametres));
     }
 }

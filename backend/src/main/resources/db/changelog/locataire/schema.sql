@@ -33,3 +33,62 @@ GRANT SELECT, INSERT, UPDATE ON locataire.locataire TO ${role_application};
 --rollback DROP POLICY isolation_locataire ON locataire.locataire;
 --rollback REVOKE ALL ON locataire.locataire FROM ${role_application};
 --rollback REVOKE USAGE ON SCHEMA locataire FROM ${role_application};
+
+--changeset pci:locataire:003-destruction
+-- MT-09 b : demande de destruction du tenant, puis son attestation (décompte par table, empreinte, expiration déclarée des
+-- sauvegardes), portées par le registre des tenants lui-même : seule table visible de la portée plateforme (ADR 0011, ADR 0017).
+ALTER TABLE locataire.locataire ADD COLUMN destruction JSONB;
+--rollback ALTER TABLE locataire.locataire DROP COLUMN destruction;
+
+--changeset pci:locataire:004-fonction-destruction splitStatements:false
+-- ADR 0017 : seule cette fonction détruit les données d'un tenant. Portée plateforme et tenant suspendu exigés ; toutes les tables
+-- portant locataire_id (hors registre des tenants), par passes successives pour respecter les clés étrangères ; le tenant de la
+-- transaction est posé pour que la RLS forcée s'applique aussi au propriétaire.
+CREATE FUNCTION locataire.detruire_tenant(p_locataire UUID) RETURNS JSONB
+    LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+DECLARE
+    v_restantes TEXT[];
+    v_bloquees  TEXT[];
+    v_table     TEXT;
+    v_detruites BIGINT;
+    v_progres   BOOLEAN;
+    v_decompte  JSONB := '{}'::jsonb;
+BEGIN
+    IF current_setting('app.portee', true) IS DISTINCT FROM 'plateforme' THEN
+        RAISE EXCEPTION 'locataire.detruire_tenant : portée plateforme exigée' USING ERRCODE = '42501';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM locataire.locataire WHERE locataire_id = p_locataire AND motif_suspension IS NOT NULL) THEN
+        RAISE EXCEPTION 'locataire.detruire_tenant : tenant inconnu ou actif' USING ERRCODE = '22023';
+    END IF;
+    PERFORM set_config('app.locataire_id', p_locataire::text, true);
+    SELECT array_agg(format('%I.%I', c.table_schema, c.table_name) ORDER BY c.table_schema, c.table_name) INTO v_restantes
+    FROM information_schema.columns c
+    JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name
+    WHERE c.column_name = 'locataire_id' AND t.table_type = 'BASE TABLE'
+      AND c.table_schema NOT IN ('locataire', 'public', 'pg_catalog', 'information_schema');
+    WHILE cardinality(coalesce(v_restantes, '{}')) > 0 LOOP
+        v_progres := false;
+        v_bloquees := '{}';
+        FOREACH v_table IN ARRAY v_restantes LOOP
+            BEGIN
+                EXECUTE format('DELETE FROM %s WHERE locataire_id = $1', v_table) USING p_locataire;
+                GET DIAGNOSTICS v_detruites = ROW_COUNT;
+                v_decompte := v_decompte || jsonb_build_object(v_table, v_detruites);
+                v_progres := true;
+            EXCEPTION WHEN foreign_key_violation THEN
+                v_bloquees := v_bloquees || v_table;
+            END;
+        END LOOP;
+        IF NOT v_progres THEN
+            RAISE EXCEPTION 'locataire.detruire_tenant : dépendances circulaires entre %', v_bloquees USING ERRCODE = '23503';
+        END IF;
+        v_restantes := v_bloquees;
+    END LOOP;
+    PERFORM set_config('app.locataire_id', '', true);
+    UPDATE locataire.locataire SET motif_suspension = 'Données détruites (MT-09 b)', modifie_le = now() WHERE locataire_id = p_locataire;
+    RETURN v_decompte;
+END;
+$$;
+REVOKE ALL ON FUNCTION locataire.detruire_tenant(UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION locataire.detruire_tenant(UUID) TO ${role_application};
+--rollback DROP FUNCTION locataire.detruire_tenant(UUID);

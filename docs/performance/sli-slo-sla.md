@@ -20,6 +20,7 @@
 | E1 | Écriture (création, activation) | 500 ms | 1 s | p95 ≤ 1 s |
 | T1 | Traitement analytique borné (simulation d'une définition, export) | 5 s | 10 s | p95 ≤ 10 s |
 | T1 | Traitement lourd (export, calcul d'indicateurs) | 2 s | 5 s | p95 ≤ 4 s |
+| X1 | Export complet en flux (portabilité, MT-09 a) : premier octet, puis débit proportionnel au volume | 2 s | 5 s | archive d'un tenant de 500 000 patients ≤ 15 min (à mesurer) |
 
 Disponibilité : SLO 99,9 % mensuel (heures 7 h–19 h), SLA proposé 99,5 %. Erreurs 5xx < 0,1 %.
 Les SLO s'évaluent sur un jeu de données de **volume** (≥ 500 000 patients par tenant, 3 tenants), jamais sur une base vide.
@@ -136,6 +137,30 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — chaîne entière, par pages de 100 |
 | `POST /api/v1/audit/configuration/exports` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — au plus 10 000 entrées |
+| `GET /api/v1/configuration/session` | L1 | 150 ms | à mesurer (MT-06 a, fin de semaine) — à chaque ouverture de l'application |
+| `GET /api/v1/configuration/tableau-de-bord` | L1 | 150 ms | à mesurer (MT-06 a, fin de semaine) |
+| `POST /api/v1/configuration/tableau-de-bord` | E1 | 500 ms | à mesurer (MT-06 a, fin de semaine) |
+| `GET /api/v1/configuration/formulaires` | L2 | 300 ms | à mesurer (MT-06 b, fin de semaine) |
+| `POST /api/v1/configuration/formulaires` | E1 | 500 ms | à mesurer (MT-06 b, fin de semaine) |
+| `POST /api/v1/configuration/formulaires/{id}/brouillon` | E1 | 500 ms | à mesurer (MT-06 b, fin de semaine) |
+| `POST /api/v1/configuration/formulaires/{id}/publication` | E1 | 500 ms | à mesurer (MT-06 b, fin de semaine) |
+| `GET /api/v1/evenements/formulaires` | L2 | 300 ms | à mesurer (MT-06 b, fin de semaine) |
+| `GET /api/v1/patients/{patient}/evenements` | L2 | 300 ms | à mesurer (MT-06 b, fin de semaine) |
+| `POST /api/v1/patients/{patient}/evenements` | E1 | 500 ms | à mesurer (MT-06 b, fin de semaine) |
+| `GET /api/v1/notifications` | L2 | 300 ms | à mesurer (MT-08 a, fin de semaine) |
+| `GET /api/v1/notifications/destinataires` | L1 | 150 ms | à mesurer (MT-08 a, fin de semaine) |
+| `POST /api/v1/notifications/destinataires` | E1 | 500 ms | à mesurer (MT-08 a, fin de semaine) |
+| `GET /api/v1/retention/politique` | L1 | 150 ms | à mesurer (MT-08 b, fin de semaine) |
+| `POST /api/v1/retention/politique` | E1 | 500 ms | à mesurer (MT-08 b, fin de semaine) |
+| `GET /api/v1/retention/purges` | L2 | 300 ms | à mesurer (MT-08 b, fin de semaine) |
+| `POST /api/v1/portabilite/exports` | X1 | premier octet 2 s ; débit à mesurer | à mesurer (MT-09 a, fin de semaine) |
+| `GET /api/v1/portabilite/exports` | L2 | 300 ms | à mesurer (MT-09 a, fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/destruction` | E1 | 500 ms | à mesurer (MT-09 b, fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/destruction/approbation` | X1 | transaction proportionnelle au volume du tenant | à mesurer hors heures (MT-09 b) |
+| `GET /api/v1/plateforme/locataires/{id}/destruction` | L1 | 150 ms | à mesurer (MT-09 b, fin de semaine) |
+| `GET /api/v1/audit/consultations` | L2 | 300 ms | à mesurer (MT-09 c, fin de semaine) |
+| `GET /api/v1/audit/isolement` | L2 | 300 ms | à mesurer (MT-09 c, fin de semaine) |
+| `POST /api/v1/audit/preuves` | T1 | 5 s | à mesurer (MT-09 c, fin de semaine) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

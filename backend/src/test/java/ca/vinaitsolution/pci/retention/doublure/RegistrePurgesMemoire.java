@@ -1,0 +1,33 @@
+package ca.vinaitsolution.pci.retention.doublure;
+
+import ca.vinaitsolution.pci.commun.application.pagination.Page;
+import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.retention.application.port.PurgeLecture;
+import ca.vinaitsolution.pci.retention.application.vue.PurgeVue;
+import ca.vinaitsolution.pci.retention.domaine.entite.Purge;
+import ca.vinaitsolution.pci.retention.domaine.port.RegistrePurgesRepository;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/** Registre des purges en mémoire, même contrat que l'adaptateur JPA. */
+public final class RegistrePurgesMemoire implements RegistrePurgesRepository, PurgeLecture {
+
+    private final List<Purge> purges = new ArrayList<>();
+
+    @Override
+    public void consigner(Purge purge) {
+        purges.add(purge);
+    }
+
+    @Override
+    public Page<PurgeVue> lister(LocataireId locataire, Pagination pagination) {
+        List<PurgeVue> du = purges.stream().filter(purge -> purge.locataire().equals(locataire))
+                .sorted(Comparator.comparing(Purge::executeeLe).reversed()).map(purge -> new PurgeVue(purge.id().valeur(),
+                        purge.categorie().name(), purge.avant(), purge.detruites(), purge.executeeLe())).toList();
+        return new Page<>(du.stream().skip(pagination.decalage()).limit(pagination.taille()).toList(), pagination.page(), pagination.taille(),
+                du.size());
+    }
+}

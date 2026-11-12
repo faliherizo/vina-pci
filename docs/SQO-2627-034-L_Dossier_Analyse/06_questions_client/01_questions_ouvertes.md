@@ -58,6 +58,7 @@
 | Q-29 | Nombre d'**utilisateurs simultanés** à l'heure de pointe, et volumes annuels : admissions, mouvements ADT, résultats microbiologiques, cas surveillés ? | ENF-017 | Dimensionnement et jeu de données de performance | Haute |
 | Q-30 | Les temps de réponse proposés (lecture ≤ 150 ms, recherche ≤ 300 ms, écriture ≤ 500 ms au 95e centile) vous conviennent-ils ? Faut-il des engagements contractuels ? | ENF-031 | Engagements de service | Moyenne |
 | Q-31 | Quelle **fraîcheur** des données est attendue pour la surveillance « en temps réel » : délai maximal entre un résultat de laboratoire et son affichage ? | DV-p.5 | Choix synchrone ou par lots | Haute |
+| Q-48 | Pour la destruction au terme du contrat (CT-10.15.05), une **rotation bornée et attestée des sauvegardes** (ex. 35 jours) suffit-elle, ou l'**effacement cryptographique** des sauvegardes est-il exigé tel quel (chiffrement applicatif de tous les champs nominatifs, graine de clé par tenant) ? | CT-10.15.05, ENF-029 | Portée de MT-09 b ; migration de chiffrement si exigé | Haute |
 
 ## 5. Interfaces et données
 

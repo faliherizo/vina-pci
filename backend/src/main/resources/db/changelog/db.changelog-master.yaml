@@ -47,3 +47,18 @@ databaseChangeLog:
   - include:
       file: analytique/analytique.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: configuration/configuration.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: evenement/evenement.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: notification/notification.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: retention/retention.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: portabilite/portabilite.changelog.yaml
+      relativeToChangelogFile: true

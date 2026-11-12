@@ -39,6 +39,7 @@ public class ParametresEclosionRepositoryAdaptateur implements ParametresEclosio
     @Transactional
     public void enregistrer(ParametresEclosion parametres) {
         portee.appliquer(parametres.locataire());
+        depot.initialiser(parametres.locataire().valeur());
         entites.merge(mappeur.versJpa(parametres));
     }
 }

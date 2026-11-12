@@ -53,7 +53,11 @@ public final class AuditMappeur {
     /** Fichier en pièce jointe : nom de la période, extension du format. */
     public static ResponseEntity<byte[]> fichier(FichierJournalVue fichier) {
         String extension = fichier.format().toLowerCase(Locale.ROOT);
-        MediaType type = "json".equals(extension) ? MediaType.APPLICATION_JSON : MediaType.parseMediaType("text/csv;charset=UTF-8");
+        MediaType type = switch (extension) {
+            case "json" -> MediaType.APPLICATION_JSON;
+            case "zip" -> MediaType.parseMediaType("application/zip");
+            default -> MediaType.parseMediaType("text/csv;charset=UTF-8");
+        };
         return ResponseEntity.ok().contentType(type).header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
                 .filename(fichier.nom() + "." + extension, StandardCharsets.UTF_8).build().toString()).body(fichier.contenu());
     }

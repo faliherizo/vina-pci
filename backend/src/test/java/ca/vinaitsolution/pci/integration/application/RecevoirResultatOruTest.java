@@ -48,7 +48,7 @@ class RecevoirResultatOruTest {
     private final Connecteur connecteur = IntegrationFabrique.connecteur(locataire, "SIL-HULL", installation);
     private final RapprochementPatientGestionnaire rapprochement = new RapprochementPatientGestionnaire(voisins);
     private final RecevoirMessageGestionnaire reception = new RecevoirMessageGestionnaire(memoire,
-            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge()),
+            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
             new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
                     new TraitementOruGestionnaire(rapprochement, voisins, voisins)), new ParTransaction());
 

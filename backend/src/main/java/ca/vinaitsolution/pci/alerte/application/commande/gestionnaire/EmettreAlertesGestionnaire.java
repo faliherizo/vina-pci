@@ -11,7 +11,9 @@ import ca.vinaitsolution.pci.alerte.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.MouvementRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.SejourRef;
+import ca.vinaitsolution.pci.alerte.domaine.evenement.AlerteEmise;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 
 /**
@@ -22,15 +24,18 @@ public class EmettreAlertesGestionnaire {
 
     private final PortageRepository portages;
     private final AlerteRepository alertes;
-    private final GenerateurIdentifiant generateur;
-    private final Horloge horloge;
+    private final Services services;
+    private final PublicateurEvenements publicateur;
 
-    public EmettreAlertesGestionnaire(PortageRepository portages, AlerteRepository alertes, GenerateurIdentifiant generateur,
-                                      Horloge horloge) {
+    /** Services techniques injectés : identifiants et horloge. */
+    public record Services(GenerateurIdentifiant generateur, Horloge horloge) {
+    }
+
+    public EmettreAlertesGestionnaire(PortageRepository portages, AlerteRepository alertes, Services services, PublicateurEvenements publicateur) {
         this.portages = portages;
         this.alertes = alertes;
-        this.generateur = generateur;
-        this.horloge = horloge;
+        this.services = services;
+        this.publicateur = publicateur;
     }
 
     public void traiter(EmettreAlertesCommande commande) {
@@ -39,8 +44,9 @@ public class EmettreAlertesGestionnaire {
                 recu.nature(), recu.moment());
         for (Portage portage : portages.actifsLe(commande.locataire(), new PatientRef(recu.patient()), recu.moment().toLocalDate())) {
             if (!alertes.existe(commande.locataire(), portage.id(), mouvement)) {
-                alertes.ajouter(Alerte.emettre(new Alerte.Emission(new AlerteId(generateur.nouveau()), commande.locataire(),
-                        horloge.maintenant()), portage, mouvement));
+                AlerteId id = new AlerteId(services.generateur().nouveau());
+                alertes.ajouter(Alerte.emettre(new Alerte.Emission(id, commande.locataire(), services.horloge().maintenant()), portage, mouvement));
+                publicateur.publier(new AlerteEmise(commande.locataire(), id.valeur()));
             }
         }
     }

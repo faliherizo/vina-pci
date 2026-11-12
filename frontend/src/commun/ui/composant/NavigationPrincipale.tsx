@@ -5,7 +5,7 @@ import { NavLink, useLocation } from "react-router";
 /** Groupe de la barre latérale des maquettes : clé de traduction du groupe et liens (chemin, clé du libellé). */
 export interface GroupeNavigation {
   readonly cle: string;
-  readonly liens: readonly { readonly chemin: string; readonly libelle: string }[];
+  readonly liens: readonly { readonly chemin: string; readonly libelle: string; readonly permission?: string }[];
 }
 
 interface Proprietes {

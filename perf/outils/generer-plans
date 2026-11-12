@@ -671,7 +671,116 @@ ST08 = plan("ST-08 — cas déclarés ; taux d'un indicateur, courbe, exports (a
 ])
 
 
+JOURNAL = "/api/v1/audit/configuration"
+MT05 = plan("MT-05 — écritures de configuration journalisées (tête de chaîne verrouillée), journal, vérification, export", [
+    preparation("Catalogue du tir",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-mt05", "libelles": {"fr-CA": "Catalogue de mesure MT-05"}}',
+                        extraire("catalogueMt05", "$.id") + script("Partage du catalogue du tir",
+                                                                    "props.put('catalogueMt05', vars.get('catalogueMt05'))"))),
+    groupe("Administrateurs (une valeur ajoutée puis renommée par itération)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Codes et libellés des valeurs", "mt05-valeurs.csv") + compteur("compteurValeur")
+           + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${__P(catalogueMt05)}/valeurs", "201",
+                     '{"code": "${code}-${__threadNum}-${compteurValeur}", "libelles": {"fr-CA": "${libelle}"}, "effetDu": "2020-01-01"}',
+                     extraire("valeurMt05", "$.id"))
+           + requete("GET /api/v1/audit/configuration", JOURNAL + "?famille=referentiel.valeur&taille=20", "200")
+           + requete("GET /api/v1/audit/configuration/versions", JOURNAL + "/versions?famille=referentiel.valeur&objet=${valeurMt05}", "200")),
+    groupe("Responsable de la sécurité (vérification, export de preuve)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/audit/configuration/verification", JOURNAL + "/verification", "200")
+           + requete("POST /api/v1/audit/configuration/exports", JOURNAL + "/exports", "200",
+                     '{"debut": "${__time(yyyy-MM-dd)}", "fin": "${__time(yyyy-MM-dd)}", "format": "CSV"}')),
+])
+
+
+CONFIGURATION = "/api/v1/configuration"
+MT06 = plan("MT-06 a — session lue à chaque ouverture de l'application ; composition du tableau de bord", [
+    groupe("Utilisateurs (ouverture de l'application : session, puis tableau de bord)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/configuration/session", CONFIGURATION + "/session", "200")),
+    groupe("Administrateur (lecture et définition de la composition)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/configuration/tableau-de-bord", CONFIGURATION + "/tableau-de-bord", "200")
+           + requete("POST /api/v1/configuration/tableau-de-bord", CONFIGURATION + "/tableau-de-bord", "204",
+                     '{"indicateurs": ["CAS_SUIVIS", "ALERTES_A_TRAITER", "ECLOSIONS_OUVERTES", "SIGNAUX", "EXCEPTIONS"]}')),
+])
+
+
+PARTAGE_MT06B = ("props.put('formulaireMt06b', vars.get('formulaireMt06b')); props.put('siteMt06b', vars.get('siteMt06b')); "
+                 "props.put('installationMt06b', vars.get('installationMt06b'))")
+MT06B = plan("MT-06 b — événements saisis dans la fiche avec un formulaire publié (contrôle des valeurs côté serveur)", [
+    preparation("Catalogue des sites du tir, formulaire du tir (créé, publié par une autre personne), installation du tir",
+                catalogue_du_tir("catalogueSitesMt06b", "sites-mt06b", "PROFOND", "siteMt06b")
+                + requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                          '{"code": "PERF-${__P(tir)}-MT06B", "nom": "Installation de mesure MT-06 b", "activeDu": "2020-01-01"}',
+                          extraire("installationMt06b", "$.id"))
+                + requete("POST /api/v1/configuration/formulaires", "/api/v1/configuration/formulaires", "201",
+                          '{"code": "perf-${__P(tir)}-iso", "libelles": {"fr-CA": "ISO de mesure"}, "champs": [{"code": "site", "libelles": '
+                          '{"fr-CA": "Site"}, "type": "LISTE", "estObligatoire": true, "catalogueId": "${catalogueSitesMt06b}"}, {"code": "delai", '
+                          '"libelles": {"fr-CA": "Délai"}, "type": "NOMBRE", "minimum": 0, "maximum": 90}]}',
+                          extraire("formulaireMt06b", "$.id"))
+                + requete("POST /api/v1/configuration/formulaires/{id}/publication",
+                          "/api/v1/configuration/formulaires/${formulaireMt06b}/publication", "204", "{}",
+                          jeton_approbateur() + script("Partage des identifiants du tir", PARTAGE_MT06B))),
+    groupe("Conseillères PCI (un patient par fil, un événement par itération)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Moments et délais des événements", "mt06b-evenements.csv")
+           + une_fois("Patient du fil",
+                      requete("POST /api/v1/patients", PATIENTS, "201",
+                              '{"nom": "PerfEvenement", "prenom": "Eve", "dateNaissance": "1961-02-14", '
+                              '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}',
+                              script("NAM unique du tir", NAM_UNIQUE) + extraire("patientMt06b", "$.id")))
+           + requete("POST /api/v1/patients/{patient}/evenements", PATIENTS + "/${patientMt06b}/evenements", "201",
+                     '{"formulaireId": "${__P(formulaireMt06b)}", "installationId": "${__P(installationMt06b)}", "moment": "${moment}", '
+                     '"valeurs": {"site": "${__P(siteMt06b)}", "delai": "${delai}"}}')
+           + requete("GET /api/v1/patients/{patient}/evenements", PATIENTS + "/${patientMt06b}/evenements?taille=10", "200")
+           + requete("GET /api/v1/evenements/formulaires", "/api/v1/evenements/formulaires", "200")),
+])
+
+
+MT08 = plan("MT-08 a — destinataires des notifications et boîte d'envoi paginée", [
+    groupe("Administrateurs (désignation des destinataires, consultation de la boîte d'envoi)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Adresses désignées et page consultée", "mt08-destinataires.csv")
+           + requete("GET /api/v1/notifications/destinataires", "/api/v1/notifications/destinataires", "200")
+           + requete("POST /api/v1/notifications/destinataires", "/api/v1/notifications/destinataires", "204",
+                     '{"destinataires": {"ALERTE_PORTEUR": ["${alerte}"], "MESSAGE_EN_EXCEPTION": ["${exception}", "${pilote}"]}}')
+           + requete("GET /api/v1/notifications", "/api/v1/notifications?page=${page}&taille=20", "200")),
+])
+
+
+MT08B = plan("MT-08 b — durées de conservation par catégorie et registre des purges paginé", [
+    groupe("Administrateurs (durées de conservation, registre des purges)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Durées et page consultée", "mt08b-durees.csv")
+           + requete("GET /api/v1/retention/politique", "/api/v1/retention/politique", "200")
+           + requete("POST /api/v1/retention/politique", "/api/v1/retention/politique", "204",
+                     '{"durees": {"TRACES_MESSAGES": ${traces}, "NOTIFICATIONS": ${notifications}, "CONSULTATIONS_SENSIBLES": ${consultations}}}')
+           + requete("GET /api/v1/retention/purges", "/api/v1/retention/purges?page=${page}&taille=20", "200")),
+])
+
+
+MT09 = plan("MT-09 a — export complet d'un tenant en flux (premier octet, durée totale) et registre des exports", [
+    groupe("Administratrice (un export complet motivé à la fois)", "1", "${__P(duree,120)}",
+           csv("Motifs des exports", "mt09-motifs.csv")
+           + requete("POST /api/v1/portabilite/exports", "/api/v1/portabilite/exports", "200", '{"motif": "${motif}"}')),
+    groupe("Administrateurs (registre des exports)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/portabilite/exports", "/api/v1/portabilite/exports?page=1&taille=20", "200")),
+])
+
+
+MT09C = plan("MT-09 c — journal des consultations, attestation d'isolement et dossier de preuves", [
+    groupe("Responsables de la sécurité (journal des consultations, isolement)", "${__P(fils,5)}", "${__P(duree,120)}",
+           csv("Acteurs et pages consultés", "mt09c-consultations.csv")
+           + requete("GET /api/v1/audit/consultations", "/api/v1/audit/consultations?acteur=${acteur}&page=${page}&taille=20", "200")
+           + requete("GET /api/v1/audit/isolement", "/api/v1/audit/isolement", "200")),
+    groupe("Vérificateur (un dossier de preuves à la fois)", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/audit/preuves", "/api/v1/audit/preuves", "200", '{"debut": "2026-10-01", "fin": "2026-11-12"}')),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "mt09c.jmx").write_text(MT09C, encoding="utf-8")
+    (PLANS / "mt09.jmx").write_text(MT09, encoding="utf-8")
+    (PLANS / "mt08b.jmx").write_text(MT08B, encoding="utf-8")
+    (PLANS / "mt08.jmx").write_text(MT08, encoding="utf-8")
+    (PLANS / "mt06b.jmx").write_text(MT06B, encoding="utf-8")
+    (PLANS / "mt06.jmx").write_text(MT06, encoding="utf-8")
+    (PLANS / "mt05.jmx").write_text(MT05, encoding="utf-8")
     (PLANS / "st08.jmx").write_text(ST08, encoding="utf-8")
     (PLANS / "st01bis.jmx").write_text(ST01BIS, encoding="utf-8")
     (PLANS / "st04.jmx").write_text(ST04, encoding="utf-8")

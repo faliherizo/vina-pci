@@ -23,6 +23,18 @@ import type { AlerteGateway } from "../alerte/application/port/AlerteGateway";
 import { AlerteMemoire } from "./AlerteMemoire";
 import type { EclosionGateway } from "../eclosion/application/port/EclosionGateway";
 import { EclosionMemoire } from "./EclosionMemoire";
+import type { EvenementGateway } from "../evenement/application/port/EvenementGateway";
+import { EvenementMemoire } from "./EvenementMemoire";
+import type { ConfigurationGateway } from "../configuration/application/port/ConfigurationGateway";
+import { ConfigurationMemoire } from "./ConfigurationMemoire";
+import type { PortabiliteGateway } from "../portabilite/application/port/PortabiliteGateway";
+import { PortabiliteMemoire } from "./PortabiliteMemoire";
+import type { RetentionGateway } from "../retention/application/port/RetentionGateway";
+import { RetentionMemoire } from "./RetentionMemoire";
+import type { NotificationGateway } from "../notification/application/port/NotificationGateway";
+import { NotificationMemoire } from "./NotificationMemoire";
+import type { AuditGateway } from "../audit/application/port/AuditGateway";
+import { AuditMemoire } from "./AuditMemoire";
 import type { AnalytiqueGateway } from "../analytique/application/port/AnalytiqueGateway";
 import { AnalytiqueMemoire } from "./AnalytiqueMemoire";
 import type { ExpositionGateway } from "../exposition/application/port/ExpositionGateway";
@@ -52,6 +64,12 @@ interface Options {
   readonly eclosion?: EclosionGateway;
   readonly exposition?: ExpositionGateway;
   readonly analytique?: AnalytiqueGateway;
+  readonly audit?: AuditGateway;
+  readonly configuration?: ConfigurationGateway;
+  readonly evenement?: EvenementGateway;
+  readonly notification?: NotificationGateway;
+  readonly retention?: RetentionGateway;
+  readonly portabilite?: PortabiliteGateway;
   readonly langue?: string;
 }
 
@@ -63,6 +81,12 @@ function defauts() {
     integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), parcours: new ParcoursMemoire(),
     precaution: new PrecautionMemoire(), surveillance: new SurveillanceMemoire(), alerte: new AlerteMemoire(), eclosion: new EclosionMemoire(), exposition: new ExpositionMemoire(),
     analytique: new AnalytiqueMemoire(),
+    audit: new AuditMemoire(),
+    configuration: new ConfigurationMemoire(),
+    evenement: new EvenementMemoire(),
+    notification: new NotificationMemoire(),
+    retention: new RetentionMemoire(),
+    portabilite: new PortabiliteMemoire(),
   };
 }
 

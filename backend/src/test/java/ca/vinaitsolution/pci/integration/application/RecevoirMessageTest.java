@@ -53,7 +53,7 @@ class RecevoirMessageTest {
     private final Connecteur connecteur = IntegrationFabrique.connecteur(locataire, "CLINIBASE-HULL", installation);
     private int unitesDeTravail;
     private final RecevoirMessageGestionnaire reception = new RecevoirMessageGestionnaire(memoire,
-            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge()),
+            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
             new TraitementMessageGestionnaire(
                     new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins),
                     new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins)), new ParTransaction());

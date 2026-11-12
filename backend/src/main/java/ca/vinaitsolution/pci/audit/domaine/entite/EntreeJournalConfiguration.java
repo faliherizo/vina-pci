@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.audit.domaine.valeur.TeteChaine;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
@@ -25,9 +26,13 @@ public record EntreeJournalConfiguration(LocataireId locataire, long rang, Insta
         }
     }
 
+    /**
+     * L'horodatage est ramené à la microseconde, précision de {@code TIMESTAMPTZ} : l'empreinte calculée à l'écriture est ainsi
+     * identique à celle recalculée sur l'entrée relue.
+     */
     public EntreeJournalConfiguration {
         Objects.requireNonNull(locataire, "locataire");
-        Objects.requireNonNull(horodatage, "horodatage");
+        horodatage = Objects.requireNonNull(horodatage, "horodatage").truncatedTo(ChronoUnit.MICROS);
         Objects.requireNonNull(modification, "modification");
         Objects.requireNonNull(chainage, "chainage");
         if (rang < 1 || version < 1) {
@@ -38,8 +43,9 @@ public record EntreeJournalConfiguration(LocataireId locataire, long rang, Insta
     /** Maillon suivant la tête : rang + 1, empreinte calculée par la fonction d'empreinte injectée. */
     public static EntreeJournalConfiguration suivante(LocataireId locataire, TeteChaine tete, Contexte contexte, UnaryOperator<String> empreinte) {
         long rang = tete.rang() + 1;
-        String texte = texte(tete.empreinte(), rang, contexte);
-        return new EntreeJournalConfiguration(locataire, rang, contexte.horodatage(), contexte.modification(), contexte.version(),
+        Contexte juste = new Contexte(contexte.horodatage().truncatedTo(ChronoUnit.MICROS), contexte.modification(), contexte.version());
+        String texte = texte(tete.empreinte(), rang, juste);
+        return new EntreeJournalConfiguration(locataire, rang, juste.horodatage(), juste.modification(), juste.version(),
                 new Chainage(tete.empreinte(), empreinte.apply(texte)));
     }
 

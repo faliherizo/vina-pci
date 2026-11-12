@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { i18n } from "i18next";
-import { useState, type ReactNode } from "react";
+import { useState, type Context, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { ContexteSession } from "../../commun/application/cas-utilisation/useSession";
 import { ContexteAcces } from "../../identite/application/cas-utilisation/useAccesGateway";
@@ -9,6 +9,12 @@ import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisati
 import { ContexteParcours } from "../../parcours/application/cas-utilisation/useParcoursGateway";
 import { ContextePrecaution } from "../../precaution/application/cas-utilisation/usePrecautionGateway";
 import { ContexteEclosion } from "../../eclosion/application/cas-utilisation/useEclosionGateway";
+import { ContexteEvenement } from "../../evenement/application/cas-utilisation/useEvenementGateway";
+import { ContexteConfiguration } from "../../configuration/application/cas-utilisation/useConfigurationGateway";
+import { ContextePortabilite } from "../../portabilite/application/cas-utilisation/usePortabiliteGateway";
+import { ContexteRetention } from "../../retention/application/cas-utilisation/useRetentionGateway";
+import { ContexteNotification } from "../../notification/application/cas-utilisation/useNotificationGateway";
+import { ContexteAudit } from "../../audit/application/cas-utilisation/useAuditGateway";
 import { ContexteAnalytique } from "../../analytique/application/cas-utilisation/useAnalytiqueGateway";
 import { ContexteExposition } from "../../exposition/application/cas-utilisation/useExpositionGateway";
 import { ContexteAlerte } from "../../alerte/application/cas-utilisation/useAlerteGateway";
@@ -25,42 +31,33 @@ interface Proprietes {
   readonly children: ReactNode;
 }
 
+/** Enveloppe un contenu dans le fournisseur d'un contexte, avec sa dépendance (typée par le contexte). */
+type Enveloppe = (contenu: ReactNode) => ReactNode;
+
+function avec<T>(Contexte: Context<T | null>, valeur: T): Enveloppe {
+  return (contenu) => <Contexte.Provider value={valeur}>{contenu}</Contexte.Provider>;
+}
+
+function enveloppes(dependances: Dependances): readonly Enveloppe[] {
+  return [avec(ContexteSession, dependances.session), avec(ContextePatient, dependances.patients),
+    avec(ContexteTypesIdentifiant, dependances.typesIdentifiant), avec(ContexteOrganisation, dependances.organisation),
+    avec(ContexteCatalogues, dependances.catalogues), avec(ContexteAcces, dependances.acces), avec(ContexteIntegration, dependances.integration),
+    avec(ContexteLaboratoire, dependances.laboratoire), avec(ContexteParcours, dependances.parcours), avec(ContextePrecaution, dependances.precaution),
+    avec(ContexteSurveillance, dependances.surveillance), avec(ContexteAlerte, dependances.alerte), avec(ContexteEclosion, dependances.eclosion),
+    avec(ContexteExposition, dependances.exposition), avec(ContexteAnalytique, dependances.analytique), avec(ContexteAudit, dependances.audit),
+    avec(ContexteConfiguration, dependances.configuration), avec(ContexteEvenement, dependances.evenement),
+    avec(ContexteNotification, dependances.notification),
+    avec(ContexteRetention, dependances.retention),
+    avec(ContextePortabilite, dependances.portabilite)];
+}
+
 /** Injecte les ports choisis par la composition ; aucun composant ne connaît un adaptateur. */
 export function Application({ dependances, i18n, children }: Proprietes) {
   const [requetes] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  const contenu = enveloppes(dependances).reduceRight<ReactNode>((interieur, envelopper) => envelopper(interieur), children);
   return (
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={requetes}>
-        <ContexteSession.Provider value={dependances.session}>
-          <ContextePatient.Provider value={dependances.patients}>
-            <ContexteTypesIdentifiant.Provider value={dependances.typesIdentifiant}>
-              <ContexteOrganisation.Provider value={dependances.organisation}>
-                <ContexteCatalogues.Provider value={dependances.catalogues}>
-                  <ContexteAcces.Provider value={dependances.acces}>
-                    <ContexteIntegration.Provider value={dependances.integration}>
-                      <ContexteLaboratoire.Provider value={dependances.laboratoire}>
-                        <ContexteParcours.Provider value={dependances.parcours}>
-                          <ContextePrecaution.Provider value={dependances.precaution}>
-                            <ContexteSurveillance.Provider value={dependances.surveillance}>
-                              <ContexteAlerte.Provider value={dependances.alerte}>
-                                <ContexteEclosion.Provider value={dependances.eclosion}>
-                                  <ContexteExposition.Provider value={dependances.exposition}>
-                                    <ContexteAnalytique.Provider value={dependances.analytique}>{children}</ContexteAnalytique.Provider>
-                                  </ContexteExposition.Provider>
-                                </ContexteEclosion.Provider>
-                              </ContexteAlerte.Provider>
-                            </ContexteSurveillance.Provider>
-                          </ContextePrecaution.Provider>
-                        </ContexteParcours.Provider>
-                      </ContexteLaboratoire.Provider>
-                    </ContexteIntegration.Provider>
-                  </ContexteAcces.Provider>
-                </ContexteCatalogues.Provider>
-              </ContexteOrganisation.Provider>
-            </ContexteTypesIdentifiant.Provider>
-          </ContextePatient.Provider>
-        </ContexteSession.Provider>
-      </QueryClientProvider>
+      <QueryClientProvider client={requetes}>{contenu}</QueryClientProvider>
     </I18nextProvider>
   );
 }

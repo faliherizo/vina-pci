@@ -14,6 +14,10 @@ public final class PatientLectureSql {
             + "suffixe_visible FROM patient.identifiant_patient WHERE locataire_id = :locataire AND patient_id = :patient "
             + "ORDER BY type_identifiant_id, id";
 
+    /** Lot d'identifiants du tenant par ordre d'identifiant, après le dernier lu (export de portabilité, MT-09 a). */
+    public static final String IDENTIFIANTS_SUIVANTS = "SELECT id, patient_id, type_identifiant_id, installation_id, valeur_chiffree, cree_le "
+            + "FROM patient.identifiant_patient WHERE locataire_id = :locataire AND id > CAST(:apres AS uuid) ORDER BY id LIMIT :limite";
+
     public static final String IDENTIFIANT_PROTEGE = "SELECT type_identifiant_id, valeur_chiffree "
             + "FROM patient.identifiant_patient WHERE locataire_id = :locataire AND patient_id = :patient AND id = :id";
 

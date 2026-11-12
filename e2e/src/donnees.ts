@@ -9,6 +9,14 @@ import st04 from "../donnees/st04-parcours.json" with { type: "json" };
 import st05 from "../donnees/st05-portages.json" with { type: "json" };
 import st06 from "../donnees/st06-eclosions.json" with { type: "json" };
 import st08 from "../donnees/st08-indicateurs.json" with { type: "json" };
+import mt05 from "../donnees/mt05-journal.json" with { type: "json" };
+import mt06 from "../donnees/mt06-tableau-de-bord.json" with { type: "json" };
+import mt06b from "../donnees/mt06b-formulaires.json" with { type: "json" };
+import mt08 from "../donnees/mt08-notifications.json" with { type: "json" };
+import mt08b from "../donnees/mt08b-retention.json" with { type: "json" };
+import mt09 from "../donnees/mt09-export.json" with { type: "json" };
+import mt09b from "../donnees/mt09b-destruction.json" with { type: "json" };
+import mt09c from "../donnees/mt09c-preuves.json" with { type: "json" };
 import st03bis from "../donnees/st03bis-expositions.json" with { type: "json" };
 import st02 from "../donnees/st02-cas.json" with { type: "json" };
 import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
@@ -312,6 +320,61 @@ exiger(["CSV", "XLSX", "DOCX", "PPTX"].includes(st08.export.format), "export : f
 
 /** ST-08 — indicateur créé et révisé, taux avec sa définition, courbe, exports dé-identifié et nominatif motivé. */
 export const ST08 = { ...st08, tenant: texte(st08.tenant, "tenant") };
+
+valeursAuGabarit(mt05.valeur.gabaritCode);
+exiger(/^[a-z][a-z-]*\.[a-z][a-z-]*$/.test(mt05.famille), "famille : « module.famille »");
+exiger(mt05.attendus.domaine.startsWith(`${mt05.famille}.`), "le domaine attendu appartient à la famille filtrée");
+
+/** MT-05 — journal de configuration : modification journalisée, versions, intégrité, export de preuve. */
+export const MT05 = { ...mt05, tenant: texte(mt05.tenant, "tenant") };
+
+exiger(new Set(mt06.composition).size === mt06.composition.length && mt06.composition.length >= 1 && mt06.composition.length <= 12,
+  "composition : 1 à 12 indicateurs sans doublon");
+
+/** MT-06 a — tableau de bord composé par le tenant, menus filtrés par les permissions. */
+export const MT06 = { ...mt06, tenant: texte(mt06.tenant, "tenant") };
+
+structureFixe(mt06b.installation, "installation");
+valeursAuGabarit(mt06b.patient.gabaritNam);
+valeursAuGabarit(mt06b.formulaire.gabaritCode);
+exiger(/^[a-z0-9-]{1,40}$/.test(mt06b.formulaire.gabaritCode.replace(/#/g, "0")), "formulaire : code de 1 à 40 minuscules, chiffres, -");
+
+/** MT-06 b — formulaire publié par une autre personne, événement saisi dans la fiche, publication refusée à l'auteur. */
+export const MT06B = { ...mt06b, tenant: texte(mt06b.tenant, "tenant") };
+
+exiger(Object.values(mt08.destinataires).every((adresses) => adresses.length >= 1 && adresses.length <= 20
+  && adresses.every((adresse) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(adresse))), "destinataires : 1 à 20 adresses courriel valides par type");
+exiger(Object.keys(mt08.destinataires).every((type) => type in mt08.libelles), "libellé de chaque type désigné");
+
+/** MT-08 a — destinataires désignés dans l'interface, notification préparée à la mise en exception d'un message HL7 fictif. */
+export const MT08 = { ...mt08, tenant: texte(mt08.tenant, "tenant"),
+  premierDestinataire: texte(mt08.destinataires.MESSAGE_EN_EXCEPTION[0], "destinataires.MESSAGE_EN_EXCEPTION[0]") };
+
+exiger(Object.values(mt08b.durees).every((jours) => /^\d+$/.test(jours) && Number(jours) >= 30 && Number(jours) <= 3650),
+  "durees : nombres entiers de jours dans les bornes de la plateforme");
+exiger(Object.keys({ ...mt08b.durees, ...mt08b.horsBornes }).every((categorie) => categorie in mt08b.libelles), "libellé de chaque catégorie");
+
+/** MT-08 b — durée de conservation fixée dans l'interface ; durée hors bornes refusée sur son champ. */
+export const MT08B = { ...mt08b, tenant: texte(mt08b.tenant, "tenant"),
+  duree: texte(mt08b.durees.NOTIFICATIONS, "durees.NOTIFICATIONS"), horsBornesConsultations: texte(mt08b.horsBornes.CONSULTATIONS_SENSIBLES,
+    "horsBornes.CONSULTATIONS_SENSIBLES") };
+
+exiger(mt09.motifTropCourt.trim().length < 5 && mt09.gabaritMotif.length >= 5 && mt09.gabaritMotif.includes("#"),
+  "motifs : un trop court, un gabarit valide et unique");
+
+/** MT-09 a — export complet demandé dans l'interface, archive téléchargée, demande consignée au registre. */
+export const MT09 = { ...mt09, tenant: texte(mt09.tenant, "tenant") };
+
+exiger(mt09b.demandeur !== mt09b.approbateur, "demandeur et approbateur distincts (double validation)");
+exiger(mt09b.motifDestruction.trim().length >= 10 && mt09b.motifSuspension.trim().length >= 10, "motifs de 10 caractères au moins");
+
+/** MT-09 b — tenant fictif inscrit, suspendu, détruit après double validation, attesté (API ; écran avec MT-01 bis). */
+export const MT09B = mt09b;
+
+exiger(mt09c.periodeInversee.fin < mt09c.periodeInversee.debut, "période inversée : fin antérieure au début");
+
+/** MT-09 c — isolement vérifié, journal des consultations filtré, dossier de preuves téléchargé. */
+export const MT09C = { ...mt09c, tenant: texte(mt09c.tenant, "tenant") };
 
 /** ST-06 — signal de regroupement, éclosion ouverte depuis le signal, cas rattaché, clôture refusée avant le dernier cas. */
 export const ST06 = { ...st06, tenant: texte(st06.tenant, "tenant") };

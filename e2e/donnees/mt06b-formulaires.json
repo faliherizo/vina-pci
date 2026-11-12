@@ -1,0 +1,13 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "approbateur": "approbateur-surveillance",
+  "catalogue": { "code": "e2e-sites-iso", "libelle": "Sites d'infection (E2E)" },
+  "site": { "code": "PROFOND-E2E", "libelle": "Profond" },
+  "installation": { "code": "E2E-EVT", "nom": "Hôpital E2E (événements)" },
+  "formulaire": { "gabaritCode": "e2e-iso-######", "libelle": "Infection de site opératoire (E2E)" },
+  "patient": { "gabaritNam": "EVNT########", "nom": "Fictive", "prenom": "Ève", "dateNaissance": "1961-02-14" },
+  "moment": "2026-11-10T08:30",
+  "attendus": {
+    "publicationParAuteur": "Une autre personne que l'auteur du brouillon doit le publier."
+  }
+}

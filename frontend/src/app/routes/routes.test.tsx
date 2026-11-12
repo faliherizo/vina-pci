@@ -1,9 +1,11 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { describe, expect, it, vi } from "vitest";
 import { violations } from "../../test/accessibilite";
 import { AlerteMemoire } from "../../test/AlerteMemoire";
-import { rendreRoute } from "../../test/rendu";
+import { rendreAvecTraductions, rendreRoute } from "../../test/rendu";
+import { routes } from "./routes";
 
 describe("routes", () => {
   it("mène au tableau de bord par défaut, indicateurs de la portée compris (UI-01)", async () => {
@@ -13,8 +15,7 @@ describe("routes", () => {
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Tableau de bord" })).toBeInTheDocument();
     const indicateurs = screen.getByRole("list", { name: "Indicateurs de la portée" });
-    expect(within(indicateurs).getAllByRole("listitem")).toHaveLength(5);
-    await waitFor(() => expect(within(indicateurs).getAllByText("0")).toHaveLength(5));
+    await waitFor(() => expect(within(indicateurs).getAllByRole("listitem")).toHaveLength(7));
     expect(screen.getByRole("navigation", { name: "Fil d'Ariane" })).toHaveTextContent("Vue d'ensemble");
     expect(await violations(container)).toEqual([]);
   });
@@ -52,7 +53,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Types d'identifiant" }));
+    await utilisateur.click(await screen.findByRole("link", { name: "Types d'identifiant" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Types d'identifiant patient" })).toBeInTheDocument();
@@ -64,7 +65,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Installations et unités" }));
+    await utilisateur.click(await screen.findByRole("link", { name: "Installations et unités" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Installations et unités" })).toBeInTheDocument();
@@ -76,7 +77,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Catalogues et correspondances" }));
+    await utilisateur.click(await screen.findByRole("link", { name: "Catalogues et correspondances" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Catalogues et correspondances" })).toBeInTheDocument();
@@ -88,7 +89,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Utilisateurs et rôles" }));
+    await utilisateur.click(await screen.findByRole("link", { name: "Utilisateurs et rôles" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Accès et rôles" })).toBeInTheDocument();
@@ -100,7 +101,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Flux et exceptions" }));
+    await utilisateur.click(await screen.findByRole("link", { name: "Flux et exceptions" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Intégration des systèmes sources" })).toBeInTheDocument();
@@ -112,7 +113,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Précautions" }));
+    await utilisateur.click(await screen.findByRole("link", { name: "Précautions" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Paramètres des précautions" })).toBeInTheDocument();
@@ -124,7 +125,7 @@ describe("routes", () => {
     rendreRoute("/patients");
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Définitions de surveillance" }));
+    await utilisateur.click(await screen.findByRole("link", { name: "Définitions de surveillance" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Définitions de surveillance" })).toBeInTheDocument();
@@ -137,6 +138,26 @@ describe("routes", () => {
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Page introuvable" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Fil d'Ariane" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Retour au tableau de bord" })).toHaveAttribute("href", "/");
+    expect(await screen.findByRole("link", { name: "Retour au tableau de bord" })).toHaveAttribute("href", "/");
+  });
+});
+
+/** Composant dont le rendu échoue, pour éprouver la frontière d'erreur de la route racine. */
+function RenduEnEchec(): never {
+  throw new Error("rendu impossible");
+}
+
+describe("frontière d'erreur de la route racine", () => {
+  it("remplace un rendu en échec par la page d'erreur inattendue (MT-02 bis, CA-5)", async () => {
+    // Arrange
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const routeur = createMemoryRouter([{ path: "/", element: <RenduEnEchec />, errorElement: routes[0]?.errorElement }]);
+
+    // Act
+    rendreAvecTraductions(<RouterProvider router={routeur} />);
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Une erreur inattendue s'est produite" })).toBeInTheDocument();
+    expect(screen.queryByText("rendu impossible")).not.toBeInTheDocument();
   });
 });

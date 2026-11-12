@@ -36,7 +36,7 @@ describe("NavigationPrincipale", () => {
     const utilisateur = userEvent.setup();
     rendreRoute("/patients");
     const navigation = screen.getByRole("navigation", { name: "Navigation principale" });
-    const configuration = within(navigation).getByRole("button", { name: "Configuration PCI" });
+    const configuration = await within(navigation).findByRole("button", { name: "Configuration PCI" });
 
     // Act
     await utilisateur.click(configuration);
@@ -44,7 +44,7 @@ describe("NavigationPrincipale", () => {
     // Assert
     expect(configuration).toHaveAttribute("aria-expanded", "false");
     expect(within(navigation).queryByRole("link", { name: "Catalogues et correspondances" })).not.toBeInTheDocument();
-    expect(within(navigation).getByRole("link", { name: "Recherche patient" })).toHaveAttribute("aria-current", "page");
+    expect((await within(navigation).findByRole("link", { name: "Recherche patient" }))).toHaveAttribute("aria-current", "page");
   });
 
   it("est replié d'office sur un petit écran et se referme après une navigation", async () => {
@@ -57,7 +57,7 @@ describe("NavigationPrincipale", () => {
     await utilisateur.click(bouton);
 
     // Act
-    await utilisateur.click(screen.getByRole("link", { name: "Registre des éclosions" }));
+    await utilisateur.click(await screen.findByRole("link", { name: "Registre des éclosions" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Éclosions" })).toBeInTheDocument();

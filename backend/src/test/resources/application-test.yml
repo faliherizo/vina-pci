@@ -15,3 +15,16 @@ pci:
   chiffrement:
     cle-maitresse: dGVzdC1jbGUtbWFpdHJlc3NlLTMyLW9jdGV0cy0wMDA=
     cle-empreinte: dGVzdC1jbGUtZW1wcmVpbnRlLTMyLW9jdGV0cy0wMDA=
+  # Expédition planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 a).
+  notification:
+    adresse-application: https://pci.exemple.test
+    expedition-active: false
+  # Purge planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 b).
+  retention:
+    purge-active: false
+
+# Journal en texte, lisible dans les rapports de test (le JSON structuré reste celui des environnements déployés).
+logging:
+  structured:
+    format:
+      console: ${PCI_JOURNAL_FORMAT:}

@@ -26,5 +26,8 @@ describe("creerDependances", () => {
     expect(dependances.eclosion).toBeDefined();
     expect(dependances.exposition).toBeDefined();
     expect(dependances.analytique).toBeDefined();
+    expect(dependances.audit).toBeDefined();
+    expect(dependances.configuration).toBeDefined();
+    expect(dependances.evenement).toBeDefined();
   });
 });

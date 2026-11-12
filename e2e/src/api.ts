@@ -132,6 +132,11 @@ export function jetonSujet(tenant: string, sujet: string): string {
   return execFileSync(OUTIL_JETON, [tenant], { encoding: "utf-8", env: { ...process.env, SUJET: sujet } }).trim();
 }
 
+/** Jeton d'un opérateur de plateforme nommé, avec ses permissions : deux opérateurs distincts pour la double validation (MT-09 b). */
+export function jetonOperateur(sujet: string, permissions: readonly string[]): string {
+  return execFileSync(OUTIL_JETON, ["--plateforme", permissions.join(",")], { encoding: "utf-8", env: { ...process.env, SUJET: sujet } }).trim();
+}
+
 /** Jeton d'opérateur de la console plateforme (ADR 0011) : portée « plateforme », sans tenant. */
 export function jetonPlateforme(): string {
   return execFileSync(OUTIL_JETON, ["--plateforme"], { encoding: "utf-8" }).trim();

@@ -39,6 +39,7 @@ public class ParametresExpositionRepositoryAdaptateur implements ParametresExpos
     @Transactional
     public void enregistrer(ParametresExposition parametres) {
         portee.appliquer(parametres.locataire());
+        depot.initialiser(parametres.locataire().valeur());
         entites.merge(mappeur.versJpa(parametres));
     }
 }

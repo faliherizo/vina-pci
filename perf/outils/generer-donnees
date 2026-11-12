@@ -103,6 +103,27 @@ def main():
         debut = datetime.date(2026, 1, 1) + datetime.timedelta(days=hasard_analytique.randrange(0, 120))
         periodes.append((debut.isoformat(), (debut + datetime.timedelta(days=hasard_analytique.randrange(29, 180))).isoformat()))
     ecrire("st08-periodes.csv", ["periodeDebut", "periodeFin"], periodes)
+    # MT-05 : préfixes de code (rendus uniques par fil et itération) et libellés des valeurs ajoutées, vocabulaire fictif.
+    hasard_journal = random.Random(20261119)
+    familles = ["PROGRAMME", "AGENT", "MESURE", "ETAT", "MOTIF"]
+    valeurs = [(f"{hasard_journal.choice(familles)}-{rang:04d}", f"Valeur de mesure {rang}") for rang in range(500)]
+    ecrire("mt05-valeurs.csv", ["code", "libelle"], valeurs)
+    # MT-06 b : moment de chaque événement (2026, jamais futur) et délai en jours dans les bornes du formulaire (0 à 90).
+    hasard_evenement = random.Random(20261120)
+    evenements = [((datetime.datetime(2026, 1, 1, 8, 0) + datetime.timedelta(hours=hasard_evenement.randrange(0, 7000)))
+                   .isoformat(timespec="minutes"), str(hasard_evenement.randrange(0, 91))) for _ in range(500)]
+    ecrire("mt06b-evenements.csv", ["moment", "delai"], evenements)
+    # MT-08 a : adresses fictives (domaine réservé exemple.ca) et page de la boîte d'envoi consultée.
+    destinataires = [(f"alerte-{rang}@exemple.ca", f"integration-{rang}@exemple.ca", f"pilote-{rang % 7}@exemple.ca", str(1 + rang % 3))
+                     for rang in range(200)]
+    ecrire("mt08-destinataires.csv", ["alerte", "exception", "pilote", "page"], destinataires)
+    # MT-08 b : durées dans les bornes (plusieurs années : la mesure ne détruit rien de récent) et page du registre consultée.
+    durees = [(str(3000 + rang % 600), str(2000 + rang % 900), str(3000 + rang % 650), str(1 + rang % 3)) for rang in range(200)]
+    ecrire("mt08b-durees.csv", ["traces", "notifications", "consultations", "page"], durees)
+    # MT-09 a : motifs d'export (5 à 500 caractères), consignés au registre à chaque tir.
+    ecrire("mt09-motifs.csv", ["motif"], [(f"Mesure de portabilité {rang}",) for rang in range(50)])
+    # MT-09 c : acteurs filtrés (sujets fictifs) et page du journal des consultations.
+    ecrire("mt09c-consultations.csv", ["acteur", "page"], [(f"perf-acteur-{rang % 10}", str(1 + rang % 3)) for rang in range(100)])
 
 
 def installation_volume(rang):

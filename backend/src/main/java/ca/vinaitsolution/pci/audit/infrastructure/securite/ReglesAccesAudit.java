@@ -15,17 +15,22 @@ public class ReglesAccesAudit implements ReglesAcces {
 
     public static final String LIRE = PermissionAudit.CONFIGURATION_LIRE.code();
     public static final String EXPORTER = PermissionAudit.CONFIGURATION_EXPORTER.code();
+    public static final String CONSULTATIONS = PermissionAudit.CONSULTATIONS_LIRE.code();
+    public static final String PREUVES = PermissionAudit.PREUVES_EXPORTER.code();
     static final String RACINE = "/api/v1/audit/configuration";
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, EXPORTER);
+        return Set.of(LIRE, EXPORTER, CONSULTATIONS, PREUVES);
     }
 
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, RACINE, RACINE + "/versions", RACINE + "/verification").hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, RACINE + "/exports").hasAuthority(EXPORTER);
+                .requestMatchers(HttpMethod.POST, RACINE + "/exports").hasAuthority(EXPORTER)
+                .requestMatchers(HttpMethod.GET, "/api/v1/audit/consultations").hasAuthority(CONSULTATIONS)
+                .requestMatchers(HttpMethod.GET, "/api/v1/audit/isolement").hasAuthority(PREUVES)
+                .requestMatchers(HttpMethod.POST, "/api/v1/audit/preuves").hasAuthority(PREUVES);
     }
 }

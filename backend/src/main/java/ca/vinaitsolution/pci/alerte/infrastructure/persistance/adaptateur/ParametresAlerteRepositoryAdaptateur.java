@@ -36,6 +36,7 @@ public class ParametresAlerteRepositoryAdaptateur implements ParametresAlerteRep
     @Transactional
     public void enregistrer(ParametresAlerte parametres) {
         portee.appliquer(parametres.locataire());
+        depot.initialiser(parametres.locataire().valeur());
         entites.merge(AlertePersistanceMappeur.versJpa(parametres));
     }
 }

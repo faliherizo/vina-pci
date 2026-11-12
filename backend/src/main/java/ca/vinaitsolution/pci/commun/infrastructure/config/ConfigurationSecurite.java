@@ -11,6 +11,8 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+import ca.vinaitsolution.pci.commun.infrastructure.web.ContexteJournalFiltre;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
@@ -42,7 +44,8 @@ public class ConfigurationSecurite {
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(new ConvertisseurJeton(resolution)))
                         .authenticationEntryPoint(nonAuthentifie)
                         .accessDeniedHandler(refuse))
-                .exceptionHandling(erreurs -> erreurs.authenticationEntryPoint(nonAuthentifie).accessDeniedHandler(refuse));
+                .exceptionHandling(erreurs -> erreurs.authenticationEntryPoint(nonAuthentifie).accessDeniedHandler(refuse))
+                .addFilterAfter(new ContexteJournalFiltre(), BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 }

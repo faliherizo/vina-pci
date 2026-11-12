@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.Reactiv
 import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.SuspendreLocataireGestionnaire;
 import ca.vinaitsolution.pci.locataire.domaine.entite.Locataire;
 import ca.vinaitsolution.pci.locataire.domaine.exception.LocataireIntrouvable;
+import ca.vinaitsolution.pci.locataire.doublure.DestructionMemoire;
 import ca.vinaitsolution.pci.locataire.doublure.LocataireRepositoryMemoire;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +28,7 @@ class CommandesLocataireTest {
     private final LocataireRepositoryMemoire memoire = new LocataireRepositoryMemoire();
     private final InscrireLocataireGestionnaire inscription = new InscrireLocataireGestionnaire(memoire, UUID::randomUUID);
     private final SuspendreLocataireGestionnaire suspension = new SuspendreLocataireGestionnaire(memoire);
-    private final ReactiverLocataireGestionnaire reactivation = new ReactiverLocataireGestionnaire(memoire);
+    private final ReactiverLocataireGestionnaire reactivation = new ReactiverLocataireGestionnaire(memoire, new DestructionMemoire());
 
     @Test
     void doitInscrireUnTenantActif() {

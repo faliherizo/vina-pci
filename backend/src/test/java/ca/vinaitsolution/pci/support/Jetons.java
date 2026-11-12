@@ -75,6 +75,12 @@ public final class Jetons {
                 .claim("permissions", List.of(permissions)));
     }
 
+    /** Jeton d'un opérateur de la plateforme nommé : deux opérateurs distincts pour la double validation (MT-09 b). */
+    public static String porteurPlateformeSujet(String sujet, String... permissions) {
+        return "Bearer " + signer(new JWTClaimsSet.Builder().subject(sujet).claim("portee", "plateforme")
+                .claim("permissions", List.of(permissions)));
+    }
+
     public static String porteurSansLocataire(String... permissions) {
         return "Bearer " + signer(new JWTClaimsSet.Builder().subject("utilisateur-test")
                 .claim("permissions", List.of(permissions)));

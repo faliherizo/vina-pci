@@ -12,6 +12,7 @@ public class ReglesAccesLocataire implements ReglesAcces {
 
     public static final String LIRE = "plateforme.locataires.lire";
     public static final String ADMINISTRER = "plateforme.locataires.administrer";
+    public static final String DETRUIRE = "plateforme.locataires.detruire";
     static final String LOCATAIRES = "/api/v1/plateforme/locataires";
 
     @Override
@@ -19,6 +20,9 @@ public class ReglesAccesLocataire implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, LOCATAIRES, LOCATAIRES + "/*").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, LOCATAIRES, LOCATAIRES + "/*/suspension", LOCATAIRES + "/*/reactivation")
-                .hasAuthority(ADMINISTRER);
+                .hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/destruction").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/destruction", LOCATAIRES + "/*/destruction/approbation")
+                .hasAuthority(DETRUIRE);
     }
 }

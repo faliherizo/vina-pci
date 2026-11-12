@@ -7,6 +7,9 @@ import { useLaboratoireGateway } from "../laboratoire/application/cas-utilisatio
 import { useParcoursGateway } from "../parcours/application/cas-utilisation/useParcoursGateway";
 import { usePrecautionGateway } from "../precaution/application/cas-utilisation/usePrecautionGateway";
 import { useEclosionGateway } from "../eclosion/application/cas-utilisation/useEclosionGateway";
+import { useEvenementGateway } from "../evenement/application/cas-utilisation/useEvenementGateway";
+import { useConfigurationGateway } from "../configuration/application/cas-utilisation/useConfigurationGateway";
+import { useAuditGateway } from "../audit/application/cas-utilisation/useAuditGateway";
 import { useAnalytiqueGateway } from "../analytique/application/cas-utilisation/useAnalytiqueGateway";
 import { useExpositionGateway } from "../exposition/application/cas-utilisation/useExpositionGateway";
 import { useAlerteGateway } from "../alerte/application/cas-utilisation/useAlerteGateway";
@@ -14,6 +17,9 @@ import { useSurveillanceGateway } from "../surveillance/application/cas-utilisat
 import { useAccesGateway } from "../identite/application/cas-utilisation/useAccesGateway";
 import { useCataloguesGateway } from "../referentiel/application/cas-utilisation/useCataloguesGateway";
 import { useTypesIdentifiantGateway } from "../referentiel/application/cas-utilisation/useTypesIdentifiantGateway";
+import { usePortabiliteGateway } from "../portabilite/application/cas-utilisation/usePortabiliteGateway";
+import { useRetentionGateway } from "../retention/application/cas-utilisation/useRetentionGateway";
+import { useNotificationGateway } from "../notification/application/cas-utilisation/useNotificationGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 
 describe("contextes de composition", () => {
@@ -22,7 +28,8 @@ describe("contextes de composition", () => {
     ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["parcours", useParcoursGateway],
     ["précautions", usePrecautionGateway], ["surveillance", useSurveillanceGateway], ["alertes", useAlerteGateway],
     ["éclosions", useEclosionGateway],
-    ["expositions", useExpositionGateway], ["analytique", useAnalytiqueGateway]])(
+    ["expositions", useExpositionGateway], ["analytique", useAnalytiqueGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway], ["evenement", useEvenementGateway],
+    ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

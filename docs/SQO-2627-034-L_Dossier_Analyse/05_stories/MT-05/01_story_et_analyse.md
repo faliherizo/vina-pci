@@ -92,3 +92,22 @@ MT-02 (RLS), MT-07 (permissions, sujet du jeton) ; toutes les stories dont la co
 | `surveillance` | paramètres : désigner ; workflow : catalogues, règles ; définition : créer, rédiger une version, publier |
 | `alerte`, `precaution`, `eclosion`, `exposition` | paramètres : désigner ; règles de signal ; dénombrements |
 | `analytique` | indicateur : créer, réviser |
+
+## Livraison (12 novembre 2026)
+
+| Contrôle | Résultat |
+|---|---|
+| Backend `./mvnw verify` | **BUILD SUCCESS** (1 797 tests) ; aucune ligne non couverte dans `audit` ; ArchUnit (liste fermée des commandes journalisées, aucun module clinique) |
+| Client `npm run verifier` | 498 tests ; 100 % des lignes, 99,5 % des branches ; portes par fichier vertes |
+| E2E `mt05-journal` (4 largeurs) | 12 / 12 ; `ecrans` (avec `/administration/journal`) passé |
+| OpenAPI | régénéré ; quatre opérations engagées dans [sli-slo-sla](../../../performance/sli-slo-sla.md) |
+| Non exécutés (cadence) | suite E2E complète, PIT / Stryker, tir `plans/mt05.jmx` |
+
+Décisions de réalisation :
+- annotation renommée `@ModificationConfiguration` (un nom commençant par « Configuration » est réservé à `infrastructure.config`) ;
+- horodatage ramené à la microseconde dans le domaine : défaut détecté par l'E2E (horloge réelle en nanosecondes, `TIMESTAMPTZ` en
+  microsecondes, empreinte recalculée différente) ;
+- les commandes d'un même agrégat de paramètres partagent une famille (`surveillance.parametres.*`, `exposition.parametres.*`), pour
+  que leurs versions se suivent ;
+- course corrigée au passage dans six modules : la première désignation des paramètres d'un tenant, concurrente, insérait deux fois
+  la même ligne (`INSERT … ON CONFLICT DO NOTHING` avant `merge`).

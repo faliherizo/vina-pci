@@ -1,0 +1,44 @@
+package ca.vinaitsolution.pci.retention.doublure;
+
+import ca.vinaitsolution.pci.commun.application.pagination.Page;
+import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.retention.application.port.PurgeLecture;
+import ca.vinaitsolution.pci.retention.application.vue.PurgeVue;
+import ca.vinaitsolution.pci.retention.domaine.port.RegistrePurgesRepository;
+import ca.vinaitsolution.pci.retention.domaine.valeur.CategorieRetention;
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static ca.vinaitsolution.pci.retention.doublure.RetentionFabrique.MAINTENANT;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Contrat du registre des purges (CA-T), exécuté contre la doublure et contre Spring Data JPA. */
+public interface RegistrePurgesContrat {
+
+    RegistrePurgesRepository registre();
+
+    PurgeLecture lecture();
+
+    @Test
+    default void doitListerLesPurgesDuTenantDeLaPlusRecenteALaPlusAncienne() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        registre().consigner(RetentionFabrique.purge(locataire, CategorieRetention.NOTIFICATIONS, MAINTENANT.minusSeconds(3600)));
+        registre().consigner(RetentionFabrique.purge(locataire, CategorieRetention.TRACES_MESSAGES, MAINTENANT));
+        registre().consigner(RetentionFabrique.purge(new LocataireId(UUID.randomUUID()), CategorieRetention.TRACES_MESSAGES, MAINTENANT));
+
+        // Act
+        Page<PurgeVue> page = lecture().lister(locataire, new Pagination(1, 1));
+
+        // Assert
+        assertThat(page.total()).isEqualTo(2);
+        assertThat(page.elements()).singleElement().satisfies(vue -> {
+            assertThat(vue.categorie()).isEqualTo("TRACES_MESSAGES");
+            assertThat(vue.detruites()).isEqualTo(12);
+            assertThat(vue.executeeLe()).isEqualTo(MAINTENANT);
+            assertThat(vue.avant()).isEqualTo(MAINTENANT.minusSeconds(86_400L * 30));
+        });
+    }
+}

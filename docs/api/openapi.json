@@ -51,7 +51,7 @@
         "tags" : [ "role-controller" ]
       },
       "post" : {
-        "operationId" : "creer_10",
+        "operationId" : "creer_11",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -142,7 +142,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -275,7 +275,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_30",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -320,7 +320,7 @@
     },
     "/api/v1/alertes/parametres" : {
       "get" : {
-        "operationId" : "lire_4",
+        "operationId" : "lire_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -435,7 +435,7 @@
     },
     "/api/v1/analytique/exports/cas" : {
       "post" : {
-        "operationId" : "exporter",
+        "operationId" : "exporter_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -464,7 +464,7 @@
     },
     "/api/v1/analytique/indicateurs" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -483,7 +483,7 @@
         "tags" : [ "indicateur-controller" ]
       },
       "post" : {
-        "operationId" : "creer_9",
+        "operationId" : "creer_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -569,7 +569,7 @@
     },
     "/api/v1/analytique/indicateurs/{id}/resultat/export" : {
       "get" : {
-        "operationId" : "exporter_1",
+        "operationId" : "exporter_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -658,7 +658,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_10",
+        "operationId" : "lire_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -674,9 +674,426 @@
         "tags" : [ "parametres-analytique-controller" ]
       }
     },
+    "/api/v1/audit/configuration" : {
+      "get" : {
+        "operationId" : "lister_29",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "famille",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "objet",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "acteur",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseEntreeJournalReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "journal-configuration-controller" ]
+      }
+    },
+    "/api/v1/audit/configuration/exports" : {
+      "post" : {
+        "operationId" : "exporter_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExportJournalDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "preuve-journal-controller" ]
+      }
+    },
+    "/api/v1/audit/configuration/verification" : {
+      "get" : {
+        "operationId" : "verifier",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationChaineReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "preuve-journal-controller" ]
+      }
+    },
+    "/api/v1/audit/configuration/versions" : {
+      "get" : {
+        "operationId" : "versions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "famille",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "objet",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseVersionJournalReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "journal-configuration-controller" ]
+      }
+    },
+    "/api/v1/audit/consultations" : {
+      "get" : {
+        "operationId" : "lister_28",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "acteur",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseConsultationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "consultations-controller" ]
+      }
+    },
+    "/api/v1/audit/isolement" : {
+      "get" : {
+        "operationId" : "attester",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IsolementReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dossier-preuves-controller" ]
+      }
+    },
+    "/api/v1/audit/preuves" : {
+      "post" : {
+        "operationId" : "produire",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DossierPreuvesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "dossier-preuves-controller" ]
+      }
+    },
+    "/api/v1/configuration/formulaires" : {
+      "get" : {
+        "operationId" : "lister_16",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FormulaireReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "formulaire-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_9",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FormulaireDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantFormulaireReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "formulaire-controller" ]
+      }
+    },
+    "/api/v1/configuration/formulaires/{id}/brouillon" : {
+      "post" : {
+        "operationId" : "rediger_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BrouillonDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "version-formulaire-controller" ]
+      }
+    },
+    "/api/v1/configuration/formulaires/{id}/publication" : {
+      "post" : {
+        "operationId" : "publier_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "version-formulaire-controller" ]
+      }
+    },
+    "/api/v1/configuration/session" : {
+      "get" : {
+        "operationId" : "lire_14",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "session-controller" ]
+      }
+    },
+    "/api/v1/configuration/tableau-de-bord" : {
+      "get" : {
+        "operationId" : "lire_7",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableauDeBordReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tableau-de-bord-controller" ]
+      },
+      "post" : {
+        "operationId" : "definir_5",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TableauDeBordDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tableau-de-bord-controller" ]
+      }
+    },
     "/api/v1/eclosions" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "query",
           "name" : "ouvertes",
@@ -747,7 +1164,7 @@
     },
     "/api/v1/eclosions/parametres" : {
       "get" : {
-        "operationId" : "lire_9",
+        "operationId" : "lire_13",
         "responses" : {
           "200" : {
             "content" : {
@@ -786,7 +1203,7 @@
     },
     "/api/v1/eclosions/parametres/signaux" : {
       "post" : {
-        "operationId" : "definir_2",
+        "operationId" : "definir_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -807,7 +1224,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_27",
         "responses" : {
           "200" : {
             "content" : {
@@ -828,7 +1245,7 @@
     },
     "/api/v1/eclosions/{id}" : {
       "get" : {
-        "operationId" : "lire_8",
+        "operationId" : "lire_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -943,6 +1360,27 @@
         "tags" : [ "perimetre-eclosion-controller" ]
       }
     },
+    "/api/v1/evenements/formulaires" : {
+      "get" : {
+        "operationId" : "lister_26",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FormulaireSaisieReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "formulaire-saisie-controller" ]
+      }
+    },
     "/api/v1/expositions/denominateurs" : {
       "get" : {
         "operationId" : "calculer",
@@ -988,7 +1426,7 @@
     },
     "/api/v1/expositions/parametres" : {
       "get" : {
-        "operationId" : "lire_7",
+        "operationId" : "lire_11",
         "responses" : {
           "200" : {
             "content" : {
@@ -1027,7 +1465,7 @@
     },
     "/api/v1/expositions/parametres/denombrements" : {
       "post" : {
-        "operationId" : "definir_1",
+        "operationId" : "definir_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1048,7 +1486,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_13",
         "responses" : {
           "200" : {
             "content" : {
@@ -1095,7 +1533,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_3",
+        "operationId" : "lire_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -1132,7 +1570,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_25",
         "responses" : {
           "200" : {
             "content" : {
@@ -1183,7 +1621,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1248,7 +1686,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -1371,7 +1809,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_24",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1408,7 +1846,7 @@
     },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
-        "operationId" : "lire_2",
+        "operationId" : "lire_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -1441,6 +1879,80 @@
           }
         },
         "tags" : [ "parametres-laboratoire-controller" ]
+      }
+    },
+    "/api/v1/notifications" : {
+      "get" : {
+        "operationId" : "lister_23",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseNotificationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/api/v1/notifications/destinataires" : {
+      "get" : {
+        "operationId" : "lire_4",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DestinatairesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "destinataires-controller" ]
+      },
+      "post" : {
+        "operationId" : "definir_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DestinatairesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "destinataires-controller" ]
       }
     },
     "/api/v1/patients" : {
@@ -1572,7 +2084,7 @@
     },
     "/api/v1/patients/{id}/precautions" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1690,7 +2202,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_22",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1735,7 +2247,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1763,9 +2275,89 @@
         "tags" : [ "sejour-controller" ]
       }
     },
+    "/api/v1/patients/{patient}/evenements" : {
+      "get" : {
+        "operationId" : "lister_10",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 10
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseEvenementReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "evenement-controller" ]
+      },
+      "post" : {
+        "operationId" : "saisir",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EvenementDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantEvenementReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "evenement-controller" ]
+      }
+    },
     "/api/v1/patients/{patient}/expositions" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -1883,7 +2475,7 @@
     },
     "/api/v1/patients/{patient}/portages" : {
       "get" : {
-        "operationId" : "lister_7",
+        "operationId" : "lister_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -2001,7 +2593,7 @@
     },
     "/api/v1/plateforme/locataires" : {
       "get" : {
-        "operationId" : "lister_6",
+        "operationId" : "lister_7",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2064,7 +2656,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_6",
+        "operationId" : "lire_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2087,6 +2679,88 @@
           }
         },
         "tags" : [ "locataire-controller" ]
+      }
+    },
+    "/api/v1/plateforme/locataires/{id}/destruction" : {
+      "get" : {
+        "operationId" : "lire_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DestructionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "destruction-locataire-controller" ]
+      },
+      "post" : {
+        "operationId" : "demander",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DestructionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "destruction-locataire-controller" ]
+      }
+    },
+    "/api/v1/plateforme/locataires/{id}/destruction/approbation" : {
+      "post" : {
+        "operationId" : "approuver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DestructionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "destruction-locataire-controller" ]
       }
     },
     "/api/v1/plateforme/locataires/{id}/reactivation" : {
@@ -2139,9 +2813,72 @@
         "tags" : [ "statut-locataire-controller" ]
       }
     },
+    "/api/v1/portabilite/exports" : {
+      "get" : {
+        "operationId" : "lister_6",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseExportReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "registre-exports-controller" ]
+      },
+      "post" : {
+        "operationId" : "exporter",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExportDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/zip" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StreamingResponseBody"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "export-complet-controller" ]
+      }
+    },
     "/api/v1/precaution/parametres" : {
       "get" : {
-        "operationId" : "lire_1",
+        "operationId" : "lire_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -2673,6 +3410,80 @@
         "tags" : [ "activation-type-identifiant-controller" ]
       }
     },
+    "/api/v1/retention/politique" : {
+      "get" : {
+        "operationId" : "lire_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DureesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "durees-retention-controller" ]
+      },
+      "post" : {
+        "operationId" : "definir_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DureesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "durees-retention-controller" ]
+      }
+    },
+    "/api/v1/retention/purges" : {
+      "get" : {
+        "operationId" : "lister_20",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponsePurgeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "purge-controller" ]
+      }
+    },
     "/api/v1/surveillance/cas" : {
       "get" : {
         "operationId" : "lister_1",
@@ -2746,7 +3557,7 @@
     },
     "/api/v1/surveillance/cas/{id}" : {
       "get" : {
-        "operationId" : "lire_5",
+        "operationId" : "lire_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3129,6 +3940,36 @@
           }
         }
       },
+      "AttestationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "approbateur" : {
+            "type" : "string"
+          },
+          "decompte" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "empreinte" : {
+            "type" : "string"
+          },
+          "executeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sauvegardesExpirentLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "AttributionReponse" : {
         "type" : "object",
         "properties" : {
@@ -3146,6 +3987,17 @@
           "roleId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "BrouillonDemande" : {
+        "type" : "object",
+        "properties" : {
+          "champs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChampDemande"
+            }
           }
         }
       },
@@ -3428,6 +4280,92 @@
           }
         }
       },
+      "CategorieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "maximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ChampDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "estObligatoire" : {
+            "type" : "boolean"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "longueurMaximale" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maximum" : {
+            "type" : "number"
+          },
+          "minimum" : {
+            "type" : "number"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ChampSaisieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estObligatoire" : {
+            "type" : "boolean"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "longueurMaximale" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maximum" : {
+            "type" : "number"
+          },
+          "minimum" : {
+            "type" : "number"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionReponse"
+            }
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "ClotureDemande" : {
         "type" : "object",
         "properties" : {
@@ -3465,6 +4403,36 @@
           },
           "typeProvincial" : {
             "type" : "string"
+          }
+        }
+      },
+      "ConsultationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "acteur" : {
+            "type" : "string"
+          },
+          "element" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "horodatage" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "patient" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -3805,6 +4773,69 @@
           }
         }
       },
+      "DestinatairesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "destinataires" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          }
+        }
+      },
+      "DestinatairesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "destinataires" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "types" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "DestructionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "codeConfirmation" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DestructionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "attestation" : {
+            "$ref" : "#/components/schemas/AttestationReponse"
+          },
+          "demandeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "demandeur" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
       "DetectionReponse" : {
         "type" : "object",
         "properties" : {
@@ -3819,6 +4850,66 @@
           "resultatId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "DossierPreuvesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "DureesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "durees" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        }
+      },
+      "DureesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategorieReponse"
+            }
+          },
+          "durees" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        }
+      },
+      "EcartReponse" : {
+        "type" : "object",
+        "properties" : {
+          "apres" : {
+            "type" : "string"
+          },
+          "avant" : {
+            "type" : "string"
+          },
+          "chemin" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
           }
         }
       },
@@ -3940,6 +5031,114 @@
           }
         }
       },
+      "EntreeJournalReponse" : {
+        "type" : "object",
+        "properties" : {
+          "acteur" : {
+            "type" : "string"
+          },
+          "contenu" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "domaine" : {
+            "type" : "string"
+          },
+          "empreinte" : {
+            "type" : "string"
+          },
+          "empreintePrecedente" : {
+            "type" : "string"
+          },
+          "horodatage" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "objet" : {
+            "type" : "string"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "EvenementDemande" : {
+        "type" : "object",
+        "properties" : {
+          "formulaireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "moment" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "valeurs" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "EvenementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "declareLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "declarePar" : {
+            "type" : "string"
+          },
+          "formulaire" : {
+            "$ref" : "#/components/schemas/FormulaireSaisieReponse"
+          },
+          "formulaireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "moment" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "valeurs" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "valeursDeListe" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/OptionReponse"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "ExportCasDemande" : {
         "type" : "object",
         "properties" : {
@@ -3967,6 +5166,49 @@
           "programmeId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "ExportDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExportJournalDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "format" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "acteur" : {
+            "type" : "string"
+          },
+          "demandeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motif" : {
+            "type" : "string"
           }
         }
       },
@@ -4028,6 +5270,78 @@
           "date" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "FormulaireDemande" : {
+        "type" : "object",
+        "properties" : {
+          "champs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChampDemande"
+            }
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "FormulaireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "versions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VersionReponse"
+            }
+          }
+        }
+      },
+      "FormulaireSaisieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "champs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChampSaisieReponse"
+            }
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -4094,7 +5408,25 @@
           }
         }
       },
+      "IdentifiantEvenementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "IdentifiantExpositionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "IdentifiantFormulaireReponse" : {
         "type" : "object",
         "properties" : {
           "id" : {
@@ -4267,6 +5599,27 @@
           }
         }
       },
+      "IsolementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "estConforme" : {
+            "type" : "boolean"
+          },
+          "inspecteLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "roleSansContournement" : {
+            "type" : "boolean"
+          },
+          "tables" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TableReponse"
+            }
+          }
+        }
+      },
       "LeveePortageDemande" : {
         "type" : "object",
         "properties" : {
@@ -4396,6 +5749,35 @@
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "NotificationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "destinataire" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "preparee" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "tentatives" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },
@@ -4682,6 +6064,24 @@
           }
         }
       },
+      "OptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "PageReponseAlerteReponse" : {
         "type" : "object",
         "properties" : {
@@ -4736,6 +6136,33 @@
           }
         }
       },
+      "PageReponseConsultationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConsultationReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseCorrespondanceReponse" : {
         "type" : "object",
         "properties" : {
@@ -4770,6 +6197,87 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/EclosionReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseEntreeJournalReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EntreeJournalReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseEvenementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EvenementReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseExportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExportReponse"
             }
           },
           "page" : {
@@ -4871,6 +6379,33 @@
           }
         }
       },
+      "PageReponseNotificationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponsePatientResumeReponse" : {
         "type" : "object",
         "properties" : {
@@ -4952,6 +6487,33 @@
           }
         }
       },
+      "PageReponsePurgeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PurgeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseResultatReponse" : {
         "type" : "object",
         "properties" : {
@@ -5013,6 +6575,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ValeurCatalogueReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseVersionJournalReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VersionJournalReponse"
             }
           },
           "page" : {
@@ -5459,6 +7048,30 @@
           }
         }
       },
+      "PurgeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "avant" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "categorie" : {
+            "type" : "string"
+          },
+          "detruites" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "executeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "RattachementDemande" : {
         "type" : "object",
         "properties" : {
@@ -5745,6 +7358,26 @@
           }
         }
       },
+      "SessionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "indicateurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "permissions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sujet" : {
+            "type" : "string"
+          }
+        }
+      },
       "SignalReponse" : {
         "type" : "object",
         "properties" : {
@@ -5789,11 +7422,63 @@
           }
         }
       },
+      "StreamingResponseBody" : { },
       "SuspensionLocataireDemande" : {
         "type" : "object",
         "properties" : {
           "motif" : {
             "type" : "string"
+          }
+        }
+      },
+      "TableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "politique" : {
+            "type" : "boolean"
+          },
+          "rlsActive" : {
+            "type" : "boolean"
+          },
+          "rlsForcee" : {
+            "type" : "boolean"
+          },
+          "suppression" : {
+            "type" : "boolean"
+          },
+          "table" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TableauDeBordDemande" : {
+        "type" : "object",
+        "properties" : {
+          "indicateurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "TableauDeBordReponse" : {
+        "type" : "object",
+        "properties" : {
+          "disponibles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "estParDefaut" : {
+            "type" : "boolean"
+          },
+          "indicateurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -6148,6 +7833,22 @@
           }
         }
       },
+      "VerificationChaineReponse" : {
+        "type" : "object",
+        "properties" : {
+          "entrees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "estIntegre" : {
+            "type" : "boolean"
+          },
+          "premierRangAltere" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "VersionDemande" : {
         "type" : "object",
         "properties" : {
@@ -6156,6 +7857,20 @@
             "items" : {
               "$ref" : "#/components/schemas/CritereDemande"
             }
+          }
+        }
+      },
+      "VersionJournalReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ecarts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EcartReponse"
+            }
+          },
+          "entree" : {
+            "$ref" : "#/components/schemas/EntreeJournalReponse"
           }
         }
       },

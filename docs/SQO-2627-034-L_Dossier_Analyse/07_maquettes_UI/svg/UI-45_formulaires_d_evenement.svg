@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1120" viewBox="0 0 1440 1120"><rect width="1440" height="1120" fill="#f4f6fa"/><rect x="0" y="0" width="1440" height="60" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="0" y="60" width="256" height="1060" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PATIENTS</text>
+<text x="226" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">▾</text>
+<text x="28" y="126" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Recherche patient</text>
+<text x="20" y="164" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">CONFIGURATION PCI</text>
+<text x="226" y="164" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">▾</text>
+<text x="28" y="194" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Catalogues</text>
+<rect x="12" y="206" width="232" height="30" rx="6" fill="#24476e"/><rect x="12" y="206" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="226" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Formulaires d’événement</text>
+<text x="28" y="258" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Indicateurs</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Accueil  /  Configuration PCI  /  Formulaires d’événement</text>
+<text x="288" y="130" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Formulaires d’événement</text>
+<text x="288" y="158" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">MT-06 b • champs typés liés aux catalogues ; versions ; publication par une autre personne ; saisie dans la fiche patient</text>
+<rect x="288" y="176" width="200" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="300" y="204" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Nouveau formulaire</text>
+<rect x="288" y="236" width="1120" height="200" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="312" y="266" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Formulaires de votre organisation</text>
+<text x="312" y="300" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="700">Formulaire</text>
+<text x="800" y="300" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="700">État</text>
+<text x="1040" y="300" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="700">Actions</text>
+<line x1="312" y1="314" x2="1384" y2="314" stroke="#c9d3df"/>
+<text x="312" y="344" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">iso — Infection de site opératoire</text>
+<text x="800" y="344" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Version 2 publiée</text>
+<text x="1040" y="344" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="400">Rédiger iso</text>
+<line x1="312" y1="358" x2="1384" y2="358" stroke="#c9d3df"/>
+<text x="312" y="388" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">cvc — Cathéter central</text>
+<text x="800" y="388" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Version 1 en brouillon</text>
+<text x="1040" y="388" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="400">Rédiger cvc · Publier cvc</text>
+<line x1="312" y1="402" x2="1384" y2="402" stroke="#c9d3df"/>
+<rect x="288" y="456" width="540" height="640" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="312" y="488" fill="#10243a" font-size="16" font-family="Arial" font-weight="700">Modale « Nouveau formulaire »</text>
+<text x="312" y="512" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Code</text>
+<rect x="312" y="520" width="240" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="324" y="548" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">iso</text>
+<text x="568" y="512" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Libellé (français)</text>
+<rect x="568" y="520" width="236" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="580" y="548" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Infection de site opératoire</text>
+<rect x="312" y="592" width="492" height="400" rx="8" fill="#ffffff" stroke="#c9d3df"/>
+<text x="328" y="616" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Champ 1</text>
+<text x="328" y="636" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Code du champ</text>
+<rect x="328" y="644" width="220" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="340" y="672" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">site</text>
+<text x="564" y="636" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Libellé du champ</text>
+<rect x="564" y="644" width="224" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="576" y="672" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Site</text>
+<text x="328" y="716" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Type</text>
+<rect x="328" y="724" width="220" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="340" y="752" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Liste de valeurs</text>
+<rect x="564" y="734" width="24" height="24" rx="4" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="568" y="752" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">✓</text>
+<text x="596" y="752" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Obligatoire</text>
+<text x="328" y="796" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Catalogue (liste)</text>
+<rect x="328" y="804" width="460" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="340" y="832" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">sites</text>
+<rect x="328" y="880" width="200" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="340" y="908" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Retirer le champ 1</text>
+<rect x="544" y="880" width="180" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="556" y="908" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Ajouter un champ</text>
+<rect x="312" y="1020" width="240" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="324" y="1048" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Enregistrer le formulaire</text>
+<rect x="848" y="456" width="560" height="640" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="872" y="488" fill="#10243a" font-size="16" font-family="Arial" font-weight="700">Fiche patient — section « Événements »</text>
+<rect x="872" y="508" width="200" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="884" y="536" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Saisir un événement</text>
+<text x="872" y="590" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="700">Moment</text>
+<text x="1010" y="590" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="700">Formulaire</text>
+<text x="1130" y="590" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="700">Valeurs</text>
+<text x="1340" y="590" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="700">Saisi par</text>
+<line x1="872" y1="604" x2="1388" y2="604" stroke="#c9d3df"/>
+<text x="872" y="634" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="400">2026-11-10 08:30</text>
+<text x="1010" y="634" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="400">ISO (version 2)</text>
+<text x="1130" y="634" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="400">Site : PROFOND — Profond · Délai : 5</text>
+<text x="1340" y="634" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="400">pci-1</text>
+<line x1="872" y1="648" x2="1388" y2="648" stroke="#c9d3df"/>
+<text x="872" y="678" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="400">2026-10-02 14:00</text>
+<text x="1010" y="678" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="400">ISO (version 1)</text>
+<text x="1130" y="678" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="400">Site : SUPERF — Superficiel</text>
+<text x="1340" y="678" fill="#1f2d3d" font-size="12" font-family="Arial" font-weight="400">pci-2</text>
+<line x1="872" y1="692" x2="1388" y2="692" stroke="#c9d3df"/>
+<text x="872" y="760" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Chaque événement est lu selon la version de sa saisie (CA-4).</text>
+<text x="872" y="790" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Modale de saisie : formulaire publié, installation, moment,</text>
+<text x="872" y="808" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">puis les champs selon leur type ; erreurs sous chaque champ (CA-2).</text>
+</svg>

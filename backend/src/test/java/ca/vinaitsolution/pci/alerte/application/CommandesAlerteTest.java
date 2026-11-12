@@ -47,6 +47,8 @@ import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ca.vinaitsolution.pci.commun.domaine.evenement.EvenementDomaine;
+import java.util.ArrayList;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -78,7 +80,9 @@ class CommandesAlerteTest {
             new DeclarerPortageGestionnaire.Voisins(voisins, (tenant, cas, patient) -> cas.equals(casDuPatient.toString()), valeurs),
             new DeclarerPortageGestionnaire.Services(UUID::randomUUID, horloge()));
     private final LeverPortageGestionnaire levee = new LeverPortageGestionnaire(memoire, memoire, valeurs, horloge());
-    private final EmettreAlertesGestionnaire emission = new EmettreAlertesGestionnaire(memoire, memoire, UUID::randomUUID, horloge());
+    private final List<EvenementDomaine> emises = new ArrayList<>();
+    private final EmettreAlertesGestionnaire emission = new EmettreAlertesGestionnaire(memoire, memoire,
+            new EmettreAlertesGestionnaire.Services(UUID::randomUUID, horloge()), emises::add);
     private final AccuserAlerteGestionnaire accuse = new AccuserAlerteGestionnaire(memoire, voisins, horloge());
     private final UUID hull = UUID.randomUUID();
     private final UUID epc = UUID.randomUUID();

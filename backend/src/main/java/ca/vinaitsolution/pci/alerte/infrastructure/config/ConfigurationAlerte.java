@@ -15,6 +15,7 @@ import ca.vinaitsolution.pci.alerte.domaine.port.ParametresAlerteRepository;
 import ca.vinaitsolution.pci.alerte.domaine.port.PortageRepository;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
@@ -54,9 +55,14 @@ public class ConfigurationAlerte {
     }
 
     @Bean
+    EmettreAlertesGestionnaire.Services servicesEmission(GenerateurIdentifiant generateur, Horloge horloge) {
+        return new EmettreAlertesGestionnaire.Services(generateur, horloge);
+    }
+
+    @Bean
     EmettreAlertesGestionnaire emettreAlertesGestionnaire(PortageRepository portages, AlerteRepository alertes,
-                                                          GenerateurIdentifiant generateur, Horloge horloge) {
-        return new EmettreAlertesGestionnaire(portages, alertes, generateur, horloge);
+                                                          EmettreAlertesGestionnaire.Services services, PublicateurEvenements publicateur) {
+        return new EmettreAlertesGestionnaire(portages, alertes, services, publicateur);
     }
 
     @Bean

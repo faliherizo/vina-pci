@@ -45,7 +45,19 @@
     "exports": "Exports and extractions",
     "indicateurs": "Indicators",
     "menu": "Menu",
-    "allerAuContenu": "Skip to content"
+    "allerAuContenu": "Skip to content",
+    "journal": "Configuration log",
+    "tableauDeBordTenant": "Organization dashboard",
+    "formulaires": "Event forms",
+    "notifications": "Email notifications",
+    "retention": "Record retention",
+    "portabilite": "Full data export",
+    "preuves": "Verification evidence",
+    "erreurInattendue": {
+      "titre": "An unexpected error occurred",
+      "explication": "This page failed to display. Your data was not changed. Return to the home page; if the problem persists, report it to support with the time of the incident.",
+      "retour": "Back to the dashboard"
+    }
   },
   "commun": {
     "chargement": "Loading…",
@@ -279,7 +291,51 @@
       "analytique.courbe.granularite-inconnue": "Choose \"day\" or \"week\".",
       "analytique.export.programme-requis": "Choose the surveillance program.",
       "analytique.export.motif-requis": "Enter the reason for the identified export (500 characters at most).",
-      "analytique.export.format-inconnu": "Choose the Excel, CSV, Word or PowerPoint format."
+      "analytique.export.format-inconnu": "Choose the Excel, CSV, Word or PowerPoint format.",
+      "audit.journal.contenu-trop-volumineux": "This change is too large to be logged; it was not saved.",
+      "audit.journal.export-trop-volumineux": "The period has more than 10,000 entries: shorten it.",
+      "audit.journal.periode-invalide": "The period runs from start to end and spans at most 366 days.",
+      "audit.journal.famille-requise": "Enter the configuration family.",
+      "audit.journal.objet-requis": "Enter the configured object.",
+      "audit.journal.debut-requis": "Enter the start of the period.",
+      "audit.journal.fin-requise": "Enter the end of the period.",
+      "audit.journal.format-inconnu": "Choose the CSV or JSON format.",
+      "configuration.tableau.indicateur-inconnu": "Choose indicators offered by the platform.",
+      "configuration.tableau.nombre-invalide": "Keep 1 to 12 indicators.",
+      "configuration.tableau.indicateur-en-double": "An indicator appears only once on the dashboard.",
+      "configuration.formulaire.introuvable": "Form not found.",
+      "configuration.formulaire.code-deja-utilise": "This code is already used by another form.",
+      "configuration.formulaire.code-invalide": "The code has 1 to 40 characters: lowercase letters, digits or hyphens.",
+      "configuration.formulaire.libelle-requis": "Enter the French label.",
+      "configuration.formulaire.aucun-brouillon": "The latest version is already published: draft a new version.",
+      "configuration.formulaire.publication-par-auteur": "Someone other than the draft author must publish it.",
+      "configuration.formulaire.champs-nombre-invalide": "A form has 1 to 30 fields.",
+      "configuration.formulaire.champ-code-invalide": "The field code has 1 to 40 lowercase letters, digits or hyphens.",
+      "configuration.formulaire.champ-code-en-double": "Two fields cannot share the same code.",
+      "configuration.formulaire.champ-libelle-requis": "Enter the French field label.",
+      "configuration.formulaire.champ-type-inconnu": "Choose the field type.",
+      "configuration.formulaire.champ-contraintes-invalides": "The constraints do not fit the field type.",
+      "configuration.formulaire.champ-catalogue-inconnu": "Choose a catalogue of your organization.",
+      "evenement.patient.introuvable": "Patient not found.",
+      "evenement.formulaire-inconnu": "Choose a published form.",
+      "evenement.installation-hors-portee": "Choose a facility within your scope.",
+      "evenement.moment-requis": "Enter the time of the event.",
+      "evenement.moment-futur": "The time of the event cannot be in the future.",
+      "evenement.valeur.requise": "This field is required.",
+      "evenement.valeur.trop-longue": "The text is too long.",
+      "evenement.valeur.nombre-invalide": "Enter a number.",
+      "evenement.valeur.hors-bornes": "The value is outside the allowed range.",
+      "evenement.valeur.date-invalide": "Enter a valid date.",
+      "evenement.valeur.booleen-invalide": "Enter yes or no.",
+      "evenement.valeur.hors-liste": "Choose an active value of the list.",
+      "evenement.valeur.champ-inconnu": "This field does not belong to the form.",
+      "notification.type-inconnu": "Choose a notification type offered by the platform.",
+      "notification.adresse-invalide": "Enter valid email addresses, one per line (e.g. name@domain.ca).",
+      "notification.destinataires-trop-nombreux": "Designate at most 20 recipients per notification type.",
+      "retention.categorie-inconnue": "Choose a category offered by the platform.",
+      "retention.duree-hors-bornes": "Enter a whole number of days within the category bounds.",
+      "portabilite.motif-invalide": "State the reason for the export, 5 to 500 characters.",
+      "audit.preuves.trop-volumineux": "The period has more than 10,000 accesses: shorten it."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1128,6 +1184,245 @@
       "motifAide": "Required for an identified export; recorded in the access log.",
       "exporter": "Export",
       "remis": "File {{nom}} delivered."
+    }
+  },
+  "audit": {
+    "journal": {
+      "titre": "Configuration log",
+      "explication": "Every configuration change of your organization is recorded tamper-evidently: who, when, what and the object version. Every earlier version remains available.",
+      "filtres": "Filter the log",
+      "famille": "Family",
+      "familleAide": "For example \"referentiel\" or \"analytique.indicateur\".",
+      "acteur": "Actor",
+      "debut": "First day",
+      "fin": "Last day",
+      "filtrer": "Filter",
+      "tableau": "Configuration changes, newest first",
+      "rang": "Rank",
+      "moment": "Time",
+      "domaine": "Change",
+      "objetVersion": "Object and version",
+      "versionDe": "{{objet}} — version {{version}}",
+      "actions": "Actions",
+      "voirVersions": "Versions (entry {{rang}})",
+      "aucune": "No change matches."
+    },
+    "versions": {
+      "titre": "Versions of {{objet}}",
+      "version": "Version {{version}}",
+      "entete": "Version {{version}} — {{domaine}}, by {{acteur}}",
+      "premiere": "First version: no difference.",
+      "ecarts": "Differences of version {{version}} from the previous one",
+      "chemin": "Field",
+      "nature": "Kind",
+      "avant": "Before",
+      "apres": "After",
+      "natures": {
+        "AJOUT": "Added",
+        "RETRAIT": "Removed",
+        "MODIFICATION": "Changed"
+      }
+    },
+    "verification": {
+      "titre": "Log integrity",
+      "explication": "Each entry is chained to the previous one by a SHA-256 hash: any tampering is detected.",
+      "verifier": "Check integrity",
+      "integre": "Chain intact: {{entrees}} entries checked.",
+      "altere": "Chain tampered from entry {{rang}}."
+    },
+    "export": {
+      "titre": "Export the log",
+      "format": "Format",
+      "formats": {
+        "CSV": "CSV (.csv)",
+        "JSON": "JSON (.json)"
+      },
+      "exporter": "Export"
+    },
+    "preuves": {
+      "page": "Verification evidence",
+      "explication": "Check the isolation of your data, review who unmasked or exported information, and hand an evidence package to an auditor.",
+      "titre": "Produce an evidence package",
+      "contenu": "The package gathers the configuration log and its chain verification, the sensitive access log, the isolation attestation and a manifest of SHA-256 checksums. Producing it is logged.",
+      "produire": "Produce the package"
+    },
+    "consultations": {
+      "titre": "Sensitive access log",
+      "filtres": "Filter accesses",
+      "tableau": "Sensitive accesses, most recent first",
+      "aucune": "No sensitive access for these criteria.",
+      "nature": "Type",
+      "motif": "Reason",
+      "patient": "Patient (internal identifier)",
+      "natures": {
+        "DEMASQUAGE_IDENTIFIANT": "Identifier unmasked",
+        "EXPORT_NOMINATIF": "Named export"
+      }
+    },
+    "isolement": {
+      "titre": "Data isolation",
+      "explication": "The platform inspects its own database: every table holding your data must enforce forced row-level security, and the application role must not be able to bypass it.",
+      "verifier": "Check isolation",
+      "conforme": "Compliant: {{tables}} isolated tables, no bypass possible.",
+      "nonConforme": "Not compliant: some tables are not isolated.",
+      "contournement": "The application role can bypass row-level security.",
+      "nonIsolees": "Non-isolated tables"
+    }
+  },
+  "configuration": {
+    "tableau": {
+      "titre": "Organization dashboard",
+      "explication": "Choose the dashboard indicators and their order. Each person only sees those their role allows them to consult.",
+      "composition": "Selected indicators",
+      "parDefaut": "Platform default: every indicator.",
+      "propre": "Composition specific to your organization.",
+      "monter": "Move \"{{nom}}\" up",
+      "descendre": "Move \"{{nom}}\" down",
+      "enregistrer": "Save the dashboard"
+    },
+    "indicateur": {
+      "CAS_SUIVIS": "Tracked cases",
+      "ALERTES_A_TRAITER": "Alerts to handle",
+      "ALERTES_EMISES": "Issued alerts",
+      "ECLOSIONS_OUVERTES": "Open outbreaks",
+      "SIGNAUX": "Cluster signals",
+      "EXCEPTIONS": "Messages in exception",
+      "CONNECTEURS_ACTIFS": "Active connectors"
+    },
+    "formulaire": {
+      "titre": "Event forms",
+      "explication": "Define the forms recorded in the patient record. Each version is published by someone other than its author; events keep the version they were recorded with.",
+      "nouveau": "New form",
+      "aucun": "No form is defined yet.",
+      "liste": "Forms of your organization",
+      "formulaire": "Form",
+      "etat": "Status",
+      "actions": "Actions",
+      "brouillon": "Version {{version}} draft",
+      "publiee": "Version {{version}} published",
+      "rediger": "Draft {{code}}",
+      "publier": "Publish {{code}}",
+      "code": "Code",
+      "libelle": "Label (French)",
+      "champ": "Field {{rang}}",
+      "codeChamp": "Field code",
+      "libelleChamp": "Field label",
+      "type": "Type",
+      "choisir": "Choose",
+      "types": {
+        "TEXTE": "Text",
+        "NOMBRE": "Number",
+        "DATE": "Date",
+        "BOOLEEN": "Yes / no",
+        "LISTE": "Value list"
+      },
+      "obligatoire": "Required",
+      "longueur": "Maximum length (text)",
+      "minimum": "Minimum (number)",
+      "maximum": "Maximum (number)",
+      "catalogue": "Catalogue (list)",
+      "retirerChamp": "Remove field {{rang}}",
+      "ajouterChamp": "Add a field",
+      "enregistrer": "Save the form",
+      "enregistrerBrouillon": "Save the draft",
+      "aucunCatalogue": "None"
+    }
+  },
+  "evenement": {
+    "titre": "Events",
+    "aucun": "No event for this patient.",
+    "saisir": "Record an event",
+    "formulaire": "Form",
+    "installation": "Facility",
+    "moment": "Time",
+    "choisir": "Choose",
+    "obligatoire": "(required)",
+    "oui": "Yes",
+    "non": "No",
+    "aideNombre": "Number from {{minimum}} to {{maximum}}.",
+    "enregistrer": "Save the event",
+    "tableau": "Patient events, newest first",
+    "valeurs": "Values",
+    "saisiPar": "Recorded by",
+    "versionDe": "{{formulaire}} (version {{version}})"
+  },
+  "notification": {
+    "titre": "Email notifications",
+    "explication": "Designate who is notified by email of events to handle. The email only contains a link to the platform, where authentication and permissions apply.",
+    "destinataires": "Recipients by type",
+    "contenu": "No health information is sent: no name, no file number, no health insurance number.",
+    "enregistrer": "Save recipients",
+    "enregistres": "Recipients saved.",
+    "type": {
+      "ALERTE_PORTEUR": "New carrier alert",
+      "MESSAGE_EN_EXCEPTION": "Interface message in exception"
+    },
+    "aide": {
+      "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each carrier alert issued.",
+      "MESSAGE_EN_EXCEPTION": "One address per line, at most 20. Notified of each HL7 message placed in exception."
+    },
+    "statut": {
+      "EN_ATTENTE": "Pending",
+      "ENVOYEE": "Sent",
+      "ECHEC": "Failed"
+    },
+    "motif": {
+      "canal-non-configure": "Email channel not configured",
+      "echec-passager": "Email server unavailable"
+    },
+    "boite": {
+      "titre": "Outbox",
+      "tableau": "Notifications, most recent first",
+      "aucune": "No notification prepared.",
+      "preparee": "Prepared on",
+      "type": "Type",
+      "destinataire": "Recipient",
+      "statut": "Status",
+      "tentatives": "Attempts",
+      "motif": "Last failure reason"
+    }
+  },
+  "retention": {
+    "titre": "Record retention",
+    "explication": "Set how long each category of records is kept, according to your organization's governance policy. Beyond that, the platform destroys them and logs it.",
+    "durees": "Retention periods",
+    "sansDuree": "A category left empty is never destroyed: no period is set by default.",
+    "aide": "In days, from {{minimum}} to {{maximum}}. Leave empty to keep indefinitely.",
+    "enregistrer": "Save retention periods",
+    "enregistrees": "Retention periods saved.",
+    "categorie": {
+      "TRACES_MESSAGES": "Processed HL7 message traces",
+      "NOTIFICATIONS": "Sent or failed notifications",
+      "CONSULTATIONS_SENSIBLES": "Sensitive access log"
+    },
+    "registre": {
+      "titre": "Purge register",
+      "tableau": "Purges, most recent first",
+      "aucune": "No purge performed.",
+      "executeeLe": "Performed on",
+      "categorie": "Category",
+      "avant": "Records before",
+      "detruites": "Rows destroyed"
+    }
+  },
+  "portabilite": {
+    "titre": "Full data export",
+    "explication": "Obtain all of your organization's data in open formats: one CSV file per table and a manifest of SHA-256 checksums, bundled in a ZIP archive.",
+    "demande": {
+      "titre": "Export all data",
+      "avertissement": "The archive contains health information and patient identifiers in clear text. Store it in a protected location. Your request is logged before the archive is sent.",
+      "motif": "Reason for the export",
+      "aideMotif": "5 to 500 characters; it is recorded in the export register.",
+      "exporter": "Export the archive",
+      "enCours": "Preparing the archive…"
+    },
+    "registre": {
+      "titre": "Export register",
+      "tableau": "Exports, most recent first",
+      "aucun": "No export requested.",
+      "demandeeLe": "Requested on",
+      "acteur": "Requested by",
+      "motif": "Reason"
     }
   }
 }

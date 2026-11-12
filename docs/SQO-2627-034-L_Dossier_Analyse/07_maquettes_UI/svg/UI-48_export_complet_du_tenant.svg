@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ADMINISTRATION</text>
+<text x="226" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">▾</text>
+<text x="28" y="126" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Journal de configuration</text>
+<text x="28" y="160" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Notifications courriel</text>
+<text x="28" y="194" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Rétention des traces</text>
+<rect x="12" y="208" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="208" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="228" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Export complet des données</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Administration › Export complet des données</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Export complet des données</text>
+<text x="288" y="156" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Obtenez toutes les données de votre organisation dans des formats ouverts : un fichier CSV par table et un manifeste</text>
+<text x="288" y="176" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">des empreintes SHA-256, réunis dans une archive ZIP.</text>
+<rect x="288" y="192" width="250" height="44" rx="6" fill="#1f5fa8"/>
+<text x="306" y="220" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Exporter toutes les données</text>
+<rect x="288" y="256" width="1120" height="300" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="290" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Registre des exports</text>
+<rect x="312" y="306" width="1072" height="36" rx="0" fill="#e8eef5"/>
+<text x="320" y="329" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Demandé le</text>
+<text x="568" y="329" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Demandé par</text>
+<text x="828" y="329" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Motif</text>
+<line x1="312" y1="382" x2="1384" y2="382" stroke="#d5dde6"/>
+<text x="320" y="368" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-11-12 15:00</text>
+<text x="568" y="368" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">admin-pci-outaouais</text>
+<text x="828" y="368" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Réversibilité demandée par la DSI</text>
+<line x1="312" y1="422" x2="1384" y2="422" stroke="#d5dde6"/>
+<text x="320" y="408" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-10-01 09:12</text>
+<text x="568" y="408" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">admin-pci-outaouais</text>
+<text x="828" y="408" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Vérification annuelle (ENF-025)</text>
+<rect x="0" y="0" width="1440" height="900" fill="#10243a" fill-opacity="0.45"/>
+<rect x="470" y="300" width="640" height="360" rx="8" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="498" y="344" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Exporter toutes les données</text>
+<text x="498" y="376" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">L’archive contient des renseignements de santé et les identifiants des patients</text>
+<text x="498" y="396" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">en clair. Conservez-la dans un lieu protégé. Votre demande est consignée avant l’envoi.</text>
+<text x="498" y="436" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="700">Motif de l’export</text>
+<text x="498" y="456" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">De 5 à 500 caractères ; il figure au registre des exports.</text>
+<rect x="498" y="466" width="584" height="44" rx="4" fill="#ffffff" stroke="#9b1c1c"/>
+<text x="510" y="494" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">abc</text>
+<text x="498" y="530" fill="#9b1c1c" font-size="12" font-family="Arial" font-weight="700">Indiquez le motif de l’export, de 5 à 500 caractères.</text>
+<rect x="498" y="556" width="200" height="44" rx="6" fill="#1f5fa8"/>
+<text x="520" y="584" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Exporter l’archive</text>
+<rect x="498" y="610" width="120" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="536" y="636" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Fermer</text>
+</svg>

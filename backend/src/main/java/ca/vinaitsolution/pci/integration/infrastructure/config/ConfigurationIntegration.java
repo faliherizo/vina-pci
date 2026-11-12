@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.integration.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ChangerEtatConnecteurGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CreerConnecteurGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
@@ -43,8 +44,8 @@ public class ConfigurationIntegration {
 
     @Bean
     JournalMessagesGestionnaire journalMessagesGestionnaire(MessageRepository messages, GenerateurIdentifiant generateur,
-                                                            Horloge horloge) {
-        return new JournalMessagesGestionnaire(messages, generateur, horloge);
+                                                            Horloge horloge, PublicateurEvenements publicateur) {
+        return new JournalMessagesGestionnaire(messages, generateur, horloge, publicateur);
     }
 
     @Bean

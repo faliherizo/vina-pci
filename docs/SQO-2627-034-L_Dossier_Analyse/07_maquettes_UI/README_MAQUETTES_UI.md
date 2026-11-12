@@ -332,10 +332,52 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-42 Rapports et analyses (taux d'un indicateur avec définition, version, périmètre et période ; courbe épidémique et ventilation) ; exports et extractions (liste des cas dé-identifiée ou nominative motivée) ; indicateurs du tenant (création, révision) | `svg/UI-42_indicateurs_et_exports.svg` | EF-007, EF-008, EF-009, EF-016, EF-018 | `PageRapports`, `SectionTaux`, `ResultatIndicateur`, `SectionCourbe`, `CourbeAnalytique`, `TableauVentilation`, `PageExports`, `PageIndicateurs`, `TableauIndicateurs`, `LigneIndicateur`, `ModaleIndicateur`, `ModaleRevisionIndicateur`, `ChampsFormule` |
 
+## Écran UI-43 — journal de configuration et menu repliable (MT-05, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-43 Journal de configuration (filtres, liste paginée côté serveur, versions et écarts d'un objet, vérification de la chaîne, export de preuve) ; ossature : bouton « Menu », sous-menus repliables, élément actif marqué | `svg/UI-43_journal_de_configuration.svg` | EF-018, EF-019, ENF-025 | `PageJournal`, `FiltresJournal`, `TableauJournal`, `VerificationJournal`, `ModaleVersions`, `ModaleExportJournal`, `NavigationPrincipale`, `useMenuPrincipal` |
+
+## Écran UI-44 — tableau de bord et menus adaptés au rôle (MT-06 a, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-44 Composition du tableau de bord du tenant (indicateurs retenus, ordre) ; menus et indicateurs filtrés par les permissions de l'utilisateur | `svg/UI-44_tableau_de_bord_par_role.svg` | EF-015, EF-022 | `PageParametresTableauDeBord`, `CompositionTableau`, `IndicateursConfigures`, `usePermissions` |
+
+## Écran UI-45 — formulaires d'événement et saisie dans la fiche (MT-06 b, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-45 Formulaires d'événement (définition, versions, publication par une autre personne) ; section « Événements » de la fiche patient (saisie selon les champs typés, lecture selon la version) | `svg/UI-45_formulaires_d_evenement.svg` | EF-014, EF-015, EF-018, EF-019 | `PageFormulaires`, `EditeurChamps`, `ModaleFormulaire`, `ModaleBrouillon`, `PageEvenementsPatient`, `TableauEvenements`, `ModaleSaisieEvenement`, `ChampEvenement` |
+
+
+## Écran UI-46 — notifications courriel (MT-08 a, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-46 Destinataires des notifications par type (une adresse par ligne, au plus 20) ; boîte d'envoi paginée (statut, tentatives, motif du dernier échec), sans renseignement de santé | `svg/UI-46_notifications_courriel.svg` | ENF-022, ENF-023, EF-006 | `PageNotifications`, `DestinatairesNotification`, `ChampAdresses`, `BoiteEnvoi` |
+
+## Écran UI-47 — rétention par catégorie (MT-08 b, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-47 Durées de conservation par catégorie (bornes affichées, vide = conservée sans limite, erreur sur le champ) ; registre des purges paginé | `svg/UI-47_retention_par_categorie.svg` | ENF-023 | `PageRetention`, `DureesConservation`, `ChampDuree`, `RegistrePurges` |
+
+## Écran UI-48 — export complet du tenant (MT-09 a, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-48 Demande d'export complet en modale (avertissement de divulgation, motif obligatoire, erreur sur le champ) ; registre des exports paginé | `svg/UI-48_export_complet_du_tenant.svg` | ENF-027 | `PagePortabilite`, `ModaleExportComplet`, `RegistreExports` |
+
+## Écran UI-49 — preuves de vérification (MT-09 c, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-49 Attestation d'isolement à la demande (verdict, tables non isolées) ; journal des consultations sensibles filtré et paginé ; dossier de preuves d'une période en modale | `svg/UI-49_preuves_de_verification.svg` | ENF-025, ENF-028 | `PagePreuves`, `IsolementTenant`, `FiltresConsultations`, `TableauConsultations`, `ModaleDossierPreuves` |
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
-Surveillance, Patients, Éclosions, Analytique, Interopérabilité, Administration ; seules les vues livrées y figurent), fil d'Ariane
+Surveillance, Patients, Éclosions, Interopérabilité, Analytique, Configuration PCI, Administration ; bouton « Menu » qui replie la barre latérale, chaque groupe étant un sous-menu repliable ; seules les vues livrées y figurent), fil d'Ariane
 « Accueil / groupe / vue », titre et sous-titre, rangée de cartes d'indicateurs (registre des cas, alertes, éclosions, flux et
 exceptions, tableau de bord), cartes de contenu. La barre latérale passe au-dessus du contenu sous 1024 px (aucun élément fixe).
 Chemin inconnu : page « introuvable » dans le gabarit.
@@ -348,7 +390,7 @@ types d'identifiant, rôles, signaux).
 
 | Maquette | Statut | Écran de l'application ou story porteuse |
 |---|---|---|
-| UI-01 tableau de bord régional | **Partielle** | `/` : indicateurs de la portée (cas suivis, alertes à traiter, éclosions ouvertes, signaux, messages en exception) et accès rapides ; situation par installation et tendances : ST-08 ; tableaux configurables : MT-06 |
+| UI-01 tableau de bord régional | **Intégrée** | `/` : indicateurs de la portée retenus et ordonnés par le tenant, filtrés par le rôle (UI-44) ; tendances : `/analytique/rapports` (UI-42) |
 | UI-02 surveillance régionale | **Partielle** | ventilation des cas par installation de la portée (`/analytique/rapports`, UI-42) ; tableaux configurables : MT-06 |
 | UI-03 registre des cas | **Intégrée** | `/surveillance/cas` (affinée par UI-38) ; indicateur « cas suivis » ; compteurs par état : ST-08 |
 | UI-04 fiche patient et parcours | **Intégrée** | `/patients/:id` (affinée par UI-32, UI-36) |
@@ -362,10 +404,10 @@ types d'identifiant, rôles, signaux).
 | UI-12 exports Microsoft | **Intégrée** | `/analytique/exports` (Excel, CSV, Word, PowerPoint ; ADR de ST-08, Apache POI) et exports d'un résultat (UI-42) |
 | UI-13 règles et référentiels | **Intégrée** | `/administration/catalogues`, `/administration/surveillance` (UI-34, UI-37) |
 | UI-14 utilisateurs, rôles, accès | **Intégrée** | `/administration/acces` |
-| UI-15 journal d'audit et sécurité | À venir | MT-09, ST-12 |
+| UI-15 journal d'audit et sécurité | **Partielle** | `/administration/journal` : journal de configuration, versions, intégrité, export (UI-43) ; audit plateforme et accès anormaux : MT-09, ST-12 |
 | UI-16 administration du tenant | À venir | MT-01 bis (console plateforme ; API livrée par MT-01) |
 | UI-17 création et édition d'un cas | **Intégrée** | modales de déclaration et de correction (UI-38) |
-| UI-18 saisie d'un événement dans la fiche | Partielle | précautions et portages livrés (ST-04, ST-05) ; formulaires d'événement : MT-06 |
+| UI-18 saisie d'un événement dans la fiche | **Intégrée** | section « Événements » de `/patients/:id` : formulaires publiés du tenant, champs typés (UI-45) |
 | UI-19 isolement | **Intégrée** | modales de précaution (ST-04) |
 | UI-20 saisie d'un transfert | Par flux | transferts reçus par ADT (ST-01) ; aucune saisie manuelle prévue au Devis |
 | UI-21 infection associée aux procédures | **Partielle** | expositions de la fiche patient et critère `EXPOSITION` des définitions (ST-03 bis) ; formulaire clinique dédié : MT-06 |
@@ -375,8 +417,8 @@ types d'identifiant, rôles, signaux).
 | UI-25 règle de surveillance | **Intégrée** | `/administration/surveillance` (définitions versionnées, ST-03) |
 | UI-26 installations et unités | **Intégrée** | `/administration/installations` |
 | UI-27 utilisateur et accès | **Intégrée** | `/administration/acces` |
-| UI-28 formulaires et champs | À venir | MT-06 |
+| UI-28 formulaires et champs | **Intégrée** | `/administration/formulaires` : champs typés liés aux catalogues, versions, publication par une autre personne (UI-45) ; règles d'affichage conditionnel : hors portée |
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-42 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-49 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

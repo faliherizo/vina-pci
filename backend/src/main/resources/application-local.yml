@@ -19,3 +19,13 @@ pci:
   chiffrement:
     cle-maitresse: ZGV2LWxvY2FsLWNsZS1tYWl0cmVzc2UtMzItb2N0ZXQ=
     cle-empreinte: ZGV2LWxvY2FsLWNsZS1lbXByZWludGUtMzItb2N0ZXQ=
+  # Expédition fréquente pour les essais ; sans spring.mail.host, les notifications échouent « canal-non-configure » (MT-08 a).
+  notification:
+    adresse-application: http://localhost:5181
+    intervalle: PT10S
+
+# Journal en texte, lisible en développement (le JSON structuré reste celui des environnements déployés).
+logging:
+  structured:
+    format:
+      console: ${PCI_JOURNAL_FORMAT:}

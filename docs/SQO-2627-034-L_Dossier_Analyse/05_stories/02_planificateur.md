@@ -35,11 +35,15 @@
 | 12 | **ST-06** — éclosions | **Livrée** (12 novembre 2026 ; signal par installation tant que le cas ne porte pas l'unité) | EF-005, EF-021, EF-008 (ligne du temps, courbe) | [fiche](ST-06/01_story_et_analyse.md) |
 | 13 | **ST-03 bis** — expositions et dénominateurs | **Livrée** (12 novembre 2026 ; expositions saisies, interfaces GIC / Renal insight : Q-04) | EF-003, EF-008 | [fiche](ST-03-bis/01_story_et_analyse.md) |
 | 14 | **ST-08** — indicateurs, courbes, exports | **Livrée** (12 novembre 2026 ; formules du tenant en attendant Q-01, Apache POI) | EF-007, EF-008, EF-009, ENF-022 | [fiche](ST-08/01_story_et_analyse.md) |
-| 15 | MT-05 — journal et versions de la configuration | **En cours** (analyse et ADR 0013 validés le 12 novembre 2026) | EF-018, EF-019, ENF-025 | [fiche](MT-05/01_story_et_analyse.md) |
-| 16 | MT-06 — formulaires, workflows, menus, tableaux de bord | À traiter | EF-015, EF-022 | à créer |
-| 17 | MT-08 — notifications, rétention | À traiter | ENF-023, ST-05 (canaux) | à créer |
-| 18 | MT-09 — audit, export complet, destruction d'un tenant | À traiter | ENF-025, ENF-027, ENF-029 | à créer |
-| 19 | MT-02 bis — journalisation corrélée (MDC) | À traiter | ENF-028 (preuve), normes §3.4 | à créer |
+| 15 | **MT-05** — journal et versions de la configuration | **Livrée** (12 novembre 2026 ; approbation généralisée → MT-06) | EF-018, EF-019, ENF-025 | [fiche](MT-05/01_story_et_analyse.md) |
+| 16 | **MT-06 a** — menus et tableaux de bord adaptés au rôle | **Livrée** (12 novembre 2026) | EF-015, EF-022 | [fiche](MT-06/01_story_et_analyse.md) |
+| 16 bis | **MT-06 b** — formulaires d'événement configurables (UI-18, UI-28) | **Livrée** (12 novembre 2026 ; champs conditionnels hors portée) | EF-014, EF-015, EF-019 | [fiche](MT-06/01_story_et_analyse.md#découpage-12-novembre-2026) |
+| 17 | **MT-08 a** — notifications par courriel | **Livrée** (12 novembre 2026 ; SMTP fourni par l'exploitation, ADR 0014) | ST-05 CA-4, ENF-022 | [fiche](MT-08/01_story_et_analyse.md) |
+| 17 bis | **MT-08 b** — rétention par catégorie | **Livrée** (12 novembre 2026 ; traces techniques et de preuve, aucune durée par défaut ; dossiers cliniques : Q-11, ADR 0015) | ENF-023, Q-11 | [fiche](MT-08/01_story_et_analyse.md#découpage-12-novembre-2026) |
+| 18 | **MT-09 a** — export complet d'un tenant | **Livrée** (12 novembre 2026 ; ADR 0016, identifiants en clair par le module patient) | ENF-027 | [fiche](MT-09/01_story_et_analyse.md) |
+| 18 bis | **MT-09 b** — destruction attestée d'un tenant | **Livrée** (12 novembre 2026 ; base effacée, double validation, attestation ; sauvegardes : rotation déclarée en attendant Q-48 ; écran avec MT-01 bis) | ENF-029 | [fiche](MT-09/01_story_et_analyse.md#découpage-12-novembre-2026) |
+| 18 ter | **MT-09 c** — dossier de preuves de vérification | **Livrée** (12 novembre 2026 ; consultations, isolement calculé sur la base, dossier ZIP) | ENF-025 | [fiche](MT-09/01_story_et_analyse.md#découpage-12-novembre-2026) |
+| 19 | **MT-02 bis** — journalisation corrélée (MDC) | **Livrée** (12 novembre 2026 ; JSON ECS hors local, tâches planifiées isolées par tenant) | ENF-028 (preuve), normes §3.4 | [fiche](MT-02-bis/01_story_et_analyse.md) |
 | 20 | MT-01 bis — écran de la console plateforme | À traiter | MT-01 | à créer |
 | 21 | ST-12 (part logicielle) — SLI par tenant, détection d'accès anormal | À traiter | ENF-028, CT SLA | [fiche](ST-12/01_story_et_analyse.md) |
 | 22 | ST-07 — boîte d'envoi générique seulement | **Bloquée** (Q-07 : contrat SI-SPIN, ESV2) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |

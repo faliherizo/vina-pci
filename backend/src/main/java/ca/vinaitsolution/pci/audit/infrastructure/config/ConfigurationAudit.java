@@ -1,5 +1,11 @@
 package ca.vinaitsolution.pci.audit.infrastructure.config;
 
+import ca.vinaitsolution.pci.audit.application.requete.gestionnaire.ListerConsultationsGestionnaire;
+import ca.vinaitsolution.pci.audit.application.requete.gestionnaire.AttesterIsolementGestionnaire;
+import ca.vinaitsolution.pci.audit.application.port.InspectionIsolement;
+import ca.vinaitsolution.pci.audit.application.port.ConsultationLecture;
+import ca.vinaitsolution.pci.audit.application.port.ArchivePreuves;
+import ca.vinaitsolution.pci.audit.application.commande.gestionnaire.ProduireDossierPreuvesGestionnaire;
 import ca.vinaitsolution.pci.audit.application.commande.gestionnaire.ConsignerConsultationGestionnaire;
 import ca.vinaitsolution.pci.audit.application.commande.gestionnaire.ExporterJournalGestionnaire;
 import ca.vinaitsolution.pci.audit.application.commande.gestionnaire.JournaliserModificationGestionnaire;
@@ -59,5 +65,21 @@ public class ConfigurationAudit {
     ExporterJournalGestionnaire exporterJournalGestionnaire(JournalConfigurationLecture lecture, VerifierChaineGestionnaire verification,
                                                             List<FormatJournal> formats) {
         return new ExporterJournalGestionnaire(lecture, verification, formats);
+    }
+
+    @Bean
+    ListerConsultationsGestionnaire listerConsultationsGestionnaire(ConsultationLecture lecture) {
+        return new ListerConsultationsGestionnaire(lecture);
+    }
+
+    @Bean
+    AttesterIsolementGestionnaire attesterIsolementGestionnaire(InspectionIsolement inspection, Horloge horloge) {
+        return new AttesterIsolementGestionnaire(inspection, horloge);
+    }
+
+    @Bean
+    ProduireDossierPreuvesGestionnaire produireDossierPreuvesGestionnaire(ExporterJournalGestionnaire journal, ConsultationLecture consultations,
+                                                                          AttesterIsolementGestionnaire isolement, ArchivePreuves archive) {
+        return new ProduireDossierPreuvesGestionnaire(journal, consultations, isolement, archive);
     }
 }

@@ -71,6 +71,11 @@
             <groupId>org.aspectj</groupId>
             <artifactId>aspectjweaver</artifactId>
         </dependency>
+        <!-- Canal courriel des notifications (MT-08 a) : SMTP configuré par l'exploitation, inactif sans hôte. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
         <!-- Exports Office (ST-08, ADR de ST-08) : XLSX, DOCX, PPTX ; licence Apache 2.0. -->
         <dependency>
             <groupId>org.apache.poi</groupId>

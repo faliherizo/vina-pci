@@ -1,0 +1,20 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "composition": [
+    "SIGNAUX",
+    "CAS_SUIVIS",
+    "EXCEPTIONS",
+    "ALERTES_A_TRAITER",
+    "ECLOSIONS_OUVERTES",
+    "ALERTES_EMISES",
+    "CONNECTEURS_ACTIFS"
+  ],
+  "libelles": {
+    "SIGNAUX": "Signaux de regroupement",
+    "CAS_SUIVIS": "Cas suivis"
+  },
+  "attendus": {
+    "premier": "Signaux à investiguer",
+    "propre": "Composition propre à votre organisation."
+  }
+}

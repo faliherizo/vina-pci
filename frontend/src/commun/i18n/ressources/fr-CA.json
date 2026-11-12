@@ -45,7 +45,19 @@
     "exports": "Exports et extractions",
     "indicateurs": "Indicateurs",
     "menu": "Menu",
-    "allerAuContenu": "Aller au contenu"
+    "allerAuContenu": "Aller au contenu",
+    "journal": "Journal de configuration",
+    "tableauDeBordTenant": "Tableau de bord de l'organisation",
+    "formulaires": "Formulaires d'événement",
+    "notifications": "Notifications courriel",
+    "retention": "Rétention des traces",
+    "portabilite": "Export complet des données",
+    "preuves": "Preuves de vérification",
+    "erreurInattendue": {
+      "titre": "Une erreur inattendue s'est produite",
+      "explication": "L'affichage de cette page a échoué. Vos données n'ont pas été modifiées. Revenez à l'accueil ; si le problème persiste, signalez-le au soutien avec l'heure de l'incident.",
+      "retour": "Revenir au tableau de bord"
+    }
   },
   "commun": {
     "chargement": "Chargement…",
@@ -279,7 +291,51 @@
       "analytique.courbe.granularite-inconnue": "Choisissez « jour » ou « semaine ».",
       "analytique.export.programme-requis": "Choisissez le programme de surveillance.",
       "analytique.export.motif-requis": "Indiquez le motif de l'export nominatif (500 caractères au plus).",
-      "analytique.export.format-inconnu": "Choisissez le format Excel, CSV, Word ou PowerPoint."
+      "analytique.export.format-inconnu": "Choisissez le format Excel, CSV, Word ou PowerPoint.",
+      "audit.journal.contenu-trop-volumineux": "Cette modification est trop volumineuse pour être journalisée ; elle n'a pas été enregistrée.",
+      "audit.journal.export-trop-volumineux": "La période compte plus de 10 000 entrées : réduisez-la.",
+      "audit.journal.periode-invalide": "La période va du début à la fin et compte au plus 366 jours.",
+      "audit.journal.famille-requise": "Indiquez la famille de configuration.",
+      "audit.journal.objet-requis": "Indiquez l'objet configuré.",
+      "audit.journal.debut-requis": "Indiquez le début de la période.",
+      "audit.journal.fin-requise": "Indiquez la fin de la période.",
+      "audit.journal.format-inconnu": "Choisissez le format CSV ou JSON.",
+      "configuration.tableau.indicateur-inconnu": "Choisissez des indicateurs proposés par la plateforme.",
+      "configuration.tableau.nombre-invalide": "Retenez de 1 à 12 indicateurs.",
+      "configuration.tableau.indicateur-en-double": "Un indicateur ne figure qu'une fois au tableau de bord.",
+      "configuration.formulaire.introuvable": "Formulaire introuvable.",
+      "configuration.formulaire.code-deja-utilise": "Ce code est déjà utilisé par un autre formulaire.",
+      "configuration.formulaire.code-invalide": "Le code compte de 1 à 40 caractères : lettres minuscules, chiffres ou traits d'union.",
+      "configuration.formulaire.libelle-requis": "Indiquez le libellé en français.",
+      "configuration.formulaire.aucun-brouillon": "La dernière version est déjà publiée : rédigez une nouvelle version.",
+      "configuration.formulaire.publication-par-auteur": "Une autre personne que l'auteur du brouillon doit le publier.",
+      "configuration.formulaire.champs-nombre-invalide": "Un formulaire compte de 1 à 30 champs.",
+      "configuration.formulaire.champ-code-invalide": "Le code du champ compte de 1 à 40 lettres minuscules, chiffres ou traits d'union.",
+      "configuration.formulaire.champ-code-en-double": "Deux champs ne peuvent pas porter le même code.",
+      "configuration.formulaire.champ-libelle-requis": "Indiquez le libellé du champ en français.",
+      "configuration.formulaire.champ-type-inconnu": "Choisissez le type du champ.",
+      "configuration.formulaire.champ-contraintes-invalides": "Les contraintes ne conviennent pas au type du champ.",
+      "configuration.formulaire.champ-catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "evenement.patient.introuvable": "Patient introuvable.",
+      "evenement.formulaire-inconnu": "Choisissez un formulaire publié.",
+      "evenement.installation-hors-portee": "Choisissez une installation de votre portée.",
+      "evenement.moment-requis": "Indiquez le moment de l'événement.",
+      "evenement.moment-futur": "Le moment de l'événement ne peut pas être dans le futur.",
+      "evenement.valeur.requise": "Ce champ est obligatoire.",
+      "evenement.valeur.trop-longue": "Le texte est trop long.",
+      "evenement.valeur.nombre-invalide": "Indiquez un nombre.",
+      "evenement.valeur.hors-bornes": "La valeur est hors des bornes admises.",
+      "evenement.valeur.date-invalide": "Indiquez une date valide.",
+      "evenement.valeur.booleen-invalide": "Indiquez oui ou non.",
+      "evenement.valeur.hors-liste": "Choisissez une valeur en vigueur de la liste.",
+      "evenement.valeur.champ-inconnu": "Ce champ n'appartient pas au formulaire.",
+      "notification.type-inconnu": "Choisissez un type de notification proposé par la plateforme.",
+      "notification.adresse-invalide": "Saisissez des adresses courriel valides, une par ligne (ex. nom@domaine.ca).",
+      "notification.destinataires-trop-nombreux": "Désignez au plus 20 destinataires par type de notification.",
+      "retention.categorie-inconnue": "Choisissez une catégorie proposée par la plateforme.",
+      "retention.duree-hors-bornes": "Indiquez un nombre entier de jours compris dans les bornes de la catégorie.",
+      "portabilite.motif-invalide": "Indiquez le motif de l'export, de 5 à 500 caractères.",
+      "audit.preuves.trop-volumineux": "La période compte plus de 10 000 consultations : réduisez-la."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1128,6 +1184,245 @@
       "motifAide": "Obligatoire pour un export nominatif ; consigné au journal de consultation.",
       "exporter": "Exporter",
       "remis": "Fichier {{nom}} remis."
+    }
+  },
+  "audit": {
+    "journal": {
+      "titre": "Journal de configuration",
+      "explication": "Chaque modification de la configuration de votre organisation est consignée de façon inaltérable : qui, quand, quoi et la version de l'objet. Toute version antérieure reste consultable.",
+      "filtres": "Filtrer le journal",
+      "famille": "Famille",
+      "familleAide": "Par exemple « referentiel » ou « analytique.indicateur ».",
+      "acteur": "Acteur",
+      "debut": "Premier jour",
+      "fin": "Dernier jour",
+      "filtrer": "Filtrer",
+      "tableau": "Modifications de la configuration, de la plus récente à la plus ancienne",
+      "rang": "Rang",
+      "moment": "Moment",
+      "domaine": "Modification",
+      "objetVersion": "Objet et version",
+      "versionDe": "{{objet}} — version {{version}}",
+      "actions": "Actions",
+      "voirVersions": "Versions (entrée {{rang}})",
+      "aucune": "Aucune modification ne correspond."
+    },
+    "versions": {
+      "titre": "Versions de {{objet}}",
+      "version": "Version {{version}}",
+      "entete": "Version {{version}} — {{domaine}}, par {{acteur}}",
+      "premiere": "Première version : aucun écart.",
+      "ecarts": "Écarts de la version {{version}} avec la précédente",
+      "chemin": "Champ",
+      "nature": "Nature",
+      "avant": "Avant",
+      "apres": "Après",
+      "natures": {
+        "AJOUT": "Ajouté",
+        "RETRAIT": "Retiré",
+        "MODIFICATION": "Modifié"
+      }
+    },
+    "verification": {
+      "titre": "Intégrité du journal",
+      "explication": "Chaque entrée est chaînée à la précédente par une empreinte SHA-256 : toute retouche est détectée.",
+      "verifier": "Vérifier l'intégrité",
+      "integre": "Chaîne intègre : {{entrees}} entrées vérifiées.",
+      "altere": "Chaîne altérée à partir de l'entrée {{rang}}."
+    },
+    "export": {
+      "titre": "Exporter le journal",
+      "format": "Format",
+      "formats": {
+        "CSV": "CSV (.csv)",
+        "JSON": "JSON (.json)"
+      },
+      "exporter": "Exporter"
+    },
+    "preuves": {
+      "page": "Preuves de vérification",
+      "explication": "Vérifiez l'isolement de vos données, consultez qui a démasqué ou exporté des renseignements, et remettez un dossier de preuves à un vérificateur.",
+      "titre": "Produire un dossier de preuves",
+      "contenu": "Le dossier réunit le journal de configuration et la vérification de sa chaîne, le journal des consultations sensibles, l'attestation d'isolement et un manifeste d'empreintes SHA-256. Sa production est journalisée.",
+      "produire": "Produire le dossier"
+    },
+    "consultations": {
+      "titre": "Journal des consultations sensibles",
+      "filtres": "Filtrer les consultations",
+      "tableau": "Consultations sensibles, de la plus récente à la plus ancienne",
+      "aucune": "Aucune consultation sensible pour ces critères.",
+      "nature": "Nature",
+      "motif": "Motif",
+      "patient": "Patient (identifiant interne)",
+      "natures": {
+        "DEMASQUAGE_IDENTIFIANT": "Démasquage d'un identifiant",
+        "EXPORT_NOMINATIF": "Export nominatif"
+      }
+    },
+    "isolement": {
+      "titre": "Isolement des données",
+      "explication": "La plateforme inspecte sa propre base : chaque table de vos données doit appliquer une sécurité par ligne forcée, et le rôle de l'application ne doit pas pouvoir la contourner.",
+      "verifier": "Vérifier l'isolement",
+      "conforme": "Conforme : {{tables}} tables isolées, aucun contournement possible.",
+      "nonConforme": "Non conforme : des tables ne sont pas isolées.",
+      "contournement": "Le rôle de l'application peut contourner la sécurité par ligne.",
+      "nonIsolees": "Tables non isolées"
+    }
+  },
+  "configuration": {
+    "tableau": {
+      "titre": "Tableau de bord de l'organisation",
+      "explication": "Choisissez les indicateurs du tableau de bord et leur ordre. Chaque personne n'en voit que ceux que son rôle lui permet de consulter.",
+      "composition": "Indicateurs retenus",
+      "parDefaut": "Composition par défaut de la plateforme : tous les indicateurs.",
+      "propre": "Composition propre à votre organisation.",
+      "monter": "Monter « {{nom}} »",
+      "descendre": "Descendre « {{nom}} »",
+      "enregistrer": "Enregistrer le tableau de bord"
+    },
+    "indicateur": {
+      "CAS_SUIVIS": "Cas suivis",
+      "ALERTES_A_TRAITER": "Alertes à traiter",
+      "ALERTES_EMISES": "Alertes émises",
+      "ECLOSIONS_OUVERTES": "Éclosions ouvertes",
+      "SIGNAUX": "Signaux de regroupement",
+      "EXCEPTIONS": "Messages en exception",
+      "CONNECTEURS_ACTIFS": "Connecteurs actifs"
+    },
+    "formulaire": {
+      "titre": "Formulaires d'événement",
+      "explication": "Définissez les formulaires saisis dans la fiche patient. Chaque version est publiée par une autre personne que son auteur ; les événements gardent la version de leur saisie.",
+      "nouveau": "Nouveau formulaire",
+      "aucun": "Aucun formulaire n'est encore défini.",
+      "liste": "Formulaires de votre organisation",
+      "formulaire": "Formulaire",
+      "etat": "État",
+      "actions": "Actions",
+      "brouillon": "Version {{version}} en brouillon",
+      "publiee": "Version {{version}} publiée",
+      "rediger": "Rédiger {{code}}",
+      "publier": "Publier {{code}}",
+      "code": "Code",
+      "libelle": "Libellé (français)",
+      "champ": "Champ {{rang}}",
+      "codeChamp": "Code du champ",
+      "libelleChamp": "Libellé du champ",
+      "type": "Type",
+      "choisir": "Choisir",
+      "types": {
+        "TEXTE": "Texte",
+        "NOMBRE": "Nombre",
+        "DATE": "Date",
+        "BOOLEEN": "Oui / non",
+        "LISTE": "Liste de valeurs"
+      },
+      "obligatoire": "Obligatoire",
+      "longueur": "Longueur maximale (texte)",
+      "minimum": "Minimum (nombre)",
+      "maximum": "Maximum (nombre)",
+      "catalogue": "Catalogue (liste)",
+      "retirerChamp": "Retirer le champ {{rang}}",
+      "ajouterChamp": "Ajouter un champ",
+      "enregistrer": "Enregistrer le formulaire",
+      "enregistrerBrouillon": "Enregistrer le brouillon",
+      "aucunCatalogue": "Aucun"
+    }
+  },
+  "evenement": {
+    "titre": "Événements",
+    "aucun": "Aucun événement pour ce patient.",
+    "saisir": "Saisir un événement",
+    "formulaire": "Formulaire",
+    "installation": "Installation",
+    "moment": "Moment",
+    "choisir": "Choisir",
+    "obligatoire": "(obligatoire)",
+    "oui": "Oui",
+    "non": "Non",
+    "aideNombre": "Nombre de {{minimum}} à {{maximum}}.",
+    "enregistrer": "Enregistrer l'événement",
+    "tableau": "Événements du patient, du plus récent au plus ancien",
+    "valeurs": "Valeurs",
+    "saisiPar": "Saisi par",
+    "versionDe": "{{formulaire}} (version {{version}})"
+  },
+  "notification": {
+    "titre": "Notifications courriel",
+    "explication": "Désignez qui est prévenu par courriel des événements à traiter. Le courriel ne contient qu'un lien vers la plateforme, où l'authentification et les permissions s'appliquent.",
+    "destinataires": "Destinataires par type",
+    "contenu": "Aucun renseignement de santé n'est transmis : ni nom, ni numéro de dossier, ni NAM.",
+    "enregistrer": "Enregistrer les destinataires",
+    "enregistres": "Destinataires enregistrés.",
+    "type": {
+      "ALERTE_PORTEUR": "Nouvelle alerte de porteur",
+      "MESSAGE_EN_EXCEPTION": "Message d'interface en exception"
+    },
+    "aide": {
+      "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte de porteur émise.",
+      "MESSAGE_EN_EXCEPTION": "Une adresse par ligne, au plus 20. Prévenues à chaque message HL7 mis en exception."
+    },
+    "statut": {
+      "EN_ATTENTE": "En attente",
+      "ENVOYEE": "Envoyée",
+      "ECHEC": "Échec"
+    },
+    "motif": {
+      "canal-non-configure": "Canal courriel non configuré",
+      "echec-passager": "Serveur courriel indisponible"
+    },
+    "boite": {
+      "titre": "Boîte d'envoi",
+      "tableau": "Notifications, de la plus récente à la plus ancienne",
+      "aucune": "Aucune notification préparée.",
+      "preparee": "Préparée le",
+      "type": "Type",
+      "destinataire": "Destinataire",
+      "statut": "Statut",
+      "tentatives": "Tentatives",
+      "motif": "Motif du dernier échec"
+    }
+  },
+  "retention": {
+    "titre": "Rétention des traces",
+    "explication": "Fixez combien de temps chaque catégorie de traces est conservée, selon la politique de gouvernance de votre organisation. Au-delà, la plateforme les détruit et le consigne.",
+    "durees": "Durées de conservation",
+    "sansDuree": "Une catégorie laissée vide n'est jamais détruite : aucune durée n'est fixée par défaut.",
+    "aide": "En jours, de {{minimum}} à {{maximum}}. Laissez vide pour conserver sans limite.",
+    "enregistrer": "Enregistrer les durées",
+    "enregistrees": "Durées enregistrées.",
+    "categorie": {
+      "TRACES_MESSAGES": "Traces des messages HL7 traités",
+      "NOTIFICATIONS": "Notifications envoyées ou en échec",
+      "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles"
+    },
+    "registre": {
+      "titre": "Registre des purges",
+      "tableau": "Purges, de la plus récente à la plus ancienne",
+      "aucune": "Aucune purge effectuée.",
+      "executeeLe": "Effectuée le",
+      "categorie": "Catégorie",
+      "avant": "Traces antérieures au",
+      "detruites": "Lignes détruites"
+    }
+  },
+  "portabilite": {
+    "titre": "Export complet des données",
+    "explication": "Obtenez toutes les données de votre organisation dans des formats ouverts : un fichier CSV par table et un manifeste des empreintes SHA-256, réunis dans une archive ZIP.",
+    "demande": {
+      "titre": "Exporter toutes les données",
+      "avertissement": "L'archive contient des renseignements de santé et les identifiants des patients en clair. Conservez-la dans un lieu protégé. Votre demande est consignée avant l'envoi.",
+      "motif": "Motif de l'export",
+      "aideMotif": "De 5 à 500 caractères ; il figure au registre des exports.",
+      "exporter": "Exporter l'archive",
+      "enCours": "Préparation de l'archive…"
+    },
+    "registre": {
+      "titre": "Registre des exports",
+      "tableau": "Exports, du plus récent au plus ancien",
+      "aucun": "Aucun export demandé.",
+      "demandeeLe": "Demandé le",
+      "acteur": "Demandé par",
+      "motif": "Motif"
     }
   }
 }

@@ -1,0 +1,37 @@
+import type { EvenementGateway } from "../evenement/application/port/EvenementGateway";
+import type { Evenement, FormulaireSaisie, InstallationEvenement, NouvelEvenement, Page } from "../evenement/domaine/modele/Evenement";
+import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
+
+/** Doublure des événements : formulaires et installations fixés par le test, mêmes refus par champ que l'API. */
+export class EvenementMemoire implements EvenementGateway {
+  formulaires: FormulaireSaisie[] = [];
+  installations: InstallationEvenement[] = [];
+  evenements: Evenement[] = [];
+  private compteur = 0;
+
+  listerFormulaires(): Promise<readonly FormulaireSaisie[]> {
+    return Promise.resolve([...this.formulaires]);
+  }
+
+  listerEvenements(_patient: string, page: number): Promise<Page<Evenement>> {
+    return Promise.resolve({ elements: [...this.evenements], page, totalPages: 1 });
+  }
+
+  saisir(_patient: string, nouvel: NouvelEvenement): Promise<string> {
+    const formulaire = this.formulaires.find((candidat) => candidat.id === nouvel.formulaireId);
+    const manquant = formulaire?.champs.find((champ) => champ.estObligatoire && (nouvel.valeurs[champ.code] ?? "").trim() === "");
+    if (manquant !== undefined) {
+      return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: `valeurs.${manquant.code}`, code: "evenement.valeur.requise" }]));
+    }
+    this.compteur += 1;
+    const id = `ev-${String(this.compteur)}`;
+    this.evenements = [{ id, formulaire: formulaire ?? null, version: formulaire?.version ?? 1, installationId: nouvel.installationId,
+      moment: nouvel.moment, valeurs: Object.fromEntries(Object.entries(nouvel.valeurs).filter(([, valeur]) => valeur !== "")),
+      valeursDeListe: {}, declarePar: "moi" }, ...this.evenements];
+    return Promise.resolve(id);
+  }
+
+  listerInstallations(): Promise<readonly InstallationEvenement[]> {
+    return Promise.resolve([...this.installations]);
+  }
+}

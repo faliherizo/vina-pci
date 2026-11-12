@@ -53,3 +53,23 @@ pci:
   chiffrement:
     cle-maitresse: ${PCI_CHIFFREMENT_CLE_MAITRESSE:}
     cle-empreinte: ${PCI_CHIFFREMENT_CLE_EMPREINTE:}
+  # Notifications courriel (MT-08 a) : adresse publique de l'application (liens des courriels), expéditeur, cadence. Le canal SMTP
+  # s'active par spring.mail.host (fourni par l'exploitation, secrets au coffre) ; sans hôte, les notifications échouent motivées.
+  notification:
+    adresse-application: ${PCI_ADRESSE_APPLICATION:}
+    expediteur: ${PCI_COURRIEL_EXPEDITEUR:}
+    expedition-active: ${PCI_NOTIFICATION_EXPEDITION_ACTIVE:true}
+    intervalle: ${PCI_NOTIFICATION_INTERVALLE:PT1M}
+  # Purge des catégories dont le tenant a fixé la durée (MT-08 b, ADR 0015) ; sans durée, rien n'est détruit.
+  retention:
+    purge-active: ${PCI_RETENTION_PURGE_ACTIVE:true}
+    intervalle: ${PCI_RETENTION_INTERVALLE:PT1H}
+  # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
+  sauvegardes:
+    retention: ${PCI_SAUVEGARDES_RETENTION:P35D}
+
+# Journal applicatif (MT-02 bis, règle 5) : JSON structuré ECS avec le contexte (correlation, locataire, utilisateur, operation).
+logging:
+  structured:
+    format:
+      console: ${PCI_JOURNAL_FORMAT:ecs}

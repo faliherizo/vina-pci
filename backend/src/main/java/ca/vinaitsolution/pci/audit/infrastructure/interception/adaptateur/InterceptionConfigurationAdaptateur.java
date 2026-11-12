@@ -61,7 +61,8 @@ public class InterceptionConfigurationAdaptateur {
         });
     }
 
-    private static Object poursuivre(ProceedingJoinPoint point) {
+    /** Une exception vérifiée inattendue (aucune commande n'en déclare) devient une erreur non vérifiée qui annule tout. */
+    static Object poursuivre(ProceedingJoinPoint point) {
         try {
             return point.proceed();
         } catch (RuntimeException | Error refus) {
