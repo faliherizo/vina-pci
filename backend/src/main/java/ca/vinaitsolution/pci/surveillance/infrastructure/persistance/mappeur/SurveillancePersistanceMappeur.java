@@ -2,10 +2,14 @@ package ca.vinaitsolution.pci.surveillance.infrastructure.persistance.mappeur;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.pci.surveillance.application.vue.CasVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CritereSaisiVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.DefinitionVue;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.ReglesWorkflow;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.Transition;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.WorkflowCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CodeDefinition;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Critere;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Criteres;
@@ -14,8 +18,8 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.Libelles;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.TypeCritere;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Version;
-import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.CasCandidatJpa;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.DefinitionJpa;
+import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.ParametresSurveillanceJpa;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.VersionDefinitionJpa;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
@@ -30,7 +34,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Agrégat Definition ⇄ entités JPA. Les critères sont stockés en JSON typé : un type fermé et ses paramètres, relus vers les
+ * Agrégats Definition et ParametresSurveillance ⇄ entités JPA. Les critères sont stockés en JSON typé : un type fermé et ses paramètres, relus vers les
  * types du domaine sans aucune interprétation d'expression (ADR de ST-03).
  */
 @Component
@@ -45,6 +49,13 @@ public class SurveillancePersistanceMappeur {
 
     /** Forme stockée d'un critère : type, valeurs de catalogue triées, seuil en heures. */
     record CritereJson(String type, List<UUID> valeurs, Integer heures) {
+    }
+
+    /** Forme stockée des règles du workflow : état initial et transitions triées. */
+    record ReglesJson(UUID etatInitial, List<TransitionJson> transitions) {
+    }
+
+    record TransitionJson(UUID depart, UUID arrivee) {
     }
 
     public SurveillancePersistanceMappeur(JsonMapper json) {
@@ -77,9 +88,30 @@ public class SurveillancePersistanceMappeur {
                         Optional.ofNullable(version.effetDu()), Optional.ofNullable(version.approbateur()))).toList());
     }
 
-    public static CasVue cas(CasCandidatJpa jpa) {
-        return new CasVue(jpa.id(), jpa.patientId(), Optional.ofNullable(jpa.installationId()),
-                new CasVue.Origine(jpa.definitionId(), jpa.numeroVersion(), jpa.resultatId()), jpa.detecteLe());
+    /** Paramètres ⇄ colonnes : catalogues désignés et règles du workflow en JSON typé (ST-02). */
+    public ParametresSurveillanceJpa versJpa(ParametresSurveillance parametres) {
+        WorkflowCas workflow = parametres.workflow();
+        return new ParametresSurveillanceJpa(parametres.locataire().valeur(), new ParametresSurveillanceJpa.Colonnes(
+                parametres.programmes().map(CatalogueRef::valeur).orElse(null), workflow.etats().map(CatalogueRef::valeur).orElse(null),
+                workflow.motifs().map(CatalogueRef::valeur).orElse(null), workflow.regles().map(regles -> json.writeValueAsString(
+                new ReglesJson(regles.etatInitial().valeur(), regles.transitions().stream()
+                        .map(transition -> new TransitionJson(transition.depart().valeur(), transition.arrivee().valeur()))
+                        .sorted(Comparator.comparing(TransitionJson::depart).thenComparing(TransitionJson::arrivee)).toList())))
+                        .orElse(null)));
+    }
+
+    public ParametresSurveillance parametres(LocataireId locataire, ParametresSurveillanceJpa jpa) {
+        ParametresSurveillanceJpa.Colonnes colonnes = jpa.colonnes();
+        return new ParametresSurveillance(locataire, catalogue(colonnes.catalogueProgrammesId()), new WorkflowCas(
+                catalogue(colonnes.catalogueEtatsId()), catalogue(colonnes.catalogueMotifsId()),
+                Optional.ofNullable(colonnes.reglesWorkflow()).map(texte -> json.readValue(texte, ReglesJson.class))
+                        .map(lues -> new ReglesWorkflow(new ValeurRef(lues.etatInitial()), lues.transitions().stream()
+                                .map(transition -> new Transition(new ValeurRef(transition.depart()),
+                                        new ValeurRef(transition.arrivee()))).collect(Collectors.toSet())))));
+    }
+
+    private static Optional<CatalogueRef> catalogue(UUID id) {
+        return Optional.ofNullable(id).map(CatalogueRef::new);
     }
 
     private Version version(VersionDefinitionJpa jpa) {

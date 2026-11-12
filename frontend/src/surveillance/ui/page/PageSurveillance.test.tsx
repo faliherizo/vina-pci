@@ -11,6 +11,9 @@ const CHEMIN = "/administration/surveillance";
 const valeur = (id: string, code: string, estEnVigueur = true) => ({ id, code, libelles: { "fr-CA": code }, estEnVigueur });
 const PARAMETRES: ParametresSurveillance = {
   catalogueProgrammesId: "k-prog",
+  workflow: { catalogueEtatsId: null, catalogueMotifsId: null, etatInitialId: null, transitions: [] },
+  etats: [],
+  motifs: [],
   catalogues: [{ id: "k-prog", code: "programme", libelles: { "fr-CA": "Programmes" } }],
   programmes: [valeur("p-sarm", "SARM"), valeur("p-ancien", "ANCIEN", false)],
   organismes: [valeur("o-sarm", "MRSA"), valeur("o-erv", "VRE")],

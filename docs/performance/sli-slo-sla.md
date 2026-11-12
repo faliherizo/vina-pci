@@ -93,7 +93,13 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/surveillance/definitions/{id}/versions/{numero}/simulation` | T1 | 5 s | à mesurer (ST-03, fin de semaine) — jusqu'à 10 000 résultats |
 | `GET /api/v1/surveillance/parametres` | L2 | 300 ms | à mesurer (ST-03, fin de semaine) |
 | `POST /api/v1/surveillance/parametres` | E1 | 500 ms | à mesurer (ST-03, fin de semaine) |
-| `GET /api/v1/surveillance/cas` | L2 | 300 ms | à mesurer (ST-03, fin de semaine) |
+| `GET /api/v1/surveillance/cas` | L2 | 300 ms | à mesurer (ST-03, ST-02, fin de semaine) — registre paginé, filtre patient |
+| `GET /api/v1/surveillance/cas/{id}` | L1 | 150 ms | à mesurer (ST-02, fin de semaine) — détail et ≤ 200 décisions |
+| `POST /api/v1/surveillance/cas` | E1 | 500 ms | à mesurer (ST-02, fin de semaine) — déclaration manuelle |
+| `POST /api/v1/surveillance/cas/{id}/correction` | E1 | 500 ms | à mesurer (ST-02, fin de semaine) |
+| `POST /api/v1/surveillance/cas/{id}/decisions` | E1 | 500 ms | à mesurer (ST-02, fin de semaine) — verrou de ligne |
+| `POST /api/v1/surveillance/parametres/workflow/catalogues` | E1 | 500 ms | à mesurer (ST-02, fin de semaine) |
+| `POST /api/v1/surveillance/parametres/workflow/regles` | E1 | 500 ms | à mesurer (ST-02, fin de semaine) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

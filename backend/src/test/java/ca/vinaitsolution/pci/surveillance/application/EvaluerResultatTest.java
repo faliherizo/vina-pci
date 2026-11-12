@@ -15,6 +15,7 @@ import ca.vinaitsolution.pci.surveillance.application.requete.ListerCasRequete;
 import ca.vinaitsolution.pci.surveillance.application.requete.SimulerVersionRequete;
 import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.ListerCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.SimulerVersionGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.vue.CasDetailVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.DefinitionVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.SimulationVue;
@@ -22,7 +23,10 @@ import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.DefinitionIntrouvable;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Critere;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Criteres;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.TypeCritere;
@@ -80,11 +84,14 @@ class EvaluerResultatTest {
 
         // Assert
         assertThat(memoire.cas()).singleElement().satisfies(cas -> {
-            assertThat(cas.sujet().patient().valeur()).isEqualTo(patient);
-            assertThat(cas.sujet().installation()).contains(new InstallationRef(hull));
-            assertThat(cas.origine()).isEqualTo(new Evaluation.Application(definition.id(), 1,
+            assertThat(cas.identite().patient().valeur()).isEqualTo(patient);
+            assertThat(cas.constat().installation()).contains(new InstallationRef(hull));
+            assertThat(cas.constat().programme()).isEqualTo(SurveillanceFabrique.PROGRAMME);
+            assertThat(cas.constat().debut()).isEqualTo(recu.preleveLe().toLocalDate());
+            assertThat(cas.application()).contains(new Evaluation.Application(definition.id(), 1,
                     new ResultatRef(recu.resultat())));
-            assertThat(cas.detecteLe()).isEqualTo(MAINTENANT);
+            assertThat(cas.signalement().signaleLe()).isEqualTo(MAINTENANT);
+            assertThat(cas.suivi()).isEqualTo(Cas.Suivi.INITIAL);
         });
         assertThat(memoire.evaluations()).singleElement().satisfies(trace -> {
             assertThat(trace.estSatisfaite()).isTrue();
@@ -141,7 +148,7 @@ class EvaluerResultatTest {
         evaluation.traiter(new EvaluerResultatCommande(locataire, resultat(72, Optional.empty())));
 
         // Assert
-        assertThat(memoire.cas()).singleElement().extracting(cas -> cas.sujet().installation()).isEqualTo(Optional.empty());
+        assertThat(memoire.cas()).singleElement().extracting(cas -> cas.constat().installation()).isEqualTo(Optional.empty());
     }
 
     @Test
@@ -199,14 +206,16 @@ class EvaluerResultatTest {
     @Test
     void doitTransmettreLaPorteeDeLUtilisateurALaLecture() {
         // Arrange
-        AtomicReference<Optional<Set<InstallationRef>>> transmise = new AtomicReference<>();
+        AtomicReference<SurveillanceLecture.FiltreCas> transmise = new AtomicReference<>();
+        UUID choisi = UUID.randomUUID();
         ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(transmise), permission -> Optional.of(Set.of(hull)));
 
         // Act
-        liste.traiter(new ListerCasRequete(locataire, new Pagination(1, 20)));
+        liste.traiter(new ListerCasRequete(locataire, Optional.of(choisi), new Pagination(1, 20)));
 
         // Assert
-        assertThat(transmise.get()).contains(Set.of(new InstallationRef(hull)));
+        assertThat(transmise.get()).isEqualTo(new SurveillanceLecture.FiltreCas(Optional.of(Set.of(new InstallationRef(hull))),
+                Optional.of(new PatientRef(choisi))));
     }
 
     private ResultatHistoriqueVue resultat(long heuresApresAdmission, Optional<UUID> sejourDuResultat) {
@@ -247,7 +256,7 @@ class EvaluerResultatTest {
     }
 
     /** Lecture qui retient la portée reçue. */
-    private record LectureObservee(AtomicReference<Optional<Set<InstallationRef>>> transmise) implements SurveillanceLecture {
+    private record LectureObservee(AtomicReference<SurveillanceLecture.FiltreCas> transmise) implements SurveillanceLecture {
 
         @Override
         public List<DefinitionVue> definitions(LocataireId locataire) {
@@ -255,9 +264,14 @@ class EvaluerResultatTest {
         }
 
         @Override
-        public Page<CasVue> cas(LocataireId locataire, Optional<Set<InstallationRef>> visibles, Pagination pagination) {
-            transmise.set(visibles);
+        public Page<CasVue> cas(LocataireId locataire, FiltreCas filtre, Pagination pagination) {
+            transmise.set(filtre);
             return new Page<>(List.of(), 1, 20, 0);
+        }
+
+        @Override
+        public Optional<CasDetailVue> cas(LocataireId locataire, CasId cas) {
+            return Optional.empty();
         }
     }
 }

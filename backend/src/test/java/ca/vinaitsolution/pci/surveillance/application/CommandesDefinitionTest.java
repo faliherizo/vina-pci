@@ -21,6 +21,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.AutoApprobation;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.DefinitionIntrouvable;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.WorkflowCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Critere;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DefinitionId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
@@ -74,7 +75,7 @@ class CommandesDefinitionTest {
         voisins.valeur(organismes, sarm, true);
         voisins.valeur(specimens, hemoculture, true);
         voisins.laboratoire(organismes, specimens);
-        memoire.enregistrer(new ParametresSurveillance(locataire, Optional.of(new CatalogueRef(programmes))));
+        memoire.enregistrer(new ParametresSurveillance(locataire, Optional.of(new CatalogueRef(programmes)), WorkflowCas.vide()));
     }
 
     @Test
@@ -229,8 +230,8 @@ class CommandesDefinitionTest {
         // Assert
         assertThat(vue.catalogueProgrammesId()).contains(programmes);
         assertThat(vue.valeurs().programmes()).extracting(valeur -> valeur.id()).containsExactly(programme, programmeRetire);
-        assertThat(vue.valeurs().organismes()).extracting(valeur -> valeur.id()).containsExactly(sarm);
-        assertThat(vue.valeurs().specimens()).extracting(valeur -> valeur.id()).containsExactly(hemoculture);
+        assertThat(vue.valeurs().laboratoire().organismes()).extracting(valeur -> valeur.id()).containsExactly(sarm);
+        assertThat(vue.valeurs().laboratoire().specimens()).extracting(valeur -> valeur.id()).containsExactly(hemoculture);
         assertThat(vue.catalogues()).hasSize(3);
     }
 
@@ -246,7 +247,8 @@ class CommandesDefinitionTest {
 
         // Assert
         assertThat(vue.catalogueProgrammesId()).isEmpty();
-        assertThat(vue.valeurs()).isEqualTo(new ParametresSurveillanceVue.Valeurs(List.of(), List.of(), List.of()));
+        assertThat(vue.valeurs()).isEqualTo(new ParametresSurveillanceVue.Valeurs(List.of(),
+                new ParametresSurveillanceVue.Laboratoire(List.of(), List.of()), new ParametresSurveillanceVue.Workflow(List.of(), List.of())));
     }
 
     @Test

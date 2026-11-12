@@ -1,0 +1,66 @@
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import type { Cas, InstallationCas, ParametresSurveillance } from "../../domaine/modele/Surveillance";
+import { etatCourant, libelleValeur } from "../../domaine/regle/workflow";
+
+/** Action proposée sur une ligne (ouvrir, corriger) ; `null` : aucune. */
+export interface ActionCas {
+  readonly libelle: string;
+  readonly onActiver: () => void;
+}
+
+interface Proprietes {
+  readonly titre: string;
+  readonly cas: readonly Cas[];
+  readonly parametres: ParametresSurveillance;
+  readonly installations: readonly InstallationCas[];
+  readonly action: (cas: Cas, programme: string) => ActionCas | null;
+  readonly avecFiche: boolean;
+}
+
+type ProprietesLigne = Omit<Proprietes, "titre" | "cas"> & { readonly cas: Cas };
+
+function LigneCas({ cas, parametres, installations, action, avecFiche }: ProprietesLigne) {
+  const { t, i18n } = useTranslation();
+  const moment = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
+  const programme = libelleValeur(parametres.programmes, cas.programmeId, i18n.language);
+  const etat = etatCourant(cas, parametres.workflow);
+  const proposee = action(cas, programme);
+  return (
+    <tr>
+      <td>{moment.format(new Date(cas.signaleLe))}</td>
+      <td>{cas.debut}</td>
+      <td>{programme}</td>
+      <td>{installations.find((installation) => installation.id === cas.installationId)?.code ?? t("surveillance.cas.sansInstallation")}</td>
+      <td>{cas.origine.nature === "detection" ? t("surveillance.cas.origine.detection", { numero: cas.origine.numeroVersion })
+        : t("surveillance.cas.origine.declaration", { auteur: cas.origine.auteur })}</td>
+      <td>{etat === null ? t("surveillance.cas.etatInconnu") : libelleValeur(parametres.etats, etat, i18n.language)}</td>
+      <td>
+        {proposee !== null && <button type="button" onClick={proposee.onActiver}>{proposee.libelle}</button>}
+        {avecFiche && <Link to={`/patients/${encodeURIComponent(cas.patientId)}`}>{t("surveillance.cas.action.fiche")}</Link>}
+      </td>
+    </tr>
+  );
+}
+
+/** Cas d'une page du registre, libellés avec les valeurs des catalogues désignés ; l'état sans décision est l'état initial. */
+export function TableauCas({ titre, cas, ...autres }: Proprietes) {
+  const { t } = useTranslation();
+  return (
+    <table>
+      <caption>{titre}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t("surveillance.cas.colonne.signaleLe")}</th>
+          <th scope="col">{t("surveillance.cas.colonne.debut")}</th>
+          <th scope="col">{t("surveillance.cas.colonne.programme")}</th>
+          <th scope="col">{t("surveillance.cas.colonne.installation")}</th>
+          <th scope="col">{t("surveillance.cas.colonne.origine")}</th>
+          <th scope="col">{t("surveillance.cas.colonne.etat")}</th>
+          <th scope="col">{t("surveillance.cas.colonne.actions")}</th>
+        </tr>
+      </thead>
+      <tbody>{cas.map((ligne) => <LigneCas key={ligne.id} cas={ligne} {...autres} />)}</tbody>
+    </table>
+  );
+}

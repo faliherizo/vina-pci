@@ -1,5 +1,7 @@
-import type { Critere, Definition, NouvelleDefinition, ParametresSurveillance } from "../../domaine/modele/Surveillance";
-import type { CritereDto, DefinitionDto, ParametresSurveillanceDto } from "../dto/SurveillanceDto";
+import type {
+  Cas, ChoixDecision, Critere, Definition, DetailCas, NouvelleDefinition, ParametresSurveillance, SaisieCas,
+} from "../../domaine/modele/Surveillance";
+import type { CasDto, CritereDto, DefinitionDto, DetailCasDto, ParametresSurveillanceDto } from "../dto/SurveillanceDto";
 
 export function versDefinition(dto: DefinitionDto): Definition {
   return { ...dto, versions: dto.versions.map((version) => ({ numero: version.numero, auteur: version.auteur,
@@ -8,7 +10,36 @@ export function versDefinition(dto: DefinitionDto): Definition {
 }
 
 export function versParametres(dto: ParametresSurveillanceDto): ParametresSurveillance {
-  return { ...dto, catalogueProgrammesId: dto.catalogueProgrammesId ?? null };
+  return { catalogueProgrammesId: dto.catalogueProgrammesId ?? null, catalogues: dto.catalogues, ...dto.valeurs,
+    workflow: { catalogueEtatsId: dto.workflow.catalogueEtatsId ?? null, catalogueMotifsId: dto.workflow.catalogueMotifsId ?? null,
+      etatInitialId: dto.workflow.etatInitialId ?? null, transitions: dto.workflow.transitions } };
+}
+
+/** Un cas sans détection est déclaré : son auteur est alors toujours renseigné par l'API. */
+export function versCas(dto: CasDto): Cas {
+  return { id: dto.id, patientId: dto.patientId, programmeId: dto.programmeId, installationId: dto.installationId ?? null,
+    debut: dto.debut, signaleLe: dto.signaleLe, etatId: dto.etatId ?? null, version: dto.version,
+    origine: dto.detection == null ? { nature: "declaration", auteur: dto.declarePar ?? "" }
+      : { nature: "detection", numeroVersion: dto.detection.numeroVersion } };
+}
+
+export function versDetailCas(dto: DetailCasDto): DetailCas {
+  return { cas: versCas(dto.cas), decisions: dto.decisions.map((decision) => ({ ...decision,
+    numeroVersion: decision.numeroVersion ?? null })) };
+}
+
+/** Une valeur non choisie n'est pas transmise : l'API la refuse sur son champ. */
+export function versDemandeSaisie(saisie: SaisieCas): Readonly<Record<string, string>> {
+  return Object.fromEntries(Object.entries({ programmeId: saisie.programmeId, installationId: saisie.installationId,
+    debut: saisie.debut }).filter(([, valeur]) => valeur !== ""));
+}
+
+export function versDemandeDecision(version: number, choix: ChoixDecision): Readonly<Record<string, unknown>> {
+  return { version, ...versDemandeSaisieChoix(choix) };
+}
+
+function versDemandeSaisieChoix(choix: ChoixDecision): Readonly<Record<string, string>> {
+  return Object.fromEntries(Object.entries(choix).filter(([, valeur]) => valeur !== ""));
 }
 
 /** Le libellé saisi devient le libellé fr-CA ; un programme non choisi n'est pas transmis (400 sur `programmeId`). */

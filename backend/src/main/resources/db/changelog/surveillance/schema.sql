@@ -100,3 +100,77 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON surveillance.version_definition TO ${rol
 GRANT SELECT, INSERT ON surveillance.evaluation, surveillance.cas TO ${role_application};
 --rollback REVOKE ALL ON surveillance.parametres, surveillance.definition, surveillance.version_definition, surveillance.evaluation, surveillance.cas FROM ${role_application};
 --rollback REVOKE USAGE ON SCHEMA surveillance FROM ${role_application};
+
+--changeset pci:surveillance:003-validation-des-cas
+-- ST-02 : un cas est détecté (ST-03) ou déclaré ; il porte son programme, sa date de début, son état (vide : état initial du
+-- workflow en vigueur) et une version pour le verrou optimiste. Les décisions sont en ajout seul. Le workflow minimal du tenant
+-- (catalogues désignés, état initial, transitions) est stocké dans ses paramètres. Les cas existants reçoivent le programme de
+-- leur définition et, à défaut de date de prélèvement conservée, la date de leur détection comme date de début.
+ALTER TABLE surveillance.cas RENAME COLUMN detecte_le TO signale_le;
+ALTER TABLE surveillance.cas ADD COLUMN programme_id UUID;
+ALTER TABLE surveillance.cas ADD COLUMN debut DATE;
+ALTER TABLE surveillance.cas ADD COLUMN declare_par VARCHAR(255);
+ALTER TABLE surveillance.cas ADD COLUMN etat_id UUID;
+ALTER TABLE surveillance.cas ADD COLUMN version INTEGER NOT NULL DEFAULT 0;
+UPDATE surveillance.cas c SET programme_id = d.programme_id, debut = c.signale_le::date
+FROM surveillance.definition d WHERE d.locataire_id = c.locataire_id AND d.id = c.definition_id;
+ALTER TABLE surveillance.cas ALTER COLUMN programme_id SET NOT NULL;
+ALTER TABLE surveillance.cas ALTER COLUMN debut SET NOT NULL;
+ALTER TABLE surveillance.cas ALTER COLUMN definition_id DROP NOT NULL;
+ALTER TABLE surveillance.cas ALTER COLUMN numero_version DROP NOT NULL;
+ALTER TABLE surveillance.cas ALTER COLUMN resultat_id DROP NOT NULL;
+ALTER TABLE surveillance.cas ADD CONSTRAINT cas_origine_ck CHECK (
+    (declare_par IS NULL AND definition_id IS NOT NULL AND numero_version IS NOT NULL AND resultat_id IS NOT NULL)
+    OR (declare_par IS NOT NULL AND definition_id IS NULL AND numero_version IS NULL AND resultat_id IS NULL));
+ALTER TABLE surveillance.cas ADD CONSTRAINT cas_version_ck CHECK (version >= 0);
+DROP INDEX surveillance.cas_detection_ix;
+CREATE INDEX cas_signalement_ix ON surveillance.cas (locataire_id, signale_le DESC);
+CREATE INDEX cas_patient_ix ON surveillance.cas (locataire_id, patient_id);
+CREATE TABLE surveillance.decision_cas (
+    locataire_id   UUID         NOT NULL,
+    id             UUID         NOT NULL,
+    cas_id         UUID         NOT NULL,
+    etat_depart    UUID         NOT NULL,
+    etat_arrivee   UUID         NOT NULL,
+    motif_id       UUID         NOT NULL,
+    auteur         VARCHAR(255) NOT NULL,
+    decide_le      TIMESTAMPTZ  NOT NULL,
+    definition_id  UUID,
+    numero_version INTEGER,
+    CONSTRAINT decision_cas_pk PRIMARY KEY (locataire_id, id),
+    CONSTRAINT decision_cas_fk FOREIGN KEY (locataire_id, cas_id) REFERENCES surveillance.cas (locataire_id, id),
+    CONSTRAINT decision_cas_transition_ck CHECK (etat_depart <> etat_arrivee)
+);
+CREATE INDEX decision_cas_ix ON surveillance.decision_cas (locataire_id, cas_id, decide_le);
+ALTER TABLE surveillance.decision_cas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE surveillance.decision_cas FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON surveillance.decision_cas
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE surveillance.parametres ADD COLUMN catalogue_etats_id UUID;
+ALTER TABLE surveillance.parametres ADD COLUMN catalogue_motifs_id UUID;
+ALTER TABLE surveillance.parametres ADD COLUMN regles_workflow JSONB;
+-- Un cas se corrige et se décide (UPDATE) ; ses décisions sont en ajout seul (EF-018).
+GRANT UPDATE ON surveillance.cas TO ${role_application};
+GRANT SELECT, INSERT ON surveillance.decision_cas TO ${role_application};
+--rollback REVOKE ALL ON surveillance.decision_cas FROM ${role_application};
+--rollback REVOKE UPDATE ON surveillance.cas FROM ${role_application};
+--rollback ALTER TABLE surveillance.parametres DROP COLUMN regles_workflow;
+--rollback ALTER TABLE surveillance.parametres DROP COLUMN catalogue_motifs_id;
+--rollback ALTER TABLE surveillance.parametres DROP COLUMN catalogue_etats_id;
+--rollback DROP TABLE surveillance.decision_cas;
+--rollback DROP INDEX surveillance.cas_patient_ix;
+--rollback DROP INDEX surveillance.cas_signalement_ix;
+--rollback CREATE INDEX cas_detection_ix ON surveillance.cas (locataire_id, signale_le DESC);
+--rollback ALTER TABLE surveillance.cas DROP CONSTRAINT cas_version_ck;
+--rollback ALTER TABLE surveillance.cas DROP CONSTRAINT cas_origine_ck;
+--rollback DELETE FROM surveillance.cas WHERE declare_par IS NOT NULL;
+--rollback ALTER TABLE surveillance.cas ALTER COLUMN resultat_id SET NOT NULL;
+--rollback ALTER TABLE surveillance.cas ALTER COLUMN numero_version SET NOT NULL;
+--rollback ALTER TABLE surveillance.cas ALTER COLUMN definition_id SET NOT NULL;
+--rollback ALTER TABLE surveillance.cas DROP COLUMN version;
+--rollback ALTER TABLE surveillance.cas DROP COLUMN etat_id;
+--rollback ALTER TABLE surveillance.cas DROP COLUMN declare_par;
+--rollback ALTER TABLE surveillance.cas DROP COLUMN debut;
+--rollback ALTER TABLE surveillance.cas DROP COLUMN programme_id;
+--rollback ALTER TABLE surveillance.cas RENAME COLUMN signale_le TO detecte_le;

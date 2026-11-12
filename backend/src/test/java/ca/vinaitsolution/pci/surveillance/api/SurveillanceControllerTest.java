@@ -82,9 +82,12 @@ class SurveillanceControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
-                .andExpect(jsonPath("$.elements[0].definitionId").value(definition))
-                .andExpect(jsonPath("$.elements[0].numeroVersion").value(1))
-                .andExpect(jsonPath("$.elements[0].installationId").value(installation));
+                .andExpect(jsonPath("$.elements[0].detection.definitionId").value(definition))
+                .andExpect(jsonPath("$.elements[0].detection.numeroVersion").value(1))
+                .andExpect(jsonPath("$.elements[0].installationId").value(installation))
+                .andExpect(jsonPath("$.elements[0].debut").value(ADMISSION.plusHours(72).toLocalDate().toString()))
+                .andExpect(jsonPath("$.elements[0].etatId").doesNotExist())
+                .andExpect(jsonPath("$.elements[0].version").value(0));
         assertThat(proprietaire().sql("SELECT est_satisfaite, criteres_satisfaits::text FROM surveillance.evaluation "
                 + "WHERE locataire_id = :locataire").param("locataire", locataire)
                 .query((ligne, rang) -> ligne.getBoolean(1) + " " + ligne.getString(2)).list())
@@ -162,9 +165,10 @@ class SurveillanceControllerTest extends IntegrationPostgres {
         ResultActions reponse = lire(administrateur, "/api/v1/surveillance/parametres");
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.organismes[0].id").value(sarm))
-                .andExpect(jsonPath("$.specimens[0].id").value(hemoculture))
-                .andExpect(jsonPath("$.programmes[0].code").value("SARM"));
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.valeurs.organismes[0].id").value(sarm))
+                .andExpect(jsonPath("$.valeurs.specimens[0].id").value(hemoculture))
+                .andExpect(jsonPath("$.valeurs.programmes[0].code").value("SARM"))
+                .andExpect(jsonPath("$.workflow.etatInitialId").doesNotExist());
     }
 
     @Test

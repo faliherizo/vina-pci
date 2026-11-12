@@ -8,14 +8,32 @@ const DEFINITION = { id: "d/1", code: "sarm", libelles: { "fr-CA": "SARM" }, pro
     auteur: "a", effetDu: "2026-01-01", approbateur: "b" },
   { numero: 2, criteres: [{ type: "SPECIMEN", valeurs: ["s"], heures: null }], auteur: "a" }] };
 
+const PARAMETRES = { catalogues: [], workflow: { transitions: [] }, valeurs: { programmes: [], organismes: [], specimens: [],
+  etats: [], motifs: [] } };
+const DETECTE = { id: "c-0", patientId: "p", programmeId: "g", debut: "2026-03-01", signaleLe: "2026-03-02T13:00:00Z",
+  detection: { definitionId: "d", numeroVersion: 2, resultatId: "r" }, version: 0 };
+const DECLARE = { id: "c/1", patientId: "p", programmeId: "g", installationId: "i-1", debut: "2026-03-01",
+  signaleLe: "2026-03-02T13:00:00Z", detection: null, declarePar: "moi", etatId: "e1", version: 2 };
+
 function gateway() {
   const http = new ClientHttpFactice({
     [`${RACINE}/definitions`]: (corps?: unknown) => (corps === undefined ? [DEFINITION] : { id: "d-2" }),
     [`${RACINE}/definitions/d%2F1/versions`]: () => ({ numero: 2 }),
     [`${RACINE}/definitions/d%2F1/publication`]: () => ({ numero: 2, effetDu: "2026-03-01" }),
     [`${RACINE}/definitions/d%2F1/versions/2/simulation?jours=30`]: () => ({ resultatsEvalues: 10, candidats: 2, estTronquee: false }),
-    [`${RACINE}/parametres`]: (corps?: unknown) => (corps === undefined ? { catalogues: [], programmes: [], organismes: [],
-      specimens: [] } : undefined),
+    [`${RACINE}/parametres`]: (corps?: unknown) => (corps === undefined ? PARAMETRES : undefined),
+    [`${RACINE}/parametres/workflow/catalogues`]: () => undefined,
+    [`${RACINE}/parametres/workflow/regles`]: () => undefined,
+    [`${RACINE}/cas?page=1&taille=20`]: () => ({ elements: [DETECTE, DECLARE], page: 1, totalPages: 1 }),
+    [`${RACINE}/cas?page=2&taille=20&patientId=p%2F1`]: () => ({ elements: [], page: 2, totalPages: 1 }),
+    [`${RACINE}/cas/c%2F1`]: () => ({ cas: DECLARE, decisions: [{ id: "x", departId: "e1", arriveeId: "e2", motifId: "m",
+      auteur: "moi", decideLe: "2026-11-11T15:00:00Z" }, { id: "y", departId: "e2", arriveeId: "e1", motifId: "m", auteur: "moi",
+      decideLe: "2026-11-11T16:00:00Z", numeroVersion: 3 }] }),
+    [`${RACINE}/cas`]: () => ({ id: "c-9" }),
+    [`${RACINE}/cas/c%2F1/correction`]: () => undefined,
+    [`${RACINE}/cas/c%2F1/decisions`]: () => undefined,
+    "/api/v1/installations": () => [{ id: "i-1", code: "HULL", nom: "Hull", estActive: true },
+      { id: "i-2", code: "VIEUX", nom: "Fermé", estActive: false }],
   });
   return { http, surveillance: new SurveillanceGatewayHttp(http) };
 }
@@ -114,5 +132,122 @@ describe("SurveillanceGatewayHttp", () => {
 
     // Assert
     expect(http.appels.at(-1)?.corps).toEqual(corps);
+  });
+
+  it("lit le workflow non configuré en null", async () => {
+    // Arrange
+    const { surveillance } = gateway();
+
+    // Act
+    const parametres = await surveillance.lireParametres();
+
+    // Assert
+    expect(parametres.workflow).toEqual({ catalogueEtatsId: null, catalogueMotifsId: null, etatInitialId: null, transitions: [] });
+  });
+
+  it.each([["k-e", "k-m", { catalogueEtatsId: "k-e", catalogueMotifsId: "k-m" }], [null, null, {}]])(
+    "désigne les catalogues du workflow %s et %s", async (etats, motifs, corps) => {
+      // Arrange
+      const { http, surveillance } = gateway();
+
+      // Act
+      await surveillance.designerCataloguesWorkflow(etats, motifs);
+
+      // Assert
+      expect(http.appels.at(-1)?.corps).toEqual(corps);
+    });
+
+  it.each([["e1", { etatInitialId: "e1", transitions: [{ departId: "e1", arriveeId: "e2" }] }],
+    ["", { transitions: [{ departId: "e1", arriveeId: "e2" }] }]])("définit les règles avec l'état initial « %s »",
+    async (initial, corps) => {
+      // Arrange
+      const { http, surveillance } = gateway();
+
+      // Act
+      await surveillance.definirRegles(initial, [{ departId: "e1", arriveeId: "e2" }]);
+
+      // Assert
+      expect(http.appels.at(-1)?.corps).toEqual(corps);
+    });
+
+  it("lit le registre en distinguant détection et déclaration", async () => {
+    // Arrange
+    const { surveillance } = gateway();
+
+    // Act
+    const page = await surveillance.listerCas(1, null);
+
+    // Assert
+    expect(page.elements.map((cas) => [cas.origine, cas.installationId, cas.etatId])).toEqual([
+      [{ nature: "detection", numeroVersion: 2 }, null, null], [{ nature: "declaration", auteur: "moi" }, "i-1", "e1"]]);
+  });
+
+  it("filtre le registre par patient", async () => {
+    // Arrange
+    const { surveillance } = gateway();
+
+    // Act
+    const page = await surveillance.listerCas(2, "p/1");
+
+    // Assert
+    expect(page).toEqual({ elements: [], page: 2, totalPages: 1 });
+  });
+
+  it("lit un cas et son historique", async () => {
+    // Arrange
+    const { surveillance } = gateway();
+
+    // Act
+    const detail = await surveillance.lireCas("c/1");
+
+    // Assert
+    expect(detail.decisions.map((decision) => decision.numeroVersion)).toEqual([null, 3]);
+    expect(detail.cas.version).toBe(2);
+  });
+
+  it("déclare un cas sans transmettre les champs vides", async () => {
+    // Arrange
+    const { http, surveillance } = gateway();
+
+    // Act
+    const id = await surveillance.declarerCas("p", { programmeId: "g", installationId: "", debut: "2026-03-01" });
+
+    // Assert
+    expect(id).toBe("c-9");
+    expect(http.appels.at(-1)?.corps).toEqual({ patientId: "p", programmeId: "g", debut: "2026-03-01" });
+  });
+
+  it("corrige un cas en rappelant sa version", async () => {
+    // Arrange
+    const { http, surveillance } = gateway();
+
+    // Act
+    await surveillance.corrigerCas("c/1", 2, { programmeId: "g", installationId: "i-1", debut: "2026-03-01" });
+
+    // Assert
+    expect(http.appels.at(-1)).toEqual({ chemin: `${RACINE}/cas/c%2F1/correction`,
+      corps: { version: 2, programmeId: "g", installationId: "i-1", debut: "2026-03-01" } });
+  });
+
+  it("décide en rappelant la version, sans motif non choisi", async () => {
+    // Arrange
+    const { http, surveillance } = gateway();
+
+    // Act
+    await surveillance.deciderCas("c/1", 2, { etatId: "e2", motifId: "" });
+
+    // Assert
+    expect(http.appels.at(-1)?.corps).toEqual({ version: 2, etatId: "e2" });
+  });
+
+  it("ne propose que les installations actives", async () => {
+    // Arrange
+    const { surveillance } = gateway();
+
+    // Act
+    const installations = await surveillance.listerInstallations();
+
+    // Assert
+    expect(installations).toEqual([{ id: "i-1", code: "HULL", nom: "Hull" }]);
   });
 });

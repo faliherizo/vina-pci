@@ -1,0 +1,35 @@
+package ca.vinaitsolution.pci.surveillance.infrastructure.persistance.depot;
+
+import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.CasJpa;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+
+import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Spring Data JPA (ADR 0009) : requêtes dérivées toujours filtrées par tenant ; la RLS reste le second rideau. */
+public interface CasDepot extends JpaRepository<CasJpa, UUID> {
+
+    boolean existsByLocataireIdAndDefinitionIdAndResultatId(UUID locataireId, UUID definitionId, UUID resultatId);
+
+    Optional<CasJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
+
+    /** Verrou de ligne (SELECT … FOR UPDATE) : la version est comparée sans écriture concurrente possible (CA-4). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<CasJpa> findForUpdateByLocataireIdAndId(UUID locataireId, UUID id);
+
+    Page<CasJpa> findByLocataireIdOrderBySignaleLeDescIdAsc(UUID locataireId, Pageable pagination);
+
+    Page<CasJpa> findByLocataireIdAndPatientIdOrderBySignaleLeDescIdAsc(UUID locataireId, UUID patientId, Pageable pagination);
+
+    Page<CasJpa> findByLocataireIdAndInstallationIdInOrderBySignaleLeDescIdAsc(UUID locataireId, Collection<UUID> installations,
+                                                                               Pageable pagination);
+
+    Page<CasJpa> findByLocataireIdAndPatientIdAndInstallationIdInOrderBySignaleLeDescIdAsc(UUID locataireId, UUID patientId,
+                                                                                           Collection<UUID> installations,
+                                                                                           Pageable pagination);
+}

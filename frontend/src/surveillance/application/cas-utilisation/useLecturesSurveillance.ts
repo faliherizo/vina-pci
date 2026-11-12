@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Definition, ParametresSurveillance } from "../../domaine/modele/Surveillance";
+import type { Definition, DetailCas, InstallationCas, PageCas, ParametresSurveillance } from "../../domaine/modele/Surveillance";
 import { clesSurveillance } from "../cle/clesSurveillance";
 import { useSurveillanceGateway } from "./useSurveillanceGateway";
 
@@ -14,4 +14,22 @@ export function useParametresSurveillance(): UseQueryResult<ParametresSurveillan
   const gateway = useSurveillanceGateway();
   const session = useSession();
   return useQuery({ queryKey: clesSurveillance.parametres(session.locataire()), queryFn: () => gateway.lireParametres() });
+}
+
+export function usePageCas(page: number, patient: string | null): UseQueryResult<PageCas> {
+  const gateway = useSurveillanceGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesSurveillance.page(session.locataire(), page, patient), queryFn: () => gateway.listerCas(page, patient) });
+}
+
+export function useDetailCas(id: string): UseQueryResult<DetailCas> {
+  const gateway = useSurveillanceGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesSurveillance.detail(session.locataire(), id), queryFn: () => gateway.lireCas(id) });
+}
+
+export function useInstallationsCas(): UseQueryResult<readonly InstallationCas[]> {
+  const gateway = useSurveillanceGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesSurveillance.installations(session.locataire()), queryFn: () => gateway.listerInstallations() });
 }

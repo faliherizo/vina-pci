@@ -1,15 +1,18 @@
 package ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa;
 
-import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.UUID;
 
-/** Entité JPA de {@code surveillance.parametres} : une ligne par tenant, clé = tenant. */
+/**
+ * Entité JPA de {@code surveillance.parametres} : une ligne par tenant, clé = tenant. Les règles du workflow (état initial,
+ * transitions) sont du JSON typé, sérialisé par le mappeur.
+ */
 @Entity
 @Table(schema = "surveillance", name = "parametres")
 public class ParametresSurveillanceJpa {
@@ -21,15 +24,32 @@ public class ParametresSurveillanceJpa {
     @Column(name = "catalogue_programmes_id")
     private UUID catalogueProgrammesId;
 
+    @Column(name = "catalogue_etats_id")
+    private UUID catalogueEtatsId;
+
+    @Column(name = "catalogue_motifs_id")
+    private UUID catalogueMotifsId;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "regles_workflow")
+    private String reglesWorkflow;
+
+    /** Catalogues désignés (nuls : aucun) et règles sérialisées (nulles : aucune). */
+    public record Colonnes(UUID catalogueProgrammesId, UUID catalogueEtatsId, UUID catalogueMotifsId, String reglesWorkflow) {
+    }
+
     protected ParametresSurveillanceJpa() {
     }
 
-    public ParametresSurveillanceJpa(ParametresSurveillance parametres) {
-        this.locataireId = parametres.locataire().valeur();
-        this.catalogueProgrammesId = parametres.programmes().map(CatalogueRef::valeur).orElse(null);
+    public ParametresSurveillanceJpa(UUID locataireId, Colonnes colonnes) {
+        this.locataireId = locataireId;
+        this.catalogueProgrammesId = colonnes.catalogueProgrammesId();
+        this.catalogueEtatsId = colonnes.catalogueEtatsId();
+        this.catalogueMotifsId = colonnes.catalogueMotifsId();
+        this.reglesWorkflow = colonnes.reglesWorkflow();
     }
 
-    public UUID catalogueProgrammesId() {
-        return catalogueProgrammesId;
+    public Colonnes colonnes() {
+        return new Colonnes(catalogueProgrammesId, catalogueEtatsId, catalogueMotifsId, reglesWorkflow);
     }
 }

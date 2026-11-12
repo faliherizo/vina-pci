@@ -6,6 +6,20 @@ import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
 import ca.vinaitsolution.pci.laboratoire.application.port.HistoriqueResultats;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
+import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ContexteCasGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ControleSaisieCasGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.CorrigerCasGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DeciderCasGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DeclarerCasGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DefinirReglesWorkflowGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DesignerCataloguesWorkflowGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ValeursDesigneesGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.LireCasGestionnaire;
+import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.adaptateur.SurveillanceLectureAdaptateur;
+import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.depot.CasDepot;
+import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.depot.DecisionCasDepot;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.CreerDefinitionGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DesignerParametresSurveillanceGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.EvaluerResultatGestionnaire;
@@ -96,6 +110,68 @@ public class ConfigurationSurveillance {
     @Bean
     ListerDefinitionsGestionnaire listerDefinitionsGestionnaire(SurveillanceLecture lecture) {
         return new ListerDefinitionsGestionnaire(lecture);
+    }
+
+    @Bean
+    ValeursDesigneesGestionnaire valeursDesigneesGestionnaire(ValeursCatalogue catalogues) {
+        return new ValeursDesigneesGestionnaire(catalogues);
+    }
+
+    @Bean
+    ContexteCasGestionnaire contexteCasGestionnaire(CasRepository cas, RepertoirePatients patients,
+                                                    RepertoireInstallations installations, PorteeUtilisateur portee) {
+        return new ContexteCasGestionnaire(cas, patients, installations, portee);
+    }
+
+    @Bean
+    ControleSaisieCasGestionnaire controleSaisieCasGestionnaire(ParametresSurveillanceRepository parametres,
+                                                                ValeursDesigneesGestionnaire valeurs,
+                                                                ContexteCasGestionnaire contexte, Horloge horloge) {
+        return new ControleSaisieCasGestionnaire(parametres, valeurs, contexte, horloge);
+    }
+
+    @Bean
+    DeclarerCasGestionnaire declarerCasGestionnaire(ContexteCasGestionnaire contexte, ControleSaisieCasGestionnaire controle,
+                                                    GenerateurIdentifiant generateur, Horloge horloge) {
+        return new DeclarerCasGestionnaire(contexte, controle, generateur, horloge);
+    }
+
+    @Bean
+    CorrigerCasGestionnaire corrigerCasGestionnaire(ContexteCasGestionnaire contexte, ControleSaisieCasGestionnaire controle) {
+        return new CorrigerCasGestionnaire(contexte, controle);
+    }
+
+    @Bean
+    DeciderCasGestionnaire.Services servicesDecision(GenerateurIdentifiant generateur, Horloge horloge) {
+        return new DeciderCasGestionnaire.Services(generateur, horloge);
+    }
+
+    @Bean
+    DeciderCasGestionnaire deciderCasGestionnaire(ContexteCasGestionnaire contexte, ParametresSurveillanceRepository parametres,
+                                                  ValeursDesigneesGestionnaire valeurs, DeciderCasGestionnaire.Services services) {
+        return new DeciderCasGestionnaire(contexte, parametres, valeurs, services);
+    }
+
+    @Bean
+    DesignerCataloguesWorkflowGestionnaire designerCataloguesWorkflowGestionnaire(ParametresSurveillanceRepository parametres,
+                                                                                  ValeursDesigneesGestionnaire valeurs) {
+        return new DesignerCataloguesWorkflowGestionnaire(parametres, valeurs);
+    }
+
+    @Bean
+    DefinirReglesWorkflowGestionnaire definirReglesWorkflowGestionnaire(ParametresSurveillanceRepository parametres,
+                                                                        ValeursDesigneesGestionnaire valeurs) {
+        return new DefinirReglesWorkflowGestionnaire(parametres, valeurs);
+    }
+
+    @Bean
+    LireCasGestionnaire lireCasGestionnaire(SurveillanceLecture lecture, PorteeUtilisateur portee) {
+        return new LireCasGestionnaire(lecture, portee);
+    }
+
+    @Bean
+    SurveillanceLectureAdaptateur.DepotsCas depotsCas(CasDepot cas, DecisionCasDepot decisions) {
+        return new SurveillanceLectureAdaptateur.DepotsCas(cas, decisions);
     }
 
     @Bean

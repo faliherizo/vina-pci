@@ -4,14 +4,11 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.depot.ParametresSurveillanceDepot;
-import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.ParametresSurveillanceJpa;
+import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.mappeur.SurveillancePersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
 
 @Repository
 public class ParametresSurveillanceRepositoryAdaptateur implements ParametresSurveillanceRepository {
@@ -19,20 +16,21 @@ public class ParametresSurveillanceRepositoryAdaptateur implements ParametresSur
     private final ParametresSurveillanceDepot depot;
     private final EntityManager entites;
     private final PorteeLocataire portee;
+    private final SurveillancePersistanceMappeur mappeur;
 
     public ParametresSurveillanceRepositoryAdaptateur(ParametresSurveillanceDepot depot, EntityManager entites,
-                                                      PorteeLocataire portee) {
+                                                      PorteeLocataire portee, SurveillancePersistanceMappeur mappeur) {
         this.depot = depot;
         this.entites = entites;
         this.portee = portee;
+        this.mappeur = mappeur;
     }
 
     @Override
     @Transactional(readOnly = true)
     public ParametresSurveillance charger(LocataireId locataire) {
         portee.appliquer(locataire);
-        return depot.findById(locataire.valeur())
-                .map(jpa -> new ParametresSurveillance(locataire, Optional.ofNullable(jpa.catalogueProgrammesId()).map(CatalogueRef::new)))
+        return depot.findById(locataire.valeur()).map(jpa -> mappeur.parametres(locataire, jpa))
                 .orElseGet(() -> ParametresSurveillance.initiaux(locataire));
     }
 
@@ -41,6 +39,6 @@ public class ParametresSurveillanceRepositoryAdaptateur implements ParametresSur
     @Transactional
     public void enregistrer(ParametresSurveillance parametres) {
         portee.appliquer(parametres.locataire());
-        entites.merge(new ParametresSurveillanceJpa(parametres));
+        entites.merge(mappeur.versJpa(parametres));
     }
 }

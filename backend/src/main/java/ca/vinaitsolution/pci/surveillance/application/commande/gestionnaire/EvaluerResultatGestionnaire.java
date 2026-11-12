@@ -6,12 +6,13 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatHistoriqueVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
 import ca.vinaitsolution.pci.surveillance.application.commande.EvaluerResultatCommande;
-import ca.vinaitsolution.pci.surveillance.domaine.entite.CasCandidat;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
 import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.EvaluationRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.ConstatCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.EvaluationId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.FaitsResultat;
@@ -19,11 +20,12 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Version;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
  * Évalue un résultat reçu contre chaque définition publiée (ST-03, règles 3, 8 et 9 ; EF-001) : version applicable à la date du
- * prélèvement, évaluation tracée, au plus un cas candidat par définition et par résultat.
+ * prélèvement, évaluation tracée, au plus un cas (ST-02 : jamais décidé ici) par définition et par résultat.
  */
 public class EvaluerResultatGestionnaire {
 
@@ -53,20 +55,26 @@ public class EvaluerResultatGestionnaire {
         ResultatHistoriqueVue resultat = commande.resultat();
         Optional<SejourRefVue> sejour = faits.sejour(locataire, resultat);
         FaitsResultat constats = faits.faits(resultat, sejour);
+        Sujet sujet = new Sujet(new PatientRef(resultat.patient()),
+                sejour.map(trouve -> new InstallationRef(trouve.installationId())), resultat.preleveLe().toLocalDate());
         for (Definition definition : definitions.publiees(locataire)) {
-            definition.versionApplicable(resultat.preleveLe().toLocalDate())
-                    .ifPresent(version -> evaluer(definition, version, constats, new CasCandidat.Sujet(
-                            new PatientRef(resultat.patient()), sejour.map(trouve -> new InstallationRef(trouve.installationId())))));
+            definition.versionApplicable(sujet.debut())
+                    .ifPresent(version -> evaluer(definition, version, constats, sujet));
         }
     }
 
-    private void evaluer(Definition definition, Version version, FaitsResultat constats, CasCandidat.Sujet sujet) {
+    /** Patient, installation du séjour s'il est connu, et date du prélèvement (date de début d'un cas détecté). */
+    private record Sujet(PatientRef patient, Optional<InstallationRef> installation, LocalDate debut) {
+    }
+
+    private void evaluer(Definition definition, Version version, FaitsResultat constats, Sujet sujet) {
         Evaluation.Application application = new Evaluation.Application(definition.id(), version.numero(), constats.resultat());
         boolean estSatisfaite = version.criteres().sontSatisfaits(constats);
         journal.evaluations().ajouter(definition.locataire(), new Evaluation(new EvaluationId(services.generateur().nouveau()),
                 application, estSatisfaite, version.criteres().satisfaits(constats), services.horloge().maintenant()));
         if (estSatisfaite && !journal.cas().existe(definition.locataire(), definition.id(), constats.resultat())) {
-            journal.cas().ajouter(new CasCandidat(new CasId(services.generateur().nouveau()), definition.locataire(), sujet,
+            journal.cas().ajouter(Cas.detecter(new Cas.Identite(new CasId(services.generateur().nouveau()), definition.locataire(),
+                    sujet.patient()), new ConstatCas(definition.identite().programme(), sujet.installation(), sujet.debut()),
                     application, services.horloge().maintenant()));
         }
     }

@@ -56,4 +56,12 @@ public class EvaluationJpa {
         this.criteresSatisfaits = evaluation.criteresSatisfaits().stream().map(TypeCritere::name).toArray(String[]::new);
         this.evalueLe = evaluation.evalueLe();
     }
+
+    public boolean estSatisfaite() {
+        return estSatisfaite;
+    }
+
+    public String[] criteresSatisfaits() {
+        return criteresSatisfaits.clone();
+    }
 }

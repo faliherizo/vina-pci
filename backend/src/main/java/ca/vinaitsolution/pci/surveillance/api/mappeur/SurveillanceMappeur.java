@@ -1,16 +1,13 @@
 package ca.vinaitsolution.pci.surveillance.api.mappeur;
 
-import ca.vinaitsolution.pci.commun.api.dto.PageReponse;
-import ca.vinaitsolution.pci.commun.application.pagination.Page;
-import ca.vinaitsolution.pci.surveillance.api.dto.CasReponse;
 import ca.vinaitsolution.pci.surveillance.api.dto.CatalogueSurveillanceReponse;
 import ca.vinaitsolution.pci.surveillance.api.dto.CritereDemande;
 import ca.vinaitsolution.pci.surveillance.api.dto.CritereReponse;
 import ca.vinaitsolution.pci.surveillance.api.dto.DefinitionReponse;
 import ca.vinaitsolution.pci.surveillance.api.dto.ParametresSurveillanceReponse;
+import ca.vinaitsolution.pci.surveillance.api.dto.ReglesWorkflowDemande;
 import ca.vinaitsolution.pci.surveillance.api.dto.ValeurSurveillanceReponse;
 import ca.vinaitsolution.pci.surveillance.api.dto.VersionReponse;
-import ca.vinaitsolution.pci.surveillance.application.vue.CasVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CritereSaisiVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.DefinitionVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.ParametresSurveillanceVue;
@@ -39,16 +36,18 @@ public final class SurveillanceMappeur {
                         version.auteur(), version.effetDu().orElse(null), version.approbateur().orElse(null))).toList());
     }
 
-    public static PageReponse<CasReponse> cas(Page<CasVue> page) {
-        return new PageReponse<>(page.elements().stream().map(vue -> new CasReponse(vue.id(), vue.patientId(),
-                vue.installationId().orElse(null), vue.origine().definitionId(), vue.origine().numeroVersion(),
-                vue.origine().resultatId(), vue.detecteLe())).toList(), page.page(), page.taille(), page.total(), page.totalPages());
-    }
-
     public static ParametresSurveillanceReponse parametres(ParametresSurveillanceVue vue) {
-        return new ParametresSurveillanceReponse(vue.catalogueProgrammesId().orElse(null), vue.catalogues().stream()
-                .map(catalogue -> new CatalogueSurveillanceReponse(catalogue.id(), catalogue.code(), catalogue.libelles())).toList(),
-                valeurs(vue.valeurs().programmes()), valeurs(vue.valeurs().organismes()), valeurs(vue.valeurs().specimens()));
+        ParametresSurveillanceVue.WorkflowVue workflow = vue.workflow();
+        return new ParametresSurveillanceReponse(vue.catalogueProgrammesId().orElse(null),
+                new ParametresSurveillanceReponse.WorkflowReponse(workflow.catalogueEtatsId().orElse(null),
+                        workflow.catalogueMotifsId().orElse(null), workflow.etatInitialId().orElse(null), workflow.transitions().stream()
+                        .map(transition -> new ReglesWorkflowDemande.TransitionDemande(transition.departId(), transition.arriveeId()))
+                        .toList()),
+                vue.catalogues().stream().map(catalogue -> new CatalogueSurveillanceReponse(catalogue.id(), catalogue.code(),
+                        catalogue.libelles())).toList(),
+                new ParametresSurveillanceReponse.Valeurs(valeurs(vue.valeurs().programmes()),
+                        valeurs(vue.valeurs().laboratoire().organismes()), valeurs(vue.valeurs().laboratoire().specimens()),
+                        valeurs(vue.valeurs().workflow().etats()), valeurs(vue.valeurs().workflow().motifs())));
     }
 
     private static List<ValeurSurveillanceReponse> valeurs(List<ValeurCatalogueVue> valeurs) {

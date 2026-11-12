@@ -4,16 +4,20 @@ import ca.vinaitsolution.pci.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
 import ca.vinaitsolution.pci.surveillance.application.requete.LireParametresSurveillanceRequete;
+import ca.vinaitsolution.pci.surveillance.application.vue.DecisionCasVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.ParametresSurveillanceVue;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.WorkflowCas;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
 import ca.vinaitsolution.pci.referentiel.application.vue.ValeurCatalogueVue;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
-/** Paramètres de surveillance et valeurs proposées : programmes, organismes et spécimens (référentiels bornés). */
+/** Paramètres de surveillance et valeurs proposées : programmes, organismes, spécimens, états et motifs (référentiels bornés). */
 public class LireParametresSurveillanceGestionnaire {
 
     private final ParametresSurveillanceRepository parametres;
@@ -30,11 +34,27 @@ public class LireParametresSurveillanceGestionnaire {
     @ReferentielBorne
     public ParametresSurveillanceVue traiter(LireParametresSurveillanceRequete requete) {
         LocataireId locataire = requete.locataire();
-        Optional<String> programmes = parametres.charger(locataire).programmes().map(catalogue -> catalogue.valeur().toString());
-        return new ParametresSurveillanceVue(programmes.map(UUID::fromString), catalogues.catalogues(locataire),
-                new ParametresSurveillanceVue.Valeurs(valeurs(locataire, programmes),
-                        valeurs(locataire, laboratoire.catalogueOrganismes(locataire)),
-                        valeurs(locataire, laboratoire.catalogueSpecimens(locataire))));
+        ParametresSurveillance courants = parametres.charger(locataire);
+        WorkflowCas workflow = courants.workflow();
+        return new ParametresSurveillanceVue(courants.programmes().map(CatalogueRef::valeur), vue(workflow),
+                catalogues.catalogues(locataire), new ParametresSurveillanceVue.Valeurs(valeurs(locataire, texte(courants.programmes())),
+                new ParametresSurveillanceVue.Laboratoire(valeurs(locataire, laboratoire.catalogueOrganismes(locataire)),
+                        valeurs(locataire, laboratoire.catalogueSpecimens(locataire))),
+                new ParametresSurveillanceVue.Workflow(valeurs(locataire, texte(workflow.etats())),
+                        valeurs(locataire, texte(workflow.motifs())))));
+    }
+
+    private static ParametresSurveillanceVue.WorkflowVue vue(WorkflowCas workflow) {
+        return new ParametresSurveillanceVue.WorkflowVue(workflow.etats().map(CatalogueRef::valeur),
+                workflow.motifs().map(CatalogueRef::valeur), workflow.regles().map(regles -> regles.etatInitial().valeur()),
+                workflow.regles().map(regles -> regles.transitions().stream()
+                        .map(transition -> new DecisionCasVue.Transition(transition.depart().valeur(), transition.arrivee().valeur()))
+                        .sorted(Comparator.comparing(DecisionCasVue.Transition::departId)
+                                .thenComparing(DecisionCasVue.Transition::arriveeId)).toList()).orElse(List.of()));
+    }
+
+    private static Optional<String> texte(Optional<CatalogueRef> catalogue) {
+        return catalogue.map(designe -> designe.valeur().toString());
     }
 
     private List<ValeurCatalogueVue> valeurs(LocataireId locataire, Optional<String> catalogue) {

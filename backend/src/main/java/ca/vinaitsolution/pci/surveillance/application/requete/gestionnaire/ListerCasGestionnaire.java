@@ -6,11 +6,12 @@ import ca.vinaitsolution.pci.surveillance.application.port.SurveillanceLecture;
 import ca.vinaitsolution.pci.surveillance.application.requete.ListerCasRequete;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasVue;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PermissionSurveillance;
 
 import java.util.stream.Collectors;
 
-/** Cas candidats des installations visibles par l'utilisateur (ST-03, CA-6), paginés côté serveur. */
+/** Registre des cas des installations visibles par l'utilisateur (ST-02, CA-3 ; ST-03, CA-6), paginé côté serveur. */
 public class ListerCasGestionnaire {
 
     private final SurveillanceLecture lecture;
@@ -22,8 +23,9 @@ public class ListerCasGestionnaire {
     }
 
     public Page<CasVue> traiter(ListerCasRequete requete) {
-        return lecture.cas(requete.locataire(), portee.installationsAutorisees(PermissionSurveillance.LIRE.code())
-                .map(installations -> installations.stream().map(InstallationRef::new).collect(Collectors.toUnmodifiableSet())),
-                requete.pagination());
+        return lecture.cas(requete.locataire(), new SurveillanceLecture.FiltreCas(
+                portee.installationsAutorisees(PermissionSurveillance.LIRE.code()).map(installations -> installations.stream()
+                        .map(InstallationRef::new).collect(Collectors.toUnmodifiableSet())),
+                requete.patient().map(PatientRef::new)), requete.pagination());
     }
 }

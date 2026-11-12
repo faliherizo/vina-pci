@@ -9,10 +9,27 @@ import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.surveillance.application.port.SurveillanceLecture;
+import ca.vinaitsolution.pci.surveillance.application.vue.CasDetailVue;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceFabrique;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasVue;
+import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.surveillance.domaine.port.EvaluationRepository;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.DefinitionId;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.EvaluationId;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.TypeCritere;
+import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.EvaluationJpa;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -46,6 +63,8 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
         return cas;
     }
 
+    private static final Pagination PREMIERE = new Pagination(1, 20);
+
     @Autowired
     private SurveillanceLecture lecture;
 
@@ -55,10 +74,90 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
         LocataireId locataire = new LocataireId(UUID.randomUUID());
 
         // Act
-        Page<CasVue> page = lecture.cas(locataire, Optional.of(Set.of()), new Pagination(1, 20));
+        Page<CasVue> page = lecture.cas(locataire, new SurveillanceLecture.FiltreCas(Optional.of(Set.of()), Optional.empty()),
+                new Pagination(1, 20));
 
         // Assert
         assertThat(page.elements()).isEmpty();
         assertThat(page.total()).isZero();
+    }
+
+    @Autowired
+    private EvaluationRepository evaluations;
+
+    @Autowired
+    private EntityManager entites;
+
+    @Autowired
+    private PorteeLocataire portee;
+
+    @Autowired
+    private TransactionTemplate transactions;
+
+    @Test
+    void doitRelireUneEvaluationTraceeDansSonTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        EvaluationId id = new EvaluationId(UUID.randomUUID());
+        evaluations.ajouter(locataire, new Evaluation(id, new Evaluation.Application(new DefinitionId(UUID.randomUUID()), 1,
+                new ResultatRef(UUID.randomUUID())), true, List.of(TypeCritere.ORGANISME, TypeCritere.DELAI_ADMISSION),
+                Instant.parse("2026-03-02T13:00:00Z")));
+
+        // Act
+        EvaluationJpa relue = transactions.execute(statut -> {
+            portee.appliquer(locataire);
+            return entites.find(EvaluationJpa.class, id.valeur());
+        });
+
+        // Assert
+        assertThat(relue).isNotNull();
+        assertThat(relue.estSatisfaite()).isTrue();
+        assertThat(relue.criteresSatisfaits()).containsExactly("ORGANISME", "DELAI_ADMISSION");
+    }
+
+    @Test
+    void doitFiltrerLeRegistreParPatientEtParInstallation() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Cas premier = SurveillanceFabrique.declare(locataire);
+        Cas second = SurveillanceFabrique.declare(locataire);
+        cas().ajouter(premier);
+        cas().ajouter(second);
+        PatientRef patient = premier.identite().patient();
+        Set<InstallationRef> hull = Set.of(SurveillanceFabrique.HULL);
+
+        // Act
+        List<Long> totaux = List.of(
+                lecture.cas(locataire, new SurveillanceLecture.FiltreCas(Optional.empty(), Optional.empty()), PREMIERE).total(),
+                lecture.cas(locataire, new SurveillanceLecture.FiltreCas(Optional.empty(), Optional.of(patient)), PREMIERE).total(),
+                lecture.cas(locataire, new SurveillanceLecture.FiltreCas(Optional.of(hull), Optional.empty()), PREMIERE).total(),
+                lecture.cas(locataire, new SurveillanceLecture.FiltreCas(Optional.of(hull), Optional.of(patient)), PREMIERE).total());
+
+        // Assert
+        assertThat(totaux).containsExactly(2L, 1L, 2L, 1L);
+    }
+
+    @Test
+    void doitRelireUnCasEtSesDecisionsDansLOrdre() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        cas().ajouter(declare);
+        cas().mettreAJour(declare, Optional.of(declare.decider(SurveillanceFabrique.demande(SurveillanceFabrique.EXCLU),
+                SurveillanceFabrique.regles(), 0)));
+        cas().mettreAJour(declare, Optional.of(declare.decider(SurveillanceFabrique.demande(SurveillanceFabrique.A_VALIDER),
+                SurveillanceFabrique.regles(), 1)));
+
+        // Act
+        Optional<CasDetailVue> detail = lecture.cas(declare.locataire(), declare.id());
+
+        // Assert
+        assertThat(detail).get().satisfies(lu -> {
+            assertThat(lu.cas().suivi().version()).isEqualTo(2);
+            assertThat(lu.cas().origine().declarePar()).contains(SurveillanceFabrique.AUTEURE.sujet());
+            assertThat(lu.decisions()).extracting(decision -> decision.transition().arriveeId())
+                    .containsExactly(SurveillanceFabrique.EXCLU.valeur(), SurveillanceFabrique.A_VALIDER.valeur());
+            assertThat(lu.decisions()).allSatisfy(decision -> assertThat(decision.numeroVersion()).isEmpty());
+        });
+        assertThat(lecture.cas(new LocataireId(UUID.randomUUID()), declare.id())).isEmpty();
     }
 }

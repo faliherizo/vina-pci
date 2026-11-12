@@ -37,13 +37,29 @@ export interface CatalogueDisponible {
   readonly libelles: Readonly<Record<string, string>>;
 }
 
-/** Catalogue des programmes désigné (`null` : aucun) et valeurs proposées aux définitions et aux critères. */
+export interface Transition {
+  readonly departId: string;
+  readonly arriveeId: string;
+}
+
+/** Workflow des cas (ST-02) : catalogues désignés et règles ; `etatInitialId` nul : non configuré. */
+export interface WorkflowCas {
+  readonly catalogueEtatsId: string | null;
+  readonly catalogueMotifsId: string | null;
+  readonly etatInitialId: string | null;
+  readonly transitions: readonly Transition[];
+}
+
+/** Catalogue des programmes désigné (`null` : aucun), workflow des cas, valeurs proposées aux définitions, critères et décisions. */
 export interface ParametresSurveillance {
   readonly catalogueProgrammesId: string | null;
+  readonly workflow: WorkflowCas;
   readonly catalogues: readonly CatalogueDisponible[];
   readonly programmes: readonly ValeurCatalogue[];
   readonly organismes: readonly ValeurCatalogue[];
   readonly specimens: readonly ValeurCatalogue[];
+  readonly etats: readonly ValeurCatalogue[];
+  readonly motifs: readonly ValeurCatalogue[];
 }
 
 export interface NouvelleDefinition {
@@ -56,4 +72,59 @@ export interface Simulation {
   readonly resultatsEvalues: number;
   readonly candidats: number;
   readonly estTronquee: boolean;
+}
+
+export type OrigineCas = { readonly nature: "detection"; readonly numeroVersion: number }
+  | { readonly nature: "declaration"; readonly auteur: string };
+
+/** Cas de surveillance (ST-02) ; `etatId` nul : état initial du workflow ; `version` à rappeler à toute écriture. */
+export interface Cas {
+  readonly id: string;
+  readonly patientId: string;
+  readonly programmeId: string;
+  readonly installationId: string | null;
+  readonly debut: string;
+  readonly signaleLe: string;
+  readonly origine: OrigineCas;
+  readonly etatId: string | null;
+  readonly version: number;
+}
+
+export interface PageCas {
+  readonly elements: readonly Cas[];
+  readonly page: number;
+  readonly totalPages: number;
+}
+
+export interface DecisionCas {
+  readonly id: string;
+  readonly departId: string;
+  readonly arriveeId: string;
+  readonly motifId: string;
+  readonly auteur: string;
+  readonly decideLe: string;
+  readonly numeroVersion: number | null;
+}
+
+export interface DetailCas {
+  readonly cas: Cas;
+  readonly decisions: readonly DecisionCas[];
+}
+
+/** Saisie d'un cas déclaré ou corrigé ; une valeur vide est refusée par l'API sur son champ. */
+export interface SaisieCas {
+  readonly programmeId: string;
+  readonly installationId: string;
+  readonly debut: string;
+}
+
+export interface ChoixDecision {
+  readonly etatId: string;
+  readonly motifId: string;
+}
+
+export interface InstallationCas {
+  readonly id: string;
+  readonly code: string;
+  readonly nom: string;
 }

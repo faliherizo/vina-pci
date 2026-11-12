@@ -10,7 +10,8 @@
     "integration": "Integration",
     "laboratoire": "Laboratory",
     "precautions": "Precautions",
-    "surveillance": "Surveillance"
+    "surveillance": "Surveillance",
+    "cas": "Cases"
   },
   "commun": {
     "chargement": "Loading…",
@@ -137,7 +138,29 @@
       "surveillance.critere.delai-invalide": "Enter a delay of 0 to 8,760 hours.",
       "surveillance.criteres.nombre-invalide": "Enter at least one criterion (at most 10).",
       "surveillance.simulation.periode-invalide": "Enter a period of 1 to 90 days.",
-      "surveillance.parametres.catalogue-inconnu": "Choose a catalogue of your organization."
+      "surveillance.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "surveillance.cas.introuvable": "This case cannot be found or is outside your scope.",
+      "surveillance.cas.transition-interdite": "Your organization's workflow does not allow this decision from the case's current state.",
+      "surveillance.cas.non-modifiable": "Only a declared case with no decision yet can be corrected.",
+      "surveillance.cas.version-perimee": "Someone else changed the case: close and reopen it before deciding.",
+      "surveillance.cas.version-requise": "Reload the case: its version is required.",
+      "surveillance.cas.workflow-absent": "The case workflow is not configured: no decision is possible.",
+      "surveillance.cas.patient-requis": "Specify the patient.",
+      "surveillance.cas.programme-requis": "Choose a program.",
+      "surveillance.cas.programme-inconnu": "Choose a program in effect in your organization.",
+      "surveillance.cas.installation-requise": "Choose a facility.",
+      "surveillance.cas.installation-inconnue": "Choose an active facility where you may declare cases.",
+      "surveillance.cas.debut-requis": "Specify the onset date.",
+      "surveillance.cas.debut-futur": "The onset date cannot be in the future.",
+      "surveillance.cas.etat-requis": "Choose the decision.",
+      "surveillance.cas.etat-inconnu": "Choose a workflow state in effect.",
+      "surveillance.cas.motif-requis": "Choose a reason.",
+      "surveillance.cas.motif-inconnu": "Choose a reason in effect in your organization.",
+      "surveillance.patient.introuvable": "This patient cannot be found.",
+      "surveillance.workflow.etats-non-designes": "First designate the states catalogue.",
+      "surveillance.workflow.etat-initial-requis": "Choose the initial state.",
+      "surveillance.workflow.etat-initial-inconnu": "Choose an initial state in effect in the states catalogue.",
+      "surveillance.workflow.transitions-invalides": "Each transition links two different states in effect in the states catalogue (100 at most)."
     }
   },
   "patient": {
@@ -567,6 +590,76 @@
       "lancer": "Run the simulation",
       "resultat": "{{evalues}} results evaluated, {{candidats}} candidate cases.",
       "tronquee": "Simulation truncated to 10,000 results."
+    },
+    "cas": {
+      "titre": "Case register",
+      "explication": "Cases detected by published definitions or declared by a person, within your scope. No case is ever confirmed automatically.",
+      "aucun": "No cases.",
+      "patient": {
+        "titre": "Surveillance cases",
+        "declarer": "Declare a case",
+        "aucun": "No cases for this patient."
+      },
+      "colonne": {
+        "signaleLe": "Reported on",
+        "debut": "Onset",
+        "programme": "Program",
+        "installation": "Facility",
+        "origine": "Origin",
+        "etat": "State",
+        "actions": "Actions"
+      },
+      "origine": {
+        "detection": "Detected (version {{numero}})",
+        "declaration": "Declared by {{auteur}}"
+      },
+      "sansInstallation": "Outside a stay",
+      "etatInconnu": "Not configured",
+      "action": {
+        "ouvrir": "Open the {{programme}} case of {{debut}}",
+        "corriger": "Correct the {{programme}} case of {{debut}}",
+        "fiche": "Patient record"
+      },
+      "declaration": {
+        "titre": "Declare a case",
+        "correction": "Correct the case",
+        "enregistrer": "Save the case"
+      },
+      "champ": {
+        "programme": "Program",
+        "installation": "Facility",
+        "debut": "Onset date",
+        "etat": "Decision (target state)",
+        "motif": "Reason"
+      },
+      "decision": {
+        "titre": "{{programme}} case of {{debut}}",
+        "etatCourant": "Current state: {{etat}}",
+        "historique": "Decision history",
+        "aucune": "No decisions.",
+        "ligne": "{{depart}} → {{arrivee}} — {{motif}}, by {{auteur}} on {{le}}",
+        "version": " (definition version {{numero}})",
+        "aucuneTransition": "The workflow allows no decision from this state.",
+        "workflowAbsent": "The case workflow is not configured: ask an administrator to configure it.",
+        "enregistrer": "Save the decision"
+      }
+    },
+    "workflow": {
+      "titre": "Case workflow",
+      "aucun": "The case workflow is not configured.",
+      "resume": "Initial state: {{initial}}; {{nombre}} transitions.",
+      "modifier": "Configure the case workflow",
+      "explication": "States and reasons are values of the catalogues you designate; no state is imposed.",
+      "catalogues": "Workflow catalogues",
+      "catalogueEtats": "States catalogue",
+      "catalogueMotifs": "Decision reasons catalogue",
+      "enregistrerCatalogues": "Save the catalogues",
+      "regles": "Initial state and transitions",
+      "etatInitial": "Initial state of a case without a decision",
+      "transitions": "Allowed transitions (from → to)",
+      "aucunEtat": "No state in effect: designate then save the states catalogue.",
+      "transition": "{{depart}} → {{arrivee}}",
+      "enregistrerRegles": "Save the rules"
     }
   }
 }

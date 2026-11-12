@@ -11,8 +11,10 @@ import { ModaleParametresSurveillance } from "../modale/ModaleParametresSurveill
 import { ModalePublication } from "../modale/ModalePublication";
 import { ModaleSimulation } from "../modale/ModaleSimulation";
 import { ModaleVersion } from "../modale/ModaleVersion";
+import { ModaleWorkflow } from "../modale/ModaleWorkflow";
+import { libelleValeur } from "../../domaine/regle/workflow";
 
-type Modale = { readonly nature: "parametres" | "creation" }
+type Modale = { readonly nature: "parametres" | "creation" | "workflow" }
   | { readonly nature: ActionDefinition; readonly definition: Definition };
 
 function ModaleOuverte({ modale, parametres, onFermer }: {
@@ -21,6 +23,8 @@ function ModaleOuverte({ modale, parametres, onFermer }: {
   switch (modale.nature) {
     case "parametres":
       return <ModaleParametresSurveillance parametres={parametres} onFermer={onFermer} />;
+    case "workflow":
+      return <ModaleWorkflow parametres={parametres} onFermer={onFermer} />;
     case "creation":
       return <ModaleNouvelleDefinition parametres={parametres} onFermer={onFermer} />;
     case "version":
@@ -44,7 +48,10 @@ function Definitions({ parametres, onModale }: { readonly parametres: Parametres
     onAction={(definition, nature) => onModale({ nature, definition })} />;
 }
 
-/** Définitions de surveillance (ST-03, UI-37) : programmes du tenant, définitions versionnées, approbation, simulation. */
+/**
+ * Définitions de surveillance (ST-03, UI-37) : programmes du tenant, workflow des cas (ST-02), définitions versionnées,
+ * approbation, simulation.
+ */
 export function PageSurveillance() {
   const { t, i18n } = useTranslation();
   const parametres = useParametresSurveillance();
@@ -63,6 +70,13 @@ export function PageSurveillance() {
             <p>{designe === undefined ? t("surveillance.parametres.aucun")
               : `${designe.code} — ${libelleTraduit(designe.libelles, i18n.language, designe.code)}`}</p>
             <button type="button" onClick={() => setModale({ nature: "parametres" })}>{t("surveillance.parametres.modifier")}</button>
+          </section>
+          <section aria-labelledby="titre-workflow">
+            <h2 id="titre-workflow">{t("surveillance.workflow.titre")}</h2>
+            <p>{parametres.data.workflow.etatInitialId === null ? t("surveillance.workflow.aucun")
+              : t("surveillance.workflow.resume", { nombre: parametres.data.workflow.transitions.length,
+                initial: libelleValeur(parametres.data.etats, parametres.data.workflow.etatInitialId, i18n.language) })}</p>
+            <button type="button" onClick={() => setModale({ nature: "workflow" })}>{t("surveillance.workflow.modifier")}</button>
           </section>
           <section aria-labelledby="titre-definitions">
             <h2 id="titre-definitions">{t("surveillance.definitions.titre")}</h2>

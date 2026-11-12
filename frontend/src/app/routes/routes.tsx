@@ -6,6 +6,8 @@ import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PagePrecautions } from "../../precaution/ui/page/PagePrecautions";
 import { PagePrecautionsPatient } from "../../precaution/ui/page/PagePrecautionsPatient";
+import { PageCasPatient } from "../../surveillance/ui/page/PageCasPatient";
+import { PageRegistreCas } from "../../surveillance/ui/page/PageRegistreCas";
 import { PageSurveillance } from "../../surveillance/ui/page/PageSurveillance";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
@@ -22,6 +24,7 @@ function Gabarit() {
         <p>{t("application.titre")}</p>
         <nav aria-label={t("application.navigation")}>
           <NavLink to="/patients">{t("application.patients")}</NavLink>{" "}
+          <NavLink to="/surveillance/cas">{t("application.cas")}</NavLink>{" "}
           <NavLink to="/administration/types-identifiant">{t("application.typesIdentifiant")}</NavLink>{" "}
           <NavLink to="/administration/installations">{t("application.installations")}</NavLink>{" "}
           <NavLink to="/administration/catalogues">{t("application.catalogues")}</NavLink>{" "}
@@ -43,7 +46,8 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <PageRecherchePatients /> },
       { path: "/patients", element: <PageRecherchePatients /> },
-      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /></>} /> },
+      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PageCasPatient /></>} /> },
+      { path: "/surveillance/cas", element: <PageRegistreCas /> },
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant /> },
       { path: "/administration/installations", element: <PageInstallations /> },
       { path: "/administration/catalogues", element: <PageCatalogues /> },

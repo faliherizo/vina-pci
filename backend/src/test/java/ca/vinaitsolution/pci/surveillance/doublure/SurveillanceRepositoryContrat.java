@@ -1,22 +1,21 @@
 package ca.vinaitsolution.pci.surveillance.doublure;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.pci.surveillance.domaine.entite.CasCandidat;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
+import ca.vinaitsolution.pci.surveillance.domaine.exception.CasIntrouvable;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.CodeDefinitionDejaUtilise;
+import ca.vinaitsolution.pci.surveillance.domaine.exception.VersionCasPerimee;
 import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.WorkflowCas;
 import org.junit.jupiter.api.Test;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -105,10 +104,9 @@ public interface SurveillanceRepositoryContrat {
         Definition definition = SurveillanceFabrique.publiee(new LocataireId(UUID.randomUUID()), "sarm",
                 LocalDate.parse("2026-01-01"));
         definitions().ajouter(definition);
-        ResultatRef resultat = new ResultatRef(UUID.randomUUID());
-        cas().ajouter(new CasCandidat(new CasId(UUID.randomUUID()), definition.locataire(), new CasCandidat.Sujet(
-                new PatientRef(UUID.randomUUID()), Optional.of(new InstallationRef(UUID.randomUUID()))),
-                new Evaluation.Application(definition.id(), 1, resultat), Instant.parse("2026-03-02T13:00:00Z")));
+        Cas detecte = SurveillanceFabrique.detecte(definition.locataire(), definition.id());
+        cas().ajouter(detecte);
+        ResultatRef resultat = detecte.application().orElseThrow().resultat();
 
         // Act
         boolean existe = cas().existe(definition.locataire(), definition.id(), resultat);
@@ -117,5 +115,79 @@ public interface SurveillanceRepositoryContrat {
         assertThat(existe).isTrue();
         assertThat(cas().existe(definition.locataire(), definition.id(), new ResultatRef(UUID.randomUUID()))).isFalse();
         assertThat(cas().existe(new LocataireId(UUID.randomUUID()), definition.id(), resultat)).isFalse();
+    }
+
+    @Test
+    default void doitRelireUnCasDetecteEtUnCasDeclareDansLeurTenantSeulement() {
+        // Arrange
+        Definition definition = SurveillanceFabrique.publiee(new LocataireId(UUID.randomUUID()), "erv-cas",
+                LocalDate.parse("2026-01-01"));
+        definitions().ajouter(definition);
+        Cas detecte = SurveillanceFabrique.detecte(definition.locataire(), definition.id());
+        Cas declare = SurveillanceFabrique.declare(definition.locataire());
+        cas().ajouter(detecte);
+
+        // Act
+        cas().ajouter(declare);
+
+        // Assert
+        assertThat(cas().charger(definition.locataire(), detecte.id())).get().usingRecursiveComparison().isEqualTo(detecte);
+        assertThat(cas().charger(definition.locataire(), declare.id())).get().usingRecursiveComparison().isEqualTo(declare);
+        assertThat(cas().charger(new LocataireId(UUID.randomUUID()), declare.id())).isEmpty();
+    }
+
+    @Test
+    default void doitEnregistrerUneDecisionEtLaNouvelleVersion() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        cas().ajouter(declare);
+        DecisionCas decision = declare.decider(SurveillanceFabrique.demande(SurveillanceFabrique.CONFIRME),
+                SurveillanceFabrique.regles(), 0);
+
+        // Act
+        cas().mettreAJour(declare, Optional.of(decision));
+
+        // Assert
+        assertThat(cas().charger(declare.locataire(), declare.id())).get().usingRecursiveComparison().isEqualTo(declare);
+    }
+
+    @Test
+    default void doitRefuserUneEcriturePasseeApresUneAutre() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        cas().ajouter(declare);
+        Cas premiere = cas().charger(declare.locataire(), declare.id()).orElseThrow();
+        Cas seconde = cas().charger(declare.locataire(), declare.id()).orElseThrow();
+        cas().mettreAJour(premiere, Optional.of(premiere.decider(SurveillanceFabrique.demande(SurveillanceFabrique.EXCLU),
+                SurveillanceFabrique.regles(), 0)));
+        seconde.corriger(SurveillanceFabrique.constat(LocalDate.parse("2026-02-28")), 0);
+
+        // Act & Assert
+        assertThatExceptionOfType(VersionCasPerimee.class).isThrownBy(() -> cas().mettreAJour(seconde, Optional.empty()));
+    }
+
+    @Test
+    default void doitRefuserLaMiseAJourDUnCasAbsentDuTenant() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        declare.corriger(SurveillanceFabrique.constat(LocalDate.parse("2026-02-28")), 0);
+
+        // Act & Assert
+        assertThatExceptionOfType(CasIntrouvable.class).isThrownBy(() -> cas().mettreAJour(declare, Optional.empty()));
+    }
+
+    @Test
+    default void doitRelireLeWorkflowDuTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ParametresSurveillance courants = ParametresSurveillance.initiaux(locataire);
+        courants.configurer(SurveillanceFabrique.workflow());
+
+        // Act
+        parametres().enregistrer(courants);
+
+        // Assert
+        assertThat(parametres().charger(locataire)).usingRecursiveComparison().isEqualTo(courants);
+        assertThat(parametres().charger(new LocataireId(UUID.randomUUID())).workflow()).isEqualTo(WorkflowCas.vide());
     }
 }

@@ -9,27 +9,32 @@ import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
-/** Matrice route × permission du module surveillance (ST-03) ; l'approbation est une permission distincte. */
+/** Matrice route × permission du module surveillance (ST-02, ST-03) : approbation, déclaration et décision sont des permissions distinctes. */
 @Component
 public class ReglesAccesSurveillance implements ReglesAcces {
 
     public static final String LIRE = PermissionSurveillance.LIRE.code();
     public static final String ADMINISTRER = PermissionSurveillance.ADMINISTRER.code();
     public static final String APPROUVER = PermissionSurveillance.APPROUVER.code();
+    public static final String DECLARER = PermissionSurveillance.DECLARER.code();
+    public static final String VALIDER = PermissionSurveillance.VALIDER.code();
     static final String RACINE = "/api/v1/surveillance";
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, ADMINISTRER, APPROUVER);
+        return Set.of(LIRE, ADMINISTRER, APPROUVER, DECLARER, VALIDER);
     }
 
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, RACINE + "/definitions", RACINE + "/definitions/*/versions/*/simulation",
-                        RACINE + "/parametres", RACINE + "/cas").hasAuthority(LIRE)
+                        RACINE + "/parametres", RACINE + "/cas", RACINE + "/cas/*").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, RACINE + "/definitions", RACINE + "/definitions/*/versions",
-                        RACINE + "/parametres").hasAuthority(ADMINISTRER)
-                .requestMatchers(HttpMethod.POST, RACINE + "/definitions/*/publication").hasAuthority(APPROUVER);
+                        RACINE + "/parametres", RACINE + "/parametres/workflow/catalogues", RACINE + "/parametres/workflow/regles")
+                .hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.POST, RACINE + "/definitions/*/publication").hasAuthority(APPROUVER)
+                .requestMatchers(HttpMethod.POST, RACINE + "/cas", RACINE + "/cas/*/correction").hasAuthority(DECLARER)
+                .requestMatchers(HttpMethod.POST, RACINE + "/cas/*/decisions").hasAuthority(VALIDER);
     }
 }

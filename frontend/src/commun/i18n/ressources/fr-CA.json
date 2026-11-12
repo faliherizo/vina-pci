@@ -10,7 +10,8 @@
     "integration": "Intégration",
     "laboratoire": "Laboratoire",
     "precautions": "Précautions",
-    "surveillance": "Surveillance"
+    "surveillance": "Surveillance",
+    "cas": "Cas"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -137,7 +138,29 @@
       "surveillance.critere.delai-invalide": "Indiquez un délai de 0 à 8 760 heures.",
       "surveillance.criteres.nombre-invalide": "Renseignez au moins un critère (10 au plus).",
       "surveillance.simulation.periode-invalide": "Indiquez une période de 1 à 90 jours.",
-      "surveillance.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation."
+      "surveillance.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "surveillance.cas.introuvable": "Ce cas est introuvable ou hors de votre portée.",
+      "surveillance.cas.transition-interdite": "Le workflow de votre organisation ne prévoit pas cette décision depuis l'état actuel du cas.",
+      "surveillance.cas.non-modifiable": "Seul un cas déclaré et encore sans décision peut être corrigé.",
+      "surveillance.cas.version-perimee": "Le cas a été modifié par une autre personne : fermez et rouvrez-le avant de décider.",
+      "surveillance.cas.version-requise": "Rechargez le cas : sa version est exigée.",
+      "surveillance.cas.workflow-absent": "Le workflow des cas n'est pas configuré : aucune décision n'est possible.",
+      "surveillance.cas.patient-requis": "Indiquez le patient.",
+      "surveillance.cas.programme-requis": "Choisissez un programme.",
+      "surveillance.cas.programme-inconnu": "Choisissez un programme en vigueur de votre organisation.",
+      "surveillance.cas.installation-requise": "Choisissez une installation.",
+      "surveillance.cas.installation-inconnue": "Choisissez une installation active où vous pouvez déclarer des cas.",
+      "surveillance.cas.debut-requis": "Indiquez la date de début.",
+      "surveillance.cas.debut-futur": "La date de début ne peut pas être dans le futur.",
+      "surveillance.cas.etat-requis": "Choisissez la décision.",
+      "surveillance.cas.etat-inconnu": "Choisissez un état en vigueur du workflow.",
+      "surveillance.cas.motif-requis": "Choisissez un motif.",
+      "surveillance.cas.motif-inconnu": "Choisissez un motif en vigueur de votre organisation.",
+      "surveillance.patient.introuvable": "Ce patient est introuvable.",
+      "surveillance.workflow.etats-non-designes": "Désignez d'abord le catalogue des états.",
+      "surveillance.workflow.etat-initial-requis": "Choisissez l'état initial.",
+      "surveillance.workflow.etat-initial-inconnu": "Choisissez un état initial en vigueur du catalogue des états.",
+      "surveillance.workflow.transitions-invalides": "Chaque transition relie deux états différents en vigueur du catalogue des états (100 au plus)."
     }
   },
   "patient": {
@@ -567,6 +590,76 @@
       "lancer": "Lancer la simulation",
       "resultat": "{{evalues}} résultats évalués, {{candidats}} cas candidats.",
       "tronquee": "Simulation tronquée à 10 000 résultats."
+    },
+    "cas": {
+      "titre": "Registre des cas",
+      "explication": "Cas détectés par les définitions publiées ou déclarés par une personne, dans votre portée. Aucun cas n'est confirmé automatiquement.",
+      "aucun": "Aucun cas.",
+      "patient": {
+        "titre": "Cas de surveillance",
+        "declarer": "Déclarer un cas",
+        "aucun": "Aucun cas pour ce patient."
+      },
+      "colonne": {
+        "signaleLe": "Signalé le",
+        "debut": "Début",
+        "programme": "Programme",
+        "installation": "Installation",
+        "origine": "Origine",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "origine": {
+        "detection": "Détecté (version {{numero}})",
+        "declaration": "Déclaré par {{auteur}}"
+      },
+      "sansInstallation": "Hors séjour",
+      "etatInconnu": "Non configuré",
+      "action": {
+        "ouvrir": "Ouvrir le cas {{programme}} du {{debut}}",
+        "corriger": "Corriger le cas {{programme}} du {{debut}}",
+        "fiche": "Fiche du patient"
+      },
+      "declaration": {
+        "titre": "Déclarer un cas",
+        "correction": "Corriger le cas",
+        "enregistrer": "Enregistrer le cas"
+      },
+      "champ": {
+        "programme": "Programme",
+        "installation": "Installation",
+        "debut": "Date de début",
+        "etat": "Décision (état d'arrivée)",
+        "motif": "Motif"
+      },
+      "decision": {
+        "titre": "Cas {{programme}} du {{debut}}",
+        "etatCourant": "État actuel : {{etat}}",
+        "historique": "Historique des décisions",
+        "aucune": "Aucune décision.",
+        "ligne": "{{depart}} → {{arrivee}} — {{motif}}, par {{auteur}} le {{le}}",
+        "version": " (définition version {{numero}})",
+        "aucuneTransition": "Aucune décision n'est prévue depuis cet état par le workflow.",
+        "workflowAbsent": "Le workflow des cas n'est pas configuré : demandez à un administrateur de le configurer.",
+        "enregistrer": "Enregistrer la décision"
+      }
+    },
+    "workflow": {
+      "titre": "Workflow des cas",
+      "aucun": "Le workflow des cas n'est pas configuré.",
+      "resume": "État initial : {{initial}} ; {{nombre}} transitions.",
+      "modifier": "Configurer le workflow des cas",
+      "explication": "Les états et les motifs sont des valeurs des catalogues que vous désignez ; aucun état n'est imposé.",
+      "catalogues": "Catalogues du workflow",
+      "catalogueEtats": "Catalogue des états",
+      "catalogueMotifs": "Catalogue des motifs de décision",
+      "enregistrerCatalogues": "Enregistrer les catalogues",
+      "regles": "État initial et transitions",
+      "etatInitial": "État initial d'un cas sans décision",
+      "transitions": "Transitions permises (départ → arrivée)",
+      "aucunEtat": "Aucun état en vigueur : désignez puis enregistrez le catalogue des états.",
+      "transition": "{{depart}} → {{arrivee}}",
+      "enregistrerRegles": "Enregistrer les règles"
     }
   }
 }

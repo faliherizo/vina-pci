@@ -3,22 +3,19 @@
 ```mermaid
 sequenceDiagram
   actor C as Conseillère PCI
-  participant UI as Registre des cas (UI-03 / UI-17)
+  participant UI as Registre des cas (UI-38)
   participant API as CasController
   participant G as DeciderCasGestionnaire
-  participant WF as Workflow publié (configuration)
+  participant P as PorteeUtilisateur (MT-07)
+  participant WF as ParametresSurveillance (workflow)
   participant R as CasRepository
-  C->>UI: Confirmer (motif)
-  UI->>API: POST /api/v1/cas/{id}/decisions
-  API->>G: DeciderCasCommande(locataire, cas, decision, motif, version)
-  G->>R: charger(locataire, cas) [404 si hors tenant ou portée]
-  G->>WF: transition autorisée ?
-  alt interdite
-    G-->>API: RegleMetierViolee → 422
-  else version périmée
-    G-->>API: ConflitMetier → 409
-  else
-    G->>R: enregistrer(cas + décision)
-    API-->>UI: 204
-  end
+  C->>UI: Décider (état d'arrivée, motif)
+  UI->>API: POST /api/v1/surveillance/cas/{id}/decisions {version, etatId, motifId}
+  API->>G: DeciderCasCommande(locataire, cas, version, choix, auteur)
+  G->>R: charger(locataire, cas)
+  G->>P: installation autorisée (surveillance.valider) ? [404 sinon]
+  G->>WF: workflow configuré, motif en vigueur ? [422 / 400]
+  G->>G: cas.decider : version (409), transition permise (422)
+  G->>R: decider(cas, décision) — verrou de ligne, version comparée
+  API-->>UI: 204
 ```

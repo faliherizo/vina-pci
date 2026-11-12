@@ -1,12 +1,21 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { SurveillanceGateway } from "../../application/port/SurveillanceGateway";
-import type { Critere, Definition, NouvelleDefinition, ParametresSurveillance, Simulation } from "../../domaine/modele/Surveillance";
 import type {
-  DefinitionDto, IdentifiantCreeDto, NumeroVersionDto, ParametresSurveillanceDto, SimulationDto,
+  ChoixDecision, Critere, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas, ParametresSurveillance, SaisieCas,
+  Simulation, Transition,
+} from "../../domaine/modele/Surveillance";
+import type {
+  DefinitionDto, DetailCasDto, IdentifiantCreeDto, InstallationDto, NumeroVersionDto, PageCasDto, ParametresSurveillanceDto,
+  SimulationDto,
 } from "../dto/SurveillanceDto";
-import { versDefinition, versDemandeCriteres, versDemandeDefinition, versParametres } from "../mappeur/mappeurSurveillance";
+import {
+  versCas, versDefinition, versDemandeCriteres, versDemandeDecision, versDemandeDefinition, versDemandeSaisie, versDetailCas,
+  versParametres,
+} from "../mappeur/mappeurSurveillance";
 
 const SURVEILLANCE = "/api/v1/surveillance";
+const CAS = `${SURVEILLANCE}/cas`;
+const TAILLE_PAGE = 20;
 
 function definitionDe(id: string): string {
   return `${SURVEILLANCE}/definitions/${encodeURIComponent(id)}`;
@@ -42,5 +51,43 @@ export class SurveillanceGatewayHttp implements SurveillanceGateway {
   async designer(catalogueProgrammes: string | null): Promise<void> {
     await this.http.envoyer<unknown>(`${SURVEILLANCE}/parametres`,
       catalogueProgrammes === null ? {} : { catalogueProgrammesId: catalogueProgrammes });
+  }
+
+  async designerCataloguesWorkflow(etats: string | null, motifs: string | null): Promise<void> {
+    await this.http.envoyer<unknown>(`${SURVEILLANCE}/parametres/workflow/catalogues`, {
+      ...(etats === null ? {} : { catalogueEtatsId: etats }), ...(motifs === null ? {} : { catalogueMotifsId: motifs }) });
+  }
+
+  async definirRegles(etatInitial: string, transitions: readonly Transition[]): Promise<void> {
+    await this.http.envoyer<unknown>(`${SURVEILLANCE}/parametres/workflow/regles`,
+      { ...(etatInitial === "" ? {} : { etatInitialId: etatInitial }), transitions });
+  }
+
+  async listerCas(page: number, patient: string | null): Promise<PageCas> {
+    const filtre = patient === null ? "" : `&patientId=${encodeURIComponent(patient)}`;
+    const dto = await this.http.lire<PageCasDto>(`${CAS}?page=${String(page)}&taille=${String(TAILLE_PAGE)}${filtre}`);
+    return { elements: dto.elements.map(versCas), page: dto.page, totalPages: dto.totalPages };
+  }
+
+  async lireCas(id: string): Promise<DetailCas> {
+    return versDetailCas(await this.http.lire<DetailCasDto>(`${CAS}/${encodeURIComponent(id)}`));
+  }
+
+  async declarerCas(patient: string, saisie: SaisieCas): Promise<string> {
+    return (await this.http.envoyer<IdentifiantCreeDto>(CAS, { patientId: patient, ...versDemandeSaisie(saisie) })).id;
+  }
+
+  async corrigerCas(id: string, version: number, saisie: SaisieCas): Promise<void> {
+    await this.http.envoyer<unknown>(`${CAS}/${encodeURIComponent(id)}/correction`, { version, ...versDemandeSaisie(saisie) });
+  }
+
+  async deciderCas(id: string, version: number, choix: ChoixDecision): Promise<void> {
+    await this.http.envoyer<unknown>(`${CAS}/${encodeURIComponent(id)}/decisions`, versDemandeDecision(version, choix));
+  }
+
+  async listerInstallations(): Promise<readonly InstallationCas[]> {
+    const installations = await this.http.lire<readonly InstallationDto[]>("/api/v1/installations");
+    return installations.filter((installation) => installation.estActive)
+      .map((installation) => ({ id: installation.id, code: installation.code, nom: installation.nom }));
   }
 }

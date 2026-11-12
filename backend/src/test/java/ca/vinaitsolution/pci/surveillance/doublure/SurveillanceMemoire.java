@@ -1,14 +1,18 @@
 package ca.vinaitsolution.pci.surveillance.doublure;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.pci.surveillance.domaine.entite.CasCandidat;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
+import ca.vinaitsolution.pci.surveillance.domaine.exception.CasIntrouvable;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.CodeDefinitionDejaUtilise;
+import ca.vinaitsolution.pci.surveillance.domaine.exception.VersionCasPerimee;
 import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.EvaluationRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DefinitionId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
@@ -17,6 +21,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.Version;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,7 +32,8 @@ public final class SurveillanceMemoire implements DefinitionRepository, Parametr
 
     private final Map<DefinitionId, Definition> definitions = new HashMap<>();
     private final Map<LocataireId, ParametresSurveillance> parametres = new HashMap<>();
-    private final List<CasCandidat> cas = new ArrayList<>();
+    private final Map<CasId, Cas> cas = new LinkedHashMap<>();
+    private final List<DecisionCas> decisions = new ArrayList<>();
     private final List<Evaluation> evaluations = new ArrayList<>();
 
     @Override
@@ -62,24 +68,41 @@ public final class SurveillanceMemoire implements DefinitionRepository, Parametr
     @Override
     public ParametresSurveillance charger(LocataireId locataire) {
         return Optional.ofNullable(parametres.get(locataire))
-                .map(courants -> new ParametresSurveillance(locataire, courants.programmes()))
+                .map(courants -> new ParametresSurveillance(locataire, courants.programmes(), courants.workflow()))
                 .orElseGet(() -> ParametresSurveillance.initiaux(locataire));
     }
 
     @Override
     public void enregistrer(ParametresSurveillance courants) {
-        parametres.put(courants.locataire(), new ParametresSurveillance(courants.locataire(), courants.programmes()));
+        parametres.put(courants.locataire(), new ParametresSurveillance(courants.locataire(), courants.programmes(),
+                courants.workflow()));
     }
 
     @Override
-    public void ajouter(CasCandidat candidat) {
-        cas.add(candidat);
+    public void ajouter(Cas nouveau) {
+        cas.put(nouveau.id(), copie(nouveau));
     }
 
     @Override
     public boolean existe(LocataireId locataire, DefinitionId definition, ResultatRef resultat) {
-        return cas.stream().anyMatch(candidat -> candidat.locataire().equals(locataire)
-                && candidat.origine().definition().equals(definition) && candidat.origine().resultat().equals(resultat));
+        return cas.values().stream().anyMatch(candidat -> candidat.locataire().equals(locataire) && candidat.application()
+                .filter(application -> application.definition().equals(definition) && application.resultat().equals(resultat))
+                .isPresent());
+    }
+
+    @Override
+    public Optional<Cas> charger(LocataireId locataire, CasId id) {
+        return Optional.ofNullable(cas.get(id)).filter(trouve -> trouve.locataire().equals(locataire)).map(SurveillanceMemoire::copie);
+    }
+
+    @Override
+    public void mettreAJour(Cas modifie, Optional<DecisionCas> decision) {
+        Cas stocke = charger(modifie.locataire(), modifie.id()).orElseThrow(CasIntrouvable::new);
+        if (stocke.suivi().version() + 1 != modifie.suivi().version()) {
+            throw new VersionCasPerimee();
+        }
+        cas.put(modifie.id(), copie(modifie));
+        decision.ifPresent(decisions::add);
     }
 
     @Override
@@ -87,12 +110,20 @@ public final class SurveillanceMemoire implements DefinitionRepository, Parametr
         evaluations.add(evaluation);
     }
 
-    public List<CasCandidat> cas() {
-        return List.copyOf(cas);
+    public List<Cas> cas() {
+        return cas.values().stream().map(SurveillanceMemoire::copie).toList();
+    }
+
+    public List<DecisionCas> decisions() {
+        return List.copyOf(decisions);
     }
 
     public List<Evaluation> evaluations() {
         return List.copyOf(evaluations);
+    }
+
+    private static Cas copie(Cas original) {
+        return new Cas(original.identite(), original.signalement(), original.constat(), original.suivi());
     }
 
     private static Definition copie(Definition definition) {

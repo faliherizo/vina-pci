@@ -1,12 +1,26 @@
 package ca.vinaitsolution.pci.surveillance.application.vue;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Cas candidat : patient, installation éventuelle, définition et version appliquées, résultat source. */
-public record CasVue(UUID id, UUID patientId, Optional<UUID> installationId, Origine origine, Instant detecteLe) {
+/**
+ * Cas de surveillance (ST-02, ST-03) : patient, constat, origine et suivi. Un {@code etatId} vide signifie « état initial du
+ * workflow en vigueur » ; {@code version} est à rappeler à toute décision ou correction.
+ */
+public record CasVue(UUID id, UUID patientId, Constat constat, Origine origine, Suivi suivi) {
 
-    public record Origine(UUID definitionId, int numeroVersion, UUID resultatId) {
+    public record Constat(UUID programmeId, Optional<UUID> installationId, LocalDate debut) {
+    }
+
+    /** Détection (définition, version, résultat) ou déclaration (auteur), et moment du signalement. */
+    public record Origine(Optional<Detection> detection, Optional<String> declarePar, Instant signaleLe) {
+    }
+
+    public record Detection(UUID definitionId, int numeroVersion, UUID resultatId) {
+    }
+
+    public record Suivi(Optional<UUID> etatId, int version) {
     }
 }

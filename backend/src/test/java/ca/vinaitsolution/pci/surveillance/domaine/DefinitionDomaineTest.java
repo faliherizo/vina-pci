@@ -4,7 +4,6 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ExceptionMetier;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.pci.surveillance.domaine.entite.CasCandidat;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.AucunBrouillon;
@@ -24,6 +23,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PermissionSurveillance;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Version;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.WorkflowCas;
 import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceFabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -262,8 +262,6 @@ class DefinitionDomaineTest {
         Definition definition = SurveillanceFabrique.definition(locataire, "sarm");
         Definition.Identite identite = definition.identite();
         Evaluation.Application application = new Evaluation.Application(definition.id(), 1, new ResultatRef(UUID.randomUUID()));
-        CasCandidat.Sujet sujet = new CasCandidat.Sujet(new PatientRef(UUID.randomUUID()), Optional.empty());
-        CasId cas = new CasId(UUID.randomUUID());
         Instant maintenant = Instant.parse("2026-11-02T13:00:00Z");
         return Stream.of(() -> new DefinitionId(null), () -> new CasId(null), () -> new EvaluationId(null),
                 () -> new PatientRef(null), () -> new InstallationRef(null), () -> new CatalogueRef(null),
@@ -284,15 +282,10 @@ class DefinitionDomaineTest {
                 () -> new Evaluation(null, application, true, List.of(), maintenant),
                 () -> new Evaluation(new EvaluationId(UUID.randomUUID()), null, true, List.of(), maintenant),
                 () -> new Evaluation(new EvaluationId(UUID.randomUUID()), application, true, List.of(), null),
-                () -> new CasCandidat.Sujet(null, Optional.empty()),
-                () -> new CasCandidat.Sujet(sujet.patient(), null),
-                () -> new CasCandidat(null, locataire, sujet, application, maintenant),
-                () -> new CasCandidat(cas, null, sujet, application, maintenant),
-                () -> new CasCandidat(cas, locataire, null, application, maintenant),
-                () -> new CasCandidat(cas, locataire, sujet, null, maintenant),
-                () -> new CasCandidat(cas, locataire, sujet, application, null),
-                () -> new ParametresSurveillance(null, Optional.empty()),
-                () -> new ParametresSurveillance(locataire, null),
-                () -> ParametresSurveillance.initiaux(locataire).designer(null));
+                () -> new ParametresSurveillance(null, Optional.empty(), WorkflowCas.vide()),
+                () -> new ParametresSurveillance(locataire, null, WorkflowCas.vide()),
+                () -> new ParametresSurveillance(locataire, Optional.empty(), null),
+                () -> ParametresSurveillance.initiaux(locataire).designer(null),
+                () -> ParametresSurveillance.initiaux(locataire).configurer(null));
     }
 }

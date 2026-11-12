@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_11",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -142,7 +142,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -275,7 +275,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -338,7 +338,7 @@
         "tags" : [ "parametres-organisation-controller" ]
       },
       "post" : {
-        "operationId" : "designer_3",
+        "operationId" : "designer_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -410,7 +410,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -475,7 +475,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_7",
+        "operationId" : "lister_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -651,7 +651,7 @@
         "tags" : [ "parametres-laboratoire-controller" ]
       },
       "post" : {
-        "operationId" : "designer_2",
+        "operationId" : "designer_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -799,7 +799,7 @@
     },
     "/api/v1/patients/{id}/precautions" : {
       "get" : {
-        "operationId" : "lister_6",
+        "operationId" : "lister_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -842,7 +842,7 @@
         "tags" : [ "precaution-controller" ]
       },
       "post" : {
-        "operationId" : "declarer",
+        "operationId" : "declarer_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -992,7 +992,7 @@
     },
     "/api/v1/plateforme/locataires" : {
       "get" : {
-        "operationId" : "lister_5",
+        "operationId" : "lister_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1055,7 +1055,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_4",
+        "operationId" : "lire_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1148,7 +1148,7 @@
         "tags" : [ "parametres-precaution-controller" ]
       },
       "post" : {
-        "operationId" : "designer_1",
+        "operationId" : "designer_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1169,7 +1169,7 @@
     },
     "/api/v1/referentiels/catalogues" : {
       "get" : {
-        "operationId" : "lister_2",
+        "operationId" : "lister_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -1216,7 +1216,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/correspondances" : {
       "get" : {
-        "operationId" : "lister_4",
+        "operationId" : "lister_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1349,7 +1349,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/valeurs" : {
       "get" : {
-        "operationId" : "lister_3",
+        "operationId" : "lister_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1561,7 +1561,7 @@
     },
     "/api/v1/referentiels/types-identifiant" : {
       "get" : {
-        "operationId" : "lister_1",
+        "operationId" : "lister_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "actifsSeulement",
@@ -1666,8 +1666,16 @@
     },
     "/api/v1/surveillance/cas" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_1",
         "parameters" : [ {
+          "in" : "query",
+          "name" : "patientId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -1699,6 +1707,119 @@
           }
         },
         "tags" : [ "cas-controller" ]
+      },
+      "post" : {
+        "operationId" : "declarer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaisieCasDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCasReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "declaration-cas-controller" ]
+      }
+    },
+    "/api/v1/surveillance/cas/{id}" : {
+      "get" : {
+        "operationId" : "lire_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CasDetailReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "cas-controller" ]
+      }
+    },
+    "/api/v1/surveillance/cas/{id}/correction" : {
+      "post" : {
+        "operationId" : "corriger",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaisieCasDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "declaration-cas-controller" ]
+      }
+    },
+    "/api/v1/surveillance/cas/{id}/decisions" : {
+      "post" : {
+        "operationId" : "decider",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionCasDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "decision-cas-controller" ]
       }
     },
     "/api/v1/surveillance/definitions" : {
@@ -1902,6 +2023,48 @@
         },
         "tags" : [ "parametres-surveillance-controller" ]
       }
+    },
+    "/api/v1/surveillance/parametres/workflow/catalogues" : {
+      "post" : {
+        "operationId" : "designer_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CataloguesWorkflowDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "workflow-cas-controller" ]
+      }
+    },
+    "/api/v1/surveillance/parametres/workflow/regles" : {
+      "post" : {
+        "operationId" : "definir",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReglesWorkflowDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "workflow-cas-controller" ]
+      }
     }
   },
   "components" : {
@@ -1934,16 +2097,36 @@
           }
         }
       },
+      "CasDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cas" : {
+            "$ref" : "#/components/schemas/CasReponse"
+          },
+          "decisions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DecisionReponse"
+            }
+          }
+        }
+      },
       "CasReponse" : {
         "type" : "object",
         "properties" : {
-          "definitionId" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "declarePar" : {
+            "type" : "string"
+          },
+          "detection" : {
+            "$ref" : "#/components/schemas/DetectionReponse"
+          },
+          "etatId" : {
             "type" : "string",
             "format" : "uuid"
-          },
-          "detecteLe" : {
-            "type" : "string",
-            "format" : "date-time"
           },
           "id" : {
             "type" : "string",
@@ -1953,17 +2136,21 @@
             "type" : "string",
             "format" : "uuid"
           },
-          "numeroVersion" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "patientId" : {
             "type" : "string",
             "format" : "uuid"
           },
-          "resultatId" : {
+          "programmeId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "signaleLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -2054,6 +2241,19 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "CataloguesWorkflowDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueEtatsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueMotifsId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -2163,6 +2363,55 @@
           }
         }
       },
+      "DecisionCasDemande" : {
+        "type" : "object",
+        "properties" : {
+          "etatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motifId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "DecisionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "arriveeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "auteur" : {
+            "type" : "string"
+          },
+          "decideLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "departId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motifId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numeroVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "DefinitionReponse" : {
         "type" : "object",
         "properties" : {
@@ -2253,12 +2502,38 @@
           }
         }
       },
+      "DetectionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "definitionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numeroVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "resultatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "FermetureInstallationDemande" : {
         "type" : "object",
         "properties" : {
           "date" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "IdentifiantCasReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -3104,23 +3379,11 @@
               "$ref" : "#/components/schemas/CatalogueSurveillanceReponse"
             }
           },
-          "organismes" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
-            }
+          "valeurs" : {
+            "$ref" : "#/components/schemas/Valeurs"
           },
-          "programmes" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
-            }
-          },
-          "specimens" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
-            }
+          "workflow" : {
+            "$ref" : "#/components/schemas/WorkflowReponse"
           }
         }
       },
@@ -3265,6 +3528,21 @@
           }
         }
       },
+      "ReglesWorkflowDemande" : {
+        "type" : "object",
+        "properties" : {
+          "etatInitialId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "transitions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TransitionDemande"
+            }
+          }
+        }
+      },
       "RemplacementCorrespondanceDemande" : {
         "type" : "object",
         "properties" : {
@@ -3340,6 +3618,31 @@
           }
         }
       },
+      "SaisieCasDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "SejourReponse" : {
         "type" : "object",
         "properties" : {
@@ -3395,6 +3698,19 @@
         "properties" : {
           "motif" : {
             "type" : "string"
+          }
+        }
+      },
+      "TransitionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "arriveeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "departId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -3598,6 +3914,41 @@
           }
         }
       },
+      "Valeurs" : {
+        "type" : "object",
+        "properties" : {
+          "etats" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          },
+          "motifs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          },
+          "organismes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          },
+          "programmes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          },
+          "specimens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          }
+        }
+      },
       "VersionDemande" : {
         "type" : "object",
         "properties" : {
@@ -3666,6 +4017,29 @@
           "typeSpecimenId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "WorkflowReponse" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueEtatsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueMotifsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "etatInitialId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "transitions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TransitionDemande"
+            }
           }
         }
       }
