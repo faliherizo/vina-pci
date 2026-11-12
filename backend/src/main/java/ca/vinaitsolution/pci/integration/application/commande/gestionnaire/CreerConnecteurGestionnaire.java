@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.integration.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -42,7 +42,7 @@ public class CreerConnecteurGestionnaire {
         this.generateur = generateur;
     }
 
-    @ConfigurationJournalisee(domaine = "integration.connecteur.creer")
+    @ModificationConfiguration(domaine = "integration.connecteur.creer")
     public ConnecteurId traiter(CreerConnecteurCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<CodeConnecteur> code = erreurs.champ(() -> new CodeConnecteur(commande.code()));

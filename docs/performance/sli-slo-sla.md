@@ -132,6 +132,10 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/analytique/courbe` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — agrégats SQL par jour |
 | `POST /api/v1/analytique/exports/cas` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — au plus 1 000 cas |
 | `GET /api/v1/analytique/parametres` | L2 | 300 ms | à mesurer (ST-08, fin de semaine) |
+| `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
+| `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
+| `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — chaîne entière, par pages de 100 |
+| `POST /api/v1/audit/configuration/exports` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — au plus 10 000 entrées |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

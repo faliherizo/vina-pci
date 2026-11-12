@@ -15,6 +15,10 @@
   --sur-primaire: #ffffff;
   --bordure: #6b7c89;
   --carte: #c9d3df;
+  --secondaire: #3d4f63;
+  --actif: #24476e;
+  --survol-entete: #1a3550;
+  --accent-entete: #8cc0f5;
   --erreur: #a4262c;
   --espace: 1rem;
   --cible: 44px;
@@ -34,6 +38,10 @@
     --sur-primaire: #11181f;
     --bordure: #8a99a6;
     --carte: #3a4a58;
+    --secondaire: #b8c4cf;
+    --actif: #1f3d5e;
+    --survol-entete: #16283b;
+    --accent-entete: #8cc0f5;
     --erreur: #ff9c9c;
   }
 }
@@ -49,24 +57,48 @@ body {
   background: var(--page);
 }
 
-/* Bandeau des maquettes, dans le flux : jamais fixe ni collant, rien n'est recouvert. */
-header.bandeau { background: var(--entete); color: var(--sur-entete); padding: 0.75rem var(--espace); }
-header.bandeau p { margin: 0; font-weight: 700; font-size: 1.25rem; }
+/* Lien d'évitement (2.4.1) : hors de la vue jusqu'à ce qu'il reçoive le focus, puis en tête de page, dans le flux. */
+.lien-evitement { position: absolute; left: -10000px; }
+.lien-evitement:focus { position: static; display: flex; padding: 0.5rem var(--espace); background: var(--fond); }
 
-/* Barre latérale groupée des maquettes : colonne à gauche dès 1024 px, au-dessus du contenu en deçà (aucun défilement horizontal). */
+/* Bandeau des maquettes (60 px, foncé), dans le flux : jamais fixe ni collant, rien n'est recouvert. */
+header.bandeau { background: var(--entete); color: var(--sur-entete); padding: 0.5rem var(--espace); display: flex;
+  align-items: center; gap: var(--espace); min-height: 60px; }
+header.bandeau p { margin: 0; font-weight: 700; font-size: clamp(1rem, 2.5vw, 1.25rem); }
+.bascule-menu { display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0; background: transparent;
+  color: var(--sur-entete); border: 2px solid var(--sur-entete); font-weight: 600; }
+.bascule-menu:hover { background: var(--survol-entete); }
+/* Icône « hamburger » décorative : trois traits de la couleur du texte. */
+.icone-menu { display: inline-block; width: 1.125rem; height: 2px; background: currentColor;
+  box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor; }
+.bascule-menu[aria-expanded="true"] .icone-menu { box-shadow: none; transform: rotate(45deg); }
+.bascule-menu[aria-expanded="true"] .icone-menu::after { content: ""; display: block; height: 2px; background: currentColor;
+  transform: rotate(-90deg); }
+
+/* Barre latérale des maquettes : colonne de 16 rem dès 1024 px, au-dessus du contenu en deçà (aucun défilement horizontal). */
 .cadre { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) { .cadre { grid-template-columns: 16rem minmax(0, 1fr); } }
-.navigation-laterale { background: var(--entete); color: var(--sur-entete); padding: 0.5rem var(--espace) var(--espace); }
-.navigation-laterale ul { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; column-gap: var(--espace); }
-@media (min-width: 1024px) { .navigation-laterale ul { display: block; } }
-.groupe-navigation { margin: 0.75rem 0 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.navigation-laterale a { color: var(--sur-entete); text-decoration: none; }
-.navigation-laterale a:hover, .navigation-laterale a[aria-current="page"] { text-decoration: underline; text-underline-offset: 0.3em; }
-.navigation-laterale a[aria-current="page"] { font-weight: 700; }
+@media (min-width: 1024px) { .cadre:not(.cadre-replie) { grid-template-columns: 16rem minmax(0, 1fr); } }
+.navigation-laterale { background: var(--entete); color: var(--sur-entete); padding: 0.5rem 0.75rem var(--espace); }
+.groupes-navigation, .groupes-navigation ul { list-style: none; margin: 0; padding: 0; }
+.groupe-navigation + .groupe-navigation { margin-top: 0.25rem; }
+/* Sous-menu repliable : le bouton porte le libellé du groupe ; le chevron suit l'état (aria-expanded), jamais la seule couleur. */
+.bascule-groupe { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0 0.5rem;
+  background: transparent; border: 0; border-radius: 6px; color: var(--sur-entete); font-size: 0.8125rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; text-align: start; }
+.bascule-groupe:hover { background: var(--survol-entete); }
+.chevron { width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform 0.15s; flex-shrink: 0; }
+.bascule-groupe[aria-expanded="false"] .chevron { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
+.groupe-courant > .bascule-groupe { text-decoration: underline; text-underline-offset: 0.3em; }
+.navigation-laterale a { display: flex; color: var(--sur-entete); text-decoration: none; padding: 0 0.75rem; border-radius: 6px;
+  border-inline-start: 4px solid transparent; }
+.navigation-laterale a:hover { background: var(--survol-entete); text-decoration: underline; text-underline-offset: 0.3em; }
+.navigation-laterale a[aria-current="page"] { font-weight: 700; background: var(--actif); border-inline-start-color: var(--accent-entete); }
 /* Le bleu primaire n'atteint pas 3:1 sur le bandeau : le contour de focus y est de la couleur du texte (2.4.7, 1.4.11). */
-.bandeau :focus-visible, .navigation-laterale :focus-visible { outline-color: var(--sur-entete); }
+.bandeau :focus-visible, .navigation-laterale :focus-visible { outline-color: var(--sur-entete); outline-offset: -3px; }
 .contenu { min-width: 0; }
-.fil-ariane { padding: 0.5rem var(--espace) 0; }
+.fil-ariane { padding: 0.75rem var(--espace) 0; color: var(--secondaire); font-size: 0.875rem; }
 .fil-ariane ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; }
 .fil-ariane li + li::before { content: "/"; padding: 0 0.5rem; }
 
@@ -79,7 +111,8 @@ header.bandeau p { margin: 0; font-weight: 700; font-size: 1.25rem; }
 .indicateur-valeur { font-size: 2rem; line-height: 1.1; color: var(--titre); }
 main { padding: var(--espace); max-width: 1400px; overflow-wrap: anywhere; }
 h1, h2, h3 { color: var(--titre); }
-h1 { margin-top: 0.5rem; }
+h1 { margin-top: 0.25rem; font-size: clamp(1.375rem, 3vw, 1.625rem); }
+h1 + p { color: var(--secondaire); margin-top: -0.25rem; }
 
 /* Cartes des maquettes : chaque section, figure et tableau se détache de la page. */
 main section, main figure, main > table, main > dl, main > ul:not(.indicateurs) {
@@ -90,7 +123,7 @@ main section, main figure, main > table, main > dl, main > ul:not(.indicateurs) 
   margin: 0 0 var(--espace);
 }
 main section table, main figure table { background: transparent; }
-th { background: var(--surface); }
+th { background: var(--surface); font-weight: 700; }
 
 a { color: var(--primaire); }
 a, button, input, textarea, select {
@@ -107,7 +140,8 @@ button {
   color: var(--primaire);
   cursor: pointer;
 }
-button[type="submit"] { background: var(--primaire); color: var(--sur-primaire); }
+button[type="submit"] { background: var(--primaire); color: var(--sur-primaire); font-weight: 600; }
+button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
 input, textarea, select {
   width: 100%;

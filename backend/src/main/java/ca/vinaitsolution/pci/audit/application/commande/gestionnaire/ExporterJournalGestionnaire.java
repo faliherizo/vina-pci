@@ -11,7 +11,7 @@ import ca.vinaitsolution.pci.audit.application.vue.EntreeJournalVue;
 import ca.vinaitsolution.pci.audit.application.vue.FichierJournalVue;
 import ca.vinaitsolution.pci.audit.application.vue.VerificationChaineVue;
 import ca.vinaitsolution.pci.audit.domaine.exception.ExportJournalTropVolumineux;
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
@@ -45,7 +45,7 @@ public class ExporterJournalGestionnaire {
         this.formats = List.copyOf(formats);
     }
 
-    @ConfigurationJournalisee(domaine = "audit.journal.exporter")
+    @ModificationConfiguration(domaine = "audit.journal.exporter")
     public FichierJournalVue traiter(ExporterJournalCommande commande) {
         FormatJournal format = controler(commande);
         LocalDate debut = commande.debut().orElseThrow();

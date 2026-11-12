@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.exposition.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -35,7 +35,7 @@ public class DefinirDenombrementsGestionnaire {
         this.valeurs = valeurs;
     }
 
-    @ConfigurationJournalisee(domaine = "exposition.parametres.denombrer")
+    @ModificationConfiguration(domaine = "exposition.parametres.denombrer")
     public void traiter(DefinirDenombrementsCommande commande) {
         LocataireId locataire = commande.locataire();
         ParametresExposition courants = parametres.charger(locataire);

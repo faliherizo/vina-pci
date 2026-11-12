@@ -26,7 +26,8 @@
       "eclosions": "Outbreaks",
       "interoperabilite": "Interoperability",
       "administration": "Administration",
-      "analytique": "Analytics"
+      "analytique": "Analytics",
+      "configuration": "IPC configuration"
     },
     "tableau": {
       "explication": "Consolidated view of infection prevention and control in the facilities within your scope.",
@@ -42,7 +43,9 @@
     "parametresExpositions": "Exposure settings",
     "rapports": "Reports and analyses",
     "exports": "Exports and extractions",
-    "indicateurs": "Indicators"
+    "indicateurs": "Indicators",
+    "menu": "Menu",
+    "allerAuContenu": "Skip to content"
   },
   "commun": {
     "chargement": "Loading…",

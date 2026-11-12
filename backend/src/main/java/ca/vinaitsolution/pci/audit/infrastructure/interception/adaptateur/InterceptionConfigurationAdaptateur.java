@@ -4,7 +4,7 @@ import ca.vinaitsolution.pci.audit.application.commande.JournaliserModificationC
 import ca.vinaitsolution.pci.audit.application.commande.gestionnaire.JournaliserModificationGestionnaire;
 import ca.vinaitsolution.pci.audit.domaine.valeur.DomaineConfiguration;
 import ca.vinaitsolution.pci.audit.domaine.valeur.Modification;
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -50,7 +50,7 @@ public class InterceptionConfigurationAdaptateur {
     }
 
     @Around("@annotation(journalisee)")
-    public Object journaliser(ProceedingJoinPoint point, ConfigurationJournalisee journalisee) {
+    public Object journaliser(ProceedingJoinPoint point, ModificationConfiguration journalisee) {
         return transaction.execute(etat -> {
             Object resultat = poursuivre(point);
             JsonNode commande = json.valueToTree(point.getArgs()[0]);
@@ -77,7 +77,7 @@ public class InterceptionConfigurationAdaptateur {
                 .map(JsonNode::asString).findFirst().orElseGet(() -> utilisateur.acteur().sujet());
     }
 
-    private String objet(ConfigurationJournalisee journalisee, JsonNode commande, Object resultat) {
+    private String objet(ModificationConfiguration journalisee, JsonNode commande, Object resultat) {
         if (!journalisee.objet().isEmpty()) {
             return identifiant(commande.path(journalisee.objet()));
         }

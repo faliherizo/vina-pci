@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.organisation.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
@@ -34,7 +34,7 @@ public class CreerUniteGestionnaire {
         this.portee = portee;
     }
 
-    @ConfigurationJournalisee(domaine = "organisation.unite.creer")
+    @ModificationConfiguration(domaine = "organisation.unite.creer")
     public UniteId traiter(CreerUniteCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<CodeStructure> code = erreurs.champ(() -> new CodeStructure(commande.code()));

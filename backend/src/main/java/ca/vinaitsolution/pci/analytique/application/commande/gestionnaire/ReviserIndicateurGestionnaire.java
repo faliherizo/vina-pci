@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.analytique.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
@@ -26,7 +26,7 @@ public class ReviserIndicateurGestionnaire {
         this.horloge = horloge;
     }
 
-    @ConfigurationJournalisee(domaine = "analytique.indicateur.reviser", objet = "indicateur")
+    @ModificationConfiguration(domaine = "analytique.indicateur.reviser", objet = "indicateur")
     public void traiter(ReviserIndicateurCommande commande) {
         Indicateur indicateur = indicateurs.charger(commande.locataire(), new IndicateurId(commande.indicateur()))
                 .orElseThrow(IndicateurIntrouvable::new);

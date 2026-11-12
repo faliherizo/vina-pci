@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.pci.referentiel.application.commande.ModifierValeurCatalogueCommande;
 import ca.vinaitsolution.pci.referentiel.domaine.entite.ValeurCatalogue;
@@ -20,7 +20,7 @@ public class ModifierValeurCatalogueGestionnaire {
         this.valeurs = valeurs;
     }
 
-    @ConfigurationJournalisee(domaine = "referentiel.valeur.modifier", objet = "valeur")
+    @ModificationConfiguration(domaine = "referentiel.valeur.modifier", objet = "valeur")
     public void traiter(ModifierValeurCatalogueCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<Libelles> libelles = erreurs.champ(() -> new Libelles(commande.libelles()));

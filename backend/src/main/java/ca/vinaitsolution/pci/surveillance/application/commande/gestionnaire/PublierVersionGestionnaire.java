@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.surveillance.application.commande.PublierVersionCommande;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
@@ -20,7 +20,7 @@ public class PublierVersionGestionnaire {
         this.horloge = horloge;
     }
 
-    @ConfigurationJournalisee(domaine = "surveillance.definition.publier", objet = "definition")
+    @ModificationConfiguration(domaine = "surveillance.definition.publier", objet = "definition")
     public Version traiter(PublierVersionCommande commande) {
         Definition definition = definitions.charger(commande.locataire(), new DefinitionId(commande.definition()))
                 .orElseThrow(DefinitionIntrouvable::new);

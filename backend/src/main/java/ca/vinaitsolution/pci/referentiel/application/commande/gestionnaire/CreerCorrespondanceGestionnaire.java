@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.referentiel.application.commande.CreerCorrespondanceCommande;
 import ca.vinaitsolution.pci.referentiel.application.validator.CorrespondanceValidee;
@@ -26,7 +26,7 @@ public class CreerCorrespondanceGestionnaire {
         this.generateur = generateur;
     }
 
-    @ConfigurationJournalisee(domaine = "referentiel.correspondance.creer")
+    @ModificationConfiguration(domaine = "referentiel.correspondance.creer")
     public CorrespondanceId traiter(CreerCorrespondanceCommande commande) {
         CorrespondanceValidee demande = validator.valider(commande);
         Correspondance correspondance = demande.cible().correspondre(new CorrespondanceId(generateur.nouveau()),

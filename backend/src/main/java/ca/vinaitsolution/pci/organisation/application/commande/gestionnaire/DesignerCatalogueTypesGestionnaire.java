@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.organisation.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.organisation.application.commande.DesignerCatalogueTypesCommande;
 import ca.vinaitsolution.pci.organisation.application.port.CataloguesReferentiel;
@@ -22,7 +22,7 @@ public class DesignerCatalogueTypesGestionnaire {
         this.catalogues = catalogues;
     }
 
-    @ConfigurationJournalisee(domaine = "organisation.parametres.designer")
+    @ModificationConfiguration(domaine = "organisation.parametres.designer")
     public void traiter(DesignerCatalogueTypesCommande commande) {
         boolean estInconnu = commande.catalogue()
                 .filter(id -> catalogues.catalogue(commande.locataire(), new CatalogueTypesId(id)).isEmpty()).isPresent();

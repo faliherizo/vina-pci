@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.laboratoire.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -30,7 +30,7 @@ public class DesignerParametresLaboratoireGestionnaire {
         this.catalogues = catalogues;
     }
 
-    @ConfigurationJournalisee(domaine = "laboratoire.parametres.designer")
+    @ModificationConfiguration(domaine = "laboratoire.parametres.designer")
     public void traiter(DesignerParametresLaboratoireCommande commande) {
         LocataireId locataire = commande.locataire();
         List<ErreurChamp> erreurs = Stream.concat(

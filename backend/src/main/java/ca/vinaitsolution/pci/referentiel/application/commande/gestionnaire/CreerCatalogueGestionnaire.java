@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.pci.referentiel.application.commande.CreerCatalogueCommande;
@@ -23,7 +23,7 @@ public class CreerCatalogueGestionnaire {
         this.generateur = generateur;
     }
 
-    @ConfigurationJournalisee(domaine = "referentiel.catalogue.creer")
+    @ModificationConfiguration(domaine = "referentiel.catalogue.creer")
     public CatalogueId traiter(CreerCatalogueCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
         Optional<CodeCatalogue> code = erreurs.champ(() -> new CodeCatalogue(commande.code()));

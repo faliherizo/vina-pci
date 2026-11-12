@@ -15,7 +15,7 @@ par les adaptateurs (ou par `UniteDeTravail`, ADR 0012).
    l'intention (la commande), demande l'acteur en variable de session et autant de déclencheurs que de tables (une trentaine).
 3. **Hibernate Envers.** Ne couvre que les modules en JPA (les modules `JdbcClient` resteraient muets) ; historise des lignes, pas
    des actions.
-4. **Annotation `@ConfigurationJournalisee` sur le gestionnaire, aspect transactionnel en infrastructure du module `audit`.**
+4. **Annotation `@ModificationConfiguration` sur le gestionnaire, aspect transactionnel en infrastructure du module `audit`.**
 
 ## Décision
 Option 4. L'annotation (`commun.application.annotation`, sans cadriciel) déclare le **domaine** de la commande et, si la

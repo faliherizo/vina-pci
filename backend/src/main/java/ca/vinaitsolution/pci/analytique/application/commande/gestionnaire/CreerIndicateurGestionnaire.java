@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.analytique.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
@@ -40,7 +40,7 @@ public class CreerIndicateurGestionnaire {
         this.services = services;
     }
 
-    @ConfigurationJournalisee(domaine = "analytique.indicateur.creer")
+    @ModificationConfiguration(domaine = "analytique.indicateur.creer")
     public IndicateurId traiter(CreerIndicateurCommande commande) {
         LocataireId locataire = commande.locataire();
         SaisieIndicateurVue saisie = commande.saisie();

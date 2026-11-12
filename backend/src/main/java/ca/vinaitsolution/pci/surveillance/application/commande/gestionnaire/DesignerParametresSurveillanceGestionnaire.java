@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.surveillance.application.commande.DesignerParametresSurveillanceCommande;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
@@ -21,7 +21,7 @@ public class DesignerParametresSurveillanceGestionnaire {
         this.catalogues = catalogues;
     }
 
-    @ConfigurationJournalisee(domaine = "surveillance.parametres.designer")
+    @ModificationConfiguration(domaine = "surveillance.parametres.designer")
     public void traiter(DesignerParametresSurveillanceCommande commande) {
         boolean estInconnu = commande.catalogueProgrammes()
                 .filter(id -> catalogues.catalogue(commande.locataire(), id.toString()).isEmpty()).isPresent();

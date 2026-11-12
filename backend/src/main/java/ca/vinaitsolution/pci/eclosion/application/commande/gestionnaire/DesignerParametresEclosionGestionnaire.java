@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.eclosion.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.eclosion.application.commande.DesignerParametresEclosionCommande;
@@ -27,7 +27,7 @@ public class DesignerParametresEclosionGestionnaire {
         this.valeurs = valeurs;
     }
 
-    @ConfigurationJournalisee(domaine = "eclosion.parametres.designer")
+    @ModificationConfiguration(domaine = "eclosion.parametres.designer")
     public void traiter(DesignerParametresEclosionCommande commande) {
         CataloguesEclosionVue catalogues = commande.catalogues();
         List<ErreurChamp> erreurs = Stream.of(erreur(commande, catalogues.categories(), "catalogueCategoriesId"),

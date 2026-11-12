@@ -1,54 +1,59 @@
 package ca.vinaitsolution.pci.audit.api.controller;
 
 import ca.vinaitsolution.pci.audit.api.dto.EntreeJournalReponse;
-import ca.vinaitsolution.pci.audit.api.dto.ExportJournalDemande;
 import ca.vinaitsolution.pci.audit.api.dto.JournalDemande;
-import ca.vinaitsolution.pci.audit.api.dto.VerificationChaineReponse;
 import ca.vinaitsolution.pci.audit.api.dto.VersionJournalReponse;
 import ca.vinaitsolution.pci.audit.api.mappeur.AuditMappeur;
-import ca.vinaitsolution.pci.audit.application.commande.ExporterJournalCommande;
-import ca.vinaitsolution.pci.audit.application.commande.gestionnaire.ExporterJournalGestionnaire;
 import ca.vinaitsolution.pci.audit.application.critere.CriteresJournal;
 import ca.vinaitsolution.pci.audit.application.requete.LireVersionsRequete;
 import ca.vinaitsolution.pci.audit.application.requete.ListerJournalRequete;
-import ca.vinaitsolution.pci.audit.application.requete.VerifierChaineRequete;
 import ca.vinaitsolution.pci.audit.application.requete.gestionnaire.LireVersionsGestionnaire;
 import ca.vinaitsolution.pci.audit.application.requete.gestionnaire.ListerJournalGestionnaire;
-import ca.vinaitsolution.pci.audit.application.requete.gestionnaire.VerifierChaineGestionnaire;
 import ca.vinaitsolution.pci.commun.api.dto.PageReponse;
 import ca.vinaitsolution.pci.commun.application.port.ContexteLocataire;
 import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Optional;
 
-/** Journal de configuration du tenant (MT-05) : consultation filtrée, versions d'un objet, vérification de la chaîne, export. */
+/** Journal de configuration du tenant (MT-05, règle 4) : consultation filtrée et paginée, versions d'un objet et leurs écarts. */
 @RestController
-@RequestMapping("/api/v1/audit/configuration")
+@RequestMapping(JournalConfigurationController.CHEMIN)
 public class JournalConfigurationController {
 
-    /** Gestionnaires du journal. */
-    public record Gestionnaires(ListerJournalGestionnaire liste, LireVersionsGestionnaire versions, VerifierChaineGestionnaire verification,
-                                ExporterJournalGestionnaire export) {
-    }
+    public static final String CHEMIN = "/api/v1/audit/configuration";
 
     private final ContexteLocataire contexte;
-    private final Gestionnaires gestionnaires;
+    private final ListerJournalGestionnaire liste;
+    private final LireVersionsGestionnaire versions;
 
-    public JournalConfigurationController(ContexteLocataire contexte, ListerJournalGestionnaire liste, LireVersionsGestionnaire versions,
-                                          VerifierChaineGestionnaire verification) {
-        this(contexte, new Gestionnaires(liste, versions, verification, null));
+    public JournalConfigurationController(ContexteLocataire contexte, ListerJournalGestionnaire liste, LireVersionsGestionnaire versions) {
+        this.contexte = contexte;
+        this.liste = liste;
+        this.versions = versions;
     }
 
-    private JournalConfigurationController(ContexteLocataire contexte, Gestionnaires gestionnaires) {
-        this.contexte = contexte;
-        this.gestionnaires = gestionnaires;
+    @GetMapping
+    public PageReponse<EntreeJournalReponse> lister(@ParameterObject @ModelAttribute JournalDemande demande) {
+        CriteresJournal criteres = new CriteresJournal(texte(demande.famille()), texte(demande.objet()), texte(demande.acteur()),
+                Optional.ofNullable(demande.debut()), Optional.ofNullable(demande.fin()));
+        return AuditMappeur.page(liste.traiter(new ListerJournalRequete(contexte.locataireId(), criteres,
+                AuditMappeur.pagination(demande.page(), demande.taille()))), AuditMappeur::entree);
+    }
+
+    @GetMapping("/versions")
+    public PageReponse<VersionJournalReponse> versions(@RequestParam(required = false) String famille,
+                                                       @RequestParam(required = false) String objet,
+                                                       @RequestParam(required = false) Integer page) {
+        return AuditMappeur.page(versions.traiter(new LireVersionsRequete(contexte.locataireId(), Optional.ofNullable(famille),
+                Optional.ofNullable(objet), AuditMappeur.pagination(page, null))), AuditMappeur::version);
+    }
+
+    private static Optional<String> texte(String valeur) {
+        return Optional.ofNullable(valeur).map(String::strip).filter(texte -> !texte.isEmpty());
     }
 }

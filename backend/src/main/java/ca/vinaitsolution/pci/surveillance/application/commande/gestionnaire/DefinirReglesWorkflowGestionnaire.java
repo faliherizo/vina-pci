@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.surveillance.application.commande.DefinirReglesWorkflowCommande;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
@@ -32,7 +32,7 @@ public class DefinirReglesWorkflowGestionnaire {
         this.valeurs = valeurs;
     }
 
-    @ConfigurationJournalisee(domaine = "surveillance.parametres.workflow-regles")
+    @ModificationConfiguration(domaine = "surveillance.parametres.workflow-regles")
     public void traiter(DefinirReglesWorkflowCommande commande) {
         ParametresSurveillance courants = parametres.charger(commande.locataire());
         if (courants.workflow().etats().isEmpty()) {

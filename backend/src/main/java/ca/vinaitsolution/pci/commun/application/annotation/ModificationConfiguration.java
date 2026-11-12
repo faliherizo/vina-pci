@@ -13,7 +13,7 @@ import java.lang.annotation.Target;
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
-public @interface ConfigurationJournalisee {
+public @interface ModificationConfiguration {
 
     /** Code stable « module.famille.action », p. ex. {@code referentiel.catalogue.creer}. */
     String domaine();

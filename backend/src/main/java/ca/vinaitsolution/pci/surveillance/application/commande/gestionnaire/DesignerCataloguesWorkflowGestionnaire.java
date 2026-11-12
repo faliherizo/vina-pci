@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.surveillance.application.commande.DesignerCataloguesWorkflowCommande;
@@ -24,7 +24,7 @@ public class DesignerCataloguesWorkflowGestionnaire {
         this.valeurs = valeurs;
     }
 
-    @ConfigurationJournalisee(domaine = "surveillance.parametres.workflow-catalogues")
+    @ModificationConfiguration(domaine = "surveillance.parametres.workflow-catalogues")
     public void traiter(DesignerCataloguesWorkflowCommande commande) {
         List<ErreurChamp> erreurs = Stream.of(erreur(commande, commande.etats(), "catalogueEtatsId"),
                 erreur(commande, commande.motifs(), "catalogueMotifsId")).flatMap(Optional::stream).toList();

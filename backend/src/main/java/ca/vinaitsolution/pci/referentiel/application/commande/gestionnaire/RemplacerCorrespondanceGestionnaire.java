@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.referentiel.application.commande.RemplacerCorrespondanceCommande;
@@ -26,7 +26,7 @@ public class RemplacerCorrespondanceGestionnaire {
         this.generateur = generateur;
     }
 
-    @ConfigurationJournalisee(domaine = "referentiel.correspondance.remplacer")
+    @ModificationConfiguration(domaine = "referentiel.correspondance.remplacer")
     public CorrespondanceId traiter(RemplacerCorrespondanceCommande commande) {
         Correspondance ancienne = correspondances.charger(commande.locataire(), commande.correspondance())
                 .filter(trouvee -> trouvee.appartientA(commande.catalogue()))

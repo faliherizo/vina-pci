@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.surveillance.application.commande.CreerDefinitionCommande;
@@ -34,7 +34,7 @@ public class CreerDefinitionGestionnaire {
         this.generateur = generateur;
     }
 
-    @ConfigurationJournalisee(domaine = "surveillance.definition.creer")
+    @ModificationConfiguration(domaine = "surveillance.definition.creer")
     public DefinitionId traiter(CreerDefinitionCommande commande) {
         UUID programme = commande.programme().filter(id -> parametres.charger(commande.locataire()).programmes()
                         .map(catalogue -> catalogues.valeurs(commande.locataire(), catalogue.valeur().toString()))

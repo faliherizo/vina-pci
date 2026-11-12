@@ -34,11 +34,12 @@ public class ParametresSurveillanceRepositoryAdaptateur implements ParametresSur
                 .orElseGet(() -> ParametresSurveillance.initiaux(locataire));
     }
 
-    /** {@code merge} : insère la première désignation du tenant, remplace les suivantes. */
+    /** Ligne du tenant créée sans conflit si elle manque, puis remplacée par {@code merge} (aucun doublon en course). */
     @Override
     @Transactional
     public void enregistrer(ParametresSurveillance parametres) {
         portee.appliquer(parametres.locataire());
+        depot.initialiser(parametres.locataire().valeur());
         entites.merge(mappeur.versJpa(parametres));
     }
 }

@@ -26,7 +26,8 @@
       "eclosions": "Éclosions",
       "interoperabilite": "Interopérabilité",
       "administration": "Administration",
-      "analytique": "Analytique"
+      "analytique": "Analytique",
+      "configuration": "Configuration PCI"
     },
     "tableau": {
       "explication": "Vue consolidée de la prévention et du contrôle des infections dans les installations de votre portée.",
@@ -42,7 +43,9 @@
     "parametresExpositions": "Paramètres des expositions",
     "rapports": "Rapports et analyses",
     "exports": "Exports et extractions",
-    "indicateurs": "Indicateurs"
+    "indicateurs": "Indicateurs",
+    "menu": "Menu",
+    "allerAuContenu": "Aller au contenu"
   },
   "commun": {
     "chargement": "Chargement…",

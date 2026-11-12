@@ -59,7 +59,7 @@ MT-02 (RLS), MT-07 (permissions, sujet du jeton) ; toutes les stories dont la co
 |---|---|---|
 | Généralisation de l'approbation (séparation des tâches) | Livrée pour les définitions (ST-03) ; les autres paramètres cliniques (workflow, règles de signal) relèvent des **workflows de configuration** de MT-06. | Hors MT-05 ; le journal trace auteur et contenu de chaque changement, ce qui suffit à la preuve. |
 | Retour arrière | Architecture §6 : « un retour arrière publie une nouvelle version ». | Toute version reste consultable avec son contenu ; republier un contenu antérieur est une nouvelle commande, journalisée. Aucune restauration automatique (chaque module garde ses contrôles). |
-| Mécanisme | Une trentaine de gestionnaires dans onze modules. | [ADR 0013](../../../adr/0013-journal-de-configuration-par-interception.md) : annotation `@ConfigurationJournalisee` + aspect transactionnel du module `audit`. |
+| Mécanisme | Une trentaine de gestionnaires dans onze modules. | [ADR 0013](../../../adr/0013-journal-de-configuration-par-interception.md) : annotation `@ModificationConfiguration` + aspect transactionnel du module `audit`. |
 | Commandes de la console plateforme (tenants) | Portée plateforme, registre hors tenant. | Journalisées par MT-09 (audit plateforme). |
 | Écran | Maquette UI-15 « Journal d'audit et sécurité » (À venir). | `/administration/journal` : journal de configuration, versions et différences, vérification, export (UI-43). |
 

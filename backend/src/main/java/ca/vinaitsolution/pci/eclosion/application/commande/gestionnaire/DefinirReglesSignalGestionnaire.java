@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.eclosion.application.commande.gestionnaire;
 
-import ca.vinaitsolution.pci.commun.application.annotation.ConfigurationJournalisee;
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -39,7 +39,7 @@ public class DefinirReglesSignalGestionnaire {
         this.valeurs = valeurs;
     }
 
-    @ConfigurationJournalisee(domaine = "eclosion.parametres.signaux")
+    @ModificationConfiguration(domaine = "eclosion.parametres.signaux")
     public void traiter(DefinirReglesSignalCommande commande) {
         LocataireId locataire = commande.locataire();
         ParametresEclosion courants = parametres.charger(locataire);
