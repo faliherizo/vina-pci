@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.surveillance.infrastructure.persistance.adaptateur
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.surveillance.application.port.RepertoireCas;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.CasIntrouvable;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.VersionCasPerimee;
@@ -22,10 +23,11 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
-/** Cas, décisions et évaluations (Spring Data JPA, ADR 0009) ; décisions et évaluations en ajout seul. */
+/** Cas, décisions et évaluations (Spring Data JPA, ADR 0009) ; décisions et évaluations en ajout seul ; port publié des cas. */
 @Repository
-public class JournalSurveillanceAdaptateur implements CasRepository, EvaluationRepository {
+public class JournalSurveillanceAdaptateur implements CasRepository, EvaluationRepository, RepertoireCas {
 
     private final CasDepot cas;
     private final EntityManager entites;
@@ -70,6 +72,13 @@ public class JournalSurveillanceAdaptateur implements CasRepository, EvaluationR
         }
         stocke.appliquer(modifie);
         decision.ifPresent(prise -> entites.persist(new DecisionCasJpa(modifie.locataire(), prise)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean concerne(LocataireId locataire, String casId, String patientId) {
+        portee.appliquer(locataire);
+        return cas.existsByLocataireIdAndIdAndPatientId(locataire.valeur(), UUID.fromString(casId), UUID.fromString(patientId));
     }
 
     @Override

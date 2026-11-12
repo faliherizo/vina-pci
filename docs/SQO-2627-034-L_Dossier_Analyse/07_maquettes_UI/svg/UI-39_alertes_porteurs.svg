@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000">
+<rect width="1440" height="1000" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="72" fill="#10243a"/>
+<text x="34" y="44" fill="#ffffff" font-size="23" font-family="Arial" font-weight="700">PCI • Espace de travail</text>
+<text x="40" y="120" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Alertes porteurs</text>
+<text x="40" y="148" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">ST-05 • alertes émises à l’admission ou au transfert d’un patient porteur, dans votre portée ; aucune donnée nominative</text>
+<rect x="40" y="166" width="24" height="24" rx="4" fill="#ffffff" stroke="#7a8796"/>
+<text x="74" y="184" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Afficher aussi les alertes accusées</text>
+<rect x="40" y="206" width="1360" height="300" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="68" y="240" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">File (paginée côté serveur)</text>
+<text x="68" y="276" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Émise le</text>
+<text x="250" y="276" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Agent</text>
+<text x="560" y="276" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Installation</text>
+<text x="720" y="276" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Mouvement</text>
+<text x="1000" y="276" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Actions</text>
+<text x="68" y="316" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-03 15:02</text>
+<text x="250" y="316" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">EPC — Entérobactérie productrice de carbapénémase</text>
+<text x="560" y="316" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">HULL</text>
+<text x="720" y="316" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Transfert — 2026-11-03 10:00</text>
+<rect x="1000" y="292" width="250" height="40" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="1012" y="316" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Accuser l’alerte …</text>
+<text x="1262" y="316" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Fiche du patient</text>
+<text x="68" y="372" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-02 08:31</text>
+<text x="250" y="372" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">SARM — SARM</text>
+<text x="560" y="372" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">GAT</text>
+<text x="720" y="372" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Admission — 2026-11-02 08:30</text>
+<rect x="1000" y="348" width="250" height="40" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="1012" y="372" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Accuser l’alerte …</text>
+<text x="1262" y="372" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Fiche du patient</text>
+<rect x="40" y="526" width="880" height="440" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="68" y="562" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Fiche patient › Statut porteur (PagePortagesPatient)</text>
+<rect x="68" y="580" width="220" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="82" y="608" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Déclarer un portage</text>
+<text x="68" y="660" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Agent</text>
+<text x="330" y="660" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Début</text>
+<text x="450" y="660" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Déclaré par</text>
+<text x="620" y="660" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">État</text>
+<text x="68" y="696" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">EPC — Entérobactérie productrice…</text>
+<text x="330" y="696" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-10-01</text>
+<text x="450" y="696" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">conseillere-1</text>
+<rect x="620" y="672" width="280" height="40" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="632" y="698" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Lever le portage EPC</text>
+<text x="68" y="740" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">VRE — ERV</text>
+<text x="330" y="740" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-06-01</text>
+<text x="450" y="740" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">conseillere-2</text>
+<text x="620" y="740" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Levé le 2026-08-15 (NEGATIVATION)</text>
+<text x="68" y="800" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Modale « Déclarer un portage » : Agent (valeurs en vigueur du catalogue désigné) ▾ · Date de début · Enregistrer</text>
+<text x="68" y="830" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Modale « Lever le portage » : Date de fin · Motif de fin ▾ · Lever le portage (422 si déjà levé)</text>
+<rect x="940" y="526" width="460" height="440" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="968" y="562" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Paramètres des alertes</text>
+<text x="968" y="600" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Catalogue des agents (BMR)</text>
+<text x="968" y="626" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">agent-bmr — Agents BMR</text>
+<text x="968" y="666" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Catalogue des motifs de fin de portage</text>
+<text x="968" y="692" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">motif-fin — Motifs de fin</text>
+<rect x="968" y="716" width="240" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="982" y="744" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Modifier les paramètres</text>
+<text x="968" y="800" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Canal courriel : MT-08 (contenu sans nom ni identifiant)</text>
+<text x="968" y="822" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Cibles ≥ 44 px · erreurs reliées au champ</text>
+</svg>

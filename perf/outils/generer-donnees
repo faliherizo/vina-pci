@@ -70,6 +70,14 @@ def main():
         fin = debut + datetime.timedelta(hours=hasard_precaution.randrange(4, 240))
         periodes.append((debut.isoformat(), fin.isoformat()))
     ecrire("st04-precautions.csv", ["debut", "fin"], periodes)
+    # ST-02 : dates de début des cas déclarés (jamais futures : année 2026 jusqu'en octobre), au format ISO de l'API.
+    hasard_cas = random.Random(20261114)
+    debuts = [((datetime.date(2026, 1, 1) + datetime.timedelta(days=hasard_cas.randrange(0, 300))).isoformat(),) for _ in range(500)]
+    ecrire("st02-cas.csv", ["debut"], debuts)
+    # ST-05 : débuts des portages, tous antérieurs aux mouvements ADT du plan (2 et 3 novembre 2026) pour qu'ils déclenchent l'alerte.
+    hasard_portage = random.Random(20261115)
+    portages = [((datetime.date(2026, 1, 1) + datetime.timedelta(days=hasard_portage.randrange(0, 300))).isoformat(),) for _ in range(500)]
+    ecrire("st05-portages.csv", ["debut"], portages)
 
 
 def installation_volume(rang):

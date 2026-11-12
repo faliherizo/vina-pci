@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.surveillance.application.port.SurveillanceLecture;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasDetailVue;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceFabrique;
@@ -144,8 +145,10 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
         cas().ajouter(declare);
         cas().mettreAJour(declare, Optional.of(declare.decider(SurveillanceFabrique.demande(SurveillanceFabrique.EXCLU),
                 SurveillanceFabrique.regles(), 0)));
-        cas().mettreAJour(declare, Optional.of(declare.decider(SurveillanceFabrique.demande(SurveillanceFabrique.A_VALIDER),
-                SurveillanceFabrique.regles(), 1)));
+        DecisionCas.Demande retour = SurveillanceFabrique.demande(SurveillanceFabrique.A_VALIDER);
+        cas().mettreAJour(declare, Optional.of(declare.decider(new DecisionCas.Demande(retour.id(), retour.arrivee(),
+                new DecisionCas.Motivation(retour.motivation().motif(), retour.motivation().auteur(),
+                        retour.motivation().decideLe().plusSeconds(60))), SurveillanceFabrique.regles(), 1)));
 
         // Act
         Optional<CasDetailVue> detail = lecture.cas(declare.locataire(), declare.id());

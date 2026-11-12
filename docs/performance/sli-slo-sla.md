@@ -100,6 +100,13 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/surveillance/cas/{id}/decisions` | E1 | 500 ms | à mesurer (ST-02, fin de semaine) — verrou de ligne |
 | `POST /api/v1/surveillance/parametres/workflow/catalogues` | E1 | 500 ms | à mesurer (ST-02, fin de semaine) |
 | `POST /api/v1/surveillance/parametres/workflow/regles` | E1 | 500 ms | à mesurer (ST-02, fin de semaine) |
+| `GET /api/v1/alertes` | L2 | 300 ms | à mesurer (ST-05, fin de semaine) — file paginée de la portée |
+| `POST /api/v1/alertes/{id}/accuse` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |
+| `GET /api/v1/alertes/parametres` | L2 | 300 ms | à mesurer (ST-05, fin de semaine) |
+| `POST /api/v1/alertes/parametres` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |
+| `GET /api/v1/patients/{patient}/portages` | L2 | 300 ms | à mesurer (ST-05, fin de semaine) |
+| `POST /api/v1/patients/{patient}/portages` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |
+| `POST /api/v1/patients/{patient}/portages/{portage}/levee` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

@@ -30,9 +30,9 @@
 | 7 | ST-01 bis — résultats ORU^R01 | **Livrée** | EF-012, EF-018, C-06 | [fiche](ST-01-bis/01_story_et_analyse.md) |
 | 8 | ST-04 — parcours, précautions | **Livrée** | EF-004, EF-006 (partiel), EF-018, EF-020 | [fiche](ST-04/01_story_et_analyse.md) |
 | 9 | **ST-03** — définitions versionnées et évaluation | **Livrée** (11 novembre 2026) | EF-001, EF-002, EF-003, EF-016, EF-019 | [fiche](ST-03/01_story_et_analyse.md) |
-| 10 | ST-02 — validation des cas **et déclaration manuelle** | **À traiter (suivante)** | EF-001, EF-002, EF-014, EF-018 | [fiche](ST-02/01_story_et_analyse.md) |
-| 11 | ST-05 — porteurs de BMR et alertes | À traiter | EF-006, EF-004 | [fiche](ST-05/01_story_et_analyse.md) |
-| 12 | ST-06 — éclosions | À traiter | EF-005, EF-021, EF-008 (ligne du temps) | [fiche](ST-06/01_story_et_analyse.md) |
+| 10 | **ST-02** — validation des cas **et déclaration manuelle** | **Livrée** (11 novembre 2026) | EF-001, EF-002, EF-014, EF-018 | [fiche](ST-02/01_story_et_analyse.md) |
+| 11 | **ST-05** — porteurs de BMR et alertes | **Livrée** (11 novembre 2026 ; CA-4 courriel → MT-08) | EF-006, EF-004 | [fiche](ST-05/01_story_et_analyse.md) |
+| 12 | ST-06 — éclosions | **À traiter (suivante)** | EF-005, EF-021, EF-008 (ligne du temps) | [fiche](ST-06/01_story_et_analyse.md) |
 | 13 | ST-03 bis — expositions et dénominateurs | À traiter (dénominateurs GIC / Renal insight : Q-04) | EF-003, EF-008 | à créer |
 | 14 | ST-08 — indicateurs, courbes, exports | À traiter | EF-007, EF-008, EF-009, ENF-022 | [fiche](ST-08/01_story_et_analyse.md) |
 | 15 | MT-05 — journal et publication de la configuration | À traiter | EF-018, EF-019, ENF-025 | à créer |
@@ -75,3 +75,11 @@
 | Q-05 extractions historiques | ST-10 | Bloquée |
 | Q-07 SI-SPIN, ESV2 | ST-07 | Boîte d'envoi générique seulement |
 | Q-11 politiques de gouvernance | Durées de rétention (MT-08) | Durées configurables, aucune valeur par défaut figée |
+
+## 5. Risques d'outillage relevés pendant le traitement
+
+| Risque | Constat (11 novembre 2026) | Traitement |
+|---|---|---|
+| Tenant de démonstration saturé par les E2E | 198 installations créées par les tirs successifs, pour un référentiel borné à 200 : écran Installations lent (délais axe-core), MT-03 en échec intermittent ; collisions de codes aléatoires à 4 chiffres. | Gabarits élargis à 6 chiffres ; ST-02 et ST-05 réutilisent une installation **fixe** (`installationFixe`). Reste à faire : tenant E2E dédié, recréé à chaque tir de nuit (MT-01 le permet), et migration des anciens scénarios vers des structures fixes. |
+| Test d'ordre instable | Deux décisions au même horodatage, triées ensuite par UUID aléatoire. | Test corrigé (horodatages distincts) ; l'ordre métier reste horodatage puis identifiant. |
+

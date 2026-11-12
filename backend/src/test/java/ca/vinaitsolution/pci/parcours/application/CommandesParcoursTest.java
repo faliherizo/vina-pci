@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.parcours.application;
 import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
 import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.AnnulerGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.commande.AnnulerCommande;
+import ca.vinaitsolution.pci.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.parcours.application.commande.AdmettreCommande;
 import ca.vinaitsolution.pci.parcours.application.commande.PasserCommande;
@@ -14,6 +15,7 @@ import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourVue;
 import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
+import ca.vinaitsolution.pci.parcours.domaine.evenement.MouvementEnregistre;
 import ca.vinaitsolution.pci.parcours.domaine.exception.SejourIntrouvable;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.Mouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
@@ -24,6 +26,7 @@ import ca.vinaitsolution.pci.parcours.doublure.SejourRepositoryMemoire;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -44,8 +47,9 @@ class CommandesParcoursTest {
     private final String patient = UUID.randomUUID().toString();
     private final String urgence = UUID.randomUUID().toString();
     private final SejourRepositoryMemoire sejours = new SejourRepositoryMemoire();
-    private final AdmettreGestionnaire admission = new AdmettreGestionnaire(sejours, () -> identifiant);
-    private final PasserGestionnaire passage = new PasserGestionnaire(sejours);
+    private final List<EvenementDomaine> publies = new ArrayList<>();
+    private final AdmettreGestionnaire admission = new AdmettreGestionnaire(sejours, () -> identifiant, publies::add);
+    private final PasserGestionnaire passage = new PasserGestionnaire(sejours, publies::add);
     private final AnnulerGestionnaire annulation = new AnnulerGestionnaire(sejours);
 
     @Test
@@ -61,6 +65,8 @@ class CommandesParcoursTest {
             assertThat(sejour.historique().mouvements()).containsExactly(new Mouvement(
                     new UniteRef(UUID.fromString(urgence)), ADMIS, NatureMouvement.ADMISSION));
         });
+        assertThat(publies).containsExactly(new MouvementEnregistre(locataire, new MouvementEnregistre.Sujet(
+                UUID.fromString(patient), identifiant, UUID.fromString(installation)), "ADMISSION", ADMIS));
     }
 
     @Test
@@ -76,6 +82,8 @@ class CommandesParcoursTest {
         // Assert
         assertThat(seul().historique().mouvements()).last().isEqualTo(new Mouvement(
                 new UniteRef(UUID.fromString(medecine)), ADMIS.plusHours(6), NatureMouvement.TRANSFERT));
+        assertThat(publies).last().isEqualTo(new MouvementEnregistre(locataire, new MouvementEnregistre.Sujet(
+                UUID.fromString(patient), identifiant, UUID.fromString(installation)), "TRANSFERT", ADMIS.plusHours(6)));
     }
 
     @Test
@@ -89,6 +97,7 @@ class CommandesParcoursTest {
 
         // Assert
         assertThat(seul().sortie()).contains(ADMIS.plusDays(2));
+        assertThat(publies).hasSize(1);
     }
 
     @Test

@@ -1,0 +1,50 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "programme": {
+    "code": "GASTRO-E2E",
+    "libelle": "Gastroentérite"
+  },
+  "catalogues": {
+    "etats": {
+      "code": "e2e-etat-cas",
+      "libelle": "États des cas (E2E)"
+    },
+    "motifs": {
+      "code": "e2e-motif-decision",
+      "libelle": "Motifs de décision (E2E)"
+    }
+  },
+  "etats": {
+    "initial": {
+      "code": "A-VALIDER",
+      "libelle": "À valider"
+    },
+    "confirme": {
+      "code": "CONFIRME",
+      "libelle": "Confirmé"
+    },
+    "exclu": {
+      "code": "EXCLU",
+      "libelle": "Exclu"
+    }
+  },
+  "motif": {
+    "code": "CRITERES-REMPLIS",
+    "libelle": "Critères cliniques remplis"
+  },
+  "installation": {
+    "code": "E2E-CAS",
+    "nom": "Hôpital E2E (cas)"
+  },
+  "patient": {
+    "gabaritNam": "CASE########",
+    "nom": "Fictive",
+    "prenom": "Lucie",
+    "dateNaissance": "1972-09-03"
+  },
+  "joursAvantDebut": 2,
+  "attendus": {
+    "versionPerimee": "surveillance.cas.version-perimee",
+    "etatInitial": "État actuel : A-VALIDER — À valider"
+  }
+}

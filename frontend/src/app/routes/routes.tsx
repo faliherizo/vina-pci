@@ -1,5 +1,8 @@
 import { NavLink, Outlet, type RouteObject } from "react-router";
 import { useTranslation } from "react-i18next";
+import { PageAlertes } from "../../alerte/ui/page/PageAlertes";
+import { PageParametresAlerte } from "../../alerte/ui/page/PageParametresAlerte";
+import { PagePortagesPatient } from "../../alerte/ui/page/PagePortagesPatient";
 import { PageAcces } from "../../identite/ui/page/PageAcces";
 import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
@@ -25,6 +28,7 @@ function Gabarit() {
         <nav aria-label={t("application.navigation")}>
           <NavLink to="/patients">{t("application.patients")}</NavLink>{" "}
           <NavLink to="/surveillance/cas">{t("application.cas")}</NavLink>{" "}
+          <NavLink to="/alertes">{t("application.alertes")}</NavLink>{" "}
           <NavLink to="/administration/types-identifiant">{t("application.typesIdentifiant")}</NavLink>{" "}
           <NavLink to="/administration/installations">{t("application.installations")}</NavLink>{" "}
           <NavLink to="/administration/catalogues">{t("application.catalogues")}</NavLink>{" "}
@@ -32,7 +36,8 @@ function Gabarit() {
           <NavLink to="/administration/integration">{t("application.integration")}</NavLink>{" "}
           <NavLink to="/administration/laboratoire">{t("application.laboratoire")}</NavLink>{" "}
           <NavLink to="/administration/precautions">{t("application.precautions")}</NavLink>{" "}
-          <NavLink to="/administration/surveillance">{t("application.surveillance")}</NavLink>
+          <NavLink to="/administration/surveillance">{t("application.surveillance")}</NavLink>{" "}
+          <NavLink to="/administration/alertes">{t("application.parametresAlertes")}</NavLink>
         </nav>
       </header>
       <Outlet />
@@ -46,8 +51,10 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <PageRecherchePatients /> },
       { path: "/patients", element: <PageRecherchePatients /> },
-      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PageCasPatient /></>} /> },
+      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageCasPatient /></>} /> },
       { path: "/surveillance/cas", element: <PageRegistreCas /> },
+      { path: "/alertes", element: <PageAlertes /> },
+      { path: "/administration/alertes", element: <PageParametresAlerte /> },
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant /> },
       { path: "/administration/installations", element: <PageInstallations /> },
       { path: "/administration/catalogues", element: <PageCatalogues /> },

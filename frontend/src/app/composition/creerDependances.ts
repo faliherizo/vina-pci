@@ -1,3 +1,5 @@
+import type { AlerteGateway } from "../../alerte/application/port/AlerteGateway";
+import { AlerteGatewayHttp } from "../../alerte/infrastructure/http/AlerteGatewayHttp";
 import type { FournisseurJeton } from "../../commun/application/port/FournisseurJeton";
 import { ClientHttpFetch } from "../../commun/infrastructure/http/ClientHttpFetch";
 import type { AccesGateway } from "../../identite/application/port/AccesGateway";
@@ -34,6 +36,7 @@ export interface Dependances {
   readonly parcours: ParcoursGateway;
   readonly precaution: PrecautionGateway;
   readonly surveillance: SurveillanceGateway;
+  readonly alerte: AlerteGateway;
 }
 
 export function creerDependances(session: FournisseurJeton, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -50,5 +53,6 @@ export function creerDependances(session: FournisseurJeton, langue: () => string
     parcours: new ParcoursGatewayHttp(http),
     precaution: new PrecautionGatewayHttp(http),
     surveillance: new SurveillanceGatewayHttp(http),
+    alerte: new AlerteGatewayHttp(http),
   };
 }

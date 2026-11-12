@@ -301,3 +301,15 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-37 Catalogue des programmes, définitions versionnées, critères, approbation par une autre personne, simulation | `svg/UI-37_definitions_de_surveillance.svg` | EF-001, EF-002, EF-016, EF-019 | `PageSurveillance`, `TableauDefinitions`, `CasesValeurs`, `ModaleNouvelleDefinition`, `ModaleVersion`, `ModalePublication`, `ModaleSimulation`, `ModaleParametresSurveillance` (liste et validation des cas candidats : ST-02) |
+
+## Écran UI-38 — registre et validation des cas (ST-02, 11 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-38 Registre des cas de la portée, décision et historique, déclaration et correction dans la fiche patient, workflow des cas | `svg/UI-38_registre_des_cas.svg` | EF-001, EF-002, EF-014, EF-018 | `PageRegistreCas`, `TableauCas`, `ModaleDecisionCas`, `PageCasPatient`, `ChampsCas`, `ModaleDeclarationCas`, `ModaleCorrectionCas`, `ModaleWorkflow` |
+
+## Écran UI-39 — alertes porteurs et statut porteur (ST-05, 11 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-39 File des alertes porteurs de la portée, accusé, historique ; statut porteur dans la fiche patient ; paramètres des alertes | `svg/UI-39_alertes_porteurs.svg` | EF-004, EF-006, EF-018 | `PageAlertes`, `TableauAlertes`, `PagePortagesPatient`, `TableauPortages`, `ModaleDeclarationPortage`, `ModaleLeveePortage`, `PageParametresAlerte`, `ModaleParametresAlerte` |

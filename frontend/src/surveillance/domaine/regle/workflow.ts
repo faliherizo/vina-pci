@@ -17,8 +17,8 @@ export function estModifiable(cas: Cas): boolean {
   return cas.origine.nature === "declaration" && cas.etatId === null;
 }
 
-/** Libellé d'une valeur de catalogue dans la langue demandée ; à défaut, son identifiant (valeur d'un autre catalogue). */
+/** « Code — libellé » d'une valeur de catalogue dans la langue demandée ; à défaut, son identifiant (autre catalogue). */
 export function libelleValeur(valeurs: readonly ValeurCatalogue[], id: string | null, langue: string): string {
   const valeur = valeurs.find((candidate) => candidate.id === id);
-  return valeur === undefined ? (id ?? "") : libelleTraduit(valeur.libelles, langue, valeur.code);
+  return valeur === undefined ? (id ?? "") : `${valeur.code} — ${libelleTraduit(valeur.libelles, langue, valeur.code)}`;
 }

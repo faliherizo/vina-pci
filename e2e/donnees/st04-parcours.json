@@ -1,11 +1,11 @@
 {
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
   "installations": {
-    "hull": { "gabaritCode": "E2E-HUL-####", "nom": "Hôpital de Hull (E2E)" },
-    "gatineau": { "gabaritCode": "E2E-GAT-####", "nom": "Hôpital de Gatineau (E2E)" }
+    "hull": { "gabaritCode": "E2E-HUL-######", "nom": "Hôpital de Hull (E2E)" },
+    "gatineau": { "gabaritCode": "E2E-GAT-######", "nom": "Hôpital de Gatineau (E2E)" }
   },
   "unites": { "urgence": { "code": "URG", "nom": "Urgence" }, "medecine": { "code": "MED", "nom": "Médecine" } },
-  "connecteur": { "gabaritCode": "E2E-ADT-####", "nom": "Clinibase E2E (parcours)", "systemeSource": "CLINIBASE",
+  "connecteur": { "gabaritCode": "E2E-ADT-######", "nom": "Clinibase E2E (parcours)", "systemeSource": "CLINIBASE",
     "typeDossier": "DOSSIER", "typeProvincial": "NAM" },
   "patient": { "gabaritDossier": "E2E-P-######", "gabaritNam": "PRCT########", "nom": "Fictive", "prenom": "Rose", "naissance": "19790615" },
   "visite": { "gabaritNumero": "V-######" },

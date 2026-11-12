@@ -291,4 +291,62 @@ describe("PageSurveillance", () => {
     // Assert
     await waitFor(() => { expect(surveillance.definitions[0]?.versions.map((version) => version.numero)).toEqual([1, 2]); });
   });
+
+  it("désigne les catalogues du workflow puis définit l'état initial et les transitions", async () => {
+    // Arrange
+    const surveillance = memoire();
+    surveillance.parametres = { ...PARAMETRES, catalogues: [...PARAMETRES.catalogues,
+      { id: "k-e", code: "etat-cas", libelles: { "fr-CA": "États" } }, { id: "k-m", code: "motif", libelles: { "fr-CA": "Motifs" } }],
+    etats: [valeur("e-av", "A-VALIDER"), valeur("e-conf", "CONFIRME"), valeur("e-vieux", "VIEUX", false)] };
+    const { utilisateur, container } = await ouvrir(surveillance, "Configurer le workflow des cas");
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Catalogue des états"), "k-e");
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Catalogue des motifs de décision"), "k-m");
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les catalogues" }));
+    await waitFor(() => expect(surveillance.parametres.workflow.catalogueEtatsId).toBe("k-e"));
+    await utilisateur.selectOptions(within(modale()).getByLabelText("État initial d'un cas sans décision"), "e-av");
+    await utilisateur.click(within(modale()).getByRole("checkbox", { name: "A-VALIDER — A-VALIDER → CONFIRME — CONFIRME" }));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les règles" }));
+
+    // Assert
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(surveillance.parametres.workflow).toEqual({ catalogueEtatsId: "k-e", catalogueMotifsId: "k-m", etatInitialId: "e-av",
+      transitions: [{ departId: "e-av", arriveeId: "e-conf" }] });
+    expect(await screen.findByText("État initial : A-VALIDER — A-VALIDER ; 1 transitions.")).toBeInTheDocument();
+  });
+
+  it("coche les transitions déjà permises et refuse des règles sans état initial", async () => {
+    // Arrange
+    const surveillance = memoire();
+    surveillance.parametres = { ...PARAMETRES, etats: [valeur("e-av", "A-VALIDER"), valeur("e-conf", "CONFIRME")],
+      workflow: { catalogueEtatsId: "k-e", catalogueMotifsId: null, etatInitialId: null,
+        transitions: [{ departId: "e-conf", arriveeId: "e-av" }] } };
+    const { utilisateur } = await ouvrir(surveillance, "Configurer le workflow des cas");
+    expect(within(modale()).getByRole("checkbox", { name: "CONFIRME — CONFIRME → A-VALIDER — A-VALIDER" })).toBeChecked();
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les règles" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Choisissez l'état initial.")).toBeInTheDocument();
+  });
+
+  it("invite à désigner le catalogue des états et signale un refus de désignation", async () => {
+    // Arrange
+    const surveillance = memoire();
+    surveillance.designerCataloguesWorkflow = () => Promise.reject(new ErreurApi(400, "commun.validation.invalide",
+      [{ champ: "catalogueEtatsId", code: "surveillance.parametres.catalogue-inconnu" }]));
+    const { utilisateur } = await ouvrir(surveillance, "Configurer le workflow des cas");
+    expect(within(modale()).getByText("Aucun état en vigueur : désignez puis enregistrez le catalogue des états.")).toBeInTheDocument();
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les catalogues" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Choisissez un catalogue de votre organisation.")).toBeInTheDocument();
+    expect(screen.getByText("Le workflow des cas n'est pas configuré.")).toBeInTheDocument();
+  });
 });
+

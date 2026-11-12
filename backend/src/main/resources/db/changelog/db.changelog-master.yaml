@@ -35,3 +35,6 @@ databaseChangeLog:
   - include:
       file: surveillance/surveillance.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: alerte/alerte.changelog.yaml
+      relativeToChangelogFile: true

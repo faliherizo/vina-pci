@@ -79,6 +79,28 @@ export async function creerInstallation(api: APIRequestContext, tenant: string, 
 
 const CATALOGUES = "/api/v1/referentiels/catalogues";
 
+/**
+ * Installation fixe du tenant de démonstration, avec ses unités et son connecteur ADT (créés au premier tir, réutilisés ensuite) :
+ * les scénarios récents ne multiplient plus les installations, référentiel borné à 200 par tenant.
+ */
+export async function installationFixe(api: APIRequestContext, tenant: string,
+  fixe: { readonly code: string; readonly nom: string; readonly unites: readonly { readonly code: string; readonly nom: string }[];
+    readonly connecteur?: Omit<ConnecteurDemande, "installationId"> }): Promise<string> {
+  const id = await creerOuRetrouver(api, tenant, { creation: "/api/v1/installations", liste: "/api/v1/installations" },
+    { code: fixe.code, nom: fixe.nom, activeDu: "2020-01-01" });
+  const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
+  for (const unite of fixe.unites) {
+    const reponse = await api.post(`${ADRESSE_API}/api/v1/installations/${id}/unites`, { headers: autorisation, data: unite });
+    if (![201, 409].includes(reponse.status())) throw new Error(`Unité refusée : ${String(reponse.status())}`);
+  }
+  if (fixe.connecteur !== undefined) {
+    const reponse = await api.post(`${ADRESSE_API}/api/v1/integration/connecteurs`, { headers: autorisation,
+      data: { ...fixe.connecteur, installationId: id } });
+    if (![201, 409].includes(reponse.status())) throw new Error(`Connecteur refusé : ${String(reponse.status())}`);
+  }
+  return id;
+}
+
 async function creer(api: APIRequestContext, tenant: string, chemin: string, corps: Readonly<Record<string, unknown>>): Promise<string> {
   const reponse = await api.post(`${ADRESSE_API}${chemin}`, { headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: corps });
   if (reponse.status() !== 201) throw new Error(`Création refusée (${chemin}) : ${String(reponse.status())} ${await reponse.text()}`);
@@ -269,7 +291,22 @@ export function publierDefinition(api: APIRequestContext, jetonApprobateur: stri
 export async function casDuPatient(api: APIRequestContext, tenant: string, cible: { readonly patient: string; readonly definition: string }):
 Promise<unknown[]> {
   const reponse = await api.get(`${ADRESSE_API}/api/v1/surveillance/cas?taille=100`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
-  return ((await reponse.json()) as { elements: { patientId: string; definitionId: string }[] }).elements
-    .filter((cas) => cas.patientId === cible.patient && cas.definitionId === cible.definition);
+  return ((await reponse.json()) as { elements: { patientId: string; detection?: { definitionId: string } | null }[] }).elements
+    .filter((cas) => cas.patientId === cible.patient && cas.detection?.definitionId === cible.definition);
+}
+
+/** Cas d'un patient lus par l'API (vérification, ST-02). */
+export async function casDeclaresDuPatient(api: APIRequestContext, tenant: string, patient: string):
+Promise<{ id: string; version: number; etatId?: string | null; debut: string }[]> {
+  const reponse = await api.get(`${ADRESSE_API}/api/v1/surveillance/cas?patientId=${patient}`,
+    { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
+  return ((await reponse.json()) as { elements: { id: string; version: number; etatId?: string | null; debut: string }[] }).elements;
+}
+
+/** Décision sur un cas par l'API, comme une seconde personne (ST-02, CA-4). */
+export function deciderCas(api: APIRequestContext, tenant: string, cas: string, decision: Readonly<Record<string, unknown>>) {
+  return api.post(`${ADRESSE_API}/api/v1/surveillance/cas/${cas}/decisions`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: decision,
+  });
 }
 

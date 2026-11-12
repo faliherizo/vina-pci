@@ -6,8 +6,14 @@ entité (omis du diagramme) ; tout attribut de type, catégorie ou motif référ
 ```mermaid
 erDiagram
   PATIENT ||--o{ PORTAGE : "est porteur"
-  VALEUR_CATALOGUE ||--o{ PORTAGE : agent
+  VALEUR_CATALOGUE ||--o{ PORTAGE : "agent, motif de fin"
+  CAS |o--o{ PORTAGE : "fonde (facultatif)"
   PORTAGE ||--o{ ALERTE : declenche
-  MOUVEMENT ||--o{ ALERTE : "a l'origine"
+  SEJOUR ||--o{ ALERTE : "mouvement à l'origine"
   INSTALLATION ||--o{ ALERTE : destinataire
 ```
+
+| Entité | Attributs propres |
+|---|---|
+| PORTAGE | agent, début, cas cité (facultatif), déclaré par, déclaré le ; à la levée : fin, motif de fin, levé par, levé le |
+| ALERTE | portage, patient, installation, séjour, nature et moment du mouvement, émise le, accusée par, accusée le |

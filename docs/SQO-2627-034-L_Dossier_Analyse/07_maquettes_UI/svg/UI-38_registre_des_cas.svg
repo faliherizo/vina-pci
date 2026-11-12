@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000">
+<rect width="1440" height="1000" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="72" fill="#10243a"/>
+<text x="34" y="44" fill="#ffffff" font-size="23" font-family="Arial" font-weight="700">PCI • Espace de travail</text>
+<text x="40" y="120" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Registre des cas</text>
+<text x="40" y="148" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">ST-02 • cas détectés (ST-03) ou déclarés, dans votre portée ; aucune décision automatique — états et motifs : catalogues du tenant</text>
+<rect x="40" y="168" width="1360" height="330" rx="10" fill="#ffffff" stroke="#c9d3df"/>
+<text x="68" y="202" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Registre des cas (paginé côté serveur)</text>
+<text x="68" y="240" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Signalé le</text>
+<text x="210" y="240" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Début</text>
+<text x="320" y="240" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Programme</text>
+<text x="520" y="240" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Installation</text>
+<text x="650" y="240" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Origine</text>
+<text x="850" y="240" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">État</text>
+<text x="1050" y="240" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Actions</text>
+<text x="68" y="280" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-10 14:02</text>
+<text x="210" y="280" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-09</text>
+<text x="320" y="280" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">SARM — SARM</text>
+<text x="520" y="280" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">HULL</text>
+<text x="650" y="280" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Détecté (version 1)</text>
+<text x="850" y="280" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">A-VALIDER — À valider</text>
+<rect x="1050" y="256" width="190" height="40" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="1062" y="280" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Ouvrir le cas</text>
+<text x="1252" y="280" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Fiche du patient</text>
+<text x="68" y="336" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-10 09:15</text>
+<text x="210" y="336" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-08</text>
+<text x="320" y="336" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">GASTRO — Gastroentérite</text>
+<text x="520" y="336" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">GAT</text>
+<text x="650" y="336" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Déclaré par conseillere-1</text>
+<text x="850" y="336" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">CONFIRME — Confirmé</text>
+<rect x="1050" y="312" width="190" height="40" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="1062" y="336" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Ouvrir le cas</text>
+<text x="1252" y="336" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Fiche du patient</text>
+<text x="68" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-09 17:40</text>
+<text x="210" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-07</text>
+<text x="320" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">ERV — ERV</text>
+<text x="520" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Hors séjour</text>
+<text x="650" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Détecté (version 2)</text>
+<text x="850" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">EXCLU — Exclu</text>
+<rect x="1050" y="368" width="190" height="40" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="1062" y="392" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Ouvrir le cas</text>
+<text x="1252" y="392" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Fiche du patient</text>
+<rect x="68" y="446" width="120" height="36" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="82" y="469" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Précédente</text>
+<text x="210" y="469" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Page 1 sur 4</text>
+<rect x="320" y="446" width="110" height="36" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="334" y="469" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Suivante</text>
+<rect x="0" y="510" width="1440" height="490" fill="#10243a" fill-opacity="0.08"/>
+<rect x="40" y="524" width="700" height="456" rx="10" fill="#ffffff" stroke="#10243a"/>
+<text x="68" y="560" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Cas SARM — SARM du 2026-11-09 (&lt;dialog&gt; modal)</text>
+<text x="68" y="592" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">État actuel : A-VALIDER — À valider</text>
+<text x="68" y="626" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Historique des décisions</text>
+<text x="68" y="654" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">1. A-VALIDER → EXCLU — DOUTE, par conseillere-2 le 2026-11-10 (définition version 1)</text>
+<text x="68" y="680" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2. EXCLU → A-VALIDER — NOUVEL-ELEMENT, par conseillere-2 le 2026-11-10</text>
+<text x="68" y="722" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Décision (état d’arrivée) — seules les transitions du workflow</text>
+<rect x="68" y="732" width="620" height="44" rx="6" fill="#ffffff" stroke="#7a8796"/>
+<text x="80" y="760" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">CONFIRME — Confirmé ▾</text>
+<text x="68" y="804" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Motif — valeurs en vigueur du catalogue désigné</text>
+<rect x="68" y="814" width="620" height="44" rx="6" fill="#ffffff" stroke="#7a8796"/>
+<text x="80" y="842" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">CRITERES — Critères remplis ▾</text>
+<rect x="68" y="880" width="230" height="46" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="84" y="909" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Enregistrer la décision</text>
+<text x="68" y="956" fill="#9b1c1c" font-size="13" font-family="Arial" font-weight="400">409 si le cas a changé entre-temps (version) ; 422 si la transition n’est pas prévue</text>
+<rect x="760" y="524" width="640" height="456" rx="10" fill="#ffffff" stroke="#10243a"/>
+<text x="788" y="560" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Workflow des cas (Surveillance › administration)</text>
+<text x="788" y="590" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">États et motifs = catalogues désignés par le tenant ; aucun état imposé</text>
+<text x="788" y="626" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Catalogue des états</text>
+<rect x="788" y="636" width="580" height="40" rx="6" fill="#ffffff" stroke="#7a8796"/>
+<text x="800" y="662" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">etat-cas — États des cas ▾</text>
+<text x="788" y="700" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Catalogue des motifs de décision</text>
+<rect x="788" y="710" width="580" height="40" rx="6" fill="#ffffff" stroke="#7a8796"/>
+<text x="800" y="736" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">motif-decision — Motifs ▾</text>
+<rect x="788" y="760" width="240" height="40" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="800" y="786" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Enregistrer les catalogues</text>
+<text x="788" y="828" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">État initial : A-VALIDER — À valider ▾</text>
+<text x="788" y="860" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">☑ A-VALIDER → CONFIRME   ☑ A-VALIDER → EXCLU   ☑ EXCLU → A-VALIDER   ☐ CONFIRME → EXCLU</text>
+<rect x="788" y="890" width="220" height="46" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="802" y="919" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Enregistrer les règles</text>
+<text x="788" y="962" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Cibles ≥ 44 px · libellés réels · erreurs reliées au champ (aria-describedby)</text>
+</svg>

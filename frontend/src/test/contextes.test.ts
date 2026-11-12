@@ -6,6 +6,7 @@ import { useIntegrationGateway } from "../integration/application/cas-utilisatio
 import { useLaboratoireGateway } from "../laboratoire/application/cas-utilisation/useLaboratoireGateway";
 import { useParcoursGateway } from "../parcours/application/cas-utilisation/useParcoursGateway";
 import { usePrecautionGateway } from "../precaution/application/cas-utilisation/usePrecautionGateway";
+import { useAlerteGateway } from "../alerte/application/cas-utilisation/useAlerteGateway";
 import { useSurveillanceGateway } from "../surveillance/application/cas-utilisation/useSurveillanceGateway";
 import { useAccesGateway } from "../identite/application/cas-utilisation/useAccesGateway";
 import { useCataloguesGateway } from "../referentiel/application/cas-utilisation/useCataloguesGateway";
@@ -16,7 +17,7 @@ describe("contextes de composition", () => {
   it.each([["session", useSession], ["patients", usePatientGateway], ["types d'identifiant", useTypesIdentifiantGateway],
     ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
     ["intégration", useIntegrationGateway], ["laboratoire", useLaboratoireGateway], ["parcours", useParcoursGateway],
-    ["précautions", usePrecautionGateway], ["surveillance", useSurveillanceGateway]])(
+    ["précautions", usePrecautionGateway], ["surveillance", useSurveillanceGateway], ["alertes", useAlerteGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

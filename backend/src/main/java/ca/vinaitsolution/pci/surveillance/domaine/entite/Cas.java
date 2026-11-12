@@ -104,8 +104,8 @@ public final class Cas {
 
     /** Version de définition appliquée, pour un cas détecté (règle 3). */
     public Optional<Evaluation.Application> application() {
-        return signalement.origine() instanceof OrigineCas.Detection(Evaluation.Application application)
-                ? Optional.of(application) : Optional.empty();
+        return signalement.origine() instanceof OrigineCas.Detection detection
+                ? Optional.of(detection.application()) : Optional.empty();
     }
 
     private void exigerVersion(int versionAttendue) {

@@ -463,10 +463,98 @@ ST03 = plan("ST-03 — évaluation des résultats reçus (définitions publiées
 ])
 
 
+PARTAGE_ST02 = ("props.put('programmeSt02', vars.get('programmeSt02')); props.put('etatSuivantSt02', vars.get('etatSuivantSt02')); "
+                "props.put('motifSt02', vars.get('motifSt02')); props.put('installationSt02', vars.get('installationSt02'))")
+ST02 = plan("ST-02 — déclaration, correction et décision des cas (workflow du tir)", [
+    preparation("Programmes, workflow (deux états, une transition) et installation du tir",
+                catalogue_du_tir("catalogueProgrammesSt02", "programmes-st02", "GASTRO", "programmeSt02")
+                + catalogue_du_tir("catalogueEtatsSt02", "etats-st02", "A-VALIDER", "etatInitialSt02")
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${catalogueEtatsSt02}/valeurs", "201",
+                          '{"code": "CONFIRME", "libelles": {"fr-CA": "CONFIRME"}, "effetDu": "2020-01-01"}',
+                          extraire("etatSuivantSt02", "$.id"))
+                + catalogue_du_tir("catalogueMotifsSt02", "motifs-st02", "CRITERES", "motifSt02")
+                + requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                          '{"code": "PERF-${__P(tir)}-ST02", "nom": "Installation de mesure ST-02", "activeDu": "2020-01-01"}',
+                          extraire("installationSt02", "$.id"))
+                + requete("POST /api/v1/surveillance/parametres", SURVEILLANCE + "/parametres", "204",
+                          '{"catalogueProgrammesId": "${catalogueProgrammesSt02}"}')
+                + requete("POST /api/v1/surveillance/parametres/workflow/catalogues", SURVEILLANCE + "/parametres/workflow/catalogues",
+                          "204", '{"catalogueEtatsId": "${catalogueEtatsSt02}", "catalogueMotifsId": "${catalogueMotifsSt02}"}')
+                + requete("POST /api/v1/surveillance/parametres/workflow/regles", SURVEILLANCE + "/parametres/workflow/regles", "204",
+                          '{"etatInitialId": "${etatInitialSt02}", "transitions": [{"departId": "${etatInitialSt02}", '
+                          '"arriveeId": "${etatSuivantSt02}"}]}', script("Partage des identifiants du tir", PARTAGE_ST02))),
+    groupe("Conseillères PCI (un patient par fil, déclaration puis décision)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Dates de début des cas", "st02-cas.csv") + compteur("compteurPatient")
+           + une_fois("Patient du fil",
+                      requete("POST /api/v1/patients", PATIENTS, "201",
+                              '{"nom": "PerfCas", "prenom": "Lucie", "dateNaissance": "1972-09-03", '
+                              '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}',
+                              script("NAM unique du tir", NAM_UNIQUE) + extraire("patientSt02", "$.id")))
+           + requete("POST /api/v1/surveillance/cas", SURVEILLANCE + "/cas", "201",
+                     '{"patientId": "${patientSt02}", "programmeId": "${__P(programmeSt02)}", '
+                     '"installationId": "${__P(installationSt02)}", "debut": "${debut}"}', extraire("casSt02", "$.id"))
+           + requete("POST /api/v1/surveillance/cas/{id}/correction", SURVEILLANCE + "/cas/${casSt02}/correction", "204",
+                     '{"version": 0, "programmeId": "${__P(programmeSt02)}", "installationId": "${__P(installationSt02)}", '
+                     '"debut": "${debut}"}')
+           + requete("GET /api/v1/surveillance/cas/{id}", SURVEILLANCE + "/cas/${casSt02}", "200")
+           + requete("POST /api/v1/surveillance/cas/{id}/decisions", SURVEILLANCE + "/cas/${casSt02}/decisions", "204",
+                     '{"version": 1, "etatId": "${__P(etatSuivantSt02)}", "motifId": "${__P(motifSt02)}"}')
+           + requete("GET /api/v1/surveillance/cas", SURVEILLANCE + "/cas?patientId=${patientSt02}&taille=20", "200")),
+    groupe("Équipe PCI (registre)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/surveillance/cas", SURVEILLANCE + "/cas?taille=20", "200")
+           + requete("GET /api/v1/surveillance/parametres", SURVEILLANCE + "/parametres", "200")),
+])
+
+
+PARTAGE_ST05 = "props.put('agentSt05', vars.get('agentSt05'))"
+PID_NAM = "PID|1||H-" + NUMERO + "^^^PERF^MR~${nam}^^^RAMQ^JHN||PerfPorteur^Rose||19790615|F"
+ADMISSION_PORTEUR = "\r".join([MSH.replace("{evenement}", "A01"), "EVN|A01|202611020830", PID_NAM,
+                                "PV1|1|I|URG^^^PERF" + VIDES + "|V-" + NUMERO + "|" * 24 + "|202611020830"])
+TRANSFERT_PORTEUR = "\r".join([MSH.replace("{evenement}", "A02"), "EVN|A02|202611031000", PID_NAM,
+                                "PV1|1|I|MED^^^PERF" + VIDES + "|V-" + NUMERO])
+ST05 = plan("ST-05 — alertes porteurs émises aux admissions et transferts (portage actif par fil)", [
+    preparation("Catalogues des agents et des motifs de fin du tir, désignés",
+                catalogue_du_tir("catalogueAgentsSt05", "agents-st05", "EPC", "agentSt05")
+                + catalogue_du_tir("catalogueMotifsFinSt05", "motifs-fin-st05", "NEGATIVATION", "motifFinSt05")
+                + requete("POST /api/v1/alertes/parametres", "/api/v1/alertes/parametres", "204",
+                          '{"catalogueAgentsId": "${catalogueAgentsSt05}", "catalogueMotifsFinId": "${catalogueMotifsFinSt05}"}',
+                          script("Partage de l'agent du tir", PARTAGE_ST05))),
+    groupe("Moteur d'interface ADT (un patient porteur par fil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Débuts des portages", "st05-portages.csv") + compteur("compteurMessage") + compteur("compteurPatient")
+           + une_fois("Installation, connecteur, patient porteur du fil",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL + '", "nom": "Installation de mesure ST-05", "activeDu": "2020-01-01"}',
+                              extraire("installationSt05", "$.id"))
+                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationSt05}/unites", "201",
+                                '{"code": "URG", "nom": "Urgence"}')
+                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationSt05}/unites", "201",
+                                '{"code": "MED", "nom": "Médecine"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL + '", "nom": "Connecteur de mesure", "systemeSource": "PERF", '
+                                '"installationId": "${installationSt05}", "typeDossier": "DOSSIER", "typeProvincial": "NAM"}')
+                      + requete("POST /api/v1/patients", PATIENTS, "201",
+                                '{"nom": "PerfPorteur", "prenom": "Rose", "dateNaissance": "1979-06-15", '
+                                '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}',
+                                script("NAM unique du tir", NAM_UNIQUE) + extraire("patientSt05", "$.id"))
+                      + requete("POST /api/v1/patients/{patient}/portages", PATIENTS + "/${patientSt05}/portages", "201",
+                                '{"agentId": "${__P(agentSt05)}", "debut": "${debut}"}'))
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200", ADMISSION_PORTEUR, TEXTE_HL7)
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200", TRANSFERT_PORTEUR, TEXTE_HL7)
+           + requete("GET /api/v1/patients/{patient}/portages", PATIENTS + "/${patientSt05}/portages", "200")),
+    groupe("Équipe PCI (file des alertes)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/alertes", "/api/v1/alertes?taille=20", "200")
+           + requete("GET /api/v1/alertes/parametres", "/api/v1/alertes/parametres", "200")),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "st01bis.jmx").write_text(ST01BIS, encoding="utf-8")
     (PLANS / "st04.jmx").write_text(ST04, encoding="utf-8")
     (PLANS / "st03.jmx").write_text(ST03, encoding="utf-8")
+    (PLANS / "st02.jmx").write_text(ST02, encoding="utf-8")
+    (PLANS / "st05.jmx").write_text(ST05, encoding="utf-8")
     (PLANS / "st01.jmx").write_text(ST01, encoding="utf-8")
     (PLANS / "mt07.jmx").write_text(MT07, encoding="utf-8")
     (PLANS / "mt01.jmx").write_text(MT01, encoding="utf-8")

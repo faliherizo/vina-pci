@@ -18,6 +18,8 @@ public interface CasDepot extends JpaRepository<CasJpa, UUID> {
 
     Optional<CasJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
 
+    boolean existsByLocataireIdAndIdAndPatientId(UUID locataireId, UUID id, UUID patientId);
+
     /** Verrou de ligne (SELECT … FOR UPDATE) : la version est comparée sans écriture concurrente possible (CA-4). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<CasJpa> findForUpdateByLocataireIdAndId(UUID locataireId, UUID id);

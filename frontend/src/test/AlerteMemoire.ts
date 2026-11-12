@@ -1,0 +1,68 @@
+import type { AlerteGateway } from "../alerte/application/port/AlerteGateway";
+import type {
+  Alerte, DesignationAlerte, InstallationAlerte, LeveePortage, NouveauPortage, Page, ParametresAlerte, Portage,
+} from "../alerte/domaine/modele/Alerte";
+import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
+
+export const PARAMETRES_ALERTE_VIDES: ParametresAlerte = { catalogueAgentsId: null, catalogueMotifsFinId: null, catalogues: [],
+  agents: [], motifsFin: [] };
+
+function refus(erreurs: readonly { readonly champ: string; readonly code: string }[]): Promise<never> {
+  return Promise.reject(new ErreurApi(400, "commun.validation.invalide", erreurs));
+}
+
+/** Doublure en mémoire : mêmes refus que l'API (400 par champ vide, 422 déjà accusée ou levée). */
+export class AlerteMemoire implements AlerteGateway {
+  alertes: Alerte[] = [];
+  portages: Portage[] = [];
+  installations: InstallationAlerte[] = [];
+  private compteur = 0;
+
+  constructor(public parametres: ParametresAlerte = PARAMETRES_ALERTE_VIDES) {}
+
+  listerAlertes(page: number, enAttente: boolean): Promise<Page<Alerte>> {
+    return Promise.resolve({ elements: this.alertes.filter((alerte) => !enAttente || alerte.accuse === null), page, totalPages: 1 });
+  }
+
+  accuser(id: string): Promise<void> {
+    if (this.alertes.some((alerte) => alerte.id === id && alerte.accuse !== null)) {
+      return Promise.reject(new ErreurApi(422, "alerte.deja-accusee"));
+    }
+    this.alertes = this.alertes.map((alerte) => (alerte.id === id ? { ...alerte, accuse: { par: "moi", le: "2026-11-11T15:00:00Z" } }
+      : alerte));
+    return Promise.resolve();
+  }
+
+  listerPortages(_patient: string, page: number): Promise<Page<Portage>> {
+    return Promise.resolve({ elements: [...this.portages], page, totalPages: 1 });
+  }
+
+  declarerPortage(_patient: string, nouveau: NouveauPortage): Promise<string> {
+    const erreurs = [...(nouveau.agentId === "" ? [{ champ: "agentId", code: "alerte.portage.agent-requis" }] : []),
+      ...(nouveau.debut === "" ? [{ champ: "debut", code: "alerte.portage.debut-requis" }] : [])];
+    if (erreurs.length > 0) return refus(erreurs);
+    this.compteur += 1;
+    const id = `po-${String(this.compteur)}`;
+    this.portages.push({ id, ...nouveau, casId: null, declarePar: "moi", levee: null });
+    return Promise.resolve(id);
+  }
+
+  leverPortage(_patient: string, portage: string, levee: LeveePortage): Promise<void> {
+    if (levee.fin === "" || levee.motifFinId === "") return refus([{ champ: "motifFinId", code: "alerte.portage.motif-requis" }]);
+    this.portages = this.portages.map((candidat) => (candidat.id === portage ? { ...candidat, levee } : candidat));
+    return Promise.resolve();
+  }
+
+  lireParametres(): Promise<ParametresAlerte> {
+    return Promise.resolve(this.parametres);
+  }
+
+  designer(designation: DesignationAlerte): Promise<void> {
+    this.parametres = { ...this.parametres, ...designation };
+    return Promise.resolve();
+  }
+
+  listerInstallations(): Promise<readonly InstallationAlerte[]> {
+    return Promise.resolve([...this.installations]);
+  }
+}

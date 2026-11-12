@@ -1,7 +1,7 @@
 {
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
-  "installation": { "gabaritCode": "E2E-LAB-####", "nom": "Hôpital E2E (laboratoire)" },
-  "connecteur": { "gabaritCode": "E2E-SIL-####", "nom": "SIL E2E", "systemeSource": "SIL-E2E", "typeDossier": "DOSSIER" },
+  "installation": { "gabaritCode": "E2E-LAB-######", "nom": "Hôpital E2E (laboratoire)" },
+  "connecteur": { "gabaritCode": "E2E-SIL-######", "nom": "SIL E2E", "systemeSource": "SIL-E2E", "typeDossier": "DOSSIER" },
   "catalogues": {
     "specimens": { "code": "e2e-type-specimen", "libelle": "Types de spécimen (E2E)" },
     "organismes": { "code": "e2e-organisme", "libelle": "Organismes (E2E)" }

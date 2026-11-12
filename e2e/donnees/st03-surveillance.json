@@ -4,7 +4,7 @@
   "definition": { "gabaritCode": "e2e-sarm-######", "libelle": "SARM nosocomial (E2E)", "heures": "48" },
   "programmes": { "catalogue": { "code": "e2e-programme", "libelle": "Programmes (E2E)" },
     "valeur": { "code": "SARM-E2E", "libelle": "SARM" } },
-  "installation": { "gabaritCode": "E2E-SUR-####", "nom": "Hôpital E2E (surveillance)" },
+  "installation": { "gabaritCode": "E2E-SUR-######", "nom": "Hôpital E2E (surveillance)" },
   "unite": { "code": "URG", "nom": "Urgence" },
   "patient": { "gabaritDossier": "E2E-S-######", "nom": "Fictive", "prenom": "Alice", "naissance": "19660202" },
   "visite": { "gabaritNumero": "V-######" },

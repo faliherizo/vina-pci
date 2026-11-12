@@ -6,6 +6,16 @@
       "titre": "Recherche de patients"
     },
     {
+      "nom": "Registre des cas",
+      "chemin": "/surveillance/cas",
+      "titre": "Registre des cas"
+    },
+    {
+      "nom": "Alertes porteurs",
+      "chemin": "/alertes",
+      "titre": "Alertes porteurs"
+    },
+    {
       "nom": "Types d'identifiant",
       "chemin": "/administration/types-identifiant",
       "titre": "Types d'identifiant patient"
@@ -44,6 +54,11 @@
       "nom": "Définitions de surveillance",
       "chemin": "/administration/surveillance",
       "titre": "Définitions de surveillance"
+    },
+    {
+      "nom": "Paramètres des alertes",
+      "chemin": "/administration/alertes",
+      "titre": "Paramètres des alertes"
     }
   ]
 }

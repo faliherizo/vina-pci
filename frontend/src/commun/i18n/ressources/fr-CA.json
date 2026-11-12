@@ -11,7 +11,9 @@
     "laboratoire": "Laboratoire",
     "precautions": "Précautions",
     "surveillance": "Surveillance",
-    "cas": "Cas"
+    "cas": "Cas",
+    "alertes": "Alertes",
+    "parametresAlertes": "Paramètres des alertes"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -160,7 +162,22 @@
       "surveillance.workflow.etats-non-designes": "Désignez d'abord le catalogue des états.",
       "surveillance.workflow.etat-initial-requis": "Choisissez l'état initial.",
       "surveillance.workflow.etat-initial-inconnu": "Choisissez un état initial en vigueur du catalogue des états.",
-      "surveillance.workflow.transitions-invalides": "Chaque transition relie deux états différents en vigueur du catalogue des états (100 au plus)."
+      "surveillance.workflow.transitions-invalides": "Chaque transition relie deux états différents en vigueur du catalogue des états (100 au plus).",
+      "alerte.introuvable": "Cette alerte est introuvable ou hors de votre portée.",
+      "alerte.deja-accusee": "Cette alerte a déjà été accusée.",
+      "alerte.patient.introuvable": "Ce patient est introuvable.",
+      "alerte.portage.introuvable": "Ce portage est introuvable.",
+      "alerte.portage.deja-leve": "Ce portage est déjà levé.",
+      "alerte.portage.agent-requis": "Choisissez l'agent.",
+      "alerte.portage.agent-inconnu": "Choisissez un agent en vigueur de votre organisation.",
+      "alerte.portage.debut-requis": "Indiquez la date de début.",
+      "alerte.portage.debut-futur": "La date de début ne peut pas être dans le futur.",
+      "alerte.portage.cas-inconnu": "Choisissez un cas de surveillance de ce patient.",
+      "alerte.portage.fin-requise": "Indiquez la date de fin.",
+      "alerte.portage.fin-anterieure": "La date de fin ne peut pas précéder le début du portage.",
+      "alerte.portage.motif-requis": "Choisissez le motif de fin.",
+      "alerte.portage.motif-inconnu": "Choisissez un motif de fin en vigueur de votre organisation.",
+      "alerte.parametres.catalogue-inconnu": "Choisissez un catalogue de votre organisation."
     }
   },
   "patient": {
@@ -660,6 +677,58 @@
       "aucunEtat": "Aucun état en vigueur : désignez puis enregistrez le catalogue des états.",
       "transition": "{{depart}} → {{arrivee}}",
       "enregistrerRegles": "Enregistrer les règles"
+    }
+  },
+  "alerte": {
+    "titre": "Alertes porteurs",
+    "explication": "Alertes émises à l'admission ou au transfert d'un patient porteur, dans les installations de votre portée. Vérifiez les précautions requises, puis accusez réception.",
+    "historique": "Afficher aussi les alertes accusées",
+    "aucuneEnAttente": "Aucune alerte en attente.",
+    "aucune": "Aucune alerte.",
+    "choisir": "Choisir",
+    "aucun": "Aucun",
+    "colonne": {
+      "emise": "Émise le",
+      "agent": "Agent",
+      "installation": "Installation",
+      "mouvement": "Mouvement",
+      "actions": "Actions",
+      "etat": "État"
+    },
+    "nature": {
+      "ADMISSION": "Admission",
+      "TRANSFERT": "Transfert"
+    },
+    "action": {
+      "accuser": "Accuser l'alerte {{agent}} à {{installation}} du {{moment}}",
+      "fiche": "Fiche du patient"
+    },
+    "accusee": "Accusée par {{par}} le {{le}}",
+    "portage": {
+      "titre": "Statut porteur",
+      "aucun": "Aucun portage pour ce patient.",
+      "declarer": "Déclarer un portage",
+      "declaration": "Déclarer un portage",
+      "agent": "Agent",
+      "debut": "Date de début",
+      "declarePar": "Déclaré par",
+      "fin": "Date de fin",
+      "motifFin": "Motif de fin",
+      "enregistrer": "Enregistrer le portage",
+      "enregistrerLevee": "Lever le portage",
+      "lever": "Lever le portage {{agent}}",
+      "leve": "Levé le {{fin}} ({{motif}})"
+    },
+    "parametres": {
+      "titre": "Paramètres des alertes",
+      "explication": "Le statut porteur est porté par le patient dans toutes les installations ; agents et motifs de fin sont des valeurs des catalogues que vous désignez.",
+      "modifier": "Modifier les paramètres",
+      "modification": "Paramètres des alertes",
+      "enregistrer": "Enregistrer les paramètres",
+      "catalogue": {
+        "agents": "Catalogue des agents (BMR)",
+        "motifsFin": "Catalogue des motifs de fin de portage"
+      }
     }
   }
 }

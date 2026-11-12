@@ -6,6 +6,8 @@ import mt07 from "../donnees/mt07-acces.json" with { type: "json" };
 import st01 from "../donnees/st01-messages.json" with { type: "json" };
 import st01bis from "../donnees/st01bis-resultats.json" with { type: "json" };
 import st04 from "../donnees/st04-parcours.json" with { type: "json" };
+import st05 from "../donnees/st05-portages.json" with { type: "json" };
+import st02 from "../donnees/st02-cas.json" with { type: "json" };
 import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
 import st13 from "../donnees/st13-patients.json" with { type: "json" };
 
@@ -61,6 +63,12 @@ export const ST13 = {
 };
 
 export interface InstallationGabarit { readonly cas: string; readonly gabaritCode: string; readonly nom: string }
+
+/** Structure fixe (code sans gabarit), réutilisée d'un tir à l'autre. */
+function structureFixe(fixe: { code: string; nom: string }, champ: string): void {
+  exiger(/^[A-Z0-9][A-Z0-9_-]{0,29}$/.test(fixe.code), `${champ}.code conforme au code de structure`);
+  exiger(fixe.nom.trim().length >= 2, `${champ}.nom d'au moins deux caractères`);
+}
 
 function structure(gabarit: { gabaritCode: string; nom: string }, champ: string): void {
   valeursAuGabarit(gabarit.gabaritCode);
@@ -250,6 +258,27 @@ export const ST03 = {
   admission: gabaritHl7(st03.messages.admission, "admission"),
   resultat: { evenement: "R01", segments: st03.messages.resultat } satisfies GabaritHl7,
 };
+
+structureFixe(st02.installation, "installation");
+valeursAuGabarit(st02.patient.gabaritNam);
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(st02.patient.dateNaissance), "patient.dateNaissance au format AAAA-MM-JJ");
+exiger(Number.isInteger(st02.joursAvantDebut) && st02.joursAvantDebut >= 1, "joursAvantDebut : entier ≥ 1 (début jamais futur)");
+exiger(new Set(Object.values(st02.etats).map((etat) => etat.code)).size === 3, "trois états distincts");
+
+/** ST-02 — workflow configuré dans l'interface, cas déclaré et corrigé dans la fiche, puis décidé au registre. */
+export const ST02 = {
+  ...st02,
+  tenant: texte(st02.tenant, "tenant"),
+  attendus: { ...st02.attendus, versionPerimee: texte(st02.attendus.versionPerimee, "attendus.versionPerimee") },
+};
+
+structureFixe(st05.installation, "installation");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(st05.portage.debut), "portage.debut au format AAAA-MM-JJ");
+exiger(st05.portage.debut < `${st04.moments.transfert.slice(0, 4)}-${st04.moments.transfert.slice(4, 6)}-${st04.moments.transfert.slice(6, 8)}`,
+  "le portage commence avant le transfert de ST-04 (sinon aucune alerte)");
+
+/** ST-05 — portage déclaré dans la fiche, transfert ADT (gabarits de ST-04) rejoué, alerte unique accusée dans la file. */
+export const ST05 = { ...st05, tenant: texte(st05.tenant, "tenant") };
 
 /** Message HL7 du gabarit, champs remplacés ; segments séparés par CR (HL7 v2). */
 export function messageHl7(gabarit: GabaritHl7, champs: Readonly<Record<string, string>>): string {

@@ -1,8 +1,8 @@
 {
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
-  "installation": { "gabaritCode": "E2E-ADT-####", "nom": "Hôpital E2E (ADT)" },
+  "installation": { "gabaritCode": "E2E-ADT-######", "nom": "Hôpital E2E (ADT)" },
   "unite": { "code": "URG", "nom": "Urgence" },
-  "connecteur": { "gabaritCode": "E2E-CLINIBASE-####", "nom": "Clinibase E2E", "systemeSource": "CLINIBASE",
+  "connecteur": { "gabaritCode": "E2E-CLINIBASE-######", "nom": "Clinibase E2E", "systemeSource": "CLINIBASE",
     "typeDossier": "DOSSIER", "typeProvincial": "NAM" },
   "patient": { "gabaritDossier": "E2E-H-######", "nom": "Fictive", "prenom": "Jeanne", "naissance": "19850412" },
   "visite": { "gabaritNumero": "V-######" },

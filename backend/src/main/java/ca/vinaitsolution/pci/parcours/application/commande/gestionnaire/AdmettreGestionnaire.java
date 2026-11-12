@@ -1,9 +1,11 @@
 package ca.vinaitsolution.pci.parcours.application.commande.gestionnaire;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.parcours.application.commande.AdmettreCommande;
 import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
 import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
+import ca.vinaitsolution.pci.parcours.domaine.evenement.MouvementEnregistre;
 import ca.vinaitsolution.pci.parcours.domaine.port.SejourRepository;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.ContexteSejour;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.InstallationRef;
@@ -16,15 +18,20 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
 
 import java.util.UUID;
 
-/** Ouvre un séjour par son admission (ST-01, A01) ; l'unicité du numéro de visite est garantie par la base. */
+/**
+ * Ouvre un séjour par son admission (ST-01, A01) ; l'unicité du numéro de visite est garantie par la base. Le mouvement est publié
+ * dans l'unité de travail (ST-05 : alertes porteur).
+ */
 public class AdmettreGestionnaire {
 
     private final SejourRepository sejours;
     private final GenerateurIdentifiant generateur;
+    private final PublicateurEvenements publicateur;
 
-    public AdmettreGestionnaire(SejourRepository sejours, GenerateurIdentifiant generateur) {
+    public AdmettreGestionnaire(SejourRepository sejours, GenerateurIdentifiant generateur, PublicateurEvenements publicateur) {
         this.sejours = sejours;
         this.generateur = generateur;
+        this.publicateur = publicateur;
     }
 
     public SejourId traiter(AdmettreCommande commande) {
@@ -35,6 +42,9 @@ public class AdmettreGestionnaire {
                         new NumeroVisite(admission.numeroVisite())),
                 new Mouvement(new UniteRef(UUID.fromString(admission.uniteId())), admission.moment(), NatureMouvement.ADMISSION));
         sejours.ajouter(sejour);
+        publicateur.publier(new MouvementEnregistre(commande.locataire(), new MouvementEnregistre.Sujet(
+                sejour.contexte().patient().valeur(), sejour.id().valeur(), sejour.contexte().installation().valeur()),
+                NatureMouvement.ADMISSION.name(), admission.moment()));
         return sejour.id();
     }
 }

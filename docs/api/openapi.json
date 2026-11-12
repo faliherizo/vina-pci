@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_12",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -142,7 +142,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -273,9 +273,111 @@
         "tags" : [ "utilisateur-controller" ]
       }
     },
+    "/api/v1/alertes" : {
+      "get" : {
+        "operationId" : "lister_18",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "enAttente",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseAlerteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "alerte-controller" ]
+      }
+    },
+    "/api/v1/alertes/parametres" : {
+      "get" : {
+        "operationId" : "lire_4",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresAlerteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-alerte-controller" ]
+      },
+      "post" : {
+        "operationId" : "designer_5",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DesignationAlerteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-alerte-controller" ]
+      }
+    },
+    "/api/v1/alertes/{id}/accuse" : {
+      "post" : {
+        "operationId" : "accuser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "alerte-controller" ]
+      }
+    },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -359,7 +461,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -410,7 +512,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -475,7 +577,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -598,7 +700,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_16",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -799,7 +901,7 @@
     },
     "/api/v1/patients/{id}/precautions" : {
       "get" : {
-        "operationId" : "lister_7",
+        "operationId" : "lister_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -842,7 +944,7 @@
         "tags" : [ "precaution-controller" ]
       },
       "post" : {
-        "operationId" : "declarer_1",
+        "operationId" : "declarer_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -879,7 +981,7 @@
     },
     "/api/v1/patients/{id}/precautions/{precautionId}/levee" : {
       "post" : {
-        "operationId" : "lever",
+        "operationId" : "lever_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -917,7 +1019,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -962,7 +1064,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -988,6 +1090,124 @@
           }
         },
         "tags" : [ "sejour-controller" ]
+      }
+    },
+    "/api/v1/patients/{patient}/portages" : {
+      "get" : {
+        "operationId" : "lister_7",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponsePortageReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portage-controller" ]
+      },
+      "post" : {
+        "operationId" : "declarer_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PortageDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantPortageReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "portage-controller" ]
+      }
+    },
+    "/api/v1/patients/{patient}/portages/{portage}/levee" : {
+      "post" : {
+        "operationId" : "lever",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "portage",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LeveePortageDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "levee-portage-controller" ]
       }
     },
     "/api/v1/plateforme/locataires" : {
@@ -1055,7 +1275,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_5",
+        "operationId" : "lire_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1737,7 +1957,7 @@
     },
     "/api/v1/surveillance/cas/{id}" : {
       "get" : {
-        "operationId" : "lire_4",
+        "operationId" : "lire_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2077,6 +2297,49 @@
           }
         }
       },
+      "AlerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "accuseLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "accusePar" : {
+            "type" : "string"
+          },
+          "agentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "emiseLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "moment" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "portageId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "AttributionReponse" : {
         "type" : "object",
         "properties" : {
@@ -2151,6 +2414,24 @@
           "version" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "CatalogueAlerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -2448,6 +2729,19 @@
           }
         }
       },
+      "DesignationAlerteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueAgentsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueMotifsFinId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "DesignationCatalogueTypesDemande" : {
         "type" : "object",
         "properties" : {
@@ -2575,6 +2869,15 @@
           }
         }
       },
+      "IdentifiantPortageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "IdentifiantPrecautionReponse" : {
         "type" : "object",
         "properties" : {
@@ -2635,6 +2938,19 @@
             "type" : "string"
           },
           "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "LeveePortageDemande" : {
+        "type" : "object",
+        "properties" : {
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "motifFinId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -3042,6 +3358,33 @@
           }
         }
       },
+      "PageReponseAlerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AlerteReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseCasReponse" : {
         "type" : "object",
         "properties" : {
@@ -3177,6 +3520,33 @@
           }
         }
       },
+      "PageReponsePortageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortageReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponsePrecautionReponse" : {
         "type" : "object",
         "properties" : {
@@ -3282,6 +3652,37 @@
           "totalPages" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "ParametresAlerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "agents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurAlerteReponse"
+            }
+          },
+          "catalogueAgentsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogueMotifsFinId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "catalogues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogueAlerteReponse"
+            }
+          },
+          "motifsFin" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurAlerteReponse"
+            }
           }
         }
       },
@@ -3443,6 +3844,59 @@
           },
           "prenom" : {
             "type" : "string"
+          }
+        }
+      },
+      "PortageDemande" : {
+        "type" : "object",
+        "properties" : {
+          "agentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "casId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "PortageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "agentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "casId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "declareLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "declarePar" : {
+            "type" : "string"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motifFinId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -3824,6 +4278,27 @@
           },
           "sujet" : {
             "type" : "string"
+          }
+        }
+      },
+      "ValeurAlerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },
