@@ -73,3 +73,20 @@ logging:
   structured:
     format:
       console: ${PCI_JOURNAL_FORMAT:ecs}
+
+# Détection d'accès anormal (ST-12 a) : seuils de la plateforme, remplacés par ceux que fixe le tenant.
+pci.securite.detection:
+  seuil: ${PCI_DETECTION_SEUIL:20}
+  fenetre: ${PCI_DETECTION_FENETRE:PT1H}
+
+# SLI par tenant (ST-12 b) : métriques HTTP étiquetées par tenant, seaux alignés sur les classes de SLO, exposition Prometheus réservée
+# au jeton de plateforme muni de plateforme.sli.lire (ReglesAccesTechniques).
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      slo:
+        http.server.requests: 150ms,300ms,500ms,1s,2s,5s

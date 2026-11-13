@@ -16,7 +16,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Tenant (ou portée plateforme) et sujet du jeton authentifié dans le contexte du journal (MT-02 bis, règle 2) ; inséré dans la
+ * Tenant (ou portée plateforme) et sujet du jeton authentifié dans le contexte du journal (MT-02 bis, règle 2) et, pour les SLI par
+ * tenant, dans un attribut de la requête (ST-12 b) ; inséré dans la
  * chaîne de sécurité juste après l'authentification. Une requête anonyme ou refusée n'a que sa corrélation.
  */
 public class ContexteJournalFiltre extends OncePerRequestFilter {
@@ -32,6 +33,7 @@ public class ContexteJournalFiltre extends OncePerRequestFilter {
         }
         String portee = Objects.requireNonNullElse(jeton.get().getClaimAsString(RevendicationsJeton.LOCATAIRE),
                 RevendicationsJeton.PORTEE_PLATEFORME);
+        requete.setAttribute(ConventionRequetesParLocataire.ATTRIBUT, portee);
         try (ContexteJournal.Portee locataire = ContexteJournal.locataire(portee);
              ContexteJournal.Portee utilisateur = ContexteJournal.utilisateur(Objects.requireNonNullElse(jeton.get().getSubject(), "inconnu"))) {
             chaine.doFilter(requete, reponse);

@@ -374,6 +374,18 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-49 Attestation d'isolement à la demande (verdict, tables non isolées) ; journal des consultations sensibles filtré et paginé ; dossier de preuves d'une période en modale | `svg/UI-49_preuves_de_verification.svg` | ENF-025, ENF-028 | `PagePreuves`, `IsolementTenant`, `FiltresConsultations`, `TableauConsultations`, `ModaleDossierPreuves` |
+
+## Écran UI-50 — console de la plateforme (MT-01 bis, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-50 Registre des tenants (inscription en modale), fiche d'un tenant (suspension, réactivation), destruction à deux personnes et attestation ; menu restreint à la console pour un opérateur | `svg/UI-50_console_plateforme.svg` | MT-01, ENF-029 | `PageLocataires`, `PageLocataire`, `TableauLocataires`, `ActionsStatut`, `SectionDestruction`, `AttestationDestruction`, `ModaleInscriptionLocataire`, `ModaleMotif`, `ModaleConfirmation` |
+
+## Écran UI-51 — événements de sécurité (ST-12 a, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-51 Seuils de détection d'accès anormal ; registre des événements ; fiche aux six rubriques de CT-10.15.04 b, complément et clôture par le rapport post-événement en modale | `svg/UI-51_evenements_de_securite.svg` | ENF-028 | `PageSecurite`, `SeuilsDetection`, `TableauEvenements`, `PageEvenementSecurite`, `RubriquesEvenement`, `ModaleRubriques`, `ModaleCloture` |
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -421,4 +433,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-49 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-51 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

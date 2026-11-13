@@ -4,10 +4,12 @@ import type { Session, TableauDeBord } from "../../domaine/modele/Session";
 import { clesConfiguration } from "../cle/clesConfiguration";
 import { useConfigurationGateway } from "./useConfigurationGateway";
 
+/** Session du tenant ; jamais demandée pour un jeton de plateforme, qui n'a pas de tenant (ADR 0011). */
 export function useSessionUtilisateur(): UseQueryResult<Session> {
   const gateway = useConfigurationGateway();
   const session = useSession();
-  return useQuery({ queryKey: clesConfiguration.session(session.locataire()), queryFn: () => gateway.lireSession(), staleTime: 60_000 });
+  return useQuery({ queryKey: clesConfiguration.session(session.locataire()), queryFn: () => gateway.lireSession(), staleTime: 60_000,
+    enabled: session.portee() === "locataire" });
 }
 
 export function useTableauDeBord(): UseQueryResult<TableauDeBord> {

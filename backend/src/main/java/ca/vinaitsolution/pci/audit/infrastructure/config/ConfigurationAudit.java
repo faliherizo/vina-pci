@@ -20,6 +20,7 @@ import ca.vinaitsolution.pci.audit.domaine.port.JournalConfigurationRepository;
 import ca.vinaitsolution.pci.audit.infrastructure.empreinte.adaptateur.EmpreinteSha256Adaptateur;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -31,8 +32,8 @@ public class ConfigurationAudit {
     @Bean
     ConsignerConsultationGestionnaire consignerConsultationGestionnaire(ConsultationSensibleRepository journal,
                                                                         GenerateurIdentifiant generateur,
-                                                                        Horloge horloge) {
-        return new ConsignerConsultationGestionnaire(journal, generateur, horloge);
+                                                                        Horloge horloge, PublicateurEvenements publicateur) {
+        return new ConsignerConsultationGestionnaire(journal, generateur, horloge, publicateur);
     }
 
     @Bean

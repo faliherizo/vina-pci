@@ -1,0 +1,7 @@
+/** Clés de cache de la console : préfixées de la portée plateforme (aucun tenant). */
+export const clesPlateforme = {
+  tout: () => ["plateforme"] as const,
+  registre: (page: number) => ["plateforme", "locataires", page] as const,
+  locataire: (id: string) => ["plateforme", "locataire", id] as const,
+  destruction: (id: string) => ["plateforme", "destruction", id] as const,
+};

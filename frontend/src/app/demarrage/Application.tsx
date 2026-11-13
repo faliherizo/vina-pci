@@ -11,6 +11,8 @@ import { ContextePrecaution } from "../../precaution/application/cas-utilisation
 import { ContexteEclosion } from "../../eclosion/application/cas-utilisation/useEclosionGateway";
 import { ContexteEvenement } from "../../evenement/application/cas-utilisation/useEvenementGateway";
 import { ContexteConfiguration } from "../../configuration/application/cas-utilisation/useConfigurationGateway";
+import { ContexteIncident } from "../../incident/application/cas-utilisation/useIncidentGateway";
+import { ContextePlateforme } from "../../locataire/application/cas-utilisation/usePlateformeGateway";
 import { ContextePortabilite } from "../../portabilite/application/cas-utilisation/usePortabiliteGateway";
 import { ContexteRetention } from "../../retention/application/cas-utilisation/useRetentionGateway";
 import { ContexteNotification } from "../../notification/application/cas-utilisation/useNotificationGateway";
@@ -48,7 +50,9 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteConfiguration, dependances.configuration), avec(ContexteEvenement, dependances.evenement),
     avec(ContexteNotification, dependances.notification),
     avec(ContexteRetention, dependances.retention),
-    avec(ContextePortabilite, dependances.portabilite)];
+    avec(ContextePortabilite, dependances.portabilite),
+    avec(ContextePlateforme, dependances.plateforme),
+    avec(ContexteIncident, dependances.incident)];
 }
 
 /** Injecte les ports choisis par la composition ; aucun composant ne connaît un adaptateur. */

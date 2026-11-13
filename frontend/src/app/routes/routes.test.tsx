@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { violations } from "../../test/accessibilite";
 import { AlerteMemoire } from "../../test/AlerteMemoire";
-import { rendreAvecTraductions, rendreRoute } from "../../test/rendu";
+import { rendreAvecTraductions, rendreRoute, SESSION_PLATEFORME } from "../../test/rendu";
 import { routes } from "./routes";
 
 describe("routes", () => {
@@ -161,3 +161,26 @@ describe("frontière d'erreur de la route racine", () => {
     expect(screen.queryByText("rendu impossible")).not.toBeInTheDocument();
   });
 });
+
+describe("console de la plateforme (MT-01 bis)", () => {
+  it("mène un opérateur de la plateforme à la console, seule entrée de son menu (CA-1)", async () => {
+    // Act
+    rendreRoute("/", { session: SESSION_PLATEFORME });
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Tenants de la plateforme" }, { timeout: 5000 })).toBeInTheDocument();
+    const navigation = screen.getByRole("navigation", { name: "Navigation principale" });
+    expect(within(navigation).getAllByRole("link").map((lien) => lien.textContent)).toEqual(["Tenants de la plateforme"]);
+  });
+
+  it("n'offre pas la console à un utilisateur de tenant (CA-5)", async () => {
+    // Act
+    rendreRoute("/");
+
+    // Assert
+    const navigation = await screen.findByRole("navigation", { name: "Navigation principale" }, { timeout: 5000 });
+    await waitFor(() => { expect(within(navigation).getAllByRole("link").length).toBeGreaterThan(5); });
+    expect(within(navigation).queryByRole("link", { name: "Tenants de la plateforme" })).not.toBeInTheDocument();
+  });
+});
+

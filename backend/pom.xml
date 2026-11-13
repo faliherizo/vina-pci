@@ -71,6 +71,11 @@
             <groupId>org.aspectj</groupId>
             <artifactId>aspectjweaver</artifactId>
         </dependency>
+        <!-- SLI par tenant (ST-12 b) : métriques HTTP au format Prometheus, exposées au seul jeton de plateforme. -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
         <!-- Canal courriel des notifications (MT-08 a) : SMTP configuré par l'exploitation, inactif sans hôte. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

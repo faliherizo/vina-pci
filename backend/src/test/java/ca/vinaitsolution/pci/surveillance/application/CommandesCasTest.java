@@ -45,6 +45,8 @@ import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
+import ca.vinaitsolution.pci.commun.domaine.evenement.EvenementDomaine;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -75,8 +77,9 @@ class CommandesCasTest {
     private final DeclarerCasGestionnaire declaration = new DeclarerCasGestionnaire(contexte, controle,
             UUID::randomUUID, horloge());
     private final CorrigerCasGestionnaire correction = new CorrigerCasGestionnaire(contexte, controle);
+    private final List<EvenementDomaine> decisions = new ArrayList<>();
     private final DeciderCasGestionnaire decision = new DeciderCasGestionnaire(contexte, memoire, valeurs,
-            new DeciderCasGestionnaire.Services(UUID::randomUUID, horloge()));
+            new DeciderCasGestionnaire.Services(UUID::randomUUID, horloge(), decisions::add));
     private final DesignerCataloguesWorkflowGestionnaire designation = new DesignerCataloguesWorkflowGestionnaire(memoire, valeurs);
     private final DefinirReglesWorkflowGestionnaire regles = new DefinirReglesWorkflowGestionnaire(memoire, valeurs);
     private final UUID hull = UUID.randomUUID();

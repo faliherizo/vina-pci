@@ -42,8 +42,9 @@ export class ClientHttpFetch implements ClientHttp {
 
   private async executer<T>(chemin: string, requete: RequestInit): Promise<T> {
     const reponse = await this.transmettre(chemin, requete);
-    if (reponse.status === 204) return undefined as T;
-    return (await reponse.json()) as T;
+    // Un succès sans corps (204, ou 201 dont l'adresse est dans Location) ne se lit pas comme du JSON.
+    const texte = await reponse.text();
+    return (texte === "" ? undefined : JSON.parse(texte)) as T;
   }
 
   private async transmettre(chemin: string, requete: RequestInit): Promise<Response> {

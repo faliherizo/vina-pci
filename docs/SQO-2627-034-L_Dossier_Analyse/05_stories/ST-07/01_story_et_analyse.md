@@ -41,3 +41,33 @@ Exécutée dans le tenant établi par le jeton ; listes, règles, rôles et para
 | Tests de performance (JMeter, données CSV) | Débit de distribution de la boîte d'envoi (T1). |
 
 Synthèse et ordre de traitement : [validation des analyses](../01_validation_analyses.md).
+
+---
+
+## Découpage (12 novembre 2026)
+- **ST-07 a — boîte d'envoi des transmissions** (réalisable sans Q-07) : règles 1, 3 et 4, CA-1, CA-2, CA-T.
+- **ST-07 b — format SI-SPIN / ESV2 et accusés** (CA-3, règle 2 côté format) : **bloquée par Q-07** (contrat d'interface, standards).
+
+# ST-07 a — Boîte d'envoi des transmissions
+
+## Règles vérifiables
+1. **Déclencheur configurable** (aucune référence figée) : le tenant désigne l'**état de décision** déclencheur (valeur du catalogue des
+   états de son workflow) et les **programmes déclarables** (valeurs du catalogue des programmes). Sans désignation, rien n'est préparé.
+2. **Préparation** dans la transaction de la décision (événement `CasDecide` publié par `surveillance`) : une transmission « en attente »
+   vers la destination `SI_SPIN`, avec une charge **minimisée** (cas, programme, installation, date de début, état, moment de la
+   décision : identifiants internes et dates, aucun nom ni identifiant de patient).
+3. **Distribution planifiée**, tenant par tenant, au moins une fois : destination indisponible → reprise espacée (2ⁿ minutes, au plus
+   24 h) ; destination **non configurée** (cas actuel, Q-07) → la transmission reste en attente, revue chaque heure, sans compter de
+   tentative ; refus explicite → « exception » motivée, visible. Une transmission n'est jamais perdue.
+4. Permission `transmission.administrer` (désignation, file des transmissions paginée) ; désignation journalisée (MT-05).
+
+## Critères d'acceptation (ST-07 a)
+| ID | Critère |
+|---|---|
+| CA-1 | **Étant donné** un programme déclarable et l'état déclencheur, **lorsque** un cas de ce programme est décidé dans cet état, **alors** une transmission en attente est créée dans la même transaction. |
+| CA-2 | **Étant donné** la destination indisponible, **alors** la transmission reste en attente avec un prochain essai planifié plus tard. |
+| CA-2 bis | **Étant donné** la destination non configurée, **alors** la transmission reste en attente sans perdre de tentative. |
+| CA-4 | **Étant donné** un autre programme ou un autre état, **alors** aucune transmission n'est créée. |
+| CA-T | La file et la désignation d'un tenant sont invisibles d'un autre. |
+
+Écran : `/administration/transmissions` (désignation, file des transmissions), UI-52.

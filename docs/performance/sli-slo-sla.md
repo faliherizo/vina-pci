@@ -161,6 +161,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/audit/consultations` | L2 | 300 ms | à mesurer (MT-09 c, fin de semaine) |
 | `GET /api/v1/audit/isolement` | L2 | 300 ms | à mesurer (MT-09 c, fin de semaine) |
 | `POST /api/v1/audit/preuves` | T1 | 5 s | à mesurer (MT-09 c, fin de semaine) |
+| `GET /api/v1/securite/seuils` | L1 | 150 ms | à mesurer (ST-12 a, fin de semaine) |
+| `POST /api/v1/securite/seuils` | E1 | 500 ms | à mesurer (ST-12 a, fin de semaine) |
+| `GET /api/v1/securite/evenements` | L2 | 300 ms | à mesurer (ST-12 a, fin de semaine) |
+| `GET /api/v1/securite/evenements/{id}` | L1 | 150 ms | à mesurer (ST-12 a, fin de semaine) |
+| `POST /api/v1/securite/evenements/{id}/rubriques` | E1 | 500 ms | à mesurer (ST-12 a, fin de semaine) |
+| `POST /api/v1/securite/evenements/{id}/cloture` | E1 | 500 ms | à mesurer (ST-12 a, fin de semaine) |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 
@@ -180,3 +186,20 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 ## 4. Projet de performance
 
 Projet séparé [`perf/`](../../perf/README.md) (PERF-01) : plans JMeter par story, données CSV, `verifier-slo` qui lit ce document.
+
+## SLI par tenant (ST-12 b)
+
+Les requêtes HTTP sont mesurées par Micrometer (`http.server.requests`) avec l'étiquette `locataire` (identifiant du tenant, `plateforme`
+pour la console, `aucun` avant authentification) et le gabarit de route (`uri`). Les seaux d'histogramme suivent les classes de SLO
+(150 ms, 300 ms, 500 ms, 1 s, 2 s, 5 s). Le collecteur de l'exploitation lit `/actuator/prometheus` avec un jeton de plateforme muni de
+`plateforme.sli.lire` ; toute autre demande est refusée.
+
+| SLI | Requête PromQL (fenêtre de 5 min, par tenant) |
+|---|---|
+| Latence p95 | `histogram_quantile(0.95, sum by (le, locataire) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m])))` |
+| Part sous le SLO L2 (300 ms) | `sum by (locataire) (rate(http_server_requests_seconds_bucket{le="0.3"}[5m])) / sum by (locataire) (rate(http_server_requests_seconds_count[5m]))` |
+| Disponibilité (hors 5xx) | `1 - sum by (locataire) (rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / sum by (locataire) (rate(http_server_requests_seconds_count[5m]))` |
+| Volume | `sum by (locataire) (rate(http_server_requests_seconds_count[5m]))` |
+
+Un tenant est **dégradé** si sa disponibilité passe sous 99,9 % sur la plage 7 h – 19 h, ou si son p95 dépasse le SLO de la classe de
+l'opération (tableau §3) ; l'alerte et le tableau de bord relèvent de l'exploitation (outil de supervision du fournisseur, ST-12).

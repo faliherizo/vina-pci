@@ -1,0 +1,51 @@
+import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
+import type { PlateformeGateway } from "../../application/port/PlateformeGateway";
+import type { Destruction, Locataire, NouveauLocataire, PageLocataires } from "../../domaine/modele/Locataire";
+
+const LOCATAIRES = "/api/v1/plateforme/locataires";
+const TAILLE = 20;
+
+const chemin = (id: string) => `${LOCATAIRES}/${encodeURIComponent(id)}`;
+
+export class PlateformeGatewayHttp implements PlateformeGateway {
+  constructor(private readonly http: ClientHttp) {}
+
+  lister(page: number): Promise<PageLocataires> {
+    return this.http.lire<PageLocataires>(`${LOCATAIRES}?page=${String(page)}&taille=${String(TAILLE)}`);
+  }
+
+  lire(id: string): Promise<Locataire> {
+    return this.http.lire<Locataire>(chemin(id));
+  }
+
+  async inscrire(nouveau: NouveauLocataire): Promise<string> {
+    return (await this.http.envoyer<{ readonly id: string }>(LOCATAIRES, nouveau)).id;
+  }
+
+  async suspendre(id: string, motif: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${chemin(id)}/suspension`, { motif });
+  }
+
+  async reactiver(id: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${chemin(id)}/reactivation`, {});
+  }
+
+  /** L'API répond 404 tant qu'aucune destruction n'est demandée : ce n'est pas une erreur pour la console. */
+  async destruction(id: string): Promise<Destruction | null> {
+    try {
+      return await this.http.lire<Destruction>(`${chemin(id)}/destruction`);
+    } catch (erreur) {
+      if (erreur instanceof ErreurApi && erreur.statut === 404) return null;
+      throw erreur;
+    }
+  }
+
+  async demanderDestruction(id: string, motif: string, codeConfirmation: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${chemin(id)}/destruction`, { motif, codeConfirmation });
+  }
+
+  async approuverDestruction(id: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${chemin(id)}/destruction/approbation`, {});
+  }
+}

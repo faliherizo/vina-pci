@@ -1,6 +1,10 @@
 import type { AnalytiqueGateway } from "../../analytique/application/port/AnalytiqueGateway";
 import { AnalytiqueGatewayHttp } from "../../analytique/infrastructure/http/AnalytiqueGatewayHttp";
 import type { EvenementGateway } from "../../evenement/application/port/EvenementGateway";
+import type { IncidentGateway } from "../../incident/application/port/IncidentGateway";
+import { IncidentGatewayHttp } from "../../incident/infrastructure/http/IncidentGatewayHttp";
+import type { PlateformeGateway } from "../../locataire/application/port/PlateformeGateway";
+import { PlateformeGatewayHttp } from "../../locataire/infrastructure/http/PlateformeGatewayHttp";
 import type { PortabiliteGateway } from "../../portabilite/application/port/PortabiliteGateway";
 import { PortabiliteGatewayHttp } from "../../portabilite/infrastructure/http/PortabiliteGatewayHttp";
 import type { RetentionGateway } from "../../retention/application/port/RetentionGateway";
@@ -64,6 +68,8 @@ export interface Dependances {
   readonly notification: NotificationGateway;
   readonly retention: RetentionGateway;
   readonly portabilite: PortabiliteGateway;
+  readonly plateforme: PlateformeGateway;
+  readonly incident: IncidentGateway;
 }
 
 export function creerDependances(session: FournisseurJeton, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -90,5 +96,7 @@ export function creerDependances(session: FournisseurJeton, langue: () => string
     notification: new NotificationGatewayHttp(http),
     retention: new RetentionGatewayHttp(http),
     portabilite: new PortabiliteGatewayHttp(http),
+    plateforme: new PlateformeGatewayHttp(http),
+    incident: new IncidentGatewayHttp(http),
   };
 }

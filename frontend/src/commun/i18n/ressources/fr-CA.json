@@ -27,7 +27,8 @@
       "interoperabilite": "Interopérabilité",
       "administration": "Administration",
       "analytique": "Analytique",
-      "configuration": "Configuration PCI"
+      "configuration": "Configuration PCI",
+      "plateforme": "Console de la plateforme"
     },
     "tableau": {
       "explication": "Vue consolidée de la prévention et du contrôle des infections dans les installations de votre portée.",
@@ -57,7 +58,9 @@
       "titre": "Une erreur inattendue s'est produite",
       "explication": "L'affichage de cette page a échoué. Vos données n'ont pas été modifiées. Revenez à l'accueil ; si le problème persiste, signalez-le au soutien avec l'heure de l'incident.",
       "retour": "Revenir au tableau de bord"
-    }
+    },
+    "locataires": "Tenants de la plateforme",
+    "securite": "Événements de sécurité"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -335,7 +338,30 @@
       "retention.categorie-inconnue": "Choisissez une catégorie proposée par la plateforme.",
       "retention.duree-hors-bornes": "Indiquez un nombre entier de jours compris dans les bornes de la catégorie.",
       "portabilite.motif-invalide": "Indiquez le motif de l'export, de 5 à 500 caractères.",
-      "audit.preuves.trop-volumineux": "La période compte plus de 10 000 consultations : réduisez-la."
+      "audit.preuves.trop-volumineux": "La période compte plus de 10 000 consultations : réduisez-la.",
+      "locataire.code-invalide": "Saisissez un code de 2 à 40 caractères : minuscules, chiffres et trait d'union.",
+      "locataire.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
+      "locataire.langues-invalides": "Cochez le français (fr-CA), obligatoire, et au besoin l'anglais.",
+      "locataire.fuseau-invalide": "Saisissez un fuseau horaire connu (ex. America/Toronto).",
+      "locataire.administrateur-invalide": "Saisissez l'identifiant de l'administrateur initial (1 à 200 caractères).",
+      "locataire.motif-invalide": "Indiquez un motif de 10 à 500 caractères.",
+      "locataire.code-deja-utilise": "Ce code de tenant est déjà inscrit : choisissez-en un autre.",
+      "locataire.introuvable": "Ce tenant est introuvable.",
+      "locataire.deja-suspendu": "Ce tenant est déjà suspendu.",
+      "locataire.deja-actif": "Ce tenant est déjà actif.",
+      "locataire.code-confirmation-incorrect": "Retapez exactement le code du tenant pour confirmer sa destruction.",
+      "locataire.destruction-deja-demandee": "Une demande de destruction existe déjà pour ce tenant.",
+      "locataire.destruction-introuvable": "Aucune demande de destruction pour ce tenant.",
+      "locataire.destruction-deja-executee": "La destruction de ce tenant est déjà exécutée.",
+      "locataire.destruction-meme-personne": "La destruction doit être approuvée par une autre personne que le demandeur.",
+      "locataire.non-suspendu": "Suspendez le tenant avant de demander sa destruction.",
+      "locataire.detruit": "Les données de ce tenant sont détruites : il ne peut pas être réactivé.",
+      "incident.evenement-clos": "Cet événement est clos par son rapport post-événement : il ne se modifie plus.",
+      "incident.evenement-introuvable": "Cet événement de sécurité est introuvable.",
+      "incident.rubriques-invalides": "Complétez les six rubriques : textes non vides, période dans l'ordre, nombres de personnes cohérents.",
+      "incident.rapport-requis": "Complétez cette partie du rapport post-événement.",
+      "incident.seuil-invalide": "Indiquez un seuil de 1 à 1 000 démasquages.",
+      "incident.fenetre-invalide": "Indiquez une fenêtre de 1 à 1 440 minutes."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1355,11 +1381,13 @@
     "enregistres": "Destinataires enregistrés.",
     "type": {
       "ALERTE_PORTEUR": "Nouvelle alerte de porteur",
-      "MESSAGE_EN_EXCEPTION": "Message d'interface en exception"
+      "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
+      "EVENEMENT_SECURITE": "Événement de sécurité détecté"
     },
     "aide": {
       "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte de porteur émise.",
-      "MESSAGE_EN_EXCEPTION": "Une adresse par ligne, au plus 20. Prévenues à chaque message HL7 mis en exception."
+      "MESSAGE_EN_EXCEPTION": "Une adresse par ligne, au plus 20. Prévenues à chaque message HL7 mis en exception.",
+      "EVENEMENT_SECURITE": "Une adresse par ligne, au plus 20. Avisées immédiatement d'un accès anormal (CT-10.15.04)."
     },
     "statut": {
       "EN_ATTENTE": "En attente",
@@ -1423,6 +1451,132 @@
       "demandeeLe": "Demandé le",
       "acteur": "Demandé par",
       "motif": "Motif"
+    }
+  },
+  "plateforme": {
+    "registre": {
+      "titre": "Tenants de la plateforme",
+      "explication": "Inscrivez les organisations clientes, suspendez ou réactivez leur accès et, au terme d'un contrat, faites détruire leurs données avec une attestation.",
+      "tableau": "Tenants inscrits",
+      "aucun": "Aucun tenant inscrit."
+    },
+    "retourRegistre": "Retour aux tenants",
+    "inscription": {
+      "titre": "Inscrire un tenant",
+      "inscrire": "Inscrire le tenant",
+      "aideCode": "Minuscules, chiffres et trait d'union ; il ne pourra pas être réutilisé.",
+      "aideAdministrateur": "Identifiant (sujet) de la première personne qui administrera le tenant."
+    },
+    "champs": {
+      "code": "Code",
+      "nom": "Nom",
+      "langues": "Langues actives",
+      "fuseau": "Fuseau horaire",
+      "administrateur": "Administrateur initial",
+      "statut": "Statut",
+      "motifSuspension": "Motif de suspension",
+      "motif": "Motif",
+      "codeConfirmation": "Code du tenant (confirmation)"
+    },
+    "langues": {
+      "fr-CA": "Français (Canada)",
+      "en-CA": "Anglais (Canada)"
+    },
+    "statuts": {
+      "ACTIF": "Actif",
+      "SUSPENDU": "Suspendu"
+    },
+    "aideMotif": "De 10 à 500 caractères ; il est conservé.",
+    "suspension": {
+      "titre": "Suspendre le tenant",
+      "avertissement": "Ses utilisateurs seront refusés dès leur prochaine requête ; ses données restent intactes.",
+      "action": "Suspendre"
+    },
+    "reactivation": {
+      "titre": "Réactiver le tenant",
+      "message": "Ses utilisateurs retrouveront l'accès dès leur prochaine requête.",
+      "action": "Réactiver"
+    },
+    "destruction": {
+      "titre": "Destruction des données",
+      "aucune": "Aucune destruction demandée.",
+      "suspendreDabord": "Suspendez le tenant avant de pouvoir demander la destruction de ses données.",
+      "demander": "Demander la destruction",
+      "approuver": "Approuver la destruction",
+      "detruire": "Détruire définitivement",
+      "avertissementDemande": "La destruction est irréversible et devra être approuvée par une autre personne. Retapez le code « {{code}} » pour confirmer.",
+      "avertissementApprobation": "Toutes les données du tenant seront détruites définitivement. Cette action ne peut pas être annulée.",
+      "demandee": "Demandée par {{demandeur}} : {{motif}}",
+      "executee": "Destruction exécutée : {{total}} lignes détruites.",
+      "approbateur": "Approuvée par",
+      "executeeLe": "Exécutée le",
+      "sauvegardes": "Expiration des sauvegardes",
+      "empreinte": "Empreinte SHA-256 de l'attestation",
+      "decompte": "Lignes détruites par table",
+      "table": "Table",
+      "lignes": "Lignes"
+    }
+  },
+  "incident": {
+    "titre": "Événements de sécurité",
+    "explication": "La plateforme détecte les accès inhabituels aux renseignements de santé et vous en avise immédiatement. Suivez chaque événement jusqu'à son rapport post-événement, comme le prévoit le contrat (10.15.04).",
+    "seuils": {
+      "titre": "Détection d'accès anormal",
+      "plateforme": "Seuils de la plateforme : fixez les vôtres selon la politique de votre organisation.",
+      "propres": "Seuils propres à votre organisation.",
+      "seuil": "Nombre de démasquages",
+      "aideSeuil": "Au-delà, un même utilisateur déclenche un événement (1 à 1 000).",
+      "fenetre": "Fenêtre (minutes)",
+      "aideFenetre": "Période glissante de 1 à 1 440 minutes.",
+      "enregistrer": "Enregistrer les seuils",
+      "enregistres": "Seuils enregistrés."
+    },
+    "registre": {
+      "titre": "Registre des événements",
+      "tableau": "Événements de sécurité, du plus récent au plus ancien",
+      "aucun": "Aucun événement de sécurité.",
+      "signaleLe": "Signalé le",
+      "nature": "Nature",
+      "acteur": "Utilisateur en cause",
+      "personnes": "Personnes concernées",
+      "statut": "Statut"
+    },
+    "natures": {
+      "ACCES_ANORMAL": "Accès anormal"
+    },
+    "statuts": {
+      "OUVERT": "Ouvert",
+      "CLOS": "Clos"
+    },
+    "rubriques": {
+      "titre": "Rubriques du signalement",
+      "renseignementsVises": "Renseignements visés",
+      "circonstances": "Circonstances et cause",
+      "periode": "Période de l'événement",
+      "periodeDebut": "Début de l'événement",
+      "periodeFin": "Fin de l'événement",
+      "priseConnaissance": "Prise de connaissance",
+      "personnes": "Personnes concernées",
+      "personnesConcernees": "Personnes concernées",
+      "personnesAuQuebec": "Dont résidant au Québec",
+      "mesures": "Mesures prises ou envisagées",
+      "duAu": "Du {{debut}} au {{fin}}",
+      "dontQuebec": "{{concernees}}, dont {{quebec}} au Québec"
+    },
+    "rapport": {
+      "titre": "Rapport post-événement",
+      "causes": "Causes",
+      "actions": "Actions entreprises",
+      "mesuresPreventives": "Mesures pour éviter un nouvel événement"
+    },
+    "fiche": {
+      "titre": "Événement de sécurité : {{nature}}",
+      "origine": "Utilisateur en cause : {{acteur}} — statut : {{statut}}",
+      "retour": "Retour aux événements",
+      "completer": "Compléter les rubriques",
+      "enregistrer": "Enregistrer les rubriques",
+      "clore": "Clore par le rapport post-événement",
+      "avertissementCloture": "La clôture est définitive : l'événement ne pourra plus être modifié."
     }
   }
 }

@@ -773,7 +773,17 @@ MT09C = plan("MT-09 c — journal des consultations, attestation d'isolement et 
 ])
 
 
+ST12A = plan("ST-12 a — registre des événements de sécurité et seuils de détection", [
+    groupe("Responsables de la sécurité (seuils, registre)", "${__P(fils,5)}", "${__P(duree,120)}",
+           csv("Seuils et pages consultés", "st12a-seuils.csv")
+           + requete("GET /api/v1/securite/seuils", "/api/v1/securite/seuils", "200")
+           + requete("POST /api/v1/securite/seuils", "/api/v1/securite/seuils", "204", '{"seuil": ${seuil}, "fenetreMinutes": ${fenetre}}')
+           + requete("GET /api/v1/securite/evenements", "/api/v1/securite/evenements?page=${page}&taille=20", "200")),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "st12a.jmx").write_text(ST12A, encoding="utf-8")
     (PLANS / "mt09c.jmx").write_text(MT09C, encoding="utf-8")
     (PLANS / "mt09.jmx").write_text(MT09, encoding="utf-8")
     (PLANS / "mt08b.jmx").write_text(MT08B, encoding="utf-8")

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ErreurApi } from "../../domaine/erreur/ErreursApi";
 import { ClientHttpFetch, nomDuFichier } from "./ClientHttpFetch";
 
-const SESSION = { jeton: () => "jeton-abc", locataire: () => "tenant-a" };
+const SESSION = { jeton: () => "jeton-abc", locataire: () => "tenant-a", portee: () => "locataire" as const, permissionsPlateforme: () => [] };
 
 function reponse(statut: number, corps?: unknown): Response {
   return new Response(corps === undefined ? null : JSON.stringify(corps), { status: statut });
@@ -45,6 +45,17 @@ describe("ClientHttpFetch", () => {
     // Assert
     expect(resultat).toBeUndefined();
     expect(transport).toHaveBeenCalledWith("/api/v1/x", expect.objectContaining({ body: "{}" }));
+  });
+
+  it("accepte une création sans corps (201) comme un succès sans résultat", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(201));
+
+    // Act
+    const resultat = await new ClientHttpFetch(SESSION, () => "fr-CA", transport).envoyer("/api/v1/x", { motif: "m" });
+
+    // Assert
+    expect(resultat).toBeUndefined();
   });
 
   it("convertit un problème RFC 9457 en ErreurApi", async () => {

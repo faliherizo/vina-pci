@@ -9,10 +9,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class ReglesAccesTechniques implements ReglesAcces {
 
+    /** SLI par tenant (ST-12 b, règle 3) : réservés au collecteur de l'exploitation, muni d'un jeton de plateforme. */
+    public static final String SLI = "plateforme.sli.lire";
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/actuator/prometheus").hasAuthority(SLI)
                 .requestMatchers("/error").permitAll();
     }
 }

@@ -2,6 +2,8 @@ package ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
+import ca.vinaitsolution.pci.surveillance.domaine.evenement.CasDecide;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -37,8 +39,8 @@ public class DeciderCasGestionnaire {
     private final ValeursDesigneesGestionnaire valeurs;
     private final Services services;
 
-    /** Services techniques injectés : identifiants et horloge. */
-    public record Services(GenerateurIdentifiant generateur, Horloge horloge) {
+    /** Services techniques injectés : identifiants, horloge, publication de la décision (ST-07 a). */
+    public record Services(GenerateurIdentifiant generateur, Horloge horloge, PublicateurEvenements publicateur) {
     }
 
     public DeciderCasGestionnaire(ContexteCasGestionnaire contexte, ParametresSurveillanceRepository parametres,
@@ -62,6 +64,9 @@ public class DeciderCasGestionnaire {
                 new ValeurRef(commande.choix().motif().orElseThrow()), commande.auteur(), services.horloge().maintenant())),
                 workflow.regles().orElseThrow(), commande.version());
         contexte.depot().mettreAJour(cas, Optional.of(decision));
+        services.publicateur().publier(new CasDecide(locataire, cas.id().valeur(), new CasDecide.Constat(cas.constat().programme().valeur(),
+                cas.constat().installation().map(installation -> installation.valeur()), cas.constat().debut()),
+                commande.choix().etat().orElseThrow(), decision.motivation().decideLe()));
     }
 
     private void exigerChoix(LocataireId locataire, WorkflowCas workflow, DeciderCasCommande.Choix choix) {

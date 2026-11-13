@@ -1,4 +1,10 @@
-import type { FournisseurJeton } from "../../application/port/FournisseurJeton";
+import type { FournisseurJeton, PorteeSession } from "../../application/port/FournisseurJeton";
+
+interface Revendications {
+  readonly locataire?: string;
+  readonly portee?: string;
+  readonly permissions?: readonly string[];
+}
 
 /**
  * Session de DÉVELOPPEMENT : jeton HS256 produit par `backend/outils/jeton-dev.sh` et fourni par la variable
@@ -12,8 +18,19 @@ export class AuthentificationDeveloppement implements FournisseurJeton {
   }
 
   locataire(): string {
+    return this.revendications().locataire ?? "";
+  }
+
+  portee(): PorteeSession {
+    return this.revendications().portee === "plateforme" ? "plateforme" : "locataire";
+  }
+
+  permissionsPlateforme(): readonly string[] {
+    return this.portee() === "plateforme" ? this.revendications().permissions ?? [] : [];
+  }
+
+  private revendications(): Revendications {
     const charge = this.jetonBrut.split(".")[1] ?? "";
-    const revendications = JSON.parse(atob(charge.replace(/-/g, "+").replace(/_/g, "/"))) as { locataire?: string };
-    return revendications.locataire ?? "";
+    return JSON.parse(atob(charge.replace(/-/g, "+").replace(/_/g, "/"))) as Revendications;
   }
 }

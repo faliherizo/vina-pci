@@ -44,9 +44,11 @@
 | 18 bis | **MT-09 b** — destruction attestée d'un tenant | **Livrée** (12 novembre 2026 ; base effacée, double validation, attestation ; sauvegardes : rotation déclarée en attendant Q-48 ; écran avec MT-01 bis) | ENF-029 | [fiche](MT-09/01_story_et_analyse.md#découpage-12-novembre-2026) |
 | 18 ter | **MT-09 c** — dossier de preuves de vérification | **Livrée** (12 novembre 2026 ; consultations, isolement calculé sur la base, dossier ZIP) | ENF-025 | [fiche](MT-09/01_story_et_analyse.md#découpage-12-novembre-2026) |
 | 19 | **MT-02 bis** — journalisation corrélée (MDC) | **Livrée** (12 novembre 2026 ; JSON ECS hors local, tâches planifiées isolées par tenant) | ENF-028 (preuve), normes §3.4 | [fiche](MT-02-bis/01_story_et_analyse.md) |
-| 20 | MT-01 bis — écran de la console plateforme | À traiter | MT-01 | à créer |
-| 21 | ST-12 (part logicielle) — SLI par tenant, détection d'accès anormal | À traiter | ENF-028, CT SLA | [fiche](ST-12/01_story_et_analyse.md) |
-| 22 | ST-07 — boîte d'envoi générique seulement | **Bloquée** (Q-07 : contrat SI-SPIN, ESV2) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
+| 20 | **MT-01 bis** — écran de la console plateforme | **Livrée** (12 novembre 2026 ; portée plateforme côté client, destruction à deux personnes) | MT-01, MT-09 b | [fiche](MT-01-bis/01_story_et_analyse.md) |
+| 21 | **ST-12 a** — événements de sécurité (détection, registre, signalement) | **Livrée** (12 novembre 2026 ; seuils du tenant, six rubriques de CT-10.15.04, rapport post-événement) | ENF-028, CT SLA | [fiche](ST-12/01_story_et_analyse.md) |
+| 21 bis | **ST-12 b** — SLI par tenant (métriques étiquetées, Prometheus) | **Livrée** (12 novembre 2026 ; supervision et alertes : outil de l'exploitation) | ENF-008, ENF-009 | [fiche](ST-12/01_story_et_analyse.md) |
+| 22 | ST-07 a — boîte d'envoi des transmissions (générique) | **En cours** | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
+| 22 bis | ST-07 b — format SI-SPIN / ESV2 et accusés | **Bloquée** (Q-07 : contrat SI-SPIN, ESV2) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
 | 23 | ST-10 — migration | **Bloquée** (Q-05 : extractions, volumes) | EF-013, C-04 | [fiche](ST-10/01_story_et_analyse.md) |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
 

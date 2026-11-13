@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.surveillance.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
 import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
@@ -145,8 +146,8 @@ public class ConfigurationSurveillance {
     }
 
     @Bean
-    DeciderCasGestionnaire.Services servicesDecision(GenerateurIdentifiant generateur, Horloge horloge) {
-        return new DeciderCasGestionnaire.Services(generateur, horloge);
+    DeciderCasGestionnaire.Services servicesDecision(GenerateurIdentifiant generateur, Horloge horloge, PublicateurEvenements publicateur) {
+        return new DeciderCasGestionnaire.Services(generateur, horloge, publicateur);
     }
 
     @Bean

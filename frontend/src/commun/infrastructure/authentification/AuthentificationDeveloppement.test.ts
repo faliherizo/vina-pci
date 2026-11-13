@@ -34,4 +34,29 @@ describe("AuthentificationDeveloppement", () => {
     // Act & Assert
     expect(() => session.locataire()).toThrow();
   });
+
+  it("reconnaît un jeton de plateforme et ses permissions (ADR 0011)", () => {
+    // Arrange
+    const session = new AuthentificationDeveloppement(jeton({ portee: "plateforme", permissions: ["plateforme.locataires.lire"] }));
+
+    // Act
+    const portee = session.portee();
+
+    // Assert
+    expect(portee).toBe("plateforme");
+    expect(session.permissionsPlateforme()).toEqual(["plateforme.locataires.lire"]);
+  });
+
+  it("ignore les permissions d'un jeton de tenant et celles absentes d'un jeton de plateforme", () => {
+    // Arrange
+    const tenant = new AuthentificationDeveloppement(jeton({ locataire: "t", permissions: ["patient.lire"] }));
+
+    // Act
+    const permissions = tenant.permissionsPlateforme();
+
+    // Assert
+    expect(tenant.portee()).toBe("locataire");
+    expect(permissions).toEqual([]);
+    expect(new AuthentificationDeveloppement(jeton({ portee: "plateforme" })).permissionsPlateforme()).toEqual([]);
+  });
 });

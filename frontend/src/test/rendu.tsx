@@ -27,6 +27,10 @@ import type { EvenementGateway } from "../evenement/application/port/EvenementGa
 import { EvenementMemoire } from "./EvenementMemoire";
 import type { ConfigurationGateway } from "../configuration/application/port/ConfigurationGateway";
 import { ConfigurationMemoire } from "./ConfigurationMemoire";
+import type { IncidentGateway } from "../incident/application/port/IncidentGateway";
+import { IncidentMemoire } from "./IncidentMemoire";
+import type { PlateformeGateway } from "../locataire/application/port/PlateformeGateway";
+import { PlateformeMemoire } from "./PlateformeMemoire";
 import type { PortabiliteGateway } from "../portabilite/application/port/PortabiliteGateway";
 import { PortabiliteMemoire } from "./PortabiliteMemoire";
 import type { RetentionGateway } from "../retention/application/port/RetentionGateway";
@@ -47,9 +51,15 @@ import { CataloguesMemoire } from "./CataloguesMemoire";
 import { PatientMemoire } from "./PatientMemoire";
 import { TypesIdentifiantMemoire } from "./TypesIdentifiantMemoire";
 
-export const SESSION: FournisseurJeton = { jeton: () => "jeton-test", locataire: () => "tenant-a" };
+export const SESSION: FournisseurJeton = { jeton: () => "jeton-test", locataire: () => "tenant-a", portee: () => "locataire",
+  permissionsPlateforme: () => [] };
+
+/** Session d'un opérateur de la plateforme (ADR 0011), dotée de toutes les permissions de la console. */
+export const SESSION_PLATEFORME: FournisseurJeton = { jeton: () => "jeton-plateforme", locataire: () => "", portee: () => "plateforme",
+  permissionsPlateforme: () => ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire"] };
 
 interface Options {
+  readonly session?: FournisseurJeton;
   readonly patients?: PatientGateway;
   readonly typesIdentifiant?: TypesIdentifiantGateway;
   readonly organisation?: OrganisationGateway;
@@ -70,6 +80,8 @@ interface Options {
   readonly notification?: NotificationGateway;
   readonly retention?: RetentionGateway;
   readonly portabilite?: PortabiliteGateway;
+  readonly plateforme?: PlateformeGateway;
+  readonly incident?: IncidentGateway;
   readonly langue?: string;
 }
 
@@ -87,6 +99,8 @@ function defauts() {
     notification: new NotificationMemoire(),
     retention: new RetentionMemoire(),
     portabilite: new PortabiliteMemoire(),
+    plateforme: new PlateformeMemoire(),
+    incident: new IncidentMemoire(),
   };
 }
 

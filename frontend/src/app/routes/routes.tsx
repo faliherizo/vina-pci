@@ -1,4 +1,5 @@
-import { Link, Outlet, useMatches, type RouteObject } from "react-router";
+import { Link, Navigate, Outlet, useMatches, type RouteObject } from "react-router";
+import { useEstOperateurPlateforme } from "../../commun/ui/composant/useEstOperateurPlateforme";
 import { useTranslation } from "react-i18next";
 import { PageAlertes } from "../../alerte/ui/page/PageAlertes";
 import { PageParametresAlerte } from "../../alerte/ui/page/PageParametresAlerte";
@@ -38,6 +39,10 @@ import { PageSurveillance } from "../../surveillance/ui/page/PageSurveillance";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
 import { PageRecherchePatients } from "../../patient/ui/page/PageRecherchePatients";
+import { PageEvenementSecurite } from "../../incident/ui/page/PageEvenementSecurite";
+import { PageSecurite } from "../../incident/ui/page/PageSecurite";
+import { PageLocataire } from "../../locataire/ui/page/PageLocataire";
+import { PageLocataires } from "../../locataire/ui/page/PageLocataires";
 import { PageErreurInattendue } from "../../commun/ui/page/PageErreurInattendue";
 import { PagePreuves } from "../../audit/ui/page/PagePreuves";
 import { PagePortabilite } from "../../portabilite/ui/page/PagePortabilite";
@@ -49,6 +54,7 @@ import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentif
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }] },
+  { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" }] },
   { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas", permission: "surveillance.lire" }, { chemin: "/administration/surveillance", libelle: "surveillance", permission: "surveillance.lire" },
     { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" }] },
@@ -67,7 +73,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
     { chemin: "/administration/retention", libelle: "retention", permission: "retention.administrer" },
     { chemin: "/administration/portabilite", libelle: "portabilite", permission: "portabilite.exporter" },
-    { chemin: "/administration/preuves", libelle: "preuves", permission: "audit.consultations.lire" }] },
+    { chemin: "/administration/preuves", libelle: "preuves", permission: "audit.consultations.lire" },
+    { chemin: "/administration/securite", libelle: "securite", permission: "securite.evenements.gerer" }] },
 ];
 
 /** Indicateurs du code (MT-06 a, règle 3) : le tenant en choisit et en ordonne, les permissions de l'utilisateur filtrent. */
@@ -108,16 +115,29 @@ function FilAriane() {
  * Gabarit des maquettes : bandeau (bouton « Menu »), barre latérale à sous-menus repliables, fil d'Ariane et contenu. Tout reste
  * dans le flux (aucun élément fixe ni collant) : sous 1024 px, la navigation repliée se déplie au-dessus du contenu.
  */
-/** Seuls les liens permis à l'utilisateur (MT-06 a, règle 2) ; un groupe sans lien permis disparaît. */
-function groupesPermis(permissions: ReadonlySet<string> | null): readonly GroupeNavigation[] {
-  return GROUPES.map((groupe) => ({ ...groupe, liens: groupe.liens.filter((lien) => lien.permission === undefined
-    || permissions?.has(lien.permission) === true) })).filter((groupe) => groupe.liens.length > 0);
+/**
+ * Seuls les liens permis à l'utilisateur (MT-06 a, règle 2) ; un groupe sans lien permis disparaît. Un opérateur de la plateforme
+ * ne voit que la console (MT-01 bis, règle 1).
+ */
+function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: boolean): readonly GroupeNavigation[] {
+  const estPermis = (permission: string | undefined) => (estPlateforme
+    ? permission?.startsWith("plateforme.") === true && permissions?.has(permission) === true
+    : permission === undefined || permissions?.has(permission) === true);
+  return GROUPES.map((groupe) => ({ ...groupe, liens: groupe.liens.filter((lien) => estPermis(lien.permission)) }))
+    .filter((groupe) => groupe.liens.length > 0);
+}
+
+/** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
+function Accueil() {
+  if (useEstOperateurPlateforme()) return <Navigate to="/plateforme/locataires" replace />;
+  return <PageTableauDeBord indicateurs={<IndicateursConfigures catalogue={INDICATEURS} />} />;
 }
 
 function Gabarit() {
   const { t } = useTranslation();
   const menu = useMenuPrincipal();
   const permissions = usePermissions();
+  const estPlateforme = useEstOperateurPlateforme();
   return (
     <>
       <a className="lien-evitement" href="#contenu">{t("application.allerAuContenu")}</a>
@@ -130,7 +150,7 @@ function Gabarit() {
         <p>{t("application.titre")}</p>
       </header>
       <div className={menu.estOuvert ? "cadre" : "cadre cadre-replie"}>
-        {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={groupesPermis(permissions)} onNaviguer={menu.apresNavigation} />}
+        {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={groupesPermis(permissions, estPlateforme)} onNaviguer={menu.apresNavigation} />}
         <div className="contenu" id="contenu" tabIndex={-1}>
           <FilAriane />
           <Outlet />
@@ -147,7 +167,7 @@ export const routes: RouteObject[] = [
     element: <Gabarit />,
     errorElement: <PageErreurInattendue />,
     children: [
-      { path: "/", element: <PageTableauDeBord indicateurs={<IndicateursConfigures catalogue={INDICATEURS} />} />, handle: reperes("ensemble", "tableauDeBord") },
+      { path: "/", element: <Accueil />, handle: reperes("ensemble", "tableauDeBord") },
       { path: "/patients", element: <PageRecherchePatients />, handle: reperes("patients", "patients") },
       { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><PageEvenementsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients") },
       { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
@@ -176,6 +196,10 @@ export const routes: RouteObject[] = [
       { path: "/administration/retention", element: <PageRetention />, handle: reperes("administration", "retention") },
       { path: "/administration/portabilite", element: <PagePortabilite />, handle: reperes("administration", "portabilite") },
       { path: "/administration/preuves", element: <PagePreuves />, handle: reperes("administration", "preuves") },
+      { path: "/administration/securite", element: <PageSecurite />, handle: reperes("administration", "securite") },
+      { path: "/administration/securite/:id", element: <PageEvenementSecurite />, handle: reperes("administration", "securite") },
+      { path: "/plateforme/locataires", element: <PageLocataires />, handle: reperes("plateforme", "locataires") },
+      { path: "/plateforme/locataires/:id", element: <PageLocataire />, handle: reperes("plateforme", "locataires") },
       { path: "*", element: <PageIntrouvable /> },
     ],
   },

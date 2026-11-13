@@ -27,7 +27,8 @@
       "interoperabilite": "Interoperability",
       "administration": "Administration",
       "analytique": "Analytics",
-      "configuration": "IPC configuration"
+      "configuration": "IPC configuration",
+      "plateforme": "Platform console"
     },
     "tableau": {
       "explication": "Consolidated view of infection prevention and control in the facilities within your scope.",
@@ -57,7 +58,9 @@
       "titre": "An unexpected error occurred",
       "explication": "This page failed to display. Your data was not changed. Return to the home page; if the problem persists, report it to support with the time of the incident.",
       "retour": "Back to the dashboard"
-    }
+    },
+    "locataires": "Platform tenants",
+    "securite": "Security events"
   },
   "commun": {
     "chargement": "Loading…",
@@ -335,7 +338,30 @@
       "retention.categorie-inconnue": "Choose a category offered by the platform.",
       "retention.duree-hors-bornes": "Enter a whole number of days within the category bounds.",
       "portabilite.motif-invalide": "State the reason for the export, 5 to 500 characters.",
-      "audit.preuves.trop-volumineux": "The period has more than 10,000 accesses: shorten it."
+      "audit.preuves.trop-volumineux": "The period has more than 10,000 accesses: shorten it.",
+      "locataire.code-invalide": "Enter a code of 2 to 40 characters: lowercase letters, digits and hyphens.",
+      "locataire.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "locataire.langues-invalides": "Select French (fr-CA), which is required, and English if needed.",
+      "locataire.fuseau-invalide": "Enter a known time zone (e.g. America/Toronto).",
+      "locataire.administrateur-invalide": "Enter the initial administrator identifier (1 to 200 characters).",
+      "locataire.motif-invalide": "Enter a reason of 10 to 500 characters.",
+      "locataire.code-deja-utilise": "This tenant code is already registered: choose another one.",
+      "locataire.introuvable": "This tenant cannot be found.",
+      "locataire.deja-suspendu": "This tenant is already suspended.",
+      "locataire.deja-actif": "This tenant is already active.",
+      "locataire.code-confirmation-incorrect": "Type the tenant code exactly to confirm its destruction.",
+      "locataire.destruction-deja-demandee": "A destruction request already exists for this tenant.",
+      "locataire.destruction-introuvable": "No destruction request for this tenant.",
+      "locataire.destruction-deja-executee": "This tenant has already been destroyed.",
+      "locataire.destruction-meme-personne": "The destruction must be approved by someone other than the requester.",
+      "locataire.non-suspendu": "Suspend the tenant before requesting its destruction.",
+      "locataire.detruit": "This tenant's data has been destroyed: it cannot be reactivated.",
+      "incident.evenement-clos": "This event is closed by its post-event report: it can no longer be changed.",
+      "incident.evenement-introuvable": "This security event cannot be found.",
+      "incident.rubriques-invalides": "Complete the six sections: non-empty texts, period in order, consistent numbers of people.",
+      "incident.rapport-requis": "Complete this part of the post-event report.",
+      "incident.seuil-invalide": "Enter a threshold of 1 to 1,000 unmaskings.",
+      "incident.fenetre-invalide": "Enter a window of 1 to 1,440 minutes."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1355,11 +1381,13 @@
     "enregistres": "Recipients saved.",
     "type": {
       "ALERTE_PORTEUR": "New carrier alert",
-      "MESSAGE_EN_EXCEPTION": "Interface message in exception"
+      "MESSAGE_EN_EXCEPTION": "Interface message in exception",
+      "EVENEMENT_SECURITE": "Security event detected"
     },
     "aide": {
       "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each carrier alert issued.",
-      "MESSAGE_EN_EXCEPTION": "One address per line, at most 20. Notified of each HL7 message placed in exception."
+      "MESSAGE_EN_EXCEPTION": "One address per line, at most 20. Notified of each HL7 message placed in exception.",
+      "EVENEMENT_SECURITE": "One address per line, at most 20. Notified immediately of abnormal access (CT-10.15.04)."
     },
     "statut": {
       "EN_ATTENTE": "Pending",
@@ -1423,6 +1451,132 @@
       "demandeeLe": "Requested on",
       "acteur": "Requested by",
       "motif": "Reason"
+    }
+  },
+  "plateforme": {
+    "registre": {
+      "titre": "Platform tenants",
+      "explication": "Register client organizations, suspend or reactivate their access and, at the end of a contract, have their data destroyed with an attestation.",
+      "tableau": "Registered tenants",
+      "aucun": "No tenant registered."
+    },
+    "retourRegistre": "Back to tenants",
+    "inscription": {
+      "titre": "Register a tenant",
+      "inscrire": "Register the tenant",
+      "aideCode": "Lowercase letters, digits and hyphens; it can never be reused.",
+      "aideAdministrateur": "Identifier (subject) of the first person who will administer the tenant."
+    },
+    "champs": {
+      "code": "Code",
+      "nom": "Name",
+      "langues": "Active languages",
+      "fuseau": "Time zone",
+      "administrateur": "Initial administrator",
+      "statut": "Status",
+      "motifSuspension": "Suspension reason",
+      "motif": "Reason",
+      "codeConfirmation": "Tenant code (confirmation)"
+    },
+    "langues": {
+      "fr-CA": "French (Canada)",
+      "en-CA": "English (Canada)"
+    },
+    "statuts": {
+      "ACTIF": "Active",
+      "SUSPENDU": "Suspended"
+    },
+    "aideMotif": "10 to 500 characters; it is kept.",
+    "suspension": {
+      "titre": "Suspend the tenant",
+      "avertissement": "Its users will be refused from their next request; its data stays intact.",
+      "action": "Suspend"
+    },
+    "reactivation": {
+      "titre": "Reactivate the tenant",
+      "message": "Its users will regain access from their next request.",
+      "action": "Reactivate"
+    },
+    "destruction": {
+      "titre": "Data destruction",
+      "aucune": "No destruction requested.",
+      "suspendreDabord": "Suspend the tenant before requesting the destruction of its data.",
+      "demander": "Request destruction",
+      "approuver": "Approve destruction",
+      "detruire": "Destroy permanently",
+      "avertissementDemande": "Destruction is irreversible and must be approved by someone else. Type the code “{{code}}” to confirm.",
+      "avertissementApprobation": "All of the tenant's data will be permanently destroyed. This action cannot be undone.",
+      "demandee": "Requested by {{demandeur}}: {{motif}}",
+      "executee": "Destruction executed: {{total}} rows destroyed.",
+      "approbateur": "Approved by",
+      "executeeLe": "Executed on",
+      "sauvegardes": "Backups expire on",
+      "empreinte": "Attestation SHA-256 checksum",
+      "decompte": "Rows destroyed per table",
+      "table": "Table",
+      "lignes": "Rows"
+    }
+  },
+  "incident": {
+    "titre": "Security events",
+    "explication": "The platform detects unusual access to health information and notifies you immediately. Follow each event through to its post-event report, as the contract requires (10.15.04).",
+    "seuils": {
+      "titre": "Abnormal access detection",
+      "plateforme": "Platform thresholds: set your own according to your organization's policy.",
+      "propres": "Thresholds specific to your organization.",
+      "seuil": "Number of unmaskings",
+      "aideSeuil": "Beyond this, the same user triggers an event (1 to 1,000).",
+      "fenetre": "Window (minutes)",
+      "aideFenetre": "Sliding period of 1 to 1,440 minutes.",
+      "enregistrer": "Save thresholds",
+      "enregistres": "Thresholds saved."
+    },
+    "registre": {
+      "titre": "Event register",
+      "tableau": "Security events, most recent first",
+      "aucun": "No security event.",
+      "signaleLe": "Reported on",
+      "nature": "Type",
+      "acteur": "User involved",
+      "personnes": "People affected",
+      "statut": "Status"
+    },
+    "natures": {
+      "ACCES_ANORMAL": "Abnormal access"
+    },
+    "statuts": {
+      "OUVERT": "Open",
+      "CLOS": "Closed"
+    },
+    "rubriques": {
+      "titre": "Report sections",
+      "renseignementsVises": "Information involved",
+      "circonstances": "Circumstances and cause",
+      "periode": "Event period",
+      "periodeDebut": "Event start",
+      "periodeFin": "Event end",
+      "priseConnaissance": "Awareness",
+      "personnes": "People affected",
+      "personnesConcernees": "People affected",
+      "personnesAuQuebec": "Of whom residing in Québec",
+      "mesures": "Measures taken or planned",
+      "duAu": "From {{debut}} to {{fin}}",
+      "dontQuebec": "{{concernees}}, of whom {{quebec}} in Québec"
+    },
+    "rapport": {
+      "titre": "Post-event report",
+      "causes": "Causes",
+      "actions": "Actions taken",
+      "mesuresPreventives": "Measures to prevent a recurrence"
+    },
+    "fiche": {
+      "titre": "Security event: {{nature}}",
+      "origine": "User involved: {{acteur}} — status: {{statut}}",
+      "retour": "Back to events",
+      "completer": "Complete the sections",
+      "enregistrer": "Save the sections",
+      "clore": "Close with the post-event report",
+      "avertissementCloture": "Closing is final: the event can no longer be changed."
     }
   }
 }

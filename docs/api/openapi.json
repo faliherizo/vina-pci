@@ -275,7 +275,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_30",
+        "operationId" : "lister_31",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -320,7 +320,7 @@
     },
     "/api/v1/alertes/parametres" : {
       "get" : {
-        "operationId" : "lire_8",
+        "operationId" : "lire_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -658,7 +658,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_15",
+        "operationId" : "lire_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -676,7 +676,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_29",
+        "operationId" : "lister_30",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -836,7 +836,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_29",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1038,7 +1038,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_14",
+        "operationId" : "lire_16",
         "responses" : {
           "200" : {
             "content" : {
@@ -1056,7 +1056,7 @@
     },
     "/api/v1/configuration/tableau-de-bord" : {
       "get" : {
-        "operationId" : "lire_7",
+        "operationId" : "lire_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -1072,7 +1072,7 @@
         "tags" : [ "tableau-de-bord-controller" ]
       },
       "post" : {
-        "operationId" : "definir_5",
+        "operationId" : "definir_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1164,7 +1164,7 @@
     },
     "/api/v1/eclosions/parametres" : {
       "get" : {
-        "operationId" : "lire_13",
+        "operationId" : "lire_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -1203,7 +1203,7 @@
     },
     "/api/v1/eclosions/parametres/signaux" : {
       "post" : {
-        "operationId" : "definir_4",
+        "operationId" : "definir_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1224,7 +1224,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_28",
         "responses" : {
           "200" : {
             "content" : {
@@ -1245,7 +1245,7 @@
     },
     "/api/v1/eclosions/{id}" : {
       "get" : {
-        "operationId" : "lire_12",
+        "operationId" : "lire_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1362,7 +1362,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_27",
         "responses" : {
           "200" : {
             "content" : {
@@ -1426,7 +1426,7 @@
     },
     "/api/v1/expositions/parametres" : {
       "get" : {
-        "operationId" : "lire_11",
+        "operationId" : "lire_13",
         "responses" : {
           "200" : {
             "content" : {
@@ -1465,7 +1465,7 @@
     },
     "/api/v1/expositions/parametres/denombrements" : {
       "post" : {
-        "operationId" : "definir_3",
+        "operationId" : "definir_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1533,7 +1533,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_6",
+        "operationId" : "lire_7",
         "responses" : {
           "200" : {
             "content" : {
@@ -1570,7 +1570,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_26",
         "responses" : {
           "200" : {
             "content" : {
@@ -1809,7 +1809,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_25",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1846,7 +1846,7 @@
     },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
-        "operationId" : "lire_5",
+        "operationId" : "lire_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -1883,7 +1883,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_24",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1920,7 +1920,7 @@
     },
     "/api/v1/notifications/destinataires" : {
       "get" : {
-        "operationId" : "lire_4",
+        "operationId" : "lire_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -1936,7 +1936,7 @@
         "tags" : [ "destinataires-controller" ]
       },
       "post" : {
-        "operationId" : "definir_2",
+        "operationId" : "definir_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2202,7 +2202,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_23",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2247,7 +2247,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_22",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2656,7 +2656,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_10",
+        "operationId" : "lire_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2683,7 +2683,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/destruction" : {
       "get" : {
-        "operationId" : "lire_3",
+        "operationId" : "lire_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2878,7 +2878,7 @@
     },
     "/api/v1/precaution/parametres" : {
       "get" : {
-        "operationId" : "lire_2",
+        "operationId" : "lire_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -3412,7 +3412,7 @@
     },
     "/api/v1/retention/politique" : {
       "get" : {
-        "operationId" : "lire_1",
+        "operationId" : "lire_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -3428,7 +3428,7 @@
         "tags" : [ "durees-retention-controller" ]
       },
       "post" : {
-        "operationId" : "definir_1",
+        "operationId" : "definir_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3449,7 +3449,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3482,6 +3482,167 @@
           }
         },
         "tags" : [ "purge-controller" ]
+      }
+    },
+    "/api/v1/securite/evenements" : {
+      "get" : {
+        "operationId" : "lister_20",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseEvenementSecuriteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "evenements-securite-controller" ]
+      }
+    },
+    "/api/v1/securite/evenements/{id}" : {
+      "get" : {
+        "operationId" : "lire_11",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EvenementSecuriteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "evenements-securite-controller" ]
+      }
+    },
+    "/api/v1/securite/evenements/{id}/cloture" : {
+      "post" : {
+        "operationId" : "clore",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RapportDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "suivi-evenement-controller" ]
+      }
+    },
+    "/api/v1/securite/evenements/{id}/rubriques" : {
+      "post" : {
+        "operationId" : "completer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RubriquesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "suivi-evenement-controller" ]
+      }
+    },
+    "/api/v1/securite/seuils" : {
+      "get" : {
+        "operationId" : "lire_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeuilsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "seuils-detection-controller" ]
+      },
+      "post" : {
+        "operationId" : "definir_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SeuilsDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "seuils-detection-controller" ]
       }
     },
     "/api/v1/surveillance/cas" : {
@@ -3557,7 +3718,7 @@
     },
     "/api/v1/surveillance/cas/{id}" : {
       "get" : {
-        "operationId" : "lire_9",
+        "operationId" : "lire_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5139,6 +5300,38 @@
           }
         }
       },
+      "EvenementSecuriteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "acteurEnCause" : {
+            "type" : "string"
+          },
+          "closLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "rapport" : {
+            "$ref" : "#/components/schemas/RapportDemande"
+          },
+          "rubriques" : {
+            "$ref" : "#/components/schemas/RubriquesDemande"
+          },
+          "signaleLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        }
+      },
       "ExportCasDemande" : {
         "type" : "object",
         "properties" : {
@@ -6271,6 +6464,33 @@
           }
         }
       },
+      "PageReponseEvenementSecuriteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EvenementSecuriteReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseExportReponse" : {
         "type" : "object",
         "properties" : {
@@ -7072,6 +7292,20 @@
           }
         }
       },
+      "RapportDemande" : {
+        "type" : "object",
+        "properties" : {
+          "actions" : {
+            "type" : "string"
+          },
+          "causes" : {
+            "type" : "string"
+          },
+          "mesuresPreventives" : {
+            "type" : "string"
+          }
+        }
+      },
       "RattachementDemande" : {
         "type" : "object",
         "properties" : {
@@ -7299,6 +7533,40 @@
           }
         }
       },
+      "RubriquesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "circonstances" : {
+            "type" : "string"
+          },
+          "mesures" : {
+            "type" : "string"
+          },
+          "periodeDebut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "periodeFin" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "personnesAuQuebec" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "personnesConcernees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "priseConnaissance" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "renseignementsVises" : {
+            "type" : "string"
+          }
+        }
+      },
       "SaisieCasDemande" : {
         "type" : "object",
         "properties" : {
@@ -7375,6 +7643,35 @@
           },
           "sujet" : {
             "type" : "string"
+          }
+        }
+      },
+      "SeuilsDemande" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SeuilsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "estParDefaut" : {
+            "type" : "boolean"
+          },
+          "fenetreMinutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

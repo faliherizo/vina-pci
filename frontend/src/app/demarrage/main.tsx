@@ -10,7 +10,9 @@ import "./styles.css";
 
 const i18n = creerI18n(navigator.language === "en-CA" ? "en-CA" : "fr-CA");
 const jetonDeveloppement: unknown = import.meta.env["VITE_JETON_DEVELOPPEMENT"];
-const session = new AuthentificationDeveloppement(typeof jetonDeveloppement === "string" ? jetonDeveloppement : "");
+/** Développement seulement (MT-01 bis, règle 6) : un jeton substitué dans l'onglet, ex. de plateforme pour la console. */
+const jetonSubstitue = sessionStorage.getItem("pci.jeton-developpement");
+const session = new AuthentificationDeveloppement(jetonSubstitue ?? (typeof jetonDeveloppement === "string" ? jetonDeveloppement : ""));
 const racine = document.getElementById("racine");
 if (racine !== null) {
   createRoot(racine).render(

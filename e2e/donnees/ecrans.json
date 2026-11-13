@@ -134,6 +134,11 @@
       "nom": "Preuves de vérification",
       "chemin": "/administration/preuves",
       "titre": "Preuves de vérification"
+    },
+    {
+      "nom": "Événements de sécurité",
+      "chemin": "/administration/securite",
+      "titre": "Événements de sécurité"
     }
   ]
 }

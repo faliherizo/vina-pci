@@ -17,6 +17,8 @@ import mt08b from "../donnees/mt08b-retention.json" with { type: "json" };
 import mt09 from "../donnees/mt09-export.json" with { type: "json" };
 import mt09b from "../donnees/mt09b-destruction.json" with { type: "json" };
 import mt09c from "../donnees/mt09c-preuves.json" with { type: "json" };
+import mt01bis from "../donnees/mt01bis-console.json" with { type: "json" };
+import st12a from "../donnees/st12a-securite.json" with { type: "json" };
 import st03bis from "../donnees/st03bis-expositions.json" with { type: "json" };
 import st02 from "../donnees/st02-cas.json" with { type: "json" };
 import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
@@ -375,6 +377,17 @@ exiger(mt09c.periodeInversee.fin < mt09c.periodeInversee.debut, "période invers
 
 /** MT-09 c — isolement vérifié, journal des consultations filtré, dossier de preuves téléchargé. */
 export const MT09C = { ...mt09c, tenant: texte(mt09c.tenant, "tenant") };
+
+exiger(mt01bis.demandeur !== mt01bis.approbateur, "console : demandeur et approbateur distincts");
+exiger(mt01bis.motifSuspension.length >= 10 && mt01bis.motifDestruction.length >= 10, "console : motifs de 10 caractères au moins");
+
+/** MT-01 bis — console de la plateforme dans l'interface : inscription, suspension, destruction à deux personnes. */
+export const MT01BIS = mt01bis;
+
+exiger(st12a.demasquages > Number(st12a.seuil), "ST-12 a : plus de démasquages que le seuil, pour franchir le seuil");
+
+/** ST-12 a — seuil fixé dans l'interface, démasquages répétés par l'API, événement ouvert au registre et sa fiche. */
+export const ST12A = { ...st12a, tenant: texte(st12a.tenant, "tenant") };
 
 /** ST-06 — signal de regroupement, éclosion ouverte depuis le signal, cas rattaché, clôture refusée avant le dernier cas. */
 export const ST06 = { ...st06, tenant: texte(st06.tenant, "tenant") };
