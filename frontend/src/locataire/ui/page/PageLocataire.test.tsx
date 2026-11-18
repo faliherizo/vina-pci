@@ -160,5 +160,33 @@ describe("PageLocataire", () => {
     // Assert
     expect(within(screen.getByRole("dialog")).queryByText(/Un module actif a besoin/)).not.toBeInTheDocument();
   });
+
+  it("présente décoché un module déjà désactivé", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    plateforme.inactifs.set("t-1", ["alerte"]);
+    const utilisateur = userEvent.setup();
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier les modules" }, { timeout: 5000 }));
+
+    // Assert
+    expect(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Porteurs de BMR et alertes" })).not.toBeChecked();
+    expect(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Surveillance et registre des cas" })).toBeChecked();
+  });
+
+  it("signale un accès refusé aux modules du tenant", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    plateforme.estModulesRefuses = true;
+
+    // Act
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+
+    // Assert
+    expect(await screen.findByText("Vous n'avez pas la permission pour cette action.", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Modifier les modules" })).not.toBeInTheDocument();
+  });
 });
 

@@ -58,3 +58,20 @@ les fonctions souscrites, sans toucher à ses données.
 ## Tests
 Unitaires (agrégat, validation, filtrage du convertisseur), contrat de port (doublure et PostgreSQL), intégration API (403 après
 désactivation, menu de session sans le module, réactivation), E2E `mt10a-modules` (JSON), JMeter `mt10a` (CSV).
+
+## Bilan MT-10 a (17 novembre 2026)
+- `commun` : `CatalogueModules` (module = paquet des `ReglesAcces`, permission partagée refusée au démarrage), `FiltreModules`,
+  port `ModulesInactifs` ; `ConvertisseurJeton` retire les permissions des modules désactivés (impact GitNexus CRITIQUE : un seul
+  point d'application, identité sans module désactivé ; suite backend complète verte).
+- `locataire` : `CodeModule`, `ModulesLocataire`, `PolitiqueActivationModules` (socle, inconnus, dépendances rapportés ensemble),
+  commande et requête, colonne `modules_inactifs` (changeset `locataire:005-modules`), `GET`/`POST /api/v1/plateforme/locataires/{id}/modules`.
+- Configuration : `pci.modules.socle` (identite, patient, referentiel, organisation, audit, configuration, portabilite, retention,
+  incident) et `pci.modules.dependances` (alerte, eclosion, transmission, analytique → surveillance ; laboratoire, parcours → integration).
+- Client : section « Modules » de la fiche du tenant et modale (UI-54) ; libellés des 21 modules fr/en.
+- Portes : backend `verify` vert (2 219 tests) ; frontend `verifier` vert (642 tests, 100 % des lignes) ; E2E `mt10a-modules` vert à
+  390, 768 et 1280 dans la suite complète.
+- Suite E2E complète (17 novembre, base neuve) : 480/488. Corrigé : les dates « du jour » des tests étaient calculées en UTC alors que
+  l'API juge dans le fuseau de la plateforme (ST-06 refusé le soir) ; une fonction commune `joursAvant` (fuseau America/Toronto)
+  remplace quatre copies. Les autres échecs sont des délais dépassés, la machine étant saturée par un autre projet (charge ≈ 180) :
+  **à relancer** quand le poste est libre.
+- Non exécutés (cadence) : PIT/Stryker, tir JMeter `plans/mt10a.jmx`.

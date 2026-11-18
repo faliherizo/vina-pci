@@ -20,6 +20,8 @@ export class PlateformeMemoire implements PlateformeGateway {
     { code: "alerte", estSocle: false, estActif: true, dependances: ["surveillance"] },
   ];
   inactifs = new Map<string, readonly string[]>();
+  /** Simule un refus de lecture des modules. */
+  estModulesRefuses = false;
 
   lister(page: number): Promise<PageLocataires> {
     if (this.estRefuse) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
@@ -78,6 +80,7 @@ export class PlateformeMemoire implements PlateformeGateway {
   }
 
   modules(id: string): Promise<readonly ModuleLocataire[]> {
+    if (this.estModulesRefuses) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
     const inactifs = this.inactifs.get(id) ?? [];
     return Promise.resolve(this.catalogueModules.map((module) => ({ ...module, estActif: !inactifs.includes(module.code) })));
   }

@@ -398,6 +398,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-53 Connexion : motif de la fermeture (expiration, déconnexion), un bouton par profil de démonstration ; hors démonstration, renvoi au fournisseur d'identité ; bouton « Se déconnecter » du bandeau | `svg/UI-53_connexion.svg` | ENF-021, MT-02 | `PageConnexion`, `GardeSession`, `BoutonDeconnexion` |
+
+## Écran UI-54 — modules d'un tenant (MT-10 a, 17 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-54 Section « Modules » de la fiche du tenant (état, socle, modules requis) ; modale de modification à cases, socle non modifiable, refus d'une dépendance expliqué sous la liste | `svg/UI-54_modules_du_tenant.svg` | EFT-008, C-08 | `SectionModules`, `ModaleModules`, `PageLocataire` |
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -445,4 +451,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-53 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-54 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

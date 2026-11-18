@@ -792,7 +792,20 @@ ST07A = plan("ST-07 a — désignation du déclencheur et file des transmissions
 ])
 
 
+MT10A = plan("MT-10 a — modules par tenant : console de la plateforme et coût de la résolution par requête", [
+    groupe("Utilisateurs des tenants (permissions résolues, modules désactivés retirés à chaque requête)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           requete("GET /api/v1/configuration/session", "/api/v1/configuration/session", "200")),
+    groupe("Opératrice de la plateforme (modules des tenants de mesure)", "1", "${__P(duree,120)}",
+           jeton_plateforme() + csv("Tenants de mesure et modules désactivés", "mt10a-modules.csv")
+           + requete("GET /api/v1/plateforme/locataires/{id}/modules", LOCATAIRES + "/${locataire}/modules", "200")
+           + requete("POST /api/v1/plateforme/locataires/{id}/modules", LOCATAIRES + "/${locataire}/modules", "204",
+                     '{"inactifs": []}')),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "mt10a.jmx").write_text(MT10A, encoding="utf-8")
     (PLANS / "st07a.jmx").write_text(ST07A, encoding="utf-8")
     (PLANS / "st12a.jmx").write_text(ST12A, encoding="utf-8")
     (PLANS / "mt09c.jmx").write_text(MT09C, encoding="utf-8")

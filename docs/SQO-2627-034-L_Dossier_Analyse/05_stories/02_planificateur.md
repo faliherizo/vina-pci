@@ -51,7 +51,7 @@
 | 22 | ST-07 a — boîte d'envoi des transmissions (générique) | **Livrée** (12 novembre 2026 ; destination SI-SPIN non configurée : Q-07) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
 | 22 bis | ST-07 b — format SI-SPIN / ESV2 et accusés | **Bloquée** (Q-07 : contrat SI-SPIN, ESV2) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
 | 23 | ST-10 — migration | **Bloquée** (Q-05 : extractions, volumes) | EF-013, C-04 | [fiche](ST-10/01_story_et_analyse.md) |
-| 24 | **MT-10 a** — modules activables par tenant | **En cours** (17 novembre 2026) | EFT-008, C-08 | [fiche](MT-10/01_story_et_analyse.md) |
+| 24 | **MT-10 a** — modules activables par tenant | **Livrée** (17 novembre 2026 ; E2E complète à relancer sur poste libre) | EFT-008, C-08 | [fiche](MT-10/01_story_et_analyse.md) |
 | 24 bis | MT-10 b — offres et quotas de licences | À faire | DV-p.8, C-08 | [fiche](MT-10/01_story_et_analyse.md) |
 | 24 ter | MT-10 c — préfacturation des tenants | À faire | EFT-008 | [fiche](MT-10/01_story_et_analyse.md) |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |

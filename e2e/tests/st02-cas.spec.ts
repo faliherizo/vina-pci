@@ -5,13 +5,7 @@ import {
 } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { ST02, ST03 } from "../src/donnees";
-
-/** Date locale AAAA-MM-JJ, tant de jours avant aujourd'hui (une date de début n'est jamais future). */
-function joursAvant(jours: number): string {
-  const moment = new Date(Date.now() - jours * 24 * 3600 * 1000);
-  const deux = (nombre: number) => String(nombre).padStart(2, "0");
-  return `${String(moment.getFullYear())}-${deux(moment.getMonth() + 1)}-${deux(moment.getDate())}`;
-}
+import { joursAvant } from "../src/aides";
 
 const libelle = (valeur: { readonly code: string; readonly libelle: string }) => `${valeur.code} — ${valeur.libelle}`;
 
