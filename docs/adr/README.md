@@ -22,6 +22,8 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0015](0015-purge-par-fonction-de-base-a-liste-blanche.md) | Rétention : purge par fonction `SECURITY DEFINER` à liste blanche, registre des purges en ajout seul | Accepté |
 | [0016](0016-export-de-portabilite-par-catalogue.md) | Export de portabilité : lecture générique du catalogue sous la RLS du tenant, identifiants en clair par le module patient | Accepté |
 | [0017](0017-destruction-d-un-tenant-par-fonction-de-plateforme.md) | Destruction d'un tenant : fonction de plateforme à double validation, attestation, sauvegardes en rotation bornée (Q-48) | Accepté |
+| [0018](0018-connexion-de-demonstration-en-profil-local.md) | Connexion de démonstration en profil local (profils configurés), garde de session côté client | Accepté |
+| [0019](0019-modules-activables-par-tenant.md) | Modules activables par tenant : permissions du module retirées à la résolution | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

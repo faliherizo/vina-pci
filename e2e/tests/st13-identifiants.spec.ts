@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../src/session";
 import { configurerType, creerPatient, masque, normaliser } from "../src/api";
 import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";

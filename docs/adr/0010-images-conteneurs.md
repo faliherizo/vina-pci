@@ -31,3 +31,7 @@ Option 3.
 - (−) La cible `demo` accorde à tout visiteur les permissions du jeton généré : elle ne sort jamais du poste ; la cible
   `production` attend l'authentification OIDC (MT-02).
 - (−) L'image E2E pèse 2,6 Go (navigateurs) : à mettre en cache dans la chaîne.
+
+> **Révision du 13 novembre 2026 ([ADR 0018](0018-connexion-de-demonstration-en-profil-local.md)) :** la cible `demo` n'insère plus
+> de jeton au démarrage (il expirait après 8 h et ouvrait l'application à tout visiteur) ; elle sert le même client que la
+> production et l'on s'y connecte par la page `/connexion`, alimentée par l'émetteur de démonstration de l'API en profil `local`.

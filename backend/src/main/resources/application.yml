@@ -65,6 +65,16 @@ pci:
     purge-active: ${PCI_RETENTION_PURGE_ACTIVE:true}
     intervalle: ${PCI_RETENTION_INTERVALLE:PT1H}
   # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
+  # MT-10 a (ADR 0019) : modules jamais désactivables par la console, et modules dont chacun a besoin pour rester actif.
+  modules:
+    socle: [identite, patient, referentiel, organisation, audit, configuration, portabilite, retention, incident]
+    dependances:
+      alerte: [surveillance]
+      eclosion: [surveillance]
+      transmission: [surveillance]
+      analytique: [surveillance]
+      laboratoire: [integration]
+      parcours: [integration]
   sauvegardes:
     retention: ${PCI_SAUVEGARDES_RETENTION:P35D}
 
@@ -90,3 +100,8 @@ management:
     distribution:
       slo:
         http.server.requests: 150ms,300ms,500ms,1s,2s,5s
+
+# Distribution des transmissions externes (ST-07 a) ; le canal SI-SPIN reste non configuré tant que Q-07 n'est pas réglée.
+pci.transmission:
+  distribution-active: ${PCI_TRANSMISSION_DISTRIBUTION_ACTIVE:true}
+  intervalle: ${PCI_TRANSMISSION_INTERVALLE:PT1M}

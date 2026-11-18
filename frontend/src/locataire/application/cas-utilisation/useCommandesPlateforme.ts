@@ -39,3 +39,9 @@ export function useApprouverDestruction(id: string): UseMutationResult<void, Err
   const relire = useRelecture();
   return useMutation({ mutationFn: () => gateway.approuverDestruction(id), onSuccess: relire });
 }
+
+export function useDefinirModules(id: string): UseMutationResult<void, Error, readonly string[]> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (inactifs: readonly string[]) => gateway.definirModules(id, inactifs), onSuccess: relire });
+}

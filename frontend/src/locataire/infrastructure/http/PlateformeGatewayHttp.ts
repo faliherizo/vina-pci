@@ -1,7 +1,7 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { PlateformeGateway } from "../../application/port/PlateformeGateway";
-import type { Destruction, Locataire, NouveauLocataire, PageLocataires } from "../../domaine/modele/Locataire";
+import type { Destruction, Locataire, ModuleLocataire, NouveauLocataire, PageLocataires } from "../../domaine/modele/Locataire";
 
 const LOCATAIRES = "/api/v1/plateforme/locataires";
 const TAILLE = 20;
@@ -47,5 +47,13 @@ export class PlateformeGatewayHttp implements PlateformeGateway {
 
   async approuverDestruction(id: string): Promise<void> {
     await this.http.envoyer<unknown>(`${chemin(id)}/destruction/approbation`, {});
+  }
+
+  modules(id: string): Promise<readonly ModuleLocataire[]> {
+    return this.http.lire<readonly ModuleLocataire[]>(`${chemin(id)}/modules`);
+  }
+
+  async definirModules(id: string, inactifs: readonly string[]): Promise<void> {
+    await this.http.envoyer<unknown>(`${chemin(id)}/modules`, { inactifs });
   }
 }

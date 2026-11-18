@@ -4,7 +4,10 @@ import { I18nextProvider } from "react-i18next";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { Application } from "../app/demarrage/Application";
 import { routes } from "../app/routes/routes";
-import type { FournisseurJeton } from "../commun/application/port/FournisseurJeton";
+import type { Session } from "../commun/application/port/Session";
+import type { ConnexionGateway } from "../identite/application/port/ConnexionGateway";
+import { ConnexionMemoire } from "./ConnexionMemoire";
+import { SessionFactice } from "./SessionFactice";
 import { creerI18n } from "../commun/i18n/configuration/creerI18n";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
 import { OrganisationMemoire } from "./OrganisationMemoire";
@@ -35,6 +38,8 @@ import type { PortabiliteGateway } from "../portabilite/application/port/Portabi
 import { PortabiliteMemoire } from "./PortabiliteMemoire";
 import type { RetentionGateway } from "../retention/application/port/RetentionGateway";
 import { RetentionMemoire } from "./RetentionMemoire";
+import type { TransmissionGateway } from "../transmission/application/port/TransmissionGateway";
+import { TransmissionMemoire } from "./TransmissionMemoire";
 import type { NotificationGateway } from "../notification/application/port/NotificationGateway";
 import { NotificationMemoire } from "./NotificationMemoire";
 import type { AuditGateway } from "../audit/application/port/AuditGateway";
@@ -51,15 +56,20 @@ import { CataloguesMemoire } from "./CataloguesMemoire";
 import { PatientMemoire } from "./PatientMemoire";
 import { TypesIdentifiantMemoire } from "./TypesIdentifiantMemoire";
 
-export const SESSION: FournisseurJeton = { jeton: () => "jeton-test", locataire: () => "tenant-a", portee: () => "locataire",
-  permissionsPlateforme: () => [] };
+/** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
+export function sessionLocataire(): SessionFactice {
+  return new SessionFactice({ jeton: "jeton-test", locataire: "tenant-a", portee: "locataire", permissionsPlateforme: [] });
+}
 
 /** Session d'un opérateur de la plateforme (ADR 0011), dotée de toutes les permissions de la console. */
-export const SESSION_PLATEFORME: FournisseurJeton = { jeton: () => "jeton-plateforme", locataire: () => "", portee: () => "plateforme",
-  permissionsPlateforme: () => ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire"] };
+export function sessionPlateforme(): SessionFactice {
+  return new SessionFactice({ jeton: "jeton-plateforme", locataire: "", portee: "plateforme",
+    permissionsPlateforme: ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire"] });
+}
 
 interface Options {
-  readonly session?: FournisseurJeton;
+  readonly session?: Session;
+  readonly connexion?: ConnexionGateway;
   readonly patients?: PatientGateway;
   readonly typesIdentifiant?: TypesIdentifiantGateway;
   readonly organisation?: OrganisationGateway;
@@ -79,6 +89,7 @@ interface Options {
   readonly evenement?: EvenementGateway;
   readonly notification?: NotificationGateway;
   readonly retention?: RetentionGateway;
+  readonly transmission?: TransmissionGateway;
   readonly portabilite?: PortabiliteGateway;
   readonly plateforme?: PlateformeGateway;
   readonly incident?: IncidentGateway;
@@ -88,7 +99,7 @@ interface Options {
 /** Doublures en mémoire par défaut, remplacées une à une par les options d'un test. */
 function defauts() {
   return {
-    session: SESSION, patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
+    session: sessionLocataire(), connexion: new ConnexionMemoire(), patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
     organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), parcours: new ParcoursMemoire(),
     precaution: new PrecautionMemoire(), surveillance: new SurveillanceMemoire(), alerte: new AlerteMemoire(), eclosion: new EclosionMemoire(), exposition: new ExpositionMemoire(),
@@ -98,6 +109,7 @@ function defauts() {
     evenement: new EvenementMemoire(),
     notification: new NotificationMemoire(),
     retention: new RetentionMemoire(),
+    transmission: new TransmissionMemoire(),
     portabilite: new PortabiliteMemoire(),
     plateforme: new PlateformeMemoire(),
     incident: new IncidentMemoire(),

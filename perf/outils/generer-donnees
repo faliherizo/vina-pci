@@ -126,6 +126,10 @@ def main():
     ecrire("mt09c-consultations.csv", ["acteur", "page"], [(f"perf-acteur-{rang % 10}", str(1 + rang % 3)) for rang in range(100)])
     # ST-12 a : seuils élevés (la mesure ne déclenche pas de détection) et page du registre consultée.
     ecrire("st12a-seuils.csv", ["seuil", "fenetre", "page"], [(str(500 + rang), str(60 + rang % 60), str(1 + rang % 3)) for rang in range(100)])
+    # ST-07 a : identifiants fictifs stables (aucune valeur de catalogue réelle : aucun cas décidé ne déclenche de transmission
+    # pendant la mesure) et page de la file consultée.
+    ecrire("st07a-designations.csv", ["etat", "programme", "page"], [(uuid_volume(f"ST07A-E{rang % 5}"), uuid_volume(f"ST07A-P{rang}"),
+                                                                       str(1 + rang % 3)) for rang in range(100)])
 
 
 def installation_volume(rang):

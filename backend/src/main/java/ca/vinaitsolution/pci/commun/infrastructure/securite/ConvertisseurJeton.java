@@ -20,15 +20,18 @@ import java.util.UUID;
  *   <li>Jeton de tenant : permissions <b>résolues côté serveur</b> (rôles et attributions du tenant, MT-07) ; la revendication
  *   {@code permissions} du jeton est ignorée — une révocation prend effet à la requête suivante. La portée par installation
  *   est jointe aux détails de l'authentification ({@link PermissionsEffectivesVue}).</li>
+ *   <li>Les permissions des modules désactivés pour le tenant sont retirées (MT-10 a, ADR 0019).</li>
  *   <li>Jeton de plateforme : seules ses permissions {@code plateforme.*} (ADR 0011).</li>
  * </ul>
  */
 public class ConvertisseurJeton implements Converter<Jwt, AbstractAuthenticationToken> {
 
     private final ResolutionPermissions resolution;
+    private final FiltreModules filtre;
 
-    public ConvertisseurJeton(ResolutionPermissions resolution) {
+    public ConvertisseurJeton(ResolutionPermissions resolution, FiltreModules filtre) {
         this.resolution = resolution;
+        this.filtre = filtre;
     }
 
     @Override
@@ -49,8 +52,8 @@ public class ConvertisseurJeton implements Converter<Jwt, AbstractAuthentication
     }
 
     private AbstractAuthenticationToken tenant(Jwt jeton) {
-        PermissionsEffectivesVue effectives = resolution.permissions(
-                new LocataireId(UUID.fromString(jeton.getClaimAsString(RevendicationsJeton.LOCATAIRE))), jeton.getSubject());
+        LocataireId locataire = new LocataireId(UUID.fromString(jeton.getClaimAsString(RevendicationsJeton.LOCATAIRE)));
+        PermissionsEffectivesVue effectives = filtre.restreindre(locataire, resolution.permissions(locataire, jeton.getSubject()));
         List<SimpleGrantedAuthority> permissions = effectives.toutesPortees().stream()
                 .filter(permission -> !permission.startsWith(RevendicationsJeton.PREFIXE_PLATEFORME))
                 .sorted().map(SimpleGrantedAuthority::new).toList();

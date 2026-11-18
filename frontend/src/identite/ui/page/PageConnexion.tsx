@@ -1,0 +1,50 @@
+import { useTranslation } from "react-i18next";
+import { Navigate, useSearchParams } from "react-router";
+import { useSessionObservee } from "../../../commun/application/cas-utilisation/useSession";
+import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
+import { retourApresConnexion } from "../../../commun/domaine/regle/cheminConnexion";
+import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { useOuvrirSession, useProfilsConnexion } from "../../application/cas-utilisation/useConnexion";
+
+/**
+ * Connexion (MT-02 ter, UI-53) : motif de la fermeture précédente, puis un bouton par profil de démonstration (ADR 0018). Sans
+ * émetteur de démonstration, la connexion passe par le fournisseur d'identité de l'organisation (MT-02). Une fois la session
+ * ouverte, retour à la page demandée.
+ */
+export function PageConnexion() {
+  const { t, i18n } = useTranslation();
+  const [parametres] = useSearchParams();
+  const session = useSessionObservee();
+  const profils = useProfilsConnexion();
+  const ouverture = useOuvrirSession();
+  if (ouverture.isSuccess && session.estOuverte()) return <Navigate to={retourApresConnexion(parametres.get("retour"))} replace />;
+  const motif = parametres.get("motif");
+  return (
+    <>
+      <header className="bandeau"><p>{t("application.titre")}</p></header>
+      <main className="connexion">
+        <h1>{t("connexion.titre")}</h1>
+        {motif === "expiree" && <p role="status" className="avis">{t("connexion.expiree")}</p>}
+        {motif === "deconnexion" && <p role="status" className="avis">{t("connexion.deconnectee")}</p>}
+        {profils.isPending && <p role="status">{t("commun.chargement")}</p>}
+        {profils.isError && <p>{t("connexion.fournisseur")}</p>}
+        {ouverture.isError && <AlerteErreur erreur={ouverture.error} />}
+        {profils.data !== undefined && (
+          <section aria-labelledby="titre-profils">
+            <h2 id="titre-profils">{t("connexion.profils")}</h2>
+            <p>{t("connexion.explication")}</p>
+            <ul className="profils-connexion">
+              {profils.data.map((profil) => (
+                <li key={profil.code}>
+                  <button type="button" className="principal" disabled={ouverture.isPending} onClick={() => { ouverture.mutate(profil.code); }}>
+                    {libelleTraduit(profil.libelles, i18n.language, profil.code)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </main>
+    </>
+  );
+}

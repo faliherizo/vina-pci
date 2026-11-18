@@ -65,3 +65,6 @@ databaseChangeLog:
   - include:
       file: incident/incident.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: transmission/transmission.changelog.yaml
+      relativeToChangelogFile: true

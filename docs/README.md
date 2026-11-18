@@ -2,6 +2,7 @@
 
 | Besoin | Document |
 |---|---|
+| **Se connecter à l'application en local** (utilisateurs de démonstration, session, dépannage) | [connexion-demonstration.md](connexion-demonstration.md) |
 | Ce que demande l'appel d'offres, ce qui est validé, ce qui manque | [Validation de l'appel d'offres](SQO-2627-034-L_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) |
 | Dossier d'analyse complet (sources, exigences, architecture de solution, MCD, stories, maquettes) | [SQO-2627-034-L_Dossier_Analyse/](SQO-2627-034-L_Dossier_Analyse/README.md) |
 | Questions à poser au client avant le 30 novembre 2026 | [Questions ouvertes](SQO-2627-034-L_Dossier_Analyse/06_questions_client/01_questions_ouvertes.md) |
@@ -12,6 +13,7 @@
 | Décisions | [adr/](adr/README.md) |
 | Normes de développement | [normes/04-normes-de-developpement.md](normes/04-normes-de-developpement.md) |
 | Méthode de réalisation d'un récit | [recits/README.md](recits/README.md) |
+| Scénarios E2E par exigence fonctionnelle (matrice, statuts, écarts) | [04_roadmap/03_scenarios_e2e_exigences.md](SQO-2627-034-L_Dossier_Analyse/04_roadmap/03_scenarios_e2e_exigences.md) |
 | Performance | [performance/sli-slo-sla.md](performance/sli-slo-sla.md) |
 | Contrat d'API | [api/openapi.json](api/openapi.json) |
 | Vocabulaire | [glossaire.md](glossaire.md) |

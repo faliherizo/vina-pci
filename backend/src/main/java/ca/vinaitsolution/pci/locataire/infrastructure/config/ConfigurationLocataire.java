@@ -1,5 +1,10 @@
 package ca.vinaitsolution.pci.locataire.infrastructure.config;
 
+import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.DefinirModulesLocataireGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.port.ModulesConnus;
+import ca.vinaitsolution.pci.locataire.application.port.ModulesLocataireLecture;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireModulesLocataireGestionnaire;
+import ca.vinaitsolution.pci.locataire.domaine.port.ModulesLocataireRepository;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.ApprouverDestructionGestionnaire;
 import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.DemanderDestructionGestionnaire;
@@ -37,6 +42,16 @@ public class ConfigurationLocataire {
     @Bean
     ReactiverLocataireGestionnaire reactiverLocataireGestionnaire(LocataireRepository locataires, DestructionRepository destructions) {
         return new ReactiverLocataireGestionnaire(locataires, destructions);
+    }
+
+    @Bean
+    DefinirModulesLocataireGestionnaire definirModulesLocataireGestionnaire(ModulesConnus connus, ModulesLocataireRepository modules) {
+        return new DefinirModulesLocataireGestionnaire(connus, modules);
+    }
+
+    @Bean
+    LireModulesLocataireGestionnaire lireModulesLocataireGestionnaire(ModulesConnus connus, ModulesLocataireLecture lecture) {
+        return new LireModulesLocataireGestionnaire(connus, lecture);
     }
 
     @Bean

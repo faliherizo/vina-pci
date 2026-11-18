@@ -1,5 +1,5 @@
 import type { PlateformeGateway } from "../locataire/application/port/PlateformeGateway";
-import type { Destruction, Locataire, NouveauLocataire, PageLocataires } from "../locataire/domaine/modele/Locataire";
+import type { Destruction, Locataire, ModuleLocataire, NouveauLocataire, PageLocataires } from "../locataire/domaine/modele/Locataire";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const refus = (champ: string, code: string) => new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]);
@@ -13,6 +13,13 @@ export class PlateformeMemoire implements PlateformeGateway {
   operateur = "operateur-a";
   /** Simule un opérateur sans la permission de lecture du registre. */
   estRefuse = false;
+  /** Modules proposés à chaque tenant (MT-10 a) : socle, module requis et module qui en dépend. */
+  catalogueModules: readonly ModuleLocataire[] = [
+    { code: "identite", estSocle: true, estActif: true, dependances: [] },
+    { code: "surveillance", estSocle: false, estActif: true, dependances: [] },
+    { code: "alerte", estSocle: false, estActif: true, dependances: ["surveillance"] },
+  ];
+  inactifs = new Map<string, readonly string[]>();
 
   lister(page: number): Promise<PageLocataires> {
     if (this.estRefuse) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
@@ -68,5 +75,18 @@ export class PlateformeMemoire implements PlateformeGateway {
 
   private remplacer(id: string, changement: Partial<Locataire>): void {
     this.locataires = this.locataires.map((locataire) => (locataire.id === id ? { ...locataire, ...changement } : locataire));
+  }
+
+  modules(id: string): Promise<readonly ModuleLocataire[]> {
+    const inactifs = this.inactifs.get(id) ?? [];
+    return Promise.resolve(this.catalogueModules.map((module) => ({ ...module, estActif: !inactifs.includes(module.code) })));
+  }
+
+  definirModules(id: string, inactifs: readonly string[]): Promise<void> {
+    const requis = this.catalogueModules.filter((module) => !inactifs.includes(module.code))
+      .some((actif) => actif.dependances.some((code) => inactifs.includes(code)));
+    if (requis) return Promise.reject(refus("inactifs", "locataire.module-dependance"));
+    this.inactifs.set(id, inactifs);
+    return Promise.resolve();
   }
 }

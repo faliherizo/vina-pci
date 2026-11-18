@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { ECRANS } from "../src/donnees";
 

@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "../src/session";
 import {
   ADRESSE_API, catalogueFixe, creerPatientAuNam, installationFixe, jeton, jetonSujet, nomUnique, valeurDuCatalogue, valeurUnique,
 } from "../src/api";

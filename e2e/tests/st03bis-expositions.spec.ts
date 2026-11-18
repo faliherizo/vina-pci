@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "../src/session";
 import { catalogueFixe, envoyerHl7, installationFixe, nomUnique, patientDuDossier, valeurDuCatalogue, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST03BIS, ST04 } from "../src/donnees";

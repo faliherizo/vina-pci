@@ -60,7 +60,9 @@
       "retour": "Revenir au tableau de bord"
     },
     "locataires": "Tenants de la plateforme",
-    "securite": "Événements de sécurité"
+    "securite": "Événements de sécurité",
+    "transmissions": "Transmissions externes",
+    "deconnexion": "Se déconnecter"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -361,7 +363,13 @@
       "incident.rubriques-invalides": "Complétez les six rubriques : textes non vides, période dans l'ordre, nombres de personnes cohérents.",
       "incident.rapport-requis": "Complétez cette partie du rapport post-événement.",
       "incident.seuil-invalide": "Indiquez un seuil de 1 à 1 000 démasquages.",
-      "incident.fenetre-invalide": "Indiquez une fenêtre de 1 à 1 440 minutes."
+      "incident.fenetre-invalide": "Indiquez une fenêtre de 1 à 1 440 minutes.",
+      "transmission.valeur-invalide": "Choisissez des valeurs proposées par les catalogues du tenant.",
+      "transmission.programmes-trop-nombreux": "Désignez au plus 100 programmes déclarables.",
+      "identite.demonstration.profil-inconnu": "Ce profil de démonstration n'existe plus. Choisissez-en un autre.",
+      "locataire.module-inconnu": "Ce module n'existe pas sur la plateforme.",
+      "locataire.module-socle": "Un module du socle ne peut pas être désactivé.",
+      "locataire.module-dependance": "Un module actif a besoin d'un module que vous désactivez : désactivez-le aussi, ou gardez le module requis."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1515,6 +1523,43 @@
       "decompte": "Lignes détruites par table",
       "table": "Table",
       "lignes": "Lignes"
+    },
+    "modules": {
+      "titre": "Modules",
+      "explication": "Activez les modules souscrits par ce tenant. Un module désactivé disparaît des menus de ses utilisateurs et ses fonctions sont refusées ; ses données sont conservées et reviennent à sa réactivation.",
+      "tableau": "Modules du tenant et leur état",
+      "module": "Module",
+      "etat": "État",
+      "requiert": "Requiert",
+      "actif": "Actif",
+      "inactif": "Désactivé",
+      "socle": "Socle, toujours actif",
+      "modifier": "Modifier les modules",
+      "actifs": "Modules actifs",
+      "enregistrer": "Enregistrer les modules"
+    },
+    "module": {
+      "alerte": "Porteurs de BMR et alertes",
+      "analytique": "Indicateurs, rapports et extractions",
+      "audit": "Journal et preuves",
+      "configuration": "Tableaux de bord et formulaires",
+      "eclosion": "Éclosions",
+      "evenement": "Événements saisis par formulaire",
+      "exposition": "Expositions et dénominateurs",
+      "identite": "Utilisateurs et rôles",
+      "incident": "Événements de sécurité",
+      "integration": "Interfaces HL7 (ADT)",
+      "laboratoire": "Résultats de laboratoire",
+      "notification": "Notifications courriel",
+      "organisation": "Installations et unités",
+      "parcours": "Parcours régional des patients",
+      "patient": "Patients et identifiants",
+      "portabilite": "Export complet des données",
+      "precaution": "Précautions additionnelles",
+      "referentiel": "Catalogues et types d'identifiant",
+      "retention": "Rétention des traces",
+      "surveillance": "Surveillance et registre des cas",
+      "transmission": "Transmissions externes (SI-SPIN)"
     }
   },
   "incident": {
@@ -1578,5 +1623,51 @@
       "clore": "Clore par le rapport post-événement",
       "avertissementCloture": "La clôture est définitive : l'événement ne pourra plus être modifié."
     }
+  },
+  "transmission": {
+    "titre": "Transmissions externes",
+    "explication": "Les cas décidés dans l'état que vous désignez sont préparés pour la surveillance provinciale (SI-SPIN), puis distribués avec reprise automatique. Une transmission en exception attend l'intervention d'une personne.",
+    "designation": {
+      "titre": "Déclencheur de la transmission",
+      "explication": "Choisissez l'état du workflow qui déclenche la transmission et les programmes déclarables. Sans état désigné, aucun cas n'est transmis.",
+      "etat": "État déclencheur",
+      "aucunEtat": "Aucun — rien n'est transmis",
+      "programmes": "Programmes déclarables",
+      "aucunProgramme": "Aucun programme : désignez d'abord le catalogue des programmes en surveillance.",
+      "enregistrer": "Enregistrer le déclencheur",
+      "enregistree": "Déclencheur enregistré."
+    },
+    "file": {
+      "titre": "File des transmissions",
+      "aucune": "Aucune transmission préparée.",
+      "tableau": "Transmissions, de la plus récente à la plus ancienne",
+      "prepareeLe": "Préparée le",
+      "destination": "Destination",
+      "statut": "Statut",
+      "tentatives": "Tentatives",
+      "prochainEssai": "Prochain essai",
+      "motif": "Motif"
+    },
+    "destination": {
+      "SI_SPIN": "SI-SPIN (surveillance provinciale)"
+    },
+    "statut": {
+      "EN_ATTENTE": "En attente",
+      "TRANSMISE": "Transmise",
+      "EXCEPTION": "En exception"
+    },
+    "motif": {
+      "destination-non-configuree": "Destination non configurée : en attente de sa configuration",
+      "destination-indisponible": "Destination indisponible : reprise automatique",
+      "refus-sans-motif": "Refusée sans motif fourni"
+    }
+  },
+  "connexion": {
+    "titre": "Connexion",
+    "profils": "Utilisateurs de démonstration",
+    "explication": "Choisissez avec quel utilisateur fictif vous connecter. Ses droits sont ceux de ses rôles dans l'organisation.",
+    "expiree": "Votre session a expiré. Reconnectez-vous pour continuer.",
+    "deconnectee": "Vous êtes déconnecté.",
+    "fournisseur": "La connexion se fait par le fournisseur d'identité de votre organisation. Communiquez avec votre administrateur si vous n'y avez pas accès."
   }
 }

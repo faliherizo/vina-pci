@@ -386,6 +386,18 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-51 Seuils de détection d'accès anormal ; registre des événements ; fiche aux six rubriques de CT-10.15.04 b, complément et clôture par le rapport post-événement en modale | `svg/UI-51_evenements_de_securite.svg` | ENF-028 | `PageSecurite`, `SeuilsDetection`, `TableauEvenements`, `PageEvenementSecurite`, `RubriquesEvenement`, `ModaleRubriques`, `ModaleCloture` |
+
+## Écran UI-52 — transmissions externes (ST-07 a, 12 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-52 Déclencheur de la transmission (état du workflow, programmes déclarables cochés parmi les catalogues du tenant ; une valeur retirée mais désignée reste proposée) ; file paginée des transmissions (destination, statut, tentatives, prochain essai, motif) | `svg/UI-52_transmissions_externes.svg` | EF-010, EF-011 | `PageTransmissions`, `DesignationTransmission`, `SectionFile`, `FileTransmissions` |
+
+## Écran UI-53 — connexion (MT-02 ter, 13 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-53 Connexion : motif de la fermeture (expiration, déconnexion), un bouton par profil de démonstration ; hors démonstration, renvoi au fournisseur d'identité ; bouton « Se déconnecter » du bandeau | `svg/UI-53_connexion.svg` | ENF-021, MT-02 | `PageConnexion`, `GardeSession`, `BoutonDeconnexion` |
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -433,4 +445,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-51 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-53 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

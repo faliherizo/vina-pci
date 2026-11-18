@@ -35,7 +35,7 @@ class JournalConfigurationArchitectureTest {
             "CreerIndicateurGestionnaire", "ReviserIndicateurGestionnaire", "ExporterJournalGestionnaire",
             "DefinirTableauDeBordGestionnaire", "CreerFormulaireGestionnaire", "RedigerFormulaireGestionnaire", "PublierFormulaireGestionnaire",
             "DefinirDestinatairesGestionnaire", "DefinirDureesGestionnaire", "CompleterRubriquesGestionnaire", "CloreEvenementGestionnaire",
-            "DefinirSeuilsGestionnaire");
+            "DefinirSeuilsGestionnaire", "DefinirDesignationGestionnaire");
 
     private static final List<String> MODULES_CLINIQUES = List.of(".patient.", ".parcours.");
 

@@ -56,11 +56,13 @@ PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm 
 - Liquibase : un changelog par module (`backend/src/main/resources/db/changelog/<module>/`), changeset publié jamais modifié,
   contexte `demo` (profil local) pour les données d'exemple ; **aucune donnée client versionnée**.
 - Tenant de démonstration local : `0f3c2b1a-0000-4000-8000-00000000d3a0` (types NAM, DOSSIER, NAS inactif).
+- Connexion locale : page `/connexion`, profils de démonstration de `application-local.yml` ([guide](docs/connexion-demonstration.md), ADR 0018) ;
+  aucune page sans session ; les E2E ouvrent la session par la fixture `e2e/src/session.ts` (importer `test` de là, pas de `@playwright/test`).
 
 ## Architecture — règles non négociables
 
 1. **Un module = un contexte métier** : `commun`, `referentiel`, `patient`, `audit`, `organisation`, `locataire`, `identite`, `parcours`,
-   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte`, `eclosion`, `exposition`, `analytique`, `configuration`, `evenement`, `notification`, `retention`, `portabilite`, `incident` (livrés).
+   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte`, `eclosion`, `exposition`, `analytique`, `configuration`, `evenement`, `notification`, `retention`, `portabilite`, `incident`, `transmission` (livrés).
 2. **Une responsabilité = un paquet** ([ADR 0002](docs/adr/0002-ddd-clean-architecture-paquets.md)) :
    ```
    <module>/domaine/{entite, valeur, evenement, exception, service, politique, fabrique, port}

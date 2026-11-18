@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { PlateformeMemoire } from "../../../test/PlateformeMemoire";
-import { rendreRoute, SESSION_PLATEFORME } from "../../../test/rendu";
+import { rendreRoute, sessionPlateforme } from "../../../test/rendu";
 
 function memoire(statut: "ACTIF" | "SUSPENDU"): PlateformeMemoire {
   const plateforme = new PlateformeMemoire();
@@ -18,7 +18,7 @@ describe("PageLocataire", () => {
     // Arrange
     const plateforme = memoire("ACTIF");
     const utilisateur = userEvent.setup();
-    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: SESSION_PLATEFORME, plateforme });
+    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
     expect(await screen.findByText("Suspendez le tenant avant de pouvoir demander la destruction de ses données.", {}, { timeout: 5000 }))
       .toBeInTheDocument();
     await utilisateur.click(screen.getByRole("button", { name: "Suspendre le tenant" }));
@@ -41,7 +41,7 @@ describe("PageLocataire", () => {
     // Arrange
     const plateforme = memoire("SUSPENDU");
     const utilisateur = userEvent.setup();
-    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: SESSION_PLATEFORME, plateforme });
+    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
     await utilisateur.click(await screen.findByRole("button", { name: "Demander la destruction" }, { timeout: 5000 }));
     const demande = screen.getByRole("dialog");
     await utilisateur.type(within(demande).getByLabelText("Motif"), "Fin du contrat signé");
@@ -70,7 +70,7 @@ describe("PageLocataire", () => {
 
   it("annonce un tenant introuvable", async () => {
     // Act
-    rendreRoute("/plateforme/locataires/t-inconnu", { session: SESSION_PLATEFORME, plateforme: new PlateformeMemoire() });
+    rendreRoute("/plateforme/locataires/t-inconnu", { session: sessionPlateforme(), plateforme: new PlateformeMemoire() });
 
     // Assert
     expect(await screen.findByText("Ce tenant est introuvable.", {}, { timeout: 5000 })).toBeInTheDocument();
@@ -82,10 +82,83 @@ describe("PageLocataire", () => {
     plateforme.estRefuse = true;
 
     // Act
-    rendreRoute("/plateforme/locataires/t-1", { session: SESSION_PLATEFORME, plateforme });
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
 
     // Assert
     expect(await screen.findByText("Vous n'avez pas la permission pour cette action.", {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Destruction des données" })).toBeInTheDocument();
   });
+
+  it("liste les modules du tenant avec leur état et le socle (MT-10 a, CA-1)", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    plateforme.inactifs.set("t-1", ["alerte"]);
+
+    // Act
+    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Modules du tenant et leur état" }, { timeout: 5000 });
+    expect(within(tableau).getByRole("row", { name: /Porteurs de BMR et alertes Désactivé Surveillance et registre des cas/ })).toBeInTheDocument();
+    expect(within(tableau).getByRole("row", { name: /Utilisateurs et rôles Socle, toujours actif/ })).toBeInTheDocument();
+    expect(within(tableau).getByRole("row", { name: /Surveillance et registre des cas Actif/ })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("désactive un module décoché dans la modale, sans toucher au socle (CA-2)", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier les modules" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    expect(within(modale).getByRole("checkbox", { name: /Utilisateurs et rôles/ })).toBeDisabled();
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Porteurs de BMR et alertes" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les modules" }));
+
+    // Assert
+    expect(await screen.findByRole("row", { name: /Porteurs de BMR et alertes Désactivé/ })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(plateforme.inactifs.get("t-1")).toEqual(["alerte"]);
+  });
+
+  it("explique sous la liste qu'un module encore requis ne peut pas être désactivé (CA-4)", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier les modules" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Surveillance et registre des cas" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les modules" }));
+
+    // Assert
+    expect(await within(modale).findByRole("group", { name: "Modules actifs" })).toHaveAccessibleDescription(
+      "Un module actif a besoin d'un module que vous désactivez : désactivez-le aussi, ou gardez le module requis.");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("oublie le refus en fermant la modale", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    const utilisateur = userEvent.setup();
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier les modules" }, { timeout: 5000 }));
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Surveillance et registre des cas" }));
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer les modules" }));
+    await screen.findAllByText(/Un module actif a besoin/);
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Annuler" }));
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Modifier les modules" }));
+
+    // Assert
+    expect(within(screen.getByRole("dialog")).queryByText(/Un module actif a besoin/)).not.toBeInTheDocument();
+  });
 });
+

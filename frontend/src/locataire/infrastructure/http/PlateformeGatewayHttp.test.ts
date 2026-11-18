@@ -52,4 +52,21 @@ describe("PlateformeGatewayHttp", () => {
     expect(absente).toBeNull();
     await expect(plateforme.destruction("t-403")).rejects.toBeInstanceOf(ErreurApi);
   });
+
+  it("lit les modules d'un tenant puis désactive ceux désignés (MT-10 a)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      [`${RACINE}/t-1/modules`]: (corps) => (corps === undefined ? [{ code: "alerte", estSocle: false, estActif: true, dependances: [] }]
+        : undefined),
+    });
+    const plateforme = new PlateformeGatewayHttp(http);
+
+    // Act
+    const [modules] = await Promise.all([plateforme.modules("t-1"), plateforme.definirModules("t-1", ["alerte"])]);
+
+    // Assert
+    expect(modules).toEqual([{ code: "alerte", estSocle: false, estActif: true, dependances: [] }]);
+    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ inactifs: ["alerte"] });
+  });
 });
+

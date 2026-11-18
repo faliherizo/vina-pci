@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<text x="24" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<text x="400" y="130" fill="#10243a" font-size="28" font-family="Arial" font-weight="700">Connexion</text>
+<rect x="400" y="150" width="4" height="40" fill="#1b2a3a"/>
+<text x="416" y="176" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Votre session a expiré. Reconnectez-vous pour continuer.</text>
+<text x="400" y="236" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Utilisateurs de démonstration</text>
+<text x="400" y="264" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Choisissez avec quel utilisateur fictif vous connecter. Ses droits sont ceux de ses rôles dans l'organisation.</text>
+<rect x="400" y="284" width="640" height="48" rx="6" fill="#1f5fa8"/>
+<text x="418" y="314" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Administratrice — Organisation de démonstration (tous les droits)</text>
+<rect x="400" y="344" width="640" height="48" rx="6" fill="#1f5fa8"/>
+<text x="418" y="374" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Approbateur des définitions de surveillance — Organisation de démonstration</text>
+<rect x="400" y="404" width="640" height="48" rx="6" fill="#1f5fa8"/>
+<text x="418" y="434" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Administratrice — Organisation voisine (vérifier l'isolation)</text>
+<rect x="400" y="464" width="640" height="48" rx="6" fill="#1f5fa8"/>
+<text x="418" y="494" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Opérateur de la plateforme — console des tenants</text>
+<rect x="400" y="524" width="640" height="48" rx="6" fill="#1f5fa8"/>
+<text x="418" y="554" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Approbatrice de la plateforme — seconde validation d'une destruction</text>
+<text x="400" y="620" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Hors démonstration : la connexion passe par le fournisseur d'identité de l'organisation (MT-02).</text>
+<rect x="1180" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1196" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<text x="1000" y="90" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">(bandeau des pages de l'application, session ouverte)</text>
+</svg>

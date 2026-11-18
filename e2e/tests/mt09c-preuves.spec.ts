@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { MT09C } from "../src/donnees";
 

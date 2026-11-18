@@ -19,6 +19,16 @@ import mt09b from "../donnees/mt09b-destruction.json" with { type: "json" };
 import mt09c from "../donnees/mt09c-preuves.json" with { type: "json" };
 import mt01bis from "../donnees/mt01bis-console.json" with { type: "json" };
 import st12a from "../donnees/st12a-securite.json" with { type: "json" };
+import st07a from "../donnees/st07a-transmissions.json" with { type: "json" };
+import mt02ter from "../donnees/mt02ter-connexion.json" with { type: "json" };
+import ef002 from "../donnees/ef002-programmes.json" with { type: "json" };
+import ef003 from "../donnees/ef003-procedures.json" with { type: "json" };
+import ef009 from "../donnees/ef009-formats.json" with { type: "json" };
+import ef012 from "../donnees/ef012-sources.json" with { type: "json" };
+import ef014 from "../donnees/ef014-droits.json" with { type: "json" };
+import ef020 from "../donnees/ef020-recherche.json" with { type: "json" };
+import ef027 from "../donnees/ef027-sensibilite.json" with { type: "json" };
+import mt10a from "../donnees/mt10a-modules.json" with { type: "json" };
 import st03bis from "../donnees/st03bis-expositions.json" with { type: "json" };
 import st02 from "../donnees/st02-cas.json" with { type: "json" };
 import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
@@ -389,6 +399,16 @@ exiger(st12a.demasquages > Number(st12a.seuil), "ST-12 a : plus de démasquages 
 /** ST-12 a — seuil fixé dans l'interface, démasquages répétés par l'API, événement ouvert au registre et sa fiche. */
 export const ST12A = { ...st12a, tenant: texte(st12a.tenant, "tenant") };
 
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(st07a.debut), "ST-07 a : date de début AAAA-MM-JJ");
+
+/** ST-07 a — déclencheur désigné dans l'interface ; une décision dans l'état désigné prépare une transmission en attente. */
+export const ST07A = { ...st07a, tenant: texte(st07a.tenant, "tenant") };
+
+exiger(mt02ter.pageProtegee.startsWith("/") && !mt02ter.pageProtegee.startsWith("/connexion"), "MT-02 ter : page protégée interne");
+
+/** MT-02 ter — aucune page sans session : connexion par un profil de démonstration, expiration, déconnexion. */
+export const MT02TER = { ...mt02ter, profil: texte(mt02ter.profil, "profil") };
+
 /** ST-06 — signal de regroupement, éclosion ouverte depuis le signal, cas rattaché, clôture refusée avant le dernier cas. */
 export const ST06 = { ...st06, tenant: texte(st06.tenant, "tenant") };
 
@@ -400,3 +420,60 @@ export function messageHl7(gabarit: GabaritHl7, champs: Readonly<Record<string, 
     return valeur as string;
   });
 }
+
+/* ---- Exigences fonctionnelles du devis (scénarios : docs/SQO-2627-034-L_Dossier_Analyse/04_roadmap/03_scenarios_e2e_exigences.md) ---- */
+
+/** Codes tous distincts : un même code désignerait deux valeurs du catalogue partagé. */
+function codesDistincts(valeurs: readonly { readonly code: string }[], champ: string): void {
+  exiger(new Set(valeurs.map((valeur) => valeur.code)).size === valeurs.length, `${champ} : codes en double`);
+}
+
+exiger(ef002.programmes.length >= 8, "EF-002 : les huit programmes cités par le devis");
+codesDistincts(ef002.programmes, "EF-002 programmes");
+valeursAuGabarit(ef002.patient.gabaritNam);
+
+/** EF-002 — chaque programme exigé par le devis est un programme du tenant auquel un cas peut être déclaré. */
+export const EF002 = { ...ef002, tenant: texte(ef002.tenant, "tenant") };
+
+exiger(ef003.procedures.length >= 4, "EF-003 : les quatre procédures de soins citées par le devis");
+codesDistincts(ef003.procedures, "EF-003 procédures");
+exiger(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(ef003.debut), "EF-003 : début AAAA-MM-JJThh:mm");
+
+/** EF-003 — chaque procédure de soins à risque se déclare comme exposition du patient. */
+export const EF003 = { ...ef003, tenant: texte(ef003.tenant, "tenant") };
+
+exiger(["XLSX", "DOCX", "PPTX"].every((format) => ef009.formats.some((propose) => propose.format === format)),
+  "EF-009 : Excel, Word et PowerPoint");
+
+/** EF-009 — l'extraction est remise dans chaque format de la suite Microsoft. */
+export const EF009 = { ...ef009, tenant: texte(ef009.tenant, "tenant") };
+
+codesDistincts(ef012.systemes.map((systeme) => ({ code: systeme.systeme })), "EF-012 systèmes");
+valeursAuGabarit(ef012.patient.gabaritDossier);
+
+/** EF-012 — chaque système source ADT du devis alimente le parcours du patient. */
+export const EF012 = { ...ef012, tenant: texte(ef012.tenant, "tenant"), admission: gabaritHl7(ef012.admission, "admission") };
+
+exiger(ef014.acces.every((acces) => ["GET", "POST"].includes(acces.methode) && acces.chemin.startsWith("/api/v1/")),
+  "EF-014 : accès GET ou POST vers l'API");
+
+/** EF-014 — créer, modifier et valider selon les droits accordés : refus côté serveur hors du rôle. */
+export const EF014 = { ...ef014, tenant: texte(ef014.tenant, "tenant") };
+
+exiger(ef020.autreDateNaissance !== ef020.patient.dateNaissance, "EF-020 : une autre date de naissance");
+
+/** EF-020 / EF-025 — recherche par nom et date de naissance (écran), par valeur exacte d'identifiant (API). */
+export const EF020 = { ...ef020, tenant: texte(ef020.tenant, "tenant"), patient: ef020.patient as PatientGabarit };
+
+/** EF-027 — un type d'identifiant de sensibilité élevée ne s'active qu'avec une justification (état du NAS de démonstration inchangé). */
+export const EF027 = { ...ef027, tenant: texte(ef027.tenant, "tenant") };
+
+valeursAuGabarit(mt10a.locataire.gabaritCode);
+valeursAuGabarit(mt10a.role.gabaritCode);
+exiger(mt10a.role.permissions.includes(mt10a.module.permission) && mt10a.role.permissions.includes(mt10a.moduleRequis.permission),
+  "MT-10 a : le rôle porte les permissions du module et du module requis");
+exiger(mt10a.operateur.permissions.every((permission) => permission.startsWith("plateforme.")), "MT-10 a : permissions de plateforme");
+
+/** MT-10 a — modules activables par tenant depuis la console ; refus côté serveur d'un module désactivé. */
+export const MT10A = mt10a;
+

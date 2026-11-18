@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../src/session";
 import { ADRESSE_API, jetonSujet, valeurUnique } from "../src/api";
 import { allerJusqua } from "../src/listes";
 import { verifierConformite } from "../src/conformite";

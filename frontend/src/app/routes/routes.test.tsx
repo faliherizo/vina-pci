@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { violations } from "../../test/accessibilite";
 import { AlerteMemoire } from "../../test/AlerteMemoire";
-import { rendreAvecTraductions, rendreRoute, SESSION_PLATEFORME } from "../../test/rendu";
+import { rendreAvecTraductions, rendreRoute, sessionPlateforme } from "../../test/rendu";
 import { routes } from "./routes";
 
 describe("routes", () => {
@@ -165,7 +165,7 @@ describe("frontière d'erreur de la route racine", () => {
 describe("console de la plateforme (MT-01 bis)", () => {
   it("mène un opérateur de la plateforme à la console, seule entrée de son menu (CA-1)", async () => {
     // Act
-    rendreRoute("/", { session: SESSION_PLATEFORME });
+    rendreRoute("/", { session: sessionPlateforme() });
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Tenants de la plateforme" }, { timeout: 5000 })).toBeInTheDocument();

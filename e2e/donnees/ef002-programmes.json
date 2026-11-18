@@ -1,0 +1,48 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": {
+    "code": "E2E-PROG",
+    "nom": "Hôpital E2E (programmes)"
+  },
+  "patient": {
+    "gabaritNam": "PROG########",
+    "nom": "Fictif",
+    "prenom": "Marc",
+    "dateNaissance": "1961-02-14"
+  },
+  "joursAvantDebut": 2,
+  "programmes": [
+    {
+      "code": "DACD-EF002",
+      "libelle": "Diarrhée associée au C. difficile (DACD) (EF-002)"
+    },
+    {
+      "code": "SARM-EF002",
+      "libelle": "SARM — colonisation et infection (EF-002)"
+    },
+    {
+      "code": "ERV-EF002",
+      "libelle": "ERV — colonisation et infection (EF-002)"
+    },
+    {
+      "code": "EPC-EF002",
+      "libelle": "EPC — colonisation et infection (EF-002)"
+    },
+    {
+      "code": "BACT-EF002",
+      "libelle": "Bactériémies (EF-002)"
+    },
+    {
+      "code": "INFLUENZA-EF002",
+      "libelle": "Influenza (EF-002)"
+    },
+    {
+      "code": "GASTRO-EF002",
+      "libelle": "Gastroentérite (EF-002)"
+    },
+    {
+      "code": "SYNDROMIQUE-EF002",
+      "libelle": "Surveillance syndromique (EF-002)"
+    }
+  ]
+}

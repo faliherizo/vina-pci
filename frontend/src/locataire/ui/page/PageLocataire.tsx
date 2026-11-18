@@ -2,16 +2,18 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { useApprouverDestruction, useDemanderDestruction, useReactiverLocataire, useSuspendreLocataire }
+import { useApprouverDestruction, useDefinirModules, useDemanderDestruction, useReactiverLocataire, useSuspendreLocataire }
   from "../../application/cas-utilisation/useCommandesPlateforme";
-import { useDestruction, useLocataire } from "../../application/cas-utilisation/useLecturesPlateforme";
+import { useDestruction, useLocataire, useModulesLocataire } from "../../application/cas-utilisation/useLecturesPlateforme";
 import type { Locataire } from "../../domaine/modele/Locataire";
 import { ActionsStatut } from "../composant/ActionsStatut";
 import { SectionDestruction } from "../composant/SectionDestruction";
+import { SectionModules } from "../composant/SectionModules";
 import { ModaleConfirmation } from "../modale/ModaleConfirmation";
+import { ModaleModules } from "../modale/ModaleModules";
 import { ModaleMotif } from "../modale/ModaleMotif";
 
-type Modale = "suspension" | "reactivation" | "demande" | "approbation" | null;
+type Modale = "suspension" | "reactivation" | "demande" | "approbation" | "modules" | null;
 
 /** Profil et statut d'un tenant. */
 function Profil({ locataire }: { readonly locataire: Locataire }) {
@@ -58,12 +60,14 @@ function Modales({ locataire, modale, onFermer }: { readonly locataire: Locatair
   }
 }
 
-/** Fiche d'un tenant (MT-01 bis, UI-50) : profil, suspension ou réactivation, destruction attestée. */
+/** Fiche d'un tenant (MT-01 bis, UI-50, MT-10 a, UI-54) : profil, suspension ou réactivation, destruction attestée, modules. */
 export function PageLocataire() {
   const { t } = useTranslation();
   const id = useParams()["id"] ?? "";
   const locataire = useLocataire(id);
   const destruction = useDestruction(id);
+  const modules = useModulesLocataire(id);
+  const definir = useDefinirModules(id);
   const [modale, setModale] = useState<Modale>(null);
   return (
     <main>
@@ -80,7 +84,13 @@ export function PageLocataire() {
             <SectionDestruction locataire={locataire.data} destruction={destruction.data ?? null} erreur={destruction.error}
               onDemander={() => { setModale("demande"); }} onApprouver={() => { setModale("approbation"); }} />
           )}
+          <SectionModules modules={modules.data} erreur={modules.error} onModifier={() => { setModale("modules"); }} />
           <Modales locataire={locataire.data} modale={modale} onFermer={() => { setModale(null); }} />
+          {modale === "modules" && modules.data !== undefined && (
+            <ModaleModules modules={modules.data} erreur={definir.error} enCours={definir.isPending}
+              onEnregistrer={(inactifs) => { definir.mutate(inactifs, { onSuccess: () => { setModale(null); } }); }}
+              onFermer={() => { definir.reset(); setModale(null); }} />
+          )}
         </>
       )}
     </main>

@@ -8,4 +8,6 @@ export interface FournisseurJeton {
   portee(): PorteeSession;
   /** Permissions portées par un jeton de plateforme (le serveur ignore celles d'un jeton de tenant, résolues par ses rôles). */
   permissionsPlateforme(): readonly string[];
+  /** Vrai si un jeton est présent et non expiré : sinon, aucune page de l'application n'est accessible (MT-02 ter). */
+  estOuverte(): boolean;
 }

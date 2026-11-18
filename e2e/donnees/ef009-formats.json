@@ -1,0 +1,14 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": { "code": "E2E-EXPORT", "nom": "Hôpital E2E (exports)" },
+  "patient": { "gabaritNam": "EXPO########", "nom": "Fictif", "prenom": "Louis", "dateNaissance": "1948-12-01" },
+  "joursAvantCas": 3,
+  "joursPeriode": 30,
+  "gabaritFichier": "^cas-\\d{4}-\\d{2}-\\d{2}_\\d{4}-\\d{2}-\\d{2}\\.",
+  "formats": [
+    { "format": "XLSX", "application": "Excel", "extension": "xlsx", "signature": "PK" },
+    { "format": "DOCX", "application": "Word", "extension": "docx", "signature": "PK" },
+    { "format": "PPTX", "application": "PowerPoint", "extension": "pptx", "signature": "PK" },
+    { "format": "CSV", "application": "Excel (texte)", "extension": "csv", "signature": "" }
+  ]
+}

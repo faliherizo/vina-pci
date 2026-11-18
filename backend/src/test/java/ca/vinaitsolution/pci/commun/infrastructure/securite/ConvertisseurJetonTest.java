@@ -1,6 +1,8 @@
 package ca.vinaitsolution.pci.commun.infrastructure.securite;
 
 import ca.vinaitsolution.pci.commun.application.vue.PermissionsEffectivesVue;
+import ca.vinaitsolution.pci.organisation.infrastructure.securite.ReglesAccesOrganisation;
+import ca.vinaitsolution.pci.patient.infrastructure.securite.ReglesAccesPatient;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
@@ -20,7 +22,10 @@ class ConvertisseurJetonTest {
     private static final UUID HULL = UUID.randomUUID();
     private static final PermissionsEffectivesVue RESOLUES = new PermissionsEffectivesVue(Set.of("patient.lire"),
             Map.of("organisation.lire", Set.of(HULL)));
-    private final ConvertisseurJeton convertisseur = new ConvertisseurJeton((locataire, sujet) -> RESOLUES);
+    /** Catalogue réel de deux modules ; aucun module désactivé. */
+    private static final CatalogueModules CATALOGUE = new CatalogueModules(List.of(new ReglesAccesPatient(), new ReglesAccesOrganisation()));
+    private final ConvertisseurJeton convertisseur = new ConvertisseurJeton((locataire, sujet) -> RESOLUES,
+            new FiltreModules(CATALOGUE, locataire -> Set.of()));
 
     @Test
     void doitFaireDesPermissionsResoluesLesAutoritesDUnJetonDeTenant() {
@@ -42,7 +47,7 @@ class ConvertisseurJetonTest {
     void doitRetirerToutePermissionDePlateformeResolueDUnJetonDeTenant() {
         // Arrange
         ConvertisseurJeton detourne = new ConvertisseurJeton((locataire, sujet) -> new PermissionsEffectivesVue(
-                Set.of("plateforme.locataires.administrer", "patient.lire"), Map.of()));
+                Set.of("plateforme.locataires.administrer", "patient.lire"), Map.of()), new FiltreModules(CATALOGUE, locataire -> Set.of()));
         Jwt jeton = jeton().claim("locataire", "0f3c2b1a-0000-4000-8000-00000000d3a0").build();
 
         // Act
@@ -83,5 +88,20 @@ class ConvertisseurJetonTest {
     private static Jwt.Builder jeton() {
         return Jwt.withTokenValue("jeton").header("alg", "HS256").subject("sujet")
                 .issuedAt(Instant.EPOCH).expiresAt(Instant.EPOCH.plusSeconds(60));
+    }
+
+    @Test
+    void doitRetirerLesPermissionsDUnModuleDesactivePourLeTenant() {
+        // Arrange
+        ConvertisseurJeton restreint = new ConvertisseurJeton((locataire, sujet) -> RESOLUES,
+                new FiltreModules(CATALOGUE, locataire -> Set.of("organisation")));
+        Jwt jeton = jeton().claim("locataire", "0f3c2b1a-0000-4000-8000-00000000d3a0").build();
+
+        // Act
+        AbstractAuthenticationToken authentification = restreint.convert(jeton);
+
+        // Assert
+        assertThat(authentification.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("patient.lire");
+        assertThat(authentification.getDetails()).isEqualTo(new PermissionsEffectivesVue(Set.of("patient.lire"), Map.of()));
     }
 }

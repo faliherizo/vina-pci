@@ -1,0 +1,12 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": { "code": "E2E-PROC", "nom": "Hôpital E2E (procédures de soins)" },
+  "patient": { "gabaritNam": "PROC########", "nom": "Fictive", "prenom": "Hélène", "dateNaissance": "1955-08-30" },
+  "debut": "2026-11-02T09:00",
+  "procedures": [
+    { "infection": "pneumonie sous ventilateur (PAV)", "code": "VENTILATION-EF003", "libelle": "Ventilation mécanique" },
+    { "infection": "bactériémie sur cathéter d'hémodialyse", "code": "HEMODIALYSE-EF003", "libelle": "Cathéter d'hémodialyse" },
+    { "infection": "infection urinaire sur sonde", "code": "SONDE-EF003", "libelle": "Sonde urinaire" },
+    { "infection": "infection de site opératoire (ISO)", "code": "CHIRURGIE-EF003", "libelle": "Intervention chirurgicale" }
+  ]
+}

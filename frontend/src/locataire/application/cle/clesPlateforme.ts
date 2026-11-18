@@ -4,4 +4,5 @@ export const clesPlateforme = {
   registre: (page: number) => ["plateforme", "locataires", page] as const,
   locataire: (id: string) => ["plateforme", "locataire", id] as const,
   destruction: (id: string) => ["plateforme", "destruction", id] as const,
+  modules: (id: string) => ["plateforme", "modules", id] as const,
 };

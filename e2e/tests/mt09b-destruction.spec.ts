@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../src/session";
 import { ADRESSE_API, jetonOperateur, valeurUnique } from "../src/api";
 import { MT09B } from "../src/donnees";
 

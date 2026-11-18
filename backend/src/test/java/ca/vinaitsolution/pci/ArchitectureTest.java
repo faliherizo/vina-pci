@@ -182,6 +182,29 @@ class ArchitectureTest {
                 }
             });
 
+    // La connexion de démonstration (ADR 0018) et tout émetteur de jetons n'existent qu'en développement local et en test.
+    @ArchTest
+    static final ArchRule connexionDeDemonstrationEnDeveloppementSeulement = classes()
+            .that(DescribedPredicate.describe("composent la connexion de démonstration ou émettent des jetons", classe ->
+                    (classe.getSimpleName().contains("Demonstration") && (classe.getPackageName().endsWith(".api.controller")
+                            || classe.getPackageName().endsWith(".infrastructure.config")
+                            || classe.getPackageName().endsWith(".infrastructure.securite")
+                            || classe.getPackageName().endsWith(".adaptateur")))
+                            || classe.getDirectDependenciesFromSelf().stream().anyMatch(dependance -> dependance.getTargetClass().getName()
+                            .equals("org.springframework.security.oauth2.jwt.JwtEncoder"))))
+            .should(new ArchCondition<>("être limitées aux profils local et test") {
+                @Override
+                public void check(JavaClass classe, ConditionEvents evenements) {
+                    boolean limitee = classe.tryGetAnnotationOfType(Profile.class)
+                            .map(profil -> Set.of("local", "test").containsAll(Arrays.asList(profil.value())))
+                            .orElse(false);
+                    if (!limitee) {
+                        evenements.add(SimpleConditionEvent.violated(classe, classe.getName()
+                                + " n'est pas limitée aux profils local et test"));
+                    }
+                }
+            });
+
     private static String module(JavaClass classe) {
         String reste = classe.getPackageName().substring(RACINE.length() + 1);
         int point = reste.indexOf('.');

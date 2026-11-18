@@ -22,6 +22,25 @@ pci:
   # Purge planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 b).
   retention:
     purge-active: false
+  # Distribution planifiée coupée : les tests la déclenchent eux-mêmes (ST-07 a).
+  transmission:
+    distribution-active: false
+  # Connexion de démonstration (ADR 0018) : un profil de tenant et un profil de plateforme, pour SessionDemonstrationControllerTest.
+  developpement:
+    connexion:
+      duree: PT1H
+      profils:
+        - code: tenant-test
+          sujet: demo-test
+          locataire: 0f3c2b1a-0000-4000-8000-0000000000de
+          libelles:
+            fr-CA: Utilisatrice de test
+            en-CA: Test user
+        - code: plateforme-test
+          sujet: operateur-demo-test
+          permissions-plateforme: [plateforme.locataires.lire]
+          libelles:
+            fr-CA: Opérateur de test
 
 # Journal en texte, lisible dans les rapports de test (le JSON structuré reste celui des environnements déployés).
 logging:

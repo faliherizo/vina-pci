@@ -139,6 +139,16 @@
       "nom": "Événements de sécurité",
       "chemin": "/administration/securite",
       "titre": "Événements de sécurité"
+    },
+    {
+      "nom": "Transmissions externes",
+      "chemin": "/administration/transmissions",
+      "titre": "Transmissions externes"
+    },
+    {
+      "nom": "Connexion",
+      "chemin": "/connexion",
+      "titre": "Connexion"
     }
   ]
 }

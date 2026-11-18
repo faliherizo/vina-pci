@@ -8,6 +8,8 @@ import { PlateformeGatewayHttp } from "../../locataire/infrastructure/http/Plate
 import type { PortabiliteGateway } from "../../portabilite/application/port/PortabiliteGateway";
 import { PortabiliteGatewayHttp } from "../../portabilite/infrastructure/http/PortabiliteGatewayHttp";
 import type { RetentionGateway } from "../../retention/application/port/RetentionGateway";
+import type { TransmissionGateway } from "../../transmission/application/port/TransmissionGateway";
+import { TransmissionGatewayHttp } from "../../transmission/infrastructure/http/TransmissionGatewayHttp";
 import { RetentionGatewayHttp } from "../../retention/infrastructure/http/RetentionGatewayHttp";
 import type { NotificationGateway } from "../../notification/application/port/NotificationGateway";
 import { NotificationGatewayHttp } from "../../notification/infrastructure/http/NotificationGatewayHttp";
@@ -22,9 +24,11 @@ import type { EclosionGateway } from "../../eclosion/application/port/EclosionGa
 import { EclosionGatewayHttp } from "../../eclosion/infrastructure/http/EclosionGatewayHttp";
 import type { ExpositionGateway } from "../../exposition/application/port/ExpositionGateway";
 import { ExpositionGatewayHttp } from "../../exposition/infrastructure/http/ExpositionGatewayHttp";
-import type { FournisseurJeton } from "../../commun/application/port/FournisseurJeton";
+import type { Session } from "../../commun/application/port/Session";
 import { ClientHttpFetch } from "../../commun/infrastructure/http/ClientHttpFetch";
 import type { AccesGateway } from "../../identite/application/port/AccesGateway";
+import type { ConnexionGateway } from "../../identite/application/port/ConnexionGateway";
+import { ConnexionGatewayHttp } from "../../identite/infrastructure/http/ConnexionGatewayHttp";
 import { AccesGatewayHttp } from "../../identite/infrastructure/http/AccesGatewayHttp";
 import type { IntegrationGateway } from "../../integration/application/port/IntegrationGateway";
 import { IntegrationGatewayHttp } from "../../integration/infrastructure/http/IntegrationGatewayHttp";
@@ -47,7 +51,8 @@ import { TypesIdentifiantGatewayHttp } from "../../referentiel/infrastructure/ht
 
 /** Ports dont dépend l'interface ; seule la racine de composition choisit leurs adaptateurs (normes §2, D). */
 export interface Dependances {
-  readonly session: FournisseurJeton;
+  readonly session: Session;
+  readonly connexion: ConnexionGateway;
   readonly patients: PatientGateway;
   readonly typesIdentifiant: TypesIdentifiantGateway;
   readonly organisation: OrganisationGateway;
@@ -67,12 +72,13 @@ export interface Dependances {
   readonly evenement: EvenementGateway;
   readonly notification: NotificationGateway;
   readonly retention: RetentionGateway;
+  readonly transmission: TransmissionGateway;
   readonly portabilite: PortabiliteGateway;
   readonly plateforme: PlateformeGateway;
   readonly incident: IncidentGateway;
 }
 
-export function creerDependances(session: FournisseurJeton, langue: () => string, transport: typeof fetch = fetch): Dependances {
+export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
   const http = new ClientHttpFetch(session, langue, transport);
   return {
     session,
@@ -81,6 +87,7 @@ export function creerDependances(session: FournisseurJeton, langue: () => string
     organisation: new OrganisationGatewayHttp(http),
     catalogues: new CataloguesGatewayHttp(http),
     acces: new AccesGatewayHttp(http),
+    connexion: new ConnexionGatewayHttp(http),
     integration: new IntegrationGatewayHttp(http),
     laboratoire: new LaboratoireGatewayHttp(http),
     parcours: new ParcoursGatewayHttp(http),
@@ -95,6 +102,7 @@ export function creerDependances(session: FournisseurJeton, langue: () => string
     evenement: new EvenementGatewayHttp(http),
     notification: new NotificationGatewayHttp(http),
     retention: new RetentionGatewayHttp(http),
+    transmission: new TransmissionGatewayHttp(http),
     portabilite: new PortabiliteGatewayHttp(http),
     plateforme: new PlateformeGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),

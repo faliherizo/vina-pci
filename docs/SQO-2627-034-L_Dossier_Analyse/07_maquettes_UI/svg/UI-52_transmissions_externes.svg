@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">INTEROPÉRABILITÉ</text>
+<text x="226" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">▾</text>
+<text x="28" y="126" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Flux et exceptions</text>
+<text x="28" y="160" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Laboratoire</text>
+<rect x="12" y="174" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="174" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="194" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Transmissions externes</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Interopérabilité › Transmissions externes</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Transmissions externes</text>
+<text x="288" y="156" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Les cas décidés dans l'état que vous désignez sont préparés pour la surveillance provinciale (SI-SPIN), puis distribués</text>
+<text x="288" y="176" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">avec reprise automatique. Une transmission en exception attend l'intervention d'une personne.</text>
+<rect x="288" y="196" width="1120" height="300" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="230" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Déclencheur de la transmission</text>
+<text x="312" y="254" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Choisissez l'état du workflow qui déclenche la transmission et les programmes déclarables. Sans état désigné, aucun cas n'est transmis.</text>
+<text x="312" y="288" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">État déclencheur</text>
+<rect x="312" y="298" width="420" height="44" rx="6" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="326" y="326" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Confirmé</text>
+<text x="706" y="326" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">▾</text>
+<rect x="312" y="358" width="1072" height="90" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="326" y="380" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Programmes déclarables</text>
+<rect x="326" y="396" width="24" height="24" rx="4" fill="#1f5fa8" stroke="#6b7c8f"/>
+<text x="331" y="414" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">✓</text>
+<text x="360" y="414" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">SARM</text>
+<rect x="576" y="396" width="24" height="24" rx="4" fill="#1f5fa8" stroke="#6b7c8f"/>
+<text x="581" y="414" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">✓</text>
+<text x="610" y="414" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">ERV</text>
+<rect x="826" y="396" width="24" height="24" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="860" y="414" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Gastroentérite</text>
+<rect x="1076" y="396" width="24" height="24" rx="4" fill="#1f5fa8" stroke="#6b7c8f"/>
+<text x="1081" y="414" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">✓</text>
+<text x="1110" y="414" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">C. difficile</text>
+<rect x="312" y="456" width="240" height="44" rx="6" fill="#1f5fa8"/>
+<text x="330" y="484" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Enregistrer le déclencheur</text>
+<rect x="288" y="516" width="1120" height="330" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="550" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">File des transmissions</text>
+<rect x="312" y="566" width="1072" height="36" rx="0" fill="#e8eef5"/>
+<text x="320" y="589" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Préparée le</text>
+<text x="500" y="589" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Destination</text>
+<text x="760" y="589" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Statut</text>
+<text x="900" y="589" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Tentatives</text>
+<text x="1000" y="589" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Prochain essai</text>
+<text x="1140" y="589" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Motif</text>
+<text x="320" y="628" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-11-12 20:04</text>
+<text x="500" y="628" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">SI-SPIN (surveillance provincia…</text>
+<text x="760" y="628" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">En attente</text>
+<text x="900" y="628" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">0</text>
+<text x="1000" y="628" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-11-12 21:04</text>
+<text x="1140" y="628" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Destination non configurée</text>
+<line x1="312" y1="642" x2="1384" y2="642" stroke="#d5dde6"/>
+<text x="320" y="668" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-11-12 19:41</text>
+<text x="500" y="668" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">SI-SPIN (surveillance provincia…</text>
+<text x="760" y="668" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">En exception</text>
+<text x="900" y="668" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">3</text>
+<text x="1000" y="668" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">—</text>
+<text x="1140" y="668" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Programme inconnu de la destina…</text>
+<line x1="312" y1="682" x2="1384" y2="682" stroke="#d5dde6"/>
+<text x="320" y="708" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-11-11 08:12</text>
+<text x="500" y="708" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">SI-SPIN (surveillance provincia…</text>
+<text x="760" y="708" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Transmise</text>
+<text x="900" y="708" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">1</text>
+<text x="1000" y="708" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">—</text>
+<text x="1140" y="708" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">—</text>
+<line x1="312" y1="722" x2="1384" y2="722" stroke="#d5dde6"/>
+<rect x="312" y="770" width="170" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/>
+<text x="330" y="798" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Page précédente</text>
+<text x="500" y="798" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Page 1 sur 3</text>
+<rect x="612" y="770" width="160" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/>
+<text x="630" y="798" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Page suivante</text>
+</svg>

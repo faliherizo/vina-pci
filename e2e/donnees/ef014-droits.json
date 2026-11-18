@@ -1,0 +1,57 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "approbateur": "approbateur-surveillance",
+  "acces": [
+    {
+      "action": "consulter le registre des cas",
+      "sujet": "approbateur-surveillance",
+      "methode": "GET",
+      "chemin": "/api/v1/surveillance/cas?page=1&taille=20",
+      "statut": 200
+    },
+    {
+      "action": "déclarer un cas",
+      "sujet": "approbateur-surveillance",
+      "methode": "POST",
+      "chemin": "/api/v1/surveillance/cas",
+      "statut": 403,
+      "corps": {}
+    },
+    {
+      "action": "décider d'un cas",
+      "sujet": "approbateur-surveillance",
+      "methode": "POST",
+      "chemin": "/api/v1/surveillance/cas/00000000-0000-4000-8000-0000000ef014/decisions",
+      "statut": 403,
+      "corps": {}
+    },
+    {
+      "action": "modifier le paramétrage de la surveillance",
+      "sujet": "approbateur-surveillance",
+      "methode": "POST",
+      "chemin": "/api/v1/surveillance/parametres",
+      "statut": 403,
+      "corps": {}
+    },
+    {
+      "action": "consulter un patient",
+      "sujet": "approbateur-surveillance",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/recherches",
+      "statut": 403,
+      "corps": {}
+    },
+    {
+      "action": "déclarer un cas (demande incomplète, droit accordé)",
+      "sujet": "developpeur-local",
+      "methode": "POST",
+      "chemin": "/api/v1/surveillance/cas",
+      "statut": 400,
+      "corps": {}
+    }
+  ],
+  "navigation": {
+    "lienPermis": "Registre des cas",
+    "lienRefuse": "Utilisateurs et rôles"
+  }
+}

@@ -44,3 +44,11 @@ export interface Destruction {
   readonly demandeeLe: string;
   readonly attestation: AttestationDestruction | null;
 }
+
+/** Module fonctionnel d'un tenant (MT-10 a) : code, appartenance au socle (jamais désactivable), état, modules requis. */
+export interface ModuleLocataire {
+  readonly code: string;
+  readonly estSocle: boolean;
+  readonly estActif: boolean;
+  readonly dependances: readonly string[];
+}

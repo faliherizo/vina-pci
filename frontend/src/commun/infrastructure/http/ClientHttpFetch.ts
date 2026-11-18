@@ -1,5 +1,5 @@
 import type { ClientHttp } from "../../application/port/ClientHttp";
-import type { FournisseurJeton } from "../../application/port/FournisseurJeton";
+import type { Session } from "../../application/port/Session";
 import type { FichierTelecharge } from "../../domaine/modele/FichierTelecharge";
 import { ErreurApi, type ErreurDeChamp } from "../../domaine/erreur/ErreursApi";
 
@@ -19,10 +19,15 @@ export function nomDuFichier(disposition: string | null): string {
   return simple?.[1] ?? NOM_PAR_DEFAUT;
 }
 
-/** `fetch` vers l'API : jeton porteur, langue négociée, problèmes RFC 9457 convertis en {@link ErreurApi}. */
+const NON_AUTHENTIFIE = 401;
+
+/**
+ * `fetch` vers l'API : jeton porteur d'une session ouverte seulement (un jeton expiré n'est pas envoyé), langue négociée, problèmes
+ * RFC 9457 convertis en {@link ErreurApi}. Un refus d'authentification ferme la session : la garde renvoie à la connexion (MT-02 ter).
+ */
 export class ClientHttpFetch implements ClientHttp {
   constructor(
-    private readonly session: FournisseurJeton,
+    private readonly session: Session,
     private readonly langue: () => string,
     private readonly transport: typeof fetch = fetch,
   ) {}
@@ -53,11 +58,12 @@ export class ClientHttpFetch implements ClientHttp {
     const reponse = await transport(chemin, {
       ...requete,
       headers: {
-        Authorization: `Bearer ${this.session.jeton()}`,
+        ...(this.session.estOuverte() ? { Authorization: `Bearer ${this.session.jeton()}` } : {}),
         "Accept-Language": this.langue(),
         "Content-Type": "application/json",
       },
     });
+    if (reponse.status === NON_AUTHENTIFIE) this.session.fermer("expiree");
     if (!reponse.ok) throw await ClientHttpFetch.probleme(reponse);
     return reponse;
   }

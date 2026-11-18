@@ -56,9 +56,6 @@ services:
         condition: service_healthy
     environment:
       PCI_API_AMONT: http://api:8091
-      # Secret PUBLIC du profil « local » (backend/src/main/resources/application-local.yml) : jamais ailleurs.
-      PCI_JETON_SECRET_DEVELOPPEMENT: secret-de-developpement-pci-local-non-confidentiel-32o
-      PCI_DEMO_LOCATAIRE: ${PCI_DEMO_LOCATAIRE:-0f3c2b1a-0000-4000-8000-00000000d3a0}
     ports:
       - "5182:8080"
 

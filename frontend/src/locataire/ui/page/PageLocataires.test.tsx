@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Locataire } from "../../domaine/modele/Locataire";
 import { violations } from "../../../test/accessibilite";
 import { PlateformeMemoire } from "../../../test/PlateformeMemoire";
-import { rendreRoute, SESSION_PLATEFORME } from "../../../test/rendu";
+import { rendreRoute, sessionPlateforme } from "../../../test/rendu";
 
 const tenant = (rang: number): Locataire => ({ id: `t-${String(rang)}`, code: `tenant-${String(rang)}`, nom: `Tenant ${String(rang)}`,
   languesActives: ["fr-CA"], fuseauHoraire: "America/Toronto", administrateurInitial: "admin", statut: rang === 1 ? "SUSPENDU" : "ACTIF",
@@ -16,7 +16,7 @@ describe("PageLocataires", () => {
     const plateforme = new PlateformeMemoire();
     plateforme.locataires = Array.from({ length: 21 }, (_valeur, indice) => tenant(indice + 1));
     const utilisateur = userEvent.setup();
-    const { container } = rendreRoute("/plateforme/locataires", { session: SESSION_PLATEFORME, plateforme });
+    const { container } = rendreRoute("/plateforme/locataires", { session: sessionPlateforme(), plateforme });
     await screen.findByRole("table", { name: "Tenants inscrits" }, { timeout: 5000 });
     expect(screen.getByRole("row", { name: /tenant-1 Tenant 1 Suspendu Fin du contrat signé/ })).toBeInTheDocument();
 
@@ -32,7 +32,7 @@ describe("PageLocataires", () => {
     // Arrange
     const plateforme = new PlateformeMemoire();
     const utilisateur = userEvent.setup();
-    const { container } = rendreRoute("/plateforme/locataires", { session: SESSION_PLATEFORME, plateforme });
+    const { container } = rendreRoute("/plateforme/locataires", { session: sessionPlateforme(), plateforme });
     await utilisateur.click(await screen.findByRole("button", { name: "Inscrire un tenant" }, { timeout: 5000 }));
     const modale = screen.getByRole("dialog");
     await utilisateur.type(within(modale).getByLabelText("Code"), "Invalide !");
@@ -58,7 +58,7 @@ describe("PageLocataires", () => {
   it("signale sous le groupe des langues l'absence du français", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendreRoute("/plateforme/locataires", { session: SESSION_PLATEFORME, plateforme: new PlateformeMemoire() });
+    rendreRoute("/plateforme/locataires", { session: sessionPlateforme(), plateforme: new PlateformeMemoire() });
     await utilisateur.click(await screen.findByRole("button", { name: "Inscrire un tenant" }, { timeout: 5000 }));
     const modale = screen.getByRole("dialog");
     await utilisateur.type(within(modale).getByLabelText("Code"), "cisss");
@@ -73,7 +73,7 @@ describe("PageLocataires", () => {
 
   it("annonce un registre vide", async () => {
     // Act
-    rendreRoute("/plateforme/locataires", { session: SESSION_PLATEFORME, plateforme: new PlateformeMemoire() });
+    rendreRoute("/plateforme/locataires", { session: sessionPlateforme(), plateforme: new PlateformeMemoire() });
 
     // Assert
     expect(await screen.findByText("Aucun tenant inscrit.", {}, { timeout: 5000 })).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe("PageLocataires", () => {
     plateforme.estRefuse = true;
 
     // Act
-    rendreRoute("/plateforme/locataires", { session: SESSION_PLATEFORME, plateforme });
+    rendreRoute("/plateforme/locataires", { session: sessionPlateforme(), plateforme });
 
     // Assert
     expect(await screen.findByText("Vous n'avez pas la permission pour cette action.", {}, { timeout: 5000 })).toBeInTheDocument();

@@ -1,5 +1,8 @@
 import { Link, Navigate, Outlet, useMatches, type RouteObject } from "react-router";
 import { useEstOperateurPlateforme } from "../../commun/ui/composant/useEstOperateurPlateforme";
+import { BoutonDeconnexion } from "../../commun/ui/composant/BoutonDeconnexion";
+import { GardeSession } from "../../commun/ui/composant/GardeSession";
+import { PageConnexion } from "../../identite/ui/page/PageConnexion";
 import { useTranslation } from "react-i18next";
 import { PageAlertes } from "../../alerte/ui/page/PageAlertes";
 import { PageParametresAlerte } from "../../alerte/ui/page/PageParametresAlerte";
@@ -47,6 +50,7 @@ import { PageErreurInattendue } from "../../commun/ui/page/PageErreurInattendue"
 import { PagePreuves } from "../../audit/ui/page/PagePreuves";
 import { PagePortabilite } from "../../portabilite/ui/page/PagePortabilite";
 import { PageRetention } from "../../retention/ui/page/PageRetention";
+import { PageTransmissions } from "../../transmission/ui/page/PageTransmissions";
 import { PageNotifications } from "../../notification/ui/page/PageNotifications";
 import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
 import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentifiant";
@@ -60,7 +64,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" }] },
   { cle: "eclosions", liens: [{ chemin: "/eclosions", libelle: "eclosions", permission: "eclosion.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
-    { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" }] },
+    { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
+    { chemin: "/administration/transmissions", libelle: "transmissions", permission: "transmission.administrer" }] },
   { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports", permission: "analytique.lire" }, { chemin: "/analytique/exports", libelle: "exports", permission: "analytique.lire" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" }, { chemin: "/administration/precautions", libelle: "precautions", permission: "precaution.lire" },
@@ -148,6 +153,7 @@ function Gabarit() {
           {t("application.menu")}
         </button>
         <p>{t("application.titre")}</p>
+        <BoutonDeconnexion />
       </header>
       <div className={menu.estOuvert ? "cadre" : "cadre cadre-replie"}>
         {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={groupesPermis(permissions, estPlateforme)} onNaviguer={menu.apresNavigation} />}
@@ -163,8 +169,9 @@ function Gabarit() {
 const reperes = (groupe: string, vue: string): Reperes => ({ groupe, vue });
 
 export const routes: RouteObject[] = [
+  { path: "/connexion", element: <PageConnexion />, errorElement: <PageErreurInattendue /> },
   {
-    element: <Gabarit />,
+    element: <GardeSession><Gabarit /></GardeSession>,
     errorElement: <PageErreurInattendue />,
     children: [
       { path: "/", element: <Accueil />, handle: reperes("ensemble", "tableauDeBord") },
@@ -194,6 +201,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/tableau-de-bord", element: <PageParametresTableauDeBord />, handle: reperes("administration", "tableauDeBordTenant") },
       { path: "/administration/notifications", element: <PageNotifications />, handle: reperes("administration", "notifications") },
       { path: "/administration/retention", element: <PageRetention />, handle: reperes("administration", "retention") },
+      { path: "/administration/transmissions", element: <PageTransmissions />, handle: reperes("interoperabilite", "transmissions") },
       { path: "/administration/portabilite", element: <PagePortabilite />, handle: reperes("administration", "portabilite") },
       { path: "/administration/preuves", element: <PagePreuves />, handle: reperes("administration", "preuves") },
       { path: "/administration/securite", element: <PageSecurite />, handle: reperes("administration", "securite") },

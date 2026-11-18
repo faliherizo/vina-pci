@@ -24,6 +24,11 @@ public final class LocataireSql {
             + "AND destruction IS NOT NULL";
     public static final String ENREGISTRER_DESTRUCTION = "UPDATE locataire.locataire SET destruction = CAST(:destruction AS jsonb), "
             + "modifie_le = now() WHERE locataire_id = :id";
+    /** Modules désactivés (MT-10 a), en liste séparée par des virgules (codes en minuscules seulement). */
+    public static final String MODULES_INACTIFS = "SELECT array_to_string(modules_inactifs, ',') FROM locataire.locataire "
+            + "WHERE locataire_id = :id";
+    public static final String ENREGISTRER_MODULES_INACTIFS = "UPDATE locataire.locataire SET modules_inactifs = "
+            + "string_to_array(:inactifs, ','), modifie_le = now() WHERE locataire_id = :id";
     public static final String EST_ACTIF = "SELECT motif_suspension IS NULL FROM locataire.locataire WHERE locataire_id = :id";
 
     public static final String EST_ADMINISTRATEUR_INITIAL = "SELECT administrateur_initial = :sujet FROM locataire.locataire "

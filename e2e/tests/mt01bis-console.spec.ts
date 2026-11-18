@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Browser, type Page, type TestInfo } from "../src/session";
 import { jetonOperateur, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { MT01BIS } from "../src/donnees";

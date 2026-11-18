@@ -167,6 +167,13 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/securite/evenements/{id}` | L1 | 150 ms | à mesurer (ST-12 a, fin de semaine) |
 | `POST /api/v1/securite/evenements/{id}/rubriques` | E1 | 500 ms | à mesurer (ST-12 a, fin de semaine) |
 | `POST /api/v1/securite/evenements/{id}/cloture` | E1 | 500 ms | à mesurer (ST-12 a, fin de semaine) |
+| `GET /api/v1/transmissions` | L2 | 300 ms | à mesurer (ST-07 a, fin de semaine) |
+| `GET /api/v1/transmissions/designation` | L1 | 150 ms | à mesurer (ST-07 a, fin de semaine) |
+| `POST /api/v1/transmissions/designation` | E1 | 500 ms | à mesurer (ST-07 a, fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/modules` | L1 | 150 ms | à mesurer (MT-10 a, fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/modules` | E1 | 500 ms | à mesurer (MT-10 a, fin de semaine) |
+| `GET /api/v1/developpement/profils` | L1 | 150 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |
+| `POST /api/v1/developpement/sessions` | E1 | 500 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |
 
 ### Mesures du 10 novembre 2026 (ST-13, jeu « volume » : 400 000 patients, 3 tenants)
 

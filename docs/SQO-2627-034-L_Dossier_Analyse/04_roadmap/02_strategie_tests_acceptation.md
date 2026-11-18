@@ -13,6 +13,8 @@
 10. Tests de formation et d'aptitude à l'exploitation.
 
 ## Scénarios métier minimum
+
+> Matrice détaillée exigence → scénario → spécification Playwright et données JSON : [03_scenarios_e2e_exigences.md](03_scenarios_e2e_exigences.md).
 - Résultat positif créant un cas candidat.
 - Résultat corrigé ou annulé.
 - Patient transféré vers une autre installation avec portage actif.

@@ -782,7 +782,18 @@ ST12A = plan("ST-12 a — registre des événements de sécurité et seuils de d
 ])
 
 
+ST07A = plan("ST-07 a — désignation du déclencheur et file des transmissions vers SI-SPIN", [
+    groupe("Administrateurs (déclencheur, file des transmissions)", "${__P(fils,5)}", "${__P(duree,120)}",
+           csv("Désignations et pages consultées", "st07a-designations.csv")
+           + requete("GET /api/v1/transmissions/designation", "/api/v1/transmissions/designation", "200")
+           + requete("POST /api/v1/transmissions/designation", "/api/v1/transmissions/designation", "204",
+                     '{"etatDeclencheur": "${etat}", "programmes": ["${programme}"]}')
+           + requete("GET /api/v1/transmissions", "/api/v1/transmissions?page=${page}&taille=20", "200")),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "st07a.jmx").write_text(ST07A, encoding="utf-8")
     (PLANS / "st12a.jmx").write_text(ST12A, encoding="utf-8")
     (PLANS / "mt09c.jmx").write_text(MT09C, encoding="utf-8")
     (PLANS / "mt09.jmx").write_text(MT09, encoding="utf-8")

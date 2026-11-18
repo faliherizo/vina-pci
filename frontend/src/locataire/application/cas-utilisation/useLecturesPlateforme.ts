@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import type { Destruction, Locataire, PageLocataires } from "../../domaine/modele/Locataire";
+import type { Destruction, Locataire, ModuleLocataire, PageLocataires } from "../../domaine/modele/Locataire";
 import { clesPlateforme } from "../cle/clesPlateforme";
 import { usePlateformeGateway } from "./usePlateformeGateway";
 
@@ -16,4 +16,9 @@ export function useLocataire(id: string): UseQueryResult<Locataire> {
 export function useDestruction(id: string): UseQueryResult<Destruction | null> {
   const gateway = usePlateformeGateway();
   return useQuery({ queryKey: clesPlateforme.destruction(id), queryFn: () => gateway.destruction(id) });
+}
+
+export function useModulesLocataire(id: string): UseQueryResult<readonly ModuleLocataire[]> {
+  const gateway = usePlateformeGateway();
+  return useQuery({ queryKey: clesPlateforme.modules(id), queryFn: () => gateway.modules(id) });
 }

@@ -92,3 +92,9 @@ $$;
 REVOKE ALL ON FUNCTION locataire.detruire_tenant(UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION locataire.detruire_tenant(UUID) TO ${role_application};
 --rollback DROP FUNCTION locataire.detruire_tenant(UUID);
+
+--changeset pci:locataire:005-modules
+-- MT-10 a (ADR 0019) : modules fonctionnels désactivés pour le tenant ; vide = tous actifs (aucun tenant existant ne perd de fonction).
+-- Porté par le registre des tenants, seule table de la portée plateforme (ADR 0011).
+ALTER TABLE locataire.locataire ADD COLUMN modules_inactifs TEXT[] NOT NULL DEFAULT '{}';
+--rollback ALTER TABLE locataire.locataire DROP COLUMN modules_inactifs;

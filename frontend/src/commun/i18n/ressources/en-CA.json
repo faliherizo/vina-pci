@@ -60,7 +60,9 @@
       "retour": "Back to the dashboard"
     },
     "locataires": "Platform tenants",
-    "securite": "Security events"
+    "securite": "Security events",
+    "transmissions": "External transmissions",
+    "deconnexion": "Sign out"
   },
   "commun": {
     "chargement": "Loading…",
@@ -361,7 +363,13 @@
       "incident.rubriques-invalides": "Complete the six sections: non-empty texts, period in order, consistent numbers of people.",
       "incident.rapport-requis": "Complete this part of the post-event report.",
       "incident.seuil-invalide": "Enter a threshold of 1 to 1,000 unmaskings.",
-      "incident.fenetre-invalide": "Enter a window of 1 to 1,440 minutes."
+      "incident.fenetre-invalide": "Enter a window of 1 to 1,440 minutes.",
+      "transmission.valeur-invalide": "Choose values offered by the tenant's catalogues.",
+      "transmission.programmes-trop-nombreux": "Designate at most 100 reportable programs.",
+      "identite.demonstration.profil-inconnu": "This demonstration profile no longer exists. Choose another one.",
+      "locataire.module-inconnu": "This module does not exist on the platform.",
+      "locataire.module-socle": "A core module cannot be deactivated.",
+      "locataire.module-dependance": "An active module needs a module you are deactivating: deactivate it too, or keep the required module."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1515,6 +1523,43 @@
       "decompte": "Rows destroyed per table",
       "table": "Table",
       "lignes": "Rows"
+    },
+    "modules": {
+      "titre": "Modules",
+      "explication": "Enable the modules subscribed by this tenant. A deactivated module disappears from its users' menus and its functions are refused; its data is kept and returns when it is reactivated.",
+      "tableau": "Tenant modules and their state",
+      "module": "Module",
+      "etat": "State",
+      "requiert": "Requires",
+      "actif": "Active",
+      "inactif": "Deactivated",
+      "socle": "Core, always active",
+      "modifier": "Edit modules",
+      "actifs": "Active modules",
+      "enregistrer": "Save modules"
+    },
+    "module": {
+      "alerte": "MDRO carriers and alerts",
+      "analytique": "Indicators, reports and extracts",
+      "audit": "Logs and evidence",
+      "configuration": "Dashboards and forms",
+      "eclosion": "Outbreaks",
+      "evenement": "Form-based events",
+      "exposition": "Exposures and denominators",
+      "identite": "Users and roles",
+      "incident": "Security events",
+      "integration": "HL7 interfaces (ADT)",
+      "laboratoire": "Laboratory results",
+      "notification": "Email notifications",
+      "organisation": "Facilities and units",
+      "parcours": "Regional patient journey",
+      "patient": "Patients and identifiers",
+      "portabilite": "Full data export",
+      "precaution": "Additional precautions",
+      "referentiel": "Catalogues and identifier types",
+      "retention": "Trace retention",
+      "surveillance": "Surveillance and case register",
+      "transmission": "External transmissions (SI-SPIN)"
     }
   },
   "incident": {
@@ -1578,5 +1623,51 @@
       "clore": "Close with the post-event report",
       "avertissementCloture": "Closing is final: the event can no longer be changed."
     }
+  },
+  "transmission": {
+    "titre": "External transmissions",
+    "explication": "Cases decided in the state you designate are prepared for provincial surveillance (SI-SPIN), then delivered with automatic retry. A transmission in exception awaits a person's intervention.",
+    "designation": {
+      "titre": "Transmission trigger",
+      "explication": "Choose the workflow state that triggers the transmission and the reportable programs. With no state designated, no case is transmitted.",
+      "etat": "Triggering state",
+      "aucunEtat": "None — nothing is transmitted",
+      "programmes": "Reportable programs",
+      "aucunProgramme": "No program: first designate the programs catalogue in surveillance.",
+      "enregistrer": "Save the trigger",
+      "enregistree": "Trigger saved."
+    },
+    "file": {
+      "titre": "Transmission queue",
+      "aucune": "No transmission prepared.",
+      "tableau": "Transmissions, most recent first",
+      "prepareeLe": "Prepared on",
+      "destination": "Destination",
+      "statut": "Status",
+      "tentatives": "Attempts",
+      "prochainEssai": "Next attempt",
+      "motif": "Reason"
+    },
+    "destination": {
+      "SI_SPIN": "SI-SPIN (provincial surveillance)"
+    },
+    "statut": {
+      "EN_ATTENTE": "Pending",
+      "TRANSMISE": "Transmitted",
+      "EXCEPTION": "In exception"
+    },
+    "motif": {
+      "destination-non-configuree": "Destination not configured: waiting for its configuration",
+      "destination-indisponible": "Destination unavailable: automatic retry",
+      "refus-sans-motif": "Refused without a reason"
+    }
+  },
+  "connexion": {
+    "titre": "Sign in",
+    "profils": "Demonstration users",
+    "explication": "Choose which fictitious user to sign in as. Their permissions are those of their roles in the organization.",
+    "expiree": "Your session has expired. Sign in again to continue.",
+    "deconnectee": "You are signed out.",
+    "fournisseur": "Sign-in goes through your organization's identity provider. Contact your administrator if you do not have access."
   }
 }

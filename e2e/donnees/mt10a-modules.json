@@ -1,0 +1,31 @@
+{
+  "locataire": {
+    "gabaritCode": "e2e-modules-######",
+    "nom": "Organisation E2E (modules)",
+    "languesActives": ["fr-CA"],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@modules-e2e"
+  },
+  "role": {
+    "gabaritCode": "e2e-alertes-######",
+    "nom": "Alertes (E2E)",
+    "permissions": ["alerte.lire", "surveillance.lire"]
+  },
+  "operateur": {
+    "sujet": "operatrice-modules-e2e",
+    "permissions": ["plateforme.locataires.lire", "plateforme.locataires.administrer"]
+  },
+  "module": {
+    "libelle": "Porteurs de BMR et alertes",
+    "permission": "alerte.lire",
+    "route": "/api/v1/alertes/parametres"
+  },
+  "moduleRequis": {
+    "libelle": "Surveillance et registre des cas",
+    "permission": "surveillance.lire"
+  },
+  "attendus": {
+    "desactive": "Désactivé",
+    "dependance": "Un module actif a besoin d'un module que vous désactivez : désactivez-le aussi, ou gardez le module requis."
+  }
+}

@@ -21,6 +21,8 @@ import { useIncidentGateway } from "../incident/application/cas-utilisation/useI
 import { usePlateformeGateway } from "../locataire/application/cas-utilisation/usePlateformeGateway";
 import { usePortabiliteGateway } from "../portabilite/application/cas-utilisation/usePortabiliteGateway";
 import { useRetentionGateway } from "../retention/application/cas-utilisation/useRetentionGateway";
+import { useConnexionGateway } from "../identite/application/cas-utilisation/useConnexionGateway";
+import { useTransmissionGateway } from "../transmission/application/cas-utilisation/useTransmissionGateway";
 import { useNotificationGateway } from "../notification/application/cas-utilisation/useNotificationGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 
@@ -31,7 +33,9 @@ describe("contextes de composition", () => {
     ["précautions", usePrecautionGateway], ["surveillance", useSurveillanceGateway], ["alertes", useAlerteGateway],
     ["éclosions", useEclosionGateway],
     ["expositions", useExpositionGateway], ["analytique", useAnalytiqueGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway], ["evenement", useEvenementGateway],
-    ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway]])(
+    ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
+    ["transmission", useTransmissionGateway],
+    ["connexion", useConnexionGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

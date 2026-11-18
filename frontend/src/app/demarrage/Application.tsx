@@ -4,6 +4,7 @@ import { useState, type Context, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { ContexteSession } from "../../commun/application/cas-utilisation/useSession";
 import { ContexteAcces } from "../../identite/application/cas-utilisation/useAccesGateway";
+import { ContexteConnexion } from "../../identite/application/cas-utilisation/useConnexionGateway";
 import { ContexteIntegration } from "../../integration/application/cas-utilisation/useIntegrationGateway";
 import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisation/useLaboratoireGateway";
 import { ContexteParcours } from "../../parcours/application/cas-utilisation/useParcoursGateway";
@@ -15,6 +16,7 @@ import { ContexteIncident } from "../../incident/application/cas-utilisation/use
 import { ContextePlateforme } from "../../locataire/application/cas-utilisation/usePlateformeGateway";
 import { ContextePortabilite } from "../../portabilite/application/cas-utilisation/usePortabiliteGateway";
 import { ContexteRetention } from "../../retention/application/cas-utilisation/useRetentionGateway";
+import { ContexteTransmission } from "../../transmission/application/cas-utilisation/useTransmissionGateway";
 import { ContexteNotification } from "../../notification/application/cas-utilisation/useNotificationGateway";
 import { ContexteAudit } from "../../audit/application/cas-utilisation/useAuditGateway";
 import { ContexteAnalytique } from "../../analytique/application/cas-utilisation/useAnalytiqueGateway";
@@ -43,13 +45,14 @@ function avec<T>(Contexte: Context<T | null>, valeur: T): Enveloppe {
 function enveloppes(dependances: Dependances): readonly Enveloppe[] {
   return [avec(ContexteSession, dependances.session), avec(ContextePatient, dependances.patients),
     avec(ContexteTypesIdentifiant, dependances.typesIdentifiant), avec(ContexteOrganisation, dependances.organisation),
-    avec(ContexteCatalogues, dependances.catalogues), avec(ContexteAcces, dependances.acces), avec(ContexteIntegration, dependances.integration),
+    avec(ContexteCatalogues, dependances.catalogues), avec(ContexteAcces, dependances.acces), avec(ContexteConnexion, dependances.connexion), avec(ContexteIntegration, dependances.integration),
     avec(ContexteLaboratoire, dependances.laboratoire), avec(ContexteParcours, dependances.parcours), avec(ContextePrecaution, dependances.precaution),
     avec(ContexteSurveillance, dependances.surveillance), avec(ContexteAlerte, dependances.alerte), avec(ContexteEclosion, dependances.eclosion),
     avec(ContexteExposition, dependances.exposition), avec(ContexteAnalytique, dependances.analytique), avec(ContexteAudit, dependances.audit),
     avec(ContexteConfiguration, dependances.configuration), avec(ContexteEvenement, dependances.evenement),
     avec(ContexteNotification, dependances.notification),
     avec(ContexteRetention, dependances.retention),
+    avec(ContexteTransmission, dependances.transmission),
     avec(ContextePortabilite, dependances.portabilite),
     avec(ContextePlateforme, dependances.plateforme),
     avec(ContexteIncident, dependances.incident)];

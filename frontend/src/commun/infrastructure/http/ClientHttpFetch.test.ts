@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { ErreurApi } from "../../domaine/erreur/ErreursApi";
 import { ClientHttpFetch, nomDuFichier } from "./ClientHttpFetch";
 
-const SESSION = { jeton: () => "jeton-abc", locataire: () => "tenant-a", portee: () => "locataire" as const, permissionsPlateforme: () => [] };
+import { SessionFactice } from "../../../test/SessionFactice";
+
+const SESSION = new SessionFactice({ jeton: "jeton-abc", locataire: "tenant-a", portee: "locataire", permissionsPlateforme: [] });
 
 function reponse(statut: number, corps?: unknown): Response {
   return new Response(corps === undefined ? null : JSON.stringify(corps), { status: statut });
@@ -22,6 +24,33 @@ describe("ClientHttpFetch", () => {
       method: "GET",
       headers: { Authorization: "Bearer jeton-abc", "Accept-Language": "en-CA", "Content-Type": "application/json" },
     }));
+  });
+
+  it("n'envoie aucun jeton sans session ouverte", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(200, []));
+    const fermee = new SessionFactice({ jeton: "jeton-abc", locataire: "", portee: "locataire", permissionsPlateforme: [] }, false);
+
+    // Act
+    await new ClientHttpFetch(fermee, () => "fr-CA", transport).lire("/api/v1/developpement/profils");
+
+    // Assert
+    expect(transport).toHaveBeenCalledWith("/api/v1/developpement/profils", expect.objectContaining({
+      headers: { "Accept-Language": "fr-CA", "Content-Type": "application/json" },
+    }));
+  });
+
+  it("ferme la session sur un refus d'authentification (MT-02 ter, CA-5)", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(401, { code: "commun.securite.non-authentifie" }));
+    const session = new SessionFactice({ jeton: "jeton-abc", locataire: "tenant-a", portee: "locataire", permissionsPlateforme: [] });
+
+    // Act
+    await new ClientHttpFetch(session, () => "fr-CA", transport).lire("/api/v1/x").catch(() => undefined);
+
+    // Assert
+    expect(session.estOuverte()).toBe(false);
+    expect(session.motifFermeture()).toBe("expiree");
   });
 
   it("sérialise le corps d'un envoi", async () => {

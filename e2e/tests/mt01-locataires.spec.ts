@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "../src/session";
 import { ADRESSE_API, jeton, jetonPlateforme, jetonSujet, valeurUnique } from "../src/api";
 import { MT01 } from "../src/donnees";
 

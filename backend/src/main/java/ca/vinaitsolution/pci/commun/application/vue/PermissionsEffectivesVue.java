@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -25,6 +26,13 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
     /** Permissions accordées, quelle que soit la portée : autorisent l'appel de la route. */
     public Set<String> toutesPortees() {
         return Stream.concat(toutLeTenant.stream(), parInstallation.keySet().stream()).collect(Collectors.toSet());
+    }
+
+    /** Mêmes permissions, sans celles que ce prédicat retire (ex. celles d'un module désactivé, MT-10 a), quelle que soit la portée. */
+    public PermissionsEffectivesVue sans(Predicate<String> estRetiree) {
+        return new PermissionsEffectivesVue(toutLeTenant.stream().filter(estRetiree.negate()).collect(Collectors.toSet()),
+                parInstallation.entrySet().stream().filter(entree -> !estRetiree.test(entree.getKey()))
+                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
     }
 
     /** Vide : la permission vaut pour tout le tenant ; sinon, les seules installations où elle vaut. */

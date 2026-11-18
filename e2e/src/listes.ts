@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "./session";
 
 /**
  * Restreint une liste référentielle (filtrée et paginée par dix) à l'élément cherché : le champ de filtre n'existe qu'au-delà

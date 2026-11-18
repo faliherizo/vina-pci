@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.commun.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.ResolutionPermissions;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ConvertisseurJeton;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.FiltreModules;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ReglesAcces;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -27,7 +28,12 @@ import java.util.List;
 public class ConfigurationSecurite {
 
     @Bean
-    SecurityFilterChain chaineSecurite(HttpSecurity http, List<ReglesAcces> regles, ResolutionPermissions resolution,
+    ConvertisseurJeton convertisseurJeton(ResolutionPermissions resolution, FiltreModules filtre) {
+        return new ConvertisseurJeton(resolution, filtre);
+    }
+
+    @Bean
+    SecurityFilterChain chaineSecurite(HttpSecurity http, List<ReglesAcces> regles, ConvertisseurJeton convertisseur,
                                        @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolveur)
             throws Exception {
         AuthenticationEntryPoint nonAuthentifie = (requete, reponse, exception) ->
@@ -41,7 +47,7 @@ public class ConfigurationSecurite {
                     autorisations.anyRequest().denyAll();
                 })
                 .oauth2ResourceServer(serveur -> serveur
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new ConvertisseurJeton(resolution)))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(convertisseur))
                         .authenticationEntryPoint(nonAuthentifie)
                         .accessDeniedHandler(refuse))
                 .exceptionHandling(erreurs -> erreurs.authenticationEntryPoint(nonAuthentifie).accessDeniedHandler(refuse))

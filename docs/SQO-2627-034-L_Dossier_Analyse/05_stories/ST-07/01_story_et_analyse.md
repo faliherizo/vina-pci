@@ -71,3 +71,20 @@ Synthèse et ordre de traitement : [validation des analyses](../01_validation_an
 | CA-T | La file et la désignation d'un tenant sont invisibles d'un autre. |
 
 Écran : `/administration/transmissions` (désignation, file des transmissions), UI-52.
+
+## Bilan ST-07 a (12 novembre 2026)
+- `surveillance` publie `CasDecide` (types neutres) dans la transaction de la décision ; module `transmission` : désignation du
+  déclencheur (état + programmes, identifiants validés, au plus 100 programmes, journalisée MT-05), préparation de la charge minimisée,
+  distribution planifiée tenant par tenant (`pci.transmission`, `FOR UPDATE SKIP LOCKED`, échec d'un tenant isolé et journalisé),
+  canal `SI_SPIN` déclaré **non configuré** (Q-07) : la transmission reste en attente, revue chaque heure, sans tentative comptée ;
+  reprise 2ⁿ minutes bornée à 24 h ; refus → exception motivée ; UI-52 (`/administration/transmissions`, groupe Interopérabilité).
+- Les valeurs désignables sont lues par le client sur `GET /api/v1/surveillance/parametres` : la page demande donc aussi
+  `surveillance.lire` (rôle d'administration de démonstration : les deux).
+- Corrections en chemin : l'E2E a révélé que la passerelle lisait les valeurs à la racine de la réponse au lieu de `valeurs` ;
+  assertion E2E rendue indépendante des largeurs exécutées en parallèle (recherche par cas, non par total).
+- Portes : backend `verify` vert (2 177 tests, portes JaCoCo par classe) ; frontend `verifier` vert (610 tests, 100 % des lignes) ;
+  E2E `st07a-transmissions` et `ecrans` verts aux 4 largeurs (120/120, base neuve).
+- Non exécutés (cadence) : PIT/Stryker, tir JMeter `plans/st07a.jmx` (`donnees/st07a-designations.csv`), suite E2E complète.
+- Reste bloqué : ST-07 b (format SI-SPIN / ESV2, accusés) — Q-07.
+- Correctif du 13 novembre 2026 (suite E2E complète) : la désignation affichait les états et programmes par leur seul libellé ; deux
+  programmes homonymes du catalogue devenaient indiscernables. Ils s'affichent désormais « code — libellé », comme ailleurs.

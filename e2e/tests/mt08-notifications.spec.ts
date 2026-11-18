@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../src/session";
 import { creerConnecteur, creerInstallation, creerUnite, envoyerHl7, nomUnique, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, MT08, ST01 } from "../src/donnees";
