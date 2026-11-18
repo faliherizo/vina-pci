@@ -172,6 +172,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/transmissions/designation` | E1 | 500 ms | à mesurer (ST-07 a, fin de semaine) |
 | `GET /api/v1/plateforme/locataires/{id}/modules` | L1 | 150 ms | à mesurer (MT-10 a, fin de semaine) |
 | `POST /api/v1/plateforme/locataires/{id}/modules` | E1 | 500 ms | à mesurer (MT-10 a, fin de semaine) |
+| `GET /api/v1/plateforme/offres` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |
+| `POST /api/v1/plateforme/offres` · `POST /api/v1/plateforme/offres/{id}` | E1 | 500 ms | à mesurer (MT-10 b, fin de semaine) |
+| `GET /api/v1/plateforme/modules` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/abonnement` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/abonnement` | E1 | 500 ms | à mesurer (MT-10 b, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs` (plafond de licences contrôlé) | E1 | 500 ms | à mesurer (MT-10 b : deux lectures de plus) |
 | `GET /api/v1/developpement/profils` | L1 | 150 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |
 | `POST /api/v1/developpement/sessions` | E1 | 500 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |
 

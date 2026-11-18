@@ -2,13 +2,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { useApprouverDestruction, useDefinirModules, useDemanderDestruction, useReactiverLocataire, useSuspendreLocataire }
+import { useApprouverDestruction, useAttribuerOffre, useDefinirModules, useDemanderDestruction, useReactiverLocataire, useSuspendreLocataire }
   from "../../application/cas-utilisation/useCommandesPlateforme";
-import { useDestruction, useLocataire, useModulesLocataire } from "../../application/cas-utilisation/useLecturesPlateforme";
+import { useAbonnement, useDestruction, useLocataire, useModulesLocataire } from "../../application/cas-utilisation/useLecturesPlateforme";
 import type { Locataire } from "../../domaine/modele/Locataire";
 import { ActionsStatut } from "../composant/ActionsStatut";
+import { SectionAbonnement } from "../composant/SectionAbonnement";
 import { SectionDestruction } from "../composant/SectionDestruction";
 import { SectionModules } from "../composant/SectionModules";
+import { ModaleAbonnement } from "../modale/ModaleAbonnement";
 import { ModaleConfirmation } from "../modale/ModaleConfirmation";
 import { ModaleModules } from "../modale/ModaleModules";
 import { ModaleMotif } from "../modale/ModaleMotif";
@@ -60,7 +62,27 @@ function Modales({ locataire, modale, onFermer }: { readonly locataire: Locatair
   }
 }
 
-/** Fiche d'un tenant (MT-01 bis, UI-50, MT-10 a, UI-54) : profil, suspension ou réactivation, destruction attestée, modules. */
+/** Abonnement du tenant et attribution d'une offre en modale (MT-10 b, UI-56) ; l'erreur est oubliée à la fermeture. */
+function Abonnement({ id }: { readonly id: string }) {
+  const abonnement = useAbonnement(id);
+  const attribuer = useAttribuerOffre(id);
+  const [ouverte, setOuverte] = useState(false);
+  const fermer = () => { attribuer.reset(); setOuverte(false); };
+  return (
+    <>
+      <SectionAbonnement abonnement={abonnement.data} erreur={abonnement.error} onAttribuer={() => { setOuverte(true); }} />
+      {ouverte && (
+        <ModaleAbonnement offreActuelle={abonnement.data?.offre?.id} erreur={attribuer.error} enCours={attribuer.isPending} onFermer={fermer}
+          onAttribuer={(offre) => { attribuer.mutate(offre, { onSuccess: fermer }); }} />
+      )}
+    </>
+  );
+}
+
+/**
+ * Fiche d'un tenant (MT-01 bis, UI-50, MT-10 a, UI-54, MT-10 b, UI-56) : profil, suspension ou réactivation, destruction attestée,
+ * abonnement, modules.
+ */
 export function PageLocataire() {
   const { t } = useTranslation();
   const id = useParams()["id"] ?? "";
@@ -84,6 +106,7 @@ export function PageLocataire() {
             <SectionDestruction locataire={locataire.data} destruction={destruction.data ?? null} erreur={destruction.error}
               onDemander={() => { setModale("demande"); }} onApprouver={() => { setModale("approbation"); }} />
           )}
+          <Abonnement id={id} />
           <SectionModules modules={modules.data} erreur={modules.error} onModifier={() => { setModale("modules"); }} />
           <Modales locataire={locataire.data} modale={modale} onFermer={() => { setModale(null); }} />
           {modale === "modules" && modules.data !== undefined && (

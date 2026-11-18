@@ -20,6 +20,7 @@ import ca.vinaitsolution.pci.identite.application.validator.CreerRoleValidator;
 import ca.vinaitsolution.pci.identite.domaine.entite.Role;
 import ca.vinaitsolution.pci.identite.domaine.entite.Utilisateur;
 import ca.vinaitsolution.pci.identite.domaine.exception.AttributionIntrouvable;
+import ca.vinaitsolution.pci.identite.domaine.exception.PlafondLicencesAtteint;
 import ca.vinaitsolution.pci.identite.domaine.exception.UtilisateurIntrouvable;
 import ca.vinaitsolution.pci.identite.domaine.valeur.AttributionId;
 import ca.vinaitsolution.pci.identite.domaine.valeur.RoleId;
@@ -43,8 +44,10 @@ class CommandesIdentiteTest {
     private final IdentiteMemoire memoire = new IdentiteMemoire();
     private final CreerRoleGestionnaire creationRole = new CreerRoleGestionnaire(
             new CreerRoleValidator(() -> Set.of("patient.lire", "organisation.lire")), memoire, UUID::randomUUID);
-    private final InscrireUtilisateurGestionnaire inscription = new InscrireUtilisateurGestionnaire(memoire, UUID::randomUUID);
-    private final ChangerEtatUtilisateurGestionnaire etat = new ChangerEtatUtilisateurGestionnaire(memoire);
+    private Optional<Integer> plafond = Optional.empty();
+    private final InscrireUtilisateurGestionnaire inscription = new InscrireUtilisateurGestionnaire(memoire, UUID::randomUUID,
+            tenant -> plafond);
+    private final ChangerEtatUtilisateurGestionnaire etat = new ChangerEtatUtilisateurGestionnaire(memoire, tenant -> plafond);
     private final AttribuerRoleGestionnaire attribution = new AttribuerRoleGestionnaire(
             new AttribuerRoleValidator(memoire, memoire, (tenant, installation) -> installation.equals(HULL.toString())),
             memoire, UUID::randomUUID);
@@ -102,6 +105,43 @@ class CommandesIdentiteTest {
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> inscription.traiter(commande))
                 .extracting(ValidationEchouee::erreurs).asList().extracting(erreur -> ((ErreurChamp) erreur).champ())
                 .containsExactly("sujet", "nomAffiche");
+    }
+
+    @Test
+    void doitInscrireSousLePlafondDeLicences() {
+        // Arrange
+        plafond = Optional.of(2);
+        utilisateur();
+
+        // Act
+        UtilisateurId id = inscription.traiter(new InscrireUtilisateurCommande(locataire, "mgagnon", "Marie Gagnon"));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).isPresent();
+    }
+
+    @Test
+    void doitRefuserLInscriptionAuPlafondDeLicences() {
+        // Arrange
+        plafond = Optional.of(1);
+        utilisateur();
+        InscrireUtilisateurCommande commande = new InscrireUtilisateurCommande(locataire, "mgagnon", "Marie Gagnon");
+
+        // Act & Assert
+        assertThatExceptionOfType(PlafondLicencesAtteint.class).isThrownBy(() -> inscription.traiter(commande));
+    }
+
+    @Test
+    void doitRefuserLaReactivationAuPlafondDeLicences() {
+        // Arrange
+        Utilisateur desactive = utilisateur();
+        etat.traiter(new DesactiverUtilisateurCommande(locataire, desactive.id()));
+        inscription.traiter(new InscrireUtilisateurCommande(locataire, "mgagnon", "Marie Gagnon"));
+        plafond = Optional.of(1);
+        ReactiverUtilisateurCommande commande = new ReactiverUtilisateurCommande(locataire, desactive.id());
+
+        // Act & Assert
+        assertThatExceptionOfType(PlafondLicencesAtteint.class).isThrownBy(() -> etat.traiter(commande));
     }
 
     @Test

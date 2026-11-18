@@ -13,7 +13,11 @@ public class ReglesAccesLocataire implements ReglesAcces {
     public static final String LIRE = "plateforme.locataires.lire";
     public static final String ADMINISTRER = "plateforme.locataires.administrer";
     public static final String DETRUIRE = "plateforme.locataires.detruire";
+    public static final String LIRE_OFFRES = "plateforme.offres.lire";
+    public static final String ADMINISTRER_OFFRES = "plateforme.offres.administrer";
     static final String LOCATAIRES = "/api/v1/plateforme/locataires";
+    static final String OFFRES = "/api/v1/plateforme/offres";
+    static final String MODULES = "/api/v1/plateforme/modules";
 
     @Override
     public void appliquer(
@@ -23,6 +27,11 @@ public class ReglesAccesLocataire implements ReglesAcces {
                 .hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/destruction", LOCATAIRES + "/*/modules").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/modules").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/abonnement").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/abonnement").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.GET, OFFRES, MODULES).hasAuthority(LIRE_OFFRES)
+                .requestMatchers(HttpMethod.POST, OFFRES).hasAuthority(ADMINISTRER_OFFRES)
+                .requestMatchers(HttpMethod.POST, OFFRES + "/*").hasAuthority(ADMINISTRER_OFFRES)
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/destruction", LOCATAIRES + "/*/destruction/approbation")
                 .hasAuthority(DETRUIRE);
     }

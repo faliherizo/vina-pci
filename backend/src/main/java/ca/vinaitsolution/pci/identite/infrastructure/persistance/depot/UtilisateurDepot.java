@@ -15,4 +15,6 @@ public interface UtilisateurDepot extends JpaRepository<UtilisateurJpa, UUID> {
     Optional<UtilisateurJpa> findByLocataireIdAndSujet(UUID locataireId, String sujet);
 
     Page<UtilisateurJpa> findByLocataireIdOrderBySujet(UUID locataireId, Pageable page);
+
+    long countByLocataireIdAndEstActifTrue(UUID locataireId);
 }

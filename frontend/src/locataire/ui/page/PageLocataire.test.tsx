@@ -188,5 +188,94 @@ describe("PageLocataire", () => {
     expect(await screen.findByText("Vous n'avez pas la permission pour cette action.", {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Modifier les modules" })).not.toBeInTheDocument();
   });
+
+  it("affiche l'abonnement, refuse une attribution sans offre puis attribue l'offre et ses modules (MT-10 b, CA-3, CA-5)", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    plateforme.catalogueOffres = [{ id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: ["surveillance"],
+      modulesOptionnels: ["alerte"], licencesIncluses: 2, plafondLicences: null }];
+    plateforme.licencesActives.set("t-1", 3);
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+    expect(await screen.findByText("Aucune offre : tous les modules sont permis, sans limite de licences.", {}, { timeout: 5000 }))
+      .toBeInTheDocument();
+    await utilisateur.click(screen.getByRole("button", { name: "Attribuer une offre" }));
+    const modale = screen.getByRole("dialog");
+    await utilisateur.click(await within(modale).findByRole("button", { name: "Attribuer une offre" }));
+    expect(await within(modale).findAllByText("Choisissez une offre.")).not.toHaveLength(0);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.selectOptions(within(modale).getByLabelText("Offre"), "Essentielle (essentielle)");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Attribuer une offre" }));
+
+    // Assert
+    expect(await screen.findByText("Essentielle (essentielle)")).toBeInTheDocument();
+    expect(screen.getByText("Licences en sus du quota").nextElementSibling).toHaveTextContent("1");
+    expect(screen.getByRole("row", { name: "Porteurs de BMR et alertes Désactivé Surveillance et registre des cas" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("refuse une offre dont le plafond est déjà dépassé et oublie l'erreur à la fermeture", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    plateforme.catalogueOffres = [{ id: "o-1", code: "petite", nom: "Petite", modulesInclus: [], modulesOptionnels: [], licencesIncluses: 1,
+      plafondLicences: 1 }];
+    plateforme.licencesActives.set("t-1", 3);
+    const utilisateur = userEvent.setup();
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+    await utilisateur.click(await screen.findByRole("button", { name: "Attribuer une offre" }, { timeout: 5000 }));
+    await utilisateur.selectOptions(await within(screen.getByRole("dialog")).findByLabelText("Offre"), "Petite (petite)");
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Attribuer une offre" }));
+    expect(await screen.findByText(/plus d'utilisateurs actifs que le plafond de cette offre/)).toBeInTheDocument();
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Annuler" }));
+
+    // Assert
+    await utilisateur.click(screen.getByRole("button", { name: "Attribuer une offre" }));
+    expect(screen.queryByText(/plus d'utilisateurs actifs que le plafond de cette offre/)).not.toBeInTheDocument();
+  });
+
+  it("annonce un refus de lecture des offres dans la modale d'attribution", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    plateforme.estOffresRefusees = true;
+    const utilisateur = userEvent.setup();
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Attribuer une offre" }, { timeout: 5000 }));
+
+    // Assert
+    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("annonce un refus de lecture de l'abonnement", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    plateforme.estAbonnementRefuse = true;
+
+    // Act
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+
+    // Assert
+    expect(await screen.findByText("Vous n'avez pas la permission pour cette action.", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Attribuer une offre" })).not.toBeInTheDocument();
+  });
+
+  it("affiche le plafond de l'offre souscrite", async () => {
+    // Arrange
+    const plateforme = memoire("ACTIF");
+    plateforme.catalogueOffres = [{ id: "o-1", code: "petite", nom: "Petite", modulesInclus: [], modulesOptionnels: [], licencesIncluses: 1,
+      plafondLicences: 4 }];
+    plateforme.abonnements.set("t-1", "o-1");
+
+    // Act
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+
+    // Assert
+    expect((await screen.findByText("Plafond de licences", {}, { timeout: 5000 })).nextElementSibling).toHaveTextContent("4");
+  });
 });
 

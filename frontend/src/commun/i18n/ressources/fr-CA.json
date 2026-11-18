@@ -62,7 +62,8 @@
     "locataires": "Tenants de la plateforme",
     "securite": "Événements de sécurité",
     "transmissions": "Transmissions externes",
-    "deconnexion": "Se déconnecter"
+    "deconnexion": "Se déconnecter",
+    "offres": "Offres de la plateforme"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -369,7 +370,20 @@
       "identite.demonstration.profil-inconnu": "Ce profil de démonstration n'existe plus. Choisissez-en un autre.",
       "locataire.module-inconnu": "Ce module n'existe pas sur la plateforme.",
       "locataire.module-socle": "Un module du socle ne peut pas être désactivé.",
-      "locataire.module-dependance": "Un module actif a besoin d'un module que vous désactivez : désactivez-le aussi, ou gardez le module requis."
+      "locataire.module-dependance": "Un module actif a besoin d'un module que vous désactivez : désactivez-le aussi, ou gardez le module requis.",
+      "locataire.module-hors-offre": "L'offre du tenant ne comprend pas un des modules à activer : désactivez-le, ou attribuez une offre qui le comprend.",
+      "locataire.offre.code-invalide": "Saisissez un code de 2 à 40 caractères : minuscules, chiffres et tirets.",
+      "locataire.offre.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
+      "locataire.offre.licences-invalides": "Saisissez un nombre entier de licences, zéro ou plus.",
+      "locataire.offre.plafond-invalide": "Le plafond doit être un nombre entier au moins égal aux licences incluses, ou vide.",
+      "locataire.offre.module-en-double": "Un module ne peut pas être à la fois inclus et optionnel.",
+      "locataire.offre.dependance-hors-offre": "Un module de l'offre a besoin d'un module qu'elle ne comprend pas : ajoutez le module requis.",
+      "locataire.offre.code-deja-utilise": "Ce code d'offre existe déjà : choisissez-en un autre.",
+      "locataire.offre.introuvable": "Cette offre est introuvable.",
+      "locataire.offre.en-usage": "Cette offre est attribuée à un tenant : ses modules ne changent plus. Créez une nouvelle offre.",
+      "locataire.offre.plafond-depasse": "Le tenant a plus d'utilisateurs actifs que le plafond de cette offre : désactivez-en d'abord, ou choisissez une offre plus grande.",
+      "locataire.offre.obligatoire": "Choisissez une offre.",
+      "identite.licences.plafond-atteint": "Le plafond de licences de l'offre est atteint : désactivez un utilisateur, ou demandez une offre plus grande à l'éditeur."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1560,6 +1574,43 @@
       "retention": "Rétention des traces",
       "surveillance": "Surveillance et registre des cas",
       "transmission": "Transmissions externes (SI-SPIN)"
+    },
+    "offres": {
+      "titre": "Offres de la plateforme",
+      "explication": "Composez les offres souscrites par les tenants : modules inclus dans l'abonnement, modules optionnels activables en sus, licences nommées comprises et plafond éventuel. Une licence nommée est un utilisateur actif du tenant.",
+      "tableau": "Offres du catalogue",
+      "code": "Code de l'offre",
+      "nom": "Nom de l'offre",
+      "inclus": "Modules inclus",
+      "optionnels": "Modules optionnels",
+      "licencesIncluses": "Licences incluses",
+      "plafond": "Plafond de licences",
+      "actions": "Actions",
+      "sansPlafond": "Aucun plafond",
+      "modifier": "Modifier",
+      "modifierNommee": "Modifier l'offre {{nom}}",
+      "nouvelle": "Nouvelle offre",
+      "aideCode": "Minuscules, chiffres et tirets, 2 à 40 caractères ; il ne change plus ensuite.",
+      "aidePlafond": "Laissez vide pour n'imposer aucune limite : les licences au-delà des licences incluses seront facturées en sus.",
+      "composition": "Modules de l'offre",
+      "aideComposition": "Les modules du socle sont toujours compris. Un module optionnel est activable par la console, en sus de l'abonnement. Une fois l'offre attribuée, ses modules ne changent plus.",
+      "place": {
+        "aucune": "Non compris",
+        "inclus": "Inclus",
+        "optionnel": "Optionnel"
+      },
+      "enregistrer": "Enregistrer l'offre",
+      "aucune": "Aucune offre au catalogue."
+    },
+    "abonnement": {
+      "titre": "Abonnement",
+      "offre": "Offre",
+      "aucune": "Aucune offre : tous les modules sont permis, sans limite de licences.",
+      "licencesActives": "Licences actives (utilisateurs actifs)",
+      "enSus": "Licences en sus du quota",
+      "attribuer": "Attribuer une offre",
+      "avertissement": "Les modules qui ne sont ni au socle ni inclus dans l'offre seront désactivés ; les modules optionnels s'activent ensuite dans la section Modules. L'attribution est refusée si le tenant a plus d'utilisateurs actifs que le plafond de l'offre.",
+      "choisir": "Choisir une offre"
     }
   },
   "incident": {

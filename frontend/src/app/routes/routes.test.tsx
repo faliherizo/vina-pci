@@ -163,14 +163,15 @@ describe("frontière d'erreur de la route racine", () => {
 });
 
 describe("console de la plateforme (MT-01 bis)", () => {
-  it("mène un opérateur de la plateforme à la console, seule entrée de son menu (CA-1)", async () => {
+  it("mène un opérateur de la plateforme à la console, seules entrées de son menu (CA-1, MT-10 b)", async () => {
     // Act
     rendreRoute("/", { session: sessionPlateforme() });
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Tenants de la plateforme" }, { timeout: 5000 })).toBeInTheDocument();
     const navigation = screen.getByRole("navigation", { name: "Navigation principale" });
-    expect(within(navigation).getAllByRole("link").map((lien) => lien.textContent)).toEqual(["Tenants de la plateforme"]);
+    expect(within(navigation).getAllByRole("link").map((lien) => lien.textContent)).toEqual(["Tenants de la plateforme",
+      "Offres de la plateforme"]);
   });
 
   it("n'offre pas la console à un utilisateur de tenant (CA-5)", async () => {

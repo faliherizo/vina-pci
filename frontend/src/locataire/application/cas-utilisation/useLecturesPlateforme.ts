@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import type { Destruction, Locataire, ModuleLocataire, PageLocataires } from "../../domaine/modele/Locataire";
+import type { Abonnement, Destruction, Locataire, ModuleLocataire, ModulePlateforme, Offre, PageLocataires } from "../../domaine/modele/Locataire";
 import { clesPlateforme } from "../cle/clesPlateforme";
 import { usePlateformeGateway } from "./usePlateformeGateway";
 
@@ -21,4 +21,19 @@ export function useDestruction(id: string): UseQueryResult<Destruction | null> {
 export function useModulesLocataire(id: string): UseQueryResult<readonly ModuleLocataire[]> {
   const gateway = usePlateformeGateway();
   return useQuery({ queryKey: clesPlateforme.modules(id), queryFn: () => gateway.modules(id) });
+}
+
+export function useModulesPlateforme(): UseQueryResult<readonly ModulePlateforme[]> {
+  const gateway = usePlateformeGateway();
+  return useQuery({ queryKey: clesPlateforme.modulesPlateforme(), queryFn: () => gateway.modulesPlateforme() });
+}
+
+export function useOffres(): UseQueryResult<readonly Offre[]> {
+  const gateway = usePlateformeGateway();
+  return useQuery({ queryKey: clesPlateforme.offres(), queryFn: () => gateway.offres() });
+}
+
+export function useAbonnement(id: string): UseQueryResult<Abonnement> {
+  const gateway = usePlateformeGateway();
+  return useQuery({ queryKey: clesPlateforme.abonnement(id), queryFn: () => gateway.abonnement(id) });
 }

@@ -62,7 +62,8 @@
     "locataires": "Platform tenants",
     "securite": "Security events",
     "transmissions": "External transmissions",
-    "deconnexion": "Sign out"
+    "deconnexion": "Sign out",
+    "offres": "Platform plans"
   },
   "commun": {
     "chargement": "Loading…",
@@ -369,7 +370,20 @@
       "identite.demonstration.profil-inconnu": "This demonstration profile no longer exists. Choose another one.",
       "locataire.module-inconnu": "This module does not exist on the platform.",
       "locataire.module-socle": "A core module cannot be deactivated.",
-      "locataire.module-dependance": "An active module needs a module you are deactivating: deactivate it too, or keep the required module."
+      "locataire.module-dependance": "An active module needs a module you are deactivating: deactivate it too, or keep the required module.",
+      "locataire.module-hors-offre": "The tenant's plan does not include one of the modules to enable: deactivate it, or assign a plan that includes it.",
+      "locataire.offre.code-invalide": "Enter a code of 2 to 40 characters: lowercase letters, digits and hyphens.",
+      "locataire.offre.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "locataire.offre.licences-invalides": "Enter a whole number of licences, zero or more.",
+      "locataire.offre.plafond-invalide": "The cap must be a whole number at least equal to the included licences, or empty.",
+      "locataire.offre.module-en-double": "A module cannot be both included and optional.",
+      "locataire.offre.dependance-hors-offre": "A module of the plan needs a module it does not contain: add the required module.",
+      "locataire.offre.code-deja-utilise": "This plan code already exists: choose another one.",
+      "locataire.offre.introuvable": "This plan cannot be found.",
+      "locataire.offre.en-usage": "This plan is assigned to a tenant: its modules no longer change. Create a new plan.",
+      "locataire.offre.plafond-depasse": "The tenant has more active users than this plan's cap: deactivate some first, or choose a larger plan.",
+      "locataire.offre.obligatoire": "Choose a plan.",
+      "identite.licences.plafond-atteint": "The plan's licence cap is reached: deactivate a user, or ask the vendor for a larger plan."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1560,6 +1574,43 @@
       "retention": "Trace retention",
       "surveillance": "Surveillance and case register",
       "transmission": "External transmissions (SI-SPIN)"
+    },
+    "offres": {
+      "titre": "Platform plans",
+      "explication": "Compose the plans tenants subscribe to: modules included in the subscription, optional modules that can be enabled at extra cost, included named licences and an optional cap. A named licence is an active user of the tenant.",
+      "tableau": "Plans in the catalogue",
+      "code": "Plan code",
+      "nom": "Plan name",
+      "inclus": "Included modules",
+      "optionnels": "Optional modules",
+      "licencesIncluses": "Included licences",
+      "plafond": "Licence cap",
+      "actions": "Actions",
+      "sansPlafond": "No cap",
+      "modifier": "Edit",
+      "modifierNommee": "Edit plan {{nom}}",
+      "nouvelle": "New plan",
+      "aideCode": "Lowercase letters, digits and hyphens, 2 to 40 characters; it cannot change afterwards.",
+      "aidePlafond": "Leave empty for no limit: licences beyond the included ones will be billed as extras.",
+      "composition": "Plan modules",
+      "aideComposition": "Core modules are always included. An optional module can be enabled from the console, at extra cost. Once the plan is assigned, its modules no longer change.",
+      "place": {
+        "aucune": "Not included",
+        "inclus": "Included",
+        "optionnel": "Optional"
+      },
+      "enregistrer": "Save the plan",
+      "aucune": "No plan in the catalogue."
+    },
+    "abonnement": {
+      "titre": "Subscription",
+      "offre": "Plan",
+      "aucune": "No plan: every module is allowed, with no licence limit.",
+      "licencesActives": "Active licences (active users)",
+      "enSus": "Licences above the quota",
+      "attribuer": "Assign a plan",
+      "avertissement": "Modules that are neither core nor included in the plan will be deactivated; optional modules are then enabled in the Modules section. Assignment is refused if the tenant has more active users than the plan's cap.",
+      "choisir": "Choose a plan"
     }
   },
   "incident": {

@@ -54,13 +54,30 @@ class InspectionCatalogueTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitReserverLaPorteePlateformeAuSeulRegistreDesTenants() {
+    void doitReserverLaPorteePlateformeAuRegistreDesTenantsEtAuSchemaPlateforme() {
         // Act
-        List<String> tables = proprietaire().sql("SELECT c.relname FROM pg_policy p JOIN pg_class c ON c.oid = p.polrelid "
+        List<String> tables = proprietaire().sql("SELECT n.nspname || '.' || c.relname FROM pg_policy p "
+                + "JOIN pg_class c ON c.oid = p.polrelid JOIN pg_namespace n ON n.oid = c.relnamespace "
                 + "WHERE pg_get_expr(p.polqual, p.polrelid) LIKE '%app.portee%'").query(String.class).list();
 
         // Assert
-        assertThat(tables).containsExactly("locataire");
+        assertThat(tables).contains("locataire.locataire", "plateforme.offre")
+                .allMatch(table -> table.equals("locataire.locataire") || table.startsWith("plateforme."));
+    }
+
+    @Test
+    void doitForcerLaRlsSurChaqueTableDeLEditeurEtNeJamaisYPorterDeDonneeDeTenant() {
+        // Act
+        List<Map<String, Object>> tables = proprietaire().sql("SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity, "
+                + "(SELECT count(*) FROM pg_policy p WHERE p.polrelid = c.oid AND p.polname = 'isolation_plateforme') AS politiques, "
+                + "(SELECT count(*) FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'locataire_id' AND NOT a.attisdropped) "
+                + "AS colonnes_tenant FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                + "WHERE c.relkind = 'r' AND n.nspname = 'plateforme'").query().listOfRows();
+
+        // Assert
+        assertThat(tables).isNotEmpty().allSatisfy(table -> assertThat(table)
+                .containsEntry("relrowsecurity", true).containsEntry("relforcerowsecurity", true)
+                .containsEntry("politiques", 1L).containsEntry("colonnes_tenant", 0L));
     }
 
     @Test

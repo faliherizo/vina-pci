@@ -64,7 +64,8 @@ export function sessionLocataire(): SessionFactice {
 /** Session d'un opérateur de la plateforme (ADR 0011), dotée de toutes les permissions de la console. */
 export function sessionPlateforme(): SessionFactice {
   return new SessionFactice({ jeton: "jeton-plateforme", locataire: "", portee: "plateforme",
-    permissionsPlateforme: ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire"] });
+    permissionsPlateforme: ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire",
+      "plateforme.offres.lire", "plateforme.offres.administrer"] });
 }
 
 interface Options {

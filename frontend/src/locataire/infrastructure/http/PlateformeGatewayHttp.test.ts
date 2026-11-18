@@ -68,5 +68,31 @@ describe("PlateformeGatewayHttp", () => {
     expect(modules).toEqual([{ code: "alerte", estSocle: false, estActif: true, dependances: [] }]);
     expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ inactifs: ["alerte"] });
   });
-});
 
+  it("lit les modules de la plateforme et les offres, crée et modifie une offre, lit et attribue un abonnement (MT-10 b)", async () => {
+    // Arrange
+    const offre = { id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: [], modulesOptionnels: [], licencesIncluses: 10,
+      plafondLicences: null };
+    const http = new ClientHttpFactice({
+      "/api/v1/plateforme/modules": () => [{ code: "identite", estSocle: true, dependances: [] }],
+      "/api/v1/plateforme/offres": (corps) => (corps === undefined ? [offre] : { id: "o-2" }),
+      "/api/v1/plateforme/offres/o-1": () => undefined,
+      [`${RACINE}/t-1/abonnement`]: (corps) => (corps === undefined ? { offre, licencesActives: 3 } : undefined),
+    });
+    const plateforme = new PlateformeGatewayHttp(http);
+    const contenu = { nom: "Essentielle", modulesInclus: [], modulesOptionnels: [], licencesIncluses: 12, plafondLicences: null };
+
+    // Act
+    const [modules, offres, id, abonnement] = await Promise.all([plateforme.modulesPlateforme(), plateforme.offres(),
+      plateforme.creerOffre({ ...contenu, code: "elargie" }), plateforme.abonnement("t-1"), plateforme.modifierOffre("o-1", contenu),
+      plateforme.attribuerOffre("t-1", "o-1")]);
+
+    // Assert
+    expect(modules[0]?.estSocle).toBe(true);
+    expect(offres).toEqual([offre]);
+    expect(id).toBe("o-2");
+    expect(abonnement.licencesActives).toBe(3);
+    expect(http.appels.filter((appel) => appel.corps !== undefined).map((appel) => appel.chemin)).toEqual(["/api/v1/plateforme/offres",
+      "/api/v1/plateforme/offres/o-1", `${RACINE}/t-1/abonnement`]);
+  });
+});

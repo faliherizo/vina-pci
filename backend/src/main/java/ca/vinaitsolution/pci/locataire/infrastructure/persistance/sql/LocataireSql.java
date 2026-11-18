@@ -28,7 +28,13 @@ public final class LocataireSql {
     public static final String MODULES_INACTIFS = "SELECT array_to_string(modules_inactifs, ',') FROM locataire.locataire "
             + "WHERE locataire_id = :id";
     public static final String ENREGISTRER_MODULES_INACTIFS = "UPDATE locataire.locataire SET modules_inactifs = "
-            + "string_to_array(:inactifs, ','), modifie_le = now() WHERE locataire_id = :id";
+            + "string_to_array(:inactifs, ','), offre_id = CAST(:offre AS uuid), modifie_le = now() WHERE locataire_id = :id";
+    /** Accès fonctionnel (MT-10 a, MT-10 b) : modules désactivés et offre souscrite. */
+    public static final String ACCES_FONCTIONNEL = "SELECT array_to_string(modules_inactifs, ',') AS inactifs, offre_id::text AS offre "
+            + "FROM locataire.locataire WHERE locataire_id = :id";
+    /** Plafond de licences de l'offre du tenant (MT-10 b), lu dans sa portée ; absent sans offre ou sans plafond. */
+    public static final String PLAFOND_LICENCES = "SELECT o.plafond_licences FROM locataire.locataire l "
+            + "JOIN plateforme.offre o ON o.offre_id = l.offre_id WHERE l.locataire_id = :id AND o.plafond_licences IS NOT NULL";
     public static final String EST_ACTIF = "SELECT motif_suspension IS NULL FROM locataire.locataire WHERE locataire_id = :id";
 
     public static final String EST_ADMINISTRATEUR_INITIAL = "SELECT administrateur_initial = :sujet FROM locataire.locataire "

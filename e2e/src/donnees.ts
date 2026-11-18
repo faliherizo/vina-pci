@@ -29,6 +29,7 @@ import ef014 from "../donnees/ef014-droits.json" with { type: "json" };
 import ef020 from "../donnees/ef020-recherche.json" with { type: "json" };
 import ef027 from "../donnees/ef027-sensibilite.json" with { type: "json" };
 import mt10a from "../donnees/mt10a-modules.json" with { type: "json" };
+import mt10b from "../donnees/mt10b-offres.json" with { type: "json" };
 import st03bis from "../donnees/st03bis-expositions.json" with { type: "json" };
 import st02 from "../donnees/st02-cas.json" with { type: "json" };
 import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
@@ -477,3 +478,14 @@ exiger(mt10a.operateur.permissions.every((permission) => permission.startsWith("
 /** MT-10 a — modules activables par tenant depuis la console ; refus côté serveur d'un module désactivé. */
 export const MT10A = mt10a;
 
+valeursAuGabarit(mt10b.locataire.gabaritCode);
+valeursAuGabarit(mt10b.role.gabaritCode);
+valeursAuGabarit(mt10b.offre.gabaritCode);
+valeursAuGabarit(mt10b.offrePlafonnee.gabaritCode);
+valeursAuGabarit(mt10b.nouvelUtilisateur.gabaritSujet);
+exiger(mt10b.operateur.permissions.every((permission) => permission.startsWith("plateforme.")), "MT-10 b : permissions de plateforme");
+exiger(mt10b.role.permissions.includes(mt10b.offre.optionnel.permission), "MT-10 b : le rôle porte la permission du module optionnel");
+exiger(mt10b.offrePlafonnee.plafondLicences >= mt10b.offrePlafonnee.licencesIncluses, "MT-10 b : plafond au moins égal aux licences incluses");
+
+/** MT-10 b — offres de la plateforme, attribution à un tenant, plafond de licences nommées. */
+export const MT10B = mt10b;

@@ -52,3 +52,38 @@ export interface ModuleLocataire {
   readonly estActif: boolean;
   readonly dependances: readonly string[];
 }
+
+/** Module de la plateforme (MT-10 b) : socle toujours compris, modules requis ; sert à composer une offre. */
+export interface ModulePlateforme {
+  readonly code: string;
+  readonly estSocle: boolean;
+  readonly dependances: readonly string[];
+}
+
+/** Contenu modifiable d'une offre (MT-10 b) ; plafond `null` : aucune limite ; licences `null` : non saisies. */
+export interface ContenuOffre {
+  readonly nom: string;
+  readonly modulesInclus: readonly string[];
+  readonly modulesOptionnels: readonly string[];
+  readonly licencesIncluses: number | null;
+  readonly plafondLicences: number | null;
+}
+
+export interface NouvelleOffre extends ContenuOffre {
+  readonly code: string;
+}
+
+/** Offre du catalogue de la plateforme (MT-10 b). */
+export interface Offre extends NouvelleOffre {
+  readonly id: string;
+  readonly licencesIncluses: number;
+}
+
+/** Abonnement d'un tenant (MT-10 b) : offre souscrite (`null` s'il n'en a pas) et licences nommées utilisées. */
+export interface Abonnement {
+  readonly offre: Offre | null;
+  readonly licencesActives: number;
+}
+
+/** Place d'un module dans une offre. */
+export type PlaceModule = "aucune" | "inclus" | "optionnel";

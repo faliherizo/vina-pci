@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
-import type { NouveauLocataire } from "../../domaine/modele/Locataire";
+import type { ContenuOffre, NouveauLocataire, NouvelleOffre } from "../../domaine/modele/Locataire";
 import { clesPlateforme } from "../cle/clesPlateforme";
 import { usePlateformeGateway } from "./usePlateformeGateway";
 
@@ -44,4 +44,22 @@ export function useDefinirModules(id: string): UseMutationResult<void, Error, re
   const gateway = usePlateformeGateway();
   const relire = useRelecture();
   return useMutation({ mutationFn: (inactifs: readonly string[]) => gateway.definirModules(id, inactifs), onSuccess: relire });
+}
+
+export function useCreerOffre(): UseMutationResult<string, Error, NouvelleOffre> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (nouvelle: NouvelleOffre) => gateway.creerOffre(nouvelle), onSuccess: relire });
+}
+
+export function useModifierOffre(id: string): UseMutationResult<void, Error, ContenuOffre> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (contenu: ContenuOffre) => gateway.modifierOffre(id, contenu), onSuccess: relire });
+}
+
+export function useAttribuerOffre(id: string): UseMutationResult<void, Error, string | null> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (offre: string | null) => gateway.attribuerOffre(id, offre), onSuccess: relire });
 }

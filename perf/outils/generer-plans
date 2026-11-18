@@ -803,8 +803,17 @@ MT10A = plan("MT-10 a — modules par tenant : console de la plateforme et coût
                      '{"inactifs": []}')),
 ])
 
+MT10B = plan("MT-10 b — offres de la plateforme : catalogue, modules et abonnement des tenants (lecture seule)", [
+    groupe("Opératrice de la plateforme (catalogue et abonnements des tenants de mesure)", "${__P(fils,5)}", "${__P(duree,120)}",
+           jeton_plateforme() + csv("Tenants de mesure", "mt10b-abonnements.csv")
+           + requete("GET /api/v1/plateforme/offres", "/api/v1/plateforme/offres", "200")
+           + requete("GET /api/v1/plateforme/modules", "/api/v1/plateforme/modules", "200")
+           + requete("GET /api/v1/plateforme/locataires/{id}/abonnement", LOCATAIRES + "/${locataire}/abonnement", "200")),
+])
+
 
 if __name__ == "__main__":
+    (PLANS / "mt10b.jmx").write_text(MT10B, encoding="utf-8")
     (PLANS / "mt10a.jmx").write_text(MT10A, encoding="utf-8")
     (PLANS / "st07a.jmx").write_text(ST07A, encoding="utf-8")
     (PLANS / "st12a.jmx").write_text(ST12A, encoding="utf-8")

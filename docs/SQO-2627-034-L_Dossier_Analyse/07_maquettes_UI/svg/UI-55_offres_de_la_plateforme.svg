@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">CONSOLE DE LA PLATEFORME</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Tenants de la plateforme</text>
+<rect x="12" y="146" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="146" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Offres de la plateforme</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Console de la plateforme › Offres de la plateforme</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Offres de la plateforme</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Modules inclus dans l'abonnement, modules optionnels activables en sus, licences nommées comprises et plafond éventuel (une licence = un utilisateur actif).</text>
+<rect x="288" y="172" width="160" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="304" y="199" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Nouvelle offre</text>
+<rect x="288" y="232" width="1120" height="200" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<rect x="304" y="248" width="1088" height="36" fill="#e8eef5"/>
+<text x="312" y="271" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Code</text>
+<text x="452" y="271" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Nom</text>
+<text x="612" y="271" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Modules inclus</text>
+<text x="852" y="271" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Modules optionnels</text>
+<text x="1052" y="271" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Licences</text>
+<text x="1162" y="271" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Plafond</text>
+<text x="1282" y="271" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Actions</text>
+<text x="312" y="314" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">essentielle</text>
+<text x="452" y="314" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Essentielle</text>
+<text x="612" y="314" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Surveillance, Éclosions</text>
+<text x="852" y="314" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Porteurs de BMR, Indicateurs</text>
+<text x="1052" y="314" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">50</text>
+<text x="1162" y="314" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Aucun plafond</text>
+<rect x="1282" y="290" width="100" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="1300" y="317" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Modifier</text>
+<line x1="304" y1="340" x2="1392" y2="340" stroke="#d5dde6"/>
+<text x="312" y="370" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">complete</text>
+<text x="452" y="370" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Complète</text>
+<text x="612" y="370" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Surveillance, Éclosions, Alertes…</text>
+<text x="852" y="370" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Transmissions (SI-SPIN)</text>
+<text x="1052" y="370" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">150</text>
+<text x="1162" y="370" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">200</text>
+<rect x="1282" y="346" width="100" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="1300" y="373" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Modifier</text>
+<line x1="304" y1="396" x2="1392" y2="396" stroke="#d5dde6"/>
+<rect x="288" y="452" width="1120" height="430" rx="8" fill="#ffffff" stroke="#10243a" stroke-width="2"/>
+<text x="312" y="486" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Nouvelle offre (modale &lt;dialog&gt;)</text>
+<text x="312" y="524" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Code de l'offre</text>
+<rect x="312" y="532" width="500" height="40" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="322" y="558" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">essentielle</text>
+<text x="852" y="524" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Nom de l'offre</text>
+<rect x="852" y="532" width="500" height="40" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="862" y="558" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Essentielle</text>
+<text x="312" y="596" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Licences incluses</text>
+<rect x="312" y="604" width="500" height="40" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="322" y="630" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">50</text>
+<text x="852" y="596" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Plafond de licences (vide : aucune limite)</text>
+<rect x="852" y="604" width="500" height="40" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="862" y="630" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400"></text>
+<text x="312" y="676" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Modules de l'offre — le socle est toujours compris ; une fois l'offre attribuée, ses modules ne changent plus</text>
+<text x="312" y="718" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Surveillance et registre des cas</text>
+<rect x="612" y="696" width="180" height="40" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="624" y="722" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Inclus  ▾</text>
+<text x="852" y="718" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Porteurs de BMR et alertes</text>
+<rect x="1152" y="696" width="180" height="40" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="1164" y="722" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Inclus  ▾</text>
+<text x="312" y="770" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Éclosions</text>
+<rect x="612" y="748" width="180" height="40" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="624" y="774" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Optionnel  ▾</text>
+<text x="852" y="770" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Transmissions (SI-SPIN)</text>
+<rect x="1152" y="748" width="180" height="40" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="1164" y="774" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Non compris  ▾</text>
+<text x="312" y="812" fill="#8a1c1c" font-size="13" font-family="Arial" font-weight="700">⚠ Porteurs de BMR et alertes requiert Surveillance : refus « dépendance hors offre » affiché sous le groupe si absent.</text>
+<rect x="312" y="828" width="180" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="328" y="855" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Enregistrer l'offre</text>
+<rect x="508" y="828" width="110" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="524" y="855" fill="#1d5fa8" font-size="14" font-family="Arial" font-weight="700">Annuler</text>
+</svg>

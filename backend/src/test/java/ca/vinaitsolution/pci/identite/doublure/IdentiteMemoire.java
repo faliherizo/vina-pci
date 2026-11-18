@@ -55,6 +55,12 @@ public final class IdentiteMemoire implements RoleRepository, UtilisateurReposit
     }
 
     @Override
+    public long compterActifs(LocataireId locataire) {
+        return utilisateurs.values().stream().filter(utilisateur -> utilisateur.locataire().equals(locataire))
+                .filter(Utilisateur::estActif).count();
+    }
+
+    @Override
     public Optional<Utilisateur> charger(LocataireId locataire, UtilisateurId id) {
         return Optional.ofNullable(utilisateurs.get(List.of(locataire, id))).map(IdentiteMemoire::copie);
     }

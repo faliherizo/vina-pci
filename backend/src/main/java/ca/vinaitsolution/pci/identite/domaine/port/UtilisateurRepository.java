@@ -14,4 +14,7 @@ public interface UtilisateurRepository {
     void mettreAJour(Utilisateur utilisateur);
 
     Optional<Utilisateur> charger(LocataireId locataire, UtilisateurId id);
+
+    /** Utilisateurs actifs du tenant : ses licences nommées utilisées (MT-10 b). */
+    long compterActifs(LocataireId locataire);
 }

@@ -6,7 +6,7 @@ interface Proprietes {
   readonly libelle: string;
   readonly nom: string;
   readonly erreur: unknown;
-  readonly type?: "text" | "date" | "datetime-local";
+  readonly type?: "text" | "number" | "date" | "datetime-local";
   readonly aide?: string;
   /** Valeur à l'ouverture (ex. la valeur enregistrée, lors d'une correction). */
   readonly valeurInitiale?: string;

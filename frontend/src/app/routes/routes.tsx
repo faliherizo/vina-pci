@@ -46,6 +46,7 @@ import { PageEvenementSecurite } from "../../incident/ui/page/PageEvenementSecur
 import { PageSecurite } from "../../incident/ui/page/PageSecurite";
 import { PageLocataire } from "../../locataire/ui/page/PageLocataire";
 import { PageLocataires } from "../../locataire/ui/page/PageLocataires";
+import { PageOffres } from "../../locataire/ui/page/PageOffres";
 import { PageErreurInattendue } from "../../commun/ui/page/PageErreurInattendue";
 import { PagePreuves } from "../../audit/ui/page/PagePreuves";
 import { PagePortabilite } from "../../portabilite/ui/page/PagePortabilite";
@@ -58,7 +59,8 @@ import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentif
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }] },
-  { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" }] },
+  { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
+    { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" }] },
   { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas", permission: "surveillance.lire" }, { chemin: "/administration/surveillance", libelle: "surveillance", permission: "surveillance.lire" },
     { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" }] },
@@ -208,6 +210,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/securite/:id", element: <PageEvenementSecurite />, handle: reperes("administration", "securite") },
       { path: "/plateforme/locataires", element: <PageLocataires />, handle: reperes("plateforme", "locataires") },
       { path: "/plateforme/locataires/:id", element: <PageLocataire />, handle: reperes("plateforme", "locataires") },
+      { path: "/plateforme/offres", element: <PageOffres />, handle: reperes("plateforme", "offres") },
       { path: "*", element: <PageIntrouvable /> },
     ],
   },

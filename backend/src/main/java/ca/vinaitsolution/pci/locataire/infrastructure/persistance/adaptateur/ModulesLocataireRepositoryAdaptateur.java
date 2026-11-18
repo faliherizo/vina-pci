@@ -6,17 +6,24 @@ import ca.vinaitsolution.pci.locataire.application.port.ModulesLocataireLecture;
 import ca.vinaitsolution.pci.locataire.domaine.entite.ModulesLocataire;
 import ca.vinaitsolution.pci.locataire.domaine.port.ModulesLocataireRepository;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.CodeModule;
+import ca.vinaitsolution.pci.locataire.domaine.valeur.OffreId;
 import ca.vinaitsolution.pci.locataire.infrastructure.persistance.mappeur.ListeModulesMappeur;
 import ca.vinaitsolution.pci.locataire.infrastructure.persistance.sql.LocataireSql;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Modules désactivés dans la colonne {@code modules_inactifs} du registre des tenants, en portée plateforme (ADR 0011, ADR 0019). */
+/**
+ * Accès fonctionnel dans le registre des tenants (colonnes {@code modules_inactifs} et {@code offre_id}), en portée plateforme
+ * (ADR 0011, ADR 0019, ADR 0020).
+ */
 @Repository
 public class ModulesLocataireRepositoryAdaptateur implements ModulesLocataireRepository, ModulesLocataireLecture {
 
@@ -31,8 +38,15 @@ public class ModulesLocataireRepositoryAdaptateur implements ModulesLocataireRep
     @Override
     @Transactional(readOnly = true)
     public Optional<ModulesLocataire> charger(LocataireId locataire) {
-        return inactifs(locataire).map(codes -> new ModulesLocataire(locataire,
-                codes.stream().map(CodeModule::new).collect(Collectors.toSet())));
+        portee.appliquer();
+        return jdbc.sql(LocataireSql.ACCES_FONCTIONNEL).param("id", locataire.valeur())
+                .query((ligne, rang) -> acces(locataire, ligne)).optional();
+    }
+
+    private static ModulesLocataire acces(LocataireId locataire, ResultSet ligne) throws SQLException {
+        Set<CodeModule> inactifs = ListeModulesMappeur.codes(ligne.getString("inactifs")).stream().map(CodeModule::new)
+                .collect(Collectors.toSet());
+        return new ModulesLocataire(locataire, inactifs, Optional.ofNullable(ligne.getString("offre")).map(UUID::fromString).map(OffreId::new));
     }
 
     @Override
@@ -49,6 +63,7 @@ public class ModulesLocataireRepositoryAdaptateur implements ModulesLocataireRep
         portee.appliquer();
         jdbc.sql(LocataireSql.ENREGISTRER_MODULES_INACTIFS).param("id", modules.locataire().valeur())
                 .param("inactifs", ListeModulesMappeur.liste(modules.inactifs().stream().map(CodeModule::valeur).toList()))
+                .param("offre", modules.offre().map(offre -> offre.valeur().toString()).orElse(null))
                 .update();
     }
 }

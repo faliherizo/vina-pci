@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.identite.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.pci.commun.application.port.PlafondLicences;
 import ca.vinaitsolution.pci.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.AttribuerRoleGestionnaire;
 import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.ChangerEtatUtilisateurGestionnaire;
@@ -34,13 +35,14 @@ public class ConfigurationIdentite {
 
     @Bean
     InscrireUtilisateurGestionnaire inscrireUtilisateurGestionnaire(UtilisateurRepository utilisateurs,
-                                                                    GenerateurIdentifiant generateur) {
-        return new InscrireUtilisateurGestionnaire(utilisateurs, generateur);
+                                                                    GenerateurIdentifiant generateur, PlafondLicences plafond) {
+        return new InscrireUtilisateurGestionnaire(utilisateurs, generateur, plafond);
     }
 
     @Bean
-    ChangerEtatUtilisateurGestionnaire changerEtatUtilisateurGestionnaire(UtilisateurRepository utilisateurs) {
-        return new ChangerEtatUtilisateurGestionnaire(utilisateurs);
+    ChangerEtatUtilisateurGestionnaire changerEtatUtilisateurGestionnaire(UtilisateurRepository utilisateurs,
+                                                                          PlafondLicences plafond) {
+        return new ChangerEtatUtilisateurGestionnaire(utilisateurs, plafond);
     }
 
     @Bean

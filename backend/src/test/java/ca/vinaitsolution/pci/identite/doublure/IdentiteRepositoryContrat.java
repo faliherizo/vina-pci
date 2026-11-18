@@ -82,6 +82,24 @@ public interface IdentiteRepositoryContrat {
     }
 
     @Test
+    default void doitCompterLesSeulsUtilisateursActifsDuTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        utilisateurs().ajouter(IdentiteFabrique.utilisateur(locataire, "jtremblay"));
+        Utilisateur desactive = IdentiteFabrique.utilisateur(locataire, "mgagnon");
+        utilisateurs().ajouter(desactive);
+        desactive.desactiver();
+        utilisateurs().mettreAJour(desactive);
+        utilisateurs().ajouter(IdentiteFabrique.utilisateur(new LocataireId(UUID.randomUUID()), "jtremblay"));
+
+        // Act
+        long actifs = utilisateurs().compterActifs(locataire);
+
+        // Assert
+        assertThat(actifs).isEqualTo(1);
+    }
+
+    @Test
     default void doitAjouterPuisRetirerUneAttribution() {
         // Arrange
         Attribution attribution = attribution(PorteeAttribution.toutLeTenant());

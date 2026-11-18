@@ -1,9 +1,11 @@
 import type { PlateformeGateway } from "../locataire/application/port/PlateformeGateway";
-import type { Destruction, Locataire, ModuleLocataire, NouveauLocataire, PageLocataires } from "../locataire/domaine/modele/Locataire";
+import type { Abonnement, ContenuOffre, Destruction, Locataire, ModuleLocataire, ModulePlateforme, NouveauLocataire, NouvelleOffre, Offre,
+  PageLocataires } from "../locataire/domaine/modele/Locataire";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const refus = (champ: string, code: string) => new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]);
 const regle = (code: string) => new ErreurApi(422, code, []);
+const conflit = (code: string) => new ErreurApi(409, code, []);
 
 /** Doublure de la console : registre en mémoire, mêmes refus que l'API (champ, statut, double validation). */
 export class PlateformeMemoire implements PlateformeGateway {
@@ -22,6 +24,13 @@ export class PlateformeMemoire implements PlateformeGateway {
   inactifs = new Map<string, readonly string[]>();
   /** Simule un refus de lecture des modules. */
   estModulesRefuses = false;
+  /** Catalogue des offres (MT-10 b), offre souscrite par tenant et utilisateurs actifs par tenant. */
+  catalogueOffres: Offre[] = [];
+  abonnements = new Map<string, string>();
+  licencesActives = new Map<string, number>();
+  /** Simule un refus de lecture du catalogue des offres, ou de l'abonnement d'un tenant. */
+  estOffresRefusees = false;
+  estAbonnementRefuse = false;
 
   lister(page: number): Promise<PageLocataires> {
     if (this.estRefuse) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
@@ -92,4 +101,61 @@ export class PlateformeMemoire implements PlateformeGateway {
     this.inactifs.set(id, inactifs);
     return Promise.resolve();
   }
+
+  modulesPlateforme(): Promise<readonly ModulePlateforme[]> {
+    return Promise.resolve(this.catalogueModules.map(({ code, estSocle, dependances }) => ({ code, estSocle, dependances })));
+  }
+
+  offres(): Promise<readonly Offre[]> {
+    if (this.estOffresRefusees) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    return Promise.resolve([...this.catalogueOffres]);
+  }
+
+  creerOffre(nouvelle: NouvelleOffre): Promise<string> {
+    if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(nouvelle.code)) return Promise.reject(refus("code", "locataire.offre.code-invalide"));
+    const id = `o-${String(this.catalogueOffres.length + 1)}`;
+    return this.valider(nouvelle).then(() => { this.catalogueOffres.push({ ...nouvelle, id, licencesIncluses: Number(nouvelle.licencesIncluses) }); return id; });
+  }
+
+  modifierOffre(id: string, contenu: ContenuOffre): Promise<void> {
+    const recomposee = this.catalogueOffres.some((offre) => offre.id === id && composition(offre) !== composition(contenu));
+    if (recomposee && [...this.abonnements.values()].includes(id)) return Promise.reject(conflit("locataire.offre.en-usage"));
+    return this.valider(contenu).then(() => {
+      this.catalogueOffres = this.catalogueOffres.map((offre) => (offre.id === id
+        ? { ...offre, ...contenu, licencesIncluses: Number(contenu.licencesIncluses) } : offre));
+    });
+  }
+
+  abonnement(id: string): Promise<Abonnement> {
+    if (this.estAbonnementRefuse) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    const offre = this.catalogueOffres.find((candidate) => candidate.id === this.abonnements.get(id)) ?? null;
+    return Promise.resolve({ offre, licencesActives: this.actives(id) });
+  }
+
+  attribuerOffre(id: string, offre: string | null): Promise<void> {
+    const choisie = this.catalogueOffres.find((candidate) => candidate.id === offre);
+    if (choisie === undefined) return Promise.reject(refus("offre", "locataire.offre.obligatoire"));
+    if (this.actives(id) > (choisie.plafondLicences ?? Number.POSITIVE_INFINITY)) return Promise.reject(conflit("locataire.offre.plafond-depasse"));
+    this.abonnements.set(id, choisie.id);
+    this.inactifs.set(id, this.catalogueModules.filter((module) => !module.estSocle && !choisie.modulesInclus.includes(module.code))
+      .map((module) => module.code));
+    return Promise.resolve();
+  }
+
+  private actives(id: string): number {
+    return this.licencesActives.get(id) ?? 0;
+  }
+
+  /** Même refus que l'API pour un module requis absent de l'offre (les autres refus de saisie sont vérifiés côté serveur). */
+  private valider(contenu: ContenuOffre): Promise<void> {
+    const permis = [...contenu.modulesInclus, ...contenu.modulesOptionnels];
+    const manquant = this.catalogueModules.filter((module) => permis.includes(module.code))
+      .some((module) => module.dependances.some((code) => !permis.includes(code)));
+    return manquant ? Promise.reject(refus("modulesInclus", "locataire.offre.dependance-hors-offre")) : Promise.resolve();
+  }
+}
+
+/** Composition comparable d'une offre : modules inclus puis optionnels. */
+function composition(contenu: ContenuOffre): string {
+  return `${contenu.modulesInclus.join()}|${contenu.modulesOptionnels.join()}`;
 }

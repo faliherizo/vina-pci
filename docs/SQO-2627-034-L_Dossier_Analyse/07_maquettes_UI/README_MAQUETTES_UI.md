@@ -404,6 +404,14 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-54 Section « Modules » de la fiche du tenant (état, socle, modules requis) ; modale de modification à cases, socle non modifiable, refus d'une dépendance expliqué sous la liste | `svg/UI-54_modules_du_tenant.svg` | EFT-008, C-08 | `SectionModules`, `ModaleModules`, `PageLocataire` |
+
+## Écrans UI-55 et UI-56 — offres de la plateforme et abonnement d'un tenant (MT-10 b, 18 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-55 Page « Offres de la plateforme » : catalogue (modules inclus, optionnels, licences, plafond) ; modale de création ou de modification, une liste par module hors socle (non compris, inclus, optionnel), dépendance manquante expliquée sous le groupe | `svg/UI-55_offres_de_la_plateforme.svg` | DV-p.8, C-08 | `PageOffres`, `TableauOffres`, `ModaleOffre` |
+| UI-56 Section « Abonnement » de la fiche du tenant (offre, licences actives, incluses, en sus, plafond) ; modale d'attribution avec avertissement et refus au-delà du plafond | `svg/UI-56_abonnement_du_tenant.svg` | DV-p.8, C-08 | `SectionAbonnement`, `ModaleAbonnement`, `PageLocataire` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -451,4 +459,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-54 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-56 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

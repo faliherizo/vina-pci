@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.locataire.domaine.exception.LocataireIntrouvable;
 import ca.vinaitsolution.pci.locataire.domaine.politique.PolitiqueActivationModules;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.CodeModule;
 import ca.vinaitsolution.pci.locataire.doublure.ModulesLocataireMemoire;
+import ca.vinaitsolution.pci.locataire.doublure.OffresMemoire;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -44,7 +45,7 @@ class CommandesModulesTest {
         memoire.inscrire(locataire);
 
         // Act
-        new DefinirModulesLocataireGestionnaire(CONNUS, memoire).traiter(new DefinirModulesLocataireCommande(locataire, List.of(" alerte ")));
+        new DefinirModulesLocataireGestionnaire(CONNUS, memoire, new OffresMemoire(memoire)).traiter(new DefinirModulesLocataireCommande(locataire, List.of(" alerte ")));
 
         // Assert
         assertThat(lire(locataire)).containsExactly(new ModuleLocataireVue("alerte", false, false, List.of("surveillance")),
@@ -55,7 +56,7 @@ class CommandesModulesTest {
     void doitValiderAvantDeChercherLeTenant() {
         // Arrange
         DefinirModulesLocataireCommande commande = new DefinirModulesLocataireCommande(new LocataireId(UUID.randomUUID()), List.of("identite"));
-        DefinirModulesLocataireGestionnaire definition = new DefinirModulesLocataireGestionnaire(CONNUS, memoire);
+        DefinirModulesLocataireGestionnaire definition = new DefinirModulesLocataireGestionnaire(CONNUS, memoire, new OffresMemoire(memoire));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definition.traiter(commande));
@@ -65,7 +66,7 @@ class CommandesModulesTest {
     void doitRefuserUnTenantInconnu() {
         // Arrange
         DefinirModulesLocataireCommande commande = new DefinirModulesLocataireCommande(new LocataireId(UUID.randomUUID()), null);
-        DefinirModulesLocataireGestionnaire definition = new DefinirModulesLocataireGestionnaire(CONNUS, memoire);
+        DefinirModulesLocataireGestionnaire definition = new DefinirModulesLocataireGestionnaire(CONNUS, memoire, new OffresMemoire(memoire));
 
         // Act & Assert
         assertThatExceptionOfType(LocataireIntrouvable.class).isThrownBy(() -> definition.traiter(commande));

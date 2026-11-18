@@ -53,4 +53,11 @@ public class UtilisateurRepositoryAdaptateur implements UtilisateurRepository {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndId(locataire.valeur(), id.valeur()).map(IdentitePersistanceMappeur::utilisateur);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long compterActifs(LocataireId locataire) {
+        portee.appliquer(locataire);
+        return depot.countByLocataireIdAndEstActifTrue(locataire.valeur());
+    }
 }

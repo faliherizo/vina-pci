@@ -129,6 +129,8 @@ def main():
     # MT-10 a : tenants de mesure dont l'opératrice relit et réenregistre les modules ; liste vide (aucun module retiré pendant la
     # mesure, pour ne fausser aucun autre plan).
     ecrire("mt10a-modules.csv", ["locataire"], [(f"0f3c2b1a-0000-4000-8000-0000000001f{rang % 3}",) for rang in range(30)])
+    # MT-10 b : abonnements lus sur les mêmes tenants de mesure (aucune attribution pendant la mesure : modules inchangés).
+    ecrire("mt10b-abonnements.csv", ["locataire"], [(f"0f3c2b1a-0000-4000-8000-0000000001f{rang % 3}",) for rang in range(30)])
     # ST-07 a : identifiants fictifs stables (aucune valeur de catalogue réelle : aucun cas décidé ne déclenche de transmission
     # pendant la mesure) et page de la file consultée.
     ecrire("st07a-designations.csv", ["etat", "programme", "page"], [(uuid_volume(f"ST07A-E{rang % 5}"), uuid_volume(f"ST07A-P{rang}"),

@@ -98,3 +98,37 @@ GRANT EXECUTE ON FUNCTION locataire.detruire_tenant(UUID) TO ${role_application}
 -- Porté par le registre des tenants, seule table de la portée plateforme (ADR 0011).
 ALTER TABLE locataire.locataire ADD COLUMN modules_inactifs TEXT[] NOT NULL DEFAULT '{}';
 --rollback ALTER TABLE locataire.locataire DROP COLUMN modules_inactifs;
+
+--changeset pci:locataire:006-offres
+-- MT-10 b (ADR 0020) : catalogue des offres, donnée de l'éditeur, dans le schéma plateforme (aucune donnée de tenant). Lecture et
+-- écriture en portée plateforme ; un tenant ne lit que l'offre désignée par sa ligne du registre (que sa RLS lui montre seule).
+CREATE SCHEMA IF NOT EXISTS plateforme;
+CREATE TABLE plateforme.offre (
+    offre_id           UUID         NOT NULL,
+    code               VARCHAR(40)  NOT NULL,
+    nom                VARCHAR(150) NOT NULL,
+    modules_inclus     TEXT[]       NOT NULL DEFAULT '{}',
+    modules_optionnels TEXT[]       NOT NULL DEFAULT '{}',
+    licences_incluses  INTEGER      NOT NULL,
+    plafond_licences   INTEGER,
+    cree_le            TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT offre_pk PRIMARY KEY (offre_id),
+    CONSTRAINT offre_code_uk UNIQUE (code),
+    CONSTRAINT offre_licences_ck CHECK (licences_incluses >= 0
+        AND (plafond_licences IS NULL OR plafond_licences >= licences_incluses))
+);
+ALTER TABLE locataire.locataire ADD COLUMN offre_id UUID CONSTRAINT locataire_offre_fk REFERENCES plateforme.offre (offre_id);
+ALTER TABLE plateforme.offre ENABLE ROW LEVEL SECURITY;
+ALTER TABLE plateforme.offre FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_plateforme ON plateforme.offre
+    USING (current_setting('app.portee', true) = 'plateforme'
+           OR offre_id IN (SELECT l.offre_id FROM locataire.locataire l))
+    WITH CHECK (current_setting('app.portee', true) = 'plateforme');
+GRANT USAGE ON SCHEMA plateforme TO ${role_application};
+GRANT SELECT, INSERT, UPDATE ON plateforme.offre TO ${role_application};
+--rollback ALTER TABLE locataire.locataire DROP COLUMN offre_id;
+--rollback DROP POLICY isolation_plateforme ON plateforme.offre;
+--rollback REVOKE ALL ON plateforme.offre FROM ${role_application};
+--rollback DROP TABLE plateforme.offre;
+--rollback REVOKE USAGE ON SCHEMA plateforme FROM ${role_application};
+--rollback DROP SCHEMA plateforme;

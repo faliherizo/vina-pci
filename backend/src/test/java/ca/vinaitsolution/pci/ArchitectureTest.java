@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.pci.commun.application.annotation.RegistrePlateforme;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.locataire.domaine.valeur.OffreId;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;
@@ -24,6 +25,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -39,6 +41,8 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 class ArchitectureTest {
 
     static final String RACINE = "ca.vinaitsolution.pci";
+    // ADR 0020 — identifiants des données de l'éditeur, admis à la place du tenant dans les ports du catalogue (liste nominative).
+    private static final List<Class<?>> IDENTIFIANTS_EDITEUR = List.of(OffreId.class);
     private static final String COMMUN = "commun";
     /** Ce qu'un module publie aux autres : ses ports de lecture, les vues qu'ils rendent et ses événements. */
     private static final Set<String> PAQUETS_PUBLIES = Set.of(".application.port", ".application.vue",
@@ -109,7 +113,8 @@ class ArchitectureTest {
                 @Override
                 public void check(JavaMethod methode, ConditionEvents evenements) {
                     boolean cantonnee = methode.getRawParameterTypes().stream().anyMatch(type ->
-                            type.isEquivalentTo(LocataireId.class) || type.getPackageName().endsWith(".domaine.entite"));
+                            type.isEquivalentTo(LocataireId.class) || type.getPackageName().endsWith(".domaine.entite")
+                                    || IDENTIFIANTS_EDITEUR.stream().anyMatch(type::isEquivalentTo));
                     if (!cantonnee) {
                         evenements.add(SimpleConditionEvent.violated(methode, methode.getFullName()
                                 + " ne reçoit ni LocataireId ni agrégat"));
@@ -138,6 +143,14 @@ class ArchitectureTest {
             .that().areAnnotatedWith(RegistrePlateforme.class)
             .should().resideInAPackage(RACINE + ".locataire..")
             .because("seule la console plateforme lit le registre de tous les tenants (ADR 0011)");
+
+    // ADR 0020 — les identifiants des données de l'éditeur (catalogue commercial) ne circulent que dans le module locataire.
+    @ArchTest
+    static final ArchRule identifiantsEditeurReservesAuModuleLocataire = noClasses()
+            .that().resideOutsideOfPackage(RACINE + ".locataire..")
+            .should().dependOnClassesThat(DescribedPredicate.describe("identifiant de l'éditeur",
+                    classe -> IDENTIFIANTS_EDITEUR.stream().anyMatch(classe::isEquivalentTo)))
+            .because("seule la console plateforme manipule le catalogue commercial (ADR 0020)");
 
     // ADR 0011 — la portée plateforme (visibilité de tout le registre) n'est posée que par le module locataire.
     @ArchTest
