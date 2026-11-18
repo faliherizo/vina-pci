@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Connecteur, InstallationEmettrice, PageExceptions } from "../../domaine/modele/Integration";
+import type { Connecteur, InstallationEmettrice, PageExceptions, PageLots } from "../../domaine/modele/Integration";
 import { clesIntegration } from "../cle/clesIntegration";
 import { useIntegrationGateway } from "./useIntegrationGateway";
 
@@ -26,4 +26,10 @@ export function useTypesIdentifiant(): UseQueryResult<readonly string[]> {
   const gateway = useIntegrationGateway();
   const session = useSession();
   return useQuery({ queryKey: clesIntegration.types(session.locataire()), queryFn: () => gateway.listerTypesIdentifiant() });
+}
+
+export function useLotsMigration(page: number): UseQueryResult<PageLots> {
+  const gateway = useIntegrationGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesIntegration.lots(session.locataire(), page), queryFn: () => gateway.listerLots(page) });
 }

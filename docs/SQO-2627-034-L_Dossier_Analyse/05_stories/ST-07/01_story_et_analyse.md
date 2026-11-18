@@ -88,3 +88,45 @@ Synthèse et ordre de traitement : [validation des analyses](../01_validation_an
 - Reste bloqué : ST-07 b (format SI-SPIN / ESV2, accusés) — Q-07.
 - Correctif du 13 novembre 2026 (suite E2E complète) : la désignation affichait les états et programmes par leur seul libellé ; deux
   programmes homonymes du catalogue devenaient indiscernables. Ils s'affichent désormais « code — libellé », comme ailleurs.
+
+# ST-07 b — Canal SI-SPIN : format provisoire et accusés (version de base, 18 novembre 2026)
+
+## Validation au regard du besoin
+- EF-010 et EF-011 exigent la transmission vers SI-SPIN et l'échange via ESV2. **Q-07 reste sans réponse** (contrat d'interface,
+  standards ESV2, authentification). Décision de l'éditeur (18 novembre 2026) : livrer une **version de base** fondée sur des
+  hypothèses consignées, à remplacer par le contrat officiel sans toucher à la boîte d'envoi ([ADR 0022](../../../adr/0022-canal-si-spin-provisoire.md)).
+- Hypothèses : SI-SPIN reçoit un document JSON par transmission sur une adresse HTTPS unique (configurée par l'exploitation) ; il rend
+  un **accusé synchrone** dans la réponse ; l'authentification est un jeton porteur fourni par l'exploitation (secret hors du dépôt).
+
+## Règles vérifiables
+1. Sans adresse configurée (`pci.transmission.si-spin.adresse`), le canal reste **non configuré** : comportement de ST-07 a inchangé.
+2. **Format provisoire** `pci-si-spin/0` : identifiants internes du cas, du programme, de l'installation et de l'état, date de début,
+   moment de la décision ; aucun nom ni identifiant de patient (minimisation, règle 4). Clé d'idempotence = cas et moment de la décision.
+3. **Accusés** : réponse 2xx `{"statut": "ACCEPTE"}` → acceptée ; `{"statut": "REFUSE", "motif": …}` ou réponse 4xx → **exception**
+   motivée visible dans la file (CA-3) ; 5xx, délai dépassé ou réseau indisponible → **indisponible**, reprise espacée (CA-2).
+4. Aucun contenu de transmission ni jeton dans un journal.
+
+## Critères d'acceptation (ST-07 b)
+| ID | Critère |
+|---|---|
+| CA-3 | **Étant donné** un accusé de refus, **alors** la transmission passe en exception avec le motif rendu par SI-SPIN. |
+| CA-5 | **Étant donné** un accusé d'acceptation, **alors** la transmission est acceptée et ne sera plus envoyée. |
+| CA-6 | **Étant donné** SI-SPIN en erreur serveur ou hors délai, **alors** la transmission reste en attente avec un prochain essai. |
+| CA-7 | **Étant donné** aucune adresse configurée, **alors** la transmission reste en attente sans tentative comptée (ST-07 a, CA-2 bis). |
+
+## Tests
+Unitaires de l'adaptateur contre un serveur HTTP local (accepté, refusé, 422, 503, délai, réponse illisible, sans adresse),
+distribution existante (issues du canal), E2E inchangé (destination non configurée dans la pile conteneurisée).
+
+## Bilan ST-07 b (18 novembre 2026, version de base)
+- `CanalSiSpinAdaptateur` : document `pci-si-spin/0` (identifiants internes et dates), en-têtes `Idempotency-Key` et jeton porteur ;
+  accusé 2xx `ACCEPTE` → acceptée, `REFUSE` ou 4xx → exception motivée (motif tronqué à 200 caractères), 5xx, délai, réseau, réponse
+  illisible → indisponible (reprise de ST-07 a). Sans adresse : non configurée, comme avant.
+- `ProprietesSiSpin` (`PCI_SI_SPIN_ADRESSE`, `PCI_SI_SPIN_JETON`, `PCI_SI_SPIN_DELAI`) : HTTPS exigé hors poste local, jeton masqué.
+- Tests contre un SI-SPIN simulé (12 cas, dont délai dépassé, serveur arrêté et interruption). E2E inchangé : la pile conteneurisée n'a
+  pas d'adresse SI-SPIN (transmission en attente, ST-07 a).
+- Portes (18 novembre 2026) : backend `verify` vert (2 404 tests, couverture globale, par classe et 100 % domaine tenues, OpenAPI
+  régénéré) ; frontend `verifier` vert (682 tests, 100 % des lignes, seuils par fichier tenus) ; **suite E2E complète sur base neuve :
+  516/516** aux 4 largeurs (premier passage 512/516 : un sélecteur ambigu du scénario MT-10 c, corrigé et rejoué 8/8).
+- Non exécutés (cadence) : PIT/Stryker, tirs JMeter.
+- Reste à faire avec Q-07 : contrat officiel, codes des catalogues (MT-04), accusés asynchrones ESV2 (nouvel ADR).

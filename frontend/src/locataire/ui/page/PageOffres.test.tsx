@@ -7,7 +7,7 @@ import { rendreRoute, sessionPlateforme } from "../../../test/rendu";
 import type { Offre } from "../../domaine/modele/Locataire";
 
 const ESSENTIELLE: Offre = { id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: ["surveillance"], modulesOptionnels: ["alerte"],
-  licencesIncluses: 10, plafondLicences: 15 };
+  licencesIncluses: 10, plafondLicences: 15, tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } };
 
 function memoire(offres: readonly Offre[]): PlateformeMemoire {
   const plateforme = new PlateformeMemoire();
@@ -94,4 +94,45 @@ describe("PageOffres", () => {
     // Assert
     expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toBeInTheDocument();
   });
+
+  it("refuse un tarif négatif puis enregistre le tarif d'une offre et de son module optionnel (MT-10 c, règle 1)", async () => {
+    // Arrange
+    const plateforme = memoire([ESSENTIELLE]);
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/plateforme/offres", { session: sessionPlateforme(), plateforme });
+    await utilisateur.click(await screen.findByRole("button", { name: "Tarif de l'offre Essentielle" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    await utilisateur.clear(within(modale).getByLabelText("Abonnement par mois"));
+    await utilisateur.type(within(modale).getByLabelText("Abonnement par mois"), "-5");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le tarif" }));
+    expect(await within(modale).findAllByText("Saisissez un montant positif ou nul, au cent près.")).not.toHaveLength(0);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.clear(within(modale).getByLabelText("Abonnement par mois"));
+    await utilisateur.type(within(modale).getByLabelText("Abonnement par mois"), "1250");
+    await utilisateur.clear(within(modale).getByLabelText("Prix du module optionnel « Porteurs de BMR et alertes »"));
+    await utilisateur.type(within(modale).getByLabelText("Prix du module optionnel « Porteurs de BMR et alertes »"), "99,90");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le tarif" }));
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: /1\s?250,00\s\$/ })).toBeInTheDocument();
+    expect(plateforme.catalogueOffres[0]?.tarif).toEqual({ abonnement: 1250, licenceEnSus: 0, modules: { alerte: 99.9 } });
+  });
+
+  it("n'ouvre pas la modification d'une offre sans le catalogue des modules et annonce le refus", async () => {
+    // Arrange
+    const plateforme = memoire([ESSENTIELLE]);
+    plateforme.estModulesPlateformeRefuses = true;
+    const utilisateur = userEvent.setup();
+    rendreRoute("/plateforme/offres", { session: sessionPlateforme(), plateforme });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier l'offre Essentielle" }, { timeout: 5000 }));
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });
+

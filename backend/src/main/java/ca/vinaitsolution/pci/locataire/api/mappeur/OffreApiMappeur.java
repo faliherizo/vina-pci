@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.locataire.api.mappeur;
 import ca.vinaitsolution.pci.locataire.api.dto.AbonnementReponse;
 import ca.vinaitsolution.pci.locataire.api.dto.OffreDemande;
 import ca.vinaitsolution.pci.locataire.api.dto.OffreReponse;
+import ca.vinaitsolution.pci.locataire.api.dto.TarifReponse;
 import ca.vinaitsolution.pci.locataire.application.commande.CreerOffreCommande.ContenuOffre;
 import ca.vinaitsolution.pci.locataire.application.vue.AbonnementVue;
 import ca.vinaitsolution.pci.locataire.application.vue.OffreVue;
@@ -20,7 +21,7 @@ public final class OffreApiMappeur {
 
     public static OffreReponse reponse(OffreVue vue) {
         return new OffreReponse(vue.id(), vue.code(), vue.nom(), vue.modulesInclus(), vue.modulesOptionnels(), vue.licencesIncluses(),
-                vue.plafondLicences().orElse(null));
+                vue.plafondLicences().orElse(null), new TarifReponse(vue.tarif().abonnement(), vue.tarif().licenceEnSus(), vue.tarif().modules()));
     }
 
     public static AbonnementReponse reponse(AbonnementVue vue) {

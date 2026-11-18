@@ -20,6 +20,7 @@ import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ListerOf
 import ca.vinaitsolution.pci.locataire.application.validator.OffreValidator;
 import ca.vinaitsolution.pci.locataire.application.vue.AbonnementVue;
 import ca.vinaitsolution.pci.locataire.application.vue.OffreVue;
+import ca.vinaitsolution.pci.locataire.application.vue.TarifVue;
 import ca.vinaitsolution.pci.locataire.domaine.entite.ModulesLocataire;
 import ca.vinaitsolution.pci.locataire.domaine.exception.LocataireIntrouvable;
 import ca.vinaitsolution.pci.locataire.domaine.exception.OffreEnUsage;
@@ -32,6 +33,7 @@ import ca.vinaitsolution.pci.locataire.doublure.ModulesLocataireMemoire;
 import ca.vinaitsolution.pci.locataire.doublure.OffresMemoire;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -71,7 +73,8 @@ class CommandesOffresTest {
 
         // Assert
         assertThat(new ListerOffresGestionnaire(offres).traiter(new ListerOffresRequete())).containsExactly(new OffreVue(id.valeur(),
-                "essentielle", "Offre essentielle", List.of("surveillance"), List.of("alerte"), 10, Optional.of(15)));
+                "essentielle", "Offre essentielle", List.of("surveillance"), List.of("alerte"), 10, Optional.of(15),
+                new TarifVue(new BigDecimal("0.00"), new BigDecimal("0.00"), Map.of())));
     }
 
     @Test

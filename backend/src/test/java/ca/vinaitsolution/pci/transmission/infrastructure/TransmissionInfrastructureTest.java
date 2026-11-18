@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.transmission.doublure.TransmissionMemoire;
 import ca.vinaitsolution.pci.transmission.infrastructure.canal.adaptateur.CanalSiSpinAdaptateur;
 import ca.vinaitsolution.pci.transmission.infrastructure.config.ConfigurationPlanificationTransmission;
 import ca.vinaitsolution.pci.transmission.infrastructure.planification.adaptateur.DistributionPlanifieeAdaptateur;
+import ca.vinaitsolution.pci.transmission.infrastructure.proprietes.ProprietesSiSpin;
 import ca.vinaitsolution.pci.transmission.infrastructure.proprietes.ProprietesTransmission;
 import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -62,7 +64,8 @@ class TransmissionInfrastructureTest {
     @Test
     void doitDeclarerLaDestinationSiSpinNonConfiguree() {
         // Act
-        CanalTransmission.Resultat resultat = new CanalSiSpinAdaptateur().envoyer("SI_SPIN", TransmissionFabrique.charge(UUID.randomUUID(),
+        CanalTransmission.Resultat resultat = new CanalSiSpinAdaptateur(new ProprietesSiSpin("", null, null), JsonMapper.builder().build())
+                .envoyer("SI_SPIN", TransmissionFabrique.charge(UUID.randomUUID(),
                 UUID.randomUUID()));
 
         // Assert

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Offre } from "../modele/Locataire";
-import { entierSaisi, licencesEnSus, modulesPlaces, placeDansOffre } from "./offres";
+import { entierSaisi, licencesEnSus, modulesPlaces, moisPrecedent, montantSaisi, placeDansOffre } from "./offres";
 
 const ESSENTIELLE: Offre = { id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: ["surveillance"], modulesOptionnels: ["alerte"],
-  licencesIncluses: 10, plafondLicences: 15 };
+  licencesIncluses: 10, plafondLicences: 15, tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } };
 
 describe("règles des offres", () => {
   it.each([["", null], [" 12 ", 12], ["0", 0], ["1.5", -1], ["douze", -1]])("lit la saisie « %s »", (texte, attendu) => {
@@ -41,4 +41,21 @@ describe("règles des offres", () => {
     // Assert
     expect(inclus).toEqual(["surveillance", "analytique"]);
   });
+
+  it.each([["", null], [" 12,50 ", 12.5], ["1250.00", 1250], ["douze", -1]])("lit le montant « %s »", (texte, attendu) => {
+    // Act
+    const montant = montantSaisi(texte);
+
+    // Assert
+    expect(montant).toBe(attendu);
+  });
+
+  it.each([[new Date(2026, 10, 18), "2026-10"], [new Date(2027, 0, 5), "2026-12"]])("propose le mois précédent (%#)", (date, attendu) => {
+    // Act
+    const periode = moisPrecedent(date);
+
+    // Assert
+    expect(periode).toBe(attendu);
+  });
 });
+

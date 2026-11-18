@@ -187,3 +187,10 @@ INSERT INTO identite.permission_role (locataire_id, role_id, permission)
 SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'transmission.administrer'
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
 --rollback DELETE FROM identite.permission_role WHERE permission = 'transmission.administrer';
+
+--changeset pci:identite:demo-021-migration context:demo
+-- ST-10 : le rôle d'administration fictif charge les lots de migration et consulte leurs rapports.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'integration.migrer'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'integration.migrer';

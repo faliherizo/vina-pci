@@ -208,3 +208,18 @@ utilisation, la valider puis l'exporter vers le logiciel comptable, afin que l'�
 ## Tests
 Unitaires (montants, arrondis, taxes, calcul, immuabilité), contrats de port (doublure et PostgreSQL), intégration API (calcul,
 recalcul, validation, export, refus), inspection du catalogue (`plateforme.*`), E2E `mt10c-facturation` (JSON), JMeter `mt10c` (CSV).
+
+## Bilan MT-10 c (18 novembre 2026)
+- `locataire` : `Montant`, `Taux`, `Periode`, `TarifOffre` (porté par l'offre, prix de module limité aux optionnels), `Taxe`,
+  `Prefacture` (brouillon recalculable, validée figée : `PrefactureFigee`), service pur `CalculPrefacture` ; commandes tarif, taxes,
+  calcul de période (tous les tenants actifs dotés d'une offre, par pages de 100), validation ; requêtes taxes, préfactures, export.
+- Schéma `plateforme` : colonnes de tarif de l'offre, tables `taxe` et `prefacture` (RLS forcée, portée plateforme seulement ;
+  `locataire_facture` sans `locataire_id` : pièce conservée après destruction, ADR 0021) ; changeset `locataire:007-facturation`.
+- Exports CSV (formules neutralisées) et XLSX (Apache POI), en-têtes et natures traduits ; seules les préfactures validées sont exportées.
+- Permissions `plateforme.facturation.lire` / `.administrer` ; règle ArchUnit 9 : `TaxeId` et `PrefactureId` ajoutés à la liste
+  nominative des identifiants de l'éditeur.
+- Client : page « Facturation des tenants » (UI-57 : taxes, calcul, préfactures, validation confirmée, export) et tarif d'une offre (UI-58).
+- Portes (18 novembre 2026) : backend `verify` vert (2 404 tests, couverture globale, par classe et 100 % domaine tenues, OpenAPI
+  régénéré) ; frontend `verifier` vert (682 tests, 100 % des lignes, seuils par fichier tenus) ; **suite E2E complète sur base neuve :
+  516/516** aux 4 largeurs (premier passage 512/516 : un sélecteur ambigu du scénario MT-10 c, corrigé et rejoué 8/8).
+- Non exécutés (cadence) : PIT/Stryker, tirs JMeter.

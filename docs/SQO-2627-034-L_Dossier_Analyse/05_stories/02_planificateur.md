@@ -3,7 +3,7 @@
 > Tenu à jour à chaque story terminée. Une story n'est commencée que lorsque la précédente est **terminée** au sens de la
 > définition de « terminé » (CLAUDE.md). Sources du besoin : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md),
 > [exigences fonctionnelles](../02_exigences/01_exigences_fonctionnelles.md), [non fonctionnelles](../02_exigences/02_exigences_non_fonctionnelles.md).
-> Dernière mise à jour : 12 novembre 2026.
+> Dernière mise à jour : 18 novembre 2026.
 
 ## 1. Méthode appliquée à chaque story (une à la fois, sans multi-agent)
 
@@ -49,11 +49,11 @@
 | 21 | **ST-12 a** — événements de sécurité (détection, registre, signalement) | **Livrée** (12 novembre 2026 ; seuils du tenant, six rubriques de CT-10.15.04, rapport post-événement) | ENF-028, CT SLA | [fiche](ST-12/01_story_et_analyse.md) |
 | 21 bis | **ST-12 b** — SLI par tenant (métriques étiquetées, Prometheus) | **Livrée** (12 novembre 2026 ; supervision et alertes : outil de l'exploitation) | ENF-008, ENF-009 | [fiche](ST-12/01_story_et_analyse.md) |
 | 22 | ST-07 a — boîte d'envoi des transmissions (générique) | **Livrée** (12 novembre 2026 ; destination SI-SPIN non configurée : Q-07) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
-| 22 bis | ST-07 b — format SI-SPIN / ESV2 et accusés | **Bloquée** (Q-07 : contrat SI-SPIN, ESV2) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
-| 23 | ST-10 — migration | **Bloquée** (Q-05 : extractions, volumes) | EF-013, C-04 | [fiche](ST-10/01_story_et_analyse.md) |
+| 22 bis | **ST-07 b** — canal SI-SPIN et accusés | **Livrée en version de base** (18 novembre 2026 ; format provisoire et accusé synchrone, ADR 0022 ; à réviser avec Q-07) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
+| 23 | **ST-10** — migration | **Livrée en version de base** (18 novembre 2026 ; lots HL7 rejoués dans la réception, ADR 0023 ; volumes à confirmer avec Q-05) | EF-013, C-04 | [fiche](ST-10/01_story_et_analyse.md) |
 | 24 | **MT-10 a** — modules activables par tenant | **Livrée** (17 novembre 2026 ; E2E complète à relancer sur poste libre) | EFT-008, C-08 | [fiche](MT-10/01_story_et_analyse.md) |
 | 24 bis | **MT-10 b** — offres et quotas de licences | **Livrée** (18 novembre 2026 ; licence nommée = utilisateur actif, ADR 0020) | DV-p.8, C-08 | [fiche](MT-10/01_story_et_analyse.md) |
-| 24 ter | MT-10 c — préfacturation des tenants | En cours (fiche et ADR 0021 rédigés) | EFT-008 | [fiche](MT-10/01_story_et_analyse.md) |
+| 24 ter | **MT-10 c** — préfacturation des tenants | **Livrée** (18 novembre 2026 ; utilisation relevée au calcul, ADR 0021) | EFT-008 | [fiche](MT-10/01_story_et_analyse.md) |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
 
 ## 3. Validation des analyses restantes au regard du besoin du client (11 novembre 2026)
@@ -82,8 +82,8 @@
 |---|---|---|
 | Q-01 grille A/B officielle | Rattachement final des énoncés | Exigences du Devis et du Contrat |
 | Q-04 GIC, Renal insight, Medurge | Dénominateurs ISO et hémodialyse (ST-03 bis) | Saisie manuelle des expositions |
-| Q-05 extractions historiques | ST-10 | Bloquée |
-| Q-07 SI-SPIN, ESV2 | ST-07 | Boîte d'envoi générique seulement |
+| Q-05 extractions historiques | ST-10 (volumes, forme) | Lots HL7 rejoués (ADR 0023) |
+| Q-07 SI-SPIN, ESV2 | ST-07 b (contrat, accusés asynchrones) | Format JSON provisoire, accusé synchrone (ADR 0022) |
 | Q-11 politiques de gouvernance | Durées de rétention (MT-08) | Durées configurables, aucune valeur par défaut figée |
 
 ## 5. Risques d'outillage relevés pendant le traitement

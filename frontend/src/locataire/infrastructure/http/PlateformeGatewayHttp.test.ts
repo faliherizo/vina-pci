@@ -95,4 +95,33 @@ describe("PlateformeGatewayHttp", () => {
     expect(http.appels.filter((appel) => appel.corps !== undefined).map((appel) => appel.chemin)).toEqual(["/api/v1/plateforme/offres",
       "/api/v1/plateforme/offres/o-1", `${RACINE}/t-1/abonnement`]);
   });
+
+  it("tarife une offre, gère les taxes, calcule, valide et exporte les préfactures (MT-10 c)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/plateforme/offres/o-1/tarif": () => undefined,
+      "/api/v1/plateforme/taxes": (corps) => (corps === undefined ? [{ id: "x-1", code: "TPS" }] : { id: "x-2" }),
+      "/api/v1/plateforme/taxes/x-1": () => undefined,
+      "/api/v1/plateforme/prefactures?periode=2026-11": () => [{ id: "p-1" }],
+      "/api/v1/plateforme/prefactures/calcul": () => ({ calculees: 3 }),
+      "/api/v1/plateforme/prefactures/p-1/validation": () => undefined,
+      "/api/v1/plateforme/prefactures/export?periode=2026-11&format=csv": () => "csv",
+    });
+    const plateforme = new PlateformeGatewayHttp(http);
+    const taxe = { libelle: "TPS", taux: 5, ordre: 1, estActive: true };
+
+    // Act
+    const [, taxes, id, , prefactures, calculees, , fichier] = await Promise.all([
+      plateforme.definirTarif("o-1", { abonnement: 1000, licenceEnSus: 10, modules: {} }), plateforme.taxes(),
+      plateforme.creerTaxe({ ...taxe, code: "TPS" }), plateforme.modifierTaxe("x-1", taxe), plateforme.prefactures("2026-11"),
+      plateforme.calculerPrefactures("2026-11"), plateforme.validerPrefacture("p-1"), plateforme.exporterPrefactures("2026-11", "csv")]);
+
+    // Assert
+    expect(taxes).toHaveLength(1);
+    expect(id).toBe("x-2");
+    expect(prefactures[0]?.id).toBe("p-1");
+    expect(calculees).toBe(3);
+    expect(fichier.nom).toBe("export?periode=2026-11&format=csv");
+  });
 });
+

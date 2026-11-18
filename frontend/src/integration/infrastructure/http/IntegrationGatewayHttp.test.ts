@@ -72,4 +72,24 @@ describe("IntegrationGatewayHttp", () => {
     expect(page).toEqual({ elements: [{ id: "m", connecteurId: "c", controle: "M1", evenement: "A01",
       motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z" }], page: 2, totalPages: 2, total: 21 });
   });
+
+  it("charge un lot de migration et lit l'historique des rapports (ST-10)", async () => {
+    // Arrange
+    const rapport = { id: "l-1", connecteur: "C", chargeLe: "2026-11-18T13:00:00Z", lus: 2, traites: 1, sansEffet: 0, doublons: 0, rejetes: 1,
+      tauxRejet: 50, causes: [] };
+    const http = new ClientHttpFactice({
+      [`${INTEGRATION}/connecteurs/C%2F1/lots`]: () => rapport,
+      [`${INTEGRATION}/lots?page=1&taille=10`]: () => ({ elements: [rapport], page: 1, totalPages: 1, total: 1 }),
+    });
+    const integration = new IntegrationGatewayHttp(http);
+
+    // Act
+    const [charge, page] = await Promise.all([integration.chargerLot("C/1", "MSH|..."), integration.listerLots(1)]);
+
+    // Assert
+    expect(charge).toEqual(rapport);
+    expect(page.total).toBe(1);
+    expect(http.appels[0]?.corps).toEqual({ contenu: "MSH|..." });
+  });
 });
+

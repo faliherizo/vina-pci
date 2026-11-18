@@ -63,7 +63,9 @@
     "securite": "Security events",
     "transmissions": "External transmissions",
     "deconnexion": "Sign out",
-    "offres": "Platform plans"
+    "offres": "Platform plans",
+    "facturation": "Tenant billing",
+    "migration": "Data migration"
   },
   "commun": {
     "chargement": "Loading…",
@@ -383,7 +385,22 @@
       "locataire.offre.en-usage": "This plan is assigned to a tenant: its modules no longer change. Create a new plan.",
       "locataire.offre.plafond-depasse": "The tenant has more active users than this plan's cap: deactivate some first, or choose a larger plan.",
       "locataire.offre.obligatoire": "Choose a plan.",
-      "identite.licences.plafond-atteint": "The plan's licence cap is reached: deactivate a user, or ask the vendor for a larger plan."
+      "identite.licences.plafond-atteint": "The plan's licence cap is reached: deactivate a user, or ask the vendor for a larger plan.",
+      "locataire.tarif.montant-invalide": "Enter a zero or positive amount, to the cent.",
+      "locataire.tarif.module-non-optionnel": "A module price applies only to an optional module of the plan.",
+      "locataire.taxe.code-invalide": "Enter a code of 2 to 20 characters: letters, digits and hyphens.",
+      "locataire.taxe.libelle-invalide": "Enter a label of 2 to 100 characters.",
+      "locataire.taxe.taux-invalide": "Enter a rate from 0 to 100, to the thousandth.",
+      "locataire.taxe.ordre-invalide": "Enter a whole rank from 0 to 999.",
+      "locataire.taxe.code-deja-utilise": "This tax code already exists.",
+      "locataire.taxe.introuvable": "This tax cannot be found.",
+      "locataire.prefacture.periode-invalide": "Enter a period as YYYY-MM.",
+      "locataire.prefacture.format-invalide": "Choose CSV or XLSX.",
+      "locataire.prefacture.deja-validee": "This pre-invoice is already approved: it no longer changes.",
+      "locataire.prefacture.introuvable": "This pre-invoice cannot be found.",
+      "integration.lot.vide": "The file contains no HL7 message: choose the batch file.",
+      "integration.lot.trop-volumineux": "The batch exceeds 5,000 messages: split it into several files.",
+      "integration.lot.cause-inconnue": "Rejection without a stated cause."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -691,6 +708,28 @@
       "exceptionsPrecision": "To handle",
       "connecteurs": "Monitored feeds",
       "connecteursPrecision": "Active connectors"
+    },
+    "migration": {
+      "titre": "Data migration",
+      "explication": "Load a batch of HL7 messages (ADT, ORU) extracted from history: each message goes through the same reception as the live feed, with its validations and mappings. A message already processed is counted as a duplicate: a batch can be replayed safely. Message content is never kept.",
+      "connecteur": "Connector",
+      "fichier": "Batch file",
+      "aideFichier": "Text file of HL7 v2 messages (at most 5,000 messages); FHS, BHS, BTS and FTS envelope segments are ignored.",
+      "charger": "Load the batch",
+      "rapport": "Reconciliation report — {{connecteur}}",
+      "lus": "Messages read",
+      "traites": "Processed",
+      "sansEffet": "No effect",
+      "doublons": "Duplicates",
+      "rejetes": "Rejected",
+      "tauxRejet": "Rejection rate",
+      "causes": "Rejections by cause",
+      "cause": "Cause",
+      "nombre": "Count",
+      "echantillons": "Control identifiers (sample)",
+      "historique": "Loaded batches",
+      "chargeLe": "Loaded on",
+      "aucun": "No batch loaded."
     }
   },
   "laboratoire": {
@@ -1611,6 +1650,77 @@
       "attribuer": "Assign a plan",
       "avertissement": "Modules that are neither core nor included in the plan will be deactivated; optional modules are then enabled in the Modules section. Assignment is refused if the tenant has more active users than the plan's cap.",
       "choisir": "Choose a plan"
+    },
+    "tarif": {
+      "abonnement": "Monthly subscription",
+      "licenceEnSus": "Price of a licence above the quota",
+      "prixModule": "Price of the optional module “{{module}}”",
+      "aideMontant": "In Canadian dollars, to the cent (e.g. 1250.00).",
+      "tarifer": "Pricing",
+      "titreNomme": "Pricing of plan {{nom}}",
+      "enregistrer": "Save the pricing"
+    },
+    "taxes": {
+      "titre": "Taxes",
+      "explication": "Each active tax applies to the subtotal of every pre-invoice, in rank order. No rate is predefined: enter, for example, the current GST and QST.",
+      "nouvelle": "New tax",
+      "modifierNommee": "Edit tax {{code}}",
+      "code": "Tax code",
+      "aideCode": "Letters, digits and hyphens, 2 to 20 characters (e.g. GST); it cannot change afterwards.",
+      "libelle": "Printed label",
+      "taux": "Rate (%)",
+      "aideTaux": "From 0 to 100, to the thousandth (e.g. 9.975).",
+      "ordre": "Application rank",
+      "active": "Active",
+      "inactive": "Inactive",
+      "enregistrer": "Save the tax",
+      "aucune": "No tax entered: pre-invoices will be calculated without tax.",
+      "tableau": "Platform taxes",
+      "colonne": {
+        "code": "Code",
+        "libelle": "Label",
+        "taux": "Rate",
+        "ordre": "Rank",
+        "etat": "Status",
+        "actions": "Actions"
+      }
+    },
+    "prefactures": {
+      "titre": "Pre-invoices",
+      "explication": "Calculate the pre-invoices of a month: one per active tenant with a plan, from its subscription, active licences and active optional modules. Recalculating replaces drafts; an approved pre-invoice no longer changes and only approved pre-invoices are exported to the accounting software.",
+      "periode": "Period",
+      "aidePeriode": "Month as YYYY-MM (e.g. 2026-11).",
+      "calculer": "Calculate the period",
+      "calculees_one": "{{count}} pre-invoice calculated.",
+      "calculees_other": "{{count}} pre-invoices calculated.",
+      "aucune": "No pre-invoice for this period.",
+      "tableau": "Pre-invoices of the period",
+      "colonne": {
+        "tenant": "Tenant",
+        "detail": "Details",
+        "sousTotal": "Subtotal",
+        "total": "Total",
+        "statut": "Status",
+        "actions": "Actions"
+      },
+      "nature": {
+        "ABONNEMENT": "Subscription",
+        "LICENCES_EN_SUS": "Extra licences",
+        "MODULE_OPTIONNEL": "Optional module"
+      },
+      "brouillon": "Draft",
+      "validee": "Approved by {{par}}",
+      "valider": "Approve the pre-invoice",
+      "validerNommee": "Approve the pre-invoice of {{nom}}",
+      "avertissement": "Once approved, the pre-invoice of {{nom}} no longer changes and is included in the period export.",
+      "exporter": {
+        "csv": "Export approved pre-invoices (CSV)",
+        "xlsx": "Export approved pre-invoices (XLSX)"
+      }
+    },
+    "facturation": {
+      "titre": "Tenant billing",
+      "explication": "Prepare the tenants' pre-invoices each month from the plan pricing and the taxes entered; the accounting software then issues the official invoices."
     }
   },
   "incident": {

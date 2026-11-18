@@ -1,6 +1,7 @@
 import type { PlateformeGateway } from "../locataire/application/port/PlateformeGateway";
-import type { Abonnement, ContenuOffre, Destruction, Locataire, ModuleLocataire, ModulePlateforme, NouveauLocataire, NouvelleOffre, Offre,
-  PageLocataires } from "../locataire/domaine/modele/Locataire";
+import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
+import type { Abonnement, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
+  NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../locataire/domaine/modele/Locataire";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const refus = (champ: string, code: string) => new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]);
@@ -31,6 +32,10 @@ export class PlateformeMemoire implements PlateformeGateway {
   /** Simule un refus de lecture du catalogue des offres, ou de l'abonnement d'un tenant. */
   estOffresRefusees = false;
   estAbonnementRefuse = false;
+  /** Taxes et préfactures (MT-10 c) ; fichiers exportés demandés (période et format). */
+  taxesPlateforme: Taxe[] = [];
+  prefacturesPlateforme: Prefacture[] = [];
+  exports: string[] = [];
 
   lister(page: number): Promise<PageLocataires> {
     if (this.estRefuse) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
@@ -102,7 +107,11 @@ export class PlateformeMemoire implements PlateformeGateway {
     return Promise.resolve();
   }
 
+  /** Simule un refus de lecture du catalogue des modules de la plateforme. */
+  estModulesPlateformeRefuses = false;
+
   modulesPlateforme(): Promise<readonly ModulePlateforme[]> {
+    if (this.estModulesPlateformeRefuses) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
     return Promise.resolve(this.catalogueModules.map(({ code, estSocle, dependances }) => ({ code, estSocle, dependances })));
   }
 
@@ -114,7 +123,10 @@ export class PlateformeMemoire implements PlateformeGateway {
   creerOffre(nouvelle: NouvelleOffre): Promise<string> {
     if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(nouvelle.code)) return Promise.reject(refus("code", "locataire.offre.code-invalide"));
     const id = `o-${String(this.catalogueOffres.length + 1)}`;
-    return this.valider(nouvelle).then(() => { this.catalogueOffres.push({ ...nouvelle, id, licencesIncluses: Number(nouvelle.licencesIncluses) }); return id; });
+    return this.valider(nouvelle).then(() => {
+      this.catalogueOffres.push({ ...nouvelle, id, licencesIncluses: Number(nouvelle.licencesIncluses), tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } });
+      return id;
+    });
   }
 
   modifierOffre(id: string, contenu: ContenuOffre): Promise<void> {
@@ -153,6 +165,65 @@ export class PlateformeMemoire implements PlateformeGateway {
       .some((module) => module.dependances.some((code) => !permis.includes(code)));
     return manquant ? Promise.reject(refus("modulesInclus", "locataire.offre.dependance-hors-offre")) : Promise.resolve();
   }
+
+  definirTarif(offre: string, tarif: TarifSaisi): Promise<void> {
+    if (tarif.abonnement === null || tarif.abonnement < 0) return Promise.reject(refus("abonnement", "locataire.tarif.montant-invalide"));
+    const modules = Object.fromEntries(Object.entries(tarif.modules).map(([code, prix]) => [code, Number(prix)]));
+    this.catalogueOffres = this.catalogueOffres.map((candidate) => (candidate.id === offre
+      ? { ...candidate, tarif: { abonnement: tarif.abonnement ?? 0, licenceEnSus: Number(tarif.licenceEnSus), modules } } : candidate));
+    return Promise.resolve();
+  }
+
+  taxes(): Promise<readonly Taxe[]> {
+    return Promise.resolve([...this.taxesPlateforme]);
+  }
+
+  creerTaxe(nouvelle: NouvelleTaxe): Promise<string> {
+    if (nouvelle.taux === null || nouvelle.taux > 100) return Promise.reject(refus("taux", "locataire.taxe.taux-invalide"));
+    const id = `x-${String(this.taxesPlateforme.length + 1)}`;
+    this.taxesPlateforme.push({ ...nouvelle, id, taux: nouvelle.taux, ordre: Number(nouvelle.ordre) });
+    return Promise.resolve(id);
+  }
+
+  modifierTaxe(id: string, contenu: ContenuTaxe): Promise<void> {
+    this.taxesPlateforme = this.taxesPlateforme.map((taxe) => (taxe.id === id
+      ? { ...taxe, ...contenu, taux: Number(contenu.taux), ordre: Number(contenu.ordre) } : taxe));
+    return Promise.resolve();
+  }
+
+  prefactures(periode: string): Promise<readonly Prefacture[]> {
+    return Promise.resolve(this.prefacturesPlateforme.filter((prefacture) => prefacture.periode === periode));
+  }
+
+  /** Une préfacture d'un abonnement de 1 000 $ par tenant abonné ; une préfacture validée n'est pas recalculée. */
+  calculerPrefactures(periode: string): Promise<number> {
+    if (!/^\d{4}-\d{2}$/.test(periode)) return Promise.reject(refus("periode", "locataire.prefacture.periode-invalide"));
+    const aCalculer = [...this.abonnements.keys()].filter((tenant) => !this.prefacturesPlateforme.some((prefacture) =>
+      prefacture.locataire === tenant && prefacture.periode === periode));
+    this.prefacturesPlateforme.push(...aCalculer.map((tenant) => prefactureDe(tenant, periode)));
+    return Promise.resolve(aCalculer.length);
+  }
+
+  validerPrefacture(id: string): Promise<void> {
+    if (this.prefacturesPlateforme.some((prefacture) => prefacture.id === id && prefacture.valideePar !== null)) {
+      return Promise.reject(conflit("locataire.prefacture.deja-validee"));
+    }
+    this.prefacturesPlateforme = this.prefacturesPlateforme.map((prefacture) => (prefacture.id === id
+      ? { ...prefacture, valideePar: this.operateur, valideeLe: "2026-12-01T15:00:00Z" } : prefacture));
+    return Promise.resolve();
+  }
+
+  exporterPrefactures(periode: string, format: FormatPrefactures): Promise<FichierTelecharge> {
+    this.exports.push(`${periode}.${format}`);
+    return Promise.resolve({ nom: `prefactures-${periode}.${format}`, contenu: new Blob(["export"]) });
+  }
+}
+
+/** Préfacture d'essai : abonnement de 1 000 $ et TPS de 5 %. */
+function prefactureDe(tenant: string, periode: string): Prefacture {
+  return { id: `p-${tenant}-${periode}`, periode, locataire: tenant, codeLocataire: tenant, nomLocataire: `Tenant ${tenant}`,
+    lignes: [{ type: "ABONNEMENT", reference: "essentielle", quantite: 1, prixUnitaire: 1000, montant: 1000 }],
+    taxes: [{ code: "TPS", libelle: "TPS", taux: 5, montant: 50 }], sousTotal: 1000, total: 1050, valideePar: null, valideeLe: null };
 }
 
 /** Composition comparable d'une offre : modules inclus puis optionnels. */

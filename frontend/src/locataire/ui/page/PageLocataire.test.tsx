@@ -193,7 +193,7 @@ describe("PageLocataire", () => {
     // Arrange
     const plateforme = memoire("ACTIF");
     plateforme.catalogueOffres = [{ id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: ["surveillance"],
-      modulesOptionnels: ["alerte"], licencesIncluses: 2, plafondLicences: null }];
+      modulesOptionnels: ["alerte"], licencesIncluses: 2, plafondLicences: null, tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } }];
     plateforme.licencesActives.set("t-1", 3);
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
@@ -220,7 +220,7 @@ describe("PageLocataire", () => {
     // Arrange
     const plateforme = memoire("ACTIF");
     plateforme.catalogueOffres = [{ id: "o-1", code: "petite", nom: "Petite", modulesInclus: [], modulesOptionnels: [], licencesIncluses: 1,
-      plafondLicences: 1 }];
+      plafondLicences: 1, tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } }];
     plateforme.licencesActives.set("t-1", 3);
     const utilisateur = userEvent.setup();
     rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
@@ -268,7 +268,7 @@ describe("PageLocataire", () => {
     // Arrange
     const plateforme = memoire("ACTIF");
     plateforme.catalogueOffres = [{ id: "o-1", code: "petite", nom: "Petite", modulesInclus: [], modulesOptionnels: [], licencesIncluses: 1,
-      plafondLicences: 4 }];
+      plafondLicences: 4, tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } }];
     plateforme.abonnements.set("t-1", "o-1");
 
     // Act

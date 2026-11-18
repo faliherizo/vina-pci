@@ -65,7 +65,7 @@ export function sessionLocataire(): SessionFactice {
 export function sessionPlateforme(): SessionFactice {
   return new SessionFactice({ jeton: "jeton-plateforme", locataire: "", portee: "plateforme",
     permissionsPlateforme: ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire",
-      "plateforme.offres.lire", "plateforme.offres.administrer"] });
+      "plateforme.offres.lire", "plateforme.offres.administrer", "plateforme.facturation.lire", "plateforme.facturation.administrer"] });
 }
 
 interface Options {

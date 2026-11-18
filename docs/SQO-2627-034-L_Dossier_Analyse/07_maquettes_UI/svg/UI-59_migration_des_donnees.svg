@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">INTEROPÉRABILITÉ</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Intégration</text>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Laboratoire</text>
+<text x="28" y="202" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Transmissions externes</text>
+<rect x="12" y="218" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="218" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="238" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Migration des données</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Interopérabilité › Migration des données</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Migration des données</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Lot de messages HL7 rejoué dans la réception courante ; un message déjà traité compte comme doublon ; aucun contenu conservé.</text>
+<rect x="288" y="176" width="1120" height="150" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="206" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Connecteur</text>
+<rect x="312" y="214" width="420" height="44" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="324" y="242" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">CLINIBASE-HULL — Clinibase Hull  ▾</text>
+<text x="760" y="206" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Fichier du lot (au plus 5 000 messages)</text>
+<rect x="760" y="214" width="420" height="44" rx="4" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="772" y="242" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">historique-2020.hl7</text>
+<rect x="312" y="270" width="170" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="328" y="297" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Charger le lot</text>
+<rect x="288" y="346" width="1120" height="300" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="378" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Rapport de réconciliation — CLINIBASE-HULL</text>
+<text x="312" y="410" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Messages lus</text>
+<text x="492" y="410" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">4 812</text>
+<text x="672" y="410" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Traités</text>
+<text x="852" y="410" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">4 650</text>
+<text x="1032" y="410" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Sans effet</text>
+<text x="1212" y="410" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">38</text>
+<text x="312" y="444" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Doublons</text>
+<text x="492" y="444" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">0</text>
+<text x="672" y="444" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Rejetés</text>
+<text x="852" y="444" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">124</text>
+<text x="1032" y="444" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Taux de rejet</text>
+<text x="1212" y="444" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">2,58 %</text>
+<rect x="304" y="486" width="1088" height="32" fill="#e8eef5"/>
+<text x="312" y="507" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Cause</text>
+<text x="820" y="507" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Nombre</text>
+<text x="960" y="507" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Identifiants de contrôle (échantillon)</text>
+<text x="312" y="544" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Le code d'unité reçu ne correspond à aucune unité de l'installation</text>
+<text x="820" y="544" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">96</text>
+<text x="960" y="544" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">HIST-0042, HIST-0107, HIST-0388, HIST-0391, HIST-1203</text>
+<text x="312" y="580" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Identité ambiguë : plusieurs patients portent cet identifiant</text>
+<text x="820" y="580" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">28</text>
+<text x="960" y="580" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">HIST-0007, HIST-2210, HIST-2211, HIST-3301, HIST-4002</text>
+<rect x="288" y="666" width="1120" height="200" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="698" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Lots chargés</text>
+<rect x="304" y="712" width="1088" height="32" fill="#e8eef5"/>
+<text x="312" y="733" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Chargé le</text>
+<text x="552" y="733" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Connecteur</text>
+<text x="752" y="733" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Lus</text>
+<text x="872" y="733" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Traités</text>
+<text x="992" y="733" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Doublons</text>
+<text x="1112" y="733" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Rejetés</text>
+<text x="1232" y="733" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Taux de rejet</text>
+<text x="312" y="770" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">18 nov. 2026 13:00</text>
+<text x="552" y="770" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">CLINIBASE-HULL</text>
+<text x="752" y="770" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">4 812</text>
+<text x="872" y="770" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">4 650</text>
+<text x="992" y="770" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">0</text>
+<text x="1112" y="770" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">124</text>
+<text x="1232" y="770" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2,58 %</text>
+<text x="312" y="806" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">17 nov. 2026 09:12</text>
+<text x="552" y="806" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">CLINIBASE-HULL</text>
+<text x="752" y="806" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">4 812</text>
+<text x="872" y="806" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">0</text>
+<text x="992" y="806" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">4 688</text>
+<text x="1112" y="806" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">124</text>
+<text x="1232" y="806" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2,58 %</text>
+</svg>

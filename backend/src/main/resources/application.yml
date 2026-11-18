@@ -105,3 +105,8 @@ management:
 pci.transmission:
   distribution-active: ${PCI_TRANSMISSION_DISTRIBUTION_ACTIVE:true}
   intervalle: ${PCI_TRANSMISSION_INTERVALLE:PT1M}
+  # ST-07 b (ADR 0022) : canal SI-SPIN provisoire ; adresse vide = non configuré (Q-07). Jeton fourni par l'exploitation.
+  si-spin:
+    adresse: ${PCI_SI_SPIN_ADRESSE:}
+    jeton: ${PCI_SI_SPIN_JETON:}
+    delai: ${PCI_SI_SPIN_DELAI:PT10S}

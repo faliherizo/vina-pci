@@ -146,6 +146,11 @@
       "titre": "Transmissions externes"
     },
     {
+      "nom": "Migration des données",
+      "chemin": "/administration/migration",
+      "titre": "Migration des données"
+    },
+    {
       "nom": "Connexion",
       "chemin": "/connexion",
       "titre": "Connexion"

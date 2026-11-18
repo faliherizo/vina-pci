@@ -3,12 +3,14 @@ package ca.vinaitsolution.pci.locataire.doublure;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.locataire.application.port.OffreLecture;
 import ca.vinaitsolution.pci.locataire.application.vue.OffreVue;
+import ca.vinaitsolution.pci.locataire.application.vue.TarifVue;
 import ca.vinaitsolution.pci.locataire.domaine.entite.Offre;
 import ca.vinaitsolution.pci.locataire.domaine.exception.CodeOffreDejaUtilise;
 import ca.vinaitsolution.pci.locataire.domaine.port.OffreRepository;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.CodeModule;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.DefinitionOffre;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.OffreId;
+import ca.vinaitsolution.pci.locataire.domaine.valeur.TarifOffre;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Doublure du catalogue des offres ; l'attribution est lue dans la doublure du registre (colonne {@code offre_id}). */
 public class OffresMemoire implements OffreRepository, OffreLecture {
@@ -61,14 +64,19 @@ public class OffresMemoire implements OffreRepository, OffreLecture {
     }
 
     private static Offre copie(Offre offre) {
-        return new Offre(offre.id(), offre.code(), offre.definition());
+        return new Offre(offre.id(), offre.code(), offre.definition(), offre.tarif());
     }
 
     private static OffreVue vue(Offre offre) {
         DefinitionOffre definition = offre.definition();
         return new OffreVue(offre.id().valeur(), offre.code().valeur(), definition.nom().valeur(),
                 codes(definition.composition().inclus()), codes(definition.composition().optionnels()), definition.quota().incluses(),
-                definition.quota().plafond());
+                definition.quota().plafond(), tarif(offre.tarif()));
+    }
+
+    private static TarifVue tarif(TarifOffre tarif) {
+        return new TarifVue(tarif.abonnement().valeur(), tarif.licenceEnSus().valeur(), tarif.modules().entrySet().stream()
+                .collect(Collectors.toMap(prix -> prix.getKey().valeur(), prix -> prix.getValue().valeur())));
     }
 
     private static List<String> codes(Set<CodeModule> modules) {

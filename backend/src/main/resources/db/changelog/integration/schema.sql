@@ -52,3 +52,27 @@ GRANT USAGE ON SCHEMA integration TO ${role_application};
 GRANT SELECT, INSERT, UPDATE ON integration.connecteur, integration.message TO ${role_application};
 --rollback REVOKE ALL ON integration.connecteur, integration.message FROM ${role_application};
 --rollback REVOKE USAGE ON SCHEMA integration FROM ${role_application};
+
+--changeset pci:integration:003-lot-migration
+-- ST-10 (ADR 0023) : rapport de réconciliation de chaque lot de migration rejoué dans la réception ; aucun contenu de message, seulement
+-- des volumes, des causes de rejet (codes stables) et des identifiants de contrôle (MSH-10) en échantillon.
+CREATE TABLE integration.lot_migration (
+    locataire_id UUID          NOT NULL,
+    id           UUID          NOT NULL,
+    connecteur   VARCHAR(40)   NOT NULL,
+    charge_le    TIMESTAMPTZ   NOT NULL,
+    traites      INTEGER       NOT NULL,
+    sans_effet   INTEGER       NOT NULL,
+    doublons     INTEGER       NOT NULL,
+    rejetes      INTEGER       NOT NULL,
+    causes       JSONB         NOT NULL,
+    CONSTRAINT lot_migration_pk PRIMARY KEY (locataire_id, id)
+);
+CREATE INDEX lot_migration_recent_ix ON integration.lot_migration (locataire_id, charge_le DESC);
+ALTER TABLE integration.lot_migration ENABLE ROW LEVEL SECURITY;
+ALTER TABLE integration.lot_migration FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON integration.lot_migration
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT ON integration.lot_migration TO ${role_application};
+--rollback DROP TABLE integration.lot_migration;

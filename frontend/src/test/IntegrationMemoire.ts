@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { IntegrationGateway } from "../integration/application/port/IntegrationGateway";
 import type {
-  Connecteur, InstallationEmettrice, MessageEnException, NouveauConnecteur, PageExceptions,
+  Connecteur, InstallationEmettrice, LotMigration, MessageEnException, NouveauConnecteur, PageExceptions, PageLots,
 } from "../integration/domaine/modele/Integration";
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 409) ; exceptions paginées par deux. */
@@ -52,4 +52,29 @@ export class IntegrationMemoire implements IntegrationGateway {
   listerTypesIdentifiant(): Promise<readonly string[]> {
     return Promise.resolve(this.types);
   }
+
+  /** Lots chargés (ST-10) : un message par ligne commençant par MSH ; un message sans « ADT » est rejeté comme illisible. */
+  lots: LotMigration[] = [];
+
+  chargerLot(connecteur: string, contenu: string): Promise<LotMigration> {
+    const messages = contenu.split(/[\r\n]+/).filter((ligne) => ligne.startsWith("MSH"));
+    if (messages.length === 0) return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "contenu", code: "integration.lot.vide" }]));
+    const rejetes = messages.filter((message) => !message.includes("ADT"));
+    const lot: LotMigration = { id: `l-${String(this.lots.length + 1)}`, connecteur, chargeLe: "2026-11-18T13:00:00Z", lus: messages.length,
+      traites: messages.length - rejetes.length, sansEffet: 0, doublons: 0, rejetes: rejetes.length,
+      tauxRejet: Math.round((rejetes.length * 10000) / messages.length) / 100,
+      causes: rejetes.length === 0 ? [] : [{ code: "integration.message.illisible", nombre: rejetes.length, echantillons: ["sans-controle"] }] };
+    this.lots.unshift(lot);
+    return Promise.resolve(lot);
+  }
+
+  /** Simule un refus de lecture des rapports de lots. */
+  estLotsRefuses = false;
+
+  listerLots(page: number): Promise<PageLots> {
+    if (this.estLotsRefuses) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    return Promise.resolve({ elements: this.lots.slice((page - 1) * 20, page * 20), page, totalPages: Math.ceil(this.lots.length / 20),
+      total: this.lots.length });
+  }
 }
+

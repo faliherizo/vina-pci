@@ -18,11 +18,12 @@ public class ReglesAccesIntegration implements ReglesAcces {
     public static final String LIRE = "integration.lire";
     public static final String ADMINISTRER = "integration.administrer";
     public static final String RECEVOIR = "integration.recevoir";
+    public static final String MIGRER = "integration.migrer";
     static final String CHEMIN = "/api/v1/integration";
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, ADMINISTRER, RECEVOIR);
+        return Set.of(LIRE, ADMINISTRER, RECEVOIR, MIGRER);
     }
 
     @Override
@@ -31,6 +32,8 @@ public class ReglesAccesIntegration implements ReglesAcces {
         autorisations.requestMatchers(HttpMethod.GET, CHEMIN + "/connecteurs", CHEMIN + "/exceptions").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs", CHEMIN + "/connecteurs/*/desactivation",
                         CHEMIN + "/connecteurs/*/reactivation").hasAuthority(ADMINISTRER)
-                .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/messages").hasAuthority(RECEVOIR);
+                .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/messages").hasAuthority(RECEVOIR)
+                .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/lots").hasAuthority(MIGRER)
+                .requestMatchers(HttpMethod.GET, CHEMIN + "/lots").hasAuthority(MIGRER);
     }
 }

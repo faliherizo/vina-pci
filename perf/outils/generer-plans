@@ -811,8 +811,22 @@ MT10B = plan("MT-10 b — offres de la plateforme : catalogue, modules et abonne
            + requete("GET /api/v1/plateforme/locataires/{id}/abonnement", LOCATAIRES + "/${locataire}/abonnement", "200")),
 ])
 
+MT10C = plan("MT-10 c — préfacturation : taxes et préfactures d'une période (lecture seule ; le calcul se mesure à part)", [
+    groupe("Opératrice de la plateforme (taxes et préfactures de la période)", "${__P(fils,5)}", "${__P(duree,120)}",
+           jeton_plateforme() + csv("Périodes consultées", "mt10c-periodes.csv")
+           + requete("GET /api/v1/plateforme/taxes", "/api/v1/plateforme/taxes", "200")
+           + requete("GET /api/v1/plateforme/prefactures", "/api/v1/plateforme/prefactures?periode=${periode}", "200")),
+])
+
+ST10 = plan("ST-10 — migration : historique des rapports de lots (le chargement d'un lot se mesure avec les volumes de Q-05)", [
+    groupe("Administratrice du tenant (rapports de migration)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/lots", "/api/v1/integration/lots?page=1&taille=20", "200")),
+])
+
 
 if __name__ == "__main__":
+    (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
+    (PLANS / "mt10c.jmx").write_text(MT10C, encoding="utf-8")
     (PLANS / "mt10b.jmx").write_text(MT10B, encoding="utf-8")
     (PLANS / "mt10a.jmx").write_text(MT10A, encoding="utf-8")
     (PLANS / "st07a.jmx").write_text(ST07A, encoding="utf-8")

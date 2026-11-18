@@ -412,6 +412,19 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | UI-55 Page « Offres de la plateforme » : catalogue (modules inclus, optionnels, licences, plafond) ; modale de création ou de modification, une liste par module hors socle (non compris, inclus, optionnel), dépendance manquante expliquée sous le groupe | `svg/UI-55_offres_de_la_plateforme.svg` | DV-p.8, C-08 | `PageOffres`, `TableauOffres`, `ModaleOffre` |
 | UI-56 Section « Abonnement » de la fiche du tenant (offre, licences actives, incluses, en sus, plafond) ; modale d'attribution avec avertissement et refus au-delà du plafond | `svg/UI-56_abonnement_du_tenant.svg` | DV-p.8, C-08 | `SectionAbonnement`, `ModaleAbonnement`, `PageLocataire` |
 
+## Écrans UI-57 et UI-58 — facturation des tenants (MT-10 c, 18 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-57 Page « Facturation des tenants » : taxes (UI-58), calcul d'une période, préfactures (détail, totaux, statut), validation confirmée en modale, export CSV et XLSX des préfactures validées | `svg/UI-57_facturation_des_tenants.svg` | EFT-008 | `PageFacturation`, `TableauTaxes`, `TableauPrefactures`, `ModaleTaxe`, `ModaleConfirmation` |
+| UI-58 Modale du tarif d'une offre (abonnement, licence en sus, prix de chaque module optionnel) et modale d'une taxe | `svg/UI-58_tarif_et_taxes.svg` | EFT-008 | `ModaleTarif`, `ModaleTaxe`, `TableauOffres` |
+
+## Écran UI-59 — migration des données (ST-10, 18 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-59 Page « Migration des données » : connecteur actif, fichier du lot HL7, rapport de réconciliation (volumes, taux de rejet, rejets par cause avec échantillons MSH-10), historique paginé des lots | `svg/UI-59_migration_des_donnees.svg` | EF-013, C-04 | `PageMigration`, `RapportLot`, `TableauLots` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -459,4 +472,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-56 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-59 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

@@ -130,6 +130,8 @@ def main():
     # mesure, pour ne fausser aucun autre plan).
     ecrire("mt10a-modules.csv", ["locataire"], [(f"0f3c2b1a-0000-4000-8000-0000000001f{rang % 3}",) for rang in range(30)])
     # MT-10 b : abonnements lus sur les mêmes tenants de mesure (aucune attribution pendant la mesure : modules inchangés).
+    # MT-10 c : périodes consultées (aucun calcul pendant la mesure de lecture).
+    ecrire("mt10c-periodes.csv", ["periode"], [(f"2026-{1 + rang % 12:02d}",) for rang in range(24)])
     ecrire("mt10b-abonnements.csv", ["locataire"], [(f"0f3c2b1a-0000-4000-8000-0000000001f{rang % 3}",) for rang in range(30)])
     # ST-07 a : identifiants fictifs stables (aucune valeur de catalogue réelle : aucun cas décidé ne déclenche de transmission
     # pendant la mesure) et page de la file consultée.

@@ -30,6 +30,8 @@ import ef020 from "../donnees/ef020-recherche.json" with { type: "json" };
 import ef027 from "../donnees/ef027-sensibilite.json" with { type: "json" };
 import mt10a from "../donnees/mt10a-modules.json" with { type: "json" };
 import mt10b from "../donnees/mt10b-offres.json" with { type: "json" };
+import mt10c from "../donnees/mt10c-facturation.json" with { type: "json" };
+import st10 from "../donnees/st10-migration.json" with { type: "json" };
 import st03bis from "../donnees/st03bis-expositions.json" with { type: "json" };
 import st02 from "../donnees/st02-cas.json" with { type: "json" };
 import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
@@ -489,3 +491,17 @@ exiger(mt10b.offrePlafonnee.plafondLicences >= mt10b.offrePlafonnee.licencesIncl
 
 /** MT-10 b — offres de la plateforme, attribution à un tenant, plafond de licences nommées. */
 export const MT10B = mt10b;
+
+valeursAuGabarit(mt10c.locataire.gabaritCode);
+valeursAuGabarit(mt10c.offre.gabaritCode);
+valeursAuGabarit(mt10c.taxe.gabaritCode);
+exiger(/^\d{4}-\d{2}$/.test(mt10c.periode), "MT-10 c : période AAAA-MM");
+exiger(mt10c.operateur.permissions.includes("plateforme.facturation.administrer"), "MT-10 c : permission de facturation");
+
+/** MT-10 c — taxes, calcul, validation et export des préfactures. */
+export const MT10C = mt10c;
+
+exiger(st10.enveloppe.debut.startsWith("FHS") && st10.enveloppe.fin.startsWith("FTS"), "ST-10 : enveloppe de lot FHS/FTS");
+
+/** ST-10 — lot de migration HL7 rejoué dans la réception courante (messages de ST-01). */
+export const ST10 = st10;

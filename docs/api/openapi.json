@@ -51,7 +51,7 @@
         "tags" : [ "role-controller" ]
       },
       "post" : {
-        "operationId" : "creer_12",
+        "operationId" : "creer_13",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_20",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -142,7 +142,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -275,7 +275,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_34",
+        "operationId" : "lister_37",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -377,7 +377,7 @@
     },
     "/api/v1/analytique/courbe" : {
       "get" : {
-        "operationId" : "calculer_2",
+        "operationId" : "calculer_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "programmeId",
@@ -464,7 +464,7 @@
     },
     "/api/v1/analytique/indicateurs" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -483,7 +483,7 @@
         "tags" : [ "indicateur-controller" ]
       },
       "post" : {
-        "operationId" : "creer_11",
+        "operationId" : "creer_12",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -511,7 +511,7 @@
     },
     "/api/v1/analytique/indicateurs/{id}/resultat" : {
       "get" : {
-        "operationId" : "calculer_1",
+        "operationId" : "calculer_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -569,7 +569,7 @@
     },
     "/api/v1/analytique/indicateurs/{id}/resultat/export" : {
       "get" : {
-        "operationId" : "exporter_3",
+        "operationId" : "exporter_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -676,7 +676,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_33",
+        "operationId" : "lister_36",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -836,7 +836,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_32",
+        "operationId" : "lister_35",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -941,7 +941,7 @@
     },
     "/api/v1/configuration/formulaires" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_18",
         "responses" : {
           "200" : {
             "content" : {
@@ -960,7 +960,7 @@
         "tags" : [ "formulaire-controller" ]
       },
       "post" : {
-        "operationId" : "creer_10",
+        "operationId" : "creer_11",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1072,7 +1072,7 @@
         "tags" : [ "tableau-de-bord-controller" ]
       },
       "post" : {
-        "operationId" : "definir_8",
+        "operationId" : "definir_9",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1142,7 +1142,7 @@
     },
     "/api/v1/eclosions" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_17",
         "parameters" : [ {
           "in" : "query",
           "name" : "ouvertes",
@@ -1252,7 +1252,7 @@
     },
     "/api/v1/eclosions/parametres/signaux" : {
       "post" : {
-        "operationId" : "definir_7",
+        "operationId" : "definir_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1273,7 +1273,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_31",
+        "operationId" : "lister_34",
         "responses" : {
           "200" : {
             "content" : {
@@ -1411,7 +1411,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_30",
+        "operationId" : "lister_33",
         "responses" : {
           "200" : {
             "content" : {
@@ -1432,7 +1432,7 @@
     },
     "/api/v1/expositions/denominateurs" : {
       "get" : {
-        "operationId" : "calculer",
+        "operationId" : "calculer_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "installationId",
@@ -1514,7 +1514,7 @@
     },
     "/api/v1/expositions/parametres/denombrements" : {
       "post" : {
-        "operationId" : "definir_6",
+        "operationId" : "definir_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1535,7 +1535,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -1554,7 +1554,7 @@
         "tags" : [ "installation-controller" ]
       },
       "post" : {
-        "operationId" : "creer_8",
+        "operationId" : "creer_9",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1619,7 +1619,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_29",
+        "operationId" : "lister_32",
         "responses" : {
           "200" : {
             "content" : {
@@ -1670,7 +1670,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1698,7 +1698,7 @@
         "tags" : [ "unite-controller" ]
       },
       "post" : {
-        "operationId" : "creer_9",
+        "operationId" : "creer_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1735,7 +1735,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_14",
         "responses" : {
           "200" : {
             "content" : {
@@ -1754,7 +1754,7 @@
         "tags" : [ "connecteur-controller" ]
       },
       "post" : {
-        "operationId" : "creer_7",
+        "operationId" : "creer_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1778,6 +1778,42 @@
           }
         },
         "tags" : [ "connecteur-controller" ]
+      }
+    },
+    "/api/v1/integration/connecteurs/{code}/lots" : {
+      "post" : {
+        "operationId" : "charger",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LotMigrationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotMigrationReponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "lot-migration-controller" ]
       }
     },
     "/api/v1/integration/connecteurs/{code}/messages" : {
@@ -1858,7 +1894,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_31",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1891,6 +1927,43 @@
           }
         },
         "tags" : [ "exception-integration-controller" ]
+      }
+    },
+    "/api/v1/integration/lots" : {
+      "get" : {
+        "operationId" : "lister_30",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLotMigrationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "lot-migration-controller" ]
       }
     },
     "/api/v1/laboratoire/parametres" : {
@@ -1932,7 +2005,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_29",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -1985,7 +2058,7 @@
         "tags" : [ "destinataires-controller" ]
       },
       "post" : {
-        "operationId" : "definir_5",
+        "operationId" : "definir_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2006,7 +2079,7 @@
     },
     "/api/v1/patients" : {
       "post" : {
-        "operationId" : "creer_6",
+        "operationId" : "creer_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2133,7 +2206,7 @@
     },
     "/api/v1/patients/{id}/precautions" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2251,7 +2324,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_28",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2296,7 +2369,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_27",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2326,7 +2399,7 @@
     },
     "/api/v1/patients/{patient}/evenements" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -2406,7 +2479,7 @@
     },
     "/api/v1/patients/{patient}/expositions" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -2524,7 +2597,7 @@
     },
     "/api/v1/patients/{patient}/portages" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -2642,7 +2715,7 @@
     },
     "/api/v1/plateforme/locataires" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_9",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2897,7 +2970,7 @@
         "tags" : [ "modules-locataire-controller" ]
       },
       "post" : {
-        "operationId" : "definir_4",
+        "operationId" : "definir_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2977,7 +3050,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_26",
         "responses" : {
           "200" : {
             "content" : {
@@ -2998,7 +3071,7 @@
     },
     "/api/v1/plateforme/offres" : {
       "get" : {
-        "operationId" : "lister_7",
+        "operationId" : "lister_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -3017,7 +3090,7 @@
         "tags" : [ "offre-controller" ]
       },
       "post" : {
-        "operationId" : "creer_5",
+        "operationId" : "creer_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3045,7 +3118,7 @@
     },
     "/api/v1/plateforme/offres/{id}" : {
       "post" : {
-        "operationId" : "modifier_1",
+        "operationId" : "modifier_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3071,6 +3144,224 @@
           }
         },
         "tags" : [ "offre-controller" ]
+      }
+    },
+    "/api/v1/plateforme/offres/{id}/tarif" : {
+      "post" : {
+        "operationId" : "definir_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TarifDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tarif-offre-controller" ]
+      }
+    },
+    "/api/v1/plateforme/prefactures" : {
+      "get" : {
+        "operationId" : "lister_25",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "periode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PrefactureReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "prefacture-controller" ]
+      }
+    },
+    "/api/v1/plateforme/prefactures/calcul" : {
+      "post" : {
+        "operationId" : "calculer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CalculPrefacturesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CalculPrefacturesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "prefacture-controller" ]
+      }
+    },
+    "/api/v1/plateforme/prefactures/export" : {
+      "get" : {
+        "operationId" : "exporter_3",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "periode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "prefacture-controller" ]
+      }
+    },
+    "/api/v1/plateforme/prefactures/{id}/validation" : {
+      "post" : {
+        "operationId" : "valider",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "validation-prefacture-controller" ]
+      }
+    },
+    "/api/v1/plateforme/taxes" : {
+      "get" : {
+        "operationId" : "lister_7",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TaxeReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "taxe-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_5",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaxeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "taxe-controller" ]
+      }
+    },
+    "/api/v1/plateforme/taxes/{id}" : {
+      "post" : {
+        "operationId" : "modifier_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaxeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "taxe-controller" ]
       }
     },
     "/api/v1/portabilite/exports" : {
@@ -3709,7 +4000,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_24",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3746,7 +4037,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_23",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -4309,7 +4600,7 @@
     },
     "/api/v1/transmissions" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_22",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -4514,6 +4805,23 @@
             "items" : {
               "$ref" : "#/components/schemas/ChampDemande"
             }
+          }
+        }
+      },
+      "CalculPrefacturesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "periode" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CalculPrefacturesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "calculees" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -4809,6 +5117,24 @@
           },
           "nom" : {
             "type" : "string"
+          }
+        }
+      },
+      "Cause" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "echantillons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -6069,6 +6395,15 @@
           }
         }
       },
+      "IdentifiantReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "IdentifiantSaisiDemande" : {
         "type" : "object",
         "properties" : {
@@ -6222,6 +6557,27 @@
           }
         }
       },
+      "Ligne" : {
+        "type" : "object",
+        "properties" : {
+          "montant" : {
+            "type" : "number"
+          },
+          "prixUnitaire" : {
+            "type" : "number"
+          },
+          "quantite" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "LocataireCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -6261,6 +6617,59 @@
           },
           "statut" : {
             "type" : "string"
+          }
+        }
+      },
+      "LotMigrationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "contenu" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LotMigrationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "causes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Cause"
+            }
+          },
+          "chargeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "connecteur" : {
+            "type" : "string"
+          },
+          "doublons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lus" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rejetes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sansEffet" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tauxRejet" : {
+            "type" : "number"
+          },
+          "traites" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -6760,6 +7169,9 @@
           "plafondLicences" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "tarif" : {
+            "$ref" : "#/components/schemas/TarifReponse"
           }
         }
       },
@@ -7058,6 +7470,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/LocataireReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLotMigrationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LotMigrationReponse"
             }
           },
           "page" : {
@@ -7792,6 +8231,53 @@
           }
         }
       },
+      "PrefactureReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeLocataire" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Ligne"
+            }
+          },
+          "locataire" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nomLocataire" : {
+            "type" : "string"
+          },
+          "periode" : {
+            "type" : "string"
+          },
+          "sousTotal" : {
+            "type" : "number"
+          },
+          "taxes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Taxe"
+            }
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "valideeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "valideePar" : {
+            "type" : "string"
+          }
+        }
+      },
       "ProfilDemonstrationReponse" : {
         "type" : "object",
         "properties" : {
@@ -8346,6 +8832,103 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "TarifDemande" : {
+        "type" : "object",
+        "properties" : {
+          "abonnement" : {
+            "type" : "number"
+          },
+          "licenceEnSus" : {
+            "type" : "number"
+          },
+          "modules" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            }
+          }
+        }
+      },
+      "TarifReponse" : {
+        "type" : "object",
+        "properties" : {
+          "abonnement" : {
+            "type" : "number"
+          },
+          "licenceEnSus" : {
+            "type" : "number"
+          },
+          "modules" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            }
+          }
+        }
+      },
+      "Taxe" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "taux" : {
+            "type" : "number"
+          }
+        }
+      },
+      "TaxeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estActive" : {
+            "type" : "boolean"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "ordre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taux" : {
+            "type" : "number"
+          }
+        }
+      },
+      "TaxeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estActive" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "ordre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taux" : {
+            "type" : "number"
           }
         }
       },

@@ -18,6 +18,10 @@ public class ReglesAccesLocataire implements ReglesAcces {
     static final String LOCATAIRES = "/api/v1/plateforme/locataires";
     static final String OFFRES = "/api/v1/plateforme/offres";
     static final String MODULES = "/api/v1/plateforme/modules";
+    public static final String LIRE_FACTURATION = "plateforme.facturation.lire";
+    public static final String ADMINISTRER_FACTURATION = "plateforme.facturation.administrer";
+    static final String TAXES = "/api/v1/plateforme/taxes";
+    static final String PREFACTURES = "/api/v1/plateforme/prefactures";
 
     @Override
     public void appliquer(
@@ -32,6 +36,9 @@ public class ReglesAccesLocataire implements ReglesAcces {
                 .requestMatchers(HttpMethod.GET, OFFRES, MODULES).hasAuthority(LIRE_OFFRES)
                 .requestMatchers(HttpMethod.POST, OFFRES).hasAuthority(ADMINISTRER_OFFRES)
                 .requestMatchers(HttpMethod.POST, OFFRES + "/*").hasAuthority(ADMINISTRER_OFFRES)
+                .requestMatchers(HttpMethod.POST, OFFRES + "/*/tarif", TAXES, TAXES + "/*", PREFACTURES + "/calcul",
+                        PREFACTURES + "/*/validation").hasAuthority(ADMINISTRER_FACTURATION)
+                .requestMatchers(HttpMethod.GET, TAXES, PREFACTURES, PREFACTURES + "/export").hasAuthority(LIRE_FACTURATION)
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/destruction", LOCATAIRES + "/*/destruction/approbation")
                 .hasAuthority(DETRUIRE);
     }

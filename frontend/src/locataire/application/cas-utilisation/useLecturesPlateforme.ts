@@ -1,5 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import type { Abonnement, Destruction, Locataire, ModuleLocataire, ModulePlateforme, Offre, PageLocataires } from "../../domaine/modele/Locataire";
+import type { Abonnement, Destruction, Locataire, ModuleLocataire, ModulePlateforme, Offre, PageLocataires, Prefacture, Taxe }
+  from "../../domaine/modele/Locataire";
 import { clesPlateforme } from "../cle/clesPlateforme";
 import { usePlateformeGateway } from "./usePlateformeGateway";
 
@@ -36,4 +37,14 @@ export function useOffres(): UseQueryResult<readonly Offre[]> {
 export function useAbonnement(id: string): UseQueryResult<Abonnement> {
   const gateway = usePlateformeGateway();
   return useQuery({ queryKey: clesPlateforme.abonnement(id), queryFn: () => gateway.abonnement(id) });
+}
+
+export function useTaxes(): UseQueryResult<readonly Taxe[]> {
+  const gateway = usePlateformeGateway();
+  return useQuery({ queryKey: clesPlateforme.taxes(), queryFn: () => gateway.taxes() });
+}
+
+export function usePrefactures(periode: string): UseQueryResult<readonly Prefacture[]> {
+  const gateway = usePlateformeGateway();
+  return useQuery({ queryKey: clesPlateforme.prefactures(periode), queryFn: () => gateway.prefactures(periode), enabled: periode !== "" });
 }

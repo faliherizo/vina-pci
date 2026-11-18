@@ -1,11 +1,14 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { PlateformeGateway } from "../../application/port/PlateformeGateway";
-import type { Abonnement, ContenuOffre, Destruction, Locataire, ModuleLocataire, ModulePlateforme, NouveauLocataire, NouvelleOffre, Offre,
-  PageLocataires } from "../../domaine/modele/Locataire";
+import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
+import type { Abonnement, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
+  NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../../domaine/modele/Locataire";
 
 const LOCATAIRES = "/api/v1/plateforme/locataires";
 const OFFRES = "/api/v1/plateforme/offres";
+const TAXES = "/api/v1/plateforme/taxes";
+const PREFACTURES = "/api/v1/plateforme/prefactures";
 const TAILLE = 20;
 
 const chemin = (id: string) => `${LOCATAIRES}/${encodeURIComponent(id)}`;
@@ -81,5 +84,37 @@ export class PlateformeGatewayHttp implements PlateformeGateway {
 
   async attribuerOffre(id: string, offre: string | null): Promise<void> {
     await this.http.envoyer<unknown>(`${chemin(id)}/abonnement`, { offre });
+  }
+
+  async definirTarif(offre: string, tarif: TarifSaisi): Promise<void> {
+    await this.http.envoyer<unknown>(`${OFFRES}/${encodeURIComponent(offre)}/tarif`, tarif);
+  }
+
+  taxes(): Promise<readonly Taxe[]> {
+    return this.http.lire<readonly Taxe[]>(TAXES);
+  }
+
+  async creerTaxe(nouvelle: NouvelleTaxe): Promise<string> {
+    return (await this.http.envoyer<{ readonly id: string }>(TAXES, nouvelle)).id;
+  }
+
+  async modifierTaxe(id: string, contenu: ContenuTaxe): Promise<void> {
+    await this.http.envoyer<unknown>(`${TAXES}/${encodeURIComponent(id)}`, contenu);
+  }
+
+  prefactures(periode: string): Promise<readonly Prefacture[]> {
+    return this.http.lire<readonly Prefacture[]>(`${PREFACTURES}?periode=${encodeURIComponent(periode)}`);
+  }
+
+  async calculerPrefactures(periode: string): Promise<number> {
+    return (await this.http.envoyer<{ readonly calculees: number }>(`${PREFACTURES}/calcul`, { periode })).calculees;
+  }
+
+  async validerPrefacture(id: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${PREFACTURES}/${encodeURIComponent(id)}/validation`, {});
+  }
+
+  exporterPrefactures(periode: string, format: FormatPrefactures): Promise<FichierTelecharge> {
+    return this.http.telecharger(`${PREFACTURES}/export?periode=${encodeURIComponent(periode)}&format=${format}`);
   }
 }

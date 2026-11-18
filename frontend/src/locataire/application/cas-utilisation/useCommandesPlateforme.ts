@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
-import type { ContenuOffre, NouveauLocataire, NouvelleOffre } from "../../domaine/modele/Locataire";
+import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
+import type { ContenuOffre, ContenuTaxe, FormatPrefactures, NouveauLocataire, NouvelleOffre, NouvelleTaxe, TarifSaisi }
+  from "../../domaine/modele/Locataire";
 import { clesPlateforme } from "../cle/clesPlateforme";
 import { usePlateformeGateway } from "./usePlateformeGateway";
 
@@ -62,4 +64,40 @@ export function useAttribuerOffre(id: string): UseMutationResult<void, Error, st
   const gateway = usePlateformeGateway();
   const relire = useRelecture();
   return useMutation({ mutationFn: (offre: string | null) => gateway.attribuerOffre(id, offre), onSuccess: relire });
+}
+
+export function useDefinirTarif(offre: string): UseMutationResult<void, Error, TarifSaisi> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (tarif: TarifSaisi) => gateway.definirTarif(offre, tarif), onSuccess: relire });
+}
+
+export function useCreerTaxe(): UseMutationResult<string, Error, NouvelleTaxe> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (nouvelle: NouvelleTaxe) => gateway.creerTaxe(nouvelle), onSuccess: relire });
+}
+
+export function useModifierTaxe(id: string): UseMutationResult<void, Error, ContenuTaxe> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (contenu: ContenuTaxe) => gateway.modifierTaxe(id, contenu), onSuccess: relire });
+}
+
+export function useCalculerPrefactures(): UseMutationResult<number, Error, string> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (periode: string) => gateway.calculerPrefactures(periode), onSuccess: relire });
+}
+
+export function useValiderPrefacture(): UseMutationResult<void, Error, string> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (id: string) => gateway.validerPrefacture(id), onSuccess: relire });
+}
+
+export function useExporterPrefactures(): UseMutationResult<FichierTelecharge, Error, { readonly periode: string; readonly format: FormatPrefactures }> {
+  const gateway = usePlateformeGateway();
+  return useMutation({ mutationFn: ({ periode, format }: { readonly periode: string; readonly format: FormatPrefactures }) =>
+    gateway.exporterPrefactures(periode, format) });
 }

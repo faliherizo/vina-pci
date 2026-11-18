@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { useCreerOffre, useModifierOffre } from "../../application/cas-utilisation/useCommandesPlateforme";
+import { useCreerOffre, useDefinirTarif, useModifierOffre } from "../../application/cas-utilisation/useCommandesPlateforme";
 import { useModulesPlateforme, useOffres } from "../../application/cas-utilisation/useLecturesPlateforme";
 import type { ModulePlateforme, Offre } from "../../domaine/modele/Locataire";
 import { TableauOffres } from "../composant/TableauOffres";
 import { ModaleOffre } from "../modale/ModaleOffre";
+import { ModaleTarif } from "../modale/ModaleTarif";
 
-type Edition = { readonly offre: Offre | null } | null;
+type Edition = { readonly offre: Offre | null } | { readonly tarif: Offre } | null;
 
 interface ProprietesEdition {
   readonly offre: Offre | null;
@@ -29,7 +30,21 @@ function EditionOffre({ offre, modules, onFermer }: ProprietesEdition) {
   );
 }
 
-/** Catalogue des offres de la plateforme (MT-10 b, UI-55) : modules inclus et optionnels, licences nommées, plafond. */
+/** Tarif d'une offre (MT-10 c) ; l'erreur est oubliée à la fermeture. */
+function TarifOffre({ offre, onFermer }: { readonly offre: Offre; readonly onFermer: () => void }) {
+  const definir = useDefinirTarif(offre.id);
+  return <ModaleTarif offre={offre} erreur={definir.error} enCours={definir.isPending} onFermer={onFermer}
+    onEnregistrer={(tarif) => { definir.mutate(tarif, { onSuccess: onFermer }); }} />;
+}
+
+/** Modale ouverte : offre (si le catalogue des modules est lu) ou tarif. */
+function Edition({ edition, modules, onFermer }: { readonly edition: NonNullable<Edition>; readonly modules: readonly ModulePlateforme[] | undefined;
+  readonly onFermer: () => void }) {
+  if ("tarif" in edition) return <TarifOffre offre={edition.tarif} onFermer={onFermer} />;
+  return modules === undefined ? null : <EditionOffre offre={edition.offre} modules={modules} onFermer={onFermer} />;
+}
+
+/** Catalogue des offres de la plateforme (MT-10 b, UI-55) : modules inclus et optionnels, licences nommées, plafond, tarif (MT-10 c). */
 export function PageOffres() {
   const { t } = useTranslation();
   const offres = useOffres();
@@ -48,11 +63,9 @@ export function PageOffres() {
       {modules.isError && <AlerteErreur erreur={modules.error} />}
       {offres.data?.length === 0 && <p>{t("plateforme.offres.aucune")}</p>}
       {offres.data !== undefined && offres.data.length > 0 && (
-        <TableauOffres offres={offres.data} onModifier={(offre) => { setEdition({ offre }); }} />
+        <TableauOffres offres={offres.data} onModifier={(offre) => { setEdition({ offre }); }} onTarifer={(offre) => { setEdition({ tarif: offre }); }} />
       )}
-      {edition !== null && modules.data !== undefined && (
-        <EditionOffre offre={edition.offre} modules={modules.data} onFermer={() => { setEdition(null); }} />
-      )}
+      {edition !== null && <Edition edition={edition} modules={modules.data} onFermer={() => { setEdition(null); }} />}
     </main>
   );
 }

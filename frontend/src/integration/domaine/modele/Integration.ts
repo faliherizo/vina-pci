@@ -44,3 +44,31 @@ export interface InstallationEmettrice {
   readonly code: string;
   readonly nom: string;
 }
+
+/** Rejets d'une cause dans un lot de migration : code stable, nombre, identifiants de contrôle (MSH-10) en échantillon. */
+export interface CauseRejet {
+  readonly code: string;
+  readonly nombre: number;
+  readonly echantillons: readonly string[];
+}
+
+/** Rapport de réconciliation d'un lot de migration (ST-10) : aucun contenu de message, seulement des volumes et des causes. */
+export interface LotMigration {
+  readonly id: string;
+  readonly connecteur: string;
+  readonly chargeLe: string;
+  readonly lus: number;
+  readonly traites: number;
+  readonly sansEffet: number;
+  readonly doublons: number;
+  readonly rejetes: number;
+  readonly tauxRejet: number;
+  readonly causes: readonly CauseRejet[];
+}
+
+export interface PageLots {
+  readonly elements: readonly LotMigration[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+}

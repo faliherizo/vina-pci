@@ -5,6 +5,8 @@ import ca.vinaitsolution.pci.commun.application.annotation.RegistrePlateforme;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.OffreId;
+import ca.vinaitsolution.pci.locataire.domaine.valeur.PrefactureId;
+import ca.vinaitsolution.pci.locataire.domaine.valeur.TaxeId;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;
@@ -42,7 +44,7 @@ class ArchitectureTest {
 
     static final String RACINE = "ca.vinaitsolution.pci";
     // ADR 0020 — identifiants des données de l'éditeur, admis à la place du tenant dans les ports du catalogue (liste nominative).
-    private static final List<Class<?>> IDENTIFIANTS_EDITEUR = List.of(OffreId.class);
+    private static final List<Class<?>> IDENTIFIANTS_EDITEUR = List.of(OffreId.class, TaxeId.class, PrefactureId.class);
     private static final String COMMUN = "commun";
     /** Ce qu'un module publie aux autres : ses ports de lecture, les vues qu'ils rendent et ses événements. */
     private static final Set<String> PAQUETS_PUBLIES = Set.of(".application.port", ".application.vue",

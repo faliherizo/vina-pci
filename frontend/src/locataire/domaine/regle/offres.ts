@@ -24,3 +24,17 @@ export function placeDansOffre(offre: Offre | null, module: string): PlaceModule
 export function modulesPlaces(choix: ReadonlyMap<string, string>, place: PlaceModule): readonly string[] {
   return [...choix].filter(([, valeur]) => valeur === place).map(([module]) => module);
 }
+
+/** Montant saisi : vide → `null` ; nombre → sa valeur ; autre → -1, que le serveur refuse sur le champ (MT-10 c). */
+export function montantSaisi(texte: string): number | null {
+  const valeur = texte.trim().replace(",", ".");
+  if (valeur === "") return null;
+  const nombre = Number(valeur);
+  return Number.isFinite(nombre) ? nombre : -1;
+}
+
+/** Période proposée par défaut : le mois qui précède la date donnée, `AAAA-MM` (on préfacture un mois écoulé). */
+export function moisPrecedent(date: Date): string {
+  const mois = new Date(date.getFullYear(), date.getMonth() - 1, 1);
+  return `${String(mois.getFullYear())}-${String(mois.getMonth() + 1).padStart(2, "0")}`;
+}

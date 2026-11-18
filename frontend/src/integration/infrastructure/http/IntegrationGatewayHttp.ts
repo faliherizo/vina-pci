@@ -1,6 +1,6 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { IntegrationGateway } from "../../application/port/IntegrationGateway";
-import type { Connecteur, InstallationEmettrice, NouveauConnecteur, PageExceptions } from "../../domaine/modele/Integration";
+import type { Connecteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots } from "../../domaine/modele/Integration";
 import type { ConnecteurDto, IdentifiantCreeDto, PageMessagesDto, TypeIdentifiantDto } from "../dto/IntegrationDto";
 import { versConnecteur, versDemandeConnecteur, versMessage } from "../mappeur/mappeurIntegration";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
@@ -34,5 +34,13 @@ export class IntegrationGatewayHttp implements IntegrationGateway {
   async listerTypesIdentifiant(): Promise<readonly string[]> {
     const types = await this.http.lire<readonly TypeIdentifiantDto[]>("/api/v1/referentiels/types-identifiant");
     return types.filter((type) => type.estActif).map((type) => type.code);
+  }
+
+  chargerLot(connecteur: string, contenu: string): Promise<LotMigration> {
+    return this.http.envoyer<LotMigration>(`${INTEGRATION}/connecteurs/${encodeURIComponent(connecteur)}/lots`, { contenu });
+  }
+
+  listerLots(page: number): Promise<PageLots> {
+    return this.http.lire<PageLots>(`${INTEGRATION}/lots?page=${String(page)}&taille=${String(TAILLE_PAGE)}`);
   }
 }

@@ -42,7 +42,7 @@ pci:
             en-CA: Administrator — Neighbouring organization (check isolation)
         - code: operateur-plateforme
           sujet: operateur-plateforme
-          permissions-plateforme: [plateforme.locataires.lire, plateforme.locataires.administrer, plateforme.locataires.detruire, plateforme.sli.lire, plateforme.offres.lire, plateforme.offres.administrer]
+          permissions-plateforme: [plateforme.locataires.lire, plateforme.locataires.administrer, plateforme.locataires.detruire, plateforme.sli.lire, plateforme.offres.lire, plateforme.offres.administrer, plateforme.facturation.lire, plateforme.facturation.administrer]
           libelles:
             fr-CA: Opérateur de la plateforme — console des tenants
             en-CA: Platform operator — tenant console

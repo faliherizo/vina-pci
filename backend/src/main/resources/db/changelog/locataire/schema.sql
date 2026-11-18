@@ -132,3 +132,53 @@ GRANT SELECT, INSERT, UPDATE ON plateforme.offre TO ${role_application};
 --rollback DROP TABLE plateforme.offre;
 --rollback REVOKE USAGE ON SCHEMA plateforme FROM ${role_application};
 --rollback DROP SCHEMA plateforme;
+
+--changeset pci:locataire:007-facturation
+-- MT-10 c (ADR 0021) : tarifs portés par l'offre, taxes et préfactures de la plateforme, en portée plateforme seulement. La
+-- préfacture désigne le tenant par locataire_facture (ni locataire_id ni clé étrangère) : pièce comptable de l'éditeur, conservée
+-- après la destruction des données du tenant (ADR 0017).
+ALTER TABLE plateforme.offre ADD COLUMN prix_abonnement NUMERIC(12, 2) NOT NULL DEFAULT 0;
+ALTER TABLE plateforme.offre ADD COLUMN prix_licence_sus NUMERIC(12, 2) NOT NULL DEFAULT 0;
+ALTER TABLE plateforme.offre ADD COLUMN prix_modules_codes TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE plateforme.offre ADD COLUMN prix_modules_montants NUMERIC(12, 2)[] NOT NULL DEFAULT '{}';
+ALTER TABLE plateforme.offre ADD CONSTRAINT offre_prix_ck CHECK (prix_abonnement >= 0 AND prix_licence_sus >= 0
+    AND cardinality(prix_modules_codes) = cardinality(prix_modules_montants));
+CREATE TABLE plateforme.taxe (
+    taxe_id  UUID          NOT NULL,
+    code     VARCHAR(20)   NOT NULL,
+    libelle  VARCHAR(100)  NOT NULL,
+    taux     NUMERIC(6, 3) NOT NULL,
+    ordre    INTEGER       NOT NULL,
+    active   BOOLEAN       NOT NULL,
+    CONSTRAINT taxe_pk PRIMARY KEY (taxe_id),
+    CONSTRAINT taxe_code_uk UNIQUE (code),
+    CONSTRAINT taxe_taux_ck CHECK (taux >= 0 AND taux <= 100)
+);
+CREATE TABLE plateforme.prefacture (
+    prefacture_id     UUID           NOT NULL,
+    periode           CHAR(7)        NOT NULL,
+    locataire_facture UUID           NOT NULL,
+    code_locataire    VARCHAR(40)    NOT NULL,
+    nom_locataire     VARCHAR(150)   NOT NULL,
+    lignes            JSONB          NOT NULL,
+    taxes             JSONB          NOT NULL,
+    sous_total        NUMERIC(14, 2) NOT NULL,
+    total             NUMERIC(14, 2) NOT NULL,
+    validee_par       VARCHAR(200),
+    validee_le        TIMESTAMPTZ,
+    calculee_le       TIMESTAMPTZ    NOT NULL DEFAULT now(),
+    CONSTRAINT prefacture_pk PRIMARY KEY (prefacture_id),
+    CONSTRAINT prefacture_periode_uk UNIQUE (locataire_facture, periode)
+);
+ALTER TABLE plateforme.taxe ENABLE ROW LEVEL SECURITY;
+ALTER TABLE plateforme.taxe FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_plateforme ON plateforme.taxe
+    USING (current_setting('app.portee', true) = 'plateforme') WITH CHECK (current_setting('app.portee', true) = 'plateforme');
+ALTER TABLE plateforme.prefacture ENABLE ROW LEVEL SECURITY;
+ALTER TABLE plateforme.prefacture FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_plateforme ON plateforme.prefacture
+    USING (current_setting('app.portee', true) = 'plateforme') WITH CHECK (current_setting('app.portee', true) = 'plateforme');
+GRANT SELECT, INSERT, UPDATE ON plateforme.taxe, plateforme.prefacture TO ${role_application};
+--rollback DROP TABLE plateforme.prefacture;
+--rollback DROP TABLE plateforme.taxe;
+--rollback ALTER TABLE plateforme.offre DROP CONSTRAINT offre_prix_ck, DROP COLUMN prix_abonnement, DROP COLUMN prix_licence_sus, DROP COLUMN prix_modules_codes, DROP COLUMN prix_modules_montants;

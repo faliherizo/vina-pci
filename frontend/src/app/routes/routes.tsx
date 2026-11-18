@@ -32,6 +32,7 @@ import { PageExpositionsPatient } from "../../exposition/ui/page/PageExpositions
 import { PageParametresExposition } from "../../exposition/ui/page/PageParametresExposition";
 import { PageAcces } from "../../identite/ui/page/PageAcces";
 import { PageIntegration } from "../../integration/ui/page/PageIntegration";
+import { PageMigration } from "../../integration/ui/page/PageMigration";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PagePrecautions } from "../../precaution/ui/page/PagePrecautions";
@@ -46,6 +47,7 @@ import { PageEvenementSecurite } from "../../incident/ui/page/PageEvenementSecur
 import { PageSecurite } from "../../incident/ui/page/PageSecurite";
 import { PageLocataire } from "../../locataire/ui/page/PageLocataire";
 import { PageLocataires } from "../../locataire/ui/page/PageLocataires";
+import { PageFacturation } from "../../locataire/ui/page/PageFacturation";
 import { PageOffres } from "../../locataire/ui/page/PageOffres";
 import { PageErreurInattendue } from "../../commun/ui/page/PageErreurInattendue";
 import { PagePreuves } from "../../audit/ui/page/PagePreuves";
@@ -60,14 +62,16 @@ import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentif
 const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
-    { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" }] },
+    { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
+    { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
   { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas", permission: "surveillance.lire" }, { chemin: "/administration/surveillance", libelle: "surveillance", permission: "surveillance.lire" },
     { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" }] },
   { cle: "eclosions", liens: [{ chemin: "/eclosions", libelle: "eclosions", permission: "eclosion.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
-    { chemin: "/administration/transmissions", libelle: "transmissions", permission: "transmission.administrer" }] },
+    { chemin: "/administration/transmissions", libelle: "transmissions", permission: "transmission.administrer" },
+    { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
   { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports", permission: "analytique.lire" }, { chemin: "/analytique/exports", libelle: "exports", permission: "analytique.lire" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" }, { chemin: "/administration/precautions", libelle: "precautions", permission: "precaution.lire" },
@@ -204,6 +208,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/notifications", element: <PageNotifications />, handle: reperes("administration", "notifications") },
       { path: "/administration/retention", element: <PageRetention />, handle: reperes("administration", "retention") },
       { path: "/administration/transmissions", element: <PageTransmissions />, handle: reperes("interoperabilite", "transmissions") },
+      { path: "/administration/migration", element: <PageMigration />, handle: reperes("interoperabilite", "migration") },
       { path: "/administration/portabilite", element: <PagePortabilite />, handle: reperes("administration", "portabilite") },
       { path: "/administration/preuves", element: <PagePreuves />, handle: reperes("administration", "preuves") },
       { path: "/administration/securite", element: <PageSecurite />, handle: reperes("administration", "securite") },
@@ -211,6 +216,7 @@ export const routes: RouteObject[] = [
       { path: "/plateforme/locataires", element: <PageLocataires />, handle: reperes("plateforme", "locataires") },
       { path: "/plateforme/locataires/:id", element: <PageLocataire />, handle: reperes("plateforme", "locataires") },
       { path: "/plateforme/offres", element: <PageOffres />, handle: reperes("plateforme", "offres") },
+      { path: "/plateforme/facturation", element: <PageFacturation />, handle: reperes("plateforme", "facturation") },
       { path: "*", element: <PageIntrouvable /> },
     ],
   },

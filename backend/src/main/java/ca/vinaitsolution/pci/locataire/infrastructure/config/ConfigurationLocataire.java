@@ -32,8 +32,25 @@ import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ListerMo
 import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ListerOffresGestionnaire;
 import ca.vinaitsolution.pci.locataire.application.validator.OffreValidator;
 import ca.vinaitsolution.pci.locataire.domaine.port.OffreRepository;
+import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.CalculerPrefacturesGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.CreerTaxeGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.DefinirTarifOffreGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.ModifierTaxeGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.ValiderPrefactureGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.port.ExportPrefactures;
+import ca.vinaitsolution.pci.locataire.application.port.PrefactureLecture;
+import ca.vinaitsolution.pci.locataire.application.port.TaxeLecture;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ExporterPrefacturesGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ListerPrefacturesGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ListerTaxesGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.validator.TarifValidator;
+import ca.vinaitsolution.pci.locataire.application.validator.TaxeValidator;
+import ca.vinaitsolution.pci.locataire.domaine.port.PrefactureRepository;
+import ca.vinaitsolution.pci.locataire.domaine.port.TaxeRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
 
 @Configuration
 public class ConfigurationLocataire {
@@ -79,6 +96,57 @@ public class ConfigurationLocataire {
     AttribuerOffreGestionnaire attribuerOffreGestionnaire(ModulesConnus connus, OffreRepository offres, ModulesLocataireRepository modules,
                                                           LicencesActives licences) {
         return new AttribuerOffreGestionnaire(connus, offres, modules, licences);
+    }
+
+    @Bean
+    DefinirTarifOffreGestionnaire definirTarifOffreGestionnaire(OffreRepository offres) {
+        return new DefinirTarifOffreGestionnaire(new TarifValidator(), offres);
+    }
+
+    @Bean
+    CreerTaxeGestionnaire creerTaxeGestionnaire(TaxeRepository taxes, GenerateurIdentifiant generateur) {
+        return new CreerTaxeGestionnaire(new TaxeValidator(), taxes, generateur);
+    }
+
+    @Bean
+    ModifierTaxeGestionnaire modifierTaxeGestionnaire(TaxeRepository taxes) {
+        return new ModifierTaxeGestionnaire(new TaxeValidator(), taxes);
+    }
+
+    @Bean
+    CalculerPrefacturesGestionnaire calculerPrefacturesGestionnaire(LocataireLecture locataires, ModulesLocataireRepository modules,
+                                                                    OffreRepository offres, Facturation facturation) {
+        return new CalculerPrefacturesGestionnaire(new CalculerPrefacturesGestionnaire.Sources(locataires, modules, offres,
+                facturation.licences()), facturation.taxes(), facturation.prefactures(), facturation.generateur());
+    }
+
+    @Bean
+    Facturation facturation(LicencesActives licences, TaxeLecture taxes, PrefactureRepository prefactures, GenerateurIdentifiant generateur) {
+        return new Facturation(licences, taxes, prefactures, generateur);
+    }
+
+    @Bean
+    ValiderPrefactureGestionnaire validerPrefactureGestionnaire(PrefactureRepository prefactures, Horloge horloge) {
+        return new ValiderPrefactureGestionnaire(prefactures, horloge);
+    }
+
+    @Bean
+    ListerTaxesGestionnaire listerTaxesGestionnaire(TaxeLecture lecture) {
+        return new ListerTaxesGestionnaire(lecture);
+    }
+
+    @Bean
+    ListerPrefacturesGestionnaire listerPrefacturesGestionnaire(PrefactureLecture lecture) {
+        return new ListerPrefacturesGestionnaire(lecture);
+    }
+
+    @Bean
+    ExporterPrefacturesGestionnaire exporterPrefacturesGestionnaire(PrefactureLecture lecture, List<ExportPrefactures> formats) {
+        return new ExporterPrefacturesGestionnaire(lecture, formats);
+    }
+
+    /** Dépendances du calcul des préfactures, regroupées (une méthode de fabrique reçoit au plus quatre paramètres). */
+    record Facturation(LicencesActives licences, TaxeLecture taxes, PrefactureRepository prefactures, GenerateurIdentifiant generateur) {
     }
 
     @Bean

@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.locataire.doublure;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.locataire.application.port.OffreLecture;
 import ca.vinaitsolution.pci.locataire.application.vue.OffreVue;
+import ca.vinaitsolution.pci.locataire.application.vue.TarifVue;
 import ca.vinaitsolution.pci.locataire.domaine.entite.ModulesLocataire;
 import ca.vinaitsolution.pci.locataire.domaine.entite.Offre;
 import ca.vinaitsolution.pci.locataire.domaine.exception.CodeOffreDejaUtilise;
@@ -11,7 +12,9 @@ import ca.vinaitsolution.pci.locataire.domaine.port.OffreRepository;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.CodeModule;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -83,7 +86,8 @@ public interface OffreRepositoryContrat {
         assertThat(toutes).filteredOn(vue -> vue.code().startsWith(prefixe)).extracting(OffreVue::code)
                 .containsExactly(prefixe + "-a", prefixe + "-b");
         assertThat(toutes).filteredOn(vue -> vue.id().equals(premiere.id().valeur())).containsExactly(new OffreVue(
-                premiere.id().valeur(), prefixe + "-a", "Offre essentielle", List.of("surveillance"), List.of("alerte"), 10, Optional.of(15)));
+                premiere.id().valeur(), prefixe + "-a", "Offre essentielle", List.of("surveillance"), List.of("alerte"), 10, Optional.of(15),
+                new TarifVue(new BigDecimal("0.00"), new BigDecimal("0.00"), Map.of())));
     }
 
     @Test

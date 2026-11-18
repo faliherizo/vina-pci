@@ -20,7 +20,7 @@ Toute page ouverte sans session mène à `/connexion`. Après le choix d'un prof
 | Administratrice — Organisation de démonstration (tous les droits) | `developpeur-local` | Organisation de démonstration (`0f3c2b1a-…-00000000d3a0`) | Tous les écrans du tenant : patients, surveillance, alertes, éclosions, administration, configuration |
 | Approbateur des définitions de surveillance — Organisation de démonstration | `approbateur-surveillance` | Organisation de démonstration | Lire la surveillance et **publier** une définition rédigée par quelqu'un d'autre (règle des quatre yeux, ST-03) |
 | Administratrice — Organisation voisine (vérifier l'isolation) | `developpeur-local` | Organisation voisine (`0f3c2b1a-…-00000000e2e9`) | Les mêmes droits, dans un autre tenant : rien de l'organisation de démonstration n'y est visible |
-| Opérateur de la plateforme — console des tenants | `operateur-plateforme` | aucune (portée plateforme) | Console des tenants : inscrire, suspendre, demander une destruction ; lire les métriques par tenant |
+| Opérateur de la plateforme — console des tenants | `operateur-plateforme` | aucune (portée plateforme) | Console des tenants : inscrire, suspendre, demander une destruction, activer les modules ; offres et abonnements (MT-10 b) ; taxes, tarifs et préfactures (MT-10 c) ; lire les métriques par tenant |
 | Approbatrice de la plateforme — seconde validation d'une destruction | `approbatrice-plateforme` | aucune (portée plateforme) | Approuver une destruction demandée par l'opérateur (double validation, MT-09 b) |
 
 Les droits d'un utilisateur de tenant viennent de **ses rôles dans l'organisation** (écran *Administration › Utilisateurs et rôles*),
@@ -48,7 +48,7 @@ Les profils sont des données de configuration du profil `local`, dans
 cd backend
 outils/jeton-dev.sh                                    # administratrice de l'organisation de démonstration
 SUJET=approbateur-surveillance outils/jeton-dev.sh     # autre utilisateur du tenant
-outils/jeton-dev.sh --plateforme                       # opérateur de la plateforme
+outils/jeton-dev.sh --plateforme                       # opérateur de la plateforme (tenants, offres, facturation)
 curl -H "Authorization: Bearer $(outils/jeton-dev.sh)" http://localhost:8093/api/v1/surveillance/cas
 ```
 

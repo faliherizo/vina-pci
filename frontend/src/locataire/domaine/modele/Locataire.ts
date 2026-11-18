@@ -73,10 +73,25 @@ export interface NouvelleOffre extends ContenuOffre {
   readonly code: string;
 }
 
-/** Offre du catalogue de la plateforme (MT-10 b). */
+/** Tarif d'une offre (MT-10 c) : abonnement par période, licence en sus du quota, prix par module optionnel. */
+export interface Tarif {
+  readonly abonnement: number;
+  readonly licenceEnSus: number;
+  readonly modules: Readonly<Record<string, number>>;
+}
+
+/** Tarif tel que saisi : `null` pour un montant non saisi, refusé par le serveur sur son champ. */
+export interface TarifSaisi {
+  readonly abonnement: number | null;
+  readonly licenceEnSus: number | null;
+  readonly modules: Readonly<Record<string, number | null>>;
+}
+
+/** Offre du catalogue de la plateforme (MT-10 b) et son tarif (MT-10 c). */
 export interface Offre extends NouvelleOffre {
   readonly id: string;
   readonly licencesIncluses: number;
+  readonly tarif: Tarif;
 }
 
 /** Abonnement d'un tenant (MT-10 b) : offre souscrite (`null` s'il n'en a pas) et licences nommées utilisées. */
@@ -87,3 +102,57 @@ export interface Abonnement {
 
 /** Place d'un module dans une offre. */
 export type PlaceModule = "aucune" | "inclus" | "optionnel";
+
+/** Taxe de la plateforme (MT-10 c), saisie par l'opératrice : aucun taux dans le code. */
+export interface ContenuTaxe {
+  readonly libelle: string;
+  readonly taux: number | null;
+  readonly ordre: number | null;
+  readonly estActive: boolean;
+}
+
+export interface NouvelleTaxe extends ContenuTaxe {
+  readonly code: string;
+}
+
+export interface Taxe extends NouvelleTaxe {
+  readonly id: string;
+  readonly taux: number;
+  readonly ordre: number;
+}
+
+/** Nature d'une ligne de préfacture. */
+export type TypeLigne = "ABONNEMENT" | "LICENCES_EN_SUS" | "MODULE_OPTIONNEL";
+
+export interface LignePrefacture {
+  readonly type: TypeLigne;
+  readonly reference: string;
+  readonly quantite: number;
+  readonly prixUnitaire: number;
+  readonly montant: number;
+}
+
+export interface TaxePrefacture {
+  readonly code: string;
+  readonly libelle: string;
+  readonly taux: number;
+  readonly montant: number;
+}
+
+/** Préfacture d'un tenant pour une période (MT-10 c) ; `valideePar` nul tant qu'elle est un brouillon. */
+export interface Prefacture {
+  readonly id: string;
+  readonly periode: string;
+  readonly locataire: string;
+  readonly codeLocataire: string;
+  readonly nomLocataire: string;
+  readonly lignes: readonly LignePrefacture[];
+  readonly taxes: readonly TaxePrefacture[];
+  readonly sousTotal: number;
+  readonly total: number;
+  readonly valideePar: string | null;
+  readonly valideeLe: string | null;
+}
+
+/** Format d'export vers le logiciel comptable. */
+export type FormatPrefactures = "csv" | "xlsx";

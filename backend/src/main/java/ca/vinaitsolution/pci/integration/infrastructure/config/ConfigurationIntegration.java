@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ChangerEtatConnecteurGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ChargerLotMigrationGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CreerConnecteurGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
@@ -12,10 +13,13 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Trait
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
 import ca.vinaitsolution.pci.integration.application.port.IntegrationLecture;
+import ca.vinaitsolution.pci.integration.application.port.LotMigrationLecture;
 import ca.vinaitsolution.pci.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerConnecteursGestionnaire;
 import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerExceptionsGestionnaire;
+import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerLotsMigrationGestionnaire;
 import ca.vinaitsolution.pci.integration.domaine.port.ConnecteurRepository;
+import ca.vinaitsolution.pci.integration.domaine.port.LotMigrationRepository;
 import ca.vinaitsolution.pci.integration.domaine.port.MessageRepository;
 import ca.vinaitsolution.pci.laboratoire.application.port.ReceptionResultats;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
@@ -78,6 +82,22 @@ public class ConfigurationIntegration {
                                                             TraitementMessageGestionnaire traitement,
                                                             UniteDeTravail uniteDeTravail) {
         return new RecevoirMessageGestionnaire(connecteurs, journal, traitement, uniteDeTravail);
+    }
+
+    @Bean
+    ChargerLotMigrationGestionnaire chargerLotMigrationGestionnaire(ConnecteurRepository connecteurs, RecevoirMessageGestionnaire reception,
+                                                                    LotMigrationRepository lots, ChargerLotMigrationGestionnaire.Outils outils) {
+        return new ChargerLotMigrationGestionnaire(connecteurs, reception, lots, outils);
+    }
+
+    @Bean
+    ChargerLotMigrationGestionnaire.Outils outilsLotMigration(Horloge horloge, GenerateurIdentifiant generateur) {
+        return new ChargerLotMigrationGestionnaire.Outils(horloge, generateur);
+    }
+
+    @Bean
+    ListerLotsMigrationGestionnaire listerLotsMigrationGestionnaire(LotMigrationLecture lecture) {
+        return new ListerLotsMigrationGestionnaire(lecture);
     }
 
     @Bean

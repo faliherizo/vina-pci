@@ -3,11 +3,13 @@ package ca.vinaitsolution.pci.integration.api.mappeur;
 import ca.vinaitsolution.pci.commun.api.dto.PageReponse;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.integration.api.dto.ConnecteurReponse;
+import ca.vinaitsolution.pci.integration.api.dto.LotMigrationReponse;
 import ca.vinaitsolution.pci.integration.api.dto.MessageReponse;
 import ca.vinaitsolution.pci.integration.api.dto.NouveauConnecteurDemande;
 import ca.vinaitsolution.pci.integration.api.dto.ReceptionReponse;
 import ca.vinaitsolution.pci.integration.application.commande.CreerConnecteurCommande;
 import ca.vinaitsolution.pci.integration.application.vue.ConnecteurVue;
+import ca.vinaitsolution.pci.integration.application.vue.LotMigrationVue;
 import ca.vinaitsolution.pci.integration.application.vue.MessageVue;
 import ca.vinaitsolution.pci.integration.application.vue.ReceptionVue;
 
@@ -32,6 +34,18 @@ public final class IntegrationMappeur {
         return new PageReponse<>(page.elements().stream().map(vue -> new MessageReponse(vue.id(), vue.connecteurId(),
                 vue.controle(), vue.evenement(), vue.statut(), vue.motif().orElse(null), vue.recuLe())).toList(),
                 page.page(), page.taille(), page.total(), page.totalPages());
+    }
+
+    public static LotMigrationReponse lot(LotMigrationVue vue) {
+        LotMigrationVue.Volumes volumes = vue.volumes();
+        return new LotMigrationReponse(vue.id(), vue.connecteur(), vue.chargeLe(), volumes.lus(), volumes.traites(), volumes.sansEffet(),
+                volumes.doublons(), volumes.rejetes(), vue.tauxRejet(), vue.causes().stream().map(cause -> new LotMigrationReponse.Cause(
+                cause.code(), cause.nombre(), cause.echantillons())).toList());
+    }
+
+    public static PageReponse<LotMigrationReponse> lots(Page<LotMigrationVue> page) {
+        return new PageReponse<>(page.elements().stream().map(IntegrationMappeur::lot).toList(), page.page(), page.taille(), page.total(),
+                page.totalPages());
     }
 
     public static ReceptionReponse reception(ReceptionVue vue) {
