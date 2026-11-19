@@ -425,6 +425,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-59 Page « Migration des données » : connecteur actif, fichier du lot HL7, rapport de réconciliation (volumes, taux de rejet, rejets par cause avec échantillons MSH-10), historique paginé des lots | `svg/UI-59_migration_des_donnees.svg` | EF-013, C-04 | `PageMigration`, `RapportLot`, `TableauLots` |
 
+## Écran UI-60 — contacts d'un patient et acquisition des cas (ST-17, 19 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-60 Contacts du patient (`/patients/:id/contacts`, lien depuis le statut porteur de la fiche) : période et durée minimale, contacts du plus exposé au moins exposé avec leurs expositions par unité, sélection et mise sous suivi en modale ; colonne et filtre « Acquisition » au registre des cas (UI-38) ; seuil d'acquisition nosocomiale dans les définitions de surveillance (UI-37) | `svg/UI-60_contacts_du_patient.svg` | A.1.1, A.2.1 (grille de conformité) | `PageContactsPatient`, `TableauContacts`, `ModaleSuiviContacts`, `FiltreAcquisition`, `SectionAcquisition`, `ModaleSeuilAcquisition` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -472,4 +478,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-59 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-60 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

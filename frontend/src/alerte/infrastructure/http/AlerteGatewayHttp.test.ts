@@ -10,6 +10,10 @@ const LEVE = { ...ACTIF, id: "po-2", casId: "c", fin: "2026-10-20", motifFinId: 
 const INCOMPLET = { ...ACTIF, id: "po-3", fin: "2026-10-20" };
 const ACCUSE_INCOMPLET = { ...EN_ATTENTE, id: "a-3", accusePar: "moi" };
 
+const CONTACT = { patientId: "p-2", minutes: 90, estSuivi: false, expositions: [
+  { installationId: "i", uniteId: "u-urg", debut: "2026-11-02T08:00:00", fin: "2026-11-02T09:00:00", minutes: 60 },
+  { installationId: "i", uniteId: "u-retiree", debut: "2026-11-02T10:00:00", fin: "2026-11-02T10:30:00", minutes: 30 }] };
+
 function gateway() {
   const http = new ClientHttpFactice({
     "/api/v1/alertes?enAttente=false&page=1&taille=10": () => ({ elements: [EN_ATTENTE, ACCUSEE, ACCUSE_INCOMPLET], page: 1, totalPages: 1 }),
@@ -19,6 +23,10 @@ function gateway() {
     "/api/v1/patients/p%2F1/portages/po%2F1/levee": () => undefined,
     "/api/v1/alertes/parametres": (corps?: unknown) => (corps === undefined ? { catalogues: [], agents: [], motifsFin: [] } : undefined),
     "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull", estActive: true }, { id: "x", code: "X", nom: "X", estActive: false }],
+    "/api/v1/installations/i/unites": () => [{ id: "u-urg", code: "URG", nom: "Urgence" }],
+    "/api/v1/alertes/contacts?patient=p%2F1&debut=2026-11-01T00%3A00%3A00&fin=2026-11-02T23%3A59%3A59": () => [CONTACT],
+    "/api/v1/alertes/contacts?patient=p%2F1&debut=2026-11-01T00%3A00%3A00&fin=2026-11-02T23%3A59%3A59&minutesMinimales=15": () => [],
+    "/api/v1/alertes/contacts/suivis": () => ({ crees: 2 }),
   });
   return { http, alertes: new AlerteGatewayHttp(http) };
 }
@@ -112,5 +120,42 @@ describe("AlerteGatewayHttp", () => {
 
     // Assert
     expect(installations).toEqual([{ id: "i", code: "HULL", nom: "Hull" }]);
+  });
+
+  it("recherche les contacts sur des journées entières et libelle les unités des seules installations concernées", async () => {
+    // Arrange
+    const { http, alertes } = gateway();
+
+    // Act
+    const contacts = await alertes.rechercherContacts("p/1", { debut: "2026-11-01", fin: "2026-11-02", minutesMinimales: "" });
+
+    // Assert
+    expect(contacts).toEqual([{ patientId: "p-2", minutes: 90, estSuivi: false, expositions: [
+      { unite: "URG — Urgence", debut: "2026-11-02T08:00:00", fin: "2026-11-02T09:00:00", minutes: 60 },
+      { unite: "u-retiree", debut: "2026-11-02T10:00:00", fin: "2026-11-02T10:30:00", minutes: 30 }] }]);
+    expect(http.appels.map((appel) => appel.chemin)).not.toContain("/api/v1/installations");
+  });
+
+  it("transmet la durée minimale saisie", async () => {
+    // Arrange
+    const { alertes } = gateway();
+
+    // Act
+    const contacts = await alertes.rechercherContacts("p/1", { debut: "2026-11-01", fin: "2026-11-02", minutesMinimales: "15" });
+
+    // Assert
+    expect(contacts).toEqual([]);
+  });
+
+  it("met des contacts sous suivi sans transmettre l'agent vide", async () => {
+    // Arrange
+    const { http, alertes } = gateway();
+
+    // Act
+    const crees = await alertes.mettreSousSuivi({ patients: ["p-2", "p-3"], agentId: "", debut: "2026-11-02" });
+
+    // Assert
+    expect(crees).toBe(2);
+    expect(http.appels.at(-1)?.corps).toEqual({ patients: ["p-2", "p-3"], debut: "2026-11-02" });
   });
 });

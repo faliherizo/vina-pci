@@ -7,7 +7,7 @@ import { Pagination } from "../../../commun/ui/composant/Pagination";
 import {
   useInstallationsCas, usePageCas, useParametresSurveillance,
 } from "../../application/cas-utilisation/useLecturesSurveillance";
-import type { InstallationCas, ParametresSurveillance } from "../../domaine/modele/Surveillance";
+import { ACQUISITIONS, type AcquisitionCas, type InstallationCas, type ParametresSurveillance } from "../../domaine/modele/Surveillance";
 import { TableauCas } from "../composant/TableauCas";
 import { ModaleDecisionCas } from "../modale/ModaleDecisionCas";
 
@@ -22,15 +22,33 @@ interface Proprietes {
   readonly onOuvrir: (ouvert: Ouvert) => void;
 }
 
+/** Filtre d'acquisition (ST-17, CA-4) : changer de filtre ramène à la première page. */
+function FiltreAcquisition({ valeur, onChanger }: { readonly valeur: AcquisitionCas | null; readonly onChanger: (choisie: AcquisitionCas | null) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="champ">
+      <label htmlFor="filtre-acquisition">{t("surveillance.cas.filtreAcquisition")}</label>
+      <select id="filtre-acquisition" value={valeur ?? ""}
+        onChange={(evenement) => onChanger(ACQUISITIONS.find((acquisition) => acquisition === evenement.currentTarget.value) ?? null)}>
+        <option value="">{t("surveillance.cas.toutesAcquisitions")}</option>
+        {ACQUISITIONS.map((acquisition) => <option key={acquisition} value={acquisition}>{t(`surveillance.cas.acquisition.${acquisition}`)}</option>)}
+      </select>
+    </div>
+  );
+}
+
 function Registre({ parametres, installations, onOuvrir }: Proprietes) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
-  const cas = usePageCas(page, null);
-  if (cas.isPending) return <p role="status">{t("commun.chargement")}</p>;
-  if (cas.isError) return <AlerteErreur erreur={cas.error} />;
-  if (cas.data.elements.length === 0) return <p>{t("surveillance.cas.aucun")}</p>;
+  const [acquisition, setAcquisition] = useState<AcquisitionCas | null>(null);
+  const cas = usePageCas(page, null, acquisition);
+  const filtre = <FiltreAcquisition valeur={acquisition} onChanger={(choisie) => { setAcquisition(choisie); setPage(1); }} />;
+  if (cas.isPending) return <>{filtre}<p role="status">{t("commun.chargement")}</p></>;
+  if (cas.isError) return <>{filtre}<AlerteErreur erreur={cas.error} /></>;
+  if (cas.data.elements.length === 0) return <>{filtre}<p>{t("surveillance.cas.aucun")}</p></>;
   return (
     <>
+      {filtre}
       <TableauCas titre={t("surveillance.cas.titre")} cas={cas.data.elements} parametres={parametres} installations={installations}
         avecFiche action={(ligne, programme) => {
           const libelle = t("surveillance.cas.action.ouvrir", { programme, debut: ligne.debut });

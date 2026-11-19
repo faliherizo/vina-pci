@@ -92,7 +92,13 @@ export interface Cas {
   readonly origine: OrigineCas;
   readonly etatId: string | null;
   readonly version: number;
+  /** Lieu d'acquisition qualifié à la création du cas d'après le seuil du tenant (ST-17). */
+  readonly acquisition: AcquisitionCas;
 }
+
+/** Valeurs calculées par l'API (ADR 0025), et non une liste du tenant. */
+export const ACQUISITIONS = ["NOSOCOMIALE", "COMMUNAUTAIRE", "INDETERMINEE"] as const;
+export type AcquisitionCas = (typeof ACQUISITIONS)[number];
 
 export interface PageCas {
   readonly elements: readonly Cas[];

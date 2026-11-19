@@ -35,6 +35,7 @@ function LigneCas({ cas, parametres, installations, action, avecFiche }: Proprie
       <td>{cas.origine.nature === "detection" ? t("surveillance.cas.origine.detection", { numero: cas.origine.numeroVersion })
         : t("surveillance.cas.origine.declaration", { auteur: cas.origine.auteur })}</td>
       <td>{etat === null ? t("surveillance.cas.etatInconnu") : libelleValeur(parametres.etats, etat, i18n.language)}</td>
+      <td>{t(`surveillance.cas.acquisition.${cas.acquisition}`)}</td>
       <td>
         {proposee !== null && <button type="button" onClick={proposee.onActiver}>{proposee.libelle}</button>}
         {avecFiche && <Link to={`/patients/${encodeURIComponent(cas.patientId)}`}>{t("surveillance.cas.action.fiche")}</Link>}
@@ -57,6 +58,7 @@ export function TableauCas({ titre, cas, ...autres }: Proprietes) {
           <th scope="col">{t("surveillance.cas.colonne.installation")}</th>
           <th scope="col">{t("surveillance.cas.colonne.origine")}</th>
           <th scope="col">{t("surveillance.cas.colonne.etat")}</th>
+          <th scope="col">{t("surveillance.cas.colonne.acquisition")}</th>
           <th scope="col">{t("surveillance.cas.colonne.actions")}</th>
         </tr>
       </thead>

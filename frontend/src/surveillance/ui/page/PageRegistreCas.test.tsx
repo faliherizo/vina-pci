@@ -13,7 +13,7 @@ const PARAMETRES: ParametresSurveillance = { catalogueProgrammesId: "k-p", catal
   workflow: { catalogueEtatsId: "k-e", catalogueMotifsId: "k-m", etatInitialId: "e-av",
     transitions: [{ departId: "e-av", arriveeId: "e-conf" }, { departId: "e-av", arriveeId: "e-excl" }] } };
 const DETECTE: Cas = { id: "c-1", patientId: "p-1", programmeId: "g-gastro", installationId: "i-hull", debut: "2026-03-01",
-  signaleLe: "2026-03-02T13:00:00Z", origine: { nature: "detection", numeroVersion: 2 }, etatId: null, version: 0 };
+  signaleLe: "2026-03-02T13:00:00Z", origine: { nature: "detection", numeroVersion: 2 }, etatId: null, version: 0, acquisition: "INDETERMINEE" };
 const OUVRIR = "Ouvrir le cas GASTRO — GASTRO du 2026-03-01";
 
 function memoire(parametres: ParametresSurveillance, ...cas: Cas[]): SurveillanceMemoire {
@@ -46,6 +46,37 @@ describe("PageRegistreCas", () => {
     expect(within(tableau).getByRole("cell", { name: "EXCLU — EXCLU" })).toBeInTheDocument();
     expect(within(tableau).getAllByRole("link", { name: "Fiche du patient" })[0]).toHaveAttribute("href", "/patients/p-1");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("affiche l'acquisition et filtre le registre par acquisition", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/surveillance/cas", { surveillance: memoire(PARAMETRES, DETECTE,
+      { ...DETECTE, id: "c-2", acquisition: "NOSOCOMIALE" }) });
+    await screen.findByRole("table", { name: "Registre des cas" });
+
+    // Act
+    await utilisateur.selectOptions(screen.getByLabelText("Filtrer par acquisition"), "NOSOCOMIALE");
+
+    // Assert
+    await waitFor(() => expect(within(screen.getByRole("table", { name: "Registre des cas" })).getAllByRole("row")).toHaveLength(2));
+    expect(screen.getByRole("cell", { name: "Nosocomiale" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("garde le filtre visible quand aucun cas ne correspond, et revient à toutes les acquisitions", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/surveillance/cas", { surveillance: memoire(PARAMETRES, DETECTE) });
+    const filtre = await screen.findByLabelText("Filtrer par acquisition");
+    await utilisateur.selectOptions(filtre, "COMMUNAUTAIRE");
+    await screen.findByText("Aucun cas.");
+
+    // Act
+    await utilisateur.selectOptions(screen.getByLabelText("Filtrer par acquisition"), "");
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: "Indéterminée" })).toBeInTheDocument();
   });
 
   it("indique un registre vide et un état non configuré", async () => {

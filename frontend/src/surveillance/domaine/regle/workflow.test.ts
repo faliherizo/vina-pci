@@ -6,7 +6,7 @@ const WORKFLOW: WorkflowCas = { catalogueEtatsId: "k-e", catalogueMotifsId: "k-m
   transitions: [{ departId: "a-valider", arriveeId: "confirme" }, { departId: "a-valider", arriveeId: "exclu" },
     { departId: "exclu", arriveeId: "a-valider" }] };
 const DECLARE: Cas = { id: "c", patientId: "p", programmeId: "g", installationId: "i", debut: "2026-03-01",
-  signaleLe: "2026-03-02T13:00:00Z", origine: { nature: "declaration", auteur: "moi" }, etatId: null, version: 0 };
+  signaleLe: "2026-03-02T13:00:00Z", origine: { nature: "declaration", auteur: "moi" }, etatId: null, version: 0, acquisition: "INDETERMINEE" };
 
 describe("workflow", () => {
   it("place un cas sans décision dans l'état initial", () => {

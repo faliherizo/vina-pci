@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { PageAlertes } from "../../alerte/ui/page/PageAlertes";
 import { PageParametresAlerte } from "../../alerte/ui/page/PageParametresAlerte";
 import { PagePortagesPatient } from "../../alerte/ui/page/PagePortagesPatient";
+import { PageContactsPatient } from "../../alerte/ui/page/PageContactsPatient";
 import { PageEclosion } from "../../eclosion/ui/page/PageEclosion";
 import { PageEclosions } from "../../eclosion/ui/page/PageEclosions";
 import { PageParametresEclosion } from "../../eclosion/ui/page/PageParametresEclosion";
@@ -183,6 +184,7 @@ export const routes: RouteObject[] = [
       { path: "/", element: <Accueil />, handle: reperes("ensemble", "tableauDeBord") },
       { path: "/patients", element: <PageRecherchePatients />, handle: reperes("patients", "patients") },
       { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><PageEvenementsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients") },
+      { path: "/patients/:id/contacts", element: <PageContactsPatient />, handle: reperes("patients", "patients") },
       { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
       { path: "/alertes", element: <PageAlertes />, handle: reperes("patients", "alertes") },
       { path: "/administration/alertes", element: <PageParametresAlerte />, handle: reperes("configuration", "parametresAlertes") },

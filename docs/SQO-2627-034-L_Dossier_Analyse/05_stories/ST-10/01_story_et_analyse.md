@@ -92,3 +92,12 @@ volumineux), contrat de port (doublure et PostgreSQL), intégration API (rapport
   516/516** aux 4 largeurs (premier passage 512/516 : un sélecteur ambigu du scénario MT-10 c, corrigé et rejoué 8/8).
 - Non exécutés (cadence) : PIT/Stryker, tirs JMeter.
 - Reste à confirmer avec Q-05 : forme et volumes des extractions (traitement planifié si le volume l'exige, ADR 0023).
+
+## Addenda 01 (19 novembre 2026) — portée confirmée
+- **Q-05 et Q-36 répondues** (A-4, A-8) : chargement de **2 ans** pour les systèmes d'admission **Clinibase, Clinibase CI et SICHELD**,
+  **à partir d'eClinibase** ; **aucun** chargement pour les autres systèmes (dont le système maison).
+- La version de base (lots HL7 rejoués dans la réception, ADR 0023) reste adaptée si l'extraction eClinibase est fournie en messages
+  ADT ; sa forme et ses volumes sont demandés (Q-52). Si l'extraction est un fichier plat, un convertisseur vers des messages ADT
+  (hors plateforme ou en adaptateur d'entrée) sera ajouté sans changer la réception.
+- Dimensionnement : 2 ans d'admissions d'une vingtaine d'installations (A-17) dépasseront le plafond de 5 000 messages par lot ;
+  le chargement se fera par **lots successifs** (un par mois et par système, par exemple), rejouables sans doublon.

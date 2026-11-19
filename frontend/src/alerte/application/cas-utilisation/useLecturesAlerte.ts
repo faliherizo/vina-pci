@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Alerte, InstallationAlerte, Page, ParametresAlerte, Portage } from "../../domaine/modele/Alerte";
+import type { Alerte, Contact, InstallationAlerte, Page, ParametresAlerte, Portage, RechercheContacts } from "../../domaine/modele/Alerte";
 import { clesAlerte } from "../cle/clesAlerte";
 import { useAlerteGateway } from "./useAlerteGateway";
 
@@ -26,4 +26,12 @@ export function useInstallationsAlerte(): UseQueryResult<readonly InstallationAl
   const gateway = useAlerteGateway();
   const session = useSession();
   return useQuery({ queryKey: clesAlerte.installations(session.locataire()), queryFn: () => gateway.listerInstallations() });
+}
+
+/** Contacts du patient index pour les critères soumis (la page ne monte la liste qu'après une recherche). */
+export function useContacts(patient: string, recherche: RechercheContacts): UseQueryResult<readonly Contact[]> {
+  const gateway = useAlerteGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesAlerte.recherche(session.locataire(), patient, recherche),
+    queryFn: () => gateway.rechercherContacts(patient, recherche) });
 }

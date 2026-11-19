@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.laboratoire.application.port.HistoriqueResultats;
 import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatHistoriqueVue;
 import ca.vinaitsolution.pci.exposition.doublure.ExpositionsFixes;
 import ca.vinaitsolution.pci.surveillance.application.commande.EvaluerResultatCommande;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.AcquisitionCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.EvaluerResultatGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.FaitsResultatGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.port.SurveillanceLecture;
@@ -37,6 +38,9 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.TypeCritere;
 import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceFabrique;
 import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceMemoire;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
+import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -69,7 +73,7 @@ class EvaluerResultatTest {
     private final FaitsResultatGestionnaire faits = new FaitsResultatGestionnaire(voisins, expositions);
     private final EvaluerResultatGestionnaire evaluation = new EvaluerResultatGestionnaire(memoire,
             new EvaluerResultatGestionnaire.Journal(memoire, memoire), faits,
-            new EvaluerResultatGestionnaire.Services(UUID::randomUUID, horloge()));
+            new EvaluerResultatGestionnaire.Services(UUID::randomUUID, horloge(), new AcquisitionCasGestionnaire(memoire, voisins)));
     private Definition definition;
 
     @BeforeEach
@@ -243,6 +247,47 @@ class EvaluerResultatTest {
         // Assert
         assertThat(transmise.get()).isEqualTo(new SurveillanceLecture.FiltreCas(Optional.of(Set.of(new InstallationRef(hull))),
                 Optional.of(new PatientRef(choisi))));
+    }
+
+    /** ST-17, règle 4 : le seuil du tenant fixe l'acquisition du cas détecté d'après l'admission du séjour du résultat. */
+    @Test
+    void doitQualifierLAcquisitionDuCasDetecte() {
+        // Arrange
+        ParametresSurveillance parametres = ParametresSurveillance.initiaux(locataire);
+        parametres.fixerSeuilNosocomial(Optional.of(48));
+        memoire.enregistrer(parametres);
+
+        // Act
+        evaluation.traiter(new EvaluerResultatCommande(locataire, resultat(72, Optional.of(sejour))));
+
+        // Assert
+        assertThat(memoire.cas()).singleElement().extracting(cas -> cas.constat().acquisition()).isEqualTo(AcquisitionCas.NOSOCOMIALE);
+    }
+
+    @Test
+    void doitTransmettreLeFiltreDAcquisition() {
+        // Arrange
+        AtomicReference<SurveillanceLecture.FiltreCas> transmise = new AtomicReference<>();
+        ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(transmise), permission -> Optional.empty());
+
+        // Act
+        liste.traiter(new ListerCasRequete(locataire, Optional.empty(), new Pagination(1, 20), Optional.of("COMMUNAUTAIRE")));
+
+        // Assert
+        assertThat(transmise.get()).isEqualTo(new SurveillanceLecture.FiltreCas(Optional.empty(), Optional.empty(),
+                Optional.of(AcquisitionCas.COMMUNAUTAIRE)));
+    }
+
+    @Test
+    void doitRefuserUneAcquisitionInconnue() {
+        // Arrange
+        ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(new AtomicReference<>()), permission -> Optional.empty());
+        ListerCasRequete requete = new ListerCasRequete(locataire, Optional.empty(), new Pagination(1, 20), Optional.of("AUTRE"));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> liste.traiter(requete))
+                .satisfies(erreur -> assertThat(erreur.erreurs())
+                        .containsExactly(new ErreurChamp("acquisition", "surveillance.cas.acquisition-inconnue")));
     }
 
     private ResultatHistoriqueVue resultat(long heuresApresAdmission, Optional<UUID> sejourDuResultat) {

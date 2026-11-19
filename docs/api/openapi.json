@@ -318,9 +318,91 @@
         "tags" : [ "alerte-controller" ]
       }
     },
+    "/api/v1/alertes/contacts" : {
+      "get" : {
+        "operationId" : "rechercher_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minutesMinimales",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ContactReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "contact-controller" ]
+      }
+    },
+    "/api/v1/alertes/contacts/suivis" : {
+      "post" : {
+        "operationId" : "mettreSousSuivi",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SuiviContactsDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SuiviContactsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "contact-controller" ]
+      }
+    },
     "/api/v1/alertes/parametres" : {
       "get" : {
-        "operationId" : "lire_12",
+        "operationId" : "lire_13",
         "responses" : {
           "200" : {
             "content" : {
@@ -658,7 +740,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_20",
+        "operationId" : "lire_21",
         "responses" : {
           "200" : {
             "content" : {
@@ -1038,7 +1120,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_19",
+        "operationId" : "lire_20",
         "responses" : {
           "200" : {
             "content" : {
@@ -1056,7 +1138,7 @@
     },
     "/api/v1/configuration/tableau-de-bord" : {
       "get" : {
-        "operationId" : "lire_11",
+        "operationId" : "lire_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -1072,7 +1154,7 @@
         "tags" : [ "tableau-de-bord-controller" ]
       },
       "post" : {
-        "operationId" : "definir_9",
+        "operationId" : "definir_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1213,7 +1295,7 @@
     },
     "/api/v1/eclosions/parametres" : {
       "get" : {
-        "operationId" : "lire_18",
+        "operationId" : "lire_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -1252,7 +1334,7 @@
     },
     "/api/v1/eclosions/parametres/signaux" : {
       "post" : {
-        "operationId" : "definir_8",
+        "operationId" : "definir_9",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1294,7 +1376,7 @@
     },
     "/api/v1/eclosions/{id}" : {
       "get" : {
-        "operationId" : "lire_17",
+        "operationId" : "lire_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1475,7 +1557,7 @@
     },
     "/api/v1/expositions/parametres" : {
       "get" : {
-        "operationId" : "lire_16",
+        "operationId" : "lire_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -1514,7 +1596,7 @@
     },
     "/api/v1/expositions/parametres/denombrements" : {
       "post" : {
-        "operationId" : "definir_7",
+        "operationId" : "definir_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1582,7 +1664,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_10",
+        "operationId" : "lire_11",
         "responses" : {
           "200" : {
             "content" : {
@@ -1968,7 +2050,7 @@
     },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
-        "operationId" : "lire_9",
+        "operationId" : "lire_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -2042,7 +2124,7 @@
     },
     "/api/v1/notifications/destinataires" : {
       "get" : {
-        "operationId" : "lire_8",
+        "operationId" : "lire_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -2058,7 +2140,7 @@
         "tags" : [ "destinataires-controller" ]
       },
       "post" : {
-        "operationId" : "definir_6",
+        "operationId" : "definir_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2778,7 +2860,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_15",
+        "operationId" : "lire_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2805,7 +2887,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/abonnement" : {
       "get" : {
-        "operationId" : "lire_7",
+        "operationId" : "lire_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2860,7 +2942,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/destruction" : {
       "get" : {
-        "operationId" : "lire_6",
+        "operationId" : "lire_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2942,7 +3024,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/modules" : {
       "get" : {
-        "operationId" : "lire_5",
+        "operationId" : "lire_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2970,7 +3052,7 @@
         "tags" : [ "modules-locataire-controller" ]
       },
       "post" : {
-        "operationId" : "definir_5",
+        "operationId" : "definir_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3148,7 +3230,7 @@
     },
     "/api/v1/plateforme/offres/{id}/tarif" : {
       "post" : {
-        "operationId" : "definir_4",
+        "operationId" : "definir_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3429,7 +3511,7 @@
     },
     "/api/v1/precaution/parametres" : {
       "get" : {
-        "operationId" : "lire_4",
+        "operationId" : "lire_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -3963,7 +4045,7 @@
     },
     "/api/v1/retention/politique" : {
       "get" : {
-        "operationId" : "lire_3",
+        "operationId" : "lire_4",
         "responses" : {
           "200" : {
             "content" : {
@@ -3979,7 +4061,7 @@
         "tags" : [ "durees-retention-controller" ]
       },
       "post" : {
-        "operationId" : "definir_3",
+        "operationId" : "definir_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4074,7 +4156,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_14",
+        "operationId" : "lire_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4161,7 +4243,7 @@
     },
     "/api/v1/securite/seuils" : {
       "get" : {
-        "operationId" : "lire_2",
+        "operationId" : "lire_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -4177,7 +4259,7 @@
         "tags" : [ "seuils-detection-controller" ]
       },
       "post" : {
-        "operationId" : "definir_2",
+        "operationId" : "definir_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4225,6 +4307,13 @@
             "format" : "int32",
             "default" : 20
           }
+        }, {
+          "in" : "query",
+          "name" : "acquisition",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -4269,7 +4358,7 @@
     },
     "/api/v1/surveillance/cas/{id}" : {
       "get" : {
-        "operationId" : "lire_13",
+        "operationId" : "lire_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4554,6 +4643,43 @@
           }
         },
         "tags" : [ "parametres-surveillance-controller" ]
+      }
+    },
+    "/api/v1/surveillance/parametres/acquisition" : {
+      "get" : {
+        "operationId" : "lire_2",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeuilNosocomialReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "acquisition-controller" ]
+      },
+      "post" : {
+        "operationId" : "definir_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SeuilNosocomialDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "acquisition-controller" ]
       }
     },
     "/api/v1/surveillance/parametres/workflow/catalogues" : {
@@ -4877,6 +5003,9 @@
       "CasReponse" : {
         "type" : "object",
         "properties" : {
+          "acquisition" : {
+            "type" : "string"
+          },
           "debut" : {
             "type" : "string",
             "format" : "date"
@@ -5273,6 +5402,28 @@
             "type" : "string"
           },
           "patient" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ContactReponse" : {
+        "type" : "object",
+        "properties" : {
+          "estSuivi" : {
+            "type" : "boolean"
+          },
+          "expositions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Exposition"
+            }
+          },
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "patientId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -6111,6 +6262,27 @@
           },
           "motif" : {
             "type" : "string"
+          }
+        }
+      },
+      "Exposition" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -8702,6 +8874,24 @@
           }
         }
       },
+      "SeuilNosocomialDemande" : {
+        "type" : "object",
+        "properties" : {
+          "seuilHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SeuilNosocomialReponse" : {
+        "type" : "object",
+        "properties" : {
+          "seuilHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "SeuilsDemande" : {
         "type" : "object",
         "properties" : {
@@ -8776,6 +8966,39 @@
         }
       },
       "StreamingResponseBody" : { },
+      "SuiviContactsDemande" : {
+        "type" : "object",
+        "properties" : {
+          "agentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "casId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "patients" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
+      "SuiviContactsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "crees" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "SuspensionLocataireDemande" : {
         "type" : "object",
         "properties" : {

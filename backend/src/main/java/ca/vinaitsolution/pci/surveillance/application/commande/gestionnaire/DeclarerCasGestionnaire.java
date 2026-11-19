@@ -18,23 +18,25 @@ public class DeclarerCasGestionnaire {
 
     private final ContexteCasGestionnaire contexte;
     private final ControleSaisieCasGestionnaire controle;
-    private final GenerateurIdentifiant generateur;
-    private final Horloge horloge;
+    private final Services services;
 
-    public DeclarerCasGestionnaire(ContexteCasGestionnaire contexte, ControleSaisieCasGestionnaire controle,
-                                   GenerateurIdentifiant generateur, Horloge horloge) {
+    /** Identifiants, horloge et calcul de l'acquisition (ST-17). */
+    public record Services(GenerateurIdentifiant generateur, Horloge horloge, AcquisitionCasGestionnaire acquisition) {
+    }
+
+    public DeclarerCasGestionnaire(ContexteCasGestionnaire contexte, ControleSaisieCasGestionnaire controle, Services services) {
         this.contexte = contexte;
         this.controle = controle;
-        this.generateur = generateur;
-        this.horloge = horloge;
+        this.services = services;
     }
 
     public CasId traiter(DeclarerCasCommande commande) {
         UUID patient = commande.patient().orElseThrow(() -> ValidationEchouee.surLeChamp("patientId", PATIENT_REQUIS));
         contexte.exigerPatient(commande.locataire(), patient);
-        ConstatCas constat = controle.constat(commande.locataire(), commande.saisie());
-        Cas cas = Cas.declarer(new Cas.Identite(new CasId(generateur.nouveau()), commande.locataire(),
-                new PatientRef(patient)), constat, commande.auteur(), horloge.maintenant());
+        ConstatCas saisi = controle.constat(commande.locataire(), commande.saisie());
+        ConstatCas constat = saisi.avecAcquisition(services.acquisition().pourDeclaration(commande.locataire(), patient, saisi.debut()));
+        Cas cas = Cas.declarer(new Cas.Identite(new CasId(services.generateur().nouveau()), commande.locataire(),
+                new PatientRef(patient)), constat, commande.auteur(), services.horloge().maintenant());
         contexte.depot().ajouter(cas);
         return cas.id();
     }

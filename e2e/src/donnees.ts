@@ -7,6 +7,7 @@ import st01 from "../donnees/st01-messages.json" with { type: "json" };
 import st01bis from "../donnees/st01bis-resultats.json" with { type: "json" };
 import st04 from "../donnees/st04-parcours.json" with { type: "json" };
 import st05 from "../donnees/st05-portages.json" with { type: "json" };
+import st17 from "../donnees/st17-contacts.json" with { type: "json" };
 import st06 from "../donnees/st06-eclosions.json" with { type: "json" };
 import st08 from "../donnees/st08-indicateurs.json" with { type: "json" };
 import mt05 from "../donnees/mt05-journal.json" with { type: "json" };
@@ -305,6 +306,17 @@ exiger(st05.portage.debut < `${st04.moments.transfert.slice(0, 4)}-${st04.moment
 
 /** ST-05 — portage déclaré dans la fiche, transfert ADT (gabarits de ST-04) rejoué, alerte unique accusée dans la file. */
 export const ST05 = { ...st05, tenant: texte(st05.tenant, "tenant") };
+
+structureFixe(st17.installation, "installation");
+exiger(/^\d{12}$/.test(st17.moments.admissionIndex) && st17.moments.admissionIndex < st17.moments.admissionContact
+  && st17.moments.admissionContact < st17.moments.transfertContact, "moments AAAAMMJJHHMM ordonnés : index, contact, transfert");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(st17.periode.debut) && st17.periode.debut <= st17.periode.fin, "periode : dates AAAA-MM-JJ ordonnées");
+exiger(st17.periode.debut <= `${st17.moments.admissionContact.slice(0, 4)}-${st17.moments.admissionContact.slice(4, 6)}-${
+  st17.moments.admissionContact.slice(6, 8)}`, "la période couvre l'admission du contact");
+exiger(/^\d+$/.test(st17.seuilHeures) && Number(st17.seuilHeures) >= 1 && Number(st17.seuilHeures) <= 720, "seuilHeures de 1 à 720");
+
+/** ST-17 — deux patients admis dans la même unité ; contact recherché, mis sous suivi, alerté au transfert ; seuil d'acquisition. */
+export const ST17 = { ...st17, tenant: texte(st17.tenant, "tenant") };
 
 structureFixe(st06.installation, "installation");
 valeursAuGabarit(st06.patient.gabaritNam);

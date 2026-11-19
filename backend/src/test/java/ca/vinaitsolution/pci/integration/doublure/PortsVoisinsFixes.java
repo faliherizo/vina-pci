@@ -19,6 +19,7 @@ import ca.vinaitsolution.pci.referentiel.application.vue.TypeIdentifiantVue;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.TypeIdentifiantId;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -62,6 +63,11 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     @Override
     public Optional<SejourRefVue> parId(LocataireId locataire, String sejourId) {
         return sejours.values().stream().filter(sejour -> sejour.id().toString().equals(sejourId)).findFirst();
+    }
+
+    @Override
+    public Optional<SejourRefVue> enCoursLe(LocataireId locataire, String patientId, LocalDateTime moment) {
+        return Optional.empty();
     }
 
     @Override

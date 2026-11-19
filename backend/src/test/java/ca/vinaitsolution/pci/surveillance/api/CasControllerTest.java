@@ -28,6 +28,7 @@ class CasControllerTest extends IntegrationPostgres {
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final String CAS = "/api/v1/surveillance/cas";
     private static final String WORKFLOW = "/api/v1/surveillance/parametres/workflow";
+    private static final String ACQUISITION = "/api/v1/surveillance/parametres/acquisition";
     private static final String HIER = LocalDate.now().minusDays(1).toString();
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "integration.lire", "integration.administrer",
@@ -250,6 +251,59 @@ class CasControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("version"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("surveillance.cas.version-requise"));
+    }
+
+    /** ST-17, CA-4 : seuil de 48 h fixé, séjour en cours depuis janvier → le cas déclaré hier est nosocomial et filtrable. */
+    @Test
+    void doitQualifierLAcquisitionSelonLeSeuilDuTenant() throws Exception {
+        // Arrange
+        envoyer(administrateur, ACQUISITION, "{\"seuilHeures\": 48}").andExpect(status().isNoContent());
+
+        // Act
+        String cas = declarer(conseillere);
+
+        // Assert
+        lire(conseillere, CAS + "?acquisition=NOSOCOMIALE").andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elements[0].id").value(cas)).andExpect(jsonPath("$.elements[0].acquisition").value("NOSOCOMIALE"));
+        lire(conseillere, CAS + "?acquisition=COMMUNAUTAIRE").andExpect(jsonPath("$.total").value(0));
+        lire(conseillere, ACQUISITION).andExpect(status().isOk()).andExpect(jsonPath("$.seuilHeures").value(48));
+    }
+
+    @Test
+    void doitLaisserLAcquisitionIndetermineeSansSeuil() throws Exception {
+        // Act
+        String cas = declarer(conseillere);
+
+        // Assert
+        lire(conseillere, CAS + "/" + cas).andExpect(jsonPath("$.cas.acquisition").value("INDETERMINEE"));
+        lire(conseillere, ACQUISITION).andExpect(jsonPath("$.seuilHeures").doesNotExist());
+    }
+
+    @Test
+    void doitRefuserUnSeuilHorsBornes() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(administrateur, ACQUISITION, "{\"seuilHeures\": 0}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("seuilNosocomialHeures"));
+    }
+
+    @Test
+    void doitRefuserUneAcquisitionInconnue() throws Exception {
+        // Act
+        ResultActions reponse = lire(conseillere, CAS + "?acquisition=AUTRE");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("acquisition"));
+    }
+
+    @Test
+    void doitReserverLeSeuilALAdministration() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(conseillere, ACQUISITION, "{\"seuilHeures\": 48}");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
     }
 
     private void configurerLesRegles() throws Exception {

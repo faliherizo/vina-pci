@@ -1,6 +1,7 @@
 import type { AlerteGateway } from "../alerte/application/port/AlerteGateway";
 import type {
-  Alerte, DesignationAlerte, InstallationAlerte, LeveePortage, NouveauPortage, Page, ParametresAlerte, Portage,
+  Alerte, Contact, DesignationAlerte, InstallationAlerte, LeveePortage, NouveauPortage, Page, ParametresAlerte, Portage,
+  RechercheContacts, SuiviContacts,
 } from "../alerte/domaine/modele/Alerte";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
@@ -16,6 +17,8 @@ export class AlerteMemoire implements AlerteGateway {
   alertes: Alerte[] = [];
   portages: Portage[] = [];
   installations: InstallationAlerte[] = [];
+  contacts: Contact[] = [];
+  readonly recherches: RechercheContacts[] = [];
   private compteur = 0;
 
   constructor(public parametres: ParametresAlerte = PARAMETRES_ALERTE_VIDES) {}
@@ -65,5 +68,18 @@ export class AlerteMemoire implements AlerteGateway {
 
   listerInstallations(): Promise<readonly InstallationAlerte[]> {
     return Promise.resolve([...this.installations]);
+  }
+
+  rechercherContacts(_patient: string, recherche: RechercheContacts): Promise<readonly Contact[]> {
+    this.recherches.push(recherche);
+    if (recherche.debut === "" || recherche.fin === "") return refus([{ champ: "periode", code: "alerte.contacts.periode-invalide" }]);
+    return Promise.resolve(this.contacts);
+  }
+
+  mettreSousSuivi(suivi: SuiviContacts): Promise<number> {
+    if (suivi.agentId === "") return refus([{ champ: "agentId", code: "alerte.portage.agent-requis" }]);
+    const suivis = new Set(suivi.patients);
+    this.contacts = this.contacts.map((contact) => (suivis.has(contact.patientId) ? { ...contact, estSuivi: true } : contact));
+    return Promise.resolve(suivi.patients.length);
   }
 }

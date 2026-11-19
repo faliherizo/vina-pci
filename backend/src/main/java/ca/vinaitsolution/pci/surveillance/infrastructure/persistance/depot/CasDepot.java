@@ -5,6 +5,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 
 import java.time.LocalDate;
@@ -14,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /** Spring Data JPA (ADR 0009) : requêtes dérivées toujours filtrées par tenant ; la RLS reste le second rideau. */
-public interface CasDepot extends JpaRepository<CasJpa, UUID> {
+public interface CasDepot extends JpaRepository<CasJpa, UUID>, JpaSpecificationExecutor<CasJpa> {
 
     boolean existsByLocataireIdAndDefinitionIdAndResultatId(UUID locataireId, UUID definitionId, UUID resultatId);
 

@@ -58,6 +58,9 @@ public class CasJpa {
     @Column(name = "etat_id")
     private UUID etatId;
 
+    @Column(nullable = false, updatable = false)
+    private String acquisition;
+
     @Column(nullable = false)
     private int version;
 
@@ -85,6 +88,7 @@ public class CasJpa {
         this.programmeId = cas.constat().programme().valeur();
         this.installationId = cas.constat().installation().map(InstallationRef::valeur).orElse(null);
         this.debut = cas.constat().debut();
+        this.acquisition = cas.constat().acquisition().name();
         this.etatId = cas.suivi().etat().map(ValeurRef::valeur).orElse(null);
         this.version = cas.suivi().version();
     }
@@ -131,6 +135,10 @@ public class CasJpa {
 
     public LocalDate debut() {
         return debut;
+    }
+
+    public String acquisition() {
+        return acquisition;
     }
 
     public UUID etatId() {

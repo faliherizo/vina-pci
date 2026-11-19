@@ -105,6 +105,10 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/alertes/{id}/accuse` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |
 | `GET /api/v1/alertes/parametres` | L2 | 300 ms | à mesurer (ST-05, fin de semaine) |
 | `POST /api/v1/alertes/parametres` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |
+| `GET /api/v1/alertes/contacts` | T1 | 2 s | à mesurer (ST-17, plan JMeter `st17`, fin de semaine) — co-présences par unité sur ≤ 90 jours, bornées à 500 |
+| `POST /api/v1/alertes/contacts/suivis` | T1 | 2 s | à mesurer (ST-17, fin de semaine) — jusqu'à 200 portages dans une transaction |
+| `GET /api/v1/surveillance/parametres/acquisition` | L2 | 300 ms | à mesurer (ST-17, fin de semaine) |
+| `POST /api/v1/surveillance/parametres/acquisition` | E1 | 500 ms | à mesurer (ST-17, fin de semaine) |
 | `GET /api/v1/patients/{patient}/portages` | L2 | 300 ms | à mesurer (ST-05, fin de semaine) |
 | `POST /api/v1/patients/{patient}/portages` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |
 | `POST /api/v1/patients/{patient}/portages/{portage}/levee` | E1 | 500 ms | à mesurer (ST-05, fin de semaine) |

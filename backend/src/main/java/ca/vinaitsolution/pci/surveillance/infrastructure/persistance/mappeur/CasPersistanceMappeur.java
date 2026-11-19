@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.surveillance.application.vue.CasVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.DecisionCasVue;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ConstatCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DefinitionId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
@@ -29,13 +30,13 @@ public final class CasPersistanceMappeur {
         return new Cas(new Cas.Identite(new CasId(jpa.id()), new LocataireId(jpa.locataireId()), new PatientRef(jpa.patientId())),
                 new Cas.Signalement(origine(jpa), jpa.signaleLe()),
                 new ConstatCas(new ValeurRef(jpa.programmeId()), Optional.ofNullable(jpa.installationId()).map(InstallationRef::new),
-                        jpa.debut()),
+                        jpa.debut(), AcquisitionCas.valueOf(jpa.acquisition())),
                 new Cas.Suivi(Optional.ofNullable(jpa.etatId()).map(ValeurRef::new), jpa.version()));
     }
 
     public static CasVue vue(CasJpa jpa) {
         return new CasVue(jpa.id(), jpa.patientId(),
-                new CasVue.Constat(jpa.programmeId(), Optional.ofNullable(jpa.installationId()), jpa.debut()),
+                new CasVue.Constat(jpa.programmeId(), Optional.ofNullable(jpa.installationId()), jpa.debut(), jpa.acquisition()),
                 new CasVue.Origine(Optional.ofNullable(jpa.declarePar()).isPresent() ? Optional.empty()
                         : Optional.of(new CasVue.Detection(jpa.definitionId(), jpa.numeroVersion(), jpa.resultatId())),
                         Optional.ofNullable(jpa.declarePar()), jpa.signaleLe()),

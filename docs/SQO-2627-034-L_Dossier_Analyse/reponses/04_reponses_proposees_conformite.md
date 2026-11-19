@@ -1,0 +1,298 @@
+# Réponses proposées à la grille de conformité (annexe 7.00)
+
+> Proposition de réponse pour chaque énoncé de la [grille convertie](../00_sources/07_criteres_de_conformite.md), à valider avant le dépôt.
+> « Engagement » = **engagement au développement dans les délais** (travail identifié dans [l'analyse](03_analyse_pieces_manquantes.md)).
+> Les énoncés organisationnels engagent l'entreprise : à confirmer par la direction (certification B.10.2 notamment).
+| Réponse | Nombre |
+|---|---|
+| Oui | 138 |
+| Engagement au développement dans les délais | 37 |
+| Non | 1 |
+
+
+
+## A. 1 - Surveillance hospitalière et en centre d'hébergement et de soins de longue durée
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| A.1.1 | Oui | Oui | Évaluation des définitions à l'arrivée de chaque résultat (ST-03, ST-01 bis), alertes (ST-05), indicateurs rétrospectifs (ST-08). |
+| A.1.2 | Oui | Oui | Programmes = définitions versionnées du tenant (ST-03) ; programmes sans laboratoire par déclaration (ST-02). |
+| A.1.2.1 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.2.2 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.2.3 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.2.4 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.2.5 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.2.6 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.2.7 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.2.8 | Oui | Oui | Résultats texte du SIL-P reçus (ORU^R01, ST-01 bis) et évalués par une définition du tenant. |
+| A.1.2.9 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.3 | Souhaitable | Oui | Souhaitable : expositions « interventions » et dénominateurs (ST-03 bis) ; interface GIC en option (A-7). |
+| A.1.4 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.5 | Oui | Engagement au développement dans les délais | Taux par unité et installation livrés (ST-08) ; par médecin et groupe de patients : ST-16. |
+| A.1.6 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.7 | Oui | Oui | Isolements = précautions additionnelles (ST-04) ; tableaux exportés (ST-08). Exemples joints à la soumission. |
+| A.1.7.1 | Oui | Engagement au développement dans les délais | Nombres et taux par unité et installation (ST-08) ; par médecin, service, type de chirurgie : ST-16. |
+| A.1.7.2 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.1.7.3 | Oui | Engagement au développement dans les délais | Numérateurs et dénominateurs par unité (ST-03 bis, ST-08) ; par chirurgien et procédure : ST-16. |
+| A.1.8 | Oui | Engagement au développement dans les délais | Taux par 1 000 ou 10 000 jours-présence par unité et installation (ST-08) ; par médecin et période financière : ST-16. |
+
+## A.2 - Qualité des soins et sécurité
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| A.2.1 | Oui | Engagement au développement dans les délais | Contacts, temps d'exposition et alerte au retour d'un contact : ST-17 (alerte à l'admission d'un porteur déjà livrée, ST-05). |
+
+## A.3 - Programme de surveillance provinciale des infections nosocomiales (SPIN) de l'Institut national de santé publique du Québec (INSPQ)
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| A.3.1 | Oui | Oui | Définitions et nomenclatures SPIN = données du tenant (ST-03, MT-04). |
+| A.3.2 | Oui | Engagement au développement dans les délais | Classification par définitions SPIN (ST-03) ; transmission automatique : boîte d'envoi (ST-07 a, b), message HL7 ESV2 (ST-07 c, Q-51). |
+| A.3.3 | Oui | Engagement au développement dans les délais | Interface SI-SPIN livrable en version provisoire (ADR 0022) ; démonstration du transfert validé subordonnée à l'accès ESV2 (Q-70). |
+| A.3.4 | Oui | Oui | Engagement ; définitions versionnées et approuvées (ST-03) pour suivre le cadre de référence. |
+| A.3.5 | Oui | Oui | Engagement ; publication d'une nouvelle version de définition avant sa date d'effet (ST-03). |
+
+## A.4 - Autres indicateurs à la gestion du programme de PCI
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| A.4.1 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.4.2 | Oui | Oui | Portages et alertes de porteurs (ST-05). |
+| A.4.3 | Souhaitable | Engagement au développement dans les délais | Souhaitable : alerte à l'admission livrée (ST-05) ; renvoi vers le système d'admission en option (B.7.16). |
+| A.4.4 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.4.5 | Oui | Engagement au développement dans les délais | Filtres par installation, unité, type d'infection livrés (ST-08) ; par service et médecin : ST-16. |
+| A.4.6 | Souhaitable | Engagement au développement dans les délais | Souhaitable : en option (date de décès, ST-16). |
+| A.4.7 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.4.8 | Souhaitable | Engagement au développement dans les délais | Souhaitable : en option (ST-16). |
+| A.4.9 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.4.10 | Souhaitable | Engagement au développement dans les délais | Souhaitable : durée de séjour calculée des séjours (ST-16). |
+| A.4.11 | Souhaitable | Engagement au développement dans les délais | Souhaitable : réadmissions à moins de 30 jours (ST-16). |
+| A.4.12 | Souhaitable | Engagement au développement dans les délais | Souhaitable : complications par déclaration (ST-02) ; rapport dédié en option. |
+| A.4.13 | Souhaitable | Oui | Souhaitable : indicateurs = formules du tenant (ST-08). |
+
+## A.5 - Autres exigences minimales requises pour la SOLUTION de PCI
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| A.5.1 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.5.2 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.5.3 | Oui | Oui | Exemples de règles joints (définitions de démonstration). |
+
+## A.6 - Exigences techniques pour la SOLUTION de PCI
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| A.6.1 | Oui | Oui | Intégration ADT et laboratoire (ST-01, ST-01 bis), expositions (ST-03 bis). |
+| A.6.2 | Oui | Oui | Nouvelles définitions créées, approuvées et publiées par l'organisme (ST-03, quatre yeux). |
+
+## A.7 - Fonctionnalités recherchées pour la SOLUTION de PCI
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| A.7.1 | Oui | Engagement au développement dans les délais | Parcours et lieux (ST-04, ST-01) ; médecin traitant et intervention : ST-16. |
+| A.7.2 | Oui | Engagement au développement dans les délais | Sexe : ST-13 bis ; spécialité, raison d'admission, durée : ST-16 ; âge : date de naissance. |
+| A.7.3 | Oui | Oui | Couvert par la surveillance configurable (ST-03, ST-05, ST-08). |
+| A.7.4 | Oui | Oui | Courbes superposables par période (ST-08). |
+| A.7.5 | Souhaitable | Engagement au développement dans les délais | Souhaitable : en option. |
+| A.7.6 | Oui | Oui | Alertes conservées et consultables (ST-05). |
+| A.7.7 | Oui | Oui | Alertes = définitions et paramètres du tenant (ST-03, ST-05). |
+
+## B.1 - Solution
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.1.1 | Oui | Oui | Interface et documentation en français (fr-CA de référence). |
+| B.1.2 | Souhaitable | Oui | Souhaitable : multi-installations et portées par installation (MT-03, MT-07). |
+| B.1.3 | Souhaitable | Non | Souhaitable : aucune certification du bureau d'homologation à ce jour. |
+| B.1.4 | Souhaitable | Oui | Souhaitable : interfaces adaptatives (390 px à 1 680 px) sur navigateur mobile, sans application native. |
+| B.1.5 | Oui | Oui | Application Web ; Edge pris en charge. |
+| B.1.6 | Oui | Engagement au développement dans les délais | Application Web sans client lourd ; sens de l'énoncé à confirmer (Q-63). |
+| B.1.7 | Oui | Oui | Poste client : navigateur (Windows 11) ; serveurs en conteneurs sur Windows Server 2019+ ou Linux virtualisé. |
+| B.1.8 | Oui | Oui | Exports XLSX, DOCX, CSV ouverts par Office 2016+. |
+| B.1.9 | Oui | Oui | Optimal dès 1 280 × 720 ; utilisable de 390 px à 1 680 px. |
+| B.1.10 | Oui | Oui | Multi-utilisateurs concurrents (tirs JMeter). |
+| B.1.11 | Souhaitable | Oui | Souhaitable : tableaux de bord et menus par rôle (MT-06 a). |
+| B.1.12 | Oui | Oui | Comptes, rôles, catalogues, définitions, rapports gérés par le pilote (MT-07, MT-04, ST-03, ST-08). |
+| B.1.13 | Oui | Oui | Configuration par installation et par unité (MT-03, MT-06). |
+| B.1.14 | Oui | Oui | Environnement de test isolé (instance ou tenant distinct), données fictives ou copie (ADR 0024). |
+| B.1.15 | Oui | Oui | Tenant de formation à données fictives, mêmes configurations (MT-01, A-9). |
+| B.1.16 | Oui | Engagement au développement dans les délais | Aide de champ livrée ; aide contextuelle par écran : MT-11. |
+
+## B.2 - Extraction de données et rapports
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.2.1 | Oui | Oui | Histogrammes et courbes (ST-08). |
+| B.2.2 | Souhaitable | Oui | Souhaitable : comparaison de périodes (ST-08). |
+| B.2.3 | Oui | Oui | Rapports préconfigurés (ST-08). |
+| B.2.4 | Oui | Engagement au développement dans les délais | Excel, Word, CSV livrés (ST-08) ; PDF : ST-08 bis. |
+| B.2.5 | Souhaitable | Engagement au développement dans les délais | Souhaitable : vues de lecture en base dédiée sur demande (option). |
+| B.2.6 | Souhaitable | Engagement au développement dans les délais | Souhaitable : en option. |
+
+## B.3 - Formation
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.3.1 | Oui | Oui | Engagement : formation en français (plans et curriculums joints). |
+| B.3.2 | Souhaitable | Oui | Engagement : formation en français (plans et curriculums joints). |
+| B.3.3 | Oui | Oui | Engagement : formation en français (plans et curriculums joints). |
+| B.3.4 | Oui | Oui | Engagement : formation en français (plans et curriculums joints). |
+| B.3.5 | Oui | Oui | Engagement : formation en français (plans et curriculums joints). |
+| B.3.6 | Souhaitable | Oui | Engagement : formation en français (plans et curriculums joints). |
+
+## B.4 - Documentation
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.4.1 | Oui | Oui | Engagement : manuels en français. |
+
+## B.5 - Infrastructure - serveur
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.5.1 | Oui | Oui | Installation dédiée sur les serveurs de l'organisme, gérée par nous (ADR 0024) ; schéma d'architecture joint. |
+| B.5.2 | Oui | Oui | Conteneurs sur machines virtuelles VMware ESXi 7+ ou Hyper-V. |
+| B.5.3 | Souhaitable | Oui | Souhaitable : client Web compatible VMware Horizon. |
+
+## B.6 - Base de données
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.6.1 | Oui | Oui | Base PostgreSQL sur les serveurs de l'organisme, administrée par nous. |
+| B.6.2 | Oui | Oui | PostgreSQL 17 (2024). |
+| B.6.3 | Oui | Oui | Sans objet si PostgreSQL est accepté (Q-62) ; aucune licence SQL Server requise. |
+| B.6.4 | Oui | Oui | Procédures fournies (maintenance, restauration, RPO/RTO). |
+| B.6.5 | Oui | Oui | Procédures fournies (maintenance, restauration, RPO/RTO). |
+| B.6.6 | Oui | Engagement au développement dans les délais | Rétention configurable (MT-08 b) ; archivage par famille, historique ≥ 2 ans : MT-08 c. |
+| B.6.7 | Oui | Engagement au développement dans les délais | Purge des traces livrée (MT-08 b) ; archivage des journaux : MT-08 c. |
+| B.6.8 | Oui | Oui | Procédures fournies (maintenance, restauration, RPO/RTO). |
+| B.6.9 | Oui | Oui | Procédures fournies (maintenance, restauration, RPO/RTO). |
+| B.6.10 | Oui | Oui | Lots de migration rejoués (ST-10, ADR 0023), en collaboration avec la DTBI. |
+
+## B.7 - Interfaces
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.7.1 | Oui | Engagement au développement dans les délais | HL7 v2 (2.3+) reçu en HTTPS (ST-01) ; MLLP : ST-15. |
+| B.7.2 | Oui | Oui | Réception en temps réel via l'engin régional (ST-01). |
+| B.7.3 | Oui | Engagement au développement dans les délais | Voir A.3.3 (ST-07 c, Q-70). |
+| B.7.4 | Oui | Oui | Traitement message par message, en temps réel (ST-01). |
+| B.7.5 | Oui | Oui | Connecteur eClinibase (ST-01) ; index patient et ADT. |
+| B.7.6 | Oui | Oui | Tables de pilotage par correspondances synchronisées (MT-04). |
+| B.7.7 | Oui | Oui | Chargement initial par lots (ST-10). |
+| B.7.8 | Oui | Oui | Métriques par tenant et connecteur (ST-12 b) ; alerte d'arrêt par l'outil de supervision. |
+| B.7.9 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.10 | Oui | Oui | Un connecteur par installation émettrice (ST-01, MT-03). |
+| B.7.11 | Oui | Engagement au développement dans les délais | Transferts et historique livrés (ST-10) ; diagnostic, raison, médecin, spécialité : ST-16 ; statut porteur : ST-05. |
+| B.7.12 | Oui | Engagement au développement dans les délais | ORU^R01 rejouables (ST-10) ; contradiction avec A-8 (Q-61). |
+| B.7.13 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.14 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.15 | Oui | Oui | Rapprochement d'identité par identifiants (ST-01, ST-13). |
+| B.7.16 | Oui | Oui | Toutes les interfaces passent par l'engin organisationnel, en HL7. |
+| B.7.17 | Oui | Oui | Temps réel ; lots réservés au chargement initial (ST-10). |
+| B.7.18 | Oui | Engagement au développement dans les délais | File des exceptions motivées (UI-23) ; relance : à concevoir (Q-66). |
+| B.7.19 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.20 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.21 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.23 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.24 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.25 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.26 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.27 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+| B.7.28 | Oui | Oui | Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023). |
+
+## B.8 - Gestion des accès
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.8.1 | Souhaitable | Engagement au développement dans les délais | Souhaitable : fédération OIDC ou SAML (ST-14). |
+| B.8.2 | Oui | Oui | Permissions par rôle et par installation (MT-07). |
+| B.8.3 | Oui | Engagement au développement dans les délais | Session bornée (MT-02 ter) ; inactivité paramétrable : ST-14. |
+| B.8.4 | Oui | Oui | Engagement : Service F et passerelles RDP de SQO. |
+| B.8.5 | Oui | Engagement au développement dans les délais | Authentification Active Directory / LDAP : ST-14. |
+| B.8.6 | — | Engagement au développement dans les délais | Politique de verrouillage d'Active Directory ; compteur applicatif : ST-14. |
+| B.8.7 | Oui | Oui | Aucune élévation de privilège ; refus par défaut (ADR 0007). |
+| B.8.8 | Oui | Oui | Révocation et désactivation centrales, effet à la requête suivante (MT-07). |
+
+## B.9 - Journalisation et traçabilité des accès et modifications
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.9.1 | Oui | Oui | Journal de configuration (MT-05) et journal de consultation (ST-13, MT-09 c). |
+| B.9.2 | Oui | Oui | Date, activité, utilisateur, changements de droits journalisés (MT-05, MT-07). |
+| B.9.3 | Oui | Engagement au développement dans les délais | Conservation configurable (MT-08 b) ; 12 mois en ligne puis archives 5 ans : MT-08 c. |
+
+## B.10 - Sécurité informatique
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.10.1 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
+| B.10.2 | Oui | Engagement au développement dans les délais | À confirmer au niveau de l'entreprise (ISO 27001 ou SOC 2 type II). |
+| B.10.3 | Oui | Oui | Balayage Tenable des serveurs et des images ; dépendances auditées. |
+| B.10.4 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
+| B.10.5 | Oui | Oui | Chiffrement au repos du volume ; identifiants chiffrés en application (AES-GCM). |
+| B.10.6 | Oui | Oui | Exclusions Defender fournies au déploiement. |
+| B.10.7 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
+| B.10.8 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
+| B.10.9 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
+| B.10.10 | Oui | Engagement au développement dans les délais | Identifiants chiffrés, clé hors base (ADR 0006) ; autres données nominatives : portée à confirmer (Q-71). |
+| B.10.11 | Oui | Oui | TLS de bout en bout. |
+| B.10.12 | Oui | Oui | IPS/IDS de l'infrastructure ; événements applicatifs (ST-12 a). |
+| B.10.13 | Oui | Oui | Registre et signalement des événements de sécurité (ST-12 a). |
+| B.10.14 | Oui | Oui | Gravité et rapport post-événement (ST-12 a). |
+| B.10.15 | Oui | Oui | Signalement sous 4 heures (ST-12 a, CT-10.15.04). |
+| B.10.16 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
+| B.10.17 | Oui | Oui | Defender EDR compatible. |
+| B.10.18 | Oui | Oui | Tests d'intrusion, de performance (JMeter) et de charge avant la mise en ligne. |
+| B.10.19 | Oui | Engagement au développement dans les délais | Écran de connexion externe avec défi anti-robot : ST-14 (portée Q-65). |
+
+## B.11 - RÉSEAU LOCAL (LAN) ET RÉSEAU SANS-FIL WIFI
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.11.1 | Oui | Oui | Application Web légère, TLS ; réseau de l'organisme. |
+| B.11.2 | Oui | Oui | Application Web légère, TLS ; réseau de l'organisme. |
+| B.11.3 | Oui | Oui | Application Web légère, TLS ; réseau de l'organisme. |
+
+## B.12 - HÉBERGEMENT (LOCALISATION ET GOUVERNANCE)
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.12.1 | Oui | Oui | Aucune extraction sans consentement ; export complet tracé (MT-09 a). |
+| B.12.2 | Oui | Oui | Autorisation préalable de tout sous-traitant (A-2, Q-59). |
+| B.12.3 | Oui | Oui | Engagement : plan de relève testé annuellement. |
+| B.12.4 | Oui | Oui | Sondes de santé et métriques (ST-12 b). |
+
+## B.13 - Profil du soumissionnaire et contrat de service
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.13.1 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.2 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.3 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.4 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.5 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.6 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.7 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.8 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.9 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.10 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.11 | Oui | Oui | Objectifs de 150 à 500 ms au 95e centile, mesurés (JMeter, SLO). |
+| B.13.12 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.13 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.14 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.15 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.16 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+| B.13.17 | Oui | Oui | Engagement contractuel (plan de projet, soutien, maintenance). |
+
+## B.14 - Protection des renseignements personnels
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.14.1 | oui | Oui | Loi 25 : nécessité, chiffrement, journal de consultation, rétention, export, destruction attestée (ADR 0006, MT-08, MT-09). |
+
+## B.15 - Développement durables
+
+| ID | Obligatoire | Réponse proposée | Justification (référence) |
+|---|---|---|---|
+| B.15.1 | oui | Oui | Engagement d'entreprise. |

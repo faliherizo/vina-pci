@@ -28,6 +28,8 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0021](0021-prefacturation-des-tenants.md) | Préfacturation des tenants : utilisation relevée au calcul, pièce conservée hors des données du tenant | Accepté |
 | [0022](0022-canal-si-spin-provisoire.md) | Canal SI-SPIN provisoire : document JSON et accusé synchrone derrière le port du canal (à réviser avec Q-07) | Accepté |
 | [0023](0023-lots-de-migration-hl7.md) | Migration des données historiques par lots HL7 rejoués dans la réception courante (à réviser avec Q-05) | Accepté |
+| [0024](0024-modes-d-installation.md) | Deux modes d'installation ; installation dédiée sur les serveurs de l'organisme retenue pour l'offre (B.5.1, B.6.1) | Accepté |
+| [0025](0025-contacts-suivis-comme-portages.md) | Contacts suivis comme portages ; acquisition du cas calculée à sa création | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

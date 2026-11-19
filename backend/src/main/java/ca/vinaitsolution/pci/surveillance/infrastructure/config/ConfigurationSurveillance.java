@@ -26,7 +26,10 @@ import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.Cree
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DesignerParametresSurveillanceGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.EvaluerResultatGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.FabriqueCriteresGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.AcquisitionCasGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DefinirSeuilNosocomialGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.FaitsResultatGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.LireSeuilNosocomialGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.PublierVersionGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.RedigerVersionGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.port.SurveillanceLecture;
@@ -79,8 +82,14 @@ public class ConfigurationSurveillance {
     }
 
     @Bean
-    EvaluerResultatGestionnaire.Services servicesEvaluation(GenerateurIdentifiant generateur, Horloge horloge) {
-        return new EvaluerResultatGestionnaire.Services(generateur, horloge);
+    AcquisitionCasGestionnaire acquisitionCasGestionnaire(ParametresSurveillanceRepository parametres, RepertoireSejours sejours) {
+        return new AcquisitionCasGestionnaire(parametres, sejours);
+    }
+
+    @Bean
+    EvaluerResultatGestionnaire.Services servicesEvaluation(GenerateurIdentifiant generateur, Horloge horloge,
+                                                            AcquisitionCasGestionnaire acquisition) {
+        return new EvaluerResultatGestionnaire.Services(generateur, horloge, acquisition);
     }
 
     @Bean
@@ -136,8 +145,13 @@ public class ConfigurationSurveillance {
 
     @Bean
     DeclarerCasGestionnaire declarerCasGestionnaire(ContexteCasGestionnaire contexte, ControleSaisieCasGestionnaire controle,
-                                                    GenerateurIdentifiant generateur, Horloge horloge) {
-        return new DeclarerCasGestionnaire(contexte, controle, generateur, horloge);
+                                                    DeclarerCasGestionnaire.Services services) {
+        return new DeclarerCasGestionnaire(contexte, controle, services);
+    }
+
+    @Bean
+    DeclarerCasGestionnaire.Services servicesDeclaration(GenerateurIdentifiant generateur, Horloge horloge, AcquisitionCasGestionnaire acquisition) {
+        return new DeclarerCasGestionnaire.Services(generateur, horloge, acquisition);
     }
 
     @Bean
@@ -181,5 +195,15 @@ public class ConfigurationSurveillance {
     @Bean
     ListerCasGestionnaire listerCasGestionnaire(SurveillanceLecture lecture, PorteeUtilisateur portee) {
         return new ListerCasGestionnaire(lecture, portee);
+    }
+
+    @Bean
+    DefinirSeuilNosocomialGestionnaire definirSeuilNosocomialGestionnaire(ParametresSurveillanceRepository parametres) {
+        return new DefinirSeuilNosocomialGestionnaire(parametres);
+    }
+
+    @Bean
+    LireSeuilNosocomialGestionnaire lireSeuilNosocomialGestionnaire(ParametresSurveillanceRepository parametres) {
+        return new LireSeuilNosocomialGestionnaire(parametres);
     }
 }

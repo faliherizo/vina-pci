@@ -13,6 +13,7 @@ import ca.vinaitsolution.pci.referentiel.application.vue.ValeurCatalogueVue;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -94,6 +95,18 @@ public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, Va
     @Override
     public Optional<SejourRefVue> parId(LocataireId locataire, String sejourId) {
         return Optional.ofNullable(sejours.get(sejourId));
+    }
+
+    /** Séjour d'un patient connu, admis à ce moment et toujours en cours (ST-17). */
+    public void sejourDe(UUID patient, UUID installation, LocalDateTime admisLe) {
+        UUID id = UUID.randomUUID();
+        sejours.put(id.toString(), new SejourRefVue(id, patient, installation, admisLe));
+    }
+
+    @Override
+    public Optional<SejourRefVue> enCoursLe(LocataireId locataire, String patientId, LocalDateTime moment) {
+        return sejours.values().stream().filter(sejour -> sejour.patientId().toString().equals(patientId))
+                .filter(sejour -> !sejour.admisLe().isAfter(moment)).max(Comparator.comparing(SejourRefVue::admisLe));
     }
 
     @Override

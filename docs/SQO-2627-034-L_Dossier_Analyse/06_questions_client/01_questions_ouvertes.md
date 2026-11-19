@@ -1,8 +1,22 @@
 # Questions ouvertes à Santé Québec Outaouais
 
 > À transmettre par courriel à la gestionnaire du dossier en citant le numéro et le titre de l'appel d'offres (Régie 1.03.01).
+> **19 novembre 2026** : addenda 01 et pièces manquantes (grille, critères, bordereau) reçus ; état des questions à la section 0,
+> nouvelles questions aux sections 8 et 9.
 > **Date limite utile : 30 novembre 2026** — une question reçue 5 jours ouvrables ou moins avant le 7 décembre 2026 peut être
 > ignorée si elle n'entraîne pas d'addenda. Origine de chaque question : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md).
+
+## 0. État des questions (19 novembre 2026 : addenda 01 et pièces reçues)
+
+Réponses analysées dans [l'analyse de l'addenda 01](../reponses/02_analyse_addenda_01.md) (**A-n**) et dans
+[l'analyse des pièces reçues](../reponses/03_analyse_pieces_manquantes.md) — grille de conformité (énoncés **A.x / B.x**), critères
+d'évaluation, bordereau de prix.
+
+| État | Questions |
+|---|---|
+| **Répondues** | Q-01, Q-02, Q-03 (pièces reçues le 19 novembre), Q-04 (A-7), Q-05 (A-4, A-8), Q-06 (A-9, B.1.15), Q-08 (A-11), Q-09 (A-12, bordereau), Q-10 (A-13), Q-12 (A-14), Q-13 (A-15), Q-16 (A-16), Q-19 (B.1.14, B.1.15), Q-26 (B.10.18 : tests par le soumissionnaire), Q-36 (A-8), Q-40 (B.2.4 : Excel obligatoire, Word, CSV, PDF), Q-42 (B.1.1 : français seul exigé), Q-43 (A-5), Q-55 (bordereau : 20 utilisateurs, nombre de licences fixé par le soumissionnaire), Q-58 (B.1.15 : données fictives ou dénominalisées) |
+| **Partiellement répondues** (relancées) | Q-07 (A-10, B.7.1 → Q-51), Q-11 (A-4 → Q-53), Q-14 (A-1, A-2, A-16, B.5.1, B.12.2 → Q-49, Q-50, Q-59), Q-15 (B.8.4 : RITM, Service F), Q-17 (B.10.2 : ISO 27001, SOC 2 type II, PBMM, CSA 2), Q-21 (B.8.5 et critère 6 : LDAP / Active Directory → Q-65), Q-24 (B.9.3 : 12 mois en ligne, archives 5 ans → Q-53), Q-25 (B.10.10 → Q-71), Q-27, Q-28, Q-30 (B.6.9, B.13.9 : sauvegardes complètes quotidiennes et transactionnelles aux 2 h, B.13.11 : 2 s), Q-29 (A-17 → Q-56), Q-32 (B.7.1, B.7.10, B.7.16 : HL7 2.3+, MLLP privilégié, engin organisationnel, six hôpitaux → Q-69), Q-45 (A-6 → Q-57), Q-47 (A-3), Q-49 (B.5.1, B.6.1), Q-51 (B.7.1 : MLLP privilégié), Q-52 (B.6.10, B.7.5, B.7.7) |
+| **Sans réponse** | Q-18, Q-20, Q-22, Q-23, Q-31, Q-33, Q-34, Q-35, Q-37 à Q-39, Q-41, Q-44, Q-46, Q-48, Q-50, Q-53, Q-54, Q-56, Q-57, Q-59, Q-60 ; nouvelles Q-61 à Q-71 |
 
 ## 1. Pièces manquantes et cadre contractuel
 
@@ -90,3 +104,37 @@
 | Q-45 | Que recouvre « hiver 2027 » pour la fin de la phase 1 (date cible) et la période de vérification de 30 jours ouvrables est-elle incluse ? | DV-p.11 | Calendrier | Haute |
 | Q-46 | Quels **scénarios d'acceptation** et quels jeux de données seront utilisés pendant la démonstration et la période de vérification ? | RG-1.13.04, DV-p.10 | Préparation de la démonstration | Haute |
 | Q-47 | Quels intervenants de la DTBI seront disponibles pour les interfaces, et selon quelle charge ? | DV-p.9 | Calendrier des interfaces | Moyenne |
+
+## 8. Questions issues de l'addenda 01 (19 novembre 2026)
+
+| ID | Question | Origine | Impact si sans réponse | Priorité |
+|---|---|---|---|---|
+| Q-49 ★ | La grille rend **obligatoire** l'hébergement de la solution et de la base **sur les serveurs de l'organisme** (B.5.1, B.6.1), alors que la réponse 16 de l'addenda privilégie un **SaaS infonuagique**. Confirmez-vous que seule l'installation sur vos serveurs est évaluée (aucune offre SaaS attendue), avec la répartition : serveurs gérés par SQO, application et base gérées par nous ? | A-1, A-16, B.5.1, B.6.1 | Architecture, prix et contrat de service | Bloquante |
+| Q-50 ★ | Pouvez-vous transmettre le document **EXI02_ExigencesTechnologiques AC_V1.10** de Santé Québec cité à la réponse 16 ? | A-16 | Conformité MCN / Conseil du trésor non démontrable | Bloquante |
+| Q-51 ★ | Pour **ESV2 en HL7** : quelle version (2.5, 2.5.1, 2.6), quel type de message pour une **déclaration SI-SPIN** (ORU^R01, message propre), quel **transport** (MLLP, HTTPS), quel accusé (ACK applicatif, délai) et existe-t-il un environnement d'essai ESV2 ? | A-10, Q-07, Q-35 | Connecteur SI-SPIN refait à l'implantation | Haute |
+| Q-52 | Pour le chargement de **2 ans** depuis **eClinibase** : sous quelle forme l'extraction sera-t-elle fournie (messages HL7 ADT rejouables, fichier plat, accès à une base), quel volume approximatif (admissions et mouvements sur 2 ans, par système), et qui la produit ? | A-4, A-8, ST-10 | Migration sous-dimensionnée ou à refaire | Haute |
+| Q-53 | Pouvez-vous transmettre le **calendrier de conservation** de Santé Québec applicable aux quatre familles citées (données cliniques, surveillance PCI, administratives, journaux d'audit), et préciser ce que recouvre l'**archivage** (support, lieu, format, consultation possible) et qui **approuve une disposition** ? | A-4, Q-11, Q-24 | Durées et processus d'archivage non paramétrables au démarrage | Haute |
+| Q-54 | Pour le **sexe** transmis à SI-SPIN : quelles valeurs sont attendues (table HL7 0001 : F, M, X, U ; ou nomenclature RAMQ) et le champ PID-8 des ADT Clinibase et SICHELD est-il toujours renseigné ? | A-15, ST-13 bis | Déclarations refusées par SI-SPIN | Moyenne |
+| Q-55 | Confirmez-vous que **20 licences nommées** couvrent l'ensemble des besoins, une même licence donnant accès aux installations CH et CHSLD de l'utilisatrice selon ses droits (aucune licence par type de milieu) ? | A-12, Q-09 | Bordereau de prix mal structuré | Moyenne |
+| Q-56 ★ | Pouvez-vous chiffrer les volumes « importants » : liste des **installations** (environ 20 : hôpitaux, CHSLD, cliniques externes), nombre d'unités, messages ADT et résultats microbiologiques par jour, utilisateurs simultanés en pointe ? | A-17, Q-29 | Dimensionnement et tirs de performance non représentatifs | Haute |
+| Q-57 | Quelle est la **date cible de mise en production** de la phase 1 et la période d'essais d'acceptation (30 jours ouvrables) est-elle comprise dans la fenêtre de janvier à mars 2027 ? | A-6, Q-45 | Calendrier | Haute |
+| Q-58 | L'environnement de **formation** (B.1.15) peut-il être un tenant isolé de la même plateforme (données fictives, accès distincts), ou doit-il s'agir d'une instance séparée ? Peut-il contenir des données de production anonymisées ? | A-9, Q-19 | Coût et protection des données de formation | Moyenne |
+| Q-59 | Quel est le **processus d'autorisation préalable** d'un intervenant (ressource de l'éditeur, fournisseur d'hébergement) pouvant accéder à des données confidentielles : formulaire, délai, engagement de confidentialité, vérification d'antécédents ? | A-2 | Soutien et hébergement retardés | Moyenne |
+| Q-60 | Les interfaces **souhaitables** (GIC, Renal insight, Medurge) sont-elles **valorisées** dans l'évaluation de la qualité, et dans quelle phase seraient-elles réalisées ? | A-7 | Arbitrage de l'offre (option ou inclusion) | Basse |
+
+## 9. Questions issues de la grille de conformité, des critères d'évaluation et du bordereau (19 novembre 2026)
+
+| ID | Question | Origine | Impact si sans réponse | Priorité |
+|---|---|---|---|---|
+| Q-61 ★ | La grille exige le chargement de **2 ans d'historique du SIL-P** (B.7.12, obligatoire), alors que l'addenda indique **aucun chargement** hors des systèmes d'admission (réponse 8). Lequel prévaut ? Si le SIL-P est à charger, sous quelle forme (ORU^R01 rejouables) et quel volume ? | B.7.12, A-8 | Chargement et prix « chargement des données » | Haute |
+| Q-62 ★ | La solution utilise **PostgreSQL 17** (SGBD reconnu, version de moins de 2 ans, B.6.2). Est-il accepté sur vos serveurs, la base étant administrée par nous (B.6.1), ou un SGBD de la liste B.6.3 (SQL Server 2022+, Oracle 19+) est-il imposé ? | B.6.2, B.6.3 | Conformité de la base et licences | Bloquante |
+| Q-63 | Que signifie l'énoncé B.1.6 « la solution **fonctionne en mode client local** avec des fonctionnalités complémentaires » (obligatoire) ? Une application **Web** sans client installé est-elle conforme ? | B.1.6 | Non-conformité possible d'une solution Web | Haute |
+| Q-64 | B.7.11 cite, pour l'historique ADT, le **diagnostic**, la **raison d'hospitalisation ou de consultation**, le **statut de porteur BMR**, le **médecin** et la **spécialité d'admission** : ces champs sont-ils présents dans les ADT d'eClinibase (segments PV1, PV2, DG1) et dans le flux courant ? | B.7.11, A.1.5, A.7.2 | Taux par médecin et tris impossibles | Haute |
+| Q-65 | Authentification (B.8.5, critère 6) : une **liaison LDAP directe** à Active Directory est-elle acceptée, ou une **fédération** (ADFS, Entra ID en OIDC ou SAML) est-elle préférée ? Le **MFA** est-il exigé ? Que recouvrent les « **services externes** » soumis au CAPTCHA (B.10.19) ? | B.8.5, B.8.6, B.10.19, Q-21 | Intégration d'identité | Haute |
+| Q-66 | Pour **relancer** les transactions HL7 en échec (B.7.18) : la relance est-elle faite par votre **engin d'interface** (renvoi du message), ou la solution doit-elle **conserver le contenu** des messages en échec (chiffré, durée bornée) pour les rejouer elle-même ? | B.7.18, ENF-021 | Conservation de renseignements de santé dans les traces | Moyenne |
+| Q-67 | Le bordereau contient deux sections **Formation** (feuille 1 : pilote 3, utilisateurs 20, technique 2 ; feuille 2 : pilote et conseillères 3, utilisateurs 22, technique 2) : laquelle s'applique ? Les heures de **soutien** du bordereau (8 h à 20 h en semaine, 8 h à 16 h fins de semaine et fériés) remplacent-elles celles de B.13.6 (8 h à 17 h en semaine) ? | Bordereau, B.13.6 | Prix du soutien et de la formation | Haute |
+| Q-68 | Pour les taux par **période financière** (A.1.8) : quel calendrier financier s'applique (13 périodes de 4 semaines, exercice d'avril à mars) ? | A.1.8 | Indicateurs non conformes | Moyenne |
+| Q-69 | B.7.10 nomme **six hôpitaux** (Hull, Gatineau, Maniwaki, Pontiac, Wakefield, Papineau) pour les interfaces ; les **CHSLD** et les cliniques externes (une vingtaine d'installations, A-17) reçoivent-ils leurs ADT par les mêmes connecteurs ? | B.7.10, A-17 | Nombre d'interfaces chiffrées | Moyenne |
+| Q-70 | A.3.3 et B.7.3 demandent de **démontrer au dépôt** un transfert automatisé vers SI-SPIN testé avec succès. Sans accès ESV2 (Q-51), une démonstration en environnement de test avec un SI-SPIN simulé est-elle acceptée, l'essai réel ayant lieu pendant la période de vérification ? | A.3.3, B.7.3 | Non-conformité au dépôt | Bloquante |
+| Q-71 | B.10.10 exige que l'information personnelle soit **illisible** par les administrateurs : la portée vise-t-elle les **identifiants** (NAM, dossier — chiffrés aujourd'hui) ou aussi le **nom** et la **date de naissance** (nécessaires à la recherche) ? Une clé gérée par l'organisme est-elle exigée ? | B.10.10, Q-25, Q-48 | Architecture de chiffrement | Haute |
+

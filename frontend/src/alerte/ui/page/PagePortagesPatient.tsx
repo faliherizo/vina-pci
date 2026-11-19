@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useParametresAlerte, usePortages } from "../../application/cas-utilisation/useLecturesAlerte";
@@ -46,6 +46,7 @@ export function PagePortagesPatient() {
       {parametres.data !== undefined && (
         <>
           <button type="button" onClick={() => setModale({ nature: "declaration" })}>{t("alerte.portage.declarer")}</button>
+          <Link to={`/patients/${encodeURIComponent(id)}/contacts`}>{t("alerte.contact.lien")}</Link>
           <ListePortages patient={id} parametres={parametres.data}
             onLever={(portage, agent) => setModale({ nature: "levee", portage: portage.id, agent })} />
           {modale?.nature === "declaration" && <ModaleDeclarationPortage patient={id} parametres={parametres.data}

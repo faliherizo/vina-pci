@@ -400,7 +400,12 @@
       "locataire.prefacture.introuvable": "Cette préfacture est introuvable.",
       "integration.lot.vide": "Le fichier ne contient aucun message HL7 : choisissez le fichier du lot.",
       "integration.lot.trop-volumineux": "Le lot dépasse 5 000 messages : découpez-le en plusieurs fichiers.",
-      "integration.lot.cause-inconnue": "Rejet sans cause précisée."
+      "integration.lot.cause-inconnue": "Rejet sans cause précisée.",
+      "alerte.contacts.periode-invalide": "Indiquez un début et une fin, la fin après le début, sur au plus 90 jours.",
+      "alerte.contacts.duree-invalide": "Indiquez une durée minimale positive ou laissez le champ vide.",
+      "alerte.contacts.contacts-requis": "Choisissez entre 1 et 200 contacts.",
+      "surveillance.parametres.seuil-invalide": "Indiquez un seuil de 1 à 720 heures, ou laissez le champ vide.",
+      "surveillance.cas.acquisition-inconnue": "Choisissez une acquisition de la liste."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -889,7 +894,8 @@
         "installation": "Installation",
         "origine": "Origine",
         "etat": "État",
-        "actions": "Actions"
+        "actions": "Actions",
+        "acquisition": "Acquisition"
       },
       "origine": {
         "detection": "Détecté (version {{numero}})",
@@ -924,7 +930,14 @@
         "aucuneTransition": "Aucune décision n'est prévue depuis cet état par le workflow.",
         "workflowAbsent": "Le workflow des cas n'est pas configuré : demandez à un administrateur de le configurer.",
         "enregistrer": "Enregistrer la décision"
-      }
+      },
+      "acquisition": {
+        "NOSOCOMIALE": "Nosocomiale",
+        "COMMUNAUTAIRE": "Communautaire",
+        "INDETERMINEE": "Indéterminée"
+      },
+      "filtreAcquisition": "Filtrer par acquisition",
+      "toutesAcquisitions": "Toutes les acquisitions"
     },
     "workflow": {
       "titre": "Workflow des cas",
@@ -947,6 +960,15 @@
       "titre": "Indicateurs des cas",
       "cas": "Cas suivis",
       "casPrecision": "Détectés ou déclarés, dans votre portée"
+    },
+    "acquisition": {
+      "titre": "Acquisition des cas",
+      "seuil": "Seuil d'acquisition nosocomiale (heures après l'admission)",
+      "aide": "De 1 à 720 heures. Laissez vide pour ne pas qualifier les nouveaux cas.",
+      "aucun": "Aucun seuil : les nouveaux cas restent d'acquisition indéterminée.",
+      "resume": "Un cas débutant au moins {{heures}} h après l'admission est nosocomial.",
+      "modifier": "Modifier le seuil",
+      "enregistrer": "Enregistrer le seuil"
     }
   },
   "alerte": {
@@ -1006,6 +1028,41 @@
       "aTraiterPrecision": "En attente d'accusé",
       "emises": "Alertes émises",
       "emisesPrecision": "Accusées comprises"
+    },
+    "contact": {
+      "lien": "Rechercher les contacts",
+      "titre": "Contacts du patient",
+      "titreTableau": "Contacts trouvés",
+      "explication": "Patients présents dans la même unité que ce patient pendant la période, du plus exposé au moins exposé. Choisissez les contacts à mettre sous suivi : chacun reçoit un portage de l'agent choisi et déclenchera une alerte à son prochain mouvement.",
+      "retour": "Retour à la fiche du patient",
+      "criteres": "Critères de recherche des contacts",
+      "debut": "Début de la période",
+      "fin": "Fin de la période (incluse)",
+      "minutesMinimales": "Durée minimale d'exposition (minutes)",
+      "aideMinutes": "Laissez vide pour retenir toute co-présence.",
+      "rechercher": "Rechercher les contacts",
+      "aucun": "Aucun contact pour cette période.",
+      "trouves_one": "{{count}} contact trouvé.",
+      "trouves_other": "{{count}} contacts trouvés.",
+      "suivisCrees_one": "{{count}} contact mis sous suivi.",
+      "suivisCrees_other": "{{count}} contacts mis sous suivi.",
+      "mettreSousSuivi_one": "Mettre {{count}} contact sous suivi",
+      "mettreSousSuivi_other": "Mettre {{count}} contacts sous suivi",
+      "suivi_one": "Mettre {{count}} contact sous suivi",
+      "suivi_other": "Mettre {{count}} contacts sous suivi",
+      "confirmerSuivi": "Confirmer la mise sous suivi",
+      "choisir": "Choisir le contact {{rang}}",
+      "dejaSuivi": "Déjà suivi",
+      "sousSuivi": "Sous suivi",
+      "nonSuivi": "Non suivi",
+      "duree": "{{heures}} h {{minutes}} min",
+      "exposition": "{{unite}} : du {{debut}} au {{fin}}",
+      "colonne": {
+        "selection": "Sélection",
+        "duree": "Durée d'exposition",
+        "expositions": "Expositions",
+        "suivi": "Suivi"
+      }
     }
   },
   "eclosion": {

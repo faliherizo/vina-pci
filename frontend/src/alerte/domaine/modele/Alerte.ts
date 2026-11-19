@@ -68,3 +68,33 @@ export interface InstallationAlerte {
   readonly code: string;
   readonly nom: string;
 }
+
+/** Intervalle commun avec le patient index dans une unité (libellée `CODE — Nom`, ou son identifiant si elle est inconnue). */
+export interface ExpositionContact {
+  readonly unite: string;
+  readonly debut: string;
+  readonly fin: string;
+  readonly minutes: number;
+}
+
+/** Contact d'un patient index (ST-17) : durée totale d'exposition et s'il est déjà sous suivi. */
+export interface Contact {
+  readonly patientId: string;
+  readonly minutes: number;
+  readonly estSuivi: boolean;
+  readonly expositions: readonly ExpositionContact[];
+}
+
+/** Critères saisis : dates de début et de fin (incluses), durée minimale en minutes (vide : aucune). */
+export interface RechercheContacts {
+  readonly debut: string;
+  readonly fin: string;
+  readonly minutesMinimales: string;
+}
+
+/** Mise sous suivi de contacts : un portage de l'agent choisi, à compter du début, pour chaque patient. */
+export interface SuiviContacts {
+  readonly patients: readonly string[];
+  readonly agentId: string;
+  readonly debut: string;
+}

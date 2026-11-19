@@ -20,6 +20,7 @@ public class ReglesAccesAlerte implements ReglesAcces {
     static final String ALERTES = "/api/v1/alertes";
     static final String PARAMETRES = "/api/v1/alertes/parametres";
     static final String PORTAGES = "/api/v1/patients/*/portages";
+    static final String CONTACTS = "/api/v1/alertes/contacts";
 
     @Override
     public Set<String> permissions() {
@@ -29,7 +30,8 @@ public class ReglesAccesAlerte implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, ALERTES, PARAMETRES, PORTAGES).hasAuthority(LIRE)
+        autorisations.requestMatchers(HttpMethod.GET, ALERTES, PARAMETRES, PORTAGES, CONTACTS).hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, CONTACTS + "/suivis").hasAuthority(GERER)
                 .requestMatchers(HttpMethod.POST, ALERTES + "/*/accuse").hasAuthority(ACCUSER)
                 .requestMatchers(HttpMethod.POST, PORTAGES, PORTAGES + "/*/levee").hasAuthority(GERER)
                 .requestMatchers(HttpMethod.POST, PARAMETRES).hasAuthority(ADMINISTRER);

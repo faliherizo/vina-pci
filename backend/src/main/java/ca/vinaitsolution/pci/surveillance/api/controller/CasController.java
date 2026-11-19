@@ -39,9 +39,10 @@ public class CasController {
     @GetMapping
     public PageReponse<CasReponse> lister(@RequestParam(required = false) UUID patientId,
                                           @RequestParam(defaultValue = "1") int page,
-                                          @RequestParam(defaultValue = "" + Pagination.TAILLE_PAR_DEFAUT) int taille) {
+                                          @RequestParam(defaultValue = "" + Pagination.TAILLE_PAR_DEFAUT) int taille,
+                                          @RequestParam(required = false) String acquisition) {
         return CasMappeur.page(liste.traiter(new ListerCasRequete(contexte.locataireId(), Optional.ofNullable(patientId),
-                new Pagination(page, taille))));
+                new Pagination(page, taille), Optional.ofNullable(acquisition))));
     }
 
     @GetMapping("/{id}")

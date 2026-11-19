@@ -5,6 +5,13 @@
 - [00_sources/03_facteurs_evaluation_rendement.md](00_sources/03_facteurs_evaluation_rendement.md)
 - [00_sources/04_contrat_extraits.md](00_sources/04_contrat_extraits.md)
 - [00_sources/05_formulaire_soumission_extraits.md](00_sources/05_formulaire_soumission_extraits.md)
+- [00_sources/06_bordereau_de_prix.md](00_sources/06_bordereau_de_prix.md) — annexe 2.00 (reçue le 19 novembre 2026)
+- [00_sources/07_criteres_de_conformite.md](00_sources/07_criteres_de_conformite.md) — annexe 7.00, 176 énoncés
+- [00_sources/08_criteres_d_evaluation.md](00_sources/08_criteres_d_evaluation.md) — annexe 1.13.03 A
+- [reponses/ADDENDA_01_REPONSES_AUX_QUESTIONS_SQO-2627-034-L.md](reponses/ADDENDA_01_REPONSES_AUX_QUESTIONS_SQO-2627-034-L.md) — addenda 01
+- [reponses/02_analyse_addenda_01.md](reponses/02_analyse_addenda_01.md)
+- [reponses/03_analyse_pieces_manquantes.md](reponses/03_analyse_pieces_manquantes.md)
+- [reponses/04_reponses_proposees_conformite.md](reponses/04_reponses_proposees_conformite.md)
 - [01_analyse/01_synthese_besoins_metier.md](01_analyse/01_synthese_besoins_metier.md)
 - [01_analyse/02_perimetre_acteurs_processus.md](01_analyse/02_perimetre_acteurs_processus.md)
 - [01_analyse/03_validation_appel_offres.md](01_analyse/03_validation_appel_offres.md) — **à lire en premier**

@@ -2,6 +2,7 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import { TAILLE_PAGE } from "../commun/domaine/regle/pagination";
 import type { SurveillanceGateway } from "../surveillance/application/port/SurveillanceGateway";
 import type {
+  AcquisitionCas,
   Cas, ChoixDecision, Critere, DecisionCas, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas,
   ParametresSurveillance, SaisieCas, Simulation, Transition,
 } from "../surveillance/domaine/modele/Surveillance";
@@ -26,6 +27,7 @@ export class SurveillanceMemoire implements SurveillanceGateway {
   cas: Cas[] = [];
   decisions = new Map<string, DecisionCas[]>();
   installations: InstallationCas[] = [];
+  seuil: number | null = null;
   simulation: Simulation = { resultatsEvalues: 0, candidats: 0, estTronquee: false };
   private compteur = 0;
 
@@ -71,6 +73,19 @@ export class SurveillanceMemoire implements SurveillanceGateway {
     return Promise.resolve(this.simulation);
   }
 
+  lireSeuilNosocomial(): Promise<number | null> {
+    return Promise.resolve(this.seuil);
+  }
+
+  definirSeuilNosocomial(heures: string): Promise<void> {
+    const valeur = heures === "" ? null : Number(heures);
+    if (valeur !== null && (valeur < 1 || valeur > 720)) {
+      return refus([{ champ: "seuilNosocomialHeures", code: "surveillance.parametres.seuil-invalide" }]);
+    }
+    this.seuil = valeur;
+    return Promise.resolve();
+  }
+
   lireParametres(): Promise<ParametresSurveillance> {
     return Promise.resolve(this.parametres);
   }
@@ -94,8 +109,9 @@ export class SurveillanceMemoire implements SurveillanceGateway {
     return Promise.resolve();
   }
 
-  listerCas(page: number, patient: string | null): Promise<PageCas> {
-    const retenus = this.cas.filter((cas) => patient === null || cas.patientId === patient);
+  listerCas(page: number, patient: string | null, acquisition: AcquisitionCas | null = null): Promise<PageCas> {
+    const retenus = this.cas.filter((cas) => (patient === null || cas.patientId === patient)
+      && (acquisition === null || cas.acquisition === acquisition));
     return Promise.resolve({ elements: retenus.slice((page - 1) * TAILLE_PAGE, page * TAILLE_PAGE), page,
       totalPages: Math.ceil(retenus.length / TAILLE_PAGE), total: retenus.length });
   }
@@ -113,7 +129,7 @@ export class SurveillanceMemoire implements SurveillanceGateway {
     this.compteur += 1;
     const id = `c-${String(this.compteur)}`;
     this.cas.push({ id, patientId: patient, ...saisie, signaleLe: "2026-11-11T14:00:00Z",
-      origine: { nature: "declaration", auteur: "moi" }, etatId: null, version: 0 });
+      origine: { nature: "declaration", auteur: "moi" }, etatId: null, version: 0, acquisition: "INDETERMINEE" });
     return Promise.resolve(id);
   }
 

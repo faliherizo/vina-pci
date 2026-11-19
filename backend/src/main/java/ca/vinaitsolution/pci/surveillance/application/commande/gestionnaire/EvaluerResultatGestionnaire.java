@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.EvaluationRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ConstatCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.EvaluationId;
@@ -39,7 +40,7 @@ public class EvaluerResultatGestionnaire {
     }
 
     /** Services techniques injectés : identifiants et horloge. */
-    public record Services(GenerateurIdentifiant generateur, Horloge horloge) {
+    public record Services(GenerateurIdentifiant generateur, Horloge horloge, AcquisitionCasGestionnaire acquisition) {
     }
 
     public EvaluerResultatGestionnaire(DefinitionRepository definitions, Journal journal, FaitsResultatGestionnaire faits,
@@ -56,7 +57,8 @@ public class EvaluerResultatGestionnaire {
         Optional<SejourRefVue> sejour = faits.sejour(locataire, resultat);
         FaitsResultat constats = faits.faits(locataire, resultat, sejour);
         Sujet sujet = new Sujet(new PatientRef(resultat.patient()),
-                sejour.map(trouve -> new InstallationRef(trouve.installationId())), resultat.preleveLe().toLocalDate());
+                sejour.map(trouve -> new InstallationRef(trouve.installationId())), resultat.preleveLe().toLocalDate(),
+                services.acquisition().pourResultat(locataire, sejour, resultat.preleveLe()));
         for (Definition definition : definitions.publiees(locataire)) {
             definition.versionApplicable(sujet.debut())
                     .ifPresent(version -> evaluer(definition, version, constats, sujet));
@@ -64,7 +66,7 @@ public class EvaluerResultatGestionnaire {
     }
 
     /** Patient, installation du séjour s'il est connu, et date du prélèvement (date de début d'un cas détecté). */
-    private record Sujet(PatientRef patient, Optional<InstallationRef> installation, LocalDate debut) {
+    private record Sujet(PatientRef patient, Optional<InstallationRef> installation, LocalDate debut, AcquisitionCas acquisition) {
     }
 
     private void evaluer(Definition definition, Version version, FaitsResultat constats, Sujet sujet) {
@@ -74,7 +76,8 @@ public class EvaluerResultatGestionnaire {
                 application, estSatisfaite, version.criteres().satisfaits(constats), services.horloge().maintenant()));
         if (estSatisfaite && !journal.cas().existe(definition.locataire(), definition.id(), constats.resultat())) {
             journal.cas().ajouter(Cas.detecter(new Cas.Identite(new CasId(services.generateur().nouveau()), definition.locataire(),
-                    sujet.patient()), new ConstatCas(definition.identite().programme(), sujet.installation(), sujet.debut()),
+                    sujet.patient()), new ConstatCas(definition.identite().programme(), sujet.installation(), sujet.debut(),
+                    sujet.acquisition()),
                     application, services.horloge().maintenant()));
         }
     }

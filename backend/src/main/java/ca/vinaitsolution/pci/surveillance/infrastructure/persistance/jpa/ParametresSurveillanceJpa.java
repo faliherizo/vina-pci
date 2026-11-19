@@ -34,6 +34,9 @@ public class ParametresSurveillanceJpa {
     @Column(name = "regles_workflow")
     private String reglesWorkflow;
 
+    @Column(name = "seuil_nosocomial_heures")
+    private Integer seuilNosocomialHeures;
+
     /** Catalogues désignés (nuls : aucun) et règles sérialisées (nulles : aucune). */
     public record Colonnes(UUID catalogueProgrammesId, UUID catalogueEtatsId, UUID catalogueMotifsId, String reglesWorkflow) {
     }
@@ -47,6 +50,16 @@ public class ParametresSurveillanceJpa {
         this.catalogueEtatsId = colonnes.catalogueEtatsId();
         this.catalogueMotifsId = colonnes.catalogueMotifsId();
         this.reglesWorkflow = colonnes.reglesWorkflow();
+    }
+
+    /** Seuil d'acquisition nosocomiale (ST-17) ; nul : aucun. Rend l'enregistrement. */
+    public ParametresSurveillanceJpa avecSeuil(Integer heures) {
+        this.seuilNosocomialHeures = heures;
+        return this;
+    }
+
+    public Integer seuilNosocomialHeures() {
+        return seuilNosocomialHeures;
     }
 
     public Colonnes colonnes() {

@@ -400,7 +400,12 @@
       "locataire.prefacture.introuvable": "This pre-invoice cannot be found.",
       "integration.lot.vide": "The file contains no HL7 message: choose the batch file.",
       "integration.lot.trop-volumineux": "The batch exceeds 5,000 messages: split it into several files.",
-      "integration.lot.cause-inconnue": "Rejection without a stated cause."
+      "integration.lot.cause-inconnue": "Rejection without a stated cause.",
+      "alerte.contacts.periode-invalide": "Enter a start and an end, the end after the start, over at most 90 days.",
+      "alerte.contacts.duree-invalide": "Enter a positive minimum duration or leave the field empty.",
+      "alerte.contacts.contacts-requis": "Choose between 1 and 200 contacts.",
+      "surveillance.parametres.seuil-invalide": "Enter a threshold from 1 to 720 hours, or leave the field empty.",
+      "surveillance.cas.acquisition-inconnue": "Choose an acquisition from the list."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -889,7 +894,8 @@
         "installation": "Facility",
         "origine": "Origin",
         "etat": "State",
-        "actions": "Actions"
+        "actions": "Actions",
+        "acquisition": "Acquisition"
       },
       "origine": {
         "detection": "Detected (version {{numero}})",
@@ -924,7 +930,14 @@
         "aucuneTransition": "The workflow allows no decision from this state.",
         "workflowAbsent": "The case workflow is not configured: ask an administrator to configure it.",
         "enregistrer": "Save the decision"
-      }
+      },
+      "acquisition": {
+        "NOSOCOMIALE": "Healthcare-associated",
+        "COMMUNAUTAIRE": "Community",
+        "INDETERMINEE": "Undetermined"
+      },
+      "filtreAcquisition": "Filter by acquisition",
+      "toutesAcquisitions": "All acquisitions"
     },
     "workflow": {
       "titre": "Case workflow",
@@ -947,6 +960,15 @@
       "titre": "Case indicators",
       "cas": "Cases followed",
       "casPrecision": "Detected or declared, within your scope"
+    },
+    "acquisition": {
+      "titre": "Case acquisition",
+      "seuil": "Healthcare-associated threshold (hours after admission)",
+      "aide": "From 1 to 720 hours. Leave empty not to qualify new cases.",
+      "aucun": "No threshold: new cases remain undetermined.",
+      "resume": "A case starting at least {{heures}} h after admission is healthcare-associated.",
+      "modifier": "Change the threshold",
+      "enregistrer": "Save the threshold"
     }
   },
   "alerte": {
@@ -1006,6 +1028,41 @@
       "aTraiterPrecision": "Awaiting acknowledgement",
       "emises": "Alerts issued",
       "emisesPrecision": "Acknowledged included"
+    },
+    "contact": {
+      "lien": "Search contacts",
+      "titre": "Patient contacts",
+      "titreTableau": "Contacts found",
+      "explication": "Patients present in the same unit as this patient during the period, most exposed first. Choose the contacts to follow up: each receives a carrier status for the chosen agent and will trigger an alert at their next movement.",
+      "retour": "Back to the patient record",
+      "criteres": "Contact search criteria",
+      "debut": "Period start",
+      "fin": "Period end (inclusive)",
+      "minutesMinimales": "Minimum exposure (minutes)",
+      "aideMinutes": "Leave empty to keep any co-presence.",
+      "rechercher": "Search contacts",
+      "aucun": "No contact for this period.",
+      "trouves_one": "{{count}} contact found.",
+      "trouves_other": "{{count}} contacts found.",
+      "suivisCrees_one": "{{count}} contact placed under follow-up.",
+      "suivisCrees_other": "{{count}} contacts placed under follow-up.",
+      "mettreSousSuivi_one": "Follow up {{count}} contact",
+      "mettreSousSuivi_other": "Follow up {{count}} contacts",
+      "suivi_one": "Follow up {{count}} contact",
+      "suivi_other": "Follow up {{count}} contacts",
+      "confirmerSuivi": "Confirm follow-up",
+      "choisir": "Choose contact {{rang}}",
+      "dejaSuivi": "Already followed",
+      "sousSuivi": "Followed",
+      "nonSuivi": "Not followed",
+      "duree": "{{heures}} h {{minutes}} min",
+      "exposition": "{{unite}}: from {{debut}} to {{fin}}",
+      "colonne": {
+        "selection": "Selection",
+        "duree": "Exposure time",
+        "expositions": "Exposures",
+        "suivi": "Follow-up"
+      }
     }
   },
   "eclosion": {

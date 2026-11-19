@@ -98,17 +98,19 @@ public class SurveillancePersistanceMappeur {
                 new ReglesJson(regles.etatInitial().valeur(), regles.transitions().stream()
                         .map(transition -> new TransitionJson(transition.depart().valeur(), transition.arrivee().valeur()))
                         .sorted(Comparator.comparing(TransitionJson::depart).thenComparing(TransitionJson::arrivee)).toList())))
-                        .orElse(null)));
+                        .orElse(null))).avecSeuil(parametres.acquisition().seuilHeures().orElse(null));
     }
 
     public ParametresSurveillance parametres(LocataireId locataire, ParametresSurveillanceJpa jpa) {
         ParametresSurveillanceJpa.Colonnes colonnes = jpa.colonnes();
-        return new ParametresSurveillance(locataire, catalogue(colonnes.catalogueProgrammesId()), new WorkflowCas(
+        ParametresSurveillance parametres = new ParametresSurveillance(locataire, catalogue(colonnes.catalogueProgrammesId()), new WorkflowCas(
                 catalogue(colonnes.catalogueEtatsId()), catalogue(colonnes.catalogueMotifsId()),
                 Optional.ofNullable(colonnes.reglesWorkflow()).map(texte -> json.readValue(texte, ReglesJson.class))
                         .map(lues -> new ReglesWorkflow(new ValeurRef(lues.etatInitial()), lues.transitions().stream()
                                 .map(transition -> new Transition(new ValeurRef(transition.depart()),
                                         new ValeurRef(transition.arrivee()))).collect(Collectors.toSet())))));
+        parametres.fixerSeuilNosocomial(Optional.ofNullable(jpa.seuilNosocomialHeures()));
+        return parametres;
     }
 
     private static Optional<CatalogueRef> catalogue(UUID id) {

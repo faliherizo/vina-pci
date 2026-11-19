@@ -68,14 +68,19 @@ public final class SurveillanceMemoire implements DefinitionRepository, Parametr
     @Override
     public ParametresSurveillance charger(LocataireId locataire) {
         return Optional.ofNullable(parametres.get(locataire))
-                .map(courants -> new ParametresSurveillance(locataire, courants.programmes(), courants.workflow()))
+                .map(SurveillanceMemoire::copie)
                 .orElseGet(() -> ParametresSurveillance.initiaux(locataire));
     }
 
     @Override
     public void enregistrer(ParametresSurveillance courants) {
-        parametres.put(courants.locataire(), new ParametresSurveillance(courants.locataire(), courants.programmes(),
-                courants.workflow()));
+        parametres.put(courants.locataire(), copie(courants));
+    }
+
+    private static ParametresSurveillance copie(ParametresSurveillance courants) {
+        ParametresSurveillance copie = new ParametresSurveillance(courants.locataire(), courants.programmes(), courants.workflow());
+        copie.fixerSeuilNosocomial(courants.acquisition().seuilHeures());
+        return copie;
     }
 
     @Override

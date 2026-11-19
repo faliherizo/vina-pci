@@ -10,6 +10,15 @@ conception · **[À VALIDER]** à obtenir du client. Références : `DV-p.N` = D
 
 ---
 
+> **Addenda 01 (19 novembre 2026)** : réponses aux questions Q-04 à Q-16, Q-36, Q-43 ; analyse, décisions et nouvelles questions
+> dans [reponses/02_analyse_addenda_01.md](../reponses/02_analyse_addenda_01.md). Il a préséance sur les constats ci-dessous
+> lorsqu'ils divergent (notamment : NAS non nécessaire, A-14 ; données SI-SPIN : date de naissance, numéro de dossier, sexe, A-15 ;
+> ESV2 en HL7, A-10 ; 2 ans d'admissions depuis eClinibase, A-4 et A-8).
+
+> **Pièces reçues le 19 novembre 2026** (Q-01 à Q-03) : grille de conformité, critères d'évaluation et bordereau de prix, convertis
+> dans `00_sources/06` à `08` et analysés dans [reponses/03_analyse_pieces_manquantes.md](../reponses/03_analyse_pieces_manquantes.md) ;
+> réponses proposées énoncé par énoncé dans [reponses/04_reponses_proposees_conformite.md](../reponses/04_reponses_proposees_conformite.md).
+
 ## 1. Corpus réellement analysé
 
 | Document | Pages | Transcrit dans `00_sources/` avant la revue | Statut après la revue |

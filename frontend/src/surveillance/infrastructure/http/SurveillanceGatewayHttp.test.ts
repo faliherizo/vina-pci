@@ -13,7 +13,7 @@ const PARAMETRES = { catalogues: [], workflow: { transitions: [] }, valeurs: { p
 const DETECTE = { id: "c-0", patientId: "p", programmeId: "g", debut: "2026-03-01", signaleLe: "2026-03-02T13:00:00Z",
   detection: { definitionId: "d", numeroVersion: 2, resultatId: "r" }, version: 0 };
 const DECLARE = { id: "c/1", patientId: "p", programmeId: "g", installationId: "i-1", debut: "2026-03-01",
-  signaleLe: "2026-03-02T13:00:00Z", detection: null, declarePar: "moi", etatId: "e1", version: 2 };
+  signaleLe: "2026-03-02T13:00:00Z", detection: null, declarePar: "moi", etatId: "e1", version: 2, acquisition: "NOSOCOMIALE" };
 
 function gateway() {
   const http = new ClientHttpFactice({
@@ -26,6 +26,9 @@ function gateway() {
     [`${RACINE}/parametres/workflow/regles`]: () => undefined,
     [`${RACINE}/cas?page=1&taille=10`]: () => ({ elements: [DETECTE, DECLARE], page: 1, totalPages: 1 }),
     [`${RACINE}/cas?page=2&taille=10&patientId=p%2F1`]: () => ({ elements: [], page: 2, totalPages: 1 }),
+    [`${RACINE}/cas?page=1&taille=10&acquisition=COMMUNAUTAIRE`]: () => ({ elements: [{ ...DECLARE, acquisition: "AUTRE" }], page: 1,
+      totalPages: 1 }),
+    [`${RACINE}/parametres/acquisition`]: (corps?: unknown) => (corps === undefined ? { seuilHeures: 48 } : undefined),
     [`${RACINE}/cas/c%2F1`]: () => ({ cas: DECLARE, decisions: [{ id: "x", departId: "e1", arriveeId: "e2", motifId: "m",
       auteur: "moi", decideLe: "2026-11-11T15:00:00Z" }, { id: "y", departId: "e2", arriveeId: "e1", motifId: "m", auteur: "moi",
       decideLe: "2026-11-11T16:00:00Z", numeroVersion: 3 }] }),
@@ -180,6 +183,61 @@ describe("SurveillanceGatewayHttp", () => {
     // Assert
     expect(page.elements.map((cas) => [cas.origine, cas.installationId, cas.etatId])).toEqual([
       [{ nature: "detection", numeroVersion: 2 }, null, null], [{ nature: "declaration", auteur: "moi" }, "i-1", "e1"]]);
+  });
+
+  it("lit l'acquisition de chaque cas, indéterminée si l'API ne la donne pas", async () => {
+    // Arrange
+    const { surveillance } = gateway();
+
+    // Act
+    const page = await surveillance.listerCas(1, null);
+
+    // Assert
+    expect(page.elements.map((cas) => cas.acquisition)).toEqual(["INDETERMINEE", "NOSOCOMIALE"]);
+  });
+
+  it("filtre le registre par acquisition et ramène une valeur inconnue à indéterminée", async () => {
+    // Arrange
+    const { surveillance } = gateway();
+
+    // Act
+    const page = await surveillance.listerCas(1, null, "COMMUNAUTAIRE");
+
+    // Assert
+    expect(page.elements.map((cas) => cas.acquisition)).toEqual(["INDETERMINEE"]);
+  });
+
+  it("lit le seuil d'acquisition nosocomiale", async () => {
+    // Arrange
+    const { surveillance } = gateway();
+
+    // Act
+    const seuil = await surveillance.lireSeuilNosocomial();
+
+    // Assert
+    expect(seuil).toBe(48);
+  });
+
+  it("lit un seuil absent en null", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${RACINE}/parametres/acquisition`]: () => ({}) });
+
+    // Act
+    const seuil = await new SurveillanceGatewayHttp(http).lireSeuilNosocomial();
+
+    // Assert
+    expect(seuil).toBeNull();
+  });
+
+  it.each([["72", { seuilHeures: 72 }], ["", {}]])("définit le seuil « %s »", async (heures, corps) => {
+    // Arrange
+    const { http, surveillance } = gateway();
+
+    // Act
+    await surveillance.definirSeuilNosocomial(heures);
+
+    // Assert
+    expect(http.appels.at(-1)?.corps).toEqual(corps);
   });
 
   it("filtre le registre par patient", async () => {

@@ -1,5 +1,5 @@
 import type {
-  ChoixDecision, Critere, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas, ParametresSurveillance, SaisieCas,
+  AcquisitionCas, ChoixDecision, Critere, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas, ParametresSurveillance, SaisieCas,
   Simulation, Transition,
 } from "../../domaine/modele/Surveillance";
 
@@ -14,8 +14,12 @@ export interface SurveillanceGateway {
   designer(catalogueProgrammes: string | null): Promise<void>;
   designerCataloguesWorkflow(etats: string | null, motifs: string | null): Promise<void>;
   definirRegles(etatInitial: string, transitions: readonly Transition[]): Promise<void>;
-  /** Registre paginé, filtré par patient s'il est donné. */
-  listerCas(page: number, patient: string | null): Promise<PageCas>;
+  /** Registre paginé, filtré par patient et par acquisition s'ils sont donnés. */
+  listerCas(page: number, patient: string | null, acquisition?: AcquisitionCas | null): Promise<PageCas>;
+  /** Seuil d'acquisition nosocomiale en heures ; `null` tant que le tenant ne l'a pas fixé (ST-17). */
+  lireSeuilNosocomial(): Promise<number | null>;
+  /** Saisie vide : le seuil est retiré et les nouveaux cas restent d'acquisition indéterminée. */
+  definirSeuilNosocomial(heures: string): Promise<void>;
   lireCas(id: string): Promise<DetailCas>;
   declarerCas(patient: string, saisie: SaisieCas): Promise<string>;
   corrigerCas(id: string, version: number, saisie: SaisieCas): Promise<void>;

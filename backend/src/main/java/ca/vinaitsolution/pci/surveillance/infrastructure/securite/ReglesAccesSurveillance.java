@@ -29,9 +29,10 @@ public class ReglesAccesSurveillance implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, RACINE + "/definitions", RACINE + "/definitions/*/versions/*/simulation",
-                        RACINE + "/parametres", RACINE + "/cas", RACINE + "/cas/*").hasAuthority(LIRE)
+                        RACINE + "/parametres", RACINE + "/parametres/acquisition", RACINE + "/cas", RACINE + "/cas/*").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, RACINE + "/definitions", RACINE + "/definitions/*/versions",
-                        RACINE + "/parametres", RACINE + "/parametres/workflow/catalogues", RACINE + "/parametres/workflow/regles")
+                        RACINE + "/parametres", RACINE + "/parametres/workflow/catalogues", RACINE + "/parametres/workflow/regles",
+                        RACINE + "/parametres/acquisition")
                 .hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, RACINE + "/definitions/*/publication").hasAuthority(APPROUVER)
                 .requestMatchers(HttpMethod.POST, RACINE + "/cas", RACINE + "/cas/*/correction").hasAuthority(DECLARER)

@@ -19,6 +19,8 @@ import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.mappeur.Cas
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.depot.DefinitionDepot;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.mappeur.SurveillancePersistanceMappeur;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,6 +84,10 @@ public class SurveillanceLectureAdaptateur implements SurveillanceLecture {
         Optional<List<UUID>> installations = filtre.visibles()
                 .map(visibles -> visibles.stream().map(InstallationRef::valeur).toList());
         Optional<UUID> patient = filtre.patient().map(PatientRef::valeur);
+        if (filtre.acquisition().isPresent()) {
+            return cas.findAll(parAcquisition(locataire, patient, installations, filtre.acquisition().get().name()),
+                    demande.withSort(Sort.by(Sort.Order.desc("signaleLe"), Sort.Order.asc("id"))));
+        }
         if (installations.isEmpty()) {
             return patient.map(choisi -> cas.findByLocataireIdAndPatientIdOrderBySignaleLeDescIdAsc(locataire, choisi, demande))
                     .orElseGet(() -> cas.findByLocataireIdOrderBySignaleLeDescIdAsc(locataire, demande));
@@ -90,5 +96,16 @@ public class SurveillanceLectureAdaptateur implements SurveillanceLecture {
                         choisi, installations.get(), demande))
                 .orElseGet(() -> cas.findByLocataireIdAndInstallationIdInOrderBySignaleLeDescIdAsc(locataire, installations.get(),
                         demande));
+    }
+
+    /** Registre filtré par acquisition (ST-17) : tenant, patient et installations visibles facultatifs, acquisition demandée. */
+    private static Specification<CasJpa> parAcquisition(UUID locataire, Optional<UUID> patient, Optional<List<UUID>> installations,
+                                                        String acquisition) {
+        Specification<CasJpa> filtre = (cas, requete, criteres) -> criteres.and(criteres.equal(cas.get("locataireId"), locataire),
+                criteres.equal(cas.get("acquisition"), acquisition));
+        Specification<CasJpa> avecPatient = patient.<Specification<CasJpa>>map(choisi -> filtre.and((cas, requete, criteres) ->
+                criteres.equal(cas.get("patientId"), choisi))).orElse(filtre);
+        return installations.<Specification<CasJpa>>map(visibles -> avecPatient.and((cas, requete, criteres) ->
+                cas.get("installationId").in(visibles))).orElse(avecPatient);
     }
 }

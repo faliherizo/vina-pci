@@ -8,6 +8,7 @@ import ca.vinaitsolution.pci.surveillance.application.vue.CasDetailVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.DefinitionVue;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 
@@ -21,7 +22,12 @@ public interface SurveillanceLecture {
      * Filtre du registre : installations visibles ({@code Optional.empty()} : tout le tenant ; un cas sans installation n'est
      * visible que d'une portée sur tout le tenant) et, facultativement, un patient.
      */
-    record FiltreCas(Optional<Set<InstallationRef>> visibles, Optional<PatientRef> patient) {
+    record FiltreCas(Optional<Set<InstallationRef>> visibles, Optional<PatientRef> patient, Optional<AcquisitionCas> acquisition) {
+
+        /** Filtre sans acquisition. */
+        public FiltreCas(Optional<Set<InstallationRef>> visibles, Optional<PatientRef> patient) {
+            this(visibles, patient, Optional.empty());
+        }
     }
 
     @ReferentielBorne

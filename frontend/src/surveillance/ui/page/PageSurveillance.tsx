@@ -2,19 +2,20 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { useDefinitions, useParametresSurveillance } from "../../application/cas-utilisation/useLecturesSurveillance";
+import { useDefinitions, useParametresSurveillance, useSeuilNosocomial } from "../../application/cas-utilisation/useLecturesSurveillance";
 import type { Definition, ParametresSurveillance } from "../../domaine/modele/Surveillance";
 import { brouillon, versionPubliee } from "../../domaine/regle/criteres";
 import { TableauDefinitions, type ActionDefinition } from "../composant/TableauDefinitions";
 import { ModaleNouvelleDefinition } from "../modale/ModaleNouvelleDefinition";
 import { ModaleParametresSurveillance } from "../modale/ModaleParametresSurveillance";
 import { ModalePublication } from "../modale/ModalePublication";
+import { ModaleSeuilAcquisition } from "../modale/ModaleSeuilAcquisition";
 import { ModaleSimulation } from "../modale/ModaleSimulation";
 import { ModaleVersion } from "../modale/ModaleVersion";
 import { ModaleWorkflow } from "../modale/ModaleWorkflow";
 import { libelleValeur } from "../../domaine/regle/workflow";
 
-type Modale = { readonly nature: "parametres" | "creation" | "workflow" }
+type Modale = { readonly nature: "parametres" | "creation" | "workflow" | "acquisition" }
   | { readonly nature: ActionDefinition; readonly definition: Definition };
 
 function ModaleOuverte({ modale, parametres, onFermer }: {
@@ -25,6 +26,8 @@ function ModaleOuverte({ modale, parametres, onFermer }: {
       return <ModaleParametresSurveillance parametres={parametres} onFermer={onFermer} />;
     case "workflow":
       return <ModaleWorkflow parametres={parametres} onFermer={onFermer} />;
+    case "acquisition":
+      return <ModaleSeuil onFermer={onFermer} />;
     case "creation":
       return <ModaleNouvelleDefinition parametres={parametres} onFermer={onFermer} />;
     case "version":
@@ -36,6 +39,27 @@ function ModaleOuverte({ modale, parametres, onFermer }: {
       return version === undefined ? null : <ModaleSimulation definition={modale.definition} version={version} onFermer={onFermer} />;
     }
   }
+}
+
+/** Le seuil enregistré est relu à l'ouverture : la modale ne s'affiche qu'une fois connu. */
+function ModaleSeuil({ onFermer }: { readonly onFermer: () => void }) {
+  const seuil = useSeuilNosocomial();
+  return seuil.data === undefined ? null : <ModaleSeuilAcquisition seuil={seuil.data} onFermer={onFermer} />;
+}
+
+/** Seuil d'acquisition nosocomiale du tenant (ST-17, CA-4). */
+function SectionAcquisition({ onModifier }: { readonly onModifier: () => void }) {
+  const { t } = useTranslation();
+  const seuil = useSeuilNosocomial();
+  return (
+    <section aria-labelledby="titre-acquisition">
+      <h2 id="titre-acquisition">{t("surveillance.acquisition.titre")}</h2>
+      {seuil.isError && <AlerteErreur erreur={seuil.error} />}
+      {seuil.data !== undefined && <p>{seuil.data === null ? t("surveillance.acquisition.aucun")
+        : t("surveillance.acquisition.resume", { heures: seuil.data })}</p>}
+      <button type="button" onClick={onModifier}>{t("surveillance.acquisition.modifier")}</button>
+    </section>
+  );
 }
 
 function Definitions({ parametres, onModale }: { readonly parametres: ParametresSurveillance; readonly onModale: (modale: Modale) => void }) {
@@ -78,6 +102,7 @@ export function PageSurveillance() {
                 initial: libelleValeur(parametres.data.etats, parametres.data.workflow.etatInitialId, i18n.language) })}</p>
             <button type="button" onClick={() => setModale({ nature: "workflow" })}>{t("surveillance.workflow.modifier")}</button>
           </section>
+          <SectionAcquisition onModifier={() => setModale({ nature: "acquisition" })} />
           <section aria-labelledby="titre-definitions">
             <h2 id="titre-definitions">{t("surveillance.definitions.titre")}</h2>
             <button type="button" onClick={() => setModale({ nature: "creation" })}>{t("surveillance.definitions.nouvelle")}</button>

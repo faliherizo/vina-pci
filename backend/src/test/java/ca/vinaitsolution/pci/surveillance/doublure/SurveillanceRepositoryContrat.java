@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.doublure;
 
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
@@ -96,6 +97,34 @@ public interface SurveillanceRepositoryContrat {
         // Assert
         assertThat(parametres().charger(locataire)).usingRecursiveComparison().isEqualTo(courants);
         assertThat(parametres().charger(new LocataireId(UUID.randomUUID())).programmes()).isEmpty();
+    }
+
+    @Test
+    default void doitConserverLeSeuilNosocomialDuTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ParametresSurveillance courants = ParametresSurveillance.initiaux(locataire);
+        courants.fixerSeuilNosocomial(Optional.of(48));
+
+        // Act
+        parametres().enregistrer(courants);
+
+        // Assert
+        assertThat(parametres().charger(locataire).acquisition().seuilHeures()).contains(48);
+        assertThat(parametres().charger(new LocataireId(UUID.randomUUID())).acquisition().seuilHeures()).isEmpty();
+    }
+
+    @Test
+    default void doitConserverLAcquisitionDuCas() {
+        // Arrange
+        Cas nosocomial = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()), AcquisitionCas.NOSOCOMIALE);
+
+        // Act
+        cas().ajouter(nosocomial);
+
+        // Assert
+        assertThat(cas().charger(nosocomial.locataire(), nosocomial.id())).get()
+                .extracting(relu -> relu.constat().acquisition()).isEqualTo(AcquisitionCas.NOSOCOMIALE);
     }
 
     @Test

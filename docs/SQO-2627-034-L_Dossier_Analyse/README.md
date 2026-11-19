@@ -6,7 +6,9 @@
 **Date de référence documentaire :** 4 novembre 2026 (date d'émission indiquée dans la Régie et le Devis)
 
 ## Contenu
-- `00_sources/` : transcription du Devis, de la Régie et des facteurs de rendement ; extraits structurants du Contrat et du Formulaire.
+- `00_sources/` : transcription du Devis, de la Régie et des facteurs de rendement ; extraits structurants du Contrat et du Formulaire ;
+  bordereau de prix, grille de conformité et critères d'évaluation (reçus le 19 novembre 2026).
+- `reponses/` : addenda du client et analyses (addenda 01, pièces reçues, réponses proposées à la grille de conformité).
 - `01_analyse/` : synthèse du besoin métier, périmètre, acteurs, hypothèses, risques et glossaire.
 - `02_exigences/` : exigences fonctionnelles, non fonctionnelles, applicatives/techniques, exigences du soumissionnaire et traçabilité.
 - `03_architecture/` : architecture cible proposée, diagrammes de contexte, composants, déploiement, MCD, séquences et BPMN 2.0.

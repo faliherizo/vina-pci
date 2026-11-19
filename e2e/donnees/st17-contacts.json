@@ -1,0 +1,28 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": {
+    "code": "E2E-CON",
+    "nom": "Hôpital E2E (contacts)"
+  },
+  "connecteur": {
+    "code": "E2E-ADT-CON"
+  },
+  "moments": {
+    "admissionIndex": "202611020830",
+    "admissionContact": "202611021000",
+    "transfertContact": "202611031000"
+  },
+  "periode": {
+    "debut": "2026-11-02",
+    "fin": "2026-11-03"
+  },
+  "suivi": {
+    "debut": "2026-11-02"
+  },
+  "seuilHeures": "48",
+  "attendus": {
+    "suivisCrees": "1 contact mis sous suivi.",
+    "sousSuivi": "Sous suivi",
+    "seuil": "Un cas débutant au moins 48 h après l'admission est nosocomial."
+  }
+}

@@ -11,7 +11,8 @@ import java.util.UUID;
  */
 public record CasVue(UUID id, UUID patientId, Constat constat, Origine origine, Suivi suivi) {
 
-    public record Constat(UUID programmeId, Optional<UUID> installationId, LocalDate debut) {
+    /** Programme, installation, date de début et acquisition (NOSOCOMIALE, COMMUNAUTAIRE, INDETERMINEE ; ST-17). */
+    public record Constat(UUID programmeId, Optional<UUID> installationId, LocalDate debut, String acquisition) {
     }
 
     /** Détection (définition, version, résultat) ou déclaration (auteur), et moment du signalement. */

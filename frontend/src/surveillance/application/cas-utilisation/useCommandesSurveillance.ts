@@ -32,6 +32,12 @@ export function useSimuler(definition: string, numero: number): UseMutationResul
   return useMutation({ mutationFn: (jours: number) => gateway.simuler(definition, numero, jours) });
 }
 
+/** Le seuil est relu avec les paramètres (sa clé en est un sous-ensemble). */
+export function useDefinirSeuilNosocomial(): UseMutationResult<void, Error, string> {
+  const gateway = useSurveillanceGateway();
+  return useMutation({ mutationFn: (heures: string) => gateway.definirSeuilNosocomial(heures), onSuccess: useInvalidation("parametres") });
+}
+
 export function useDesignerProgrammes(): UseMutationResult<void, Error, string | null> {
   const gateway = useSurveillanceGateway();
   return useMutation({ mutationFn: (catalogue: string | null) => gateway.designer(catalogue), onSuccess: useInvalidation("parametres") });

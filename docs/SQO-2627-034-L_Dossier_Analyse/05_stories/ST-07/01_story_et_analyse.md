@@ -130,3 +130,26 @@ distribution existante (issues du canal), E2E inchangé (destination non configu
   516/516** aux 4 largeurs (premier passage 512/516 : un sélecteur ambigu du scénario MT-10 c, corrigé et rejoué 8/8).
 - Non exécutés (cadence) : PIT/Stryker, tirs JMeter.
 - Reste à faire avec Q-07 : contrat officiel, codes des catalogues (MT-04), accusés asynchrones ESV2 (nouvel ADR).
+
+## Addenda 01 (19 novembre 2026)
+- **A-10** : ESV2 impose **HL7** (version et transport à préciser, Q-51). Le document JSON provisoire de ST-07 b est remplacé par un
+  **message HL7 v2 provisoire** (ST-07 c, ADR 0022 révisé).
+- **A-15** : SI-SPIN requiert **date de naissance, numéro de dossier et sexe** du patient. La minimisation (règle 4) se lit désormais :
+  la transmission porte ces trois données, et elles seules ; elles sont lues au moment de l'envoi, jamais copiées dans la boîte d'envoi.
+
+# ST-07 c — SI-SPIN en HL7 v2 provisoire avec les données démographiques exigées (addenda 01)
+
+## Règles vérifiables
+1. Le message transmis est un **HL7 v2 provisoire** (`MSH`, `PID` avec numéro de dossier en PID-3, date de naissance en PID-7, sexe en
+   PID-8 — code de la valeur du catalogue —, `OBR`/`OBX` du cas : programme, installation, date de début, état), version et type de
+   message configurables en attendant Q-51.
+2. Les données du patient sont **lues au moment de l'envoi** par le port publié du module patient ; elles ne sont jamais stockées dans la
+   boîte d'envoi ni journalisées. Patient sans numéro de dossier ou sans sexe : exception motivée (`transmission.donnees-patient-incompletes`).
+3. Accusé lu dans `MSA` : `AA` → acceptée ; `AE`/`AR` → exception avec `MSA-3` ; illisible ou erreur serveur → indisponible.
+
+## Critères d'acceptation (ST-07 c)
+| ID | Critère |
+|---|---|
+| CA-8 | **Étant donné** un cas déclarable d'une patiente connue, **alors** le message porte son dossier, sa date de naissance et son sexe. |
+| CA-9 | **Étant donné** une patiente sans sexe connu, **alors** la transmission passe en exception, motif stable, sans appel à SI-SPIN. |
+| CA-10 | **Étant donné** un accusé `AE`, **alors** la transmission est en exception avec le texte de l'accusé. |

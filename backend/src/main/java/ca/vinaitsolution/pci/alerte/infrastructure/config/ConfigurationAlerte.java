@@ -20,6 +20,9 @@ import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
 import ca.vinaitsolution.pci.surveillance.application.port.RepertoireCas;
+import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.MettreContactsSousSuiviGestionnaire;
+import ca.vinaitsolution.pci.alerte.application.requete.gestionnaire.RechercherContactsGestionnaire;
+import ca.vinaitsolution.pci.parcours.application.port.CoPresences;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -90,5 +93,16 @@ public class ConfigurationAlerte {
     @Bean
     ListerPortagesGestionnaire listerPortagesGestionnaire(AlerteLecture lecture) {
         return new ListerPortagesGestionnaire(lecture);
+    }
+
+    @Bean
+    RechercherContactsGestionnaire rechercherContactsGestionnaire(CoPresences presences, PortageRepository portages, Horloge horloge) {
+        return new RechercherContactsGestionnaire(presences, portages, horloge);
+    }
+
+    @Bean
+    MettreContactsSousSuiviGestionnaire mettreContactsSousSuiviGestionnaire(DeclarerPortageGestionnaire declaration, PortageRepository portages,
+                                                                            Horloge horloge) {
+        return new MettreContactsSousSuiviGestionnaire(declaration, portages, horloge);
     }
 }

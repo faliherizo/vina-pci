@@ -128,3 +128,28 @@ une purge exige une ancre de chaîne, à décider avec MT-09).
 - Portes : backend `verify` vert (1 995 tests) ; frontend `verifier` vert (543 tests, 100 % des lignes) ; E2E `mt08b-retention`,
   `mt08-notifications` et `ecrans` verts aux 4 largeurs.
 - Non exécutés (cadence) : PIT/Stryker, tir JMeter `plans/mt08b.jmx`.
+
+# MT-08 c — Conservation par famille, archivage et disposition tracés (addenda 01, A-4)
+
+## Validation au regard du besoin
+A-4 exige de paramétrer et d'appliquer conservation, **archivage** et **disposition** selon le calendrier de Santé Québec, en
+distinguant **données cliniques**, **surveillance PCI**, **administratives** et **journaux d'audit**, avec la traçabilité de toute
+opération. Le calendrier lui-même n'est pas transmis (Q-53) : les durées restent des données du tenant, sans valeur par défaut.
+
+## Règles vérifiables
+1. Chaque catégorie de conservation appartient à une **famille** (clinique, surveillance PCI, administrative, audit) ; les catégories de
+   MT-08 b sont rattachées (traces de messages, notifications : administrative ; consultations sensibles : audit) et de nouvelles
+   catégories couvrent les dossiers cliniques (séjours, résultats) et la surveillance (cas clos, éclosions closes).
+2. Par catégorie, le tenant fixe une **durée active** puis, au choix, une **durée d'archivage** : au terme de la durée active, les
+   données passent à l'**archive** (hors des écrans courants, consultables par une permission distincte) ; au terme de l'archivage,
+   elles sont **disposées** (détruites).
+3. Toute opération d'archivage ou de disposition est **consignée** (catégorie, famille, période visée, volume, moment, acteur ou
+   tâche planifiée), en ajout seul, et exportable (preuve).
+4. Une disposition de données cliniques ou de surveillance exige une **approbation** préalable par une autre personne (comme MT-09 b).
+
+## Critères d'acceptation
+| ID | Critère |
+|---|---|
+| CA-1 | **Étant donné** des durées fixées pour une catégorie clinique, **lorsque** la tâche passe, **alors** les données échues sont archivées et l'opération consignée. |
+| CA-2 | **Étant donné** une disposition clinique demandée, **alors** elle n'est exécutée qu'après approbation d'une autre personne. |
+| CA-3 | **Étant donné** le registre, **alors** chaque archivage et chaque disposition y figure avec sa famille et son volume. |

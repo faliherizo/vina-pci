@@ -92,7 +92,7 @@ test.describe("MT-10 b — offres et licences nommées", () => {
     await verifierConformite(page);
   });
 
-  test("au plafond de son offre, le tenant ne peut plus inscrire d'utilisateur (CA-4, CA-5)", async ({ page, request }) => {
+  test("au plafond de son offre, le tenant ne peut plus inscrire d'utilisateur (CA-4)", async ({ page, request }) => {
     // Arrange
     const tenant = await tenantAvecAdministrateur(request);
     await attribuerOffre(request, tenant, { code: valeurUnique(MT10B.offrePlafonnee.gabaritCode), nom: MT10B.offrePlafonnee.nom,

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.doublure;
 
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
@@ -103,6 +104,12 @@ public final class SurveillanceFabrique {
     public static Cas declare(LocataireId locataire) {
         return Cas.declarer(new Cas.Identite(new CasId(UUID.randomUUID()), locataire, new PatientRef(UUID.randomUUID())),
                 constat(LocalDate.parse("2026-03-01")), AUTEURE, SIGNALE_LE);
+    }
+
+    /** Cas déclaré dans l'installation de Hull, d'acquisition déjà qualifiée (ST-17). */
+    public static Cas declare(LocataireId locataire, AcquisitionCas acquisition) {
+        return Cas.declarer(new Cas.Identite(new CasId(UUID.randomUUID()), locataire, new PatientRef(UUID.randomUUID())),
+                constat(LocalDate.parse("2026-03-01")).avecAcquisition(acquisition), AUTEURE, SIGNALE_LE);
     }
 
     /** Demande de passage à l'état donné, motivée par l'approbatrice. */

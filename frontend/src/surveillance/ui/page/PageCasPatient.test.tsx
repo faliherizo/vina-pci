@@ -14,7 +14,7 @@ const PARAMETRES: ParametresSurveillance = { catalogueProgrammesId: "k-p", catal
   programmes: [valeur("g-gastro", "GASTRO"), valeur("g-vieux", "VIEUX", false)], etats: [valeur("e-av", "A-VALIDER")], motifs: [],
   workflow: { catalogueEtatsId: "k-e", catalogueMotifsId: null, etatInitialId: "e-av", transitions: [] } };
 const DECLARE: Cas = { id: "c-1", patientId: "p-1", programmeId: "g-gastro", installationId: "i-hull", debut: "2026-03-01",
-  signaleLe: "2026-03-02T13:00:00Z", origine: { nature: "declaration", auteur: "moi" }, etatId: null, version: 0 };
+  signaleLe: "2026-03-02T13:00:00Z", origine: { nature: "declaration", auteur: "moi" }, etatId: null, version: 0, acquisition: "INDETERMINEE" };
 
 function memoire(...cas: Cas[]): SurveillanceMemoire {
   const surveillance = new SurveillanceMemoire(PARAMETRES);

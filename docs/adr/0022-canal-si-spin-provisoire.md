@@ -27,3 +27,11 @@ Option 3.
 - (−) Format et accusés hypothétiques : l'adaptateur sera réécrit à la réception du contrat (Q-07) ; le numéro de format permet à SI-SPIN
   de rejeter explicitement une version non reconnue.
 - (−) Accusés asynchrones (ESV2) non couverts ; ils exigeront un point d'entrée authentifié pour le système externe (nouvel ADR).
+
+## Révision du 19 novembre 2026 (addenda 01)
+- A-10 : ESV2 impose **HL7** ; le document JSON `pci-si-spin/0` est remplacé par un **message HL7 v2 provisoire** (ST-07 c). Le port
+  `CanalTransmission`, la boîte d'envoi, la reprise et les accusés restent inchangés ; l'accusé est lu dans le segment `MSA` (AA accepté,
+  AE ou AR refusé avec le texte `MSA-3`).
+- A-15 : la charge transmise comprend la **date de naissance**, le **numéro de dossier** et le **sexe**, lus auprès du module patient au
+  moment de l'envoi (port publié), jamais stockés dans la boîte d'envoi ni journalisés.
+- Transport : HTTPS conservé en attendant Q-51 (MLLP possible par un second adaptateur, sans changer le reste).

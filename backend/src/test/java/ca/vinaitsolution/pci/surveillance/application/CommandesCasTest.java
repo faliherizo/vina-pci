@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.surveillance.application.commande.DeclarerCasComman
 import ca.vinaitsolution.pci.surveillance.application.commande.DefinirReglesWorkflowCommande;
 import ca.vinaitsolution.pci.surveillance.application.commande.DesignerCataloguesWorkflowCommande;
 import ca.vinaitsolution.pci.surveillance.application.vue.SaisieCasVue;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.AcquisitionCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ContexteCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ControleSaisieCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.CorrigerCasGestionnaire;
@@ -43,6 +44,7 @@ import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceMemoire;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsCasFixes;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
@@ -75,7 +77,7 @@ class CommandesCasTest {
     private final ContexteCasGestionnaire contexte = new ContexteCasGestionnaire(memoire, voisins, voisins, voisins);
     private final ControleSaisieCasGestionnaire controle = new ControleSaisieCasGestionnaire(memoire, valeurs, contexte, horloge());
     private final DeclarerCasGestionnaire declaration = new DeclarerCasGestionnaire(contexte, controle,
-            UUID::randomUUID, horloge());
+            new DeclarerCasGestionnaire.Services(UUID::randomUUID, horloge(), new AcquisitionCasGestionnaire(memoire, catalogues)));
     private final CorrigerCasGestionnaire correction = new CorrigerCasGestionnaire(contexte, controle);
     private final List<EvenementDomaine> decisions = new ArrayList<>();
     private final DeciderCasGestionnaire decision = new DeciderCasGestionnaire(contexte, memoire, valeurs,
@@ -438,6 +440,22 @@ class CommandesCasTest {
         regles.traiter(new DefinirReglesWorkflowCommande(locataire, Optional.of(aValider), List.of(
                 new DefinirReglesWorkflowCommande.TransitionSaisie(aValider, confirme),
                 new DefinirReglesWorkflowCommande.TransitionSaisie(confirme, exclu))));
+    }
+
+    /** ST-17, règle 4 : un cas déclaré prend l'acquisition du séjour en cours à sa date de début. */
+    @Test
+    void doitQualifierLAcquisitionDuCasDeclare() {
+        // Arrange
+        ParametresSurveillance parametres = memoire.charger(locataire);
+        parametres.fixerSeuilNosocomial(Optional.of(48));
+        memoire.enregistrer(parametres);
+        catalogues.sejourDe(patient, hull, AUJOURDHUI.minusDays(3).atStartOfDay());
+
+        // Act
+        declaration.traiter(new DeclarerCasCommande(locataire, Optional.of(patient), saisie(hull), CONSEILLERE));
+
+        // Assert
+        assertThat(memoire.cas()).singleElement().extracting(cas -> cas.constat().acquisition()).isEqualTo(AcquisitionCas.NOSOCOMIALE);
     }
 
     private SaisieCasVue saisie(UUID installation) {

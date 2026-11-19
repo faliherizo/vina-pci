@@ -9,7 +9,7 @@ import java.util.UUID;
  * déclaré par {@code declarePar} ; {@code etatId} nul : état initial du workflow ; {@code version} à rappeler à toute écriture.
  */
 public record CasReponse(UUID id, UUID patientId, UUID programmeId, UUID installationId, LocalDate debut, Instant signaleLe,
-                         DetectionReponse detection, String declarePar, UUID etatId, int version) {
+                         DetectionReponse detection, String declarePar, UUID etatId, int version, String acquisition) {
 
     public record DetectionReponse(UUID definitionId, int numeroVersion, UUID resultatId) {
     }

@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.SejourJpa;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,6 +38,13 @@ public class RepertoireSejoursAdaptateur implements RepertoireSejours {
     public Optional<SejourRefVue> parId(LocataireId locataire, String sejourId) {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndId(locataire.valeur(), UUID.fromString(sejourId)).map(RepertoireSejoursAdaptateur::vue);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<SejourRefVue> enCoursLe(LocataireId locataire, String patientId, LocalDateTime moment) {
+        portee.appliquer(locataire);
+        return depot.enCoursLe(locataire.valeur(), UUID.fromString(patientId), moment).map(RepertoireSejoursAdaptateur::vue);
     }
 
     private static SejourRefVue vue(SejourJpa sejour) {

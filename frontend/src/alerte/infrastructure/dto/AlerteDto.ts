@@ -52,3 +52,20 @@ export interface InstallationDto {
   readonly nom: string;
   readonly estActive: boolean;
 }
+
+export interface ContactDto {
+  readonly patientId: string;
+  readonly minutes: number;
+  readonly estSuivi: boolean;
+  readonly expositions: readonly { readonly installationId: string; readonly uniteId: string; readonly debut: string; readonly fin: string; readonly minutes: number }[];
+}
+
+export interface UniteDto {
+  readonly id: string;
+  readonly code: string;
+  readonly nom: string;
+}
+
+export interface SuiviContactsDto {
+  readonly crees: number;
+}

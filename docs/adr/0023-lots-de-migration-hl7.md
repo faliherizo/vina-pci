@@ -25,3 +25,7 @@ messages lus, traités, sans effet, doublons et rejetés, groupe les rejets par 
 - (−) Traitement synchrone borné (5 000 messages) ; un volume historique important exigera un traitement planifié par lots (à mesurer,
   JMeter) — ADR à réviser avec les volumes de Q-05.
 - (−) Les extractions qui ne sont pas en HL7 doivent être converties hors plateforme.
+
+## Révision du 19 novembre 2026 (addenda 01)
+Q-05 répondue (A-4, A-8) : 2 ans d'admissions (Clinibase, Clinibase CI, SICHELD) depuis eClinibase ; aucun autre chargement. La
+décision tient si l'extraction est fournie en messages ADT (Q-52) ; le volume se charge par lots successifs sous le plafond de 5 000.

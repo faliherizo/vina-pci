@@ -58,6 +58,11 @@ export interface CasDto {
   readonly declarePar?: string | null;
   readonly etatId?: string | null;
   readonly version: number;
+  readonly acquisition?: string | null;
+}
+
+export interface SeuilNosocomialDto {
+  readonly seuilHeures?: number | null;
 }
 
 export interface PageCasDto {

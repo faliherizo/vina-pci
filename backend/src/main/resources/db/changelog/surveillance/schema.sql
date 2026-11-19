@@ -179,3 +179,15 @@ GRANT SELECT, INSERT ON surveillance.decision_cas TO ${role_application};
 -- ST-06 : le signal de regroupement lit les cas récents d'un programme (port publié ObservationCas).
 CREATE INDEX cas_programme_debut_ix ON surveillance.cas (locataire_id, programme_id, debut DESC);
 --rollback DROP INDEX surveillance.cas_programme_debut_ix;
+
+--changeset pci:surveillance:005-acquisition
+-- ST-17 (ADR 0025) : acquisition du cas fixée à sa création (nosocomiale, communautaire, indéterminée) et seuil du tenant en heures
+-- (aucune valeur par défaut : sans seuil, l'acquisition est indéterminée). Les cas existants restent indéterminés.
+ALTER TABLE surveillance.cas ADD COLUMN acquisition VARCHAR(20) NOT NULL DEFAULT 'INDETERMINEE'
+    CONSTRAINT cas_acquisition_ck CHECK (acquisition IN ('NOSOCOMIALE', 'COMMUNAUTAIRE', 'INDETERMINEE'));
+CREATE INDEX cas_acquisition_ix ON surveillance.cas (locataire_id, acquisition, signale_le DESC);
+ALTER TABLE surveillance.parametres ADD COLUMN seuil_nosocomial_heures INTEGER
+    CONSTRAINT parametres_seuil_ck CHECK (seuil_nosocomial_heures BETWEEN 1 AND 720);
+--rollback ALTER TABLE surveillance.parametres DROP COLUMN seuil_nosocomial_heures;
+--rollback DROP INDEX surveillance.cas_acquisition_ix;
+--rollback ALTER TABLE surveillance.cas DROP COLUMN acquisition;

@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
-/** Types de critère du code et leurs paramètres du tenant (ST-03, règles 1 et 6 ; CA-4, CA-5). */
+/** Types de critère du code et leurs paramètres du tenant (ST-03, règles 1 et 6 ; CA-4). */
 class CriteresTest {
 
     private static final ValeurRef ERV = new ValeurRef(UUID.randomUUID());

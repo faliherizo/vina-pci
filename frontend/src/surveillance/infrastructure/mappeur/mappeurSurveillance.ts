@@ -1,3 +1,4 @@
+import { ACQUISITIONS } from "../../domaine/modele/Surveillance";
 import type {
   Cas, ChoixDecision, Critere, Definition, DetailCas, NouvelleDefinition, ParametresSurveillance, SaisieCas,
 } from "../../domaine/modele/Surveillance";
@@ -20,6 +21,7 @@ export function versParametres(dto: ParametresSurveillanceDto): ParametresSurvei
 export function versCas(dto: CasDto): Cas {
   return { id: dto.id, patientId: dto.patientId, programmeId: dto.programmeId, installationId: dto.installationId ?? null,
     debut: dto.debut, signaleLe: dto.signaleLe, etatId: dto.etatId ?? null, version: dto.version,
+    acquisition: ACQUISITIONS.find((acquisition) => acquisition === dto.acquisition) ?? "INDETERMINEE",
     origine: dto.detection == null ? { nature: "declaration", auteur: dto.declarePar ?? "" }
       : { nature: "detection", numeroVersion: dto.detection.numeroVersion } };
 }

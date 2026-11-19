@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.infrastructure;
 
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
@@ -136,6 +137,31 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
 
         // Assert
         assertThat(totaux).containsExactly(2L, 1L, 2L, 1L);
+    }
+
+    @Test
+    void doitFiltrerLeRegistreParAcquisition() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Cas nosocomial = SurveillanceFabrique.declare(locataire, AcquisitionCas.NOSOCOMIALE);
+        cas().ajouter(nosocomial);
+        cas().ajouter(SurveillanceFabrique.declare(locataire, AcquisitionCas.COMMUNAUTAIRE));
+        cas().ajouter(SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()), AcquisitionCas.NOSOCOMIALE));
+        Optional<AcquisitionCas> nosocomiale = Optional.of(AcquisitionCas.NOSOCOMIALE);
+        Optional<Set<InstallationRef>> hull = Optional.of(Set.of(SurveillanceFabrique.HULL));
+        Optional<Set<InstallationRef>> ailleurs = Optional.of(Set.of(new InstallationRef(UUID.randomUUID())));
+        Optional<PatientRef> patient = Optional.of(nosocomial.identite().patient());
+
+        // Act
+        List<Long> totaux = List.of(
+                lecture.cas(locataire, new SurveillanceLecture.FiltreCas(Optional.empty(), Optional.empty(), nosocomiale), PREMIERE).total(),
+                lecture.cas(locataire, new SurveillanceLecture.FiltreCas(hull, patient, nosocomiale), PREMIERE).total(),
+                lecture.cas(locataire, new SurveillanceLecture.FiltreCas(ailleurs, Optional.empty(), nosocomiale), PREMIERE).total(),
+                lecture.cas(locataire, new SurveillanceLecture.FiltreCas(Optional.empty(), Optional.empty(),
+                        Optional.of(AcquisitionCas.INDETERMINEE)), PREMIERE).total());
+
+        // Assert
+        assertThat(totaux).containsExactly(1L, 1L, 0L, 0L);
     }
 
     @Test

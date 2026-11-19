@@ -41,6 +41,70 @@ async function ouvrir(surveillance: SurveillanceMemoire, bouton: string) {
   return { utilisateur, ...rendu };
 }
 
+describe("PageSurveillance — acquisition (ST-17)", () => {
+  it("fixe le seuil d'acquisition nosocomiale", async () => {
+    // Arrange
+    const { utilisateur, container } = await ouvrir(memoire(), "Modifier le seuil");
+    const modale = screen.getByRole("dialog", { name: "Acquisition des cas" });
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.type(within(modale).getByLabelText("Seuil d'acquisition nosocomiale (heures après l'admission)"), "48");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le seuil" }));
+
+    // Assert
+    expect(await screen.findByText("Un cas débutant au moins 48 h après l'admission est nosocomial.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("explique un seuil hors bornes", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrir(memoire(), "Modifier le seuil");
+    const modale = screen.getByRole("dialog", { name: "Acquisition des cas" });
+    await utilisateur.type(within(modale).getByLabelText("Seuil d'acquisition nosocomiale (heures après l'admission)"), "0");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le seuil" }));
+
+    // Assert
+    expect(await within(modale).findByText("Indiquez un seuil de 1 à 720 heures, ou laissez le champ vide.")).toBeInTheDocument();
+  });
+
+  it("signale un échec de lecture du seuil", async () => {
+    // Arrange
+    const surveillance = memoire();
+    surveillance.lireSeuilNosocomial = () => Promise.reject(new Error("panne"));
+
+    // Act
+    rendreRoute(CHEMIN, { surveillance });
+
+    // Assert
+    const section = (await screen.findByRole("heading", { name: "Acquisition des cas" })).closest("section");
+    expect(await within(section ?? document.body).findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("présente un seuil déjà fixé à la modification", async () => {
+    // Arrange
+    const surveillance = memoire();
+    surveillance.seuil = 72;
+
+    // Act
+    await ouvrir(surveillance, "Modifier le seuil");
+
+    // Assert
+    expect(screen.getByLabelText("Seuil d'acquisition nosocomiale (heures après l'admission)")).toHaveValue(72);
+    expect(screen.getByText("Un cas débutant au moins 72 h après l'admission est nosocomial.")).toBeInTheDocument();
+  });
+
+  it("annonce l'absence de seuil", async () => {
+    // Act
+    rendreRoute(CHEMIN, { surveillance: memoire() });
+
+    // Assert
+    expect(await screen.findByText("Aucun seuil : les nouveaux cas restent d'acquisition indéterminée.")).toBeInTheDocument();
+  });
+});
+
 describe("PageSurveillance", () => {
   it("présente le catalogue des programmes et l'état des versions de chaque définition", async () => {
     // Act

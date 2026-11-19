@@ -1,12 +1,12 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { SurveillanceGateway } from "../../application/port/SurveillanceGateway";
 import type {
-  ChoixDecision, Critere, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas, ParametresSurveillance, SaisieCas,
-  Simulation, Transition,
+  AcquisitionCas, ChoixDecision, Critere, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas, ParametresSurveillance,
+  SaisieCas, Simulation, Transition,
 } from "../../domaine/modele/Surveillance";
 import type {
   DefinitionDto, DetailCasDto, IdentifiantCreeDto, InstallationDto, NumeroVersionDto, PageCasDto, ParametresSurveillanceDto,
-  SimulationDto,
+  SeuilNosocomialDto, SimulationDto,
 } from "../dto/SurveillanceDto";
 import {
   versCas, versDefinition, versDemandeCriteres, versDemandeDecision, versDemandeDefinition, versDemandeSaisie, versDetailCas,
@@ -48,6 +48,14 @@ export class SurveillanceGatewayHttp implements SurveillanceGateway {
     return versParametres(await this.http.lire<ParametresSurveillanceDto>(`${SURVEILLANCE}/parametres`));
   }
 
+  async lireSeuilNosocomial(): Promise<number | null> {
+    return (await this.http.lire<SeuilNosocomialDto>(`${SURVEILLANCE}/parametres/acquisition`)).seuilHeures ?? null;
+  }
+
+  async definirSeuilNosocomial(heures: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${SURVEILLANCE}/parametres/acquisition`, heures === "" ? {} : { seuilHeures: Number(heures) });
+  }
+
   async designer(catalogueProgrammes: string | null): Promise<void> {
     await this.http.envoyer<unknown>(`${SURVEILLANCE}/parametres`,
       catalogueProgrammes === null ? {} : { catalogueProgrammesId: catalogueProgrammes });
@@ -63,8 +71,9 @@ export class SurveillanceGatewayHttp implements SurveillanceGateway {
       { ...(etatInitial === "" ? {} : { etatInitialId: etatInitial }), transitions });
   }
 
-  async listerCas(page: number, patient: string | null): Promise<PageCas> {
-    const filtre = patient === null ? "" : `&patientId=${encodeURIComponent(patient)}`;
+  async listerCas(page: number, patient: string | null, acquisition: AcquisitionCas | null = null): Promise<PageCas> {
+    const filtre = (patient === null ? "" : `&patientId=${encodeURIComponent(patient)}`)
+      + (acquisition === null ? "" : `&acquisition=${acquisition}`);
     const dto = await this.http.lire<PageCasDto>(`${CAS}?page=${String(page)}&taille=${String(TAILLE_PAGE)}${filtre}`);
     return { elements: dto.elements.map(versCas), page: dto.page, totalPages: dto.totalPages, total: dto.total };
   }
