@@ -1,87 +1,170 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
-import type { PurgeConsignee } from "../../domaine/modele/Retention";
+import { describe, expect, it, vi } from "vitest";
+import type { Disposition, PurgeConsignee } from "../../domaine/modele/Retention";
 import { violations } from "../../../test/accessibilite";
 import { RetentionMemoire } from "../../../test/RetentionMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
+const TRACES = "Traces des messages HL7 traités — données administratives";
+const CONSULTATIONS = "Journal des consultations sensibles — journaux d'audit";
+const SEJOURS = "Séjours clos (et leurs mouvements) — données cliniques";
+
 const purge = (rang: number): PurgeConsignee => ({ id: `p-${String(rang)}`, categorie: rang === 21 ? "NOTIFICATIONS" : "TRACES_MESSAGES",
-  avant: "2026-10-13T03:00:00Z", detruites: rang * 10, executeeLe: "2026-11-12T03:00:00Z" });
+  famille: "ADMINISTRATIVE", operation: rang === 21 ? "ARCHIVAGE" : "DESTRUCTION", avant: "2026-10-13T03:00:00Z", detruites: rang * 10,
+  executeeLe: "2026-11-12T03:00:00Z", acteur: rang === 21 ? "archiviste-2" : "tache-planifiee" });
+
+const enAttente: Disposition = { id: "dis-9", categorie: "SEJOURS_CLOS", famille: "CLINIQUE", demandeePar: "archiviste-9",
+  demandeeLe: "2026-11-19T10:00:00Z", approuveePar: null, approuveeLe: null, volume: null };
 
 function memoire(): RetentionMemoire {
   const retention = new RetentionMemoire();
-  retention.durees = { TRACES_MESSAGES: 30 };
+  retention.durees = { TRACES_MESSAGES: 30, SEJOURS_CLOS: 3650 };
+  retention.archivages = { SEJOURS_CLOS: 7300 };
   retention.purges = Array.from({ length: 21 }, (_valeur, indice) => purge(21 - indice));
   return retention;
 }
 
+const groupe = (nom: string) => screen.findByRole("group", { name: nom }, { timeout: 5000 });
+
 describe("PageRetention", () => {
-  it("affiche les durées fixées et le registre des purges paginé", async () => {
+  it("affiche les durées par famille et le registre des opérations paginé", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/administration/retention", { retention: memoire() });
-    await screen.findByRole("table", { name: "Purges, de la plus récente à la plus ancienne" }, { timeout: 5000 });
+    await screen.findByRole("table", { name: "Opérations, de la plus récente à la plus ancienne" }, { timeout: 5000 });
 
     // Act
     await utilisateur.click(screen.getByRole("button", { name: "Page suivante" }));
 
     // Assert
     expect(await screen.findByRole("cell", { name: "10" })).toBeInTheDocument();
-    expect(screen.queryByRole("cell", { name: "210" })).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Traces des messages HL7 traités")).toHaveValue("30");
-    expect(screen.getByLabelText("Journal des consultations sensibles")).toHaveValue("");
-    expect(screen.getByText("En jours, de 365 à 3650. Laissez vide pour conserver sans limite.")).toBeInTheDocument();
+    expect(within(await groupe(TRACES)).getByLabelText("Durée active (jours)")).toHaveValue("30");
+    expect(within(await groupe(SEJOURS)).getByLabelText("Durée d'archivage (jours)")).toHaveValue("7300");
+    expect(within(await groupe(SEJOURS)).getByText(/Toujours archivée/)).toBeInTheDocument();
+    expect(within(await groupe(CONSULTATIONS)).getByText("En jours, de 365 à 3650. Laissez vide pour conserver sans limite."))
+      .toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
-  it("montre la catégorie et le nombre détruit d'une purge", async () => {
+  it("montre l'opération, la famille et l'auteur d'une opération consignée", async () => {
     // Act
     rendreRoute("/administration/retention", { retention: memoire() });
 
     // Assert
     const ligne = await screen.findByRole("row", { name: /Notifications envoyées ou en échec/ }, { timeout: 5000 });
-    expect(within(ligne).getByRole("cell", { name: "210" })).toBeInTheDocument();
+    expect(within(ligne).getByRole("cell", { name: "Archivage" })).toBeInTheDocument();
+    expect(within(ligne).getByRole("cell", { name: "archiviste-2" })).toBeInTheDocument();
+    expect(screen.getAllByRole("cell", { name: "Tâche planifiée" }).length).toBeGreaterThan(0);
   });
 
-  it("enregistre les durées saisies et retire celles laissées vides", async () => {
+  it("enregistre les durées actives et d'archivage saisies et retire celles laissées vides", async () => {
     // Arrange
     const retention = memoire();
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/retention", { retention });
-    await utilisateur.clear(await screen.findByLabelText("Traces des messages HL7 traités", {}, { timeout: 5000 }));
-    await utilisateur.type(screen.getByLabelText("Journal des consultations sensibles"), " 730 ");
+    await utilisateur.clear(within(await groupe(TRACES)).getByLabelText("Durée active (jours)"));
+    await utilisateur.type(within(await groupe(CONSULTATIONS)).getByLabelText("Durée active (jours)"), " 730 ");
+    await utilisateur.type(within(await groupe(CONSULTATIONS)).getByLabelText("Durée d'archivage (jours)"), "365");
 
     // Act
     await utilisateur.click(screen.getByRole("button", { name: "Enregistrer les durées" }));
 
     // Assert
     expect(await screen.findByText("Durées enregistrées.")).toBeInTheDocument();
-    expect(retention.durees).toEqual({ CONSULTATIONS_SENSIBLES: 730 });
+    expect(retention.durees).toEqual({ CONSULTATIONS_SENSIBLES: 730, SEJOURS_CLOS: 3650 });
+    expect(retention.archivages).toEqual({ CONSULTATIONS_SENSIBLES: 365, SEJOURS_CLOS: 7300 });
   });
 
-  it("signale sous le champ une durée hors bornes", async () => {
+  it("signale sous le champ une durée d'archivage hors bornes", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/administration/retention", { retention: memoire() });
-    await utilisateur.type(await screen.findByLabelText("Journal des consultations sensibles", {}, { timeout: 5000 }), "10");
+    await utilisateur.type(within(await groupe(TRACES)).getByLabelText("Durée d'archivage (jours)"), "10");
 
     // Act
     await utilisateur.click(screen.getByRole("button", { name: "Enregistrer les durées" }));
 
     // Assert
-    expect(await screen.findByText("Indiquez un nombre entier de jours compris dans les bornes de la catégorie.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Journal des consultations sensibles")).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByLabelText("Notifications envoyées ou en échec")).toHaveAttribute("aria-invalid", "false");
+    expect(await within(await groupe(TRACES)).findByText(/compris dans les bornes/)).toBeInTheDocument();
+    expect(within(await groupe(TRACES)).getByLabelText("Durée d'archivage (jours)")).toHaveAttribute("aria-invalid", "true");
+    expect(within(await groupe(TRACES)).getByLabelText("Durée active (jours)")).toHaveAttribute("aria-invalid", "false");
     expect(await violations(container)).toEqual([]);
   });
 
-  it("annonce un registre vide", async () => {
+  it("demande la disposition d'une catégorie clinique après confirmation", async () => {
+    // Arrange
+    const retention = memoire();
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/retention", { retention });
+    await utilisateur.click(await screen.findByRole("button", { name: "Demander la disposition — Séjours clos (et leurs mouvements)" },
+      { timeout: 5000 }));
+    const modale = await screen.findByRole("dialog");
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Demander" }));
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: "En attente d'approbation" })).toBeInTheDocument();
+    expect(retention.dispositions).toHaveLength(1);
+  });
+
+  it("approuve la demande d'une autre personne", async () => {
+    // Arrange
+    const retention = memoire();
+    retention.dispositions = [enAttente];
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/retention", { retention });
+    await utilisateur.click(await screen.findByRole("button", { name: "Approuver la disposition — Séjours clos (et leurs mouvements)" },
+      { timeout: 5000 }));
+
+    // Act
+    await utilisateur.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Approuver et détruire" }));
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: /Approuvée par archiviste-1 .* 3 archives détruites/ })).toBeInTheDocument();
+  });
+
+  it("refuse dans la modale l'approbation par la personne qui a demandé", async () => {
+    // Arrange
+    const retention = memoire();
+    retention.dispositions = [{ ...enAttente, demandeePar: "archiviste-1" }];
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/retention", { retention });
+    await utilisateur.click(await screen.findByRole("button", { name: /Approuver la disposition/ }, { timeout: 5000 }));
+    const modale = await screen.findByRole("dialog");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Approuver et détruire" }));
+
+    // Assert
+    expect(await within(modale).findByText(/autre personne que celle qui l'a demandée/)).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("ferme la confirmation sans rien demander", async () => {
+    // Arrange
+    const retention = memoire();
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/retention", { retention });
+    await utilisateur.click(await screen.findByRole("button", { name: /Demander la disposition/ }, { timeout: 5000 }));
+
+    // Act
+    await utilisateur.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Annuler" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(retention.dispositions).toEqual([]);
+  });
+
+  it("annonce un registre et des dispositions vides", async () => {
     // Act
     rendreRoute("/administration/retention", { retention: new RetentionMemoire() });
 
     // Assert
-    expect(await screen.findByText("Aucune purge effectuée.", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByText("Aucune opération effectuée.", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByText("Aucune demande de disposition.")).toBeInTheDocument();
   });
 
   it("annonce un refus de lecture", async () => {
@@ -93,6 +176,20 @@ describe("PageRetention", () => {
     rendreRoute("/administration/retention", { retention });
 
     // Assert
-    expect(await screen.findAllByText("Vous n'avez pas la permission pour cette action.", {}, { timeout: 5000 })).toHaveLength(2);
+    await vi.waitFor(() => { expect(screen.getAllByText("Vous n'avez pas la permission pour cette action.")).toHaveLength(2); },
+      { timeout: 5000 });
+  });
+
+  it("signale l'échec de lecture des dispositions", async () => {
+    // Arrange
+    const retention = memoire();
+    retention.dispositionsRefusees = true;
+
+    // Act
+    rendreRoute("/administration/retention", { retention });
+
+    // Assert
+    const section = await screen.findByRole("region", { name: "Dispositions" }, { timeout: 5000 });
+    expect(await within(section).findByRole("alert")).toBeInTheDocument();
   });
 });

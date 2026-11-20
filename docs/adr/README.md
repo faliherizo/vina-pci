@@ -35,6 +35,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0028](0028-bibliotheque-pdf-pdfbox.md) | Export PDF balisé (PDF/UA visé) produit par Apache PDFBox 3.0.8, police Noto Sans incorporée (ST-08 bis) | Proposé |
 | [0029](0029-aide-contextuelle-contenu-editeur-et-complement-du-tenant.md) | Aide contextuelle : contenu de l'éditeur dans les ressources du client, complément du tenant en configuration (MT-11) | Proposé |
 | [0030](0030-reception-hl7-par-mllp.md) | Réception HL7 par MLLP : un écouteur par connecteur, tenant fixé par l'exploitant, accusés en mode original (ST-15) | Proposé |
+| [0031](0031-archivage-dans-un-schema-dedie.md) | Archivage des données échues dans un schéma dédié, disposition clinique approuvée (MT-08 c) | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

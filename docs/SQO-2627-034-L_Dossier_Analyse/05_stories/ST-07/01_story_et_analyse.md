@@ -170,3 +170,20 @@ distribution existante (issues du canal), E2E inchangé (destination non configu
   5xx, réponse sans `MSA` ou illisible → indisponible.
 - **Journal de consultation** : la divulgation des trois données à SI-SPIN est consignée (motif `transmission.si-spin`) avant l'envoi,
   comme un démasquage (ADR 0006).
+
+## Bilan ST-07 c (20 novembre 2026, version de base)
+- `surveillance` : `CasDecide` porte l'identifiant interne du patient. `transmission` : charge avec patient (JSON relu sans patient pour
+  les transmissions antérieures), distribution qui vérifie la destination, lit les données du patient (`DonneesDeclarationPatient`),
+  met en exception `transmission.donnees-patient-incompletes` sans appel (CA-9), annonce la divulgation puis envoie ; canal HL7 v2
+  (MSH, PID-3/7/8, OBR, OBX 1 à 4) et accusé `MSA` (CA-8, CA-10). `patient` : port publié et adaptateur (dossier de l'installation
+  déchiffré, code du sexe du catalogue désigné). `audit` : nature `TRANSMISSION_EXTERNE` et écouteur synchrone.
+- Écarts assumés : dossier = identifiant rattaché à l'installation du cas (H-7, à confirmer) ; OBX en identifiants internes en attendant
+  les codes des catalogues (MT-04) ; transport HTTPS (MLLP possible par un second adaptateur, Q-51) ; E2E inchangé (la pile
+  conteneurisée n'a pas d'adresse SI-SPIN : transmissions en attente, sans lecture ni divulgation).
+
+| Porte (ST-07 c) | Résultat |
+|---|---|
+| Backend `verify` | **Vert** : 2 690 tests, 0 échec ; couverture agrégée, par classe et 100 % domaine tenues |
+| Frontend | libellé de nature ajouté (fr-CA, en-CA) ; tests i18n et audit verts (24) |
+| E2E `st07a-transmissions` (1280 px, pile reconstruite) | 1/1 |
+| Suite E2E complète, PIT, Stryker | **Non exécutés** (cadence) |

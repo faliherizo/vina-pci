@@ -35,7 +35,8 @@ public interface RegistrePurgesContrat {
         // Assert
         assertThat(page.total()).isEqualTo(2);
         assertThat(page.elements()).singleElement().satisfies(vue -> {
-            assertThat(vue.categorie()).isEqualTo("TRACES_MESSAGES");
+            assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("TRACES_MESSAGES", "ADMINISTRATIVE", "DESTRUCTION"));
+            assertThat(vue.acteur()).isEqualTo("tache-planifiee");
             assertThat(vue.detruites()).isEqualTo(12);
             assertThat(vue.executeeLe()).isEqualTo(MAINTENANT);
             assertThat(vue.avant()).isEqualTo(MAINTENANT.minusSeconds(86_400L * 30));

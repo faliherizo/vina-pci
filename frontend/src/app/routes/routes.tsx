@@ -58,6 +58,7 @@ import { PageOffres } from "../../locataire/ui/page/PageOffres";
 import { PageErreurInattendue } from "../../commun/ui/page/PageErreurInattendue";
 import { PagePreuves } from "../../audit/ui/page/PagePreuves";
 import { PagePortabilite } from "../../portabilite/ui/page/PagePortabilite";
+import { PageArchives } from "../../retention/ui/page/PageArchives";
 import { PageRetention } from "../../retention/ui/page/PageRetention";
 import { PageTransmissions } from "../../transmission/ui/page/PageTransmissions";
 import { PageNotifications } from "../../notification/ui/page/PageNotifications";
@@ -92,6 +93,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
     { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
     { chemin: "/administration/retention", libelle: "retention", permission: "retention.administrer" },
+    { chemin: "/administration/archives", libelle: "archives", permission: "retention.archives.lire" },
     { chemin: "/administration/portabilite", libelle: "portabilite", permission: "portabilite.exporter" },
     { chemin: "/administration/preuves", libelle: "preuves", permission: "audit.consultations.lire" },
     { chemin: "/administration/securite", libelle: "securite", permission: "securite.evenements.gerer" }] },
@@ -222,6 +224,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/tableau-de-bord", element: <PageParametresTableauDeBord />, handle: reperes("administration", "tableauDeBordTenant") },
       { path: "/administration/notifications", element: <PageNotifications />, handle: reperes("administration", "notifications") },
       { path: "/administration/retention", element: <PageRetention />, handle: reperes("administration", "retention") },
+      { path: "/administration/archives", element: <PageArchives />, handle: reperes("administration", "archives") },
       { path: "/administration/transmissions", element: <PageTransmissions />, handle: reperes("interoperabilite", "transmissions") },
       { path: "/administration/migration", element: <PageMigration />, handle: reperes("interoperabilite", "migration") },
       { path: "/administration/portabilite", element: <PagePortabilite />, handle: reperes("administration", "portabilite") },

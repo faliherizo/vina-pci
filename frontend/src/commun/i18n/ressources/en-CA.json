@@ -68,7 +68,8 @@
     "migration": "Data migration",
     "parametresPatients": "Patient settings",
     "sejours": "Stays",
-    "calendrierFinancier": "Fiscal calendar"
+    "calendrierFinancier": "Fiscal calendar",
+    "archives": "Archives"
   },
   "commun": {
     "chargement": "Loading…",
@@ -428,7 +429,13 @@
       "analytique.ventilation.axe-inconnu": "Choose one of the proposed breakdown axes.",
       "analytique.ventilation.exercice-requis": "Choose a fiscal year.",
       "analytique.ventilation.denominateur-non-ventilable": "Only an indicator based on patient-days can be broken down by stay.",
-      "analytique.ventilation.trop-de-sejours": "Too many stays to break down over this period; shorten the period."
+      "analytique.ventilation.trop-de-sejours": "Too many stays to break down over this period; shorten the period.",
+      "retention.disposition.non-requise": "This category needs no disposition: its expired archives are destroyed by the scheduled task.",
+      "retention.disposition.meme-personne": "The disposition must be approved by someone other than the requester.",
+      "retention.disposition.sans-archivage": "Set this category's archiving period first.",
+      "retention.disposition.introuvable": "Disposition request not found.",
+      "retention.disposition.deja-approuvee": "This disposition request has already been approved.",
+      "retention.archive.introuvable": "Archive document not found."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1662,26 +1669,81 @@
     }
   },
   "retention": {
-    "titre": "Record retention",
-    "explication": "Set how long each category of records is kept, according to your organization's governance policy. Beyond that, the platform destroys them and logs it.",
+    "titre": "Retention and archiving",
+    "explication": "Set, for each category, how long data stays active and then archived, according to your organization's retention schedule. Every operation is recorded in the register.",
     "durees": "Retention periods",
-    "sansDuree": "A category left empty is never destroyed: no period is set by default.",
+    "sansDuree": "A category with no active period is never archived or destroyed: no period is set by default.",
     "aide": "In days, from {{minimum}} to {{maximum}}. Leave empty to keep indefinitely.",
     "enregistrer": "Save retention periods",
     "enregistrees": "Retention periods saved.",
     "categorie": {
       "TRACES_MESSAGES": "Processed HL7 message traces",
       "NOTIFICATIONS": "Sent or failed notifications",
-      "CONSULTATIONS_SENSIBLES": "Sensitive access log"
+      "CONSULTATIONS_SENSIBLES": "Sensitive access log",
+      "SEJOURS_CLOS": "Closed stays (and their movements)"
     },
     "registre": {
-      "titre": "Purge register",
-      "tableau": "Purges, most recent first",
-      "aucune": "No purge performed.",
+      "titre": "Operations register",
+      "tableau": "Operations, most recent first",
+      "aucune": "No operation performed.",
       "executeeLe": "Performed on",
       "categorie": "Category",
-      "avant": "Records before",
-      "detruites": "Rows destroyed"
+      "avant": "Data before",
+      "detruites": "Volume",
+      "operation": "Operation",
+      "acteur": "Performed by",
+      "tache": "Scheduled task"
+    },
+    "categorieDeFamille": "{{categorie}} — {{famille}}",
+    "famille": {
+      "CLINIQUE": "clinical data",
+      "SURVEILLANCE": "IPC surveillance",
+      "ADMINISTRATIVE": "administrative data",
+      "AUDIT": "audit logs",
+      "INCONNUE": "unknown family"
+    },
+    "protegee": "Always archived at the end of the active period; the archive is destroyed only through a disposition approved by another person.",
+    "dureeActive": "Active period (days)",
+    "dureeArchivage": "Archiving period (days)",
+    "aideArchivage": "In days, from {{minimum}} to {{maximum}}. Empty: no archiving (direct destruction), or archive never expires for a protected family.",
+    "operation": {
+      "ARCHIVAGE": "Archiving",
+      "DESTRUCTION": "Destruction",
+      "DISPOSITION": "Approved disposition"
+    },
+    "disposition": {
+      "titre": "Dispositions",
+      "explication": "Expired clinical and surveillance archives are destroyed only after one person requests it and another approves.",
+      "demander": "Request disposition — {{categorie}}",
+      "approuver": "Approve disposition — {{categorie}}",
+      "explicationDemande": "The request destroys nothing: another person must approve it.",
+      "explicationApprobation": "Approval permanently destroys the expired archives of this category and records it in the register.",
+      "confirmerDemande": "Request",
+      "confirmerApprobation": "Approve and destroy",
+      "annuler": "Cancel",
+      "tableau": "Disposition requests, most recent first",
+      "aucune": "No disposition request.",
+      "demandeeLe": "Requested on",
+      "demandeePar": "Requested by",
+      "etat": "Status",
+      "actions": "Actions",
+      "enAttente": "Awaiting approval",
+      "approuvee": "Approved by {{par}} on {{le}}: {{volume}} archives destroyed"
+    },
+    "archive": {
+      "titre": "Archives",
+      "explication": "Data removed from the current screens at the end of its active period. It remains viewable until its disposition.",
+      "filtre": "Filter the archive",
+      "toutes": "All categories",
+      "afficher": "Show",
+      "tableau": "Archived documents, most recent first",
+      "aucun": "No archived document.",
+      "referenceLe": "Reference date",
+      "archiveLe": "Archived on",
+      "consulter": "View",
+      "consulterDu": "View the document of {{date}}",
+      "document": "Archived document — {{categorie}}",
+      "contenu": "Content as archived"
     }
   },
   "portabilite": {

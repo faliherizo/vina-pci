@@ -3,11 +3,13 @@ package ca.vinaitsolution.pci.retention.application.vue;
 import java.util.List;
 import java.util.Map;
 
-/** Durées fixées par catégorie et catégories proposées, avec leurs bornes. */
-public record DureesVue(Map<String, Integer> durees, List<CategorieVue> categories) {
+/** Durées actives et d'archivage fixées par catégorie, catégories proposées, bornes de la durée d'archivage. */
+public record DureesVue(Map<String, Integer> durees, Map<String, Integer> archivages, List<CategorieVue> categories,
+                        CategorieVue.Bornes archivage) {
 
     public DureesVue {
         durees = Map.copyOf(durees);
+        archivages = Map.copyOf(archivages);
         categories = List.copyOf(categories);
     }
 }

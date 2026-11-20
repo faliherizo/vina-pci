@@ -1,5 +1,7 @@
 package ca.vinaitsolution.pci.retention.doublure;
 
+import ca.vinaitsolution.pci.retention.domaine.valeur.OperationConservation;
+import ca.vinaitsolution.pci.retention.domaine.valeur.OrigineOperation;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.retention.domaine.entite.Purge;
@@ -19,7 +21,8 @@ public final class RetentionFabrique {
     }
 
     public static Purge purge(LocataireId locataire, CategorieRetention categorie, Instant le) {
-        return new Purge(new PurgeId(UUID.randomUUID()), locataire, categorie, le.minusSeconds(86_400L * 30), 12, le);
+        return new Purge(new PurgeId(UUID.randomUUID()), locataire, categorie, le.minusSeconds(86_400L * 30), 12, le,
+                OrigineOperation.tache(OperationConservation.DESTRUCTION));
     }
 
     public static Horloge horloge() {

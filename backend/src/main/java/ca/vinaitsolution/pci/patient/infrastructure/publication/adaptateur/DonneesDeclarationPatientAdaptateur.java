@@ -47,8 +47,10 @@ public class DonneesDeclarationPatientAdaptateur implements DonneesDeclarationPa
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DonneesDeclarationVue> donnees(LocataireId locataire, UUID patient, Optional<UUID> installation) {
+    public Optional<DonneesDeclarationVue> donnees(LocataireId locataire, String patientId, Optional<String> installationId) {
         portee.appliquer(locataire);
+        UUID patient = UUID.fromString(patientId);
+        Optional<UUID> installation = installationId.map(UUID::fromString);
         return jdbc.sql(DonneesDeclarationSql.PATIENT).param("locataire", locataire.valeur()).param("patient", patient)
                 .query((ligne, rang) -> new Fiche(ligne.getObject("date_naissance", LocalDate.class),
                         Optional.ofNullable(ligne.getObject("sexe_id", UUID.class)))).optional()

@@ -35,3 +35,12 @@ Option 3.
 - A-15 : la charge transmise comprend la **date de naissance**, le **numéro de dossier** et le **sexe**, lus auprès du module patient au
   moment de l'envoi (port publié), jamais stockés dans la boîte d'envoi ni journalisés.
 - Transport : HTTPS conservé en attendant Q-51 (MLLP possible par un second adaptateur, sans changer le reste).
+
+## Mise en œuvre de la révision (20 novembre 2026, ST-07 c)
+- `CasDecide` et la charge de la boîte d'envoi portent l'identifiant **interne** du patient (UUID opaque) ; dossier, date de naissance et
+  sexe sont lus par le port publié `DonneesDeclarationPatient` au moment de l'envoi, jamais stockés.
+- Le port `CanalTransmission` gagne `estConfiguree` : sans adresse SI-SPIN, rien n'est lu ni divulgué (la transmission attend).
+- Avant l'envoi, l'événement `DonneesPatientTransmises` est consigné au journal de consultation (nature `TRANSMISSION_EXTERNE`, acteur
+  `plateforme.transmission`), de façon synchrone : sans preuve, pas d'envoi.
+- Message `ORU^R01` v2.5 par défaut (`PCI_SI_SPIN_VERSION_HL7`, `PCI_SI_SPIN_TYPE_MESSAGE`), `Content-Type: x-application/hl7-v2+er7`,
+  valeurs échappées ; accusé `MSA` (`AA`/`CA` acceptée ; `AE`/`AR`/`CE`/`CR` exception avec `MSA-3`).

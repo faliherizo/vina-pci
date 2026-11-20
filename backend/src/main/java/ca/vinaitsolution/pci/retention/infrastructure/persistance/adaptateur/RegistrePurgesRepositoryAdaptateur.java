@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.retention.application.port.PurgeLecture;
 import ca.vinaitsolution.pci.retention.application.vue.PurgeVue;
 import ca.vinaitsolution.pci.retention.domaine.entite.Purge;
+import ca.vinaitsolution.pci.retention.domaine.valeur.CategorieRetention;
 import ca.vinaitsolution.pci.retention.domaine.port.RegistrePurgesRepository;
 import ca.vinaitsolution.pci.retention.infrastructure.persistance.depot.PurgeDepot;
 import ca.vinaitsolution.pci.retention.infrastructure.persistance.jpa.PurgeJpa;
@@ -34,7 +35,8 @@ public class RegistrePurgesRepositoryAdaptateur implements RegistrePurgesReposit
     public void consigner(Purge purge) {
         portee.appliquer(purge.locataire());
         entites.persist(new PurgeJpa(new PurgeJpa.Cle(purge.locataire().valeur(), purge.id().valeur()),
-                new PurgeJpa.Bilan(purge.categorie().name(), purge.avant(), purge.detruites()), purge.executeeLe()));
+                new PurgeJpa.Bilan(purge.categorie().name(), purge.avant(), purge.detruites()), purge.executeeLe(),
+                new PurgeJpa.Origine(purge.origine().operation().name(), purge.origine().acteur())));
     }
 
     @Override
@@ -43,7 +45,14 @@ public class RegistrePurgesRepositoryAdaptateur implements RegistrePurgesReposit
         portee.appliquer(locataire);
         org.springframework.data.domain.Page<PurgeJpa> page = depot.recentes(locataire.valeur(),
                 PageRequest.of(pagination.page() - 1, pagination.taille()));
-        return new Page<>(page.getContent().stream().map(jpa -> new PurgeVue(jpa.id(), jpa.categorie(), jpa.avant(), jpa.detruites(),
-                jpa.executeeLe())).toList(), pagination.page(), pagination.taille(), page.getTotalElements());
+        return new Page<>(page.getContent().stream().map(RegistrePurgesRepositoryAdaptateur::vue).toList(), pagination.page(),
+                pagination.taille(), page.getTotalElements());
+    }
+
+    /** Famille déduite de la catégorie du code ; catégorie retirée du code : famille inconnue. */
+    private static PurgeVue vue(PurgeJpa jpa) {
+        String famille = CategorieRetention.parNom(jpa.categorie()).map(categorie -> categorie.famille().name()).orElse("INCONNUE");
+        return new PurgeVue(jpa.id(), new PurgeVue.Cible(jpa.categorie(), famille, jpa.operation()), jpa.avant(), jpa.detruites(),
+                jpa.executeeLe(), jpa.acteur());
     }
 }

@@ -153,3 +153,18 @@ opération. Le calendrier lui-même n'est pas transmis (Q-53) : les durées rest
 | CA-1 | **Étant donné** des durées fixées pour une catégorie clinique, **lorsque** la tâche passe, **alors** les données échues sont archivées et l'opération consignée. |
 | CA-2 | **Étant donné** une disposition clinique demandée, **alors** elle n'est exécutée qu'après approbation d'une autre personne. |
 | CA-3 | **Étant donné** le registre, **alors** chaque archivage et chaque disposition y figure avec sa famille et son volume. |
+
+## Version de base de MT-08 c (20 novembre 2026) — conception (ADR 0031)
+- **Familles** (stratégies du code) : `TRACES_MESSAGES`, `NOTIFICATIONS` → administrative ; `CONSULTATIONS_SENSIBLES` → audit ;
+  **`SEJOURS_CLOS`** (nouvelle, séjours sortis et leurs mouvements, date de référence : sortie, 365 à 36 500 jours) → clinique. Les
+  catégories surveillance (cas, éclosions closes) et résultats de laboratoire viendront avec le calendrier (Q-53) : une branche de
+  fonction chacune.
+- **Durées** : durée active (MT-08 b) et **durée d'archivage** facultative (30 à 36 500 jours). Au terme de la durée active, la tâche
+  planifiée archive (famille clinique ou surveillance : toujours ; autres : si une durée d'archivage est fixée, sinon destruction
+  directe comme MT-08 b). Au terme de l'archivage : destruction automatique (administrative, audit) ou **demande de disposition**
+  approuvée par une autre personne (clinique, surveillance).
+- **Archive** : `archive.document` (famille, catégorie, identifiant source, date de référence, archivé le, contenu JSONB), RLS forcée ;
+  liste paginée et document par `retention.archives.lire` (nouvelle permission).
+- **Disposition** : `POST /api/v1/retention/dispositions` (catégorie) puis approbation `POST …/{id}/approbation` par une autre personne
+  (`retention.administrer`) ; l'approbation exécute la destruction des archives échues de la catégorie et la consigne.
+- **Registre** : opération (`ARCHIVAGE`, `DESTRUCTION`, `DISPOSITION`), famille et acteur (`tache-planifiee` ou sujet) ajoutés.

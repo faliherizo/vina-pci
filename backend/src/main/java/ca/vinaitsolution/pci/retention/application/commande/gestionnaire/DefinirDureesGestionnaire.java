@@ -10,10 +10,12 @@ import ca.vinaitsolution.pci.retention.domaine.valeur.CategorieRetention;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-/** Fixe les durées de conservation du tenant (MT-08 b, règles 1 et 4) : catégorie du code, durée dans ses bornes. */
+/** Fixe les durées actives et d'archivage du tenant (MT-08 b, règles 1 et 4 ; MT-08 c, règle 2) : catégorie du code, durée dans ses bornes. */
 public class DefinirDureesGestionnaire {
 
     static final String CATEGORIE_INCONNUE = "retention.categorie-inconnue";
@@ -27,14 +29,26 @@ public class DefinirDureesGestionnaire {
 
     @ModificationConfiguration(domaine = "retention.politique.definir")
     public void traiter(DefinirDureesCommande commande) {
-        List<ErreurChamp> erreurs = commande.durees().entrySet().stream()
-                .flatMap(entree -> erreur(entree.getKey(), entree.getValue()).stream())
+        List<ErreurChamp> erreurs = Stream.concat(
+                commande.durees().entrySet().stream().flatMap(entree -> erreur(entree.getKey(), entree.getValue()).stream()),
+                commande.archivages().entrySet().stream().flatMap(entree -> erreurArchivage(entree.getKey(), entree.getValue()).stream()))
                 .sorted(Comparator.comparing(ErreurChamp::champ)).toList();
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
         }
-        politiques.enregistrer(new DureesRetention(commande.locataire(), commande.durees().entrySet().stream()
-                .collect(Collectors.toMap(entree -> CategorieRetention.valueOf(entree.getKey()), entree -> entree.getValue()))));
+        politiques.enregistrer(new DureesRetention(commande.locataire(), parCategorie(commande.durees()), parCategorie(commande.archivages())));
+    }
+
+    private static Map<CategorieRetention, Integer> parCategorie(Map<String, Integer> jours) {
+        return jours.entrySet().stream().collect(Collectors.toMap(entree -> CategorieRetention.valueOf(entree.getKey()), Map.Entry::getValue));
+    }
+
+    private static Optional<ErreurChamp> erreurArchivage(String nom, Integer jours) {
+        String champ = "archivages." + nom;
+        if (CategorieRetention.parNom(nom).isEmpty()) {
+            return Optional.of(new ErreurChamp(champ, CATEGORIE_INCONNUE));
+        }
+        return jours != null && CategorieRetention.admetArchivage(jours) ? Optional.empty() : Optional.of(new ErreurChamp(champ, DUREE_HORS_BORNES));
     }
 
     private static Optional<ErreurChamp> erreur(String nom, Integer jours) {

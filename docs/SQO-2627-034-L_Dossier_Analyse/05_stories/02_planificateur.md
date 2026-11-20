@@ -4,7 +4,7 @@
 > définition de « terminé » (CLAUDE.md). Sources du besoin : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md),
 > [exigences fonctionnelles](../02_exigences/01_exigences_fonctionnelles.md), [non fonctionnelles](../02_exigences/02_exigences_non_fonctionnelles.md).
 > Dernière mise à jour : 19 novembre 2026 (addenda 01, grille de conformité, critères d'évaluation, bordereau de prix).
-> Ordre recommandé des stories à faire : ST-16, ST-07 c, MT-08 c, ST-08 bis, MT-11, ST-15.
+> Ordre recommandé des stories à faire : MT-08 c, ST-08 bis, MT-11, ST-15 (ST-16 et ST-07 c livrées le 20 novembre 2026).
 
 ## 1. Méthode appliquée à chaque story (une à la fois, sans multi-agent)
 
@@ -56,7 +56,7 @@
 | 24 bis | **MT-10 b** — offres et quotas de licences | **Livrée** (18 novembre 2026 ; licence nommée = utilisateur actif, ADR 0020) | DV-p.8, C-08 | [fiche](MT-10/01_story_et_analyse.md) |
 | 24 ter | **MT-10 c** — préfacturation des tenants | **Livrée** (18 novembre 2026 ; utilisation relevée au calcul, ADR 0021) | EFT-008 | [fiche](MT-10/01_story_et_analyse.md) |
 | 25 | ST-13 bis — sexe du patient (catalogue du tenant, HL7 PID-8, saisie) | **Livrée** (19 novembre 2026 ; désignation tenue par `referentiel`, journalisée) | EF-023, SI-SPIN | [fiche](ST-13-bis/01_story_et_analyse.md) |
-| 26 | ST-07 c — SI-SPIN en HL7 v2 provisoire avec date de naissance, dossier et sexe | À faire (A-10, A-15 ; Q-51) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
+| 26 | **ST-07 c** — SI-SPIN en HL7 v2 provisoire avec date de naissance, dossier et sexe | **Livrée en version de base** (20 novembre 2026 ; dossier = identifiant de l'installation, H-7 ; version et transport : Q-51) | EF-010, EF-011 | [fiche](ST-07/01_story_et_analyse.md) |
 | 27 | MT-08 c — conservation par famille (clinique, surveillance PCI, administratif, audit), archivage et disposition tracés | À faire (A-4 ; Q-53) | ENF-023, A-4, B.9.3, B.6.6, B.6.7 | [fiche](MT-08/01_story_et_analyse.md) |
 | 28 | **ST-17** — recherche avancée et recherche de contacts (nosocomial / communautaire, contacts intrahospitaliers, alerte au retour d'un contact) | **Livrée** (19 novembre 2026) | A.2.1, critères 3 et 5 | [analyse](../reponses/03_analyse_pieces_manquantes.md) |
 | 29 | ST-14 — authentification Active Directory / LDAP, fin de session par inactivité paramétrable, verrouillage | **Livrée** (19 novembre 2026 ; Keycloak fédéré en LDAP, ADR 0026) | B.8.3, B.8.5, B.8.6, B.10.19, critère 6 | [analyse](../reponses/03_analyse_pieces_manquantes.md) |

@@ -164,6 +164,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/retention/politique` | L1 | 150 ms | à mesurer (MT-08 b, fin de semaine) |
 | `POST /api/v1/retention/politique` | E1 | 500 ms | à mesurer (MT-08 b, fin de semaine) |
 | `GET /api/v1/retention/purges` | L2 | 300 ms | à mesurer (MT-08 b, fin de semaine) |
+| `GET /api/v1/retention/dispositions` | L2 | 300 ms | à mesurer (MT-08 c, fin de semaine) — page de demandes |
+| `POST /api/v1/retention/dispositions` | E1 | 500 ms | à mesurer (MT-08 c, fin de semaine) |
+| `POST /api/v1/retention/dispositions/{id}/approbation` | T1 | 2 s | à mesurer (MT-08 c, fin de semaine) — au plus 20 lots de 1 000 archives |
+| `GET /api/v1/retention/archives` | L2 | 300 ms | à mesurer (MT-08 c, fin de semaine) — page sans contenu |
+| `GET /api/v1/retention/archives/{id}` | L2 | 300 ms | à mesurer (MT-08 c, fin de semaine) |
 | `POST /api/v1/portabilite/exports` | X1 | premier octet 2 s ; débit à mesurer | à mesurer (MT-09 a, fin de semaine) |
 | `GET /api/v1/portabilite/exports` | L2 | 300 ms | à mesurer (MT-09 a, fin de semaine) |
 | `POST /api/v1/plateforme/locataires/{id}/destruction` | E1 | 500 ms | à mesurer (MT-09 b, fin de semaine) |

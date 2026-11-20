@@ -30,7 +30,7 @@ public final class PatientsFixes implements DonneesDeclarationPatient {
     }
 
     @Override
-    public Optional<DonneesDeclarationVue> donnees(LocataireId locataire, UUID patient, Optional<UUID> installation) {
-        return Optional.ofNullable(donnees.get(patient));
+    public Optional<DonneesDeclarationVue> donnees(LocataireId locataire, String patient, Optional<String> installation) {
+        return Optional.ofNullable(donnees.get(UUID.fromString(patient)));
     }
 }

@@ -19,6 +19,7 @@ import mt06 from "../donnees/mt06-tableau-de-bord.json" with { type: "json" };
 import mt06b from "../donnees/mt06b-formulaires.json" with { type: "json" };
 import mt08 from "../donnees/mt08-notifications.json" with { type: "json" };
 import mt08b from "../donnees/mt08b-retention.json" with { type: "json" };
+import mt08c from "../donnees/mt08c-archivage.json" with { type: "json" };
 import mt09 from "../donnees/mt09-export.json" with { type: "json" };
 import mt09b from "../donnees/mt09b-destruction.json" with { type: "json" };
 import mt09c from "../donnees/mt09c-preuves.json" with { type: "json" };
@@ -416,6 +417,10 @@ exiger(Object.keys({ ...mt08b.durees, ...mt08b.horsBornes }).every((categorie) =
 export const MT08B = { ...mt08b, tenant: texte(mt08b.tenant, "tenant"),
   duree: texte(mt08b.durees.NOTIFICATIONS, "durees.NOTIFICATIONS"), horsBornesConsultations: texte(mt08b.horsBornes.CONSULTATIONS_SENSIBLES,
     "horsBornes.CONSULTATIONS_SENSIBLES") };
+
+exiger(mt08c.categorie.trim() !== "", "mt08c-archivage : catégorie protégée");
+
+export const MT08C = { ...mt08c, tenant: texte(mt08c.tenant, "tenant") };
 
 exiger(mt09.motifTropCourt.trim().length < 5 && mt09.gabaritMotif.length >= 5 && mt09.gabaritMotif.includes("#"),
   "motifs : un trop court, un gabarit valide et unique");

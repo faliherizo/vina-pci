@@ -14,6 +14,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
+import java.util.function.BiPredicate;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -43,10 +44,23 @@ public class DureesRetentionRepositoryAdaptateur implements DureesRetentionRepos
     @Transactional(readOnly = true)
     public DureesRetention charger(LocataireId locataire) {
         portee.appliquer(locataire);
-        return depot.findById(locataire.valeur()).map(jpa -> new DureesRetention(locataire, json.readValue(jpa.durees(), DUREES).entrySet()
-                .stream().filter(entree -> CategorieRetention.parNom(entree.getKey()).filter(c -> c.admet(entree.getValue())).isPresent())
-                .collect(Collectors.toMap(entree -> CategorieRetention.valueOf(entree.getKey()), Map.Entry::getValue))))
+        return depot.findById(locataire.valeur()).map(jpa -> new DureesRetention(locataire,
+                        lire(jpa.durees(), (categorie, jours) -> categorie.admet(jours)),
+                        lire(jpa.archivages(), (categorie, jours) -> CategorieRetention.admetArchivage(jours))))
                 .orElseGet(() -> DureesRetention.aucune(locataire));
+    }
+
+    /** Durées connues et dans leurs bornes ; les autres sont ignorées (on conserve). */
+    private Map<CategorieRetention, Integer> lire(String texte, BiPredicate<CategorieRetention, Integer> admise) {
+        return json.readValue(texte, DUREES).entrySet().stream()
+                .filter(entree -> CategorieRetention.parNom(entree.getKey()).filter(c -> admise.test(c, entree.getValue())).isPresent())
+                .collect(Collectors.toMap(entree -> CategorieRetention.valueOf(entree.getKey()), Map.Entry::getValue));
+    }
+
+    private String ecrire(Map<CategorieRetention, Integer> jours) {
+        Map<String, Integer> parNom = new TreeMap<>();
+        jours.forEach((categorie, valeur) -> parNom.put(categorie.name(), valeur));
+        return json.writeValueAsString(parNom);
     }
 
     @Override
@@ -54,8 +68,6 @@ public class DureesRetentionRepositoryAdaptateur implements DureesRetentionRepos
     public void enregistrer(DureesRetention politique) {
         portee.appliquer(politique.locataire());
         depot.initialiser(politique.locataire().valeur());
-        Map<String, Integer> durees = new TreeMap<>();
-        politique.durees().forEach((categorie, jours) -> durees.put(categorie.name(), jours));
-        entites.merge(new DureesRetentionJpa(politique.locataire().valeur(), json.writeValueAsString(durees)));
+        entites.merge(new DureesRetentionJpa(politique.locataire().valeur(), ecrire(politique.durees()), ecrire(politique.archivages())));
     }
 }

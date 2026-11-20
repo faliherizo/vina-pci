@@ -141,9 +141,14 @@
       "titre": "Notifications courriel"
     },
     {
-      "nom": "Rétention des traces",
+      "nom": "Conservation et archivage",
       "chemin": "/administration/retention",
-      "titre": "Rétention des traces"
+      "titre": "Conservation et archivage"
+    },
+    {
+      "nom": "Archives",
+      "chemin": "/administration/archives",
+      "titre": "Archives"
     },
     {
       "nom": "Export complet des données",

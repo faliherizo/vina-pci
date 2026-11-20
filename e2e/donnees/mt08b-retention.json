@@ -7,11 +7,12 @@
     "CONSULTATIONS_SENSIBLES": "30"
   },
   "libelles": {
-    "NOTIFICATIONS": "Notifications envoyées ou en échec",
-    "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles"
+    "NOTIFICATIONS": "Notifications envoyées ou en échec — données administratives",
+    "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles — journaux d'audit"
   },
   "attendus": {
     "enregistrees": "Durées enregistrées.",
     "horsBornes": "Indiquez un nombre entier de jours compris dans les bornes de la catégorie."
-  }
+  },
+  "champActive": "Durée active (jours)"
 }

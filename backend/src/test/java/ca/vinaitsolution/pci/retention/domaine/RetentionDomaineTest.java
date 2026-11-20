@@ -1,5 +1,7 @@
 package ca.vinaitsolution.pci.retention.domaine;
 
+import ca.vinaitsolution.pci.retention.domaine.valeur.OperationConservation;
+import ca.vinaitsolution.pci.retention.domaine.valeur.OrigineOperation;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.retention.domaine.entite.DureesRetention;
 import ca.vinaitsolution.pci.retention.domaine.entite.Purge;
@@ -83,7 +85,7 @@ class RetentionDomaineTest {
 
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> new Purge(id, LOCATAIRE, CategorieRetention.NOTIFICATIONS, MAINTENANT, 0,
-                MAINTENANT));
+                MAINTENANT, OrigineOperation.tache(OperationConservation.DESTRUCTION)));
     }
 
     @Test
@@ -92,7 +94,8 @@ class RetentionDomaineTest {
         PurgeId id = new PurgeId(UUID.randomUUID());
 
         // Act & Assert
-        assertThatNullPointerException().isThrownBy(() -> new Purge(id, LOCATAIRE, CategorieRetention.NOTIFICATIONS, MAINTENANT, 1, null));
+        assertThatNullPointerException().isThrownBy(() -> new Purge(id, LOCATAIRE, CategorieRetention.NOTIFICATIONS, MAINTENANT, 1, null,
+                OrigineOperation.tache(OperationConservation.DESTRUCTION)));
     }
 
     @Test

@@ -4,7 +4,6 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.patient.application.vue.DonneesDeclarationVue;
 
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Port publié aux déclarations externes (ST-07 c, A-15) : numéro de dossier (identifiant du patient rattaché à l'installation, le plus
@@ -13,5 +12,6 @@ import java.util.UUID;
  */
 public interface DonneesDeclarationPatient {
 
-    Optional<DonneesDeclarationVue> donnees(LocataireId locataire, UUID patient, Optional<UUID> installation);
+    /** Patient et installation en UUID textuels. */
+    Optional<DonneesDeclarationVue> donnees(LocataireId locataire, String patient, Optional<String> installation);
 }

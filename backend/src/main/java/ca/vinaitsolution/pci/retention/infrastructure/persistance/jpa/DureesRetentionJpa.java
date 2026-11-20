@@ -9,7 +9,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.util.UUID;
 
-/** Politique du tenant : objet JSON catégorie → jours. */
+/** Politique du tenant : objets JSON catégorie → jours, durées actives et d'archivage (MT-08 c). */
 @Entity
 @Table(schema = "retention", name = "politique")
 public class DureesRetentionJpa {
@@ -22,12 +22,21 @@ public class DureesRetentionJpa {
     @Column(nullable = false)
     private String durees;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false)
+    private String archivages;
+
     protected DureesRetentionJpa() {
     }
 
-    public DureesRetentionJpa(UUID locataireId, String durees) {
+    public DureesRetentionJpa(UUID locataireId, String durees, String archivages) {
         this.locataireId = locataireId;
         this.durees = durees;
+        this.archivages = archivages;
+    }
+
+    public String archivages() {
+        return archivages;
     }
 
     public String durees() {

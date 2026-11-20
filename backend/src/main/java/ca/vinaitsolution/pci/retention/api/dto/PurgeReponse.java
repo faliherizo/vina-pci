@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.retention.api.dto;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Purge consignée : catégorie, date limite appliquée, nombre détruit, moment. */
-public record PurgeReponse(UUID id, String categorie, Instant avant, int detruites, Instant executeeLe) {
+/** Opération consignée : catégorie, famille, opération, date limite appliquée, volume, moment, auteur (MT-08 b et c). */
+public record PurgeReponse(UUID id, String categorie, String famille, String operation, Instant avant, int detruites, Instant executeeLe,
+                           String acteur) {
 }

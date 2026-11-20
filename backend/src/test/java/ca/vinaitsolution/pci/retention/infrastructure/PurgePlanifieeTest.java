@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.retention.infrastructure;
 
+import ca.vinaitsolution.pci.retention.doublure.ArchivageMemoire;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.retention.application.commande.gestionnaire.PurgerGestionnaire;
@@ -40,10 +41,10 @@ class PurgePlanifieeTest {
     private final DureesRetentionMemoire politiques = new DureesRetentionMemoire();
     private final List<LocataireId> purges = new ArrayList<>();
     private final TransactionsComptees transactions = new TransactionsComptees();
-    private final PurgerGestionnaire purge = new PurgerGestionnaire(politiques, (tenant, categorie, avant, limite) -> {
+    private final PurgerGestionnaire purge = new PurgerGestionnaire(politiques, new PurgerGestionnaire.Operations((tenant, categorie, avant, limite) -> {
         purges.add(tenant);
         return 1;
-    }, new RegistrePurgesMemoire(), new PurgerGestionnaire.Services(RetentionFabrique.horloge(), UUID::randomUUID));
+    }, new ArchivageMemoire()), new RegistrePurgesMemoire(), new PurgerGestionnaire.Services(RetentionFabrique.horloge(), UUID::randomUUID));
 
     /** Gestionnaire de transactions qui compte les validations. */
     private static final class TransactionsComptees implements PlatformTransactionManager {

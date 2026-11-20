@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Durées de conservation du tenant par catégorie (MT-08 b, règle 1). */
+/** Durées actives et d'archivage du tenant par catégorie (MT-08 b, règle 1 ; MT-08 c, règle 2). */
 @RestController
 @RequestMapping("/api/v1/retention/politique")
 public class DureesRetentionController {
@@ -40,15 +40,17 @@ public class DureesRetentionController {
 
     @GetMapping
     public DureesReponse lire() {
-        return lecture.traiter(new LireDureesRequete(contexte.locataireId())).map(vue -> new DureesReponse(vue.durees(),
-                vue.categories().stream().map(c -> new CategorieReponse(c.nom(), c.minimum(), c.maximum())).toList())).orElseThrow();
+        return lecture.traiter(new LireDureesRequete(contexte.locataireId())).map(vue -> new DureesReponse(vue.durees(), vue.archivages(),
+                vue.categories().stream().map(c -> new CategorieReponse(c.nom(), c.famille(), c.estProtegee(), c.bornes().minimum(),
+                        c.bornes().maximum())).toList(), vue.archivage().minimum(), vue.archivage().maximum())).orElseThrow();
     }
 
     /** Une durée nulle est transmise telle quelle : le gestionnaire la refuse sur son champ. */
     @PostMapping
     public ResponseEntity<Void> definir(@RequestBody DureesDemande demande) {
         Map<String, Integer> durees = new HashMap<>(Objects.requireNonNullElse(demande.durees(), Map.of()));
-        definition.traiter(new DefinirDureesCommande(contexte.locataireId(), durees, utilisateur.acteur()));
+        Map<String, Integer> archivages = new HashMap<>(Objects.requireNonNullElse(demande.archivages(), Map.of()));
+        definition.traiter(new DefinirDureesCommande(contexte.locataireId(), durees, archivages, utilisateur.acteur()));
         return ResponseEntity.noContent().build();
     }
 }

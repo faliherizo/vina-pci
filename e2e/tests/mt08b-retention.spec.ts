@@ -10,8 +10,8 @@ test.describe("MT-08 b — rétention par catégorie", () => {
   test("une durée hors bornes est refusée sur son champ, une durée valide est enregistrée (CA-4)", async ({ page }) => {
     // Arrange
     await page.goto("/administration/retention");
-    const notifications = page.getByLabel(MT08B.libelles.NOTIFICATIONS);
-    const consultations = page.getByLabel(MT08B.libelles.CONSULTATIONS_SENSIBLES);
+    const notifications = page.getByRole("group", { name: MT08B.libelles.NOTIFICATIONS }).getByLabel(MT08B.champActive);
+    const consultations = page.getByRole("group", { name: MT08B.libelles.CONSULTATIONS_SENSIBLES }).getByLabel(MT08B.champActive);
     await consultations.fill(MT08B.horsBornesConsultations);
     await page.getByRole("button", { name: "Enregistrer les durées" }).click();
     await expect(page.getByText(MT08B.attendus.horsBornes)).toBeVisible();
@@ -26,7 +26,7 @@ test.describe("MT-08 b — rétention par catégorie", () => {
     // Assert
     await expect(page.getByRole("status").filter({ hasText: MT08B.attendus.enregistrees })).toBeVisible();
     await page.reload();
-    await expect(page.getByLabel(MT08B.libelles.NOTIFICATIONS)).toHaveValue(MT08B.duree);
+    await expect(page.getByRole("group", { name: MT08B.libelles.NOTIFICATIONS }).getByLabel(MT08B.champActive)).toHaveValue(MT08B.duree);
     await verifierConformite(page);
   });
 });

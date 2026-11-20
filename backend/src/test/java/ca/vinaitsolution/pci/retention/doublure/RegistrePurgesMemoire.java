@@ -26,7 +26,8 @@ public final class RegistrePurgesMemoire implements RegistrePurgesRepository, Pu
     public Page<PurgeVue> lister(LocataireId locataire, Pagination pagination) {
         List<PurgeVue> du = purges.stream().filter(purge -> purge.locataire().equals(locataire))
                 .sorted(Comparator.comparing(Purge::executeeLe).reversed()).map(purge -> new PurgeVue(purge.id().valeur(),
-                        purge.categorie().name(), purge.avant(), purge.detruites(), purge.executeeLe())).toList();
+                        new PurgeVue.Cible(purge.categorie().name(), purge.categorie().famille().name(), purge.origine().operation().name()),
+                        purge.avant(), purge.detruites(), purge.executeeLe(), purge.origine().acteur())).toList();
         return new Page<>(du.stream().skip(pagination.decalage()).limit(pagination.taille()).toList(), pagination.page(), pagination.taille(),
                 du.size());
     }

@@ -16,6 +16,7 @@ import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Distribue un lot de transmissions échues du tenant (ST-07 a, règle 3, CA-2) : chaque issue du canal fixe la suite. Les données du
@@ -71,7 +72,8 @@ public class DistribuerTransmissionsGestionnaire {
 
     /** Dossier, date de naissance et sexe, tous connus ; sinon vide (patient absent de la charge, inconnu ou incomplet). */
     private Optional<PatientTransmis> patient(LocataireId locataire, ChargeTransmission charge) {
-        return charge.patient().flatMap(patient -> patients.donnees(locataire, patient, charge.installation()))
+        return charge.patient().flatMap(patient -> patients.donnees(locataire, patient.toString(),
+                        charge.installation().map(UUID::toString)))
                 .flatMap(DistribuerTransmissionsGestionnaire::complet);
     }
 

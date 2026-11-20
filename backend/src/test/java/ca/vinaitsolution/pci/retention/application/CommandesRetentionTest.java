@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.retention.application;
 
+import ca.vinaitsolution.pci.retention.doublure.ArchivageMemoire;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
@@ -59,7 +60,7 @@ class CommandesRetentionTest {
         assertThat(detruites).isEqualTo(7);
         assertThat(demandes).containsExactly("TRACES_MESSAGES<2026-10-13T03:00:00Z#1000", "NOTIFICATIONS<2026-08-14T03:00:00Z#1000");
         assertThat(lister()).singleElement().satisfies(vue -> {
-            assertThat(vue.categorie()).isEqualTo("TRACES_MESSAGES");
+            assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("TRACES_MESSAGES", "ADMINISTRATIVE", "DESTRUCTION"));
             assertThat(vue.detruites()).isEqualTo(7);
             assertThat(vue.avant()).isEqualTo(Instant.parse("2026-10-13T03:00:00Z"));
         });
@@ -87,8 +88,12 @@ class CommandesRetentionTest {
         // Assert
         assertThat(vue).get().satisfies(politique -> {
             assertThat(politique.durees()).isEqualTo(Map.of("CONSULTATIONS_SENSIBLES", 730));
-            assertThat(politique.categories()).containsExactly(new CategorieVue("TRACES_MESSAGES", 30, 3650),
-                    new CategorieVue("NOTIFICATIONS", 30, 3650), new CategorieVue("CONSULTATIONS_SENSIBLES", 365, 3650));
+            assertThat(politique.categories()).containsExactly(
+                    new CategorieVue("TRACES_MESSAGES", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
+                    new CategorieVue("NOTIFICATIONS", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
+                    new CategorieVue("CONSULTATIONS_SENSIBLES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)),
+                    new CategorieVue("SEJOURS_CLOS", "CLINIQUE", true, new CategorieVue.Bornes(365, 36_500)));
+            assertThat(politique.archivage()).isEqualTo(new CategorieVue.Bornes(30, 36_500));
         });
     }
 
@@ -106,12 +111,12 @@ class CommandesRetentionTest {
     }
 
     private void definir(Map<String, Integer> durees) {
-        new DefinirDureesGestionnaire(politiques).traiter(new DefinirDureesCommande(locataire, durees, new Acteur("admin-1")));
+        new DefinirDureesGestionnaire(politiques).traiter(new DefinirDureesCommande(locataire, durees, Map.of(), new Acteur("admin-1")));
     }
 
     private PurgerGestionnaire purge() {
-        return new PurgerGestionnaire(politiques, destruction, registre, new PurgerGestionnaire.Services(RetentionFabrique.horloge(),
-                UUID::randomUUID));
+        return new PurgerGestionnaire(politiques, new PurgerGestionnaire.Operations(destruction, new ArchivageMemoire()), registre,
+                new PurgerGestionnaire.Services(RetentionFabrique.horloge(), UUID::randomUUID));
     }
 
     private List<PurgeVue> lister() {

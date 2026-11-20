@@ -3,6 +3,9 @@ package ca.vinaitsolution.pci.transmission.domaine;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Designation;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Transmission;
+import ca.vinaitsolution.pci.transmission.domaine.evenement.DonneesPatientTransmises;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.PermissionTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.StatutTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.TransmissionId;
@@ -12,6 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -131,5 +135,38 @@ class TransmissionDomaineTest {
     void doitRefuserUneDesignationSansTenant() {
         // Act & Assert
         assertThatNullPointerException().isThrownBy(() -> Designation.aucune(null));
+    }
+
+    /** ST-07 c : une charge préparée avant l'ajout du patient se relit sans patient. */
+    @Test
+    void doitLireUneChargeSansPatientCommeAbsente() {
+        // Act
+        ChargeTransmission charge = new ChargeTransmission(UUID.randomUUID(), null, PROGRAMME, Optional.empty(), LocalDate.of(2026, 11, 1), ETAT,
+                MAINTENANT);
+
+        // Assert
+        assertThat(charge.patient()).isEmpty();
+    }
+
+    @Test
+    void doitMasquerLesDonneesDuPatientTransmis() {
+        // Act
+        PatientTransmis patient = new PatientTransmis("D-1001", LocalDate.of(1949, 9, 23), "F");
+
+        // Assert
+        assertThat(patient.toString()).doesNotContain("D-1001").doesNotContain("1949").contains("***");
+    }
+
+    @Test
+    void doitExigerLeDossierDuPatientTransmis() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new PatientTransmis(null, LocalDate.of(1949, 9, 23), "F"));
+    }
+
+    @Test
+    void doitExigerLaDestinationDeLaDivulgation() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new DonneesPatientTransmises(new LocataireId(UUID.randomUUID()), UUID.randomUUID(),
+                UUID.randomUUID(), null));
     }
 }

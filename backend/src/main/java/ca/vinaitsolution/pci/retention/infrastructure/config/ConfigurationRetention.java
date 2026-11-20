@@ -10,6 +10,15 @@ import ca.vinaitsolution.pci.retention.application.requete.gestionnaire.LireDure
 import ca.vinaitsolution.pci.retention.application.requete.gestionnaire.ListerPurgesGestionnaire;
 import ca.vinaitsolution.pci.retention.domaine.port.DureesRetentionRepository;
 import ca.vinaitsolution.pci.retention.domaine.port.RegistrePurgesRepository;
+import ca.vinaitsolution.pci.retention.application.commande.gestionnaire.ApprouverDispositionGestionnaire;
+import ca.vinaitsolution.pci.retention.application.commande.gestionnaire.DemanderDispositionGestionnaire;
+import ca.vinaitsolution.pci.retention.application.port.ArchiveLecture;
+import ca.vinaitsolution.pci.retention.application.port.Archivage;
+import ca.vinaitsolution.pci.retention.application.port.DispositionLecture;
+import ca.vinaitsolution.pci.retention.application.requete.gestionnaire.ConsulterArchiveGestionnaire;
+import ca.vinaitsolution.pci.retention.application.requete.gestionnaire.ListerArchivesGestionnaire;
+import ca.vinaitsolution.pci.retention.application.requete.gestionnaire.ListerDispositionsGestionnaire;
+import ca.vinaitsolution.pci.retention.domaine.port.DispositionRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -27,9 +36,47 @@ public class ConfigurationRetention {
     }
 
     @Bean
-    PurgerGestionnaire purgerGestionnaire(DureesRetentionRepository politiques, Destruction destruction, RegistrePurgesRepository registre,
-                                          PurgerGestionnaire.Services services) {
-        return new PurgerGestionnaire(politiques, destruction, registre, services);
+    PurgerGestionnaire.Operations operationsConservation(Destruction destruction, Archivage archivage) {
+        return new PurgerGestionnaire.Operations(destruction, archivage);
+    }
+
+    @Bean
+    PurgerGestionnaire purgerGestionnaire(DureesRetentionRepository politiques, PurgerGestionnaire.Operations operations,
+                                          RegistrePurgesRepository registre, PurgerGestionnaire.Services services) {
+        return new PurgerGestionnaire(politiques, operations, registre, services);
+    }
+
+    @Bean
+    DemanderDispositionGestionnaire demanderDispositionGestionnaire(DispositionRepository dispositions, GenerateurIdentifiant generateur,
+                                                                    Horloge horloge) {
+        return new DemanderDispositionGestionnaire(dispositions, generateur, horloge);
+    }
+
+    @Bean
+    ApprouverDispositionGestionnaire.Services servicesDisposition(Horloge horloge, GenerateurIdentifiant generateur,
+                                                                  RegistrePurgesRepository registre) {
+        return new ApprouverDispositionGestionnaire.Services(horloge, generateur, registre);
+    }
+
+    @Bean
+    ApprouverDispositionGestionnaire approuverDispositionGestionnaire(DispositionRepository dispositions, DureesRetentionRepository politiques,
+                                                                      Archivage archivage, ApprouverDispositionGestionnaire.Services services) {
+        return new ApprouverDispositionGestionnaire(dispositions, politiques, archivage, services);
+    }
+
+    @Bean
+    ListerDispositionsGestionnaire listerDispositionsGestionnaire(DispositionLecture lecture) {
+        return new ListerDispositionsGestionnaire(lecture);
+    }
+
+    @Bean
+    ListerArchivesGestionnaire listerArchivesGestionnaire(ArchiveLecture lecture) {
+        return new ListerArchivesGestionnaire(lecture);
+    }
+
+    @Bean
+    ConsulterArchiveGestionnaire consulterArchiveGestionnaire(ArchiveLecture lecture) {
+        return new ConsulterArchiveGestionnaire(lecture);
     }
 
     @Bean

@@ -35,6 +35,12 @@ public class PurgeJpa {
     @Column(name = "executee_le", nullable = false)
     private Instant executeeLe;
 
+    @Column(nullable = false, updatable = false)
+    private String operation;
+
+    @Column(nullable = false, updatable = false)
+    private String acteur;
+
     /** Clé composée. */
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
@@ -46,7 +52,13 @@ public class PurgeJpa {
     protected PurgeJpa() {
     }
 
-    public PurgeJpa(Cle cle, Bilan bilan, Instant executeeLe) {
+    /** Opération consignée et son auteur (MT-08 c). */
+    public record Origine(String operation, String acteur) {
+    }
+
+    public PurgeJpa(Cle cle, Bilan bilan, Instant executeeLe, Origine origine) {
+        this.operation = origine.operation();
+        this.acteur = origine.acteur();
         this.locataireId = cle.locataireId();
         this.id = cle.id();
         this.categorie = bilan.categorie();
@@ -73,5 +85,13 @@ public class PurgeJpa {
 
     public Instant executeeLe() {
         return executeeLe;
+    }
+
+    public String operation() {
+        return operation;
+    }
+
+    public String acteur() {
+        return acteur;
     }
 }

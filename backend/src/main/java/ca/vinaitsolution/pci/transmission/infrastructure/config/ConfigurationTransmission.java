@@ -26,11 +26,15 @@ public class ConfigurationTransmission {
     }
 
     @Bean
+    DistribuerTransmissionsGestionnaire.Services servicesDistribution(Horloge horloge, PublicateurEvenements publicateur) {
+        return new DistribuerTransmissionsGestionnaire.Services(horloge, publicateur);
+    }
+
+    @Bean
     DistribuerTransmissionsGestionnaire distribuerTransmissionsGestionnaire(TransmissionRepository transmissions, CanalTransmission canal,
-                                                                            DonneesDeclarationPatient patients, Horloge horloge,
-                                                                            PublicateurEvenements publicateur) {
-        return new DistribuerTransmissionsGestionnaire(transmissions, canal, patients,
-                new DistribuerTransmissionsGestionnaire.Services(horloge, publicateur));
+                                                                            DonneesDeclarationPatient patients,
+                                                                            DistribuerTransmissionsGestionnaire.Services services) {
+        return new DistribuerTransmissionsGestionnaire(transmissions, canal, patients, services);
     }
 
     @Bean

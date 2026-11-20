@@ -68,7 +68,8 @@
     "migration": "Migration des données",
     "parametresPatients": "Paramètres des patients",
     "sejours": "Séjours",
-    "calendrierFinancier": "Calendrier financier"
+    "calendrierFinancier": "Calendrier financier",
+    "archives": "Archives"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -428,7 +429,13 @@
       "analytique.ventilation.axe-inconnu": "Choisissez un axe de ventilation proposé.",
       "analytique.ventilation.exercice-requis": "Choisissez un exercice financier.",
       "analytique.ventilation.denominateur-non-ventilable": "Seul un indicateur rapporté aux patients-jours se ventile par séjour.",
-      "analytique.ventilation.trop-de-sejours": "Trop de séjours pour ventiler sur cette période ; réduisez la période."
+      "analytique.ventilation.trop-de-sejours": "Trop de séjours pour ventiler sur cette période ; réduisez la période.",
+      "retention.disposition.non-requise": "Cette catégorie n'exige pas de disposition : ses archives échues sont détruites par la tâche planifiée.",
+      "retention.disposition.meme-personne": "La disposition doit être approuvée par une autre personne que celle qui l'a demandée.",
+      "retention.disposition.sans-archivage": "Fixez d'abord la durée d'archivage de cette catégorie.",
+      "retention.disposition.introuvable": "Demande de disposition introuvable.",
+      "retention.disposition.deja-approuvee": "Cette demande de disposition a déjà été approuvée.",
+      "retention.archive.introuvable": "Document d'archive introuvable."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1662,26 +1669,81 @@
     }
   },
   "retention": {
-    "titre": "Rétention des traces",
-    "explication": "Fixez combien de temps chaque catégorie de traces est conservée, selon la politique de gouvernance de votre organisation. Au-delà, la plateforme les détruit et le consigne.",
+    "titre": "Conservation et archivage",
+    "explication": "Fixez, par catégorie, combien de temps les données restent actives puis archivées, selon le calendrier de conservation de votre organisation. Toute opération est consignée au registre.",
     "durees": "Durées de conservation",
-    "sansDuree": "Une catégorie laissée vide n'est jamais détruite : aucune durée n'est fixée par défaut.",
+    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite : aucune durée n'est fixée par défaut.",
     "aide": "En jours, de {{minimum}} à {{maximum}}. Laissez vide pour conserver sans limite.",
     "enregistrer": "Enregistrer les durées",
     "enregistrees": "Durées enregistrées.",
     "categorie": {
       "TRACES_MESSAGES": "Traces des messages HL7 traités",
       "NOTIFICATIONS": "Notifications envoyées ou en échec",
-      "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles"
+      "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles",
+      "SEJOURS_CLOS": "Séjours clos (et leurs mouvements)"
     },
     "registre": {
-      "titre": "Registre des purges",
-      "tableau": "Purges, de la plus récente à la plus ancienne",
-      "aucune": "Aucune purge effectuée.",
+      "titre": "Registre des opérations",
+      "tableau": "Opérations, de la plus récente à la plus ancienne",
+      "aucune": "Aucune opération effectuée.",
       "executeeLe": "Effectuée le",
       "categorie": "Catégorie",
-      "avant": "Traces antérieures au",
-      "detruites": "Lignes détruites"
+      "avant": "Données antérieures au",
+      "detruites": "Volume",
+      "operation": "Opération",
+      "acteur": "Auteur",
+      "tache": "Tâche planifiée"
+    },
+    "categorieDeFamille": "{{categorie}} — {{famille}}",
+    "famille": {
+      "CLINIQUE": "données cliniques",
+      "SURVEILLANCE": "surveillance PCI",
+      "ADMINISTRATIVE": "données administratives",
+      "AUDIT": "journaux d'audit",
+      "INCONNUE": "famille inconnue"
+    },
+    "protegee": "Toujours archivée au terme de la durée active ; l'archive n'est détruite que par une disposition approuvée par une autre personne.",
+    "dureeActive": "Durée active (jours)",
+    "dureeArchivage": "Durée d'archivage (jours)",
+    "aideArchivage": "En jours, de {{minimum}} à {{maximum}}. Vide : sans archivage (destruction directe), ou archive jamais échue pour une famille protégée.",
+    "operation": {
+      "ARCHIVAGE": "Archivage",
+      "DESTRUCTION": "Destruction",
+      "DISPOSITION": "Disposition approuvée"
+    },
+    "disposition": {
+      "titre": "Dispositions",
+      "explication": "Les archives cliniques et de surveillance échues ne sont détruites qu'après la demande d'une personne et l'approbation d'une autre.",
+      "demander": "Demander la disposition — {{categorie}}",
+      "approuver": "Approuver la disposition — {{categorie}}",
+      "explicationDemande": "La demande ne détruit rien : une autre personne devra l'approuver.",
+      "explicationApprobation": "L'approbation détruit définitivement les archives échues de cette catégorie et le consigne au registre.",
+      "confirmerDemande": "Demander",
+      "confirmerApprobation": "Approuver et détruire",
+      "annuler": "Annuler",
+      "tableau": "Demandes de disposition, de la plus récente à la plus ancienne",
+      "aucune": "Aucune demande de disposition.",
+      "demandeeLe": "Demandée le",
+      "demandeePar": "Demandée par",
+      "etat": "État",
+      "actions": "Actions",
+      "enAttente": "En attente d'approbation",
+      "approuvee": "Approuvée par {{par}} le {{le}} : {{volume}} archives détruites"
+    },
+    "archive": {
+      "titre": "Archives",
+      "explication": "Données sorties des écrans courants au terme de leur durée active. Elles restent consultables jusqu'à leur disposition.",
+      "filtre": "Filtrer l'archive",
+      "toutes": "Toutes les catégories",
+      "afficher": "Afficher",
+      "tableau": "Documents archivés, du plus récent au plus ancien",
+      "aucun": "Aucun document archivé.",
+      "referenceLe": "Date de référence",
+      "archiveLe": "Archivé le",
+      "consulter": "Consulter",
+      "consulterDu": "Consulter le document du {{date}}",
+      "document": "Document archivé — {{categorie}}",
+      "contenu": "Contenu tel qu'archivé"
     }
   },
   "portabilite": {

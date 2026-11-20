@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Registre des purges du tenant, de la plus récente à la plus ancienne (MT-08 b, règle 3). */
+/** Registre des opérations de conservation du tenant, de la plus récente à la plus ancienne (MT-08 b et c, règle 3). */
 @RestController
 @RequestMapping("/api/v1/retention/purges")
 public class PurgeController {
@@ -29,7 +29,8 @@ public class PurgeController {
     @GetMapping
     public PageReponse<PurgeReponse> lister(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int taille) {
         Page<PurgeVue> lues = liste.traiter(new ListerPurgesRequete(contexte.locataireId(), new Pagination(page, taille)));
-        return new PageReponse<>(lues.elements().stream().map(vue -> new PurgeReponse(vue.id(), vue.categorie(), vue.avant(), vue.detruites(),
-                vue.executeeLe())).toList(), lues.page(), lues.taille(), lues.total(), lues.totalPages());
+        return new PageReponse<>(lues.elements().stream().map(vue -> new PurgeReponse(vue.id(), vue.cible().categorie(), vue.cible().famille(),
+                vue.cible().operation(), vue.avant(), vue.detruites(), vue.executeeLe(), vue.acteur())).toList(), lues.page(), lues.taille(),
+                lues.total(), lues.totalPages());
     }
 }
