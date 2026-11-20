@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ADMINISTRATION</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Conservation et archivage</text>
+<rect x="12" y="146" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="146" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Archives</text>
+<text x="28" y="202" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Journal</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Administration › Archives</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Archives</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Données sorties des écrans courants au terme de leur durée active ; consultables jusqu'à leur disposition approuvée.</text>
+<text x="288" y="188" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Catégorie</text>
+<rect x="288" y="196" width="300" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="298" y="222" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Séjours clos (et leurs mouvements)</text>
+<rect x="604" y="196" width="110" height="40" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="626" y="222" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Afficher</text>
+<rect x="288" y="256" width="1120" height="190" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="284" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Documents archivés, du plus récent au plus ancien</text>
+<text x="312" y="316" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Catégorie</text>
+<text x="760" y="316" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Date de référence</text>
+<text x="940" y="316" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Archivé le</text>
+<text x="1120" y="316" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Actions</text>
+<text x="312" y="352" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Séjours clos — données cliniques</text>
+<text x="760" y="352" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2024-01-20</text>
+<text x="940" y="352" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-12</text>
+<text x="1120" y="352" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Consulter</text>
+<text x="312" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Séjours clos — données cliniques</text>
+<text x="760" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2024-01-18</text>
+<text x="940" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-12</text>
+<text x="1120" y="392" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Consulter</text>
+<text x="312" y="430" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Page 1 sur 1</text>
+<text x="288" y="486" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Conservation et archivage (UI-47) : durées active et d'archivage par catégorie, sous sa famille ; section « Dispositions » :</text>
+<rect x="288" y="500" width="1120" height="170" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="528" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Dispositions</text>
+<rect x="312" y="540" width="420" height="40" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="326" y="566" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Demander la disposition — Séjours clos</text>
+<text x="312" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Demandée le</text>
+<text x="472" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Catégorie</text>
+<text x="720" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Demandée par</text>
+<text x="900" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">État</text>
+<text x="1180" y="606" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Actions</text>
+<text x="312" y="642" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-19</text>
+<text x="472" y="642" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Séjours clos</text>
+<text x="720" y="642" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">archiviste-1</text>
+<text x="900" y="642" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">En attente d'approbation</text>
+<text x="1180" y="642" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Approuver</text>
+<text x="288" y="700" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Une autre personne approuve : les archives échues sont détruites et l'opération figure au registre (famille, opération, auteur).</text>
+</svg>

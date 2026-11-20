@@ -1702,7 +1702,7 @@
       "AUDIT": "journaux d'audit",
       "INCONNUE": "famille inconnue"
     },
-    "protegee": "Toujours archivée au terme de la durée active ; l'archive n'est détruite que par une disposition approuvée par une autre personne.",
+    "protegee": "Toujours archivée au terme de la durée active ; l'archive n'est détruite que par une disposition approuvée par une autre personne. Les taux et les patients-jours ne tiennent plus compte des données archivées : choisissez une durée active qui couvre vos périodes d'analyse.",
     "dureeActive": "Durée active (jours)",
     "dureeArchivage": "Durée d'archivage (jours)",
     "aideArchivage": "En jours, de {{minimum}} à {{maximum}}. Vide : sans archivage (destruction directe), ou archive jamais échue pour une famille protégée.",

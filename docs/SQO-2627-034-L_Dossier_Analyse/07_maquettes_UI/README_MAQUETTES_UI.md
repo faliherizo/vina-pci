@@ -449,6 +449,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-63 Calendrier financier (`/administration/calendrier-financier`, menu Configuration PCI) : exercices, modale de définition (proposition 13 périodes ou 12 mois, correction, refus de la première période non contiguë) ; ventilation par spécialité, médecin ou période financière dans les rapports (UI-11) | `svg/UI-63_calendrier_financier.svg` | A.1.5, A.1.8, A.7.1, A.7.2 | `PageCalendrierFinancier`, `ModaleExercice`, `SectionTaux`, `TableauTauxVentiles` |
 
+## Écran UI-64 — archives et dispositions (MT-08 c, 20 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-64 Archives (`/administration/archives`, `retention.archives.lire`) : documents archivés filtrés par catégorie, contenu en lecture seule ; dans UI-47, durées active et d'archivage par famille, demandes de disposition approuvées par une autre personne, registre avec opération et auteur | `svg/UI-64_archives_et_dispositions.svg` | A-4, ENF-023, B.9.3 | `PageArchives`, `ModaleArchive`, `SectionDispositions`, `ModaleConfirmationDisposition`, `DureesConservation` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -496,4 +502,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-63 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-64 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

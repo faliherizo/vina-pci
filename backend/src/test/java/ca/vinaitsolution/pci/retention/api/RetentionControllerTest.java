@@ -16,6 +16,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -130,6 +131,26 @@ class RetentionControllerTest extends IntegrationPostgres {
                 .content("{\"categorie\": \"NOTIFICATIONS\"}")).andExpect(status().isUnprocessableContent());
         mvc.perform(post(DISPOSITIONS + "/" + UUID.randomUUID() + "/approbation").header(HttpHeaders.AUTHORIZATION, approbatrice))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitListerEtConsulterUnSejourArchive() throws Exception {
+        // Arrange
+        envoyer(administrateur, "{\"durees\": {\"SEJOURS_CLOS\": 365}}").andExpect(status().isNoContent());
+        proprietaire().sql("INSERT INTO parcours.sejour (locataire_id, id, patient_id, installation_id, numero_visite, admis_le, sorti_le) "
+                + "VALUES (?, ?, ?, ?, 'V-ARCH', now() - interval '800 days', now() - interval '790 days')")
+                .params(locataire, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()).update();
+        transaction.executeWithoutResult(etat -> purge.traiter(new PurgerCommande(new LocataireId(locataire))));
+        String document = JsonPath.read(lire(approbatrice, "/api/v1/retention/archives?categorie=SEJOURS_CLOS").andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.elements[0].famille").value("CLINIQUE"))
+                .andReturn().getResponse().getContentAsString(), "$.elements[0].id");
+
+        // Act
+        ResultActions reponse = lire(approbatrice, "/api/v1/retention/archives/" + document);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.document.categorie").value("SEJOURS_CLOS"))
+                .andExpect(jsonPath("$.contenu").value(containsString("V-ARCH")));
     }
 
     @Test

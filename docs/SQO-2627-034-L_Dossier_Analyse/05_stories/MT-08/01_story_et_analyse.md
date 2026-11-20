@@ -168,3 +168,27 @@ opération. Le calendrier lui-même n'est pas transmis (Q-53) : les durées rest
 - **Disposition** : `POST /api/v1/retention/dispositions` (catégorie) puis approbation `POST …/{id}/approbation` par une autre personne
   (`retention.administrer`) ; l'approbation exécute la destruction des archives échues de la catégorie et la consigne.
 - **Registre** : opération (`ARCHIVAGE`, `DESTRUCTION`, `DISPOSITION`), famille et acteur (`tache-planifiee` ou sujet) ajoutés.
+
+## Bilan MT-08 c (20 novembre 2026, version de base, ADR 0031)
+- `retention` : familles (`FamilleConservation`, protégée = clinique, surveillance), nouvelle catégorie `SEJOURS_CLOS` (clinique),
+  durées d'archivage (colonne `archivages`), tâche planifiée qui archive (famille protégée ou durée d'archivage fixée) ou détruit, puis
+  détruit les archives administratives et d'audit échues ; demande de disposition et approbation par une autre personne
+  (`Disposition`, refus du demandeur, approbation unique, destruction par lots bornés) ; registre étendu (opération, acteur).
+- Base de données : schéma `archive` (`archive.document`, JSONB, RLS forcée, lecture seule pour le rôle applicatif), fonctions
+  `retention.archiver` et `retention.disposer` (liste blanche, tenant de la transaction, lot borné, `SECURITY DEFINER`), table
+  `retention.disposition` (approbateur différent du demandeur, contrainte en base).
+- API : `GET|POST /api/v1/retention/dispositions`, `POST …/{id}/approbation`, `GET /api/v1/retention/archives[/{id}]`
+  (`retention.archives.lire`, nouvelle permission) ; politique avec `archivages` et familles.
+- Client : durées par famille (UI-47), section « Dispositions » avec confirmations en modale, registre avec opération et auteur, page
+  « Archives » (UI-64) avec contenu en lecture seule.
+- Écarts assumés : catégories surveillance (cas, éclosions closes) et résultats de laboratoire reportées (calendrier Q-53 ; une branche
+  de fonction chacune) ; consultation d'une archive non consignée au journal de consultation (le contenu n'expose aucune valeur
+  d'identifiant ; à décider avec Q-53) ; aucune restauration d'archive ; les statistiques ne voient plus les séjours archivés (durée
+  active à choisir en conséquence, rappelée à l'écran).
+
+| Porte (MT-08 c) | Résultat |
+|---|---|
+| Backend `verify` | **Vert** : 2 741 tests, 0 échec ; couverture agrégée 99,96 % lignes, 97,34 % branches ; seuils par classe et 100 % domaine tenus ; OpenAPI régénéré |
+| Frontend `verifier` | **Vert** : 819 tests ; 100 % lignes, 98,76 % branches ; seuils par fichier atteints |
+| E2E `mt08b-retention`, `mt08c-archivage`, `ecrans` (quatre largeurs, un seul travailleur) | **156/156** (154 au premier passage, 2 dépassements de délai d'axe-core à 1 680 px rejoués verts ; poste saturé par d'autres projets, charge moyenne > 500) |
+| Suite E2E complète, PIT, Stryker, JMeter | **Non exécutés** (cadence : nuit ou fin de semaine) |

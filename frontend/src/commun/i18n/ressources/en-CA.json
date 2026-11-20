@@ -1702,7 +1702,7 @@
       "AUDIT": "audit logs",
       "INCONNUE": "unknown family"
     },
-    "protegee": "Always archived at the end of the active period; the archive is destroyed only through a disposition approved by another person.",
+    "protegee": "Always archived at the end of the active period; the archive is destroyed only through a disposition approved by another person. Rates and patient-days no longer include archived data: choose an active period that covers your analysis periods.",
     "dureeActive": "Active period (days)",
     "dureeArchivage": "Archiving period (days)",
     "aideArchivage": "In days, from {{minimum}} to {{maximum}}. Empty: no archiving (direct destruction), or archive never expires for a protected family.",
