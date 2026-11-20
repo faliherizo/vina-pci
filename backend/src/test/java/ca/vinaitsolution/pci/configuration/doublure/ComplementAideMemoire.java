@@ -35,6 +35,11 @@ public final class ComplementAideMemoire implements ComplementAideRepository {
     }
 
     @Override
+    public int nombre(LocataireId locataire) {
+        return (int) complements.keySet().stream().filter(cle -> cle.locataire().equals(locataire)).count();
+    }
+
+    @Override
     public List<ComplementAide> lister(LocataireId locataire) {
         return complements.values().stream().filter(complement -> complement.locataire().equals(locataire))
                 .sorted(Comparator.comparing(complement -> complement.cle().valeur())).limit(MAXIMUM).toList();

@@ -33,3 +33,13 @@ export interface TypeIdentifiantDto {
 export interface IdentifiantCreeDto {
   readonly id: string;
 }
+
+export interface EcouteurDto {
+  readonly connecteur: string;
+  readonly port: number;
+  readonly chiffre: boolean;
+  readonly mutuel: boolean;
+  readonly aLEcoute: boolean;
+  readonly connexionsActives: number;
+  readonly dernierMessage?: string | null;
+}

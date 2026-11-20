@@ -50,6 +50,8 @@ describe("aide (MT-11)", () => {
     ["http://intranet.exemple.ca", false],
     ["javascript:alert(1)", false],
     ["//hote.exemple.ca/chemin", false],
+    ["/\\hote.exemple.ca", false],
+    ["https://intranet.exemple.ca\\@hote.exemple.ca", false],
     ["https://", false],
     ["https://hote avec espace", false],
     ["/chemin avec espace", false],

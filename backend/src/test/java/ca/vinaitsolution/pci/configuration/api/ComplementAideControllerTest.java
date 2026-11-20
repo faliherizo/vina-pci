@@ -30,7 +30,7 @@ class ComplementAideControllerTest extends IntegrationPostgres {
     private final String conseillere = Jetons.porteur(locataire, "surveillance.lire");
 
     @Test
-    void doitMontrerAToutesLesSessionsLeComplementDefiniEtLeJournaliser() throws Exception {
+    void doitMontrerAToutesLesSessionsLeComplementDefini() throws Exception {
         // Arrange
         definir(administratrice, "cas", COMPLEMENT).andExpect(status().isNoContent());
 
@@ -41,9 +41,55 @@ class ComplementAideControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.cle").value("cas"))
                 .andExpect(jsonPath("$.blocs['fr-CA'][0].texte").value("Joindre l'équipe PCI au poste 1234."))
                 .andExpect(jsonPath("$.blocs['fr-CA'][1].adresse").value("/aide"));
-        lire(administratrice, AIDES).andExpect(jsonPath("$", hasSize(1)));
-        lire(administratrice, "/api/v1/audit/configuration?famille=configuration.aide").andExpect(jsonPath("$.total").value(1));
-        lire(Jetons.porteur(UUID.randomUUID(), "surveillance.lire"), AIDES + "/cas").andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitListerLesComplementsALAdministration() throws Exception {
+        // Arrange
+        definir(administratrice, "cas", COMPLEMENT).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = lire(administratrice, AIDES);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].cle").value("cas"));
+    }
+
+    @Test
+    void doitJournaliserLaDefinitionCommeConfiguration() throws Exception {
+        // Arrange
+        definir(administratrice, "cas", COMPLEMENT).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = lire(administratrice, "/api/v1/audit/configuration?famille=configuration.aide");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test
+    void neDoitPasMontrerLeComplementAUnAutreTenant() throws Exception {
+        // Arrange
+        definir(administratrice, "cas", COMPLEMENT).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), "surveillance.lire"), AIDES + "/cas");
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void neDoitPasLaisserUnAutreTenantRetirerLeComplement() throws Exception {
+        // Arrange
+        definir(administratrice, "cas", COMPLEMENT).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = retirer(Jetons.porteur(UUID.randomUUID(), "configuration.administrer"), "cas");
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+        lire(conseillere, AIDES + "/cas").andExpect(status().isOk());
     }
 
     @Test
@@ -58,33 +104,61 @@ class ComplementAideControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitReserverLEcritureEtLaListeALAdministration() throws Exception {
+    void doitReserverLaDefinitionALAdministration() throws Exception {
         // Act
         ResultActions reponse = definir(conseillere, "cas", COMPLEMENT);
 
         // Assert
         reponse.andExpect(status().isForbidden());
-        lire(conseillere, AIDES).andExpect(status().isForbidden());
-        mvc.perform(post(AIDES + "/cas/retrait").header(HttpHeaders.AUTHORIZATION, conseillere)).andExpect(status().isForbidden());
     }
 
     @Test
-    void doitRetirerUnComplementPuisRefuserUnSecondRetrait() throws Exception {
+    void doitReserverLaListeALAdministration() throws Exception {
+        // Act
+        ResultActions reponse = lire(conseillere, AIDES);
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitReserverLeRetraitALAdministration() throws Exception {
+        // Act
+        ResultActions reponse = retirer(conseillere, "cas");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRetirerUnComplement() throws Exception {
         // Arrange
         definir(administratrice, "sejours", COMPLEMENT).andExpect(status().isNoContent());
 
         // Act
-        ResultActions reponse = mvc.perform(post(AIDES + "/sejours/retrait").header(HttpHeaders.AUTHORIZATION, administratrice));
+        ResultActions reponse = retirer(administratrice, "sejours");
 
         // Assert
         reponse.andExpect(status().isNoContent());
         lire(conseillere, AIDES + "/sejours").andExpect(status().isNotFound());
-        mvc.perform(post(AIDES + "/sejours/retrait").header(HttpHeaders.AUTHORIZATION, administratrice)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitRefuserLeRetraitDUnComplementAbsent() throws Exception {
+        // Act
+        ResultActions reponse = retirer(administratrice, "sejours");
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
     }
 
     private ResultActions definir(String jeton, String cle, String corps) throws Exception {
         return mvc.perform(post(AIDES + "/" + cle).header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
                 .content(corps));
+    }
+
+    private ResultActions retirer(String jeton, String cle) throws Exception {
+        return mvc.perform(post(AIDES + "/" + cle + "/retrait").header(HttpHeaders.AUTHORIZATION, jeton));
     }
 
     private ResultActions lire(String jeton, String chemin) throws Exception {

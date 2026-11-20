@@ -11,4 +11,6 @@ import java.util.UUID;
 public interface ComplementAideDepot extends JpaRepository<ComplementAideJpa, ComplementAideJpa.Cle> {
 
     List<ComplementAideJpa> findByLocataireIdOrderByCleEcranAsc(UUID locataireId, Pageable borne);
+
+    long countByLocataireId(UUID locataireId);
 }

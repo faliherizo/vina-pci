@@ -165,4 +165,19 @@ describe("page « Aides de l'organisation » (MT-11, règles 4 à 6, UI-66)", ()
     // Assert
     expect(await within(screen.getByRole("dialog")).findByRole("alert")).toBeInTheDocument();
   });
+
+  it("ne propose pour un nouveau complément que les écrans qui n'en ont pas encore", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { configuration: avecComplements(BILINGUE) });
+    await screen.findByRole("rowheader", { name: "Registre des cas" });
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Ajouter un complément" }));
+
+    // Assert
+    const choix = within(screen.getByRole("dialog")).getByLabelText("Écran");
+    expect(within(choix).queryByRole("option", { name: "Registre des cas" })).not.toBeInTheDocument();
+    expect(within(choix).getByRole("option", { name: "Patients" })).toBeInTheDocument();
+  });
 });

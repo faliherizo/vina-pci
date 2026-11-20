@@ -4,8 +4,28 @@
   "consigneDemonstration": "Joindre l'équipe PCI au poste 1234 avant de confirmer un cas de C. difficile.",
   "recherche": "registre",
   "ajout": {
-    "cle": "patients",
-    "ecran": "Patients",
+    "parLargeur": {
+      "largeur-390": {
+        "cle": "patients",
+        "ecran": "Patients"
+      },
+      "largeur-768": {
+        "cle": "sejours",
+        "ecran": "Séjours"
+      },
+      "largeur-1280": {
+        "cle": "alertes",
+        "ecran": "Alertes porteurs"
+      },
+      "largeur-1680": {
+        "cle": "eclosions",
+        "ecran": "Éclosions"
+      }
+    },
+    "refus": {
+      "cle": "rapports",
+      "ecran": "Rapports et analyses"
+    },
     "texte": "Vérifier l'identité du patient avec deux identifiants avant toute consultation.",
     "libelleLien": "Procédure d'identification",
     "lienInvalide": "http://intranet.exemple.ca/identification",

@@ -22,12 +22,24 @@ for (const ecran of ECRANS.filter((candidat) => candidat.estAvecAide)) {
   test(`${ecran.nom} : aide de l'écran conforme, modale ouverte`, async ({ page }) => {
     // Arrange
     await page.goto(ecran.chemin);
-    const bouton = page.getByRole("button", { name: /^Aide sur l'écran / });
-    await bouton.click();
+
+    // Act
+    await page.getByRole("button", { name: /^Aide sur l'écran / }).click();
+
+    // Assert
     const modale = page.getByRole("dialog", { name: /^Aide — / });
     await expect(modale.getByRole("heading", { name: "À quoi sert cet écran" })).toBeVisible();
     await expect(modale.getByRole("listitem").first()).toBeVisible();
     await verifierConformite(page);
+  });
+
+  test(`${ecran.nom} : Échap ferme l'aide et rend le focus au bouton`, async ({ page }) => {
+    // Arrange
+    await page.goto(ecran.chemin);
+    const bouton = page.getByRole("button", { name: /^Aide sur l'écran / });
+    await bouton.click();
+    const modale = page.getByRole("dialog", { name: /^Aide — / });
+    await modale.waitFor();
 
     // Act
     await page.keyboard.press("Escape");

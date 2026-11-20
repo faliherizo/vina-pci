@@ -4,8 +4,8 @@ import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfigura
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.configuration.application.commande.DefinirComplementAideCommande;
-import ca.vinaitsolution.pci.configuration.application.mappeur.ComplementAideVueMappeur;
 import ca.vinaitsolution.pci.configuration.domaine.entite.ComplementAide;
+import ca.vinaitsolution.pci.configuration.domaine.exception.TropDeComplementsAide;
 import ca.vinaitsolution.pci.configuration.domaine.port.ComplementAideRepository;
 import ca.vinaitsolution.pci.configuration.domaine.valeur.BlocAide;
 import ca.vinaitsolution.pci.configuration.domaine.valeur.CleEcran;
@@ -17,7 +17,8 @@ import java.util.Map;
 
 /**
  * Définit le complément d'aide d'un écran (MT-11, règles 4 à 6) : blocs typés, liens sûrs, fr-CA requis ; création ou remplacement,
- * journalisé comme configuration (ADR 0013). Une clé qu'aucun écran n'emploie est admise : le complément y reste sans effet.
+ * journalisé comme configuration (ADR 0013). Une clé qu'aucun écran n'emploie est admise : le complément y reste sans effet ; au plus
+ * {@link ComplementAideRepository#MAXIMUM} écrans par tenant.
  */
 public class DefinirComplementAideGestionnaire {
 
@@ -38,7 +39,17 @@ public class DefinirComplementAideGestionnaire {
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
         }
-        complements.enregistrer(new ComplementAide(commande.locataire(), cle, blocs));
+        ComplementAide complement = new ComplementAide(commande.locataire(), cle, blocs);
+        exigerUnePlace(complement);
+        complements.enregistrer(complement);
+    }
+
+    /** Un nouvel écran n'est admis que sous la borne du tenant (OWASP API4) ; un remplacement l'est toujours. */
+    private void exigerUnePlace(ComplementAide complement) {
+        if (complements.charger(complement.locataire(), complement.cle()).isEmpty()
+                && complements.nombre(complement.locataire()) >= ComplementAideRepository.MAXIMUM) {
+            throw new TropDeComplementsAide();
+        }
     }
 
     private static List<BlocAide> blocs(String langue, List<DefinirComplementAideCommande.SaisieBloc> saisies, List<ErreurChamp> erreurs) {
@@ -46,9 +57,9 @@ public class DefinirComplementAideGestionnaire {
         for (int rang = 0; rang < saisies.size(); rang++) {
             DefinirComplementAideCommande.SaisieBloc saisie = saisies.get(rang);
             String type = saisie.type().orElse("");
-            if (ComplementAideVueMappeur.PARAGRAPHE.equals(type)) {
+            if (BlocAide.PARAGRAPHE.equals(type)) {
                 blocs.add(new BlocAide.Paragraphe(saisie.texte().orElse("")));
-            } else if (ComplementAideVueMappeur.LIEN.equals(type)) {
+            } else if (BlocAide.LIEN.equals(type)) {
                 blocs.add(new BlocAide.Lien(saisie.libelle().orElse(""), saisie.adresse().orElse("")));
             } else {
                 erreurs.add(new ErreurChamp("blocs." + langue + "[" + rang + "].type", TYPE_INCONNU));

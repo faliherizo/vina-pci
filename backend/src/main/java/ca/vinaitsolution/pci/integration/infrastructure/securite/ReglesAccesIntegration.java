@@ -29,7 +29,7 @@ public class ReglesAccesIntegration implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, CHEMIN + "/connecteurs", CHEMIN + "/exceptions").hasAuthority(LIRE)
+        autorisations.requestMatchers(HttpMethod.GET, CHEMIN + "/connecteurs", CHEMIN + "/exceptions", CHEMIN + "/ecouteurs").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs", CHEMIN + "/connecteurs/*/desactivation",
                         CHEMIN + "/connecteurs/*/reactivation").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/messages").hasAuthority(RECEVOIR)

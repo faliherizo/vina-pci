@@ -1,0 +1,19 @@
+{
+  "_description": "Profils des scénarios BDD : rôles PCI du devis (licences par rôle) et leurs permissions. Chaque profil reçoit un rôle portant exactement ces permissions dans le tenant du scénario (MT-07 : permissions résolues côté serveur).",
+  "conseillère PCI": ["surveillance.lire", "surveillance.declarer", "surveillance.valider", "patient.lire", "patient.creer", "parcours.lire",
+    "alerte.lire", "alerte.accuser", "alerte.gerer", "eclosion.lire", "eclosion.gerer", "exposition.lire", "exposition.gerer",
+    "precaution.lire", "precaution.gerer", "analytique.lire", "laboratoire.lire", "evenement.lire", "evenement.saisir", "referentiel.lire",
+    "organisation.lire", "integration.lire"],
+  "pilote": ["surveillance.lire", "surveillance.administrer", "surveillance.declarer", "surveillance.valider", "patient.lire", "patient.creer",
+    "patient.identifiant.demasquer", "parcours.lire", "alerte.lire", "alerte.administrer", "eclosion.lire", "eclosion.administrer",
+    "exposition.lire", "exposition.administrer", "precaution.lire", "precaution.administrer", "analytique.lire", "analytique.administrer",
+    "laboratoire.lire", "laboratoire.administrer", "referentiel.lire", "referentiel.administrer", "organisation.lire",
+    "organisation.administrer", "integration.lire", "integration.administrer", "integration.migrer", "identite.lire", "identite.administrer",
+    "configuration.administrer", "audit.configuration.lire", "audit.configuration.exporter", "audit.consultations.lire",
+    "audit.preuves.exporter", "notification.administrer", "retention.administrer", "retention.archives.lire", "portabilite.exporter",
+    "securite.evenements.gerer", "transmission.administrer", "evenement.lire"],
+  "approbatrice": ["surveillance.lire", "surveillance.approuver", "configuration.formulaire.publier", "referentiel.lire"],
+  "microbiologiste": ["laboratoire.lire", "surveillance.lire", "analytique.lire", "patient.lire"],
+  "gestionnaire": ["analytique.lire", "surveillance.lire", "eclosion.lire"],
+  "moteur d'interface": ["integration.recevoir"]
+}

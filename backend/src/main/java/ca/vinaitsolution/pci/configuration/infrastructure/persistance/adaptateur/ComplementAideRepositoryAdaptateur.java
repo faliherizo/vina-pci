@@ -59,6 +59,13 @@ public class ComplementAideRepositoryAdaptateur implements ComplementAideReposit
 
     @Override
     @Transactional(readOnly = true)
+    public int nombre(LocataireId locataire) {
+        portee.appliquer(locataire);
+        return Math.toIntExact(depot.countByLocataireId(locataire.valeur()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<ComplementAide> lister(LocataireId locataire) {
         portee.appliquer(locataire);
         return depot.findByLocataireIdOrderByCleEcranAsc(locataire.valeur(), PageRequest.of(0, MAXIMUM)).stream()

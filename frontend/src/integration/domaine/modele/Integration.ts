@@ -72,3 +72,15 @@ export interface PageLots {
   readonly totalPages: number;
   readonly total: number;
 }
+
+/** Écouteur MLLP d'un connecteur (ST-15, règle 11) : déclaré par l'exploitant, consulté en lecture seule. */
+export interface Ecouteur {
+  readonly connecteur: string;
+  readonly port: number;
+  readonly estChiffre: boolean;
+  readonly estMutuel: boolean;
+  readonly estALEcoute: boolean;
+  readonly connexionsActives: number;
+  /** Dernier message reçu depuis le démarrage ; null s'il n'y en a pas eu. */
+  readonly dernierMessage: string | null;
+}

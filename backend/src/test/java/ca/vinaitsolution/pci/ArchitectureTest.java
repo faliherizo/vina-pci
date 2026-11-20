@@ -94,6 +94,14 @@ class ArchitectureTest {
             .should().beAnnotatedWith(DescribedPredicate.describe("une annotation de cadriciel",
                     annotation -> CADRICIELS.stream().anyMatch(annotation.getRawType().getPackageName()::startsWith)));
 
+    // Règle 6 ter — les sockets et le TLS du JDK restent confinés au transport MLLP (ST-15, ADR 0030) : aucun autre code n'ouvre de port.
+    @ArchTest
+    static final ArchRule socketsConfinesAuTransportMllp = noClasses().that()
+            .resideOutsideOfPackage(RACINE + ".integration.infrastructure.mllp..")
+            .should().dependOnClassesThat().resideInAPackage("javax.net..")
+            .orShould().dependOnClassesThat().haveFullyQualifiedName("java.net.Socket")
+            .orShould().dependOnClassesThat().haveFullyQualifiedName("java.net.ServerSocket");
+
     // Règle 7 — horloge et aléatoire injectés : ni now() ni randomUUID() hors des adaptateurs communs.
     @ArchTest
     static final ArchRule tempsEtAleatoireInjectes = noClasses().that()

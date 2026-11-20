@@ -93,14 +93,54 @@ organisation (procédure locale, personne à joindre).
 - Démonstration : un complément d'exemple sur le registre des cas et la page « Contacts du patient ».
 
 ## Tests
-- Client : `BoutonAide`, `ModaleAide` (contenu, absence de complément, repli `lang`), `PageAide` (filtre des permissions),
-  `validerLienAide`, cas d'utilisation, passerelle HTTP ; `aides.test.ts` (couverture, parité) ; seuils `perFile`.
+- Client : `BoutonAide`, `ModaleAide` (contenu, absence de complément, repli `lang` : CA-6), `PageAide` (filtre des permissions),
+  règle `estLienSur` (`aide.test.ts`), cas d'utilisation, passerelle HTTP ; `src/test/aidesDesEcrans.test.ts` (couverture des
+  aides, CA-3) ; seuils `perFile`.
 - Serveur : unitaires `AdresseLien`, `BlocAide`, `ComplementAide` ; contrat `ComplementAideRepository` (doublure et PostgreSQL) ;
   intégration API (CA-4, CA-5, droits, isolation CA-T, journal de configuration).
-- E2E : `mt11-aide.spec.ts` (CA-1, CA-4, CA-6) ; `ecrans.spec.ts` étendu : pour **chaque** écran, ouverture de l'aide puis axe-core
+- E2E : `mt11-aide.spec.ts` (CA-4, CA-5, modales d'ajout, de modification et de retrait conformes) ; CA-6 l'est en test du
+  client (`BoutonAide.test.tsx`) ; `ecrans.spec.ts` étendu : pour **chaque** écran, ouverture de l'aide puis axe-core
   modale ouverte, aucune superposition hors de la modale, focus rendu au bouton (CA-2) — un écran ajouté à `ecrans.json` reçoit ce
   contrôle sans code de plus.
 
 ## Questions client
 Aucune bloquante. À confirmer en démonstration : niveau de détail attendu de l'aide (B.1.16 ne le précise pas) et lien avec la
 documentation exigée en B.3 (guide d'utilisation, aide-mémoire imprimable).
+
+## Bilan MT-11 (20 novembre 2026)
+- Aide de l'éditeur : `aide.<cle>.{titre, objet, etapes[], notions[]}` en fr-CA et en-CA pour toutes les routes ; le test
+  `src/test/aidesDesEcrans.test.ts` croise `routes.tsx` et les deux ressources et nomme l'écran sans aide (CA-3).
+- Bouton « Aide » du bandeau (`BoutonAide`, clé `handle.aide` à défaut de la vue), modale native ; page « Aide » (UI-65) limitée aux
+  écrans du menu permis, même filtre que la navigation (CA-7) ; « Aides de l'organisation » (UI-66, `configuration.administrer`).
+- Écarts de conception, consignés dans l'ADR 0029 (accepté) : composants du module client `configuration` plutôt que `commun` ;
+  écritures en `POST …/aides/{cle}` et `POST …/aides/{cle}/retrait` (le client HTTP commun n'a ni `PUT` ni `DELETE`) ; validation
+  des liens portée par la valeur `BlocAide.Lien` (pas de valeur `AdresseLien` séparée).
+- Serveur : agrégat `ComplementAide` (Spring Data JPA, RLS forcée, unicité `(locataire_id, cle_ecran)`), Liquibase
+  `configuration:003-complement-aide`, démonstration `demo-001-complement-aide` (registre des cas) ; écritures au journal de
+  configuration ; lecture permise à toute session du tenant, jamais demandée depuis la console de la plateforme.
+- Le formulaire du complément relit les blocs à chaque saisie (`onChange` du formulaire) : un ajout ou un retrait de bloc ne perd
+  rien, sans référence au DOM.
+- Portes : backend `verify` vert (2 804 tests, 99,94 % lignes / 97,39 % branches, JaCoCo par classe, ArchUnit, Checkstyle, OpenAPI
+  régénéré) ; frontend `verifier` vert (862 tests, 100 % lignes / 98,8 % branches, seuils par fichier) ; E2E `mt11-aide` et `ecrans`
+  verts aux 4 largeurs (312 réussis), `ecrans` ouvrant désormais l'aide de chaque écran sous session, axe-core modale ouverte, Échap
+  rendant le focus au bouton (CA-2).
+- Non exécutés (cadence) : PIT/Stryker, suite E2E complète, tir JMeter.
+
+### Corrections après la revue d'architecture (20 novembre 2026)
+- **Bloquant corrigé** : un chemin `/\hote` passait la règle des liens sûrs (le navigateur lit `\` comme `/`, norme WHATWG URL) ;
+  toute barre oblique inverse est désormais refusée, au serveur (`BlocAide.Lien`) comme au client (`estLienSur`), cas ajoutés aux tests.
+- Le client n'affiche un lien que si `estLienSur` l'admet (sinon le libellé en texte) ; un lien externe annonce le nouvel onglet dans
+  son nom accessible (G201).
+- Borne de 200 écrans appliquée à l'écriture (`TropDeComplementsAide`, code `configuration.aide.trop-de-complements`, fr et en) ;
+  un remplacement reste toujours admis ; port `nombre`, contrat étendu (comptage, retrait refusé dans un autre tenant).
+- Tests du contrôleur scindés : un comportement par test (lecture, liste, journal, isolation en lecture et en écriture, refus 403 par
+  route, retrait) ; noms de types de bloc portés par le domaine (`BlocAide.PARAGRAPHE`/`LIEN`), plus par le mappeur de vues ; type
+  stocké inconnu signalé (`IllegalStateException`), plus deviné ; conversion vue → DTO dans `ComplementAideMappeur`.
+- La liste « Écran » d'un nouveau complément exclut les écrans qui en ont déjà un (aucun remplacement à l'insu).
+- E2E restructurés en AAA strict (une action par test) ; modales de modification et de retrait contrôlées par axe-core ; écran
+  d'ajout distinct par largeur, remis à zéro par l'API en préparation (les largeurs tournent en parallèle).
+- Plan JMeter `perf/plans/mt11.jmx` et `perf/donnees/mt11-aides.csv` (générateurs mis à jour) ; tir non exécuté (cadence).
+- Écart maintenu : `BoutonAide` porte sa propre modale, car la règle ESLint `boundaries` interdit à un composant d'importer une modale.
+- Portes après corrections : backend `verify` vert (2 845 tests, 99,94 % / 97,41 %) ; frontend `verifier` vert (865 tests, 100 % /
+  98,8 %) ; E2E `mt11-aide` et `ecrans` aux 4 largeurs : 472 tests, 466 réussis au premier tir et les 6 dépassements de délai (charge
+  machine ~470) réussis au rejeu.

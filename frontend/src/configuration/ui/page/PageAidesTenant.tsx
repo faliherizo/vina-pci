@@ -55,11 +55,14 @@ function TableauComplements({ complements, cles, onModifier, onRetirer }: { read
   );
 }
 
-/** Modale ouverte : nouveau complément, modification, ou confirmation de retrait. */
-function Modales({ edite, retire, cles, onFermer }: { readonly edite: ComplementAide | "nouveau" | null;
-  readonly retire: ComplementAide | null; readonly cles: readonly string[]; readonly onFermer: () => void }) {
+/** Modale ouverte : nouveau complément (écrans sans complément seulement : rien n'est remplacé à l'insu), modification, ou retrait. */
+function Modales({ edite, retire, cles, existants, onFermer }: { readonly edite: ComplementAide | "nouveau" | null;
+  readonly retire: ComplementAide | null; readonly cles: readonly string[]; readonly existants: readonly ComplementAide[];
+  readonly onFermer: () => void }) {
   const { t } = useTranslation();
-  if (edite === "nouveau") return <ModaleComplementAide cles={cles} onFermer={onFermer} />;
+  if (edite === "nouveau") {
+    return <ModaleComplementAide cles={cles.filter((cle) => !existants.some((complement) => complement.cle === cle))} onFermer={onFermer} />;
+  }
   if (edite !== null) return <ModaleComplementAide complement={edite} cles={cles} onFermer={onFermer} />;
   if (retire === null) return null;
   return <ModaleRetrait cle={retire.cle} titre={cles.includes(retire.cle) ? t(`aide.${retire.cle}.titre`) : retire.cle} onFermer={onFermer} />;
@@ -84,7 +87,7 @@ export function PageAidesTenant({ cles }: { readonly cles: readonly string[] }) 
       {complements.data !== undefined && complements.data.length > 0 && (
         <TableauComplements complements={complements.data} cles={cles} onModifier={setEdite} onRetirer={setRetire} />
       )}
-      <Modales edite={edite} retire={retire} cles={cles} onFermer={() => { setEdite(null); setRetire(null); }} />
+      <Modales edite={edite} retire={retire} cles={cles} existants={complements.data ?? []} onFermer={() => { setEdite(null); setRetire(null); }} />
     </main>
   );
 }

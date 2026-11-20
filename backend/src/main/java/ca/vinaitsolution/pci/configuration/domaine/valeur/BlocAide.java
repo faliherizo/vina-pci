@@ -10,12 +10,22 @@ public sealed interface BlocAide permits BlocAide.Paragraphe, BlocAide.Lien {
 
     int TEXTE_MAXIMAL = 2000;
     int LIBELLE_MAXIMAL = 120;
+    /** Noms de type d'un bloc, communs à la saisie, à la vue et au stockage. */
+    String PARAGRAPHE = "PARAGRAPHE";
+    String LIEN = "LIEN";
+
+    String type();
 
     /** Paragraphe de texte brut. */
     record Paragraphe(String texte) implements BlocAide {
 
         public Paragraphe {
             Objects.requireNonNull(texte, "texte");
+        }
+
+        @Override
+        public String type() {
+            return PARAGRAPHE;
         }
 
         public boolean estValide() {
@@ -31,13 +41,21 @@ public sealed interface BlocAide permits BlocAide.Paragraphe, BlocAide.Lien {
             Objects.requireNonNull(adresse, "adresse");
         }
 
+        @Override
+        public String type() {
+            return LIEN;
+        }
+
         public boolean aUnLibelleValide() {
             return !libelle.isBlank() && libelle.length() <= LIBELLE_MAXIMAL;
         }
 
-        /** Seuls {@code https://hôte…} et un chemin interne {@code /…} (pas {@code //}, qui changerait d'hôte) sont admis. */
+        /**
+         * Seuls {@code https://hôte…} et un chemin interne {@code /…} sont admis ; ni {@code //} ni barre oblique inverse, que le
+         * navigateur lit comme {@code /} (norme WHATWG URL) : {@code /\hote} changerait d'hôte.
+         */
         public boolean aUneAdresseSure() {
-            return adresse.matches("https://[^\\s/]+(/\\S*)?") || adresse.matches("/(?!/)\\S*");
+            return adresse.matches("https://[^\\s/\\\\]+(/[^\\s\\\\]*)?") || adresse.matches("/(?![/\\\\])[^\\s\\\\]*");
         }
     }
 }

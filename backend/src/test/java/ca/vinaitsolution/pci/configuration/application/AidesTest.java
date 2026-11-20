@@ -15,6 +15,10 @@ import ca.vinaitsolution.pci.configuration.application.requete.gestionnaire.List
 import ca.vinaitsolution.pci.configuration.application.vue.BlocAideVue;
 import ca.vinaitsolution.pci.configuration.application.vue.ComplementAideVue;
 import ca.vinaitsolution.pci.configuration.domaine.exception.ComplementAideIntrouvable;
+import ca.vinaitsolution.pci.configuration.domaine.exception.TropDeComplementsAide;
+import ca.vinaitsolution.pci.configuration.domaine.port.ComplementAideRepository;
+import ca.vinaitsolution.pci.configuration.domaine.valeur.BlocAide;
+import ca.vinaitsolution.pci.configuration.domaine.valeur.CleEcran;
 import ca.vinaitsolution.pci.configuration.doublure.ComplementAideMemoire;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -37,6 +42,11 @@ class AidesTest {
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final ComplementAideMemoire memoire = new ComplementAideMemoire();
+
+    /** Un complément pour chacun des écrans « ecran-0 » à « ecran-199 » : le tenant atteint la borne. */
+    private void remplirJusquALaBorne() {
+        IntStream.range(0, ComplementAideRepository.MAXIMUM).forEach(rang -> definir("ecran-" + rang, Map.of("fr-CA", List.of(POSTE))));
+    }
 
     private void definir(String cle, Map<String, List<DefinirComplementAideCommande.SaisieBloc>> blocs) {
         new DefinirComplementAideGestionnaire(memoire).traiter(new DefinirComplementAideCommande(locataire, cle, blocs, ADMINISTRATRICE));
@@ -110,5 +120,30 @@ class AidesTest {
         // Act & Assert
         assertThatExceptionOfType(ComplementAideIntrouvable.class).isThrownBy(() -> new RetirerComplementAideGestionnaire(memoire)
                 .traiter(new RetirerComplementAideCommande(locataire, "cas", ADMINISTRATRICE)));
+    }
+
+    @Test
+    void doitRefuserUnNouvelEcranAuDelaDeLaBorneDuTenant() {
+        // Arrange
+        remplirJusquALaBorne();
+        Map<String, List<DefinirComplementAideCommande.SaisieBloc>> blocs = Map.of("fr-CA", List.of(POSTE));
+
+        // Act & Assert
+        assertThatExceptionOfType(TropDeComplementsAide.class).isThrownBy(() -> definir("cas", blocs))
+                .satisfies(refus -> assertThat(refus.code()).isEqualTo("configuration.aide.trop-de-complements"));
+    }
+
+    @Test
+    void doitToujoursRemplacerUnComplementExistantALaBorne() {
+        // Arrange
+        remplirJusquALaBorne();
+
+        // Act
+        definir("ecran-0", Map.of("fr-CA", List.of(GUIDE)));
+
+        // Assert
+        assertThat(memoire.nombre(locataire)).isEqualTo(ComplementAideRepository.MAXIMUM);
+        assertThat(memoire.charger(locataire, new CleEcran("ecran-0"))).get()
+                .satisfies(complement -> assertThat(complement.blocs().get("fr-CA")).singleElement().isInstanceOf(BlocAide.Lien.class));
     }
 }

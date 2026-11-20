@@ -5,9 +5,10 @@ import { IndicateurConnecteursActifs, IndicateurExceptions } from "../composant/
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useChangerEtatConnecteur } from "../../application/cas-utilisation/useCommandesIntegration";
-import { useConnecteurs, useExceptions } from "../../application/cas-utilisation/useLecturesIntegration";
+import { useConnecteurs, useEcouteurs, useExceptions } from "../../application/cas-utilisation/useLecturesIntegration";
 import type { Connecteur } from "../../domaine/modele/Integration";
 import { TableauConnecteurs } from "../composant/TableauConnecteurs";
+import { TableauEcouteurs } from "../composant/TableauEcouteurs";
 import { TableauExceptions } from "../composant/TableauExceptions";
 import { ModaleNouveauConnecteur } from "../modale/ModaleNouveauConnecteur";
 
@@ -45,7 +46,17 @@ function ListeExceptions() {
   );
 }
 
-/** Intégration des systèmes sources (ST-01, UI-29 et UI-23) : connecteurs et messages en exception. */
+/** Écouteurs MLLP (ST-15, règle 11), lecture seule. */
+function ListeEcouteurs() {
+  const { t } = useTranslation();
+  const ecouteurs = useEcouteurs();
+  if (ecouteurs.isPending) return <p role="status">{t("commun.chargement")}</p>;
+  if (ecouteurs.isError) return <AlerteErreur erreur={ecouteurs.error} />;
+  if (ecouteurs.data.length === 0) return <p>{t("integration.ecouteurs.aucun")}</p>;
+  return <TableauEcouteurs ecouteurs={ecouteurs.data} />;
+}
+
+/** Intégration des systèmes sources (ST-01, UI-29 et UI-23 ; ST-15, UI-67) : connecteurs, écouteurs MLLP et messages en exception. */
 export function PageIntegration() {
   const { t } = useTranslation();
   const [estCreation, setEstCreation] = useState(false);
@@ -60,6 +71,11 @@ export function PageIntegration() {
         <h2 id="titre-connecteurs">{t("integration.connecteurs.titre")}</h2>
         <button type="button" onClick={() => setEstCreation(true)}>{t("integration.connecteurs.nouveau")}</button>
         <ListeConnecteurs />
+      </section>
+      <section aria-labelledby="titre-ecouteurs">
+        <h2 id="titre-ecouteurs">{t("integration.ecouteurs.titre")}</h2>
+        <p>{t("integration.ecouteurs.aide")}</p>
+        <ListeEcouteurs />
       </section>
       <section aria-labelledby="titre-exceptions">
         <h2 id="titre-exceptions">{t("integration.exceptions.titre")}</h2>

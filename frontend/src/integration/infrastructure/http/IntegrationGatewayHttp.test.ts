@@ -14,6 +14,9 @@ function gateway() {
       evenement: "A01", motif: "integration.unite-inconnue", recuLe: "2026-11-02T13:30:00Z" }], page: 2, taille: 10, total: 21,
     totalPages: 2 }),
     "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull" }],
+    [`${INTEGRATION}/ecouteurs`]: () => [{ connecteur: "C", port: 2575, chiffre: true, mutuel: false, aLEcoute: true, connexionsActives: 2,
+      dernierMessage: "2026-11-20T15:04:05Z" }, { connecteur: "D", port: 2576, chiffre: false, mutuel: false, aLEcoute: false,
+      connexionsActives: 0 }],
     "/api/v1/referentiels/types-identifiant": () => [{ code: "DOSSIER", estActif: true }, { code: "NAS", estActif: false }],
   });
   return { http, integration: new IntegrationGatewayHttp(http) };
@@ -59,6 +62,19 @@ describe("IntegrationGatewayHttp", () => {
     // Assert
     expect(http.appels.map((appel) => appel.chemin)).toEqual([`${INTEGRATION}/connecteurs/c%2F1/desactivation`,
       `${INTEGRATION}/connecteurs/c%2F1/reactivation`]);
+  });
+
+  it("lit les écouteurs MLLP, dernier message absent rendu nul (ST-15)", async () => {
+    // Arrange
+    const { integration } = gateway();
+
+    // Act
+    const ecouteurs = await integration.listerEcouteurs();
+
+    // Assert
+    expect(ecouteurs).toEqual([{ connecteur: "C", port: 2575, estChiffre: true, estMutuel: false, estALEcoute: true, connexionsActives: 2,
+      dernierMessage: "2026-11-20T15:04:05Z" }, { connecteur: "D", port: 2576, estChiffre: false, estMutuel: false, estALEcoute: false,
+      connexionsActives: 0, dernierMessage: null }]);
   });
 
   it("lit une page de messages en exception", async () => {

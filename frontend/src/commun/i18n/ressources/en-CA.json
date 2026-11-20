@@ -445,6 +445,7 @@
       "configuration.aide.texte-invalide": "Enter a text of at most 2,000 characters.",
       "configuration.aide.libelle-invalide": "Enter a link label of at most 120 characters.",
       "configuration.aide.lien-invalide": "Enter an https:// address or an application path starting with /.",
+      "configuration.aide.trop-de-complements": "Your organization already has help additions for 200 screens: edit or remove one.",
       "configuration.aide.type-inconnu": "Choose a paragraph or a link.",
       "configuration.aide.introuvable": "No help complement for this screen."
     },
@@ -795,6 +796,30 @@
       "historique": "Loaded batches",
       "chargeLe": "Loaded on",
       "aucun": "No batch loaded."
+    },
+    "ecouteurs": {
+      "titre": "MLLP listeners",
+      "aide": "TCP/IP ports where the interface engine sends its HL7 messages; operations declare them in the installation configuration.",
+      "aucun": "No MLLP listener: messages arrive over HTTPS.",
+      "tableau": "Connector MLLP listeners",
+      "colonne": {
+        "connecteur": "Connector",
+        "port": "Port",
+        "chiffrement": "Encryption",
+        "etat": "Status",
+        "connexions": "Active connections",
+        "dernierMessage": "Last message"
+      },
+      "chiffrement": {
+        "clair": "Plain (allowed addresses)",
+        "tls": "TLS",
+        "mutuel": "Mutual TLS"
+      },
+      "etat": {
+        "aLEcoute": "Listening",
+        "arrete": "Stopped"
+      },
+      "jamais": "None since startup"
     }
   },
   "laboratoire": {
@@ -2166,7 +2191,8 @@
         "ajouterLien": "Add a link",
         "retirerBloc": "Remove block {{numero}}",
         "enregistrer": "Save the complement"
-      }
+      },
+      "nouvelOnglet": "{{libelle}} (new tab)"
     },
     "tableauDeBord": {
       "titre": "Dashboard",
@@ -2357,7 +2383,8 @@
         "Review received messages and handle exceptions."
       ],
       "notions": [
-        "Exception: received message that could not be processed."
+        "Exception: received message that could not be processed.",
+        "MLLP listener: port where the interface engine sends its messages; each one gets an AA (accepted), AE (exception) or AR (rejected) acknowledgement."
       ]
     },
     "laboratoire": {

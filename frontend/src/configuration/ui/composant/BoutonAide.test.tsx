@@ -9,6 +9,7 @@ const CONSIGNES = { cle: "tableauDeBord", blocs: { "fr-CA": [
   { type: "PARAGRAPHE", texte: "Signalez toute grappe au poste 4321." },
   { type: "LIEN", libelle: "Registre local", adresse: "/surveillance/cas" },
   { type: "LIEN", libelle: "Procédure régionale", adresse: "https://intranet.exemple.ca/pci" },
+  { type: "LIEN", libelle: "Adresse douteuse", adresse: "/\\autre-hote.exemple" },
 ] } } as const;
 
 describe("bouton « Aide » du bandeau (MT-11, règles 1 et 2)", () => {
@@ -27,7 +28,8 @@ describe("bouton « Aide » du bandeau (MT-11, règles 1 et 2)", () => {
     expect(within(modale).getByText(/Vue d'ensemble de l'activité PCI/)).toBeInTheDocument();
     expect(await within(modale).findByText("Signalez toute grappe au poste 4321.")).toBeInTheDocument();
     expect(within(modale).getByRole("link", { name: "Registre local" })).toHaveAttribute("href", "/surveillance/cas");
-    expect(within(modale).getByRole("link", { name: "Procédure régionale" })).toHaveAttribute("rel", "noopener noreferrer");
+    expect(within(modale).getByRole("link", { name: "Procédure régionale (nouvel onglet)" })).toHaveAttribute("rel", "noopener noreferrer");
+    expect(within(modale).getByText("Adresse douteuse").closest("a")).toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 

@@ -445,6 +445,7 @@
       "configuration.aide.texte-invalide": "Indiquez un texte de 2 000 caractères au plus.",
       "configuration.aide.libelle-invalide": "Indiquez un libellé de lien de 120 caractères au plus.",
       "configuration.aide.lien-invalide": "Indiquez une adresse https:// ou un chemin de l'application commençant par /.",
+      "configuration.aide.trop-de-complements": "Votre organisation a déjà un complément d'aide pour 200 écrans : modifiez ou retirez-en un.",
       "configuration.aide.type-inconnu": "Choisissez un paragraphe ou un lien.",
       "configuration.aide.introuvable": "Aucun complément d'aide pour cet écran."
     },
@@ -795,6 +796,30 @@
       "historique": "Lots chargés",
       "chargeLe": "Chargé le",
       "aucun": "Aucun lot chargé."
+    },
+    "ecouteurs": {
+      "titre": "Écouteurs MLLP",
+      "aide": "Ports TCP/IP où le moteur d'interface envoie ses messages HL7 ; l'exploitation les déclare dans la configuration de l'installation.",
+      "aucun": "Aucun écouteur MLLP : les messages arrivent par HTTPS.",
+      "tableau": "Écouteurs MLLP des connecteurs",
+      "colonne": {
+        "connecteur": "Connecteur",
+        "port": "Port",
+        "chiffrement": "Chiffrement",
+        "etat": "État",
+        "connexions": "Connexions actives",
+        "dernierMessage": "Dernier message"
+      },
+      "chiffrement": {
+        "clair": "En clair (adresses autorisées)",
+        "tls": "TLS",
+        "mutuel": "TLS mutuel"
+      },
+      "etat": {
+        "aLEcoute": "À l'écoute",
+        "arrete": "Arrêté"
+      },
+      "jamais": "Aucun depuis le démarrage"
     }
   },
   "laboratoire": {
@@ -2166,7 +2191,8 @@
         "ajouterLien": "Ajouter un lien",
         "retirerBloc": "Retirer le bloc {{numero}}",
         "enregistrer": "Enregistrer le complément"
-      }
+      },
+      "nouvelOnglet": "{{libelle}} (nouvel onglet)"
     },
     "tableauDeBord": {
       "titre": "Tableau de bord",
@@ -2357,7 +2383,8 @@
         "Consultez les messages reçus et traitez les exceptions."
       ],
       "notions": [
-        "Exception : message reçu qui n'a pas pu être traité."
+        "Exception : message reçu qui n'a pas pu être traité.",
+        "Écouteur MLLP : port où le moteur d'interface envoie ses messages ; chacun reçoit un accusé AA (accepté), AE (en exception) ou AR (rejeté)."
       ]
     },
     "laboratoire": {

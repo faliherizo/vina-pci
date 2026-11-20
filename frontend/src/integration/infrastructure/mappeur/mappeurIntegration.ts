@@ -1,5 +1,5 @@
-import type { Connecteur, MessageEnException, NouveauConnecteur } from "../../domaine/modele/Integration";
-import type { ConnecteurDto, MessageDto } from "../dto/IntegrationDto";
+import type { Connecteur, Ecouteur, MessageEnException, NouveauConnecteur } from "../../domaine/modele/Integration";
+import type { ConnecteurDto, EcouteurDto, MessageDto } from "../dto/IntegrationDto";
 
 export function versConnecteur(dto: ConnecteurDto): Connecteur {
   return { id: dto.id, code: dto.code, nom: dto.nom, systemeSource: dto.systemeSource, installationId: dto.installationId,
@@ -18,4 +18,9 @@ const CHAMPS: readonly (keyof NouveauConnecteur)[] = ["code", "nom", "systemeSou
 /** Champs vides absents du corps : le serveur rapporte chaque champ requis manquant. */
 export function versDemandeConnecteur(nouveau: NouveauConnecteur): Record<string, string> {
   return Object.fromEntries(CHAMPS.map((champ): [string, string] => [champ, nouveau[champ].trim()]).filter(([, valeur]) => valeur !== ""));
+}
+
+export function versEcouteur(dto: EcouteurDto): Ecouteur {
+  return { connecteur: dto.connecteur, port: dto.port, estChiffre: dto.chiffre, estMutuel: dto.mutuel, estALEcoute: dto.aLEcoute,
+    connexionsActives: dto.connexionsActives, dernierMessage: dto.dernierMessage ?? null };
 }

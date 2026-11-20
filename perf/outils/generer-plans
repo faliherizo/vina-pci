@@ -34,6 +34,13 @@ def script(nom, code):
             f'{chaine("cacheKey", "true")}{chaine("script", code)}</JSR223PreProcessor><hashTree/>')
 
 
+def echantillon_script(nom, code):
+    """Échantillonneur JSR223 (Groovy) : un protocole sans échantillonneur natif adapté (trame MLLP, ST-15)."""
+    return (f'<JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="{escape(nom)}" enabled="true">'
+            f'{chaine("scriptLanguage", "groovy")}{chaine("parameters", "")}{chaine("filename", "")}'
+            f'{chaine("cacheKey", "true")}{chaine("script", code)}</JSR223Sampler><hashTree/>')
+
+
 def requete(operation, chemin, code, corps=None, enfants=""):
     methode = operation.split(" ")[0]
     arguments = ""
@@ -797,6 +804,17 @@ MT08B = plan("MT-08 b — durées de conservation par catégorie et registre des
 ])
 
 
+MT11 = plan("MT-11 — aide contextuelle : complément d'un écran défini, lu par toute session, listé puis retiré", [
+    groupe("Administratrice et sessions du tenant (complément propre à chaque fil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Textes des compléments de mesure", "mt11-aides.csv")
+           + requete("POST /api/v1/configuration/aides/{cle}", "/api/v1/configuration/aides/perf-${__threadNum}", "204",
+                     '{"blocs": {"fr-CA": [{"type": "PARAGRAPHE", "texte": "${texte}"}, {"type": "LIEN", "libelle": "Aide", "adresse": "/aide"}]}}')
+           + requete("GET /api/v1/configuration/aides/{cle}", "/api/v1/configuration/aides/perf-${__threadNum}", "200")
+           + requete("GET /api/v1/configuration/aides", "/api/v1/configuration/aides", "200")
+           + requete("POST /api/v1/configuration/aides/{cle}/retrait", "/api/v1/configuration/aides/perf-${__threadNum}/retrait", "204")),
+])
+
+
 MT09 = plan("MT-09 a — export complet d'un tenant en flux (premier octet, durée totale) et registre des exports", [
     groupe("Administratrice (un export complet motivé à la fois)", "1", "${__P(duree,120)}",
            csv("Motifs des exports", "mt09-motifs.csv")
@@ -866,6 +884,37 @@ ST10 = plan("ST-10 — migration : historique des rapports de lots (le chargemen
            requete("GET /api/v1/integration/lots", "/api/v1/integration/lots?page=1&taille=20", "200")),
 ])
 
+ENVOI_MLLP = """import java.net.Socket
+def socket = vars.getObject('mllp')
+if (socket == null || socket.isClosed()) {
+    socket = new Socket(props.getProperty('hoteMllp', 'localhost'), props.getProperty('portMllp', '25751') as int)
+    socket.soTimeout = 10000
+    vars.putObject('mllp', socket)
+}
+def controle = 'PERF-' + ctx.threadNum + '-' + System.nanoTime()
+def message = ['MSH|^~\\\\&|CLINIBASE|PERF|PCI|SQO|20261102083000||ADT^A01|' + controle + '|P|2.5', 'EVN|A01|202611020830',
+    'PID|1||D' + controle + '^^^PERF^MR||Mesure^Perf||19800101|F',
+    'PV1|1|I|URG^^^PERF||||||||||||||||V' + controle + '|||||||||||||||||||||||||202611020830'].join('\\r')
+def sortie = socket.outputStream
+sortie.write(0x0B); sortie.write(message.getBytes('ISO-8859-1')); sortie.write(0x1C); sortie.write(0x0D); sortie.flush()
+def entree = socket.inputStream
+def accuse = new ByteArrayOutputStream()
+int octet = entree.read()
+while (octet != -1 && octet != 0x1C) { if (octet != 0x0B) { accuse.write(octet) }; octet = entree.read() }
+entree.read()
+def texte = accuse.toString('ISO-8859-1')
+SampleResult.setResponseData(texte, 'ISO-8859-1')
+SampleResult.setResponseCode(texte.contains('MSA|AA|') ? 'AA' : 'AR')
+SampleResult.setSuccessful(texte.contains('MSA|AA|'))
+"""
+
+ST15 = plan("ST-15 — réception HL7 par MLLP : A01 en trame sur une connexion persistante par fil, accusé AA attendu (p95 ≤ 500 ms) ; "
+            "écouteur de la pile déclaré pour le tenant mesuré, connecteur et unité URG configurés", [
+    groupe("Moteur d'interface (une connexion MLLP par fil, messages un à un)", "${__P(fils,1)}", "${__P(duree,120)}",
+           echantillon_script("MLLP A01 → accusé", ENVOI_MLLP)
+           + requete("GET /api/v1/integration/ecouteurs", "/api/v1/integration/ecouteurs", "200")),
+])
+
 
 if __name__ == "__main__":
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
@@ -877,6 +926,8 @@ if __name__ == "__main__":
     (PLANS / "mt09c.jmx").write_text(MT09C, encoding="utf-8")
     (PLANS / "mt09.jmx").write_text(MT09, encoding="utf-8")
     (PLANS / "mt08b.jmx").write_text(MT08B, encoding="utf-8")
+    (PLANS / "mt11.jmx").write_text(MT11, encoding="utf-8")
+    (PLANS / "st15.jmx").write_text(ST15, encoding="utf-8")
     (PLANS / "mt08.jmx").write_text(MT08, encoding="utf-8")
     (PLANS / "mt06b.jmx").write_text(MT06B, encoding="utf-8")
     (PLANS / "mt06.jmx").write_text(MT06, encoding="utf-8")

@@ -7,9 +7,12 @@ export function blocsAAfficher(complement: ComplementAide, langue: string): { re
   return { blocs: complement.blocs["fr-CA"] ?? [], langue: "fr-CA" };
 }
 
-/** Lien sûr (MT-11, règle 4) : https:// avec un hôte, ou chemin interne commençant par un seul « / ». */
+/**
+ * Lien sûr (MT-11, règle 4) : https:// avec un hôte, ou chemin interne commençant par un seul « / » ; aucune barre oblique inverse,
+ * que le navigateur lit comme « / » (« /\hote » changerait d'hôte). Même règle que le serveur.
+ */
 export function estLienSur(adresse: string): boolean {
-  return /^https:\/\/[^\s/]+(\/\S*)?$/.test(adresse) || /^\/(?!\/)\S*$/.test(adresse);
+  return /^https:\/\/[^\s/\\]+(\/[^\s\\]*)?$/.test(adresse) || /^\/(?![/\\])[^\s\\]*$/.test(adresse);
 }
 
 /** Clé d'aide d'un écran : celle de la route, à défaut sa vue (MT-11, H-1). */

@@ -5,4 +5,5 @@ export const clesIntegration = {
   installations: (locataire: string) => ["integration", locataire, "installations"] as const,
   types: (locataire: string) => ["integration", locataire, "types"] as const,
   lots: (locataire: string, page: number) => ["integration", locataire, "lots", page] as const,
+  ecouteurs: (locataire: string) => ["integration", locataire, "ecouteurs"] as const,
 };

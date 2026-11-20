@@ -3,12 +3,14 @@ package ca.vinaitsolution.pci.integration.api.mappeur;
 import ca.vinaitsolution.pci.commun.api.dto.PageReponse;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.integration.api.dto.ConnecteurReponse;
+import ca.vinaitsolution.pci.integration.api.dto.EcouteurReponse;
 import ca.vinaitsolution.pci.integration.api.dto.LotMigrationReponse;
 import ca.vinaitsolution.pci.integration.api.dto.MessageReponse;
 import ca.vinaitsolution.pci.integration.api.dto.NouveauConnecteurDemande;
 import ca.vinaitsolution.pci.integration.api.dto.ReceptionReponse;
 import ca.vinaitsolution.pci.integration.application.commande.CreerConnecteurCommande;
 import ca.vinaitsolution.pci.integration.application.vue.ConnecteurVue;
+import ca.vinaitsolution.pci.integration.application.vue.EcouteurVue;
 import ca.vinaitsolution.pci.integration.application.vue.LotMigrationVue;
 import ca.vinaitsolution.pci.integration.application.vue.MessageVue;
 import ca.vinaitsolution.pci.integration.application.vue.ReceptionVue;
@@ -50,5 +52,10 @@ public final class IntegrationMappeur {
 
     public static ReceptionReponse reception(ReceptionVue vue) {
         return new ReceptionReponse(vue.statut(), vue.motif().orElse(null), vue.estDoublon());
+    }
+
+    public static EcouteurReponse ecouteur(EcouteurVue vue) {
+        return new EcouteurReponse(vue.connecteur(), vue.port(), vue.estChiffre(), vue.estMutuel(), vue.estALEcoute(), vue.connexionsActives(),
+                vue.dernierMessage().orElse(null));
     }
 }

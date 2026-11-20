@@ -32,13 +32,18 @@ public class ComplementAidePersistanceMappeur {
 
         static BlocJson de(BlocAide bloc) {
             return switch (bloc) {
-                case BlocAide.Paragraphe paragraphe -> new BlocJson("PARAGRAPHE", paragraphe.texte(), null, null);
-                case BlocAide.Lien lien -> new BlocJson("LIEN", null, lien.libelle(), lien.adresse());
+                case BlocAide.Paragraphe paragraphe -> new BlocJson(paragraphe.type(), paragraphe.texte(), null, null);
+                case BlocAide.Lien lien -> new BlocJson(lien.type(), null, lien.libelle(), lien.adresse());
             };
         }
 
+        /** Un type stocké inconnu est une corruption des données, signalée comme telle (jamais un paragraphe vide deviné). */
         BlocAide bloc() {
-            return "LIEN".equals(type) ? new BlocAide.Lien(libelle, adresse) : new BlocAide.Paragraphe(texte);
+            return switch (String.valueOf(type)) {
+                case BlocAide.PARAGRAPHE -> new BlocAide.Paragraphe(texte);
+                case BlocAide.LIEN -> new BlocAide.Lien(libelle, adresse);
+                default -> throw new IllegalStateException("Type de bloc d'aide stocké inconnu : " + type);
+            };
         }
     }
 

@@ -275,7 +275,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_42",
+        "operationId" : "lister_43",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -908,7 +908,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_42",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1068,7 +1068,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_40",
+        "operationId" : "lister_41",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1173,7 +1173,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_39",
+        "operationId" : "lister_40",
         "responses" : {
           "200" : {
             "content" : {
@@ -1598,7 +1598,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_38",
+        "operationId" : "lister_39",
         "responses" : {
           "200" : {
             "content" : {
@@ -1736,7 +1736,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_37",
+        "operationId" : "lister_38",
         "responses" : {
           "200" : {
             "content" : {
@@ -1944,7 +1944,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_36",
+        "operationId" : "lister_37",
         "responses" : {
           "200" : {
             "content" : {
@@ -2215,6 +2215,27 @@
           }
         },
         "tags" : [ "connecteur-controller" ]
+      }
+    },
+    "/api/v1/integration/ecouteurs" : {
+      "get" : {
+        "operationId" : "lister_36",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EcouteurReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "ecouteur-controller" ]
       }
     },
     "/api/v1/integration/exceptions" : {
@@ -6803,6 +6824,35 @@
           },
           "numero" : {
             "type" : "string"
+          }
+        }
+      },
+      "EcouteurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aLEcoute" : {
+            "type" : "boolean"
+          },
+          "chiffre" : {
+            "type" : "boolean"
+          },
+          "connecteur" : {
+            "type" : "string"
+          },
+          "connexionsActives" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dernierMessage" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "mutuel" : {
+            "type" : "boolean"
+          },
+          "port" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

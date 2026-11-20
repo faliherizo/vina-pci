@@ -1,6 +1,7 @@
-import { expect, test } from "../src/session";
+import { expect, test, type Locator, type Page } from "../src/session";
 import { verifierConformite } from "../src/conformite";
-import { MT11 } from "../src/donnees";
+import { ADRESSE_API, jeton } from "../src/api";
+import { ecranAjoutMt11, MT11 } from "../src/donnees";
 
 /**
  * MT-11 — aide en ligne : l'aide de l'écran s'ouvre en modale sans quitter l'écran, consignes de l'organisation comprises (règles 1 à 4) ;
@@ -34,19 +35,25 @@ test.describe("MT-11 — aide en ligne", () => {
     await verifierConformite(page);
   });
 
-  test("l'organisation ajoute un complément après correction du lien refusé (CA-5)", async ({ page }) => {
+  test("un lien non sûr est refusé sur son champ (CA-5), modale conforme", async ({ page }) => {
     // Arrange
-    await page.goto("/administration/aides");
-    await page.getByRole("button", { name: "Ajouter un complément" }).click();
-    const modale = page.getByRole("dialog", { name: "Ajouter un complément" });
-    await modale.getByLabel("Écran").selectOption(MT11.ajout.cle);
-    await modale.getByLabel("Texte du bloc 1").fill(MT11.ajout.texte);
-    await modale.getByRole("group", { name: "Français (requis)" }).getByRole("button", { name: "Ajouter un lien" }).click();
-    await modale.getByLabel("Libellé du lien 2").fill(MT11.ajout.libelleLien);
+    const modale = await ouvrirAjout(page, MT11.ajout.refus.cle);
     await modale.getByLabel("Adresse du lien 2").fill(MT11.ajout.lienInvalide);
+
+    // Act
     await modale.getByRole("button", { name: "Enregistrer le complément" }).click();
+
+    // Assert
     await expect(modale.getByText(MT11.attendus.lienInvalide)).toBeVisible();
     await verifierConformite(page);
+  });
+
+  test("l'organisation ajoute un complément à un écran", async ({ page, request }, testInfo) => {
+    // Arrange
+    const cible = ecranAjoutMt11(testInfo.project.name);
+    await request.post(`${ADRESSE_API}/api/v1/configuration/aides/${cible.cle}/retrait`,
+      { headers: { Authorization: `Bearer ${jeton(MT11.tenant)}` } });
+    const modale = await ouvrirAjout(page, cible.cle);
     await modale.getByLabel("Adresse du lien 2").fill(MT11.ajout.lienValide);
 
     // Act
@@ -54,7 +61,43 @@ test.describe("MT-11 — aide en ligne", () => {
 
     // Assert
     await expect(modale).toBeHidden();
-    await expect(page.getByRole("rowheader", { name: MT11.ajout.ecran, exact: true })).toBeVisible();
+    await expect(page.getByRole("rowheader", { name: cible.ecran, exact: true })).toBeVisible();
+    await verifierConformite(page);
+  });
+
+  test("la modification d'un complément existant s'ouvre en modale conforme", async ({ page }) => {
+    // Arrange
+    await page.goto("/administration/aides");
+
+    // Act
+    await page.getByRole("button", { name: `Modifier le complément — ${MT11.ecranConsigne}` }).click();
+
+    // Assert
+    await expect(page.getByRole("dialog", { name: `Modifier le complément — ${MT11.ecranConsigne}` })).toBeVisible();
+    await verifierConformite(page);
+  });
+
+  test("le retrait d'un complément demande une confirmation conforme", async ({ page }) => {
+    // Arrange
+    await page.goto("/administration/aides");
+
+    // Act
+    await page.getByRole("button", { name: `Retirer le complément — ${MT11.ecranConsigne}` }).click();
+
+    // Assert
+    await expect(page.getByRole("dialog", { name: `Retirer le complément — ${MT11.ecranConsigne}` })).toBeVisible();
     await verifierConformite(page);
   });
 });
+
+/** Modale « Ajouter un complément » remplie pour cet écran : paragraphe, puis lien dont l'adresse reste à saisir. */
+async function ouvrirAjout(page: Page, cle: string): Promise<Locator> {
+  await page.goto("/administration/aides");
+  await page.getByRole("button", { name: "Ajouter un complément" }).click();
+  const modale = page.getByRole("dialog", { name: "Ajouter un complément" });
+  await modale.getByLabel("Écran").selectOption(cle);
+  await modale.getByLabel("Texte du bloc 1").fill(MT11.ajout.texte);
+  await modale.getByRole("group", { name: "Français (requis)" }).getByRole("button", { name: "Ajouter un lien" }).click();
+  await modale.getByLabel("Libellé du lien 2").fill(MT11.ajout.libelleLien);
+  return modale;
+}

@@ -20,6 +20,9 @@ public interface ComplementAideRepository {
     /** Rend vrai si un complément a été retiré. */
     boolean retirer(LocataireId locataire, CleEcran cle);
 
+    /** Nombre de compléments du tenant (borne des créations). */
+    int nombre(LocataireId locataire);
+
     /** Compléments du tenant par clé, au plus {@link #MAXIMUM}. */
     List<ComplementAide> lister(LocataireId locataire);
 }

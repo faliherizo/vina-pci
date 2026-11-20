@@ -25,7 +25,8 @@ COPY --from=construction /extrait/spring-boot-loader/ ./
 COPY --from=construction /extrait/snapshot-dependencies/ ./
 COPY --from=construction /extrait/application/ ./
 USER pci
-EXPOSE 8091
+# 2575 : écouteurs MLLP (ST-15), seulement si l'installation en déclare.
+EXPOSE 8091 2575
 # Aucun secret dans l'image : base, clés de chiffrement et émetteur de jetons sont fournis à l'exécution
 # (PCI_DB_URL, PCI_DB_MOT_DE_PASSE, PCI_CHIFFREMENT_CLE_MAITRESSE… — voir application.yml).
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"

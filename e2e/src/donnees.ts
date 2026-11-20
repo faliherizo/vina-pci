@@ -21,6 +21,7 @@ import mt08 from "../donnees/mt08-notifications.json" with { type: "json" };
 import mt08b from "../donnees/mt08b-retention.json" with { type: "json" };
 import mt08c from "../donnees/mt08c-archivage.json" with { type: "json" };
 import mt11 from "../donnees/mt11-aide.json" with { type: "json" };
+import st15 from "../donnees/st15-mllp.json" with { type: "json" };
 import mt09 from "../donnees/mt09-export.json" with { type: "json" };
 import mt09b from "../donnees/mt09b-destruction.json" with { type: "json" };
 import mt09c from "../donnees/mt09c-preuves.json" with { type: "json" };
@@ -429,8 +430,19 @@ exiger(/^https:\/\/[^\s/]+/.test(mt11.ajout.lienValide) && !mt11.ajout.lienInval
   && !mt11.ajout.lienInvalide.startsWith("/"), "mt11-aide : un lien sûr et un lien refusé (https:// ou chemin interne)");
 exiger(mt11.ecranConsigne.toLocaleLowerCase().includes(mt11.recherche), "mt11-aide : la recherche retrouve l'écran de la consigne");
 
+const ECRANS_MT11 = [...Object.values(mt11.ajout.parLargeur), mt11.ajout.refus];
+exiger(new Set(ECRANS_MT11.map((ecran) => ecran.cle)).size === ECRANS_MT11.length,
+  "mt11-aide : un écran distinct par largeur et pour le refus (les largeurs tournent en parallèle)");
+
 /** MT-11 — aide contextuelle de l'écran (consigne de démonstration), index des aides, complément ajouté par l'organisation. */
 export const MT11 = { ...mt11, tenant: texte(mt11.tenant, "tenant") };
+
+/** Écran du complément ajouté par la largeur (projet Playwright) en cours : aucune autre largeur n'y touche. */
+export function ecranAjoutMt11(projet: string): { readonly cle: string; readonly ecran: string } {
+  const ecran = (mt11.ajout.parLargeur as Readonly<Record<string, { cle: string; ecran: string } | undefined>>)[projet];
+  exiger(ecran !== undefined, `mt11-aide : aucun écran d'ajout pour ${projet}`);
+  return ecran as { cle: string; ecran: string };
+}
 
 exiger(mt09.motifTropCourt.trim().length < 5 && mt09.gabaritMotif.length >= 5 && mt09.gabaritMotif.includes("#"),
   "motifs : un trop court, un gabarit valide et unique");
@@ -481,6 +493,11 @@ export function messageHl7(gabarit: GabaritHl7, champs: Readonly<Record<string, 
     return valeur as string;
   });
 }
+
+exiger(st15.connecteur.code === "E2E-MLLP", "st15-mllp : le connecteur est celui de l'écouteur de la pile (docker-compose.yml)");
+
+/** ST-15 — A01 envoyé en trame MLLP à l'écouteur de la pile, accusé AA, séjour créé ; écouteur visible dans l'écran Intégration. */
+export const ST15 = { ...st15, tenant: texte(st15.tenant, "tenant"), admission: st15.admission as GabaritHl7 };
 
 /* ---- Exigences fonctionnelles du devis (scénarios : docs/SQO-2627-034-L_Dossier_Analyse/04_roadmap/03_scenarios_e2e_exigences.md) ---- */
 

@@ -12,8 +12,6 @@ import java.util.stream.Collectors;
 /** Complément d'aide ⇄ vues (MT-11). */
 public final class ComplementAideVueMappeur {
 
-    public static final String PARAGRAPHE = "PARAGRAPHE";
-    public static final String LIEN = "LIEN";
 
     private ComplementAideVueMappeur() {
     }
@@ -25,8 +23,8 @@ public final class ComplementAideVueMappeur {
 
     public static BlocAideVue bloc(BlocAide bloc) {
         return switch (bloc) {
-            case BlocAide.Paragraphe paragraphe -> new BlocAideVue(PARAGRAPHE, Optional.of(paragraphe.texte()), Optional.empty(), Optional.empty());
-            case BlocAide.Lien lien -> new BlocAideVue(LIEN, Optional.empty(), Optional.of(lien.libelle()), Optional.of(lien.adresse()));
+            case BlocAide.Paragraphe paragraphe -> new BlocAideVue(paragraphe.type(), Optional.of(paragraphe.texte()), Optional.empty(), Optional.empty());
+            case BlocAide.Lien lien -> new BlocAideVue(lien.type(), Optional.empty(), Optional.of(lien.libelle()), Optional.of(lien.adresse()));
         };
     }
 }

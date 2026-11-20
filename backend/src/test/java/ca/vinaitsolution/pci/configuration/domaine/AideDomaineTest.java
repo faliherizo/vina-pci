@@ -66,7 +66,8 @@ class AideDomaineTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @CsvSource({"javascript:alert(1)", "data:text/html,x", "http://intranet.exemple.ca", "//autre-hote.exemple", "https://", "fichier.html"})
+    @CsvSource({"javascript:alert(1)", "data:text/html,x", "http://intranet.exemple.ca", "//autre-hote.exemple", "/\\autre-hote.exemple",
+            "https://intranet.exemple.ca\\@autre-hote.exemple", "https://", "fichier.html"})
     void doitRefuserUnLienQuiNEstNiHttpsNiInterne(String adresse) {
         // Act
         List<ErreurChamp> refus = erreurs(Map.of("fr-CA", List.of(POSTE, new BlocAide.Lien("Voir", adresse))));

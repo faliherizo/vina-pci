@@ -462,6 +462,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | UI-65 Aide (`/aide`, groupe « Vue d'ensemble », toute session) : index des aides des seuls écrans permis, recherche par mot du titre, commandes clavier ; modale « Aide — écran » ouverte aussi par le bouton « Aide » du bandeau (objet, étapes, notions, consignes de l'organisation en `lang` fr-CA si non traduites) | `svg/UI-65_aide.svg` | B.1.16, B.3, WCAG 3.2.6, 3.1.2 | `PageAide`, `ModaleAide`, `BoutonAide`, `ContenuAide` |
 | UI-66 Aides de l'organisation (`/administration/aides`, `configuration.administrer`) : compléments par écran (écran inconnu signalé), modale d'ajout ou de modification, blocs paragraphe ou lien par langue, lien non sûr refusé sur son champ, retrait confirmé | `svg/UI-66_aides_de_l_organisation.svg` | B.1.16, ADR 0029 | `PageAidesTenant`, `ModaleComplementAide`, `EditeurBlocsAide` |
 
+## Écran UI-67 — écouteurs MLLP (ST-15, 20 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-67 Écouteurs MLLP, section de l'écran Intégration (UI-29, `integration.lire`) : par connecteur, port, chiffrement (TLS mutuel, TLS ou en clair restreint par adresses), état, connexions actives, dernier message ; lecture seule, déclarés par l'exploitant | `svg/UI-67_ecouteurs_mllp.svg` | B.7.1, B.10.5, B.11.2 | `PageIntegration`, `TableauEcouteurs` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -509,4 +515,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-66 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-67 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

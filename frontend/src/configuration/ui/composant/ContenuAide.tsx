@@ -2,12 +2,21 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useComplementAide } from "../../application/cas-utilisation/useAide";
-import { blocsAAfficher, textesDeListe } from "../../domaine/regle/aide";
+import type { BlocAide } from "../../domaine/modele/Aide";
+import { blocsAAfficher, estLienSur, textesDeListe } from "../../domaine/regle/aide";
 
 /** Liste traduite (étapes, notions) de la ressource désignée. */
 function useListe(): (cle: string) => readonly string[] {
   const { t } = useTranslation();
   return (cle) => textesDeListe(t(cle, { returnObjects: true }));
+}
+
+/** Lien d'une consigne : interne par le routeur, externe dans un onglet annoncé (G201) ; une adresse non sûre reste du texte (règle 4). */
+function LienConsigne({ bloc }: { readonly bloc: Extract<BlocAide, { type: "LIEN" }> }) {
+  const { t } = useTranslation();
+  if (!estLienSur(bloc.adresse)) return <>{bloc.libelle}</>;
+  if (bloc.adresse.startsWith("/")) return <Link to={bloc.adresse}>{bloc.libelle}</Link>;
+  return <a href={bloc.adresse} rel="noopener noreferrer" target="_blank">{t("aide.ui.nouvelOnglet", { libelle: bloc.libelle })}</a>;
 }
 
 /** Consignes de l'organisation (MT-11, règle 4) : paragraphes et liens, dans la langue de l'interface ou, à défaut, en fr-CA. */
@@ -22,8 +31,7 @@ function ConsignesOrganisation({ cle }: { readonly cle: string }) {
       <h3 id={`aide-consignes-${cle}`} lang={i18n.language}>{t("aide.ui.consignes")}</h3>
       {affiches.blocs.map((bloc, rang) => (bloc.type === "PARAGRAPHE"
         ? <p key={String(rang)}>{bloc.texte}</p>
-        : <p key={String(rang)}>{bloc.adresse.startsWith("/") ? <Link to={bloc.adresse}>{bloc.libelle}</Link>
-          : <a href={bloc.adresse} rel="noopener noreferrer" target="_blank">{bloc.libelle}</a>}</p>))}
+        : <p key={String(rang)}><LienConsigne bloc={bloc} /></p>))}
     </section>
   );
 }

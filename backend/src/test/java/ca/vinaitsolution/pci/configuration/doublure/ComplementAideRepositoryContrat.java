@@ -67,4 +67,34 @@ public interface ComplementAideRepositoryContrat {
         // Assert
         assertThat(liste).extracting(complement -> complement.cle().valeur()).containsExactly("cas", "sejours");
     }
+
+    @Test
+    default void neDoitRienRetirerDansUnAutreTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ComplementAide complement = complement(locataire, "cas", "Joindre le poste 1234.");
+        complements().enregistrer(complement);
+
+        // Act
+        boolean retire = complements().retirer(new LocataireId(UUID.randomUUID()), new CleEcran("cas"));
+
+        // Assert
+        assertThat(retire).isFalse();
+        assertThat(complements().charger(locataire, new CleEcran("cas"))).contains(complement);
+    }
+
+    @Test
+    default void doitCompterLesComplementsDuSeulTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        complements().enregistrer(complement(locataire, "cas", "Cas."));
+        complements().enregistrer(complement(locataire, "sejours", "Séjours."));
+        complements().enregistrer(complement(new LocataireId(UUID.randomUUID()), "cas", "Autre tenant."));
+
+        // Act
+        int nombre = complements().nombre(locataire);
+
+        // Assert
+        assertThat(nombre).isEqualTo(2);
+    }
 }

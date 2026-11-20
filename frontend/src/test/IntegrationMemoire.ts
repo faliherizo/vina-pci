@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { IntegrationGateway } from "../integration/application/port/IntegrationGateway";
 import type {
-  Connecteur, InstallationEmettrice, LotMigration, MessageEnException, NouveauConnecteur, PageExceptions, PageLots,
+  Connecteur, Ecouteur, InstallationEmettrice, LotMigration, MessageEnException, NouveauConnecteur, PageExceptions, PageLots,
 } from "../integration/domaine/modele/Integration";
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 409) ; exceptions paginées par deux. */
@@ -55,6 +55,8 @@ export class IntegrationMemoire implements IntegrationGateway {
 
   /** Lots chargés (ST-10) : un message par ligne commençant par MSH ; un message sans « ADT » est rejeté comme illisible. */
   lots: LotMigration[] = [];
+  /** Écouteurs MLLP déclarés (ST-15) ; aucun par défaut, comme une installation sans MLLP. */
+  ecouteurs: Ecouteur[] = [];
 
   chargerLot(connecteur: string, contenu: string): Promise<LotMigration> {
     const messages = contenu.split(/[\r\n]+/).filter((ligne) => ligne.startsWith("MSH"));
@@ -75,6 +77,10 @@ export class IntegrationMemoire implements IntegrationGateway {
     if (this.estLotsRefuses) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
     return Promise.resolve({ elements: this.lots.slice((page - 1) * 20, page * 20), page, totalPages: Math.ceil(this.lots.length / 20),
       total: this.lots.length });
+  }
+
+  listerEcouteurs(): Promise<readonly Ecouteur[]> {
+    return Promise.resolve([...this.ecouteurs]);
   }
 }
 

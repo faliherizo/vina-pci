@@ -1,8 +1,8 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { IntegrationGateway } from "../../application/port/IntegrationGateway";
-import type { Connecteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots } from "../../domaine/modele/Integration";
-import type { ConnecteurDto, IdentifiantCreeDto, PageMessagesDto, TypeIdentifiantDto } from "../dto/IntegrationDto";
-import { versConnecteur, versDemandeConnecteur, versMessage } from "../mappeur/mappeurIntegration";
+import type { Connecteur, Ecouteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots } from "../../domaine/modele/Integration";
+import type { ConnecteurDto, EcouteurDto, IdentifiantCreeDto, PageMessagesDto, TypeIdentifiantDto } from "../dto/IntegrationDto";
+import { versConnecteur, versDemandeConnecteur, versEcouteur, versMessage } from "../mappeur/mappeurIntegration";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const INTEGRATION = "/api/v1/integration";
@@ -42,5 +42,9 @@ export class IntegrationGatewayHttp implements IntegrationGateway {
 
   listerLots(page: number): Promise<PageLots> {
     return this.http.lire<PageLots>(`${INTEGRATION}/lots?page=${String(page)}&taille=${String(TAILLE_PAGE)}`);
+  }
+
+  async listerEcouteurs(): Promise<readonly Ecouteur[]> {
+    return (await this.http.lire<readonly EcouteurDto[]>(`${INTEGRATION}/ecouteurs`)).map(versEcouteur);
   }
 }

@@ -146,3 +146,50 @@ message est accepté, en erreur ou rejeté, afin de ne pas maintenir un transpor
 Q-51 (transport, accusé, version), Q-69 (nombre d'écouteurs), Q-66 (relance), et nouvelle question proposée : « Le moteur d'interface
 de SQO exige-t-il le **mode d'accusé amélioré** (accusé de réception CA/CE/CR puis accusé applicatif) ou le mode original (AA/AE/AR) ?
 Retient-il un message en `AE` pour relance, ou le considère-t-il comme livré ? »
+
+## Bilan ST-15 (20 novembre 2026) — version de base
+- **Réception** : `ReceptionTransportGestionnaire` contrôle à chaque message le tenant (inscrit et actif) et le module `integration`,
+  puis délègue à la réception de ST-01, inchangée ; l'issue devient un accusé HL7 en mode original (`AccuseHl7`, domaine pur) :
+  AA (appliqué, sans effet, doublon), AE (exception, motif stable en MSA-3 et, dès la version 2.5, en ERR-3), AR (illisible, connecteur
+  ou tenant refusé, trame trop volumineuse, erreur technique). Les valeurs reprises de MSH sont débarrassées des séparateurs et bornées.
+- **Transport** (`integration.infrastructure.mllp`) : un écouteur par connecteur (`pci.integration.mllp.ecouteurs[]`, aucun par défaut),
+  sockets du JDK, un fil virtuel par connexion, messages traités un à un dans l'ordre, TLS 1.2/1.3 et authentification mutuelle,
+  adresses autorisées en CIDR (littéraux seulement, aucun DNS), plafond de connexions, inactivité, taille maximale, arrêt qui termine le
+  message en cours ; jeu de caractères de MSH-18 (H-5). Journal sans contenu : code d'accusé, durée, MSH-10 haché ; métriques
+  `pci.mllp.messages` et `pci.mllp.connexions`. Règle ArchUnit : sockets et `javax.net` confinés à ce paquet.
+- **Consultation** : `GET /api/v1/integration/ecouteurs` (`integration.lire`, tenant du jeton) ; section « Écouteurs MLLP » de l'écran
+  Intégration (UI-67), lecture seule.
+- **Exploitation** : la pile Docker déclare un écouteur de démonstration (tenant local, connecteur `E2E-MLLP`) en clair restreint aux
+  réseaux privés, port publié 25751 ; une installation réelle déclare des écouteurs TLS (magasins et mots de passe par l'environnement).
+- **Écarts à la fiche** : pas d'indicateur de santé `mllp` (métriques seulement) ; une section `tls` explicite est exigée pour chaque
+  écouteur (« TLS par défaut » se traduit par un refus de démarrer sans magasin, plutôt que par une valeur implicite).
+- **Tests** : domaine `AccuseHl7Test` (versions, neutralisation) ; application `ReceptionTransportTest` (chaque issue) ; vrais sockets sur
+  ports éphémères `EcouteurMllpAdaptateurTest` (CA-1, CA-3 à CA-9, CA-T, TLS simple et mutuel avec magasins générés par `keytool`,
+  plafond, inactivité, arrêt pendant un message, échecs de démarrage) ; `ReceptionMllpIntegrationTest` sur PostgreSQL réel (CA-1,
+  écouteurs filtrés par tenant) ; E2E `st15-mllp.spec.ts` (client TCP Node contre la pile conteneurisée).
+- **Portes** : backend `verify` vert (2 923 tests, 99,95 % lignes / 97,41 % branches, chaque classe MLLP à 100 % des lignes, OpenAPI
+  régénéré) ; frontend `verifier` vert (869 tests, 100 % / 98,81 %) ; E2E `st15-mllp`, `st01-adt` et l'écran Intégration de `ecrans`
+  aux 4 largeurs : verts (4 dépassements de délai sous une charge machine de ~500, rejoués et réussis).
+- **Non exécutés (cadence)** : PIT/Stryker, suite E2E complète, tir JMeter `perf/plans/st15.jmx` (échantillonneur Groovy en trame
+  MLLP ; exige un écouteur déclaré pour le tenant mesuré).
+- **Questions client** maintenues : Q-51 (transport, accusé, version ; mode amélioré), Q-69 (nombre d'écouteurs), Q-66 (relance).
+
+### Corrections après la revue d'architecture (20 novembre 2026)
+- **Bloquant corrigé** : une suite d'octets `0x1C` non suivis de `0x0D` échappait à la taille maximale (croissance sans borne, arrêt de la
+  JVM par `ExitOnOutOfMemoryError`) ; la taille est vérifiée à chaque octet conservé, test `doitSignalerUneTrameTropVolumineuseFaiteDe0x1C`.
+- Bornes ajoutées contre l'occupation des places : délai de poignée de main TLS (10 s) et durée maximale d'une trame (30 s), en plus de
+  l'inactivité ; lecture tamponnée ; avertissement de refus limité à un par minute ; erreur d'acceptation persistante espacée.
+- Journal : une erreur technique n'est journalisée que par sa classe (règle 8) ; la fermeture de connexion est journalisée.
+- Démarrage : jeu de caractères inconnu, taille, inactivité, plafond, délais nuls ou négatifs refusés avec un message explicite.
+- Arrêt : le message lu est marqué en traitement dès sa lecture ; aucune admission après l'arrêt demandé ; test d'arrêt synchronisé par
+  barrières (`CountDownLatch`) plutôt que par des attentes.
+- Pile Docker : écouteur de démonstration publié sur `127.0.0.1` seulement.
+- Tests : 401 et 403 de `GET /api/v1/integration/ecouteurs` ; règle de libellé du chiffrement déplacée dans `domaine/regle` du client.
+- Écarts consignés : `ReceptionTransportGestionnaire.traiter` rend une vue (l'accusé), comme `RecevoirMessageGestionnaire` de ST-01
+  (écart à l'ADR 0003 hérité : le transport exige une réponse synchrone) ; codes d'accusé et de connecteur transmis en texte dans les vues ;
+  classes techniques du transport directement dans `integration.infrastructure.mllp` (comme `analytique.infrastructure.export.pdf`),
+  seul l'adaptateur résidant dans `mllp.adaptateur`. Limites TLS (lien certificat ↔ connecteur, TLS simple) : ADR 0030.
+- Portes après corrections : backend `verify` vert (2 935 tests, 99,93 % lignes / 97,31 % branches, chaque classe au seuil) ; frontend
+  `verifier` vert (872 tests, 100 % / 98,81 %) ; E2E
+  `st15-mllp`, `st01-adt` et l'écran Intégration de `ecrans` aux 4 largeurs, un seul fil : 28 réussis ; port MLLP de la pile publié sur
+  `127.0.0.1` vérifié (`docker port`).

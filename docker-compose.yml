@@ -89,8 +89,20 @@ services:
       PCI_DB_URL: jdbc:postgresql://postgres:5432/${PCI_BASE:-pci}
       PCI_OIDC_EMETTEURS: http://localhost:5182/oidc/realms/pci-demo,http://web:8080/oidc/realms/pci-demo,http://localhost:5181/oidc/realms/pci-demo
       PCI_OIDC_CLES: http://identite-oidc:8080/oidc/realms/pci-demo/protocol/openid-connect/certs
+      # ST-15 (ADR 0030) : écouteur MLLP de démonstration du tenant local, en clair, publié sur le seul poste (127.0.0.1) et restreint
+      # aux réseaux privés de la pile (la passerelle Docker en fait partie : ne jamais le publier sur toutes les interfaces) ;
+      # une installation réelle déclare ses écouteurs en TLS (magasins et mots de passe fournis par l'exploitation).
+      PCI_INTEGRATION_MLLP_ECOUTEURS_0_PORT: "2575"
+      PCI_INTEGRATION_MLLP_ECOUTEURS_0_LOCATAIRE: 0f3c2b1a-0000-4000-8000-00000000d3a0
+      PCI_INTEGRATION_MLLP_ECOUTEURS_0_CONNECTEUR: E2E-MLLP
+      PCI_INTEGRATION_MLLP_ECOUTEURS_0_TLS_ACTIF: "false"
+      PCI_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_0: 10.0.0.0/8
+      PCI_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_1: 172.16.0.0/12
+      PCI_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_2: 192.168.0.0/16
+      PCI_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_3: 127.0.0.0/8
     ports:
       - "8093:8091"
+      - "127.0.0.1:25751:2575"
 
   web:
     build:
@@ -121,6 +133,7 @@ services:
     environment:
       PCI_E2E_API: http://api:8091
       PCI_E2E_CLIENT: http://web:8080
+      PCI_E2E_MLLP: api:2575
     volumes:
       - ./e2e/rapport:/depot/e2e/rapport
 

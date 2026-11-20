@@ -1,6 +1,6 @@
 # ADR 0030 — Réception HL7 par MLLP : un écouteur par connecteur, tenant fixé par l'exploitant, accusés en mode original
 
-- **Statut :** Proposé · **Date :** 2026-11-19 · **Story :** [ST-15](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-15/01_story_et_analyse.md)
+- **Statut :** Accepté · **Date :** 2026-11-19 (accepté le 2026-11-20, livraison de ST-15 en version de base) · **Story :** [ST-15](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-15/01_story_et_analyse.md)
 
 ## Contexte
 B.7.1 (obligatoire) privilégie l'échange des messages HL7 par **socket TCP/IP avec MLLP**. La plateforme reçoit l'HL7 v2 par HTTPS
@@ -54,3 +54,24 @@ c. **Sockets du JDK et fils virtuels** (Java 25) : un fil par connexion, code bl
 - (−) Le traitement séquentiel par connexion borne le débit d'un flux à la latence d'un message (~ 50 messages/s attendus, à mesurer
   par le tir `st15`) ; un moteur qui ouvre plusieurs connexions pour un même flux perd la garantie d'ordre — à proscrire dans le guide.
 - (−) Le passage au mode d'accusé amélioré, s'il est exigé, demandera un ADR complémentaire.
+
+## Mise en œuvre (20 novembre 2026)
+- `ReceptionTransportGestionnaire` (application) : contrôles du tenant (inscrit et actif, module `integration` actif), réception de
+  ST-01 inchangée, issue traduite en accusé par le service pur `AccuseHl7` (domaine) ; MSA-3 porte le code stable, ERR-3 aussi à
+  partir de la version 2.5 ; les valeurs reprises de MSH sont débarrassées des séparateurs et bornées (aucune injection de champ).
+- Infrastructure `integration.infrastructure.mllp` : `EcouteurMllpAdaptateur` (`SmartLifecycle`, port `EtatEcouteurs`), `EcouteMllp`
+  (acceptation, adresses autorisées, plafond, métriques), `ConnexionMllp` (fil virtuel, TLS, ordre, inactivité, arrêt),
+  `LecteurTrameMllp`, `FiltreAdresses` (littéraux seulement : aucun DNS), `CodageMessage`, `ContexteTls` ; règle ArchUnit
+  `socketsConfinesAuTransportMllp`.
+- Configuration `pci.integration.mllp.ecouteurs[]` (aucun par défaut) ; une section `tls` explicite est exigée (TLS actif ou, en clair,
+  avec adresses autorisées). La pile Docker déclare un écouteur de démonstration en clair, restreint aux réseaux privés.
+- Bornes (revue d'architecture) : taille de trame vérifiée à chaque octet conservé (`0x1C` isolés compris), durée maximale d'une trame
+  (`delais.trame`, 30 s) et de la poignée de main TLS (`delais.poignee-de-main`, 10 s), lecture tamponnée ; admission refusée dès
+  l'arrêt demandé ; jeu de caractères et valeurs numériques validés au démarrage ; erreur technique journalisée par sa seule classe
+  (le message d'une exception de base de données peut reprendre des valeurs du message HL7).
+- Limites assumées de la version de base : en TLS mutuel, tout certificat émis par une autorité du magasin de confiance est admis (aucun
+  lien entre le nom du certificat et le connecteur) : le magasin de confiance d'un écouteur ne doit contenir que l'autorité ou le
+  certificat du moteur d'interface. En TLS simple, le serveur est authentifié mais pas le client : l'exploitation doit alors restreindre
+  les adresses autorisées. Un filtrage par nom de certificat pourra s'ajouter (même cas d'utilisation) si Q-51 l'exige.
+- Hors version de base : indicateur de santé `mllp` ; mode d'accusé amélioré (Q-51). Le plan JMeter `st15` envoie des trames MLLP par
+  un échantillonneur Groovy.
