@@ -7,7 +7,7 @@ import java.util.UUID;
 
 /** Séjour avec sa chronologie complète (ST-04) : annulations comprises, état calculé sur les mouvements effectifs. */
 public record SejourVue(UUID id, UUID installationId, String numeroVisite, LocalDateTime admisLe, Etat etat,
-                        List<MouvementVue> mouvements) {
+                        List<MouvementVue> mouvements, CliniqueVue clinique) {
 
     public SejourVue {
         mouvements = List.copyOf(mouvements);
@@ -18,5 +18,10 @@ public record SejourVue(UUID id, UUID installationId, String numeroVisite, Local
     }
 
     public record MouvementVue(UUID uniteId, LocalDateTime debut, String nature, Optional<LocalDateTime> annuleLe) {
+    }
+
+    /** Séjour dont le contexte clinique porte désormais ces libellés (ST-16 a, traduction à la lecture). */
+    public SejourVue avecClinique(CliniqueVue traduite) {
+        return new SejourVue(id, installationId, numeroVisite, admisLe, etat, mouvements, traduite);
     }
 }

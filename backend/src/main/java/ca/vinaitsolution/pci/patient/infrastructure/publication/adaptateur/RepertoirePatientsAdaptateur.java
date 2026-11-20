@@ -57,7 +57,8 @@ public class RepertoirePatientsAdaptateur implements RepertoirePatients {
     public String inscrire(LocataireId locataire, PatientSourceVue patient) {
         return creation.traiter(new CreerPatientCommande(locataire, patient.nom(), patient.prenom(), patient.dateNaissance(),
                 patient.identifiants().stream().map(identifiant -> new CreerPatientCommande.Identifiant(identifiant.codeType(),
-                        identifiant.installationId().map(UUID::fromString), identifiant.valeur())).toList()))
+                        identifiant.installationId().map(UUID::fromString), identifiant.valeur())).toList(),
+                patient.sexe().map(sexe -> new CreerPatientCommande.Transmis(sexe.systemeSource(), sexe.code()))))
                 .valeur().toString();
     }
 }

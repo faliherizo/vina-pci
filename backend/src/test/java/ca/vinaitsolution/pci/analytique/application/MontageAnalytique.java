@@ -1,7 +1,9 @@
 package ca.vinaitsolution.pci.analytique.application;
 
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionCasGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CatalogueFormatsGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CreerIndicateurGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.DefinirExerciceGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ExporterCasGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.FabriqueFormuleGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.PorteeAnalytiqueGestionnaire;
@@ -9,13 +11,17 @@ import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.Revise
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ValeursAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerCourbeGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurVentileGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerExercicesGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ExporterResultatGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.LireParametresAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerIndicateursGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.vue.SaisieFormuleVue;
 import ca.vinaitsolution.pci.analytique.doublure.AnalytiqueFabrique;
+import ca.vinaitsolution.pci.analytique.doublure.ExerciceMemoire;
 import ca.vinaitsolution.pci.analytique.doublure.FormatFixe;
 import ca.vinaitsolution.pci.analytique.doublure.IndicateurMemoire;
+import ca.vinaitsolution.pci.analytique.doublure.SejoursVentilesFixes;
 import ca.vinaitsolution.pci.analytique.doublure.VoisinsAnalytiqueFixes;
 import ca.vinaitsolution.pci.analytique.domaine.port.IndicateurRepository;
 import ca.vinaitsolution.pci.analytique.domaine.valeur.FormatFichier;
@@ -40,6 +46,7 @@ import java.util.UUID;
 final class MontageAnalytique {
 
     static final String EXPORT_NOMINATIF = "analytique.exporter-nominatif";
+    static final String VENTILER_MEDECIN = "analytique.ventiler-medecin";
 
     final IndicateurMemoire memoire = new IndicateurMemoire();
     final VoisinsAnalytiqueFixes voisins = new VoisinsAnalytiqueFixes();
@@ -57,6 +64,8 @@ final class MontageAnalytique {
     final FabriqueFormuleGestionnaire fabrique = new FabriqueFormuleGestionnaire(valeurs);
     final CatalogueFormatsGestionnaire formats = new CatalogueFormatsGestionnaire(List.of(csv, new FormatFixe(FormatFichier.XLSX)));
     final MontageAnalytique.Portee portee = new Portee();
+    final SejoursVentilesFixes sejours = new SejoursVentilesFixes();
+    final ExerciceMemoire exercices = new ExerciceMemoire();
 
     MontageAnalytique() {
         installations.installation(hull, true);
@@ -101,6 +110,19 @@ final class MontageAnalytique {
                 new ExporterCasGestionnaire.Sortie(formats, voisins, UUID::randomUUID), porteeAnalytique());
     }
 
+    CalculerIndicateurVentileGestionnaire ventilation() {
+        return new CalculerIndicateurVentileGestionnaire(calcul(), new AttributionCasGestionnaire(voisins, sejours), exercices,
+                porteeAnalytique());
+    }
+
+    DefinirExerciceGestionnaire definitionExercice() {
+        return new DefinirExerciceGestionnaire(exercices, UUID::randomUUID);
+    }
+
+    ListerExercicesGestionnaire listeExercices() {
+        return new ListerExercicesGestionnaire(exercices);
+    }
+
     ListerIndicateursGestionnaire liste() {
         return new ListerIndicateursGestionnaire(memoire);
     }
@@ -129,11 +151,16 @@ final class MontageAnalytique {
         };
     }
 
-    /** Portée par permission : lecture et export nominatif réglables séparément (vide : tout le tenant). */
+    /** Portée par permission : lecture, export nominatif et ventilation par médecin réglables séparément (vide : tout le tenant). */
     static final class Portee implements PorteeUtilisateur {
 
         private Optional<Set<UUID>> lecture = Optional.empty();
         private Optional<Set<UUID>> nominatif = Optional.empty();
+        private Optional<Set<UUID>> medecin = Optional.empty();
+
+        void medecin(Set<UUID> installations) {
+            medecin = Optional.of(Set.copyOf(installations));
+        }
 
         void lecture(Set<UUID> installations) {
             lecture = Optional.of(Set.copyOf(installations));
@@ -145,7 +172,11 @@ final class MontageAnalytique {
 
         @Override
         public Optional<Set<UUID>> installationsAutorisees(String permission) {
-            return EXPORT_NOMINATIF.equals(permission) ? nominatif : lecture;
+            return switch (permission) {
+                case EXPORT_NOMINATIF -> nominatif;
+                case VENTILER_MEDECIN -> medecin;
+                default -> lecture;
+            };
         }
     }
 }

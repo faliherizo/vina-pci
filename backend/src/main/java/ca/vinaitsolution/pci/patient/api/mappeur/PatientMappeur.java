@@ -6,11 +6,13 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.patient.api.dto.IdentifiantMasqueReponse;
 import ca.vinaitsolution.pci.patient.api.dto.IdentifiantSaisiDemande;
 import ca.vinaitsolution.pci.patient.api.dto.NouveauPatientDemande;
+import ca.vinaitsolution.pci.patient.api.dto.ParametresPatientReponse;
 import ca.vinaitsolution.pci.patient.api.dto.PatientReponse;
 import ca.vinaitsolution.pci.patient.api.dto.PatientResumeReponse;
 import ca.vinaitsolution.pci.patient.application.commande.CreerPatientCommande;
 import ca.vinaitsolution.pci.patient.application.vue.IdentifiantMasqueVue;
 import ca.vinaitsolution.pci.patient.application.vue.PatientResumeVue;
+import ca.vinaitsolution.pci.patient.application.vue.ParametresPatientVue;
 import ca.vinaitsolution.pci.patient.application.vue.PatientVue;
 
 import java.util.List;
@@ -30,12 +32,12 @@ public final class PatientMappeur {
                         Optional.ofNullable(saisi.installationId()), saisi.valeur()))
                 .toList();
         return new CreerPatientCommande(locataire, demande.nom(), demande.prenom(), demande.dateNaissance(),
-                identifiants);
+                identifiants, Optional.ofNullable(demande.sexeId()).map(CreerPatientCommande.Choisi::new));
     }
 
     public static PatientReponse reponse(PatientVue vue) {
         return new PatientReponse(vue.id(), vue.nom(), vue.prenom(), vue.dateNaissance(), vue.etatIdentite(),
-                vue.identifiants().stream().map(PatientMappeur::identifiant).toList());
+                vue.identifiants().stream().map(PatientMappeur::identifiant).toList(), vue.sexeId().orElse(null));
     }
 
     public static PageReponse<PatientResumeReponse> page(Page<PatientResumeVue> page) {
@@ -50,5 +52,12 @@ public final class PatientMappeur {
     private static IdentifiantMasqueReponse identifiant(IdentifiantMasqueVue vue) {
         return new IdentifiantMasqueReponse(vue.id(), vue.typeIdentifiantId(), vue.installationId().orElse(null),
                 vue.valeurMasquee());
+    }
+
+    public static ParametresPatientReponse parametres(ParametresPatientVue vue) {
+        return new ParametresPatientReponse(vue.catalogueSexesId().orElse(null), vue.catalogues().stream()
+                .map(catalogue -> new ParametresPatientReponse.Catalogue(catalogue.id(), catalogue.code(), catalogue.libelles())).toList(),
+                vue.sexes().stream().map(valeur -> new ParametresPatientReponse.Valeur(valeur.id(), valeur.code(), valeur.libelles(),
+                        valeur.effetDu(), valeur.estEnVigueur())).toList());
     }
 }

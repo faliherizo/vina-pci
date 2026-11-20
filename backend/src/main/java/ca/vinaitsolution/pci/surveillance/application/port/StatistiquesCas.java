@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.FiltreStatistiquesVue;
 
 import java.util.List;
@@ -25,6 +26,12 @@ public interface StatistiquesCas {
 
     /** Cas par installation (hors cas sans installation), du plus grand nombre au plus petit. */
     List<CompteInstallationVue> parInstallation(LocataireId locataire, FiltreStatistiquesVue filtre);
+
+    /**
+     * Cas du filtre aux états retenus par séjour (ST-16 b) ; une ligne sans séjour regroupe les cas non rattachés. Au plus un
+     * nombre de lignes égal au nombre de séjours distincts de la période, borné par l'appelant.
+     */
+    List<CompteSejourVue> parSejour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats);
 
     /** Cas du filtre par date de début, au plus {@code borne}. */
     List<CasListeVue> liste(LocataireId locataire, FiltreStatistiquesVue filtre, int borne);

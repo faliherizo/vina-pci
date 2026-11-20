@@ -1,5 +1,5 @@
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
-import type { InstallationAnalytique, ValeurAnalytique } from "../modele/Analytique";
+import type { AxeVentilation, Exercice, InstallationAnalytique, StrategiePeriodes, ValeurAnalytique } from "../modele/Analytique";
 
 /** Formats d'export proposés (règle 3), dans l'ordre de la maquette UI-12. */
 export const FORMATS_EXPORT = ["XLSX", "CSV", "DOCX", "PPTX"] as const;
@@ -19,4 +19,15 @@ export function libelleInstallation(installations: readonly InstallationAnalytiq
 /** Hauteur relative d'une barre de la courbe (0 à 100) : le plus grand pas atteint 100. */
 export function hauteurRelative(cas: number, maximum: number): number {
   return maximum === 0 ? 0 : Math.round((cas / maximum) * 100);
+}
+
+/** Axes de ventilation proposés, dans l'ordre d'affichage (ST-16 b) ; l'unité de soins viendra avec ST-16 b'. */
+export const AXES_VENTILATION: readonly AxeVentilation[] = ["SPECIALITE", "MEDECIN", "PERIODE_FINANCIERE"];
+
+/** Méthodes de découpage d'un exercice proposées par le serveur (ST-16 b, H-6). */
+export const STRATEGIES_PERIODES: readonly StrategiePeriodes[] = ["TREIZE_PERIODES", "MENSUELLE"];
+
+/** Premier et dernier jour d'un exercice ; vides pour un exercice sans période (jamais rendu par l'API). */
+export function bornesExercice(exercice: Exercice): { readonly debut: string; readonly fin: string } {
+  return { debut: exercice.periodes[0]?.debut ?? "", fin: exercice.periodes.at(-1)?.fin ?? "" };
 }

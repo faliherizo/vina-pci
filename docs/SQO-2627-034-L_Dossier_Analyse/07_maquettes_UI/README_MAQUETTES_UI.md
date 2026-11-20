@@ -431,6 +431,24 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-60 Contacts du patient (`/patients/:id/contacts`, lien depuis le statut porteur de la fiche) : période et durée minimale, contacts du plus exposé au moins exposé avec leurs expositions par unité, sélection et mise sous suivi en modale ; colonne et filtre « Acquisition » au registre des cas (UI-38) ; seuil d'acquisition nosocomiale dans les définitions de surveillance (UI-37) | `svg/UI-60_contacts_du_patient.svg` | A.1.1, A.2.1 (grille de conformité) | `PageContactsPatient`, `TableauContacts`, `ModaleSuiviContacts`, `FiltreAcquisition`, `SectionAcquisition`, `ModaleSeuilAcquisition` |
 
+## Écran UI-61 — paramètres des patients et sexe (ST-13 bis, 19 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-61 Paramètres des patients (`/administration/patients`) : catalogue des sexes désigné (modale), valeurs en vigueur ou retirées ; sexe affiché sur la fiche patient (UI-32) | `svg/UI-61_parametres_des_patients.svg` | A-15 (addenda 01), EF-023, Q-54 | `PageParametresPatient`, `ModaleParametresPatient`, `SexePatient` |
+
+## Écran UI-62 — séjours d'une installation et contexte clinique (ST-16 a, 19 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-62 Séjours (`/parcours/sejours`, menu Patients) : installation, période d'admission, codes de spécialité et de médecin, durées, tri ; liste paginée côté serveur, lien vers la fiche ; contexte clinique sur la fiche patient (UI-32) | `svg/UI-62_sejours_d_une_installation.svg` | B.7.11, A.7.1, A.7.2 | `PageSejours`, `TableauSejours`, `SectionParcours` (`ContexteClinique`) |
+
+## Écran UI-63 — calendrier financier et taux ventilés (ST-16 b, 20 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-63 Calendrier financier (`/administration/calendrier-financier`, menu Configuration PCI) : exercices, modale de définition (proposition 13 périodes ou 12 mois, correction, refus de la première période non contiguë) ; ventilation par spécialité, médecin ou période financière dans les rapports (UI-11) | `svg/UI-63_calendrier_financier.svg` | A.1.5, A.1.8, A.7.1, A.7.2 | `PageCalendrierFinancier`, `ModaleExercice`, `SectionTaux`, `TableauTauxVentiles` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -478,4 +496,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-60 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-63 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

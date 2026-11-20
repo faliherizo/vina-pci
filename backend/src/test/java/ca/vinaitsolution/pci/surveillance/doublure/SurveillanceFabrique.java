@@ -13,6 +13,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ReglesWorkflow;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Transition;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.WorkflowCas;
@@ -106,10 +107,16 @@ public final class SurveillanceFabrique {
                 constat(LocalDate.parse("2026-03-01")), AUTEURE, SIGNALE_LE);
     }
 
+    /** Cas déclaré dans l'installation de Hull, rattaché à un séjour (ST-16 b, règle 8). */
+    public static Cas declareAuSejour(LocataireId locataire, SejourRef sejour) {
+        return Cas.declarer(new Cas.Identite(new CasId(UUID.randomUUID()), locataire, new PatientRef(UUID.randomUUID())),
+                constat(LocalDate.parse("2026-03-01")).rattache(AcquisitionCas.NOSOCOMIALE, Optional.of(sejour)), AUTEURE, SIGNALE_LE);
+    }
+
     /** Cas déclaré dans l'installation de Hull, d'acquisition déjà qualifiée (ST-17). */
     public static Cas declare(LocataireId locataire, AcquisitionCas acquisition) {
         return Cas.declarer(new Cas.Identite(new CasId(UUID.randomUUID()), locataire, new PatientRef(UUID.randomUUID())),
-                constat(LocalDate.parse("2026-03-01")).avecAcquisition(acquisition), AUTEURE, SIGNALE_LE);
+                constat(LocalDate.parse("2026-03-01")).rattache(acquisition, Optional.empty()), AUTEURE, SIGNALE_LE);
     }
 
     /** Demande de passage à l'état donné, motivée par l'approbatrice. */

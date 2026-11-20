@@ -4,7 +4,7 @@ import type { PatientGateway } from "../patient/application/port/PatientGateway"
 
 export const FICHE_TREMBLAY = {
   id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const,
-  identifiants: [{ id: "i-1", typeIdentifiantId: "t-nas", valeurMasquee: "••••••286" }],
+  identifiants: [{ id: "i-1", typeIdentifiantId: "t-nas", valeurMasquee: "••••••286" }], sexeId: null,
 };
 
 /** Contrat observable du port (LSP, normes §2) : exécuté contre la doublure et contre l'adaptateur HTTP. */
@@ -57,6 +57,28 @@ export function contratPatientGateway(nom: string, fabrique: () => PatientGatewa
 
       // Act & Assert
       await expect(gateway.demasquer("p-1", "i-1", " ")).rejects.toBeInstanceOf(ErreurApi);
+    });
+
+    it("rend des paramètres sans catalogue des sexes désigné (ST-13 bis)", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const parametres = await gateway.lireParametres();
+
+      // Assert
+      expect(parametres).toEqual({ catalogueSexesId: null, catalogues: [], sexes: [] });
+    });
+
+    it("accepte le retrait de la désignation", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const retrait = gateway.designer(null);
+
+      // Assert
+      await expect(retrait).resolves.toBeUndefined();
     });
 
     it("rend les libellés des types du tenant", async () => {

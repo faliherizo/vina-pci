@@ -30,9 +30,9 @@ class JournalConfigurationArchitectureTest {
             "CreerConnecteurGestionnaire", "ChangerEtatConnecteurGestionnaire", "DesignerParametresLaboratoireGestionnaire",
             "DesignerParametresSurveillanceGestionnaire", "DesignerCataloguesWorkflowGestionnaire", "DefinirReglesWorkflowGestionnaire",
             "CreerDefinitionGestionnaire", "RedigerVersionGestionnaire", "PublierVersionGestionnaire",
-            "DesignerParametresAlerteGestionnaire", "DefinirSeuilNosocomialGestionnaire", "DesignerParametresPrecautionGestionnaire", "DesignerParametresEclosionGestionnaire",
+            "DesignerParametresAlerteGestionnaire", "DefinirSeuilNosocomialGestionnaire", "DesignerCatalogueGestionnaire", "DesignerParametresPrecautionGestionnaire", "DesignerParametresEclosionGestionnaire",
             "DefinirReglesSignalGestionnaire", "DesignerTypesExpositionGestionnaire", "DefinirDenombrementsGestionnaire",
-            "CreerIndicateurGestionnaire", "ReviserIndicateurGestionnaire", "ExporterJournalGestionnaire",
+            "CreerIndicateurGestionnaire", "ReviserIndicateurGestionnaire", "DefinirExerciceGestionnaire", "ExporterJournalGestionnaire",
             "DefinirTableauDeBordGestionnaire", "CreerFormulaireGestionnaire", "RedigerFormulaireGestionnaire", "PublierFormulaireGestionnaire",
             "DefinirDestinatairesGestionnaire", "DefinirDureesGestionnaire", "CompleterRubriquesGestionnaire", "CloreEvenementGestionnaire",
             "DefinirSeuilsGestionnaire", "DefinirDesignationGestionnaire");

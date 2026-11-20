@@ -1,4 +1,5 @@
 import type { AnalytiqueGateway } from "../../analytique/application/port/AnalytiqueGateway";
+import { sha256 } from "../../commun/domaine/regle/sha256";
 import { AnalytiqueGatewayHttp } from "../../analytique/infrastructure/http/AnalytiqueGatewayHttp";
 import type { EvenementGateway } from "../../evenement/application/port/EvenementGateway";
 import type { IncidentGateway } from "../../incident/application/port/IncidentGateway";
@@ -29,6 +30,8 @@ import { ClientHttpFetch } from "../../commun/infrastructure/http/ClientHttpFetc
 import type { AccesGateway } from "../../identite/application/port/AccesGateway";
 import type { ConnexionGateway } from "../../identite/application/port/ConnexionGateway";
 import { ConnexionGatewayHttp } from "../../identite/infrastructure/http/ConnexionGatewayHttp";
+import type { FournisseurIdentite } from "../../identite/application/port/FournisseurIdentite";
+import { FournisseurIdentiteHttp } from "../../identite/infrastructure/http/FournisseurIdentiteHttp";
 import { AccesGatewayHttp } from "../../identite/infrastructure/http/AccesGatewayHttp";
 import type { IntegrationGateway } from "../../integration/application/port/IntegrationGateway";
 import { IntegrationGatewayHttp } from "../../integration/infrastructure/http/IntegrationGatewayHttp";
@@ -53,6 +56,8 @@ import { TypesIdentifiantGatewayHttp } from "../../referentiel/infrastructure/ht
 export interface Dependances {
   readonly session: Session;
   readonly connexion: ConnexionGateway;
+  /** Fournisseur d'identité de l'organisation (ST-14, ADR 0026). */
+  readonly fournisseurIdentite: FournisseurIdentite;
   readonly patients: PatientGateway;
   readonly typesIdentifiant: TypesIdentifiantGateway;
   readonly organisation: OrganisationGateway;
@@ -88,6 +93,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     catalogues: new CataloguesGatewayHttp(http),
     acces: new AccesGatewayHttp(http),
     connexion: new ConnexionGatewayHttp(http),
+    fournisseurIdentite: fournisseurIdentite(),
     integration: new IntegrationGatewayHttp(http),
     laboratoire: new LaboratoireGatewayHttp(http),
     parcours: new ParcoursGatewayHttp(http),
@@ -107,4 +113,14 @@ export function creerDependances(session: Session, langue: () => string, transpo
     plateforme: new PlateformeGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
   };
+}
+
+/** Royaume et client du fournisseur d'identité (ST-14), servis sous /oidc par la même origine ; valeurs de construction du client. */
+function fournisseurIdentite(): FournisseurIdentite {
+  const royaume: unknown = import.meta.env["VITE_OIDC_ROYAUME"];
+  const client: unknown = import.meta.env["VITE_OIDC_CLIENT"];
+  return new FournisseurIdentiteHttp(window.location.origin, typeof royaume === "string" ? royaume : "pci-demo",
+    typeof client === "string" ? client : "pci-web", { stockage: sessionStorage, transport: (adresse, options) => fetch(adresse, options),
+      crypto: { aleatoire: (octets) => crypto.getRandomValues(new Uint8Array(octets)),
+        sha256: (texte) => Promise.resolve(sha256(texte)) } });
 }

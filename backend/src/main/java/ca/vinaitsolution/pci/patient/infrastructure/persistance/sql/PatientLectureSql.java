@@ -3,7 +3,7 @@ package ca.vinaitsolution.pci.patient.infrastructure.persistance.sql;
 /** Projections du module patient ; le tri n'est jamais tiré du texte reçu (liste blanche dans l'adaptateur). */
 public final class PatientLectureSql {
 
-    public static final String PATIENT = "SELECT id, nom, prenom, date_naissance, etat_identite FROM patient.patient "
+    public static final String PATIENT = "SELECT id, nom, prenom, date_naissance, etat_identite, sexe_id FROM patient.patient "
             + "WHERE locataire_id = :locataire AND id = :id";
 
     /** Identités d'un export nominatif (ST-08), bornées. */

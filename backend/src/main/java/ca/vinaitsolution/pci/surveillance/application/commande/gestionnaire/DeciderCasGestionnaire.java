@@ -64,7 +64,8 @@ public class DeciderCasGestionnaire {
                 new ValeurRef(commande.choix().motif().orElseThrow()), commande.auteur(), services.horloge().maintenant())),
                 workflow.regles().orElseThrow(), commande.version());
         contexte.depot().mettreAJour(cas, Optional.of(decision));
-        services.publicateur().publier(new CasDecide(locataire, cas.id().valeur(), new CasDecide.Constat(cas.constat().programme().valeur(),
+        services.publicateur().publier(new CasDecide(locataire, cas.id().valeur(), cas.identite().patient().valeur(),
+                new CasDecide.Constat(cas.constat().programme().valeur(),
                 cas.constat().installation().map(installation -> installation.valeur()), cas.constat().debut()),
                 commande.choix().etat().orElseThrow(), decision.motivation().decideLe()));
     }

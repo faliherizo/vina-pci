@@ -66,3 +66,21 @@ GRANT SELECT, INSERT ON patient.identifiant_patient TO ${role_application};
 --rollback REVOKE ALL ON patient.identifiant_patient FROM ${role_application};
 --rollback REVOKE ALL ON patient.patient FROM ${role_application};
 --rollback REVOKE USAGE ON SCHEMA patient FROM ${role_application};
+
+--changeset pci:patient:004-sexe
+-- ST-13 bis : sexe du patient (valeur du catalogue des sexes désigné par le tenant) et paramètres du module.
+ALTER TABLE patient.patient ADD COLUMN sexe_id UUID;
+CREATE TABLE patient.parametres (
+    locataire_id       UUID NOT NULL,
+    catalogue_sexes_id UUID,
+    CONSTRAINT parametres_pk PRIMARY KEY (locataire_id)
+);
+ALTER TABLE patient.parametres ENABLE ROW LEVEL SECURITY;
+ALTER TABLE patient.parametres FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON patient.parametres
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE ON patient.parametres TO ${role_application};
+--rollback REVOKE ALL ON patient.parametres FROM ${role_application};
+--rollback DROP TABLE patient.parametres;
+--rollback ALTER TABLE patient.patient DROP COLUMN sexe_id;

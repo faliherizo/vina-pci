@@ -1,5 +1,9 @@
 package ca.vinaitsolution.pci.integration.application;
 
+import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
+import java.util.stream.Collectors;
+import java.util.Arrays;
+import ca.vinaitsolution.pci.parcours.application.vue.CompletionVue;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -78,6 +82,7 @@ class RecevoirMessageTest {
             assertThat(patient.identifiants()).containsExactly(
                     new PatientSourceVue.Identifiant("DOSSIER", Optional.of(installation.toString()), "H-123"),
                     new PatientSourceVue.Identifiant("NAM", Optional.empty(), "TREJ85041299"));
+            assertThat(patient.sexe()).contains(new PatientSourceVue.Sexe(connecteur.parametres().systemeSource(), "F"));
         });
         assertThat(voisins.admissions()).containsExactly(new AdmissionVue(PortsVoisinsFixes.PATIENT_INSCRIT,
                 installation.toString(), "V-1001", urgence.toString(), MOMENT));
@@ -191,6 +196,50 @@ class RecevoirMessageTest {
 
         // Assert
         assertThat(vue).isEqualTo(new ReceptionVue(statut, Optional.ofNullable(motif), false));
+    }
+
+    /** ST-16 a, CA-1 : le contexte clinique de l'A01 est transmis au parcours avec le système source du connecteur. */
+    @Test
+    void doitTransmettreLeContexteCliniqueDeLAdmission() {
+        // Act
+        recevoir(clinique(Hl7Fabrique.adt("A01", "M1").texte()));
+
+        // Assert
+        assertThat(voisins.completions()).singleElement().satisfies(completion -> {
+            assertThat(completion.systemeSource()).isEqualTo("CLINIBASE");
+            assertThat(completion.numeroVisite()).isEqualTo("V-1001");
+            assertThat(completion.clinique().medecinTraitant()).contains(new CompletionVue.Medecin("M123", "Marie Tremblay"));
+            assertThat(completion.clinique().specialite()).contains("MED");
+            assertThat(completion.clinique().raisonAdmission()).contains("ORTHO");
+            assertThat(completion.clinique().diagnostic()).contains(new CompletionVue.Diagnostic("A41.9", "Sepsis", "I10C"));
+        });
+    }
+
+    /** ST-16 a, CA-2 : un A08 portant un contexte clinique complète un séjour connu ; inconnu, il reste sans effet. */
+    @ParameterizedTest
+    @CsvSource({"V-1001, TRAITE", "V-AUTRE, SANS_EFFET"})
+    void doitCompleterLeSejourParUnA08(String visiteConnue, String statut) {
+        // Arrange
+        voisins.sejour(installation, visiteConnue, new SejourRefVue(UUID.randomUUID(), UUID.randomUUID(), installation, MOMENT));
+
+        // Act
+        ReceptionVue vue = recevoir(clinique(Hl7Fabrique.adt("A08", "M2").texte()));
+
+        // Assert
+        assertThat(vue.statut()).isEqualTo(statut);
+    }
+
+    @Test
+    void doitTransmettreLeContexteCliniqueDUnTransfert() {
+        // Arrange
+        voisins.sejour(installation, "V-1001", new SejourRefVue(UUID.randomUUID(), UUID.randomUUID(), installation, MOMENT));
+        voisins.unite(installation, "MED");
+
+        // Act
+        recevoir(clinique(Hl7Fabrique.adt("A02", "M3").unite("MED").texte()));
+
+        // Assert
+        assertThat(voisins.completions()).singleElement().extracting(completion -> completion.clinique().specialite()).isEqualTo(Optional.of("MED"));
     }
 
     @Test
@@ -328,5 +377,18 @@ class RecevoirMessageTest {
             unitesDeTravail++;
             return traitement.get();
         }
+    }
+
+    /** Message enrichi (ST-16 a) : médecin traitant PV1-7, spécialité PV1-10, raison PV2-3, diagnostic DG1 de type A. */
+    private static String clinique(String brut) {
+        return Arrays.stream(brut.split("\r")).map(segment -> {
+            if (!segment.startsWith("PV1|")) {
+                return segment;
+            }
+            String[] champs = segment.split("\\|", -1);
+            champs[7] = "M123^Tremblay^Marie";
+            champs[10] = "MED";
+            return String.join("|", champs);
+        }).collect(Collectors.joining("\r")) + "\rPV2|||ORTHO^Orthopedie\rDG1|1||A41.9^Sepsis^I10C|||A";
     }
 }

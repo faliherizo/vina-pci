@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /**
  * Acquisition d'un cas à sa création (ST-17, règle 4, ADR 0025) : seuil du tenant appliqué à l'admission du séjour du résultat (cas
- * détecté) ou du séjour en cours à la date de début (cas déclaré).
+ * détecté) ou du séjour en cours à la date de début (cas déclaré) ; ce même séjour est conservé sur le cas (ST-16 b, ADR 0027).
  */
 public class AcquisitionCasGestionnaire {
 
@@ -29,9 +29,8 @@ public class AcquisitionCasGestionnaire {
         return parametres.charger(locataire).acquisition().acquisition(sejour.map(SejourRefVue::admisLe), preleveLe);
     }
 
-    public AcquisitionCas pourDeclaration(LocataireId locataire, UUID patient, LocalDate debut) {
-        LocalDateTime moment = debut.atStartOfDay();
-        return parametres.charger(locataire).acquisition().acquisition(sejours.enCoursLe(locataire, patient.toString(), moment)
-                .map(SejourRefVue::admisLe), moment);
+    /** Séjour en cours au début d'un cas déclaré (ST-17 pour l'acquisition, ST-16 b règle 8 pour le rattachement). */
+    public Optional<SejourRefVue> sejourEnCours(LocataireId locataire, UUID patient, LocalDate debut) {
+        return sejours.enCoursLe(locataire, patient.toString(), debut.atStartOfDay());
     }
 }

@@ -37,6 +37,7 @@ public class PatientRepositoryAdaptateur implements PatientRepository {
                 .param("locataire", ligne.locataireId()).param("id", ligne.id()).param("nom", ligne.nom())
                 .param("prenom", ligne.prenom()).param("nomNormalise", ligne.nomNormalise())
                 .param("dateNaissance", ligne.dateNaissance()).param("etat", ligne.etatIdentite())
+                .param("sexe", ligne.sexeId())
                 .update();
         patient.identifiants().forEach(identifiant -> ajouter(ligne.locataireId(), ligne.id(), identifiant));
     }

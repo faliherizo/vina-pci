@@ -4,5 +4,7 @@ package ca.vinaitsolution.pci.audit.domaine.valeur;
 public enum NatureConsultation {
     DEMASQUAGE_IDENTIFIANT,
     /** Patient présent dans un export nominatif (ST-08, CA-3) ; l'élément est l'export. */
-    EXPORT_NOMINATIF
+    EXPORT_NOMINATIF,
+    /** Données du patient remises à une destination externe (ST-07 c, A-15) ; l'élément est la transmission. */
+    TRANSMISSION_EXTERNE
 }

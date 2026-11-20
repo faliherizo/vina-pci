@@ -1,5 +1,12 @@
 package ca.vinaitsolution.pci.parcours.application;
 
+import ca.vinaitsolution.pci.parcours.application.vue.SejourListeVue;
+import ca.vinaitsolution.pci.parcours.application.critere.CriteresSejours;
+import ca.vinaitsolution.pci.commun.application.pagination.Page;
+import ca.vinaitsolution.pci.parcours.application.port.SejourLecture;
+import ca.vinaitsolution.pci.patient.doublure.CataloguesPatientFixes;
+import ca.vinaitsolution.pci.parcours.application.vue.CliniqueVue;
+import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.TraductionCliniqueGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
 import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.AnnulerGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.commande.AnnulerCommande;
@@ -37,6 +44,9 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /** Admission, transfert, sortie et annulation par les cas d'utilisation du parcours (ST-01 : A01 à A03 ; ST-04 : A12, A13, portée). */
 class CommandesParcoursTest {
+
+    private static final TraductionCliniqueGestionnaire TRADUCTION = new TraductionCliniqueGestionnaire(new CataloguesPatientFixes(),
+            new CataloguesPatientFixes());
 
     private static final LocalDateTime ADMIS = LocalDateTime.parse("2026-11-02T08:30");
     private static final UUID HULL = UUID.randomUUID();
@@ -139,8 +149,8 @@ class CommandesParcoursTest {
     @Test
     void doitListerTousLesSejoursPourUnePorteeSurToutLeTenant() {
         // Arrange
-        ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire((tenant, refPatient) -> List.of(vue(HULL), vue(GATINEAU)),
-                permission -> Optional.empty());
+        ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire(lecture(List.of(vue(HULL), vue(GATINEAU))),
+                permission -> Optional.empty(), TRADUCTION);
 
         // Act
         List<SejourVue> visibles = liste.traiter(new ListerSejoursRequete(locataire, new PatientRef(UUID.fromString(patient))));
@@ -152,8 +162,8 @@ class CommandesParcoursTest {
     @Test
     void doitNeListerQueLesSejoursDesInstallationsDeLaPortee() {
         // Arrange
-        ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire((tenant, refPatient) -> List.of(vue(HULL), vue(GATINEAU)),
-                permission -> Optional.of(Set.of(GATINEAU)));
+        ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire(lecture(List.of(vue(HULL), vue(GATINEAU))),
+                permission -> Optional.of(Set.of(GATINEAU)), TRADUCTION);
 
         // Act
         List<SejourVue> visibles = liste.traiter(new ListerSejoursRequete(locataire, new PatientRef(UUID.fromString(patient))));
@@ -162,9 +172,24 @@ class CommandesParcoursTest {
         assertThat(visibles).extracting(SejourVue::installationId).containsExactly(GATINEAU);
     }
 
+    /** Lecture fixe des séjours d'un patient ; la liste d'une installation n'est pas sollicitée ici. */
+    private static SejourLecture lecture(List<SejourVue> sejours) {
+        return new SejourLecture() {
+            @Override
+            public List<SejourVue> sejoursDe(LocataireId tenant, PatientRef patient) {
+                return sejours;
+            }
+
+            @Override
+            public Page<SejourListeVue> sejours(LocataireId tenant, CriteresSejours criteres) {
+                return new Page<>(List.of(), 1, 1, 0);
+            }
+        };
+    }
+
     private static SejourVue vue(UUID installationId) {
         return new SejourVue(UUID.randomUUID(), installationId, "V-1", ADMIS, new SejourVue.Etat(Optional.empty(),
-                Optional.empty()), List.of());
+                Optional.empty()), List.of(), CliniqueVue.VIDE);
     }
 
     private void admettre() {

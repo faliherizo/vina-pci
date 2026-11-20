@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NumeroVisite;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.depot.SejourDepot;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.SejourJpa;
+import ca.vinaitsolution.pci.parcours.infrastructure.persistance.mappeur.ParcoursCliniqueMappeur;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.mappeur.ParcoursPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -36,7 +37,7 @@ public class SejourRepositoryAdaptateur implements SejourRepository {
     public void ajouter(Sejour sejour) {
         portee.appliquer(sejour.locataire());
         try {
-            entites.persist(new SejourJpa(sejour));
+            entites.persist(new SejourJpa(sejour, ParcoursCliniqueMappeur.versJpa(sejour.clinique())));
             entites.flush();
         } catch (RuntimeException erreur) {
             throw ViolationUnicite.traduire(erreur, SejourDejaExistant::new);
@@ -47,7 +48,7 @@ public class SejourRepositoryAdaptateur implements SejourRepository {
     @Transactional
     public void mettreAJour(Sejour sejour) {
         portee.appliquer(sejour.locataire());
-        entites.merge(new SejourJpa(sejour));
+        entites.merge(new SejourJpa(sejour, ParcoursCliniqueMappeur.versJpa(sejour.clinique())));
     }
 
     @Override

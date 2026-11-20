@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.pci.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.pci.parcours.api.dto.SejourReponse;
 import ca.vinaitsolution.pci.parcours.application.requete.ListerSejoursRequete;
+import ca.vinaitsolution.pci.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.ListerSejoursGestionnaire;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.PatientRef;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,7 +33,18 @@ public class SejourController {
                 .map(sejour -> new SejourReponse(sejour.id(), sejour.installationId(), sejour.numeroVisite(), sejour.admisLe(),
                         sejour.etat().sortiLe().orElse(null), sejour.etat().uniteCourante().orElse(null), sejour.mouvements()
                         .stream().map(mouvement -> new SejourReponse.MouvementReponse(mouvement.uniteId(), mouvement.debut(),
-                                mouvement.nature(), mouvement.annuleLe().orElse(null))).toList()))
+                                mouvement.nature(), mouvement.annuleLe().orElse(null))).toList(), clinique(sejour.clinique())))
                 .toList();
+    }
+
+    static SejourReponse.CliniqueReponse clinique(CliniqueVue clinique) {
+        return new SejourReponse.CliniqueReponse(clinique.medecinTraitant().map(medecin -> new SejourReponse.Medecin(medecin.code(),
+                medecin.nom())).orElse(null), clinique.specialite().map(SejourController::code).orElse(null),
+                clinique.raisonAdmission().map(SejourController::code).orElse(null), clinique.diagnostic().map(diagnostic ->
+                new SejourReponse.Diagnostic(diagnostic.code(), diagnostic.libelle(), diagnostic.systeme())).orElse(null));
+    }
+
+    private static SejourReponse.Code code(CliniqueVue.CodeVue code) {
+        return new SejourReponse.Code(code.code(), code.libelles());
     }
 }

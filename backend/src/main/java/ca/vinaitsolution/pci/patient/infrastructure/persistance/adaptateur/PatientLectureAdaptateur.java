@@ -38,8 +38,8 @@ public class PatientLectureAdaptateur implements PatientLecture {
         portee.appliquer(locataire);
         return jdbc.sql(PatientLectureSql.PATIENT)
                 .param("locataire", locataire.valeur()).param("id", patient.valeur())
-                .query((ligne, rang) -> PatientVueMappeur.resume(ligne)).optional()
-                .map(resume -> PatientVueMappeur.fiche(resume, jdbc.sql(PatientLectureSql.IDENTIFIANTS)
+                .query((ligne, rang) -> PatientVueMappeur.fiche(ligne)).optional()
+                .map(fiche -> PatientVueMappeur.avecIdentifiants(fiche, jdbc.sql(PatientLectureSql.IDENTIFIANTS)
                         .param("locataire", locataire.valeur()).param("patient", patient.valeur())
                         .query((ligne, rang) -> PatientVueMappeur.identifiant(ligne)).list()));
     }

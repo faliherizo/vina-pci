@@ -39,6 +39,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/patients/{id}` | L1 | 150 ms | 1 util. : 146 ms ✔ · nominal : 552 ms ✘ (poste saturé) |
 | `POST /api/v1/patients/recherches` | L2 | 300 ms | 1 util. : 172 ms ✔ · nominal : 642 ms ✘ (poste saturé) — était 22 s avant correctif |
 | `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | E1 | 500 ms | 1 util. : 265 ms ✔ · nominal : 982 ms ✘ (poste saturé) |
+| `GET /api/v1/parcours/sejours` | L2 | 300 ms | à mesurer (ST-16 a, fin de semaine) — séjours d'une installation, filtres et tri par durée |
+| `GET /api/v1/patients/parametres` | L2 | 300 ms | à mesurer (ST-13 bis, fin de semaine) — catalogue des sexes et ses valeurs |
+| `POST /api/v1/referentiels/designations` | E1 | 500 ms | à mesurer (ST-13 bis, fin de semaine) — catalogue désigné pour un rôle d'un module |
 | `GET /api/v1/plateforme/locataires` | L2 | 300 ms | à mesurer (MT-01, fin de semaine) |
 | `GET /api/v1/plateforme/locataires/{id}` | L1 | 150 ms | à mesurer (MT-01, fin de semaine) |
 | `POST /api/v1/plateforme/locataires` | E1 | 500 ms | à mesurer (MT-01, fin de semaine) |
@@ -135,6 +138,10 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/analytique/indicateurs/{id}/resultat` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — agrégats SQL, période ≤ 366 jours |
 | `GET /api/v1/analytique/indicateurs/{id}/resultat/export` | T1 | 2 s | à mesurer (ST-08, fin de semaine) |
 | `GET /api/v1/analytique/courbe` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — agrégats SQL par jour |
+| `GET /api/v1/analytique/indicateurs/{id}/resultat/ventilation` | T1 | 2 s | à mesurer (ST-16 b, fin de semaine) — cas par séjour (SQL), attributs d'au plus 20 000 séjours, 14 calculs pour un exercice |
+| `GET /api/v1/analytique/exercices` | L2 | 300 ms | à mesurer (ST-16 b, fin de semaine) — au plus 100 exercices |
+| `POST /api/v1/analytique/exercices` | E1 | 500 ms | à mesurer (ST-16 b, fin de semaine) |
+| `GET /api/v1/analytique/exercices/generation` | L2 | 300 ms | à mesurer (ST-16 b, fin de semaine) — calcul pur, sans lecture |
 | `POST /api/v1/analytique/exports/cas` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — au plus 1 000 cas |
 | `GET /api/v1/analytique/parametres` | L2 | 300 ms | à mesurer (ST-08, fin de semaine) |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |

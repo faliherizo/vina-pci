@@ -314,6 +314,11 @@ export function declarerCas(api: APIRequestContext, tenant: string,
   return creer(api, tenant, "/api/v1/surveillance/cas", cas);
 }
 
+/** Création d'un indicateur par l'API (Arrange, ST-16 b) ; rend son identifiant. */
+export function creerIndicateur(api: APIRequestContext, tenant: string, indicateur: Readonly<Record<string, unknown>>): Promise<string> {
+  return creer(api, tenant, "/api/v1/analytique/indicateurs", indicateur);
+}
+
 /** Décision sur un cas par l'API, comme une seconde personne (ST-02, CA-4). */
 export function deciderCas(api: APIRequestContext, tenant: string, cas: string, decision: Readonly<Record<string, unknown>>) {
   return api.post(`${ADRESSE_API}/api/v1/surveillance/cas/${cas}/decisions`, {

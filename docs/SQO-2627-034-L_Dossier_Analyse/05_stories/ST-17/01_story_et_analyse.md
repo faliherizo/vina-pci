@@ -76,7 +76,8 @@ suivi, alerte au retour, filtre du registre, isolation), E2E `st17-contacts` (JS
 | Frontend `verifier` (après le correctif) | 707 tests ; 100 % lignes, 98,76 % branches ; seuils par fichier atteints |
 | E2E `st17-contacts` (1280 px) | 2/2 (CA-1 à CA-4) |
 | E2E `ecrans` (1280 px) | « Contacts du patient » conforme ; 27/32 — 5 écrans hors ST-17 en dépassement de délai axe-core sous une charge machine de 330 à 660 (tir d'un autre projet), à rejouer |
-| E2E aux quatre largeurs, suite complète, PIT, Stryker, JMeter `st17` | **Non exécutés** (cadence : nuit ou fin de semaine) |
+| E2E `st17-contacts` et `ecrans` (quatre largeurs, rejoués après ST-13 bis, charge normale) | 148/148 avec ST-13 bis — les 5 dépassements axe-core ne se reproduisent pas |
+| Suite E2E complète, PIT, Stryker, JMeter `st17` | **Non exécutés** (cadence : nuit ou fin de semaine) |
 
 Limites connues : la correction du début d'un cas ne recalcule pas l'acquisition (ADR 0025) ; CA-2 (durée minimale) est couvert par les
 tests unitaires et d'API, pas par l'E2E.

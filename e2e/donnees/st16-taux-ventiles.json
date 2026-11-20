@@ -1,0 +1,20 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": { "code": "E2E-VEN", "nom": "Hôpital E2E (taux ventilés)" },
+  "exercice": {
+    "gabaritNom": "E2E-######",
+    "strategie": "13 périodes de 4 semaines",
+    "premierJour": "2026-04-01",
+    "periodesNonContigues": [
+      { "debut": "2026-04-01", "fin": "2026-09-30" },
+      { "debut": "2026-10-03", "fin": "2027-03-31" }
+    ]
+  },
+  "indicateur": { "gabaritCode": "e2e-vent-######", "libelle": "Taux ventilé (E2E)", "multiplicateur": 1000 },
+  "attendus": {
+    "bornes": "Du 2026-04-01 au 2027-03-31",
+    "periodeUne": "Période 1 (du 2026-04-01 au 2026-04-28)",
+    "periodeTreize": "Période 13 (du 2027-03-03 au 2027-03-31)",
+    "contiguite": "sans trou ni chevauchement"
+  }
+}

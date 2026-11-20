@@ -17,16 +17,18 @@ public class ListerSejoursGestionnaire {
 
     private final SejourLecture lecture;
     private final PorteeUtilisateur portee;
+    private final TraductionCliniqueGestionnaire traduction;
 
-    public ListerSejoursGestionnaire(SejourLecture lecture, PorteeUtilisateur portee) {
+    public ListerSejoursGestionnaire(SejourLecture lecture, PorteeUtilisateur portee, TraductionCliniqueGestionnaire traduction) {
         this.lecture = lecture;
         this.portee = portee;
+        this.traduction = traduction;
     }
 
     @ReferentielBorne
     public List<SejourVue> traiter(ListerSejoursRequete requete) {
-        return lecture.sejoursDe(requete.locataire(), requete.patient()).stream()
+        return traduction.traduire(requete.locataire(), lecture.sejoursDe(requete.locataire(), requete.patient()).stream()
                 .filter(sejour -> portee.autorise(PermissionParcours.LIRE.code(), sejour.installationId().toString()))
-                .toList();
+                .toList());
     }
 }

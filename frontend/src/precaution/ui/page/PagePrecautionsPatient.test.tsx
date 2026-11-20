@@ -9,7 +9,7 @@ import { rendreRoute } from "../../../test/rendu";
 import type { ParametresPrecaution, Precaution } from "../../domaine/modele/Precaution";
 
 const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const,
-  identifiants: [] };
+  identifiants: [], sexeId: null };
 const valeur = (id: string, code: string, libelle: string, estEnVigueur = true) =>
   ({ id, code, libelles: { "fr-CA": libelle }, estEnVigueur });
 const PARAMETRES: ParametresPrecaution = { catalogueTypesId: "k-t", catalogueMotifsId: "k-m", catalogueMotifsLeveeId: "k-l",

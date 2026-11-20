@@ -19,6 +19,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.EvaluationId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.FaitsResultat;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Version;
 
 import java.time.LocalDate;
@@ -58,15 +59,17 @@ public class EvaluerResultatGestionnaire {
         FaitsResultat constats = faits.faits(locataire, resultat, sejour);
         Sujet sujet = new Sujet(new PatientRef(resultat.patient()),
                 sejour.map(trouve -> new InstallationRef(trouve.installationId())), resultat.preleveLe().toLocalDate(),
-                services.acquisition().pourResultat(locataire, sejour, resultat.preleveLe()));
+                services.acquisition().pourResultat(locataire, sejour, resultat.preleveLe()),
+                sejour.map(SejourRefVue::id).map(SejourRef::new));
         for (Definition definition : definitions.publiees(locataire)) {
             definition.versionApplicable(sujet.debut())
                     .ifPresent(version -> evaluer(definition, version, constats, sujet));
         }
     }
 
-    /** Patient, installation du séjour s'il est connu, et date du prélèvement (date de début d'un cas détecté). */
-    private record Sujet(PatientRef patient, Optional<InstallationRef> installation, LocalDate debut, AcquisitionCas acquisition) {
+    /** Patient, installation du séjour s'il est connu, date du prélèvement (début d'un cas détecté), acquisition et séjour. */
+    private record Sujet(PatientRef patient, Optional<InstallationRef> installation, LocalDate debut, AcquisitionCas acquisition,
+                         Optional<SejourRef> sejour) {
     }
 
     private void evaluer(Definition definition, Version version, FaitsResultat constats, Sujet sujet) {
@@ -77,7 +80,7 @@ public class EvaluerResultatGestionnaire {
         if (estSatisfaite && !journal.cas().existe(definition.locataire(), definition.id(), constats.resultat())) {
             journal.cas().ajouter(Cas.detecter(new Cas.Identite(new CasId(services.generateur().nouveau()), definition.locataire(),
                     sujet.patient()), new ConstatCas(definition.identite().programme(), sujet.installation(), sujet.debut(),
-                    sujet.acquisition()),
+                    sujet.acquisition(), sujet.sejour()),
                     application, services.horloge().maintenant()));
         }
     }

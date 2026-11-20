@@ -126,3 +126,21 @@ GRANT SELECT, INSERT, UPDATE ON referentiel.correspondance_code TO ${role_applic
 --rollback REVOKE ALL ON referentiel.correspondance_code FROM ${role_application};
 --rollback REVOKE ALL ON referentiel.valeur_catalogue FROM ${role_application};
 --rollback REVOKE ALL ON referentiel.catalogue FROM ${role_application};
+
+--changeset pci:referentiel:007-designation-catalogue
+-- ST-13 bis : catalogue que le tenant désigne pour un rôle défini par un module (ex. patient.sexe) ; journalisé comme configuration.
+CREATE TABLE referentiel.designation_catalogue (
+    locataire_id UUID        NOT NULL,
+    role         VARCHAR(70) NOT NULL,
+    catalogue_id UUID        NOT NULL,
+    CONSTRAINT designation_catalogue_pk PRIMARY KEY (locataire_id, role),
+    CONSTRAINT designation_catalogue_catalogue_fk FOREIGN KEY (locataire_id, catalogue_id)
+        REFERENCES referentiel.catalogue (locataire_id, id)
+);
+ALTER TABLE referentiel.designation_catalogue ENABLE ROW LEVEL SECURITY;
+ALTER TABLE referentiel.designation_catalogue FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON referentiel.designation_catalogue
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE, DELETE ON referentiel.designation_catalogue TO ${role_application};
+--rollback DROP TABLE referentiel.designation_catalogue;

@@ -53,3 +53,33 @@ export interface InstallationDto {
 export interface IdentifiantCreeDto {
   readonly id: string;
 }
+
+export interface PeriodeFinanciereDto {
+  readonly numero: number;
+  readonly debut: string;
+  readonly fin: string;
+}
+
+export interface LigneVentileeDto {
+  readonly cle: string;
+  readonly code: string;
+  readonly nom?: string | null;
+  readonly libelles?: Readonly<Record<string, string>>;
+  readonly periode?: PeriodeFinanciereDto | null;
+  readonly numerateur: number;
+  readonly denominateur: number;
+  readonly valeur?: number | null;
+}
+
+export interface ResultatVentileDto {
+  readonly global: ResultatIndicateurDto;
+  readonly axe: string;
+  readonly lignes: readonly LigneVentileeDto[];
+  readonly nonAttribues: number;
+}
+
+export interface ExerciceDto {
+  readonly id: string;
+  readonly nom: string;
+  readonly periodes: readonly PeriodeFinanciereDto[];
+}

@@ -98,9 +98,10 @@ public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, Va
     }
 
     /** Séjour d'un patient connu, admis à ce moment et toujours en cours (ST-17). */
-    public void sejourDe(UUID patient, UUID installation, LocalDateTime admisLe) {
+    public UUID sejourDe(UUID patient, UUID installation, LocalDateTime admisLe) {
         UUID id = UUID.randomUUID();
         sejours.put(id.toString(), new SejourRefVue(id, patient, installation, admisLe));
+        return id;
     }
 
     @Override

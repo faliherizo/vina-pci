@@ -1,5 +1,7 @@
 package ca.vinaitsolution.pci.referentiel.infrastructure.config;
 
+import ca.vinaitsolution.pci.referentiel.domaine.port.DesignationCatalogueRepository;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.DesignerCatalogueGestionnaire;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.ActiverTypeIdentifiantGestionnaire;
 import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.CreerTypeIdentifiantGestionnaire;
@@ -32,6 +34,11 @@ import org.springframework.context.annotation.Configuration;
 /** Câblage du module : seule cette classe choisit les implémentations (inversion des dépendances). */
 @Configuration
 public class ConfigurationReferentiel {
+
+    @Bean
+    DesignerCatalogueGestionnaire designerCatalogueGestionnaire(DesignationCatalogueRepository designations, CatalogueRepository catalogues) {
+        return new DesignerCatalogueGestionnaire(designations, catalogues);
+    }
 
     @Bean
     PolitiquesValidationIdentifiant politiquesValidationIdentifiant() {

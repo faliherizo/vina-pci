@@ -19,6 +19,7 @@ COPY docker/nginx/pci.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=construction /src/dist/ /usr/share/nginx/html/
 # Adresse de l'API vue depuis ce conteneur ; résolue au démarrage par le gabarit nginx (envsubst).
 ENV PCI_API_AMONT=http://api:8091
+ENV PCI_OIDC_AMONT=http://identite-oidc:8080
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/sante || exit 1
 

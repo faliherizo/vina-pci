@@ -15,6 +15,8 @@ function serveur(): ClientHttpFactice {
       if ((corps as { motif: string }).motif.trim() === "") throw new ErreurApi(400, "commun.validation.invalide");
       return { valeur: "046454286" };
     },
+    "/api/v1/patients/parametres": () => ({ catalogues: [], sexes: [] }),
+    "/api/v1/referentiels/designations": () => undefined,
     "/api/v1/referentiels/types-identifiant": () => [{ id: "t-nas", code: "NAS", libelles: { "fr-CA": "NAS" }, sensibilite: "ELEVEE", estActif: true }],
   });
 }
@@ -42,5 +44,41 @@ describe("PatientGatewayHttp", () => {
 
     // Assert
     expect(fiche.identifiants).toEqual([]);
+  });
+
+  it("lit le catalogue des sexes désigné et ses valeurs", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/patients/parametres": () => ({ catalogueSexesId: "k-s",
+      catalogues: [{ id: "k-s", code: "sexe", libelles: { "fr-CA": "Sexes" } }],
+      sexes: [{ id: "s-f", code: "F", libelles: { "fr-CA": "Féminin" }, effetDu: "2020-01-01", estEnVigueur: true }] }) });
+
+    // Act
+    const parametres = await new PatientGatewayHttp(http).lireParametres();
+
+    // Assert
+    expect(parametres).toEqual({ catalogueSexesId: "k-s", catalogues: [{ id: "k-s", code: "sexe", libelles: { "fr-CA": "Sexes" } }],
+      sexes: [{ id: "s-f", code: "F", libelles: { "fr-CA": "Féminin" }, estEnVigueur: true }] });
+  });
+
+  it("désigne un catalogue des sexes", async () => {
+    // Arrange
+    const http = serveur();
+
+    // Act
+    await new PatientGatewayHttp(http).designer("k-s");
+
+    // Assert
+    expect(http.appels.at(-1)).toEqual({ chemin: "/api/v1/referentiels/designations", corps: { role: "patient.sexe", catalogueId: "k-s" } });
+  });
+
+  it("lit le sexe de la fiche", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/patients/p-9": () => ({ ...FICHE_TREMBLAY, identifiants: [], sexeId: "s-f" }) });
+
+    // Act
+    const fiche = await new PatientGatewayHttp(http).consulter("p-9");
+
+    // Assert
+    expect(fiche.sexeId).toBe("s-f");
   });
 });

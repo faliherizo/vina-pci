@@ -191,3 +191,9 @@ ALTER TABLE surveillance.parametres ADD COLUMN seuil_nosocomial_heures INTEGER
 --rollback ALTER TABLE surveillance.parametres DROP COLUMN seuil_nosocomial_heures;
 --rollback DROP INDEX surveillance.cas_acquisition_ix;
 --rollback ALTER TABLE surveillance.cas DROP COLUMN acquisition;
+
+--changeset pci:surveillance:006-sejour-du-cas
+-- ST-16 b (règle 8, ADR 0027) : séjour du parcours au cours duquel le cas a été constaté, fixé à sa création. Identifiant opaque,
+-- sans clé étrangère vers parcours (isolation des modules) ; les cas antérieurs restent sans séjour (« Non attribué »).
+ALTER TABLE surveillance.cas ADD COLUMN sejour_id UUID;
+--rollback ALTER TABLE surveillance.cas DROP COLUMN sejour_id;

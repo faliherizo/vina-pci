@@ -24,13 +24,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * ST-08 de bout en bout sur PostgreSQL réel : taux pour 1 000 patients-jours (CA-1) et sa révision (CA-5), courbe (CA-4), export
- * dé-identifié par défaut (CA-2), export nominatif motivé et consigné (CA-3), portée et autre tenant (CA-T), permissions.
+ * dé-identifié par défaut (CA-2), export nominatif motivé et consigné (CA-3), portée et autre tenant (CA-T), permissions ; ST-16 b :
+ * cas rattachés au séjour en cours, taux ventilés par médecin (CA-5, CA-6) et par période financière (CA-7, CA-8).
  */
 class AnalytiqueControllerTest extends IntegrationPostgres {
 
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final String INDICATEURS = "/api/v1/analytique/indicateurs";
     private static final String EXPORT_CAS = "/api/v1/analytique/exports/cas";
+    private static final String EXERCICES = "/api/v1/analytique/exercices";
     private static final String MARS = "&debut=2026-03-01&fin=2026-03-31";
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "integration.lire", "integration.administrer",
@@ -39,6 +41,7 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
             "analytique.lire", "analytique.administrer");
     private final String analyste = Jetons.porteur(locataire, "analytique.lire");
     private final String enqueteuse = Jetons.porteur(locataire, "analytique.lire", "analytique.exporter-nominatif");
+    private final String direction = Jetons.porteur(locataire, "analytique.lire", "analytique.ventiler-medecin");
     private String installation;
     private String patient;
     private String programme;
@@ -211,6 +214,69 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.typesExposition", hasSize(0)));
     }
 
+    @Test
+    void doitVentilerParMedecinLesCasRattachesAuSejourEnCours() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+        proprietaire().sql("UPDATE parcours.sejour SET medecin_systeme = 'CLINIBASE', medecin_code = 'M1', medecin_nom = 'Tremblay' "
+                + "WHERE locataire_id = ?").param(locataire).update();
+
+        // Act
+        ResultActions reponse = lire(direction, ventilation(indicateur, "MEDECIN"));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.axe").value("MEDECIN")).andExpect(jsonPath("$.nonAttribues").value(0))
+                .andExpect(jsonPath("$.lignes", hasSize(1))).andExpect(jsonPath("$.lignes[0].nom").value("Tremblay"))
+                .andExpect(jsonPath("$.lignes[0].numerateur").value(2)).andExpect(jsonPath("$.lignes[0].denominateur").value(22))
+                .andExpect(jsonPath("$.lignes[0].valeur").value(90.91)).andExpect(jsonPath("$.global.numerateur").value(2));
+    }
+
+    @Test
+    void doitReserverLAxeMedecinASaPermission() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+
+        // Act
+        ResultActions reponse = lire(analyste, ventilation(indicateur, "MEDECIN"));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+        lire(analyste, ventilation(indicateur, "SPECIALITE")).andExpect(status().isOk()).andExpect(jsonPath("$.lignes", hasSize(0)))
+                .andExpect(jsonPath("$.nonAttribues").value(2));
+        lire(analyste, ventilation(indicateur, "UNITE")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("axe"));
+    }
+
+    @Test
+    void doitVentilerParPeriodeDUnExerciceEnregistre() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+        String exercice = JsonPath.read(envoyer(administrateur, EXERCICES, exercice("2026-03-16")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(), "$.id");
+
+        // Act
+        ResultActions reponse = lire(analyste, INDICATEURS + "/" + indicateur + "/resultat/ventilation?installationId=" + installation
+                + "&axe=PERIODE_FINANCIERE&exerciceId=" + exercice);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.lignes", hasSize(2))).andExpect(jsonPath("$.lignes[0].numerateur").value(1))
+                .andExpect(jsonPath("$.lignes[1].numerateur").value(1)).andExpect(jsonPath("$.lignes[1].periode.numero").value(2))
+                .andExpect(jsonPath("$.global.numerateur").value(2)).andExpect(jsonPath("$.global.debut").value("2025-04-01"));
+        lire(analyste, EXERCICES).andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].nom").value("2025-2026"));
+    }
+
+    @Test
+    void doitProposerEtControlerLeCalendrierFinancier() throws Exception {
+        // Act
+        ResultActions reponse = lire(administrateur, EXERCICES + "/generation?strategie=TREIZE_PERIODES&debut=2026-04-01");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(13))).andExpect(jsonPath("$[12].fin").value("2027-03-31"));
+        envoyer(administrateur, EXERCICES, exercice("2026-03-10")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("periodes[1].debut"));
+        envoyer(analyste, EXERCICES, exercice("2026-03-16")).andExpect(status().isForbidden());
+        lire(analyste, EXERCICES + "/generation?strategie=MENSUELLE&debut=2026-04-01").andExpect(status().isForbidden());
+    }
+
     private String creer(String code, String etats, int multiplicateur) throws Exception {
         return idCree(envoyer(administrateur, INDICATEURS, "{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"SARM nosocomial\"}, "
                 + "\"formule\": " + formule(etats, multiplicateur) + "}"));
@@ -219,6 +285,16 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
     private String formule(String etats, int multiplicateur) {
         return "{\"programmeId\": \"" + programme + "\", \"etats\": " + etats + ", \"denominateur\": \"PATIENTS_JOURS\", "
                 + "\"multiplicateur\": " + multiplicateur + "}";
+    }
+
+    private String ventilation(String indicateur, String axe) {
+        return INDICATEURS + "/" + indicateur + "/resultat/ventilation?installationId=" + installation + MARS + "&axe=" + axe;
+    }
+
+    /** Exercice 2025-2026 en deux périodes, la seconde commençant au jour donné (le 16 mars : contiguës). */
+    private static String exercice(String debutSeconde) {
+        return "{\"nom\": \"2025-2026\", \"periodes\": [{\"debut\": \"2025-04-01\", \"fin\": \"2026-03-15\"}, {\"debut\": \""
+                + debutSeconde + "\", \"fin\": \"2026-03-31\"}]}";
     }
 
     private String resultat(String indicateur) {

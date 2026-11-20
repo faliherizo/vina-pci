@@ -87,14 +87,14 @@ public final class Cas {
                 application());
     }
 
-    /** Corrige un cas déclaré sans décision (règle 8, CA-6) ; l'acquisition fixée à la création est conservée (ADR 0025). */
+    /** Corrige un cas déclaré sans décision (règle 8, CA-6) ; l'acquisition et le séjour fixés à la création sont conservés (ADR 0025, 0027). */
     public void corriger(ConstatCas correction, int versionAttendue) {
         boolean estModifiable = signalement.origine() instanceof OrigineCas.Declaration && suivi.etat().isEmpty();
         if (!estModifiable) {
             throw new CasNonModifiable();
         }
         exigerVersion(versionAttendue);
-        constat = Objects.requireNonNull(correction, "correction").avecAcquisition(constat.acquisition());
+        constat = Objects.requireNonNull(correction, "correction").rattacheComme(constat);
         suivi = new Suivi(suivi.etat(), suivi.version() + 1);
     }
 

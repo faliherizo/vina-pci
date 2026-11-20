@@ -78,7 +78,7 @@ class TransmissionControllerTest extends IntegrationPostgres {
     }
 
     private void decider(UUID programme) {
-        transaction.executeWithoutResult(etat -> evenements.publishEvent(new CasDecide(new LocataireId(locataire), UUID.randomUUID(),
+        transaction.executeWithoutResult(etat -> evenements.publishEvent(new CasDecide(new LocataireId(locataire), UUID.randomUUID(), UUID.randomUUID(),
                 new CasDecide.Constat(programme, Optional.empty(), LocalDate.of(2026, 11, 1)), ETAT, Instant.parse("2026-11-12T20:00:00Z"))));
     }
 

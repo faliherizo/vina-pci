@@ -12,6 +12,9 @@ import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
 import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
+import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ConstatCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
@@ -117,6 +120,21 @@ class StatistiquesCasAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitCompterLesCasParSejourEtRegrouperLesCasSansSejour() {
+        // Arrange
+        UUID sejour = UUID.randomUUID();
+        rattacher(LocalDate.parse("2026-03-02"), sejour);
+        rattacher(LocalDate.parse("2026-03-03"), sejour);
+
+        // Act
+        List<CompteSejourVue> parSejour = statistiques.parSejour(locataire, filtre(Optional.of(Set.of(SurveillanceFabrique.HULL.valeur()))),
+                Set.of());
+
+        // Assert
+        assertThat(parSejour).containsExactly(new CompteSejourVue(Optional.empty(), 2), new CompteSejourVue(Optional.of(sejour), 2));
+    }
+
+    @Test
     void doitListerLesCasParDateDeDebutDansLaBorne() {
         // Act
         List<CasListeVue> liste = statistiques.liste(locataire, filtre(Optional.empty()), 2);
@@ -146,6 +164,12 @@ class StatistiquesCasAdaptateurTest extends IntegrationPostgres {
 
     private static FiltreStatistiquesVue filtre(Optional<Set<UUID>> installations) {
         return new FiltreStatistiquesVue(SurveillanceFabrique.PROGRAMME.valeur(), installations, DEBUT, FIN);
+    }
+
+    private void rattacher(LocalDate debut, UUID sejour) {
+        cas.ajouter(Cas.declarer(new Cas.Identite(new CasId(UUID.randomUUID()), locataire, new PatientRef(UUID.randomUUID())),
+                new ConstatCas(SurveillanceFabrique.PROGRAMME, Optional.of(SurveillanceFabrique.HULL), debut, AcquisitionCas.INDETERMINEE,
+                        Optional.of(new SejourRef(sejour))), SurveillanceFabrique.AUTEURE, SurveillanceFabrique.SIGNALE_LE));
     }
 
     private Cas declarer(LocalDate debut, Optional<UUID> installation) {

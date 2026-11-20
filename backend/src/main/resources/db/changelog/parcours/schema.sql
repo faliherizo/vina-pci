@@ -67,3 +67,21 @@ WHERE s.sorti_le IS NOT NULL
 --rollback ALTER TABLE parcours.mouvement DROP COLUMN annule_le;
 --rollback ALTER TABLE parcours.mouvement DROP CONSTRAINT mouvement_nature_ck;
 --rollback ALTER TABLE parcours.mouvement ADD CONSTRAINT mouvement_nature_ck CHECK (nature IN ('ADMISSION', 'TRANSFERT'));
+
+--changeset pci:parcours:004-contexte-clinique
+-- ST-16 a (ADR 0027) : contexte clinique du séjour ; codes du système source traduits à la lecture, diagnostic tel que reçu.
+ALTER TABLE parcours.sejour
+    ADD COLUMN medecin_systeme    VARCHAR(30),
+    ADD COLUMN medecin_code       VARCHAR(20),
+    ADD COLUMN medecin_nom        VARCHAR(250),
+    ADD COLUMN specialite_systeme VARCHAR(30),
+    ADD COLUMN specialite_code    VARCHAR(20),
+    ADD COLUMN raison_systeme     VARCHAR(30),
+    ADD COLUMN raison_code        VARCHAR(20),
+    ADD COLUMN diagnostic_code    VARCHAR(20),
+    ADD COLUMN diagnostic_libelle VARCHAR(250),
+    ADD COLUMN diagnostic_systeme VARCHAR(20);
+CREATE INDEX sejour_specialite_ix ON parcours.sejour (locataire_id, installation_id, specialite_code);
+CREATE INDEX sejour_medecin_ix ON parcours.sejour (locataire_id, installation_id, medecin_code);
+--rollback DROP INDEX parcours.sejour_medecin_ix; DROP INDEX parcours.sejour_specialite_ix;
+--rollback ALTER TABLE parcours.sejour DROP COLUMN medecin_systeme, DROP COLUMN medecin_code, DROP COLUMN medecin_nom, DROP COLUMN specialite_systeme, DROP COLUMN specialite_code, DROP COLUMN raison_systeme, DROP COLUMN raison_code, DROP COLUMN diagnostic_code, DROP COLUMN diagnostic_libelle, DROP COLUMN diagnostic_systeme;

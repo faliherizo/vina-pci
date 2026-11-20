@@ -23,6 +23,6 @@ public class ReglesAccesParcours implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, "/api/v1/patients/*/sejours").hasAuthority(LIRE);
+        autorisations.requestMatchers(HttpMethod.GET, "/api/v1/patients/*/sejours", "/api/v1/parcours/sejours").hasAuthority(LIRE);
     }
 }

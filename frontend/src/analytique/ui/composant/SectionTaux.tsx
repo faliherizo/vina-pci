@@ -4,21 +4,65 @@ import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
-import { useIndicateurs, useResultat } from "../../application/cas-utilisation/useLecturesAnalytique";
-import type { DemandeResultat, InstallationAnalytique } from "../../domaine/modele/Analytique";
+import { useExercices, useIndicateurs, useResultat, useVentilation } from "../../application/cas-utilisation/useLecturesAnalytique";
+import type { AxeVentilation, DemandeResultat, DemandeVentilation, InstallationAnalytique } from "../../domaine/modele/Analytique";
+import { AXES_VENTILATION } from "../../domaine/regle/libelleAnalytique";
 import { ResultatIndicateur } from "./ResultatIndicateur";
+import { TableauTauxVentiles } from "./TableauTauxVentiles";
 
-/** Taux d'un indicateur pour une installation et une période (CA-1) ; aucune requête avant la soumission. */
+/** Demande saisie : sans axe, le taux global (ST-08) ; avec un axe, le taux ventilé (ST-16 b). */
+function demandeSaisie(donnees: FormData): { readonly globale: DemandeResultat | null; readonly ventilee: DemandeVentilation | null } {
+  const demande = { indicateurId: valeurDuChamp(donnees, "indicateurId"), installationId: valeurDuChamp(donnees, "installationId"),
+    debut: valeurDuChamp(donnees, "debut"), fin: valeurDuChamp(donnees, "fin") };
+  const axe = AXES_VENTILATION.find((candidat) => candidat === valeurDuChamp(donnees, "axe"));
+  return axe === undefined ? { globale: demande, ventilee: null }
+    : { globale: null, ventilee: { ...demande, axe, exerciceId: valeurDuChamp(donnees, "exerciceId") } };
+}
+
+/** Taux ventilé : le taux global de l'installation sur la période (ou l'exercice) et ses lignes. */
+function ResultatVentile({ demande, installations }: { readonly demande: DemandeVentilation;
+  readonly installations: readonly InstallationAnalytique[] }) {
+  const { t } = useTranslation();
+  const ventilation = useVentilation(demande);
+  if (ventilation.isError) return <AlerteErreur erreur={ventilation.error} />;
+  if (ventilation.data === undefined) return <p role="status">{t("commun.chargement")}</p>;
+  const global = ventilation.data.global;
+  return (
+    <>
+      <ResultatIndicateur resultat={global} installations={installations}
+        demande={{ indicateurId: demande.indicateurId, installationId: global.installationId, debut: global.debut, fin: global.fin }} />
+      <TableauTauxVentiles ventile={ventilation.data} />
+    </>
+  );
+}
+
+/** Axe de ventilation et exercice (axe période financière) ; sans axe, le taux global. */
+function ChampsVentilation() {
+  const { t } = useTranslation();
+  const exercices = useExercices();
+  const axes = AXES_VENTILATION.map((axe: AxeVentilation) => ({ valeur: axe, libelle: t(`analytique.ventilation.axes.${axe}`) }));
+  return (
+    <>
+      <ChampSelection libelle={t("analytique.ventilation.axe")} nom="axe" optionVide={t("analytique.ventilation.sansAxe")} options={axes}
+        erreur={null} />
+      <ChampSelection libelle={t("analytique.ventilation.exercice")} nom="exerciceId" optionVide={t("analytique.ventilation.aucunExercice")}
+        options={(exercices.data ?? []).map((exercice) => ({ valeur: exercice.id, libelle: exercice.nom }))} erreur={null} />
+    </>
+  );
+}
+
+/** Taux d'un indicateur pour une installation et une période (CA-1), ventilé au besoin (ST-16 b) ; aucune requête avant la soumission. */
 export function SectionTaux({ installations }: { readonly installations: readonly InstallationAnalytique[] }) {
   const { t, i18n } = useTranslation();
   const indicateurs = useIndicateurs();
   const [demande, setDemande] = useState<DemandeResultat | null>(null);
+  const [ventilee, setVentilee] = useState<DemandeVentilation | null>(null);
   const resultat = useResultat(demande);
   const soumettre = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
-    const donnees = new FormData(evenement.currentTarget);
-    setDemande({ indicateurId: valeurDuChamp(donnees, "indicateurId"), installationId: valeurDuChamp(donnees, "installationId"),
-      debut: valeurDuChamp(donnees, "debut"), fin: valeurDuChamp(donnees, "fin") });
+    const saisie = demandeSaisie(new FormData(evenement.currentTarget));
+    setDemande(saisie.globale);
+    setVentilee(saisie.ventilee);
   };
   return (
     <section aria-labelledby="titre-taux">
@@ -33,12 +77,14 @@ export function SectionTaux({ installations }: { readonly installations: readonl
           erreur={resultat.error} />
         <ChampFormulaire libelle={t("analytique.champ.debut")} nom="debut" type="date" erreur={resultat.error} />
         <ChampFormulaire libelle={t("analytique.champ.fin")} nom="fin" type="date" erreur={resultat.error} />
+        <ChampsVentilation />
         <button type="submit">{t("analytique.rapports.calculer")}</button>
       </form>
       {resultat.isError && <AlerteErreur erreur={resultat.error} />}
       {resultat.isFetching && <p role="status">{t("commun.chargement")}</p>}
       {resultat.data !== undefined && demande !== null
         && <ResultatIndicateur resultat={resultat.data} demande={demande} installations={installations} />}
+      {ventilee !== null && <ResultatVentile demande={ventilee} installations={installations} />}
     </section>
   );
 }

@@ -8,7 +8,7 @@ import { rendreRoute } from "../../../test/rendu";
 import type { FichePatient } from "../../domaine/modele/Patient";
 
 function fiche(numero: number, nom: string): FichePatient {
-  return { id: `p-${String(numero)}`, nom, prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE", identifiants: [] };
+  return { id: `p-${String(numero)}`, nom, prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE", identifiants: [], sexeId: null };
 }
 
 const PATIENTS = new PatientMemoire([fiche(1, "Tremblay"), fiche(2, "Gagnon")]);

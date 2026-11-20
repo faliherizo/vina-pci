@@ -28,6 +28,13 @@ public class PorteeAnalytiqueGestionnaire {
         return Optional.of(Set.of(installation.get()));
     }
 
+    /** Ventilation par médecin (ST-16 b, règle 13) : permission sur l'installation demandée, sinon 404 comme une installation hors portée. */
+    public void exigerVentilationMedecin(UUID installation) {
+        if (!portee.autorise(PermissionAnalytique.VENTILER_MEDECIN.code(), installation.toString())) {
+            throw new InstallationIntrouvable();
+        }
+    }
+
     /** Export nominatif permis (CA-2) : sur l'installation demandée, ou sur tout le tenant si toute la portée est exportée. */
     public boolean permetNominatif(Optional<UUID> installation) {
         String permission = PermissionAnalytique.EXPORTER_NOMINATIF.code();

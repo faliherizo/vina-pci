@@ -2,14 +2,18 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { AnalytiqueGateway } from "../../application/port/AnalytiqueGateway";
 import type {
-  Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, Indicateur, InstallationAnalytique, NouvelIndicateur, ParametresAnalytique,
-  ResultatIndicateur, SaisieFormule,
+  Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
+  NouvelIndicateur, ParametresAnalytique, PeriodeFinanciere, ResultatIndicateur, ResultatVentile, SaisieExercice, SaisieFormule,
 } from "../../domaine/modele/Analytique";
-import type { CourbeDto, IdentifiantCreeDto, IndicateurDto, InstallationDto, ParametresAnalytiqueDto, ResultatIndicateurDto } from "../dto/AnalytiqueDto";
-import { versCourbe, versFormuleDemande, versIndicateur, versResultat } from "../mappeur/mappeurAnalytique";
+import type {
+  CourbeDto, ExerciceDto, IdentifiantCreeDto, IndicateurDto, InstallationDto, ParametresAnalytiqueDto, PeriodeFinanciereDto,
+  ResultatIndicateurDto, ResultatVentileDto,
+} from "../dto/AnalytiqueDto";
+import { versCourbe, versFormuleDemande, versIndicateur, versResultat, versResultatVentile } from "../mappeur/mappeurAnalytique";
 
 const RACINE = "/api/v1/analytique";
 const INDICATEURS = `${RACINE}/indicateurs`;
+const EXERCICES = `${RACINE}/exercices`;
 
 /** Paramètres de requête saisis seulement : un champ vide est omis et refusé par champ par l'API. */
 function requete(valeurs: Readonly<Record<string, string>>): string {
@@ -68,5 +72,25 @@ export class AnalytiqueGatewayHttp implements AnalytiqueGateway {
     const installations = await this.http.lire<readonly InstallationDto[]>("/api/v1/installations");
     return installations.filter((installation) => installation.estActive)
       .map((installation) => ({ id: installation.id, code: installation.code, nom: installation.nom }));
+  }
+
+  async ventiler(demande: DemandeVentilation): Promise<ResultatVentile> {
+    const parametres = demande.axe === "PERIODE_FINANCIERE"
+      ? { installationId: demande.installationId, axe: demande.axe, exerciceId: demande.exerciceId }
+      : { ...periode(demande), axe: demande.axe };
+    return versResultatVentile(await this.http.lire<ResultatVentileDto>(`${resultat(demande)}/ventilation?${requete(parametres)}`));
+  }
+
+  listerExercices(): Promise<readonly Exercice[]> {
+    return this.http.lire<readonly ExerciceDto[]>(EXERCICES);
+  }
+
+  async definirExercice(saisie: SaisieExercice): Promise<string> {
+    const periodes = saisie.periodes.map((bornes) => Object.fromEntries(Object.entries(bornes).filter(([, valeur]) => valeur !== "")));
+    return (await this.http.envoyer<IdentifiantCreeDto>(EXERCICES, { ...(saisie.nom === "" ? {} : { nom: saisie.nom }), periodes })).id;
+  }
+
+  genererPeriodes(strategie: string, debut: string): Promise<readonly PeriodeFinanciere[]> {
+    return this.http.lire<readonly PeriodeFinanciereDto[]>(`${EXERCICES}/generation?${requete({ strategie, debut })}`);
   }
 }

@@ -37,3 +37,24 @@ GRANT USAGE ON SCHEMA analytique TO ${role_application};
 GRANT SELECT, INSERT, UPDATE ON analytique.indicateur TO ${role_application};
 --rollback REVOKE ALL ON analytique.indicateur FROM ${role_application};
 --rollback REVOKE USAGE ON SCHEMA analytique FROM ${role_application};
+
+--changeset pci:analytique:003-calendrier-financier
+-- ST-16 b (règle 11) : exercices financiers du tenant, périodes contiguës en JSON (invariants vérifiés par le domaine) ; un exercice se
+-- redéfinit (UPDATE), rien ne se supprime.
+CREATE TABLE analytique.exercice_financier (
+    locataire_id UUID        NOT NULL,
+    id           UUID        NOT NULL,
+    nom          VARCHAR(40) NOT NULL,
+    periodes     JSONB       NOT NULL,
+    CONSTRAINT exercice_financier_pk PRIMARY KEY (locataire_id, id),
+    CONSTRAINT exercice_financier_nom_uk UNIQUE (locataire_id, nom),
+    CONSTRAINT exercice_financier_periodes_ck CHECK (jsonb_typeof(periodes) = 'array' AND jsonb_array_length(periodes) BETWEEN 1 AND 53)
+);
+ALTER TABLE analytique.exercice_financier ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytique.exercice_financier FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON analytique.exercice_financier
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE ON analytique.exercice_financier TO ${role_application};
+--rollback REVOKE ALL ON analytique.exercice_financier FROM ${role_application};
+--rollback DROP TABLE analytique.exercice_financier;

@@ -17,13 +17,21 @@ public final class TransmissionFabrique {
 
     public static final Instant MAINTENANT = Instant.parse("2026-11-12T23:00:00Z");
     public static final UUID PROGRAMME = UUID.fromString("00000000-0000-4000-8000-0000000000a1");
+    public static final UUID PATIENT = UUID.fromString("00000000-0000-4000-8000-0000000000b1");
     public static final UUID ETAT = UUID.fromString("00000000-0000-4000-8000-0000000000e1");
 
     private TransmissionFabrique() {
     }
 
     public static ChargeTransmission charge(UUID etat, UUID programme) {
-        return new ChargeTransmission(UUID.randomUUID(), programme, Optional.of(UUID.randomUUID()), LocalDate.of(2026, 11, 1), etat, MAINTENANT);
+        return new ChargeTransmission(UUID.randomUUID(), Optional.of(PATIENT), programme, Optional.of(UUID.randomUUID()), LocalDate.of(2026, 11, 1),
+                etat, MAINTENANT);
+    }
+
+    /** Charge préparée avant ST-07 c : sans patient. */
+    public static ChargeTransmission chargeSansPatient(UUID etat, UUID programme) {
+        return new ChargeTransmission(UUID.randomUUID(), Optional.empty(), programme, Optional.of(UUID.randomUUID()), LocalDate.of(2026, 11, 1),
+                etat, MAINTENANT);
     }
 
     public static Transmission preparee(LocataireId locataire, Instant le) {

@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -41,6 +42,9 @@ public class SejourJpa {
     @Column(name = "sorti_le")
     private LocalDateTime sortiLe;
 
+    @Embedded
+    private ContexteCliniqueJpa clinique;
+
     @ElementCollection
     @CollectionTable(schema = "parcours", name = "mouvement", joinColumns = @JoinColumn(name = "sejour_id"))
     @OrderColumn(name = "rang")
@@ -49,7 +53,7 @@ public class SejourJpa {
     protected SejourJpa() {
     }
 
-    public SejourJpa(Sejour sejour) {
+    public SejourJpa(Sejour sejour, ContexteCliniqueJpa clinique) {
         this.id = sejour.id().valeur();
         this.locataireId = sejour.locataire().valeur();
         this.patientId = sejour.contexte().patient().valeur();
@@ -57,6 +61,7 @@ public class SejourJpa {
         this.numeroVisite = sejour.contexte().numero().valeur();
         this.admisLe = sejour.historique().mouvements().getFirst().debut();
         this.sortiLe = sejour.sortie().orElse(null);
+        this.clinique = clinique;
         this.mouvements = new ArrayList<>(sejour.historique().mouvements().stream()
                 .map(mouvement -> new MouvementJpa(locataireId, mouvement)).toList());
     }
@@ -83,6 +88,10 @@ public class SejourJpa {
 
     public LocalDateTime admisLe() {
         return admisLe;
+    }
+
+    public ContexteCliniqueJpa clinique() {
+        return clinique;
     }
 
     public List<MouvementJpa> mouvements() {

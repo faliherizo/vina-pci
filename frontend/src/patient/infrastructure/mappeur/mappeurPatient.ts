@@ -1,5 +1,7 @@
-import type { CriteresRecherche, EtatIdentite, FichePatient, PagePatients, PatientResume } from "../../domaine/modele/Patient";
-import type { PagePatientsDto, PatientDto, PatientResumeDto } from "../dto/PatientDto";
+import type {
+  CriteresRecherche, EtatIdentite, FichePatient, PagePatients, ParametresPatient, PatientResume,
+} from "../../domaine/modele/Patient";
+import type { PagePatientsDto, ParametresPatientDto, PatientDto, PatientResumeDto } from "../dto/PatientDto";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const ETATS: readonly EtatIdentite[] = ["PROVISOIRE", "CONFIRMEE", "FUSIONNEE"];
@@ -17,7 +19,14 @@ export function versFichePatient(dto: PatientDto): FichePatient {
       typeIdentifiantId: identifiant.typeIdentifiantId,
       valeurMasquee: identifiant.valeurMasquee,
     })),
+    sexeId: dto.sexeId ?? null,
   };
+}
+
+export function versParametresPatient(dto: ParametresPatientDto): ParametresPatient {
+  return { catalogueSexesId: dto.catalogueSexesId ?? null,
+    catalogues: dto.catalogues.map((catalogue) => ({ id: catalogue.id, code: catalogue.code, libelles: catalogue.libelles })),
+    sexes: dto.sexes.map((sexe) => ({ id: sexe.id, code: sexe.code, libelles: sexe.libelles, estEnVigueur: sexe.estEnVigueur })) };
 }
 
 export function versPagePatients(dto: PagePatientsDto): PagePatients {

@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.integration.domaine.service;
 
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.pci.integration.domaine.valeur.ContexteCliniqueTransmis;
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageAdt;
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageHl7;
 import ca.vinaitsolution.pci.integration.domaine.valeur.PatientTransmis;
@@ -26,6 +27,8 @@ public final class AnalyseurHl7 {
     public static final String ILLISIBLE = "integration.message.illisible";
     static final int LONGUEUR_CONTROLE = 50;
     static final int LONGUEUR_EVENEMENT = 10;
+    static final int CODE_MAXIMAL = 20;
+    static final int LIBELLE_MAXIMAL = 250;
     private static final DateTimeFormatter JOUR = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final DateTimeFormatter MINUTE = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
 
@@ -66,7 +69,37 @@ public final class AnalyseurHl7 {
         LocalDateTime moment = moment(entete.evenement(), pv1, segments.premier("EVN"));
         String unite = premiere(pv1, 3);
         return new MessageAdt(entete.evenement(), entete.controle(), patient(pid),
-                new MessageAdt.Visite(numero, unite.isEmpty() ? Optional.empty() : Optional.of(unite), moment));
+                new MessageAdt.Visite(numero, unite.isEmpty() ? Optional.empty() : Optional.of(unite), moment, contexte(segments, pv1)));
+    }
+
+    /** ST-16 a : contexte clinique de la visite ; champs ou segments absents laissent la valeur absente (jamais devinée). */
+    static ContexteCliniqueTransmis contexte(SegmentsHl7 segments, String[] pv1) {
+        return new ContexteCliniqueTransmis(medecin(composantes(champ(pv1, 7))), nonVide(premiere(pv1, 10), CODE_MAXIMAL),
+                segments.premier("PV2").flatMap(pv2 -> nonVide(premiere(pv2, 3), CODE_MAXIMAL)), diagnostic(segments));
+    }
+
+    private static Optional<ContexteCliniqueTransmis.Medecin> medecin(String[] xcn) {
+        String nom = String.join(" ", Arrays.stream(new String[] {xcn.length > 2 ? xcn[2] : "", xcn.length > 1 ? xcn[1] : ""})
+                .filter(partie -> !partie.isBlank()).toList());
+        return nonVide(xcn[0], CODE_MAXIMAL).map(code -> new ContexteCliniqueTransmis.Medecin(code, borner(nom, LIBELLE_MAXIMAL)));
+    }
+
+    /** DG1 de type A (DG1-6), à défaut le premier DG1 ; code, libellé et système de DG1-3. */
+    private static Optional<ContexteCliniqueTransmis.Diagnostic> diagnostic(SegmentsHl7 segments) {
+        List<String[]> dg1 = segments.tous().stream().filter(segment -> "DG1".equals(segment[0])).toList();
+        Optional<String[]> retenu = dg1.stream().filter(segment -> "A".equals(premiere(segment, 6))).findFirst()
+                .or(() -> dg1.stream().findFirst());
+        return retenu.map(segment -> composantes(champ(segment, 3))).flatMap(ce -> nonVide(ce[0], CODE_MAXIMAL)
+                .map(code -> new ContexteCliniqueTransmis.Diagnostic(code, borner(ce.length > 1 ? ce[1] : "", LIBELLE_MAXIMAL),
+                        borner(ce.length > 2 ? ce[2] : "", CODE_MAXIMAL))));
+    }
+
+    private static Optional<String> nonVide(String valeur, int longueur) {
+        return Optional.of(valeur.trim()).filter(texte -> !texte.isEmpty()).map(texte -> borner(texte, longueur));
+    }
+
+    private static String borner(String valeur, int longueur) {
+        return valeur.length() <= longueur ? valeur : valeur.substring(0, longueur);
     }
 
     static PatientTransmis patient(String[] pid) {
@@ -76,7 +109,9 @@ public final class AnalyseurHl7 {
                 .map(identifiant -> new PatientTransmis.Identifiant(identifiant[0],
                         identifiant.length > 4 ? identifiant[4] : ""))
                 .toList();
-        return new PatientTransmis(nom[0], nom.length > 1 ? nom[1] : "", naissance(champ(pid, 7)), identifiants);
+        String sexe = premiere(pid, 8);
+        return new PatientTransmis(nom[0], nom.length > 1 ? nom[1] : "", naissance(champ(pid, 7)), identifiants,
+                sexe.isEmpty() ? Optional.empty() : Optional.of(sexe));
     }
 
     /** PID-7 : facultative ; présente mais malformée, le message est illisible (jamais de date devinée). */

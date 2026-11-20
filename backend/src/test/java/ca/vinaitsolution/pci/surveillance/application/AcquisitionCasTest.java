@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.surveillance.application;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
 import ca.vinaitsolution.pci.surveillance.application.commande.DefinirSeuilNosocomialCommande;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.AcquisitionCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DefinirSeuilNosocomialGestionnaire;
@@ -57,34 +58,36 @@ class AcquisitionCasTest {
         // Arrange
         definition.traiter(new DefinirSeuilNosocomialCommande(locataire, Optional.of(48)));
         sejours.sejourDe(patient, UUID.randomUUID(), admisLe);
+        Optional<SejourRefVue> sejour = acquisition.sejourEnCours(locataire, patient, DEBUT);
 
         // Act
-        AcquisitionCas qualifiee = acquisition.pourDeclaration(locataire, patient, DEBUT);
+        AcquisitionCas qualifiee = acquisition.pourResultat(locataire, sejour, DEBUT.atStartOfDay());
 
         // Assert
         assertThat(qualifiee).isEqualTo(attendue);
     }
 
     @Test
-    void doitIgnorerUnSejourAdmisApresLeDebut() {
+    void doitIgnorerUnSejourAdmisApresLeDebutDeLaDeclaration() {
         // Arrange
         definition.traiter(new DefinirSeuilNosocomialCommande(locataire, Optional.of(48)));
         sejours.sejourDe(patient, UUID.randomUUID(), DEBUT.plusDays(1).atStartOfDay());
 
         // Act
-        AcquisitionCas qualifiee = acquisition.pourDeclaration(locataire, patient, DEBUT);
+        Optional<SejourRefVue> sejour = acquisition.sejourEnCours(locataire, patient, DEBUT);
 
         // Assert
-        assertThat(qualifiee).isEqualTo(AcquisitionCas.COMMUNAUTAIRE);
+        assertThat(sejour).isEmpty();
     }
 
     @Test
     void doitLaisserIndetermineeSansSeuil() {
         // Arrange
         sejours.sejourDe(patient, UUID.randomUUID(), DEBUT.minusDays(10).atStartOfDay());
+        Optional<SejourRefVue> sejour = acquisition.sejourEnCours(locataire, patient, DEBUT);
 
         // Act
-        AcquisitionCas qualifiee = acquisition.pourDeclaration(locataire, patient, DEBUT);
+        AcquisitionCas qualifiee = acquisition.pourResultat(locataire, sejour, DEBUT.atStartOfDay());
 
         // Assert
         assertThat(qualifiee).isEqualTo(AcquisitionCas.INDETERMINEE);

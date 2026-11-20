@@ -10,10 +10,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Un cas vient d'être décidé (ST-07 a) : publié dans la transaction de la décision. Types neutres seulement ; aucune donnée du
- * patient (minimisation, ST-07 règle 4).
+ * Un cas vient d'être décidé (ST-07 a) : publié dans la transaction de la décision. Types neutres seulement : le patient n'y figure que
+ * par son identifiant interne (ST-07 c), ses données étant lues par le destinataire au moment de l'envoi (minimisation, règle 4).
  */
-public record CasDecide(LocataireId locataire, UUID cas, Constat constat, UUID etat, Instant decideLe) implements EvenementDomaine {
+public record CasDecide(LocataireId locataire, UUID cas, UUID patient, Constat constat, UUID etat, Instant decideLe)
+        implements EvenementDomaine {
 
     /** Programme, installation (absente hors séjour) et date de début du cas. */
     public record Constat(UUID programme, Optional<UUID> installation, LocalDate debut) {
@@ -28,6 +29,7 @@ public record CasDecide(LocataireId locataire, UUID cas, Constat constat, UUID e
     public CasDecide {
         Objects.requireNonNull(locataire, "locataire");
         Objects.requireNonNull(cas, "cas");
+        Objects.requireNonNull(patient, "patient");
         Objects.requireNonNull(constat, "constat");
         Objects.requireNonNull(etat, "etat");
         Objects.requireNonNull(decideLe, "decideLe");

@@ -111,3 +111,55 @@ export interface InstallationAnalytique {
   readonly code: string;
   readonly nom: string;
 }
+
+/** Axe de ventilation d'un taux (ST-16 b, règle 9) ; l'unité de soins est reportée (ST-16 b'). */
+export type AxeVentilation = "SPECIALITE" | "MEDECIN" | "PERIODE_FINANCIERE";
+
+/** Taux ventilé demandé : installation, période (axes du séjour) ou exercice (axe période financière). */
+export interface DemandeVentilation extends DemandeResultat {
+  readonly axe: AxeVentilation;
+  readonly exerciceId: string;
+}
+
+/** Période numérotée d'un exercice financier, bornes incluses (dates ISO). */
+export interface PeriodeFinanciere {
+  readonly numero: number;
+  readonly debut: string;
+  readonly fin: string;
+}
+
+/** Une ligne d'un taux ventilé : valeur de l'axe (code, nom reçu, libellés traduits ou période) et son calcul. */
+export interface LigneVentilee {
+  readonly cle: string;
+  readonly code: string;
+  readonly nom: string | null;
+  readonly libelles: Readonly<Record<string, string>>;
+  readonly periode: PeriodeFinanciere | null;
+  readonly numerateur: number;
+  readonly denominateur: number;
+  readonly valeur: number | null;
+}
+
+/** Taux ventilé (ST-16 b) : taux global, lignes par valeur et cas non attribués (sans taux). */
+export interface ResultatVentile {
+  readonly global: ResultatIndicateur;
+  readonly axe: AxeVentilation;
+  readonly lignes: readonly LigneVentilee[];
+  readonly nonAttribues: number;
+}
+
+/** Exercice financier du tenant (ST-16 b, règle 11). */
+export interface Exercice {
+  readonly id: string;
+  readonly nom: string;
+  readonly periodes: readonly PeriodeFinanciere[];
+}
+
+/** Exercice saisi : nom et périodes dans l'ordre (dates ISO, vides : refusées par champ par l'API). */
+export interface SaisieExercice {
+  readonly nom: string;
+  readonly periodes: readonly { readonly debut: string; readonly fin: string }[];
+}
+
+/** Méthodes de découpage proposées par le serveur (ST-16 b, H-6). */
+export type StrategiePeriodes = "TREIZE_PERIODES" | "MENSUELLE";

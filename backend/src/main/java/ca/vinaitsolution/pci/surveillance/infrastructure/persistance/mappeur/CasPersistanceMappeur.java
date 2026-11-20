@@ -14,6 +14,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.OrigineCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.CasJpa;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.DecisionCasJpa;
@@ -30,7 +31,7 @@ public final class CasPersistanceMappeur {
         return new Cas(new Cas.Identite(new CasId(jpa.id()), new LocataireId(jpa.locataireId()), new PatientRef(jpa.patientId())),
                 new Cas.Signalement(origine(jpa), jpa.signaleLe()),
                 new ConstatCas(new ValeurRef(jpa.programmeId()), Optional.ofNullable(jpa.installationId()).map(InstallationRef::new),
-                        jpa.debut(), AcquisitionCas.valueOf(jpa.acquisition())),
+                        jpa.debut(), AcquisitionCas.valueOf(jpa.acquisition()), Optional.ofNullable(jpa.sejourId()).map(SejourRef::new)),
                 new Cas.Suivi(Optional.ofNullable(jpa.etatId()).map(ValeurRef::new), jpa.version()));
     }
 

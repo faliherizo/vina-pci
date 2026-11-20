@@ -1,39 +1,86 @@
 package ca.vinaitsolution.pci.transmission.application.commande.gestionnaire;
 
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.patient.application.port.DonneesDeclarationPatient;
+import ca.vinaitsolution.pci.patient.application.vue.DonneesDeclarationVue;
 import ca.vinaitsolution.pci.transmission.application.commande.DistribuerTransmissionsCommande;
 import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Transmission;
+import ca.vinaitsolution.pci.transmission.domaine.evenement.DonneesPatientTransmises;
 import ca.vinaitsolution.pci.transmission.domaine.port.TransmissionRepository;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
-/** Distribue un lot de transmissions échues du tenant (ST-07 a, règle 3, CA-2) : chaque issue du canal fixe la suite. */
+/**
+ * Distribue un lot de transmissions échues du tenant (ST-07 a, règle 3, CA-2) : chaque issue du canal fixe la suite. Les données du
+ * patient sont lues au moment de l'envoi vers une destination configurée (ST-07 c, règle 2) ; incomplètes, la transmission passe en exception sans appel ; complètes,
+ * leur divulgation est consignée avant l'envoi.
+ */
 public class DistribuerTransmissionsGestionnaire {
 
     public static final int LOT = 50;
     static final String REFUS_SANS_MOTIF = "refus-sans-motif";
+    public static final String DONNEES_INCOMPLETES = "transmission.donnees-patient-incompletes";
 
     private final TransmissionRepository transmissions;
     private final CanalTransmission canal;
-    private final Horloge horloge;
+    private final DonneesDeclarationPatient patients;
+    private final Services services;
 
-    public DistribuerTransmissionsGestionnaire(TransmissionRepository transmissions, CanalTransmission canal, Horloge horloge) {
+    /** Horloge et publication de la divulgation (journal de consultation). */
+    public record Services(Horloge horloge, PublicateurEvenements publicateur) {
+    }
+
+    public DistribuerTransmissionsGestionnaire(TransmissionRepository transmissions, CanalTransmission canal,
+                                               DonneesDeclarationPatient patients, Services services) {
         this.transmissions = transmissions;
         this.canal = canal;
-        this.horloge = horloge;
+        this.patients = patients;
+        this.services = services;
     }
 
     public int traiter(DistribuerTransmissionsCommande commande) {
-        List<Transmission> lot = transmissions.aDistribuer(commande.locataire(), horloge.maintenant(), LOT);
+        List<Transmission> lot = transmissions.aDistribuer(commande.locataire(), services.horloge().maintenant(), LOT);
         lot.forEach(this::distribuer);
         return lot.size();
     }
 
     private void distribuer(Transmission transmission) {
-        CanalTransmission.Resultat resultat = canal.envoyer(transmission.identite().destination().name(), transmission.identite().charge());
-        Instant maintenant = horloge.maintenant();
+        String destination = transmission.identite().destination().name();
+        if (!canal.estConfiguree(destination)) {
+            transmission.nonConfiguree(services.horloge().maintenant());
+            transmissions.mettreAJour(transmission);
+            return;
+        }
+        Optional<PatientTransmis> patient = patient(transmission.identite().locataire(), transmission.identite().charge());
+        if (patient.isEmpty()) {
+            transmission.refusee(DONNEES_INCOMPLETES, services.horloge().maintenant());
+            transmissions.mettreAJour(transmission);
+            return;
+        }
+        services.publicateur().publier(new DonneesPatientTransmises(transmission.identite().locataire(),
+                transmission.identite().charge().patient().orElseThrow(), transmission.identite().id().valeur(), destination));
+        appliquer(transmission, canal.envoyer(destination, transmission.identite().charge(), patient.get()));
+    }
+
+    /** Dossier, date de naissance et sexe, tous connus ; sinon vide (patient absent de la charge, inconnu ou incomplet). */
+    private Optional<PatientTransmis> patient(LocataireId locataire, ChargeTransmission charge) {
+        return charge.patient().flatMap(patient -> patients.donnees(locataire, patient, charge.installation()))
+                .flatMap(DistribuerTransmissionsGestionnaire::complet);
+    }
+
+    private static Optional<PatientTransmis> complet(DonneesDeclarationVue donnees) {
+        return donnees.dossier().flatMap(dossier -> donnees.sexe().map(sexe -> new PatientTransmis(dossier, donnees.dateNaissance(), sexe)));
+    }
+
+    private void appliquer(Transmission transmission, CanalTransmission.Resultat resultat) {
+        Instant maintenant = services.horloge().maintenant();
         switch (resultat.issue()) {
             case ACCEPTEE -> transmission.transmise(maintenant);
             case INDISPONIBLE -> transmission.indisponible(maintenant);

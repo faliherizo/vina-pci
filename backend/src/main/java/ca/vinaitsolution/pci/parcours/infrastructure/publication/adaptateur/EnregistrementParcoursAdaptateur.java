@@ -1,5 +1,8 @@
 package ca.vinaitsolution.pci.parcours.infrastructure.publication.adaptateur;
 
+import ca.vinaitsolution.pci.parcours.application.commande.CompleterSejourCommande;
+import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.CompleterSejourGestionnaire;
+import ca.vinaitsolution.pci.parcours.application.vue.CompletionVue;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.parcours.application.commande.AdmettreCommande;
 import ca.vinaitsolution.pci.parcours.application.commande.AnnulerCommande;
@@ -20,12 +23,19 @@ public class EnregistrementParcoursAdaptateur implements EnregistrementParcours 
     private final AdmettreGestionnaire admission;
     private final PasserGestionnaire passage;
     private final AnnulerGestionnaire annulation;
+    private final CompleterSejourGestionnaire completion;
 
     public EnregistrementParcoursAdaptateur(AdmettreGestionnaire admission, PasserGestionnaire passage,
-                                            AnnulerGestionnaire annulation) {
+                                            AnnulerGestionnaire annulation, CompleterSejourGestionnaire completion) {
         this.admission = admission;
         this.passage = passage;
         this.annulation = annulation;
+        this.completion = completion;
+    }
+
+    @Override
+    public boolean completer(LocataireId locataire, CompletionVue completee) {
+        return completion.traiter(new CompleterSejourCommande(locataire, completee));
     }
 
     @Override

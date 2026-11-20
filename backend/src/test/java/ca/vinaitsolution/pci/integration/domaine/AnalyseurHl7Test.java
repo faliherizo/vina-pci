@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.integration.domaine;
 
+import ca.vinaitsolution.pci.integration.domaine.valeur.ContexteCliniqueTransmis;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.integration.domaine.service.AnalyseurHl7;
@@ -8,6 +9,7 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.PatientTransmis;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -44,6 +46,65 @@ class AnalyseurHl7Test {
         assertThat(message.patient().identifiants()).containsExactly(new PatientTransmis.Identifiant("H-123", "MR"),
                 new PatientTransmis.Identifiant("TREJ85041299", "JHN"));
         assertThat(message.visite()).isEqualTo(new MessageAdt.Visite("V-1001", Optional.of("URG"), MOMENT));
+    }
+
+    /** ST-13 bis : PID-8 lu dans sa première composante ; absent ou vide, le sexe est absent. */
+    @ParameterizedTest
+    @CsvSource({"|F, F", "|M^Masculin^HL70001, M", "|, ", "'', "})
+    void doitLireLeSexeTransmis(String suitePid, String attendu) {
+        // Arrange
+        String brut = String.join("\r", Hl7Fabrique.adt("A01", "MSG-0002").entete(), "EVN|A01|202611020830",
+                "PID|1||H-123^^^HULL^MR||Tremblay^Jeanne||19850412" + suitePid, Hl7Fabrique.adt("A01", "MSG-0002").pv1("202611020830", ""));
+
+        // Act
+        MessageAdt message = (MessageAdt) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(message.patient().sexe()).isEqualTo(Optional.ofNullable(attendu));
+    }
+
+    /** ST-16 a, H-1 à H-4 : médecin PV1-7, spécialité PV1-10, raison PV2-3, DG1 de type A de préférence. */
+    @Test
+    void doitLireLeContexteClinique() {
+        // Arrange
+        String brut = String.join("\r", Hl7Fabrique.adt("A01", "MSG-0003").entete(), "EVN|A01|202611020830",
+                "PID|1||H-123^^^HULL^MR||Tremblay^Jeanne||19850412|F", pv1Clinique("M123^Tremblay^Marie", "MED"),
+                "PV2|||ORTHO^Orthopedie", "DG1|1||Z00^Examen^I10C|||W", "DG1|2||A41.9^Sepsis^I10C|||A");
+
+        // Act
+        MessageAdt message = (MessageAdt) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(message.visite().contexte()).isEqualTo(new ContexteCliniqueTransmis(
+                Optional.of(new ContexteCliniqueTransmis.Medecin("M123", "Marie Tremblay")), Optional.of("MED"), Optional.of("ORTHO"),
+                Optional.of(new ContexteCliniqueTransmis.Diagnostic("A41.9", "Sepsis", "I10C"))));
+    }
+
+    @Test
+    void doitRetenirLePremierDiagnosticSansTypeAdmissionEtBornerLesLongueurs() {
+        // Arrange
+        String brut = String.join("\r", Hl7Fabrique.adt("A01", "MSG-0004").entete(), "EVN|A01|202611020830",
+                "PID|1||H-123^^^HULL^MR||Tremblay^Jeanne||19850412|F", pv1Clinique("M9^^", ""), "DG1|1||" + "C".repeat(30) + "|||W");
+
+        // Act
+        ContexteCliniqueTransmis contexte = ((MessageAdt) AnalyseurHl7.analyser(brut)).visite().contexte();
+
+        // Assert
+        assertThat(contexte.medecinTraitant()).contains(new ContexteCliniqueTransmis.Medecin("M9", ""));
+        assertThat(contexte.specialite()).isEmpty();
+        assertThat(contexte.raisonAdmission()).isEmpty();
+        assertThat(contexte.diagnostic()).contains(new ContexteCliniqueTransmis.Diagnostic("C".repeat(20), "", ""));
+        assertThat(contexte.toString()).doesNotContain("CCCC");
+    }
+
+    @Test
+    void doitLaisserLeContexteVideSansChampsCliniques() {
+        // Act
+        ContexteCliniqueTransmis contexte = ((MessageAdt) AnalyseurHl7.analyser(Hl7Fabrique.adt("A01", "MSG-0005").texte())).visite().contexte();
+
+        // Assert
+        assertThat(contexte.estVide()).isTrue();
+        assertThat(contexte).isEqualTo(ContexteCliniqueTransmis.VIDE);
     }
 
     @Test
@@ -234,5 +295,12 @@ class AnalyseurHl7Test {
 
         // Assert
         assertThat(identifiants).extracting(PatientTransmis.Identifiant::codeHl7).containsExactly("JHN", "MR");
+    }
+
+    private static String pv1Clinique(String medecin, String specialite) {
+        String[] champs = Hl7Fabrique.adt("A01", "X").pv1("202611020830", "").split("\\|", -1);
+        champs[7] = medecin;
+        champs[10] = specialite;
+        return String.join("|", champs);
     }
 }

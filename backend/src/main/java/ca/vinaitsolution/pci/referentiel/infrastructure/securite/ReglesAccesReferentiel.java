@@ -17,6 +17,7 @@ public class ReglesAccesReferentiel implements ReglesAcces {
     static final String TYPES = "/api/v1/referentiels/types-identifiant";
     static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     static final String RESOLUTIONS = "/api/v1/referentiels/resolutions";
+    static final String DESIGNATIONS = "/api/v1/referentiels/designations";
 
     @Override
     public Set<String> permissions() {
@@ -35,6 +36,7 @@ public class ReglesAccesReferentiel implements ReglesAcces {
                 .requestMatchers(HttpMethod.POST, CATALOGUES, CATALOGUES + "/*/valeurs",
                         CATALOGUES + "/*/valeurs/*/retrait", CATALOGUES + "/*/correspondances",
                         CATALOGUES + "/*/correspondances/*/remplacement").hasAuthority(ADMINISTRER)
-                .requestMatchers(HttpMethod.PUT, CATALOGUES + "/*/valeurs/*").hasAuthority(ADMINISTRER);
+                .requestMatchers(HttpMethod.PUT, CATALOGUES + "/*/valeurs/*").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.POST, DESIGNATIONS).hasAuthority(ADMINISTRER);
     }
 }

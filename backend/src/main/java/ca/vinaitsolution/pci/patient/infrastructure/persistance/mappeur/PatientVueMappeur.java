@@ -27,9 +27,16 @@ public final class PatientVueMappeur {
                 ligne.getObject("date_naissance", LocalDate.class), ligne.getString("etat_identite"));
     }
 
-    public static PatientVue fiche(PatientResumeVue patient, List<IdentifiantMasqueVue> identifiants) {
-        return new PatientVue(patient.id(), patient.nom(), patient.prenom(), patient.dateNaissance(),
-                patient.etatIdentite(), identifiants);
+    /** Fiche sans ses identifiants, lus par une seconde requête. */
+    public static PatientVue fiche(ResultSet ligne) throws SQLException {
+        PatientResumeVue patient = resume(ligne);
+        return new PatientVue(patient.id(), patient.nom(), patient.prenom(), patient.dateNaissance(), patient.etatIdentite(), List.of(),
+                Optional.ofNullable(ligne.getObject("sexe_id", UUID.class)));
+    }
+
+    public static PatientVue avecIdentifiants(PatientVue fiche, List<IdentifiantMasqueVue> identifiants) {
+        return new PatientVue(fiche.id(), fiche.nom(), fiche.prenom(), fiche.dateNaissance(), fiche.etatIdentite(), identifiants,
+                fiche.sexeId());
     }
 
     public static IdentifiantMasqueVue identifiant(ResultSet ligne) throws SQLException {

@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.transmission.infrastructure;
 import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission;
 import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission.Issue;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionFabrique;
 import ca.vinaitsolution.pci.transmission.infrastructure.canal.adaptateur.CanalSiSpinAdaptateur;
 import ca.vinaitsolution.pci.transmission.infrastructure.proprietes.ProprietesSiSpin;
@@ -10,13 +11,13 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,10 +26,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-/** Canal SI-SPIN provisoire (ST-07 b, ADR 0022) contre un SI-SPIN simulé : accusés, erreurs, délai, minimisation. */
+/** Canal SI-SPIN provisoire en HL7 v2 (ST-07 c, ADR 0022 révisé) contre un SI-SPIN simulé : message, accusés MSA, erreurs, délai. */
 class CanalSiSpinAdaptateurTest {
 
-    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final PatientTransmis PATIENT = new PatientTransmis("D-1001", LocalDate.of(1949, 9, 23), "F");
+    private static final String AA = "MSH|^~\\&|SI-SPIN|ESV2|PCI|PCI|20261112230000||ACK|1|P|2.5\rMSA|AA|1\r";
 
     private final ChargeTransmission charge = TransmissionFabrique.charge(UUID.randomUUID(), UUID.randomUUID());
     private final List<String> recus = new CopyOnWriteArrayList<>();
@@ -69,7 +71,7 @@ class CanalSiSpinAdaptateurTest {
 
     private CanalSiSpinAdaptateur canal(Duration delai) {
         return new CanalSiSpinAdaptateur(new ProprietesSiSpin("http://127.0.0.1:" + serveur.getAddress().getPort() + "/declarations",
-                "jeton-exploitation", delai), JSON);
+                "jeton-exploitation", delai, null, null));
     }
 
     private void repondre(int code, String corps) {
@@ -78,39 +80,56 @@ class CanalSiSpinAdaptateurTest {
     }
 
     @Test
-    void doitTransmettreUnDocumentMinimiseEtRecevoirLAcceptation() {
+    void doitTransmettreUnMessageHl7AvecLesDonneesExigeesEtRecevoirLAcceptation() {
         // Arrange
-        repondre(200, "{\"statut\": \"ACCEPTE\"}");
+        repondre(200, AA);
 
         // Act
-        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge);
+        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge, PATIENT);
 
         // Assert
         assertThat(resultat).isEqualTo(new CanalTransmission.Resultat(Issue.ACCEPTEE, Optional.empty()));
-        assertThat(recus).singleElement().satisfies(document -> assertThat(JSON.readTree(document).propertyNames())
-                .containsExactlyInAnyOrder("format", "cas", "programme", "installation", "dateDebut", "etat", "decideLe"));
+        assertThat(recus).singleElement().satisfies(message -> {
+            assertThat(message.split("\r")).extracting(segment -> segment.substring(0, 3))
+                    .containsExactly("MSH", "PID", "OBR", "OBX", "OBX", "OBX", "OBX");
+            assertThat(message).contains("|ORU^R01|").contains("|P|2.5\r")
+                    .contains("PID|1||D-1001^^^" + charge.installation().orElseThrow() + "^MR||||19490923|F\r")
+                    .contains("OBR|1|" + charge.cas()).contains("OBX|3|DT|DEBUT||20261101");
+        });
         assertThat(autorisations).containsExactly("Bearer jeton-exploitation");
     }
 
     @Test
-    void doitPasserEnExceptionSurUnRefusMotive() {
+    void doitEchapperLesSeparateursHl7DesValeursRecues() {
         // Arrange
-        repondre(200, "{\"statut\": \"REFUSE\", \"motif\": \"Programme non déclarable\"}");
+        repondre(200, AA);
 
         // Act
-        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge);
+        canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge, new PatientTransmis("A|B^C~D\\E&F", LocalDate.of(1949, 9, 23), "F"));
+
+        // Assert
+        assertThat(recus).singleElement().asString().contains("PID|1||A\\F\\B\\S\\C\\R\\D\\E\\E\\T\\F^^^");
+    }
+
+    @Test
+    void doitPasserEnExceptionAvecLeTexteDeLAccuseAE() {
+        // Arrange
+        repondre(200, "MSH|^~\\&|SI-SPIN|ESV2|PCI|PCI|20261112230000||ACK|1|P|2.5\nMSA|AE|1|Programme non déclarable\n");
+
+        // Act
+        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge, PATIENT);
 
         // Assert
         assertThat(resultat).isEqualTo(new CanalTransmission.Resultat(Issue.REFUSEE, Optional.of("Programme non déclarable")));
     }
 
     @Test
-    void doitRefuserUneErreurClienteIllisibleAvecSonStatutEtTronquerUnMotifTropLong() {
+    void doitTronquerLeMotifDUnRefusAR() {
         // Arrange
-        repondre(422, "{\"statut\": \"REFUSE\", \"motif\": \"" + "x".repeat(300) + "\"}");
+        repondre(200, "MSA|AR|1|" + "x".repeat(300) + "\r");
 
         // Act
-        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge);
+        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge, PATIENT);
 
         // Assert
         assertThat(resultat.issue()).isEqualTo(Issue.REFUSEE);
@@ -118,12 +137,24 @@ class CanalSiSpinAdaptateurTest {
     }
 
     @Test
-    void doitNommerLeStatutDUneErreurClienteSansMotif() {
+    void doitNommerLeCodeDUnRefusSansTexte() {
+        // Arrange
+        repondre(200, "MSA|CR|1\r");
+
+        // Act
+        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge, PATIENT);
+
+        // Assert
+        assertThat(resultat).isEqualTo(new CanalTransmission.Resultat(Issue.REFUSEE, Optional.of("si-spin.http-200")));
+    }
+
+    @Test
+    void doitNommerLeStatutDUneErreurClienteSansAccuse() {
         // Arrange
         repondre(400, "requête invalide");
 
         // Act
-        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge);
+        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge, PATIENT);
 
         // Assert
         assertThat(resultat).isEqualTo(new CanalTransmission.Resultat(Issue.REFUSEE, Optional.of("si-spin.http-400")));
@@ -135,31 +166,31 @@ class CanalSiSpinAdaptateurTest {
         repondre(503, "");
 
         // Act
-        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge);
+        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge, PATIENT);
 
         // Assert
         assertThat(resultat.issue()).isEqualTo(Issue.INDISPONIBLE);
     }
 
     @Test
-    void doitReessayerPlusTardSurUnAccuseIllisibleOuInconnu() {
-        // Arrange
-        repondre(200, "{\"statut\": \"EN_COURS\"}");
-
-        // Act
-        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge);
-
-        // Assert
-        assertThat(resultat.issue()).isEqualTo(Issue.INDISPONIBLE);
-    }
-
-    @Test
-    void doitReessayerPlusTardSurUneReponseNonJson() {
+    void doitReessayerPlusTardSansSegmentMsa() {
         // Arrange
         repondre(200, "<html>maintenance</html>");
 
         // Act
-        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge);
+        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge, PATIENT);
+
+        // Assert
+        assertThat(resultat.issue()).isEqualTo(Issue.INDISPONIBLE);
+    }
+
+    @Test
+    void doitReessayerPlusTardSurUnSegmentMsaSansCode() {
+        // Arrange
+        repondre(200, "MSA|\r");
+
+        // Act
+        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(5)).envoyer("SI_SPIN", charge, PATIENT);
 
         // Assert
         assertThat(resultat.issue()).isEqualTo(Issue.INDISPONIBLE);
@@ -168,11 +199,11 @@ class CanalSiSpinAdaptateurTest {
     @Test
     void doitReessayerPlusTardQuandSiSpinDepasseLeDelai() {
         // Arrange
-        repondre(200, "{\"statut\": \"ACCEPTE\"}");
+        repondre(200, AA);
         attente = Duration.ofSeconds(2);
 
         // Act
-        CanalTransmission.Resultat resultat = canal(Duration.ofMillis(200)).envoyer("SI_SPIN", charge);
+        CanalTransmission.Resultat resultat = canal(Duration.ofMillis(200)).envoyer("SI_SPIN", charge, PATIENT);
 
         // Assert
         assertThat(resultat.issue()).isEqualTo(Issue.INDISPONIBLE);
@@ -185,7 +216,7 @@ class CanalSiSpinAdaptateurTest {
         serveur.stop(0);
 
         // Act
-        CanalTransmission.Resultat resultat = canal.envoyer("SI_SPIN", charge);
+        CanalTransmission.Resultat resultat = canal.envoyer("SI_SPIN", charge, PATIENT);
 
         // Assert
         assertThat(resultat.issue()).isEqualTo(Issue.INDISPONIBLE);
@@ -194,13 +225,13 @@ class CanalSiSpinAdaptateurTest {
     @Test
     void doitRendreLaMainSansPerdreLInterruption() {
         // Arrange
-        repondre(200, "{\"statut\": \"ACCEPTE\"}");
+        repondre(200, AA);
         attente = Duration.ofSeconds(2);
         CanalSiSpinAdaptateur canal = canal(Duration.ofSeconds(5));
         Thread.currentThread().interrupt();
 
         // Act
-        CanalTransmission.Resultat resultat = canal.envoyer("SI_SPIN", charge);
+        CanalTransmission.Resultat resultat = canal.envoyer("SI_SPIN", charge, PATIENT);
 
         // Assert
         assertThat(resultat.issue()).isEqualTo(Issue.INDISPONIBLE);
@@ -208,19 +239,41 @@ class CanalSiSpinAdaptateurTest {
     }
 
     @Test
-    void doitRefuserUneAdresseNonChiffreeHorsDuPosteLocal() {
-        // Act & Assert
-        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> new ProprietesSiSpin("http://si-spin.example", null, null));
+    void doitSeDeclarerConfigureAvecUneAdresse() {
+        // Act
+        boolean estConfiguree = canal(Duration.ofSeconds(1)).estConfiguree("SI_SPIN");
+
+        // Assert
+        assertThat(estConfiguree).isTrue();
     }
 
     @Test
-    void doitMasquerLeJetonEtDonnerUnDelaiParDefaut() {
+    void doitRefuserUneAdresseNonChiffreeHorsDuPosteLocal() {
+        // Act & Assert
+        assertThatExceptionOfType(IllegalStateException.class)
+                .isThrownBy(() -> new ProprietesSiSpin("http://si-spin.example", null, null, null, null));
+    }
+
+    @Test
+    void doitMasquerLeJetonEtDonnerLesValeursParDefaut() {
         // Act
-        ProprietesSiSpin proprietes = new ProprietesSiSpin("https://si-spin.example/declarations", " ", null);
+        ProprietesSiSpin proprietes = new ProprietesSiSpin("https://si-spin.example/declarations", " ", null, " ", null);
 
         // Assert
         assertThat(proprietes.toString()).contains("jeton=***");
         assertThat(proprietes.delai()).isEqualTo(Duration.ofSeconds(10));
         assertThat(proprietes.jetonPorteur()).isEmpty();
+        assertThat(proprietes.version()).isEqualTo("2.5");
+        assertThat(proprietes.typeMessage()).isEqualTo("ORU^R01");
+    }
+
+    @Test
+    void doitRetenirLaVersionEtLeTypeConfigures() {
+        // Act
+        ProprietesSiSpin proprietes = new ProprietesSiSpin("", null, null, "2.5.1", "ADT^A08");
+
+        // Assert
+        assertThat(proprietes.version()).isEqualTo("2.5.1");
+        assertThat(proprietes.typeMessage()).isEqualTo("ADT^A08");
     }
 }

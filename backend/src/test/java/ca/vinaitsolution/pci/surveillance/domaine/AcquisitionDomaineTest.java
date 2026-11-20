@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ConstatCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceFabrique;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,6 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 class AcquisitionDomaineTest {
 
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
+    private static final SejourRef SEJOUR = new SejourRef(UUID.fromString("00000000-0000-4000-8000-0000000005e1"));
     private static final LocalDateTime ADMISSION = LocalDateTime.parse("2026-11-01T08:00");
 
     @ParameterizedTest
@@ -143,14 +145,14 @@ class AcquisitionDomaineTest {
     @Test
     void doitExigerUneAcquisition() {
         // Act & Assert
-        assertThatNullPointerException().isThrownBy(() -> SurveillanceFabrique.constat(LocalDate.parse("2026-11-03")).avecAcquisition(null));
+        assertThatNullPointerException().isThrownBy(() -> SurveillanceFabrique.constat(LocalDate.parse("2026-11-03")).rattache(null, Optional.empty()));
     }
 
     @Test
     void doitConserverLAcquisitionLorsDUneCorrection() {
         // Arrange
         Cas cas = Cas.declarer(new Cas.Identite(new CasId(UUID.randomUUID()), LOCATAIRE, new PatientRef(UUID.randomUUID())),
-                SurveillanceFabrique.constat(LocalDate.parse("2026-11-03")).avecAcquisition(AcquisitionCas.NOSOCOMIALE),
+                SurveillanceFabrique.constat(LocalDate.parse("2026-11-03")).rattache(AcquisitionCas.NOSOCOMIALE, Optional.of(SEJOUR)),
                 SurveillanceFabrique.AUTEURE, SurveillanceFabrique.SIGNALE_LE);
         ConstatCas correction = SurveillanceFabrique.constat(LocalDate.parse("2026-11-02"));
 
@@ -159,6 +161,20 @@ class AcquisitionDomaineTest {
 
         // Assert
         assertThat(cas.constat().acquisition()).isEqualTo(AcquisitionCas.NOSOCOMIALE);
+        assertThat(cas.constat().sejour()).contains(SEJOUR);
         assertThat(cas.constat().debut()).isEqualTo(LocalDate.parse("2026-11-02"));
+    }
+
+    @Test
+    void doitExigerUnSejourOuSonAbsence() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> SurveillanceFabrique.constat(LocalDate.parse("2026-11-03"))
+                .rattache(AcquisitionCas.NOSOCOMIALE, null));
+    }
+
+    @Test
+    void doitExigerLIdentifiantDuSejour() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new SejourRef(null));
     }
 }

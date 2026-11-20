@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.patient.domaine.valeur.DateNaissance;
 import ca.vinaitsolution.pci.patient.domaine.valeur.EtatCivil;
 import ca.vinaitsolution.pci.patient.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.patient.domaine.valeur.NomPatient;
+import ca.vinaitsolution.pci.patient.domaine.valeur.SexeRef;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,11 +31,14 @@ public class CreerPatientValidator {
     private final TypesIdentifiantPatient types;
     private final InstallationsPatient installations;
     private final Horloge horloge;
+    private final SexeValidator sexes;
 
-    public CreerPatientValidator(TypesIdentifiantPatient types, InstallationsPatient installations, Horloge horloge) {
+    public CreerPatientValidator(TypesIdentifiantPatient types, InstallationsPatient installations, Horloge horloge,
+                                 SexeValidator sexes) {
         this.types = types;
         this.installations = installations;
         this.horloge = horloge;
+        this.sexes = sexes;
     }
 
     public CreationPatientValidee valider(CreerPatientCommande commande) {
@@ -46,8 +50,9 @@ public class CreerPatientValidator {
         for (int rang = 0; rang < commande.identifiants().size(); rang++) {
             identifiant(commande, rang, erreurs).ifPresent(identifiants::add);
         }
+        Optional<SexeRef> sexe = sexes.valider(commande.locataire(), commande.sexe(), erreurs);
         erreurs.verifier();
-        return new CreationPatientValidee(new EtatCivil(nom.orElseThrow(), naissance.orElseThrow()), identifiants);
+        return new CreationPatientValidee(new EtatCivil(nom.orElseThrow(), naissance.orElseThrow(), sexe), identifiants);
     }
 
     private Optional<CreationPatientValidee.Identifiant> identifiant(CreerPatientCommande commande, int rang,

@@ -15,6 +15,14 @@ export interface IdentifiantMasqueDto {
 
 export interface PatientDto extends PatientResumeDto {
   readonly identifiants: readonly IdentifiantMasqueDto[];
+  readonly sexeId?: string | null;
+}
+
+export interface ParametresPatientDto {
+  readonly catalogueSexesId?: string | null;
+  readonly catalogues: readonly { readonly id: string; readonly code: string; readonly libelles: Readonly<Record<string, string>> }[];
+  readonly sexes: readonly { readonly id: string; readonly code: string; readonly libelles: Readonly<Record<string, string>>;
+    readonly estEnVigueur: boolean }[];
 }
 
 export interface PagePatientsDto {

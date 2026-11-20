@@ -41,7 +41,7 @@ Ajoutées au [registre](../06_questions_client/01_questions_ouvertes.md#8-questi
 
 | Travail | Origine | Statut |
 |---|---|---|
-| ST-13 bis — sexe du patient (HL7 PID-8, saisie) | A-15 | À traiter |
+| ST-13 bis — sexe du patient (HL7 PID-8, saisie) | A-15 | **Livrée** (19 novembre 2026) |
 | ST-07 c — transmission SI-SPIN en HL7 v2 provisoire, avec date de naissance, numéro de dossier et sexe | A-10, A-15 | À traiter |
 | MT-08 c — conservation par famille (clinique, surveillance PCI, administratif, audit), archivage puis disposition tracés | A-4 | À traiter |
 | ST-10 — portée : 2 ans, Clinibase, Clinibase CI, SICHELD, depuis eClinibase ; aucun autre système | A-4, A-8 | Fiche mise à jour |

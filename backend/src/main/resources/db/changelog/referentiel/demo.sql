@@ -64,3 +64,68 @@ FROM (VALUES ('7c3f1e8d-0000-4000-8000-000000000e01', 'MRSA', '7c3f1e8d-0000-400
 --rollback DELETE FROM referentiel.correspondance_code WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM referentiel.valeur_catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM referentiel.catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+
+--changeset pci:referentiel:demo-003-sexes context:demo
+-- ST-13 bis : catalogue des sexes de DÉMONSTRATION et correspondances des codes PID-8 des systèmes sources fictifs (CLINIBASE,
+-- SIL-P). Valeurs attendues par SI-SPIN : Q-54 ; le tenant les modifie, aucune liste n'est figée dans le code (ADR 0005).
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000005e0', 'sexe', '{"fr-CA": "Sexes", "en-CA": "Sexes"}');
+INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, v.id::uuid, '7c3f1e8d-0000-4000-8000-0000000005e0'::uuid, v.code,
+       v.libelles::jsonb, v.ordre, DATE '2020-01-01'
+FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000005e1', 'F', '{"fr-CA": "Féminin", "en-CA": "Female"}', 1),
+             ('7c3f1e8d-0000-4000-8000-0000000005e2', 'M', '{"fr-CA": "Masculin", "en-CA": "Male"}', 2),
+             ('7c3f1e8d-0000-4000-8000-0000000005e3', 'X', '{"fr-CA": "Autre", "en-CA": "Other"}', 3),
+             ('7c3f1e8d-0000-4000-8000-0000000005e4', 'U', '{"fr-CA": "Inconnu", "en-CA": "Unknown"}', 4)) AS v(id, code, libelles, ordre);
+INSERT INTO referentiel.correspondance_code (locataire_id, id, catalogue_id, systeme_source, code_source, valeur_catalogue_id,
+                                             effet_du)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5(s.systeme || v.code)::uuid, '7c3f1e8d-0000-4000-8000-0000000005e0'::uuid,
+       s.systeme, v.code, v.id::uuid, DATE '2020-01-01'
+FROM (VALUES ('CLINIBASE'), ('SIL-P')) AS s(systeme)
+CROSS JOIN (VALUES ('F', '7c3f1e8d-0000-4000-8000-0000000005e1'), ('M', '7c3f1e8d-0000-4000-8000-0000000005e2'),
+                   ('X', '7c3f1e8d-0000-4000-8000-0000000005e3'), ('U', '7c3f1e8d-0000-4000-8000-0000000005e4')) AS v(code, id);
+--rollback DELETE FROM referentiel.correspondance_code WHERE catalogue_id = '7c3f1e8d-0000-4000-8000-0000000005e0';
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id = '7c3f1e8d-0000-4000-8000-0000000005e0';
+--rollback DELETE FROM referentiel.catalogue WHERE id = '7c3f1e8d-0000-4000-8000-0000000005e0';
+
+--changeset pci:referentiel:demo-004-designation-sexes context:demo
+-- ST-13 bis : le tenant fictif désigne son catalogue des sexes pour le rôle patient.sexe.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'patient.sexe', '7c3f1e8d-0000-4000-8000-0000000005e0');
+--rollback DELETE FROM referentiel.designation_catalogue WHERE role = 'patient.sexe';
+
+--changeset pci:referentiel:demo-005-specialites-et-raisons context:demo
+-- ST-16 a : spécialités et raisons d'admission FICTIVES, correspondances des codes CLINIBASE (PV1-10, PV2-3), désignées pour le
+-- tenant fictif (rôles parcours.specialite et parcours.raison-admission). Aucune liste figée dans le code (ADR 0005).
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO referentiel.catalogue (locataire_id, id, code, libelles)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000006a0', 'specialite',
+        '{"fr-CA": "Spécialités", "en-CA": "Specialties"}'),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e8d-0000-4000-8000-0000000006b0', 'raison-admission',
+        '{"fr-CA": "Raisons d''admission", "en-CA": "Admission reasons"}');
+INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, code, libelles, ordre, effet_du)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, v.id::uuid, v.catalogue::uuid, v.code, v.libelles::jsonb, v.ordre, DATE '2020-01-01'
+FROM (VALUES ('7c3f1e8d-0000-4000-8000-0000000006a1', '7c3f1e8d-0000-4000-8000-0000000006a0', 'MEDECINE',
+              '{"fr-CA": "Médecine interne", "en-CA": "Internal medicine"}', 1),
+             ('7c3f1e8d-0000-4000-8000-0000000006a2', '7c3f1e8d-0000-4000-8000-0000000006a0', 'CHIRURGIE',
+              '{"fr-CA": "Chirurgie", "en-CA": "Surgery"}', 2),
+             ('7c3f1e8d-0000-4000-8000-0000000006b1', '7c3f1e8d-0000-4000-8000-0000000006b0', 'ORTHOPEDIE',
+              '{"fr-CA": "Orthopédie", "en-CA": "Orthopedics"}', 1),
+             ('7c3f1e8d-0000-4000-8000-0000000006b2', '7c3f1e8d-0000-4000-8000-0000000006b0', 'INFECTION',
+              '{"fr-CA": "Infection", "en-CA": "Infection"}', 2)) AS v(id, catalogue, code, libelles, ordre);
+INSERT INTO referentiel.correspondance_code (locataire_id, id, catalogue_id, systeme_source, code_source, valeur_catalogue_id, effet_du)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('st16' || c.source)::uuid, c.catalogue::uuid, 'CLINIBASE', c.source,
+       c.valeur::uuid, DATE '2020-01-01'
+FROM (VALUES ('MED', '7c3f1e8d-0000-4000-8000-0000000006a0', '7c3f1e8d-0000-4000-8000-0000000006a1'),
+             ('CHIR', '7c3f1e8d-0000-4000-8000-0000000006a0', '7c3f1e8d-0000-4000-8000-0000000006a2'),
+             ('ORTHO', '7c3f1e8d-0000-4000-8000-0000000006b0', '7c3f1e8d-0000-4000-8000-0000000006b1'),
+             ('INF', '7c3f1e8d-0000-4000-8000-0000000006b0', '7c3f1e8d-0000-4000-8000-0000000006b2')) AS c(source, catalogue, valeur);
+INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'parcours.specialite', '7c3f1e8d-0000-4000-8000-0000000006a0'),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'parcours.raison-admission', '7c3f1e8d-0000-4000-8000-0000000006b0');
+--rollback DELETE FROM referentiel.designation_catalogue WHERE role IN ('parcours.specialite', 'parcours.raison-admission');
+--rollback DELETE FROM referentiel.correspondance_code WHERE catalogue_id IN ('7c3f1e8d-0000-4000-8000-0000000006a0', '7c3f1e8d-0000-4000-8000-0000000006b0');
+--rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id IN ('7c3f1e8d-0000-4000-8000-0000000006a0', '7c3f1e8d-0000-4000-8000-0000000006b0');
+--rollback DELETE FROM referentiel.catalogue WHERE id IN ('7c3f1e8d-0000-4000-8000-0000000006a0', '7c3f1e8d-0000-4000-8000-0000000006b0');

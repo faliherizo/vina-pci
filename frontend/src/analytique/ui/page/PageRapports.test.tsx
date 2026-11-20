@@ -143,3 +143,113 @@ describe("PageRapports", () => {
     expect(await screen.findAllByRole("alert", {}, { timeout: 5000 })).toHaveLength(2);
   });
 });
+
+describe("PageRapports — taux ventilés (ST-16 b)", () => {
+  async function calculerVentile(axe: string, exercice?: string): Promise<void> {
+    const utilisateur = userEvent.setup();
+    const formulaire = await screen.findByRole("form", { name: "Taux d'un indicateur" }, { timeout: 5000 });
+    await within(formulaire).findByRole("option", { name: "sarm-1000 — SARM nosocomial" });
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Indicateur"), "ind-sarm");
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Installation"), "i-hull");
+    await saisirPeriode(utilisateur, formulaire);
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Ventiler par"), axe);
+    if (exercice !== undefined) {
+      await within(formulaire).findByRole("option", { name: exercice });
+      await utilisateur.selectOptions(within(formulaire).getByLabelText("Exercice financier (ventilation par période)"), exercice);
+    }
+    await utilisateur.click(within(formulaire).getByRole("button", { name: "Calculer" }));
+  }
+
+  it("ventile par spécialité, traduit les codes connus et compte à part les cas non attribués", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lignes = [
+      { cle: "C|MED", code: "MED", nom: null, libelles: { "fr-CA": "Médecine interne" }, periode: null, numerateur: 2, denominateur: 400,
+        valeur: 5 },
+      { cle: "C|ORL", code: "ORL", nom: null, libelles: {}, periode: null, numerateur: 0, denominateur: 0, valeur: null }];
+    analytique.nonAttribues = 3;
+    const { container } = rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("SPECIALITE");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Taux par Spécialité" });
+    expect(within(tableau).getByRole("rowheader", { name: "Médecine interne" })).toBeInTheDocument();
+    expect(within(tableau).getByRole("rowheader", { name: "Non traduit (ORL)" })).toBeInTheDocument();
+    expect(within(tableau).getByRole("rowheader", { name: "Non attribué (cas sans séjour ou sans valeur)" })).toBeInTheDocument();
+    expect(tableau).toHaveTextContent("5 pour 1000");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("nomme le médecin et sa période financière", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.exercices = [{ id: "exe-1", nom: "2026-2027", periodes: [{ numero: 1, debut: "2026-04-01", fin: "2027-03-31" }] }];
+    analytique.lignes = [{ cle: "1", code: "1", nom: null, libelles: {}, periode: { numero: 1, debut: "2026-04-01", fin: "2027-03-31" },
+      numerateur: 1, denominateur: 0, valeur: null }];
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("PERIODE_FINANCIERE", "2026-2027");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Taux par Période financière" });
+    expect(within(tableau).getByRole("rowheader", { name: "Période 1 (du 2026-04-01 au 2027-03-31)" })).toBeInTheDocument();
+    expect(analytique.ventilations.at(-1)?.exerciceId).toBe("exe-1");
+  });
+
+  it("affiche le médecin par son nom et son code", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lignes = [{ cle: "C|M1", code: "M1", nom: "Tremblay", libelles: {}, periode: null, numerateur: 2, denominateur: 400,
+      valeur: 5 }];
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("MEDECIN");
+
+    // Assert
+    expect(await screen.findByRole("rowheader", { name: "Tremblay (M1)" })).toBeInTheDocument();
+    expect(screen.queryByRole("rowheader", { name: /Non attribué/ })).not.toBeInTheDocument();
+  });
+
+  it("signale le refus de l'axe médecin sans la permission de ventiler par médecin", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.refuserMedecin = true;
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("MEDECIN");
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: /Taux par/ })).not.toBeInTheDocument();
+  });
+
+  it("annonce l'absence de valeur pour l'axe", async () => {
+    // Arrange
+    const analytique = memoire();
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("SPECIALITE");
+
+    // Assert
+    expect(await screen.findByText("Aucune valeur pour cet axe sur la période.")).toBeInTheDocument();
+  });
+
+  it("exige un exercice pour ventiler par période financière", async () => {
+    // Arrange
+    const analytique = memoire();
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("PERIODE_FINANCIERE");
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(analytique.ventilations).toEqual([]);
+  });
+});

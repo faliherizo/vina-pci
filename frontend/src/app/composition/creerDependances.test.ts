@@ -33,4 +33,42 @@ describe("creerDependances", () => {
     expect(dependances.configuration).toBeDefined();
     expect(dependances.evenement).toBeDefined();
   });
+
+  it("sert le fournisseur d'identité sous /oidc de la même origine, royaume et client par défaut (ST-14)", async () => {
+    // Arrange
+    const reponses = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({
+      authorization_endpoint: "http://localhost:3000/oidc/realms/pci-demo/auth", token_endpoint: "t" }), { status: 200 })));
+    vi.stubGlobal("fetch", reponses);
+    const dependances = creerDependances(new SessionFactice({ jeton: "j", locataire: "t", portee: "locataire", permissionsPlateforme: [] }),
+      () => "fr-CA");
+
+    // Act
+    const adresse = new URL(await dependances.fournisseurIdentite.adresseConnexion("/"));
+
+    // Assert
+    expect(reponses.mock.calls[0]?.[0]).toBe(`${window.location.origin}/oidc/realms/pci-demo/.well-known/openid-configuration`);
+    expect(adresse.searchParams.get("client_id")).toBe("pci-web");
+    expect(adresse.searchParams.get("code_challenge")).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    vi.unstubAllGlobals();
+  });
+
+  it("prend le royaume et le client de la construction du client (ST-14)", async () => {
+    // Arrange
+    vi.stubEnv("VITE_OIDC_ROYAUME", "sqo");
+    vi.stubEnv("VITE_OIDC_CLIENT", "pci-sqo");
+    const reponses = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({
+      authorization_endpoint: "http://localhost:3000/oidc/realms/sqo/auth", token_endpoint: "t" }), { status: 200 })));
+    vi.stubGlobal("fetch", reponses);
+    const dependances = creerDependances(new SessionFactice({ jeton: "j", locataire: "t", portee: "locataire", permissionsPlateforme: [] }),
+      () => "fr-CA");
+
+    // Act
+    const adresse = new URL(await dependances.fournisseurIdentite.adresseConnexion("/"));
+
+    // Assert
+    expect(reponses.mock.calls[0]?.[0]).toEqual(expect.stringContaining("/oidc/realms/sqo/"));
+    expect(adresse.searchParams.get("client_id")).toBe("pci-sqo");
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
 });

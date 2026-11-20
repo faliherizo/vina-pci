@@ -1,5 +1,7 @@
 package ca.vinaitsolution.pci.parcours.doublure;
 
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ContexteClinique;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.CodeSource;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
 import ca.vinaitsolution.pci.parcours.domaine.exception.SejourDejaExistant;
@@ -79,6 +81,25 @@ public interface SejourRepositoryContrat {
         // Assert
         assertThat(sejours().parNumero(sejour.locataire(), sejour.contexte().installation(), sejour.contexte().numero()))
                 .get().usingRecursiveComparison().isEqualTo(sejour);
+    }
+
+    /** ST-16 a : le contexte clinique complété est relu tel quel. */
+    @Test
+    default void doitConserverLeContexteClinique() {
+        // Arrange
+        Sejour sejour = ParcoursFabrique.sejour(new LocataireId(UUID.randomUUID()), new InstallationRef(UUID.randomUUID()), "V-3003");
+        sejours().ajouter(sejour);
+        ContexteClinique clinique = new ContexteClinique(Optional.of(new ContexteClinique.Medecin(new CodeSource("CLINIBASE", "M1"),
+                "Marie Tremblay")), Optional.of(new CodeSource("CLINIBASE", "MED")), Optional.of(new CodeSource("CLINIBASE", "ORTHO")),
+                Optional.of(new ContexteClinique.Diagnostic("A41.9", "Sepsis", "I10C")));
+        sejour.completerContexte(clinique);
+
+        // Act
+        sejours().mettreAJour(sejour);
+
+        // Assert
+        assertThat(sejours().parNumero(sejour.locataire(), sejour.contexte().installation(), sejour.contexte().numero())).get()
+                .extracting(Sejour::clinique).isEqualTo(clinique);
     }
 
     @Test

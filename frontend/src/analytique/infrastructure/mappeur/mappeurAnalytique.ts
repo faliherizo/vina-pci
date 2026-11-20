@@ -1,5 +1,7 @@
-import type { Courbe, Indicateur, NomDenominateur, ResultatIndicateur, SaisieFormule, Granularite } from "../../domaine/modele/Analytique";
-import type { CourbeDto, IndicateurDto, ResultatIndicateurDto } from "../dto/AnalytiqueDto";
+import type {
+  AxeVentilation, Courbe, Indicateur, LigneVentilee, NomDenominateur, ResultatIndicateur, ResultatVentile, SaisieFormule, Granularite,
+} from "../../domaine/modele/Analytique";
+import type { CourbeDto, IndicateurDto, LigneVentileeDto, ResultatIndicateurDto, ResultatVentileDto } from "../dto/AnalytiqueDto";
 
 export function versIndicateur(dto: IndicateurDto): Indicateur {
   return { id: dto.id, code: dto.code, libelles: dto.libelles, version: dto.version, formule: { programmeId: dto.programmeId,
@@ -22,4 +24,14 @@ export function versFormuleDemande(saisie: SaisieFormule): Record<string, unknow
   return Object.fromEntries(Object.entries({ programmeId: saisie.programmeId, etats: saisie.etats, denominateur: saisie.denominateur,
     typeExpositionId: saisie.typeExpositionId, multiplicateur: Number.isNaN(multiplicateur) ? "" : multiplicateur })
     .filter(([, valeur]) => valeur !== ""));
+}
+
+export function versLigneVentilee(dto: LigneVentileeDto): LigneVentilee {
+  return { cle: dto.cle, code: dto.code, nom: dto.nom ?? null, libelles: dto.libelles ?? {}, periode: dto.periode ?? null,
+    numerateur: dto.numerateur, denominateur: dto.denominateur, valeur: dto.valeur ?? null };
+}
+
+export function versResultatVentile(dto: ResultatVentileDto): ResultatVentile {
+  return { global: versResultat(dto.global), axe: dto.axe as AxeVentilation, lignes: dto.lignes.map(versLigneVentilee),
+    nonAttribues: dto.nonAttribues };
 }

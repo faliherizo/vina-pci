@@ -1,5 +1,8 @@
 package ca.vinaitsolution.pci.parcours.infrastructure.persistance.mappeur;
 
+import java.util.Map;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ContexteClinique;
+import ca.vinaitsolution.pci.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourVue;
 import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
@@ -22,12 +25,14 @@ public final class ParcoursPersistanceMappeur {
     }
 
     public static Sejour sejour(SejourJpa ligne) {
-        return new Sejour(new SejourId(ligne.id()), new LocataireId(ligne.locataireId()),
+        Sejour sejour = new Sejour(new SejourId(ligne.id()), new LocataireId(ligne.locataireId()),
                 new ContexteSejour(new PatientRef(ligne.patientId()), new InstallationRef(ligne.installationId()),
                         new NumeroVisite(ligne.numeroVisite())),
                 new Sejour.Historique(ligne.mouvements().stream().map(mouvement -> new Mouvement(
                         new UniteRef(mouvement.uniteId()), mouvement.debut(), NatureMouvement.valueOf(mouvement.nature()),
                         Optional.ofNullable(mouvement.annuleLe()))).toList()));
+        sejour.completerContexte(ParcoursCliniqueMappeur.versDomaine(ligne.clinique()));
+        return sejour;
     }
 
     /** Vue calculée par l'agrégat : sortie et localisation ne tiennent compte que des mouvements effectifs. */
@@ -37,6 +42,15 @@ public final class ParcoursPersistanceMappeur {
                 new SejourVue.Etat(sejour.sortie(), sejour.localisation().map(UniteRef::valeur)),
                 sejour.historique().mouvements().stream().map(mouvement -> new SejourVue.MouvementVue(
                         mouvement.unite().valeur(), mouvement.debut(), mouvement.nature().name(), mouvement.annuleLe()))
-                        .toList());
+                        .toList(), clinique(sejour.clinique()));
+    }
+
+    /** Contexte clinique non traduit : la traduction des codes relève de l'application (ST-16 a). */
+    static CliniqueVue clinique(ContexteClinique clinique) {
+        return new CliniqueVue(clinique.medecinTraitant().map(medecin -> new CliniqueVue.MedecinVue(medecin.code().code(), medecin.nom())),
+                clinique.specialite().map(code -> new CliniqueVue.CodeVue(code.systeme(), code.code(), Map.of())),
+                clinique.raisonAdmission().map(code -> new CliniqueVue.CodeVue(code.systeme(), code.code(), Map.of())),
+                clinique.diagnostic().map(diagnostic -> new CliniqueVue.DiagnosticVue(diagnostic.code(), diagnostic.libelle(),
+                        diagnostic.systeme())));
     }
 }

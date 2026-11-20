@@ -21,6 +21,11 @@
       "titre": "Alertes porteurs"
     },
     {
+      "nom": "Séjours",
+      "chemin": "/parcours/sejours",
+      "titre": "Séjours"
+    },
+    {
       "nom": "Contacts du patient",
       "chemin": "/patients/00000000-0000-4000-8000-0000000000c0/contacts",
       "titre": "Contacts du patient"
@@ -29,6 +34,11 @@
       "nom": "Éclosions",
       "chemin": "/eclosions",
       "titre": "Éclosions"
+    },
+    {
+      "nom": "Paramètres des patients",
+      "chemin": "/administration/patients",
+      "titre": "Paramètres des patients"
     },
     {
       "nom": "Types d'identifiant",
@@ -104,6 +114,11 @@
       "nom": "Indicateurs",
       "chemin": "/administration/indicateurs",
       "titre": "Indicateurs"
+    },
+    {
+      "nom": "Calendrier financier",
+      "chemin": "/administration/calendrier-financier",
+      "titre": "Calendrier financier"
     },
     {
       "nom": "Journal de configuration",

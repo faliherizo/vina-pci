@@ -11,9 +11,14 @@ import ca.vinaitsolution.pci.patient.application.port.PatientLecture;
 import ca.vinaitsolution.pci.patient.application.port.TypesIdentifiantPatient;
 import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.ConsulterPatientGestionnaire;
 import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.DemasquerIdentifiantGestionnaire;
+import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.LireParametresPatientGestionnaire;
 import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.RechercherPatientsGestionnaire;
 import ca.vinaitsolution.pci.patient.application.validator.CreerPatientValidator;
+import ca.vinaitsolution.pci.patient.application.validator.SexeValidator;
 import ca.vinaitsolution.pci.patient.domaine.port.PatientRepository;
+import ca.vinaitsolution.pci.referentiel.application.port.DesignationsCatalogues;
+import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
+import ca.vinaitsolution.pci.patient.infrastructure.publication.adaptateur.DonneesDeclarationPatientAdaptateur;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -22,9 +27,20 @@ import org.springframework.context.annotation.Configuration;
 public class ConfigurationPatient {
 
     @Bean
+    SexeValidator sexeValidator(DesignationsCatalogues designations, ValeursCatalogue catalogues) {
+        return new SexeValidator(designations, catalogues);
+    }
+
+    @Bean
     CreerPatientValidator creerPatientValidator(TypesIdentifiantPatient types, InstallationsPatient installations,
-                                                Horloge horloge) {
-        return new CreerPatientValidator(types, installations, horloge);
+                                                Horloge horloge, SexeValidator sexes) {
+        return new CreerPatientValidator(types, installations, horloge, sexes);
+    }
+
+    @Bean
+    LireParametresPatientGestionnaire lireParametresPatientGestionnaire(DesignationsCatalogues designations,
+                                                                        ValeursCatalogue catalogues) {
+        return new LireParametresPatientGestionnaire(designations, catalogues);
     }
 
     @Bean
@@ -52,5 +68,10 @@ public class ConfigurationPatient {
                                                                       ChiffrementIdentifiants chiffrement,
                                                                       PublicateurEvenements evenements) {
         return new DemasquerIdentifiantGestionnaire(identifiants, types, chiffrement, evenements);
+    }
+
+    @Bean
+    DonneesDeclarationPatientAdaptateur.Referentiel referentielDeclaration(DesignationsCatalogues designations, ValeursCatalogue valeurs) {
+        return new DonneesDeclarationPatientAdaptateur.Referentiel(designations, valeurs);
     }
 }

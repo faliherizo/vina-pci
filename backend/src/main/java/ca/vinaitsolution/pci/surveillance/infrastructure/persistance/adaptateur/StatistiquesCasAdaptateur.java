@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.surveillance.application.port.StatistiquesCas;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.FiltreStatistiquesVue;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
@@ -40,14 +41,31 @@ public class StatistiquesCasAdaptateur implements StatistiquesCas {
     @Transactional(readOnly = true)
     public long compter(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats) {
         portee.appliquer(locataire);
-        String texte = StatistiquesCasSql.COMPTER + filtre(filtre) + (etats.isEmpty() ? "" : StatistiquesCasSql.ETATS);
-        JdbcClient.StatementSpec requete = parametres(jdbc.sql(texte), locataire, filtre);
-        if (!etats.isEmpty()) {
-            Optional<UUID> initial = parametres.charger(locataire).workflow().regles().map(ReglesWorkflow::etatInitial)
-                    .map(ValeurRef::valeur);
-            requete = requete.param("etats", etats).param("inclureSansDecision", initial.filter(etats::contains).isPresent());
+        return etats(StatistiquesCasSql.COMPTER, "", new Demande(locataire, filtre, etats)).query(Long.class).single();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CompteSejourVue> parSejour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats) {
+        portee.appliquer(locataire);
+        return etats(StatistiquesCasSql.PAR_SEJOUR, StatistiquesCasSql.GROUPER_SEJOUR, new Demande(locataire, filtre, etats))
+                .query((ligne, rang) -> new CompteSejourVue(Optional.ofNullable(ligne.getObject("sejour_id", UUID.class)),
+                        ligne.getLong("cas"))).list();
+    }
+
+    /** Une agrégation filtrée sur les états retenus : tenant, filtre, états (vide : tous). */
+    private record Demande(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats) {
+    }
+
+    private JdbcClient.StatementSpec etats(String selection, String regroupement, Demande demande) {
+        String texte = selection + filtre(demande.filtre()) + (demande.etats().isEmpty() ? "" : StatistiquesCasSql.ETATS) + regroupement;
+        JdbcClient.StatementSpec requete = parametres(jdbc.sql(texte), demande.locataire(), demande.filtre());
+        if (demande.etats().isEmpty()) {
+            return requete;
         }
-        return requete.query(Long.class).single();
+        Optional<UUID> initial = parametres.charger(demande.locataire()).workflow().regles().map(ReglesWorkflow::etatInitial)
+                .map(ValeurRef::valeur);
+        return requete.param("etats", demande.etats()).param("inclureSansDecision", initial.filter(demande.etats()::contains).isPresent());
     }
 
     @Override

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PATIENTS</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Patients</text>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Alertes porteurs</text>
+<rect x="12" y="182" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="182" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="202" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Séjours</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Patients › Séjours</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Séjours</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Séjours d'une installation admis pendant la période, filtrés et triés ; spécialité et raison traduites par vos correspondances.</text>
+<rect x="288" y="176" width="1120" height="170" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="202" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Installation</text>
+<rect x="312" y="210" width="250" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="322" y="236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">HULL — Hôpital de Hull</text>
+<text x="582" y="202" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Admission à partir du</text>
+<rect x="582" y="210" width="250" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="592" y="236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-10-01</text>
+<text x="852" y="202" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Admission jusqu'au (inclus)</text>
+<rect x="852" y="210" width="250" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="862" y="236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2026-11-30</text>
+<text x="1122" y="202" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Code de spécialité</text>
+<rect x="1122" y="210" width="250" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="1132" y="236" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">MED</text>
+<text x="312" y="274" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Code du médecin traitant</text>
+<rect x="312" y="282" width="250" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="322" y="308" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400"></text>
+<text x="582" y="274" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Durée minimale (jours)</text>
+<rect x="582" y="282" width="250" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="592" y="308" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2</text>
+<text x="852" y="274" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Durée maximale (jours)</text>
+<rect x="852" y="282" width="250" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="862" y="308" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400"></text>
+<text x="1122" y="274" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Trier par</text>
+<rect x="1122" y="282" width="250" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="1132" y="308" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Durée (plus longue d'abord)</text>
+<text x="288" y="378" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">2 séjours trouvés.</text>
+<rect x="288" y="392" width="1120" height="220" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="420" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Séjours de l'installation</text>
+<text x="312" y="454" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Admission</text>
+<text x="520" y="454" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Durée</text>
+<text x="660" y="454" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Spécialité</text>
+<text x="840" y="454" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Raison d'admission</text>
+<text x="1040" y="454" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Médecin traitant</text>
+<text x="1240" y="454" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Actions</text>
+<text x="312" y="494" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">02/11 08:00 · visite V-1001</text>
+<text x="520" y="494" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">17 jours (en cours)</text>
+<text x="660" y="494" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Médecine interne</text>
+<text x="840" y="494" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Orthopédie</text>
+<text x="1040" y="494" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Marie Tremblay (M123)</text>
+<text x="1240" y="494" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Fiche du patient</text>
+<text x="312" y="542" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">20/10 08:00 · visite V-2002</text>
+<text x="520" y="542" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">3 jours</text>
+<text x="660" y="542" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Médecine interne</text>
+<text x="840" y="542" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Non traduit (XYZ)</text>
+<text x="1040" y="542" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Paul Martin (M777)</text>
+<text x="1240" y="542" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Fiche du patient</text>
+<text x="312" y="592" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Page précédente · Page 1 sur 1 · Page suivante</text>
+<text x="288" y="650" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Fiche patient (UI-32) : chaque séjour liste Médecin traitant, Spécialité, Raison d'admission, Diagnostic d'admission.</text>
+</svg>

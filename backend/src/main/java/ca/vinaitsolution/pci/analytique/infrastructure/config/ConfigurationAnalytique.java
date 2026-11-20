@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionCasGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CatalogueFormatsGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CreerIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ExporterCasGestionnaire;
@@ -18,6 +19,12 @@ import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.Exporte
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.LireParametresAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerIndicateursGestionnaire;
 import ca.vinaitsolution.pci.analytique.domaine.port.IndicateurRepository;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.DefinirExerciceGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurVentileGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.GenererPeriodesGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerExercicesGestionnaire;
+import ca.vinaitsolution.pci.analytique.domaine.port.ExerciceFinancierRepository;
+import ca.vinaitsolution.pci.parcours.application.port.VentilationSejours;
 import ca.vinaitsolution.pci.exposition.application.port.RepertoireDenominateurs;
 import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
@@ -113,5 +120,33 @@ public class ConfigurationAnalytique {
     ExporterResultatGestionnaire exporterResultatGestionnaire(CalculerIndicateurGestionnaire calcul, CatalogueFormatsGestionnaire formats,
                                                               RepertoireInstallations installations) {
         return new ExporterResultatGestionnaire(calcul, formats, installations);
+    }
+
+    @Bean
+    AttributionCasGestionnaire attributionCasGestionnaire(StatistiquesCas statistiques, VentilationSejours sejours) {
+        return new AttributionCasGestionnaire(statistiques, sejours);
+    }
+
+    @Bean
+    CalculerIndicateurVentileGestionnaire calculerIndicateurVentileGestionnaire(CalculerIndicateurGestionnaire calcul,
+                                                                                AttributionCasGestionnaire attribution,
+                                                                                ExerciceFinancierRepository exercices,
+                                                                                PorteeAnalytiqueGestionnaire portee) {
+        return new CalculerIndicateurVentileGestionnaire(calcul, attribution, exercices, portee);
+    }
+
+    @Bean
+    DefinirExerciceGestionnaire definirExerciceGestionnaire(ExerciceFinancierRepository exercices, GenerateurIdentifiant generateur) {
+        return new DefinirExerciceGestionnaire(exercices, generateur);
+    }
+
+    @Bean
+    ListerExercicesGestionnaire listerExercicesGestionnaire(ExerciceFinancierRepository exercices) {
+        return new ListerExercicesGestionnaire(exercices);
+    }
+
+    @Bean
+    GenererPeriodesGestionnaire genererPeriodesGestionnaire() {
+        return new GenererPeriodesGestionnaire();
     }
 }

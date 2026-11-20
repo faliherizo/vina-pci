@@ -30,6 +30,51 @@ services:
       timeout: 3s
       retries: 10
 
+  # ST-14 (ADR 0026) : annuaire LDAP FICTIF, stand-in de l'Active Directory de l'organisme (mots de passe de développement publics).
+  annuaire:
+    image: osixia/openldap:1.5.0
+    container_name: pci-annuaire
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: Organisation de demonstration
+      LDAP_DOMAIN: demo.local
+      LDAP_ADMIN_PASSWORD: admin-annuaire-demo
+      LDAP_TLS: "false"
+    volumes:
+      - ./docker/annuaire/utilisatrices.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/50-utilisatrices.ldif:ro
+    healthcheck:
+      test: ["CMD-SHELL", "ldapsearch -x -H ldap://127.0.0.1 -b ou=utilisateurs,dc=demo,dc=local -D cn=admin,dc=demo,dc=local -w admin-annuaire-demo uid=developpeur-local | grep -q numEntries"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ST-14 (ADR 0026) : fournisseur d'identité de démonstration (Keycloak), fédéré à l'annuaire ; servi sous /oidc par le client web
+  # (même origine : l'émetteur suit l'origine du navigateur). Administration : http://localhost:8095/oidc/ (compte de développement).
+  identite-oidc:
+    image: quay.io/keycloak/keycloak:26.2.5
+    container_name: pci-identite-oidc
+    command: start-dev --import-realm
+    depends_on:
+      annuaire:
+        condition: service_healthy
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-keycloak-demo
+      KC_HTTP_RELATIVE_PATH: /oidc
+      KC_HOSTNAME_STRICT: "false"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./docker/keycloak/pci-demo-realm.json:/opt/keycloak/data/import/pci-demo-realm.json:ro
+    ports:
+      - "8095:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /oidc/health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 360s
+
   api:
     build:
       context: ./backend
@@ -42,6 +87,8 @@ services:
       # Profil « local » : secrets de développement publics, données d'exemple (contexte Liquibase demo).
       SPRING_PROFILES_ACTIVE: ${PCI_PROFILS:-local}
       PCI_DB_URL: jdbc:postgresql://postgres:5432/${PCI_BASE:-pci}
+      PCI_OIDC_EMETTEURS: http://localhost:5182/oidc/realms/pci-demo,http://web:8080/oidc/realms/pci-demo,http://localhost:5181/oidc/realms/pci-demo
+      PCI_OIDC_CLES: http://identite-oidc:8080/oidc/realms/pci-demo/protocol/openid-connect/certs
     ports:
       - "8093:8091"
 
@@ -56,6 +103,7 @@ services:
         condition: service_healthy
     environment:
       PCI_API_AMONT: http://api:8091
+      PCI_OIDC_AMONT: http://identite-oidc:8080
     ports:
       - "5182:8080"
 
@@ -67,6 +115,8 @@ services:
     image: pci-e2e:local
     depends_on:
       web:
+        condition: service_healthy
+      identite-oidc:
         condition: service_healthy
     environment:
       PCI_E2E_API: http://api:8091

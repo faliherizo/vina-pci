@@ -8,7 +8,7 @@ import { SurveillanceMemoire } from "../../../test/SurveillanceMemoire";
 import type { Cas, ParametresSurveillance } from "../../domaine/modele/Surveillance";
 
 const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const,
-  identifiants: [] };
+  identifiants: [], sexeId: null };
 const valeur = (id: string, code: string, estEnVigueur = true) => ({ id, code, libelles: { "fr-CA": code }, estEnVigueur });
 const PARAMETRES: ParametresSurveillance = { catalogueProgrammesId: "k-p", catalogues: [], organismes: [], specimens: [],
   programmes: [valeur("g-gastro", "GASTRO"), valeur("g-vieux", "VIEUX", false)], etats: [valeur("e-av", "A-VALIDER")], motifs: [],

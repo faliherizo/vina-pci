@@ -1,10 +1,11 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { PatientGateway } from "../patient/application/port/PatientGateway";
-import type { CriteresRecherche, FichePatient, LibellesType, PagePatients } from "../patient/domaine/modele/Patient";
+import type { CriteresRecherche, FichePatient, LibellesType, PagePatients, ParametresPatient } from "../patient/domaine/modele/Patient";
 
 /** Doublure en mémoire du port ; même contrat observable que l'adaptateur HTTP (contratPatientGateway). */
 export class PatientMemoire implements PatientGateway {
   readonly demasquages: { patient: string; identifiant: string; motif: string }[] = [];
+  parametres: ParametresPatient = { catalogueSexesId: null, catalogues: [], sexes: [] };
 
   constructor(
     private readonly fiches: readonly FichePatient[],
@@ -33,5 +34,17 @@ export class PatientMemoire implements PatientGateway {
     if (valeur === undefined) return Promise.reject(new ErreurApi(404, "patient.introuvable"));
     this.demasquages.push({ patient, identifiant, motif });
     return Promise.resolve(valeur);
+  }
+
+  lireParametres(): Promise<ParametresPatient> {
+    return Promise.resolve(this.parametres);
+  }
+
+  designer(catalogueSexes: string | null): Promise<void> {
+    if (catalogueSexes !== null && !this.parametres.catalogues.some((catalogue) => catalogue.id === catalogueSexes)) {
+      return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "catalogueId", code: "referentiel.designation.catalogue-inconnu" }]));
+    }
+    this.parametres = { ...this.parametres, catalogueSexesId: catalogueSexes };
+    return Promise.resolve();
   }
 }

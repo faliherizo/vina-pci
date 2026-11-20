@@ -1,5 +1,11 @@
 package ca.vinaitsolution.pci.parcours.infrastructure.config;
 
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.ListerSejoursInstallationGestionnaire;
+import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.TraductionCliniqueGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.port.DesignationsCatalogues;
+import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
+import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.CompleterSejourGestionnaire;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
@@ -14,6 +20,11 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class ConfigurationParcours {
+
+    @Bean
+    CompleterSejourGestionnaire completerSejourGestionnaire(SejourRepository sejours) {
+        return new CompleterSejourGestionnaire(sejours);
+    }
 
     @Bean
     AdmettreGestionnaire admettreGestionnaire(SejourRepository sejours, GenerateurIdentifiant generateur,
@@ -32,7 +43,19 @@ public class ConfigurationParcours {
     }
 
     @Bean
-    ListerSejoursGestionnaire listerSejoursGestionnaire(SejourLecture lecture, PorteeUtilisateur portee) {
-        return new ListerSejoursGestionnaire(lecture, portee);
+    ListerSejoursGestionnaire listerSejoursGestionnaire(SejourLecture lecture, PorteeUtilisateur portee,
+                                                        TraductionCliniqueGestionnaire traduction) {
+        return new ListerSejoursGestionnaire(lecture, portee, traduction);
+    }
+
+    @Bean
+    ListerSejoursInstallationGestionnaire listerSejoursInstallationGestionnaire(SejourLecture lecture, PorteeUtilisateur portee,
+                                                                                TraductionCliniqueGestionnaire traduction, Horloge horloge) {
+        return new ListerSejoursInstallationGestionnaire(lecture, portee, traduction, horloge);
+    }
+
+    @Bean
+    TraductionCliniqueGestionnaire traductionCliniqueGestionnaire(DesignationsCatalogues designations, ValeursCatalogue catalogues) {
+        return new TraductionCliniqueGestionnaire(designations, catalogues);
     }
 }

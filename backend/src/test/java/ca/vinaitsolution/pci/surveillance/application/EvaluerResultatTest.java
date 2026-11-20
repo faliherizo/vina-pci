@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.surveillance.application;
 
 import org.junit.jupiter.params.provider.CsvSource;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
@@ -262,6 +263,16 @@ class EvaluerResultatTest {
 
         // Assert
         assertThat(memoire.cas()).singleElement().extracting(cas -> cas.constat().acquisition()).isEqualTo(AcquisitionCas.NOSOCOMIALE);
+    }
+
+    /** ST-16 b, règle 8 : le cas détecté conserve le séjour du résultat. */
+    @Test
+    void doitRattacherLeCasDetecteAuSejourDuResultat() {
+        // Act
+        evaluation.traiter(new EvaluerResultatCommande(locataire, resultat(72, Optional.of(sejour))));
+
+        // Assert
+        assertThat(memoire.cas()).singleElement().extracting(cas -> cas.constat().sejour()).isEqualTo(Optional.of(new SejourRef(sejour)));
     }
 
     @Test

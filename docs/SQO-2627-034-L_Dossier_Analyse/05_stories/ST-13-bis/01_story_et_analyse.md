@@ -44,3 +44,34 @@ portent les données exigées par la province (date de naissance, numéro de dos
 
 ## Tests
 Unitaires (validation, traduction), contrat de port (doublure et PostgreSQL), intégration API et réception HL7, E2E `st13bis-sexe`.
+
+## Bilan ST-13 bis (19 novembre 2026)
+- `patient` : `SexeRef`, sexe facultatif de l'`EtatCivil` ; `SexeValidator` (valeur choisie en vigueur, code transmis traduit par
+  la correspondance du système source, ignoré sans catalogue désigné) ; `LireParametresPatient` ; `GET /api/v1/patients/parametres`
+  (`patient.lire`) ; champ `sexeId` de la création et de la fiche ; Liquibase `patient:004-sexe`, `patient:005` (retrait de la table
+  provisoire `patient.parametres`).
+- `referentiel` (décision du 19 novembre 2026) : **désignation d'un catalogue par rôle** (`DesignationCatalogue`, rôle défini par le
+  module, ex. `patient.sexe`) ; port publié `DesignationsCatalogues` ; `POST /api/v1/referentiels/designations`
+  (`referentiel.administrer`), **journalisé comme configuration** (`referentiel.designation.designer`) ; Spring Data JPA, table
+  `referentiel.designation_catalogue`, RLS forcée. Le module `patient`, clinique, reste hors du journal (invariant intact).
+- `integration` : PID-8 lu dans sa première composante, transmis avec le système source du connecteur ; un code sans correspondance met
+  le message en exception (`patient.sexe-sans-correspondance`).
+- Démonstration : catalogue `sexe` (F, M, X, U), correspondances CLINIBASE et SIL-P, désigné pour le tenant fictif (`patient.sexe`).
+- Client : page « Paramètres des patients » (UI-61, menu Configuration), modale de désignation, sexe affiché sur la fiche.
+- E2E : les scénarios ORU (`st01bis`, `st03`) déclarent désormais la correspondance de sexe de leur système source `SIL-E2E`.
+
+| Porte | Résultat |
+|---|---|
+| Backend `verify` | 2 523 tests, 0 échec ; 99,97 % lignes, 97,94 % branches agrégées ; classes ST-13 bis à 100 % lignes ; ArchUnit, Checkstyle, AAA : 0 |
+| Frontend `verifier` | 725 tests ; 100 % lignes, 98,77 % branches ; seuils par fichier atteints |
+| E2E `st13bis-sexe`, `st01bis`, `st03`, `ecrans` (1280 px) | 38/38 |
+| E2E `st13bis-sexe`, `st17-contacts`, `ecrans` (quatre largeurs) | 148/148 |
+| Suite E2E complète, PIT, Stryker, JMeter | **Non exécutés** (cadence : nuit ou fin de semaine) |
+
+Limites :
+- **Journal de configuration** : résolu par le déplacement de la désignation dans `referentiel` (arbitrage du 19 novembre 2026) ;
+  portes à rejouer après ce changement (voir ci-dessous).
+- Le sexe d'un patient déjà connu n'est pas mis à jour par un message ultérieur (rapprochement sans mise à jour d'identité).
+- Aucun écran de création manuelle de patient n'existe dans le client (patients reçus par ADT) : la saisie du sexe est disponible par
+  l'API seulement.
+- Port publié `DonneesDeclarationPatient` (règle 5) : reporté à ST-07 c, son seul consommateur.

@@ -21,6 +21,8 @@ async function preparerCatalogues(request: APIRequestContext): Promise<void> {
   const organismes = await catalogueFixe(request, tenant, catalogues.organismes.code, catalogues.organismes.libelle);
   await valeurFixe({ api: request, tenant, catalogue: specimens }, valeurs.specimen, connecteur.systemeSource);
   await valeurFixe({ api: request, tenant, catalogue: organismes }, valeurs.organisme, connecteur.systemeSource);
+  const sexes = await catalogueFixe(request, tenant, ST01BIS.sexe.catalogue.code, ST01BIS.sexe.catalogue.libelle);
+  await valeurFixe({ api: request, tenant, catalogue: sexes }, ST01BIS.sexe.valeur, connecteur.systemeSource);
   await designerLaboratoire(request, tenant, { catalogueSpecimensId: specimens, catalogueOrganismesId: organismes,
     codesObservationOrganisme: [ST01BIS.codeObservation] });
   const programmes = await catalogueFixe(request, ST03.tenant, ST03.programmes.catalogue.code, ST03.programmes.catalogue.libelle);

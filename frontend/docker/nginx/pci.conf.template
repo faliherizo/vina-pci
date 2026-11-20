@@ -1,4 +1,4 @@
-# Gabarit nginx du client PCI (envsubst au démarrage : seule ${PCI_API_AMONT} est substituée).
+# Gabarit nginx du client PCI (envsubst au démarrage : seules ${PCI_API_AMONT} et ${PCI_OIDC_AMONT} sont substituées).
 server {
     listen 8080;
     server_name _;
@@ -25,6 +25,21 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 60s;
+    }
+
+    # Relais vers le fournisseur d'identité (ST-14, ADR 0026) : même origine que le client, l'émetteur du jeton suit l'origine du
+    # navigateur. Résolu à la requête : l'absence du fournisseur n'empêche pas le client de démarrer. Ses pages gardent leurs en-têtes.
+    location /oidc/ {
+        resolver 127.0.0.11 valid=30s;
+        set $amont_oidc ${PCI_OIDC_AMONT};
+        proxy_pass $amont_oidc;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffer_size 16k;
+        proxy_buffers 8 16k;
+        add_header X-Content-Type-Options "nosniff" always;
     }
 
     # Fichiers fingerprintés par Vite : immuables.

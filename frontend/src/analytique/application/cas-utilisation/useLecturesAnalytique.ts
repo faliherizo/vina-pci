@@ -1,7 +1,8 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  Courbe, DemandeCourbe, DemandeResultat, Indicateur, InstallationAnalytique, ParametresAnalytique, ResultatIndicateur,
+  Courbe, DemandeCourbe, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique, ParametresAnalytique,
+  ResultatIndicateur, ResultatVentile,
 } from "../../domaine/modele/Analytique";
 import { clesAnalytique } from "../cle/clesAnalytique";
 import { useAnalytiqueGateway } from "./useAnalytiqueGateway";
@@ -43,4 +44,17 @@ export function useInstallationsAnalytique(): UseQueryResult<readonly Installati
   const gateway = useAnalytiqueGateway();
   const session = useSession();
   return useQuery({ queryKey: clesAnalytique.installations(session.locataire()), queryFn: () => gateway.listerInstallations() });
+}
+
+/** Taux ventilé d'une demande soumise (ST-16 b) : le composant qui l'affiche n'existe qu'une fois la demande soumise. */
+export function useVentilation(demande: DemandeVentilation): UseQueryResult<ResultatVentile> {
+  const gateway = useAnalytiqueGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesAnalytique.ventilation(session.locataire(), demande), queryFn: () => gateway.ventiler(demande) });
+}
+
+export function useExercices(): UseQueryResult<readonly Exercice[]> {
+  const gateway = useAnalytiqueGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesAnalytique.exercices(session.locataire()), queryFn: () => gateway.listerExercices() });
 }

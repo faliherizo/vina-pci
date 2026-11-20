@@ -5,7 +5,10 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.support.JournalCapture;
 import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.DistribuerTransmissionsGestionnaire;
 import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission;
+import ca.vinaitsolution.pci.transmission.doublure.PatientsFixes;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionFabrique;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionMemoire;
 import ca.vinaitsolution.pci.transmission.infrastructure.canal.adaptateur.CanalSiSpinAdaptateur;
 import ca.vinaitsolution.pci.transmission.infrastructure.config.ConfigurationPlanificationTransmission;
@@ -21,7 +24,6 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -36,10 +38,19 @@ class TransmissionInfrastructureTest {
 
     private final List<String> servis = new ArrayList<>();
     private final TransmissionMemoire memoire = new TransmissionMemoire();
-    private final DistribuerTransmissionsGestionnaire distribution = new DistribuerTransmissionsGestionnaire(memoire, (destination, charge) -> {
-        servis.add(charge.cas().toString());
-        return new CanalTransmission.Resultat(CanalTransmission.Issue.ACCEPTEE, java.util.Optional.empty());
-    }, TransmissionFabrique.horloge());
+    private final DistribuerTransmissionsGestionnaire distribution = new DistribuerTransmissionsGestionnaire(memoire, new CanalTransmission() {
+
+        @Override
+        public boolean estConfiguree(String destination) {
+            return true;
+        }
+
+        @Override
+        public Resultat envoyer(String destination, ChargeTransmission charge, PatientTransmis patient) {
+            servis.add(charge.cas().toString());
+            return new Resultat(Issue.ACCEPTEE, java.util.Optional.empty());
+        }
+    }, new PatientsFixes(), new DistribuerTransmissionsGestionnaire.Services(TransmissionFabrique.horloge(), evenement -> { }));
 
     /** Gestionnaire de transactions sans base, ou indisponible. */
     private record Transactions(boolean estIndisponible) implements PlatformTransactionManager {
@@ -64,9 +75,8 @@ class TransmissionInfrastructureTest {
     @Test
     void doitDeclarerLaDestinationSiSpinNonConfiguree() {
         // Act
-        CanalTransmission.Resultat resultat = new CanalSiSpinAdaptateur(new ProprietesSiSpin("", null, null), JsonMapper.builder().build())
-                .envoyer("SI_SPIN", TransmissionFabrique.charge(UUID.randomUUID(),
-                UUID.randomUUID()));
+        CanalTransmission.Resultat resultat = new CanalSiSpinAdaptateur(new ProprietesSiSpin("", null, null, null, null))
+                .envoyer("SI_SPIN", TransmissionFabrique.charge(UUID.randomUUID(), UUID.randomUUID()), PatientsFixes.PATIENT_TRANSMIS);
 
         // Assert
         assertThat(resultat.issue()).isEqualTo(CanalTransmission.Issue.NON_CONFIGUREE);

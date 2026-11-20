@@ -16,7 +16,7 @@ class PatientSourceVueTest {
     void doitMasquerLesValeursEtLaDemographieDansLaTrace() {
         // Arrange
         PatientSourceVue patient = new PatientSourceVue("Tremblay", "Jeanne", LocalDate.parse("1985-04-12"),
-                List.of(new PatientSourceVue.Identifiant("NAM", Optional.empty(), "TREJ85041299")));
+                List.of(new PatientSourceVue.Identifiant("NAM", Optional.empty(), "TREJ85041299")), Optional.empty());
 
         // Act
         String trace = patient.toString();

@@ -15,7 +15,7 @@ class ConfigurationJetonOidcTest {
     void doitRefuserUnJetonQuiNEstPasSigneParLeFournisseur() {
         // Arrange
         JwtDecoder decodeur = new ConfigurationJetonOidc().decodeurJeton("https://idp.invalid/",
-                "https://idp.invalid/jwks", new RegistreLocatairesFixe(Set.of()));
+                "https://idp.invalid/jwks", "sub", new RegistreLocatairesFixe(Set.of()));
 
         // Act & Assert
         assertThatExceptionOfType(JwtException.class).isThrownBy(() -> decodeur.decode("pas.un.jeton"));

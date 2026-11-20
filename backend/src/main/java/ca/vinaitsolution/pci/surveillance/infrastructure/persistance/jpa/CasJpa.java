@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.OrigineCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
 import jakarta.persistence.Column;
@@ -61,6 +62,9 @@ public class CasJpa {
     @Column(nullable = false, updatable = false)
     private String acquisition;
 
+    @Column(name = "sejour_id", updatable = false)
+    private UUID sejourId;
+
     @Column(nullable = false)
     private int version;
 
@@ -80,6 +84,7 @@ public class CasJpa {
             }
             case OrigineCas.Declaration(var auteur) -> this.declarePar = auteur.sujet();
         }
+        this.sejourId = cas.constat().sejour().map(SejourRef::valeur).orElse(null);
         appliquer(cas);
     }
 
@@ -139,6 +144,10 @@ public class CasJpa {
 
     public String acquisition() {
         return acquisition;
+    }
+
+    public UUID sejourId() {
+        return sejourId;
     }
 
     public UUID etatId() {

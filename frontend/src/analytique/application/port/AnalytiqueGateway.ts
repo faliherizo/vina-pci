@@ -1,7 +1,7 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
-  Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, Indicateur, InstallationAnalytique, NouvelIndicateur, ParametresAnalytique,
-  ResultatIndicateur, SaisieFormule,
+  Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
+  NouvelIndicateur, ParametresAnalytique, PeriodeFinanciere, ResultatIndicateur, ResultatVentile, SaisieExercice, SaisieFormule,
 } from "../../domaine/modele/Analytique";
 
 /** Indicateurs, résultats, courbe et exports du tenant (ST-08, UI-11, UI-12). */
@@ -15,4 +15,11 @@ export interface AnalytiqueGateway {
   exporterCas(demande: DemandeExportCas): Promise<FichierTelecharge>;
   lireParametres(): Promise<ParametresAnalytique>;
   listerInstallations(): Promise<readonly InstallationAnalytique[]>;
+  /** Taux ventilé par spécialité, médecin ou période financière (ST-16 b). */
+  ventiler(demande: DemandeVentilation): Promise<ResultatVentile>;
+  listerExercices(): Promise<readonly Exercice[]>;
+  /** Création, ou remplacement des périodes de l'exercice du même nom ; rend son identifiant. */
+  definirExercice(saisie: SaisieExercice): Promise<string>;
+  /** Proposition de périodes, non enregistrée. */
+  genererPeriodes(strategie: string, debut: string): Promise<readonly PeriodeFinanciere[]>;
 }

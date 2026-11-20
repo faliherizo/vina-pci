@@ -5,6 +5,7 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useFichePatient } from "../../application/cas-utilisation/useFichePatient";
 import { useLibellesTypes } from "../../application/cas-utilisation/useLibellesTypes";
 import { ListeIdentifiants } from "../composant/ListeIdentifiants";
+import { SexePatient } from "../composant/SexePatient";
 import { ModaleDemasquage } from "../modale/ModaleDemasquage";
 
 interface Selection {
@@ -33,6 +34,7 @@ export function PageFichePatient({ complements }: Proprietes) {
         <>
           <h2>{`${fiche.data.prenom} ${fiche.data.nom}`}</h2>
           <p>{`${t("patient.colonne.dateNaissance")} : ${fiche.data.dateNaissance}`}</p>
+          <SexePatient sexeId={fiche.data.sexeId} />
           <h3>{t("patient.fiche.identifiants")}</h3>
           <ListeIdentifiants identifiants={fiche.data.identifiants} types={types.data ?? []}
             onAfficher={(identifiant, libelle) => setSelection({ identifiant: identifiant.id, libelle })} />

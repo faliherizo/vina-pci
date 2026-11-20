@@ -30,7 +30,8 @@ describe("ParcoursGatewayHttp", () => {
       sortiLe: null, uniteCourante: "MED — Médecine", mouvements: [
         { unite: "URG — Urgence", debut: "2026-11-02T08:30:00", nature: "ADMISSION", annuleLe: null },
         { unite: "MED — Médecine", debut: "2026-11-03T10:00:00", nature: "TRANSFERT", annuleLe: null },
-        { unite: "u-retiree", debut: "2026-11-04T10:00:00", nature: "TRANSFERT", annuleLe: "2026-11-04T11:00:00" }] }]);
+        { unite: "u-retiree", debut: "2026-11-04T10:00:00", nature: "TRANSFERT", annuleLe: "2026-11-04T11:00:00" }],
+      clinique: { medecin: null, specialite: null, raison: null, diagnostic: null } }]);
   });
 
   it("garde l'identifiant d'une installation hors de la liste et l'absence d'unité courante après la sortie", async () => {
@@ -54,5 +55,34 @@ describe("ParcoursGatewayHttp", () => {
     // Assert
     expect(sejours).toEqual([]);
     expect(http.appels).toHaveLength(1);
+  });
+
+  it("lit la liste paginée des séjours d'une installation sans transmettre les critères vides (ST-16 a)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/parcours/sejours?installationId=i-1&debut=2026-10-01&fin=2026-11-30&dureeMin=2&tri=-duree&page=1&taille=10": () => ({
+        elements: [{ id: "s", patientId: "p", numeroVisite: "V-1", admisLe: "2026-11-02T08:00:00", dureeJours: 3 }],
+        page: 1, totalPages: 1, total: 1 }),
+    });
+
+    // Act
+    const page = await new ParcoursGatewayHttp(http).listerSejoursInstallation({ installationId: "i-1", debut: "2026-10-01",
+      fin: "2026-11-30", specialite: "", medecin: "", dureeMin: "2", dureeMax: "", tri: "-duree", page: 1 });
+
+    // Assert
+    expect(page).toEqual({ page: 1, totalPages: 1, total: 1, elements: [{ id: "s", patientId: "p", numeroVisite: "V-1",
+      admisLe: "2026-11-02T08:00:00", sortiLe: null, dureeJours: 3, clinique: { medecin: null, specialite: null, raison: null, diagnostic: null } }] });
+  });
+
+  it("ne propose que les installations actives", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/installations": () => [{ id: "a", code: "A", nom: "A", estActive: true },
+      { id: "b", code: "B", nom: "B", estActive: false }] });
+
+    // Act
+    const installations = await new ParcoursGatewayHttp(http).listerInstallations();
+
+    // Assert
+    expect(installations).toEqual([{ id: "a", code: "A", nom: "A" }]);
   });
 });

@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.surveillance.application.port.StatistiquesCas;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.FiltreStatistiquesVue;
 
 import java.util.ArrayList;
@@ -39,9 +40,15 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
     private Optional<String> programmes = Optional.empty();
     private Optional<String> etats = Optional.empty();
     private long patientsJours;
+    private final Map<UUID, UUID> sejoursDesCas = new HashMap<>();
 
     public void cas(CasListeVue ligne) {
         cas.add(ligne);
+    }
+
+    /** Rattache un cas déjà fixé à un séjour (ST-16 b) ; un cas non rattaché est « sans séjour ». */
+    public void sejourDuCas(UUID cas, UUID sejour) {
+        sejoursDesCas.put(cas, sejour);
     }
 
     public void identite(IdentiteVue identite) {
@@ -69,6 +76,13 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
     @Override
     public long compter(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etatsRetenus) {
         return retenus(filtre).filter(ligne -> etatsRetenus.isEmpty() || ligne.etatId().filter(etatsRetenus::contains).isPresent()).count();
+    }
+
+    @Override
+    public List<CompteSejourVue> parSejour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etatsRetenus) {
+        return retenus(filtre).filter(ligne -> etatsRetenus.isEmpty() || ligne.etatId().filter(etatsRetenus::contains).isPresent())
+                .collect(Collectors.groupingBy(ligne -> Optional.ofNullable(sejoursDesCas.get(ligne.casId())), Collectors.counting()))
+                .entrySet().stream().map(entree -> new CompteSejourVue(entree.getKey(), entree.getValue())).toList();
     }
 
     @Override

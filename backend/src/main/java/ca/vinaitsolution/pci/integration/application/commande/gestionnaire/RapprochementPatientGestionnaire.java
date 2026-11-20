@@ -44,6 +44,7 @@ public class RapprochementPatientGestionnaire {
             }
         }
         return patients.inscrire(connecteur.locataire(), new PatientSourceVue(transmis.nom(), transmis.prenom(),
-                transmis.naissance().orElse(null), identifiants));
+                transmis.naissance().orElse(null), identifiants,
+                transmis.sexe().map(code -> new PatientSourceVue.Sexe(parametres.systemeSource(), code))));
     }
 }

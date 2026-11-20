@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
-import type { DemandeExportCas, DemandeResultat, NouvelIndicateur, SaisieFormule } from "../../domaine/modele/Analytique";
+import type {
+  DemandeExportCas, DemandeResultat, NouvelIndicateur, PeriodeFinanciere, SaisieExercice, SaisieFormule,
+} from "../../domaine/modele/Analytique";
 import { clesAnalytique } from "../cle/clesAnalytique";
 import { useAnalytiqueGateway } from "./useAnalytiqueGateway";
 
@@ -35,4 +37,21 @@ export function useExporterResultat(): UseMutationResult<FichierTelecharge, Erro
 export function useExporterCas(): UseMutationResult<FichierTelecharge, Error, DemandeExportCas> {
   const gateway = useAnalytiqueGateway();
   return useMutation({ mutationFn: (demande: DemandeExportCas) => gateway.exporterCas(demande) });
+}
+
+export function useDefinirExercice(): UseMutationResult<string, Error, SaisieExercice> {
+  const gateway = useAnalytiqueGateway();
+  return useMutation({ mutationFn: (saisie: SaisieExercice) => gateway.definirExercice(saisie), onSuccess: useInvalidation() });
+}
+
+/** Méthode de découpage choisie (contrôlée par le serveur) et premier jour de l'exercice. */
+export interface DemandeGeneration {
+  readonly strategie: string;
+  readonly debut: string;
+}
+
+/** Proposition de périodes (lecture sans effet, déclenchée par l'utilisatrice) : rien n'est enregistré. */
+export function useGenererPeriodes(): UseMutationResult<readonly PeriodeFinanciere[], Error, DemandeGeneration> {
+  const gateway = useAnalytiqueGateway();
+  return useMutation({ mutationFn: ({ strategie, debut }: DemandeGeneration) => gateway.genererPeriodes(strategie, debut) });
 }

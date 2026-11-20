@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
+import ca.vinaitsolution.pci.parcours.application.vue.CompletionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
@@ -41,6 +42,7 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private final List<AdmissionVue> admissions = new ArrayList<>();
     private final List<PassageVue> passages = new ArrayList<>();
     private final List<AnnulationVue> annulations = new ArrayList<>();
+    private final List<CompletionVue> completions = new ArrayList<>();
     private final Map<String, TypeIdentifiantVue> types = new HashMap<>();
     private Optional<Supplier<RuntimeException>> refusParcours = Optional.empty();
     private final Map<String, SejourRefVue> sejours = new HashMap<>();
@@ -152,6 +154,21 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
 
     public List<AnnulationVue> annulations() {
         return List.copyOf(annulations);
+    }
+
+    /** ST-16 a : séjour connu s'il a été admis ici ou déclaré par {@code sejour(...)} ; la complétion est retenue. */
+    @Override
+    public boolean completer(LocataireId locataire, CompletionVue completion) {
+        boolean connu = admissions.stream().anyMatch(admission -> admission.numeroVisite().equals(completion.numeroVisite()))
+                || sejours.containsKey(completion.installationId() + "/" + completion.numeroVisite());
+        if (connu) {
+            completions.add(completion);
+        }
+        return connu;
+    }
+
+    public List<CompletionVue> completions() {
+        return List.copyOf(completions);
     }
 
     @Override

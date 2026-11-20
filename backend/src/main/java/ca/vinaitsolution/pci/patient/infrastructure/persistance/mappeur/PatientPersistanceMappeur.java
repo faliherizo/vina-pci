@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.patient.infrastructure.persistance.mappeur;
 import ca.vinaitsolution.pci.patient.domaine.entite.IdentifiantPatient;
 import ca.vinaitsolution.pci.patient.domaine.entite.Patient;
 import ca.vinaitsolution.pci.patient.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.patient.domaine.valeur.SexeRef;
 import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurProtegee;
 import ca.vinaitsolution.pci.patient.infrastructure.persistance.enregistrement.IdentifiantPatientEnregistrement;
 import ca.vinaitsolution.pci.patient.infrastructure.persistance.enregistrement.PatientEnregistrement;
@@ -19,7 +20,7 @@ public final class PatientPersistanceMappeur {
         return new PatientEnregistrement(patient.locataire().valeur(), patient.id().valeur(),
                 patient.etatCivil().nom().nom(), patient.etatCivil().nom().prenom(),
                 patient.etatCivil().nom().nomNormalise(), patient.etatCivil().dateNaissance().valeur(),
-                patient.etat().name());
+                patient.etat().name(), patient.etatCivil().sexe().map(SexeRef::valeur).orElse(null));
     }
 
     public static IdentifiantPatientEnregistrement identifiant(IdentifiantPatient identifiant) {

@@ -10,7 +10,7 @@ const EN_PLACE = { id: "x-1", typeId: "x-vent", installationId: "i-hull", debut:
   declarePar: "moi" };
 
 const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const,
-  identifiants: [] };
+  identifiants: [], sexeId: null };
 
 function section() {
   return screen.findByRole("region", { name: "Expositions" });

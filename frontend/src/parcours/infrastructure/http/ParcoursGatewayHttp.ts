@@ -1,8 +1,9 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { ParcoursGateway } from "../../application/port/ParcoursGateway";
-import type { Sejour } from "../../domaine/modele/Parcours";
-import type { InstallationDto, SejourDto, UniteDto } from "../dto/ParcoursDto";
-import { versSejour } from "../mappeur/mappeurParcours";
+import type { CriteresSejours, InstallationParcours, PageSejours, Sejour } from "../../domaine/modele/Parcours";
+import type { InstallationDto, PageSejoursDto, SejourDto, UniteDto } from "../dto/ParcoursDto";
+import { versClinique, versSejour } from "../mappeur/mappeurParcours";
+import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 /** Séjours du patient, puis libellés des installations et des unités qu'ils mentionnent (référentiels bornés de MT-03). */
 export class ParcoursGatewayHttp implements ParcoursGateway {
@@ -20,5 +21,22 @@ export class ParcoursGatewayHttp implements ParcoursGateway {
       unites: new Map(unites.map((unite) => [unite.id, `${unite.code} — ${unite.nom}`])),
     };
     return sejours.map((sejour) => versSejour(sejour, libelles));
+  }
+
+  async listerSejoursInstallation(criteres: CriteresSejours): Promise<PageSejours> {
+    const { page, ...filtres } = criteres;
+    const parametres = new URLSearchParams(Object.entries(filtres).filter(([, valeur]) => valeur !== ""));
+    parametres.set("page", String(page));
+    parametres.set("taille", String(TAILLE_PAGE));
+    const dto = await this.http.lire<PageSejoursDto>(`/api/v1/parcours/sejours?${parametres.toString()}`);
+    return { page: dto.page, totalPages: dto.totalPages, total: dto.total, elements: dto.elements.map((sejour) => ({ id: sejour.id,
+      patientId: sejour.patientId, numeroVisite: sejour.numeroVisite, admisLe: sejour.admisLe, sortiLe: sejour.sortiLe ?? null,
+      dureeJours: sejour.dureeJours, clinique: versClinique(sejour.clinique) })) };
+  }
+
+  async listerInstallations(): Promise<readonly InstallationParcours[]> {
+    const installations = await this.http.lire<readonly InstallationDto[]>("/api/v1/installations");
+    return installations.filter((installation) => installation.estActive !== false)
+      .map((installation) => ({ id: installation.id, code: installation.code, nom: installation.nom }));
   }
 }

@@ -14,6 +14,8 @@ async function preparer(request: APIRequestContext): Promise<{ readonly connecte
   const organismes = await catalogueFixe(request, tenant, catalogues.organismes.code, catalogues.organismes.libelle);
   await valeurFixe({ api: request, tenant, catalogue: specimens }, valeurs.specimen, connecteur.systemeSource);
   await valeurFixe({ api: request, tenant, catalogue: organismes }, valeurs.organisme, connecteur.systemeSource);
+  const sexes = await catalogueFixe(request, tenant, ST01BIS.sexe.catalogue.code, ST01BIS.sexe.catalogue.libelle);
+  await valeurFixe({ api: request, tenant, catalogue: sexes }, ST01BIS.sexe.valeur, connecteur.systemeSource);
   const installation = await creerInstallation(request, tenant, valeurUnique(ST01BIS.installation.gabaritCode), ST01BIS.installation.nom);
   const code = valeurUnique(connecteur.gabaritCode);
   await creerConnecteur(request, tenant, { code, nom: connecteur.nom, systemeSource: connecteur.systemeSource,

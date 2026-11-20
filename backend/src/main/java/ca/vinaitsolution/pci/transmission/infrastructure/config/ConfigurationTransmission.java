@@ -11,6 +11,8 @@ import ca.vinaitsolution.pci.transmission.application.requete.gestionnaire.LireD
 import ca.vinaitsolution.pci.transmission.application.requete.gestionnaire.ListerTransmissionsGestionnaire;
 import ca.vinaitsolution.pci.transmission.domaine.port.DesignationRepository;
 import ca.vinaitsolution.pci.transmission.domaine.port.TransmissionRepository;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
+import ca.vinaitsolution.pci.patient.application.port.DonneesDeclarationPatient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -25,8 +27,10 @@ public class ConfigurationTransmission {
 
     @Bean
     DistribuerTransmissionsGestionnaire distribuerTransmissionsGestionnaire(TransmissionRepository transmissions, CanalTransmission canal,
-                                                                            Horloge horloge) {
-        return new DistribuerTransmissionsGestionnaire(transmissions, canal, horloge);
+                                                                            DonneesDeclarationPatient patients, Horloge horloge,
+                                                                            PublicateurEvenements publicateur) {
+        return new DistribuerTransmissionsGestionnaire(transmissions, canal, patients,
+                new DistribuerTransmissionsGestionnaire.Services(horloge, publicateur));
     }
 
     @Bean

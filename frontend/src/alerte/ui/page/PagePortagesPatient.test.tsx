@@ -8,7 +8,7 @@ import { rendreRoute } from "../../../test/rendu";
 import type { ParametresAlerte, Portage } from "../../domaine/modele/Alerte";
 
 const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const,
-  identifiants: [] };
+  identifiants: [], sexeId: null };
 const valeur = (id: string, code: string, estEnVigueur = true) => ({ id, code, libelles: { "fr-CA": code }, estEnVigueur });
 const PARAMETRES: ParametresAlerte = { catalogueAgentsId: "k-a", catalogueMotifsFinId: "k-m", catalogues: [],
   agents: [valeur("g-epc", "EPC"), valeur("g-vieux", "VIEUX", false)], motifsFin: [valeur("m-neg", "NEGATIVATION")] };

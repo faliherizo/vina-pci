@@ -1,4 +1,6 @@
 import { render, type RenderResult } from "@testing-library/react";
+import type { FournisseurIdentite } from "../identite/application/port/FournisseurIdentite";
+import { FournisseurIdentiteMemoire } from "./FournisseurIdentiteMemoire";
 import type { ReactElement } from "react";
 import { I18nextProvider } from "react-i18next";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -71,6 +73,7 @@ export function sessionPlateforme(): SessionFactice {
 interface Options {
   readonly session?: Session;
   readonly connexion?: ConnexionGateway;
+  readonly fournisseurIdentite?: FournisseurIdentite;
   readonly patients?: PatientGateway;
   readonly typesIdentifiant?: TypesIdentifiantGateway;
   readonly organisation?: OrganisationGateway;
@@ -100,7 +103,7 @@ interface Options {
 /** Doublures en mémoire par défaut, remplacées une à une par les options d'un test. */
 function defauts() {
   return {
-    session: sessionLocataire(), connexion: new ConnexionMemoire(), patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
+    session: sessionLocataire(), connexion: new ConnexionMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), patients: new PatientMemoire([]), typesIdentifiant: new TypesIdentifiantMemoire([]),
     organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     integration: new IntegrationMemoire(), laboratoire: new LaboratoireMemoire(), parcours: new ParcoursMemoire(),
     precaution: new PrecautionMemoire(), surveillance: new SurveillanceMemoire(), alerte: new AlerteMemoire(), eclosion: new EclosionMemoire(), exposition: new ExpositionMemoire(),

@@ -16,6 +16,12 @@ pci:
     jeton:
       # Secret HS256 de développement : jetons produits par outils/jeton-dev.sh.
       secret-developpement: secret-de-developpement-pci-local-non-confidentiel-32o
+      # ST-14 (ADR 0026) : royaume Keycloak de démonstration fédéré à l'annuaire LDAP fictif de la pile ; vide = désactivé.
+      # Une origine par contexte (client de démonstration 5182, conteneur E2E, serveur Vite 5181) donne son propre émetteur.
+      oidc:
+        emetteurs: ${PCI_OIDC_EMETTEURS:}
+        cles-publiques: ${PCI_OIDC_CLES:}
+        revendication-sujet: preferred_username
   # Connexion de démonstration (ADR 0018) : profils proposés par la page /connexion. Les sujets sont ceux des données de
   # démonstration (identite/demo.sql) ; leurs permissions viennent de leurs rôles dans le tenant (MT-07).
   developpement:

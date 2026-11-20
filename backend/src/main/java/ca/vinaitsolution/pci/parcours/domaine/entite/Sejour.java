@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.parcours.domaine.exception.AnnulationImpossible;
 import ca.vinaitsolution.pci.parcours.domaine.exception.ChronologieInvalide;
 import ca.vinaitsolution.pci.parcours.domaine.exception.SejourClos;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ContexteClinique;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.ContexteSejour;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.Mouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
@@ -27,6 +28,7 @@ public final class Sejour {
     private final LocataireId locataire;
     private final ContexteSejour contexte;
     private final List<Mouvement> mouvements;
+    private ContexteClinique clinique = ContexteClinique.VIDE;
 
     /** Historique d'un séjour existant : tous ses mouvements dans l'ordre, annulés compris. */
     public record Historique(List<Mouvement> mouvements) {
@@ -50,6 +52,15 @@ public final class Sejour {
     public static Sejour admettre(SejourId id, LocataireId locataire, ContexteSejour contexte, Mouvement admission) {
         return new Sejour(id, locataire, contexte, new Historique(
                 List.of(new Mouvement(admission.unite(), admission.debut(), NatureMouvement.ADMISSION))));
+    }
+
+    /** ST-16 a, règle 1 : fusion champ par champ ; un séjour clos accepte encore les corrections administratives (A08). */
+    public void completerContexte(ContexteClinique recu) {
+        clinique = clinique.completer(Objects.requireNonNull(recu, "recu"));
+    }
+
+    public ContexteClinique clinique() {
+        return clinique;
     }
 
     public void transferer(UniteRef unite, LocalDateTime debut) {

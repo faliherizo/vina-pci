@@ -1,7 +1,8 @@
 import type { AnalytiqueGateway } from "../analytique/application/port/AnalytiqueGateway";
 import type {
-  Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, Indicateur, InstallationAnalytique, NomDenominateur, NouvelIndicateur,
-  ParametresAnalytique, ResultatIndicateur, SaisieFormule,
+  Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
+  LigneVentilee, NomDenominateur, NouvelIndicateur, ParametresAnalytique, PeriodeFinanciere, ResultatIndicateur, ResultatVentile,
+  SaisieExercice, SaisieFormule,
 } from "../analytique/domaine/modele/Analytique";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
@@ -17,6 +18,22 @@ function formule(saisie: SaisieFormule): Indicateur["formule"] {
     typeExpositionId: saisie.typeExpositionId === "" ? null : saisie.typeExpositionId, multiplicateur: Number(saisie.multiplicateur) };
 }
 
+/** Lendemain d'une date ISO (calendrier UTC, sans fuseau). */
+function lendemain(jour: string): string {
+  const date = new Date(`${jour}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Première période fautive d'un exercice saisi (mêmes champs et codes que l'API), ou `null`. */
+function fauteExercice(saisie: SaisieExercice): { readonly champ: string; readonly code: string } | null {
+  if (saisie.nom === "") return { champ: "nom", code: "analytique.exercice.nom-invalide" };
+  const vide = saisie.periodes.findIndex((periode) => periode.debut === "" || periode.fin === "");
+  if (vide >= 0) return { champ: `periodes[${String(vide)}].debut`, code: "analytique.exercice.debut-requis" };
+  const rompue = saisie.periodes.findIndex((periode, rang) => rang > 0 && periode.debut !== lendemain(saisie.periodes[rang - 1]?.fin ?? ""));
+  return rompue < 0 ? null : { champ: `periodes[${String(rompue)}].debut`, code: "analytique.exercice.periodes-non-contigues" };
+}
+
 /** Doublure en mémoire : mêmes refus par champ que l'API, résultat et courbe fixés par le test, exports mémorisés. */
 export class AnalytiqueMemoire implements AnalytiqueGateway {
   indicateurs: Indicateur[] = [];
@@ -24,6 +41,16 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
   resultat: Omit<ResultatIndicateur, "indicateur" | "installationId" | "debut" | "fin"> = { numerateur: 0, denominateur: 0, valeur: null };
   courbe: Courbe = { programmeId: "", granularite: "JOUR", points: [], ventilation: [] };
   readonly exports: (DemandeExportCas | { readonly demande: DemandeResultat; readonly format: string })[] = [];
+  lignes: LigneVentilee[] = [];
+  nonAttribues = 0;
+  /** Vrai : l'axe médecin est refusé (403), comme pour une personne sans `analytique.ventiler-medecin`. */
+  refuserMedecin = false;
+  exercices: Exercice[] = [];
+  proposition: PeriodeFinanciere[] = [];
+  /** Vrai : la lecture du calendrier échoue (service indisponible). */
+  calendrierIndisponible = false;
+  readonly strategies: string[] = [];
+  readonly ventilations: DemandeVentilation[] = [];
   private compteur = 0;
 
   constructor(public parametres: ParametresAnalytique = PARAMETRES_ANALYTIQUE_VIDES) {}
@@ -78,5 +105,34 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
 
   listerInstallations(): Promise<readonly InstallationAnalytique[]> {
     return Promise.resolve([...this.installations]);
+  }
+
+  async ventiler(demande: DemandeVentilation): Promise<ResultatVentile> {
+    if (demande.axe === "MEDECIN" && this.refuserMedecin) throw new ErreurApi(403, "commun.securite.acces-refuse");
+    if (demande.axe === "PERIODE_FINANCIERE" && demande.exerciceId === "") return refus("exerciceId", "analytique.ventilation.exercice-requis");
+    this.ventilations.push(demande);
+    return { global: await this.calculer(demande), axe: demande.axe, lignes: [...this.lignes], nonAttribues: this.nonAttribues };
+  }
+
+  listerExercices(): Promise<readonly Exercice[]> {
+    if (this.calendrierIndisponible) return Promise.reject(new ErreurApi(503, "commun.erreur-interne"));
+    return Promise.resolve([...this.exercices]);
+  }
+
+  definirExercice(saisie: SaisieExercice): Promise<string> {
+    const faute = fauteExercice(saisie);
+    if (faute !== null) return refus(faute.champ, faute.code);
+    const existant = this.exercices.find((exercice) => exercice.nom === saisie.nom);
+    this.compteur += 1;
+    const id = existant?.id ?? `exe-${String(this.compteur)}`;
+    const exercice = { id, nom: saisie.nom, periodes: saisie.periodes.map((periode, rang) => ({ numero: rang + 1, ...periode })) };
+    this.exercices = [...this.exercices.filter((candidat) => candidat.id !== id), exercice];
+    return Promise.resolve(id);
+  }
+
+  genererPeriodes(strategie: string, debut: string): Promise<readonly PeriodeFinanciere[]> {
+    if (debut === "") return refus("debut", "analytique.exercice.debut-requis");
+    this.strategies.push(strategie);
+    return Promise.resolve([...this.proposition]);
   }
 }

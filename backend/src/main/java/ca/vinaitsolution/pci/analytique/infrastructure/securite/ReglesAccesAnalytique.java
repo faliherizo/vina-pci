@@ -5,13 +5,17 @@ import ca.vinaitsolution.pci.analytique.domaine.valeur.PermissionAnalytique;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
 /**
  * Matrice route × permission du module analytique (ST-08) : consulter et exporter (lire), administrer les indicateurs ;
- * l'export nominatif est décidé par le gestionnaire selon {@code analytique.exporter-nominatif} (sinon dé-identifié, CA-2).
+ * l'export nominatif est décidé par le gestionnaire selon {@code analytique.exporter-nominatif} (sinon dé-identifié, CA-2) ; taux ventilés
+ * et calendrier financier (ST-16 b), l'axe médecin exigeant {@code analytique.ventiler-medecin}.
  */
 @Component
 public class ReglesAccesAnalytique implements ReglesAcces {
@@ -19,18 +23,30 @@ public class ReglesAccesAnalytique implements ReglesAcces {
     public static final String LIRE = PermissionAnalytique.LIRE.code();
     public static final String ADMINISTRER = PermissionAnalytique.ADMINISTRER.code();
     public static final String EXPORTER_NOMINATIF = PermissionAnalytique.EXPORTER_NOMINATIF.code();
+    public static final String VENTILER_MEDECIN = PermissionAnalytique.VENTILER_MEDECIN.code();
     static final String RACINE = "/api/v1/analytique";
+    static final String VENTILATION = RACINE + "/indicateurs/*/resultat/ventilation";
+    static final String EXERCICES = RACINE + "/exercices";
+
+    /** Taux ventilé par médecin (ST-16 b, règle 13) : même route, mais un taux nominatif exige sa propre permission. */
+    private static final RequestMatcher VENTILATION_PAR_MEDECIN = new AndRequestMatcher(
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, VENTILATION),
+            requete -> "MEDECIN".equals(requete.getParameter("axe")));
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, ADMINISTRER, EXPORTER_NOMINATIF);
+        return Set.of(LIRE, ADMINISTRER, EXPORTER_NOMINATIF, VENTILER_MEDECIN);
     }
 
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, RACINE + "/indicateurs", RACINE + "/indicateurs/*/resultat",
-                        RACINE + "/indicateurs/*/resultat/export", RACINE + "/courbe", RACINE + "/parametres").hasAuthority(LIRE)
+        autorisations.requestMatchers(VENTILATION_PAR_MEDECIN).hasAllAuthorities(LIRE, VENTILER_MEDECIN)
+                .requestMatchers(HttpMethod.GET, RACINE + "/indicateurs", RACINE + "/indicateurs/*/resultat",
+                        RACINE + "/indicateurs/*/resultat/export", RACINE + "/courbe", RACINE + "/parametres", VENTILATION, EXERCICES)
+                .hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, EXERCICES + "/generation").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.POST, EXERCICES).hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, RACINE + "/exports/cas").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, RACINE + "/indicateurs", RACINE + "/indicateurs/*/revision").hasAuthority(ADMINISTRER);
     }

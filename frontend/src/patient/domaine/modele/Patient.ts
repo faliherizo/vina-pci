@@ -17,6 +17,30 @@ export interface IdentifiantMasque {
 
 export interface FichePatient extends PatientResume {
   readonly identifiants: readonly IdentifiantMasque[];
+  /** Valeur du catalogue des sexes désigné (ST-13 bis) ; nul : non renseigné. */
+  readonly sexeId: string | null;
+}
+
+/** Catalogue du tenant proposé à la désignation. */
+export interface CataloguePatient {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: Readonly<Record<string, string>>;
+}
+
+/** Valeur du catalogue des sexes désigné. */
+export interface SexePatient {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: Readonly<Record<string, string>>;
+  readonly estEnVigueur: boolean;
+}
+
+/** Catalogue des sexes désigné (nul : aucun), catalogues à désigner et valeurs du catalogue désigné (ST-13 bis). */
+export interface ParametresPatient {
+  readonly catalogueSexesId: string | null;
+  readonly catalogues: readonly CataloguePatient[];
+  readonly sexes: readonly SexePatient[];
 }
 
 export interface PagePatients {

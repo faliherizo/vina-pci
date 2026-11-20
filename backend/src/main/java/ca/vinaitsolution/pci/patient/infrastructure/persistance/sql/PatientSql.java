@@ -4,8 +4,8 @@ package ca.vinaitsolution.pci.patient.infrastructure.persistance.sql;
 public final class PatientSql {
 
     public static final String INSERTION_PATIENT = "INSERT INTO patient.patient (locataire_id, id, nom, prenom, "
-            + "nom_normalise, date_naissance, etat_identite) VALUES (:locataire, :id, :nom, :prenom, :nomNormalise, "
-            + ":dateNaissance, :etat)";
+            + "nom_normalise, date_naissance, etat_identite, sexe_id) VALUES (:locataire, :id, :nom, :prenom, :nomNormalise, "
+            + ":dateNaissance, :etat, :sexe)";
 
     public static final String INSERTION_IDENTIFIANT = "INSERT INTO patient.identifiant_patient (locataire_id, id, "
             + "patient_id, type_identifiant_id, installation_id, valeur_chiffree, empreinte, longueur, suffixe_visible, "

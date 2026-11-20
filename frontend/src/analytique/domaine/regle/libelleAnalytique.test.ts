@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hauteurRelative, libelleInstallation, libelleValeur } from "./libelleAnalytique";
+import { bornesExercice, hauteurRelative, libelleInstallation, libelleValeur } from "./libelleAnalytique";
 
 const VALEURS = [{ id: "p", code: "SARM", libelles: { "fr-CA": "SARM nosocomial", "en-CA": "Nosocomial MRSA" }, estEnVigueur: true }];
 
@@ -26,5 +26,13 @@ describe("libelleAnalytique", () => {
 
     // Assert
     expect(hauteurs).toEqual([33, 100, 0]);
+  });
+
+  it("borne un exercice par sa première et sa dernière période, à vide sans période", () => {
+    // Act
+    const bornes = bornesExercice({ id: "x", nom: "2026-2027", periodes: [] });
+
+    // Assert
+    expect(bornes).toEqual({ debut: "", fin: "" });
   });
 });

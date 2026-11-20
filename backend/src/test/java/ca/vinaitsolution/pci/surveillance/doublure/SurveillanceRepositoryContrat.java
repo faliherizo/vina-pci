@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.surveillance.doublure;
 
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
@@ -125,6 +126,20 @@ public interface SurveillanceRepositoryContrat {
         // Assert
         assertThat(cas().charger(nosocomial.locataire(), nosocomial.id())).get()
                 .extracting(relu -> relu.constat().acquisition()).isEqualTo(AcquisitionCas.NOSOCOMIALE);
+    }
+
+    @Test
+    default void doitConserverLeSejourDuCas() {
+        // Arrange
+        SejourRef sejour = new SejourRef(UUID.randomUUID());
+        Cas rattache = SurveillanceFabrique.declareAuSejour(new LocataireId(UUID.randomUUID()), sejour);
+
+        // Act
+        cas().ajouter(rattache);
+
+        // Assert
+        assertThat(cas().charger(rattache.locataire(), rattache.id())).get().extracting(relu -> relu.constat().sejour())
+                .isEqualTo(Optional.of(sejour));
     }
 
     @Test

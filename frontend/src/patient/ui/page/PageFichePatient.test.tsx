@@ -11,10 +11,11 @@ const FICHE = {
     { id: "i-1", typeIdentifiantId: "t-nas", valeurMasquee: "••••••286" },
     { id: "i-2", typeIdentifiantId: "t-retire", valeurMasquee: "•••23" },
   ],
+  sexeId: "s-f" as string | null,
 };
 
 function patients(): PatientMemoire {
-  return new PatientMemoire([FICHE, { ...FICHE, id: "p-2", identifiants: [] }], { "i-1": "046454286" },
+  return new PatientMemoire([FICHE, { ...FICHE, id: "p-2", identifiants: [], sexeId: null }], { "i-1": "046454286" },
     [{ id: "t-nas", libelles: { "fr-CA": "NAS", "en-CA": "SIN" } }]);
 }
 
@@ -30,6 +31,27 @@ describe("PageFichePatient", () => {
     expect(screen.getByText("Type d'identifiant retiré")).toBeInTheDocument();
     expect(screen.queryByText("046454286")).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("affiche le sexe libellé d'après le catalogue désigné (ST-13 bis)", async () => {
+    // Arrange
+    const memoire = patients();
+    memoire.parametres = { catalogueSexesId: "k-s", catalogues: [], sexes: [{ id: "s-f", code: "F", libelles: { "fr-CA": "Féminin" },
+      estEnVigueur: true }] };
+
+    // Act
+    rendreRoute("/patients/p-1", { patients: memoire });
+
+    // Assert
+    expect(await screen.findByText("Sexe : F — Féminin")).toBeInTheDocument();
+  });
+
+  it("indique un sexe non renseigné", async () => {
+    // Act
+    rendreRoute("/patients/p-2", { patients: patients() });
+
+    // Assert
+    expect(await screen.findByText("Sexe : non renseigné")).toBeInTheDocument();
   });
 
   it("démasque après saisie du motif et le transmet", async () => {

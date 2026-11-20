@@ -3,6 +3,8 @@ import { useEstOperateurPlateforme } from "../../commun/ui/composant/useEstOpera
 import { BoutonDeconnexion } from "../../commun/ui/composant/BoutonDeconnexion";
 import { GardeSession } from "../../commun/ui/composant/GardeSession";
 import { PageConnexion } from "../../identite/ui/page/PageConnexion";
+import { PageRetourOrganisation } from "../../identite/ui/page/PageRetourOrganisation";
+import { RenouvellementSession } from "../../identite/ui/composant/RenouvellementSession";
 import { useTranslation } from "react-i18next";
 import { PageAlertes } from "../../alerte/ui/page/PageAlertes";
 import { PageParametresAlerte } from "../../alerte/ui/page/PageParametresAlerte";
@@ -27,6 +29,7 @@ import { PageEvenementsPatient } from "../../evenement/ui/page/PageEvenementsPat
 import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
 import { PageExports } from "../../analytique/ui/page/PageExports";
 import { PageIndicateurs } from "../../analytique/ui/page/PageIndicateurs";
+import { PageCalendrierFinancier } from "../../analytique/ui/page/PageCalendrierFinancier";
 import { PageRapports } from "../../analytique/ui/page/PageRapports";
 import { PageDenominateurs } from "../../exposition/ui/page/PageDenominateurs";
 import { PageExpositionsPatient } from "../../exposition/ui/page/PageExpositionsPatient";
@@ -43,6 +46,8 @@ import { PageRegistreCas } from "../../surveillance/ui/page/PageRegistreCas";
 import { PageSurveillance } from "../../surveillance/ui/page/PageSurveillance";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
+import { PageSejours } from "../../parcours/ui/page/PageSejours";
+import { PageParametresPatient } from "../../patient/ui/page/PageParametresPatient";
 import { PageRecherchePatients } from "../../patient/ui/page/PageRecherchePatients";
 import { PageEvenementSecurite } from "../../incident/ui/page/PageEvenementSecurite";
 import { PageSecurite } from "../../incident/ui/page/PageSecurite";
@@ -67,7 +72,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
   { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas", permission: "surveillance.lire" }, { chemin: "/administration/surveillance", libelle: "surveillance", permission: "surveillance.lire" },
     { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
-  { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" }] },
+  { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" },
+    { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" }] },
   { cle: "eclosions", liens: [{ chemin: "/eclosions", libelle: "eclosions", permission: "eclosion.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
@@ -75,9 +81,11 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
   { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports", permission: "analytique.lire" }, { chemin: "/analytique/exports", libelle: "exports", permission: "analytique.lire" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
-    { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" }, { chemin: "/administration/precautions", libelle: "precautions", permission: "precaution.lire" },
+    { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
+    { chemin: "/administration/patients", libelle: "parametresPatients", permission: "patient.lire" }, { chemin: "/administration/precautions", libelle: "precautions", permission: "precaution.lire" },
     { chemin: "/administration/alertes", libelle: "parametresAlertes", permission: "alerte.lire" }, { chemin: "/administration/eclosions", libelle: "parametresEclosions", permission: "eclosion.lire" },
     { chemin: "/administration/expositions", libelle: "parametresExpositions", permission: "exposition.lire" }, { chemin: "/administration/indicateurs", libelle: "indicateurs", permission: "analytique.lire" },
+    { chemin: "/administration/calendrier-financier", libelle: "calendrierFinancier", permission: "analytique.administrer" },
     { chemin: "/administration/formulaires", libelle: "formulaires", permission: "configuration.administrer" }] },
   { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces", permission: "identite.lire" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
@@ -162,6 +170,7 @@ function Gabarit() {
         <p>{t("application.titre")}</p>
         <BoutonDeconnexion />
       </header>
+      <RenouvellementSession />
       <div className={menu.estOuvert ? "cadre" : "cadre cadre-replie"}>
         {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={groupesPermis(permissions, estPlateforme)} onNaviguer={menu.apresNavigation} />}
         <div className="contenu" id="contenu" tabIndex={-1}>
@@ -177,6 +186,7 @@ const reperes = (groupe: string, vue: string): Reperes => ({ groupe, vue });
 
 export const routes: RouteObject[] = [
   { path: "/connexion", element: <PageConnexion />, errorElement: <PageErreurInattendue /> },
+  { path: "/connexion/organisation", element: <PageRetourOrganisation />, errorElement: <PageErreurInattendue /> },
   {
     element: <GardeSession><Gabarit /></GardeSession>,
     errorElement: <PageErreurInattendue />,
@@ -186,7 +196,9 @@ export const routes: RouteObject[] = [
       { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><PageEvenementsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients") },
       { path: "/patients/:id/contacts", element: <PageContactsPatient />, handle: reperes("patients", "patients") },
       { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
+      { path: "/parcours/sejours", element: <PageSejours />, handle: reperes("patients", "sejours") },
       { path: "/alertes", element: <PageAlertes />, handle: reperes("patients", "alertes") },
+      { path: "/administration/patients", element: <PageParametresPatient />, handle: reperes("configuration", "parametresPatients") },
       { path: "/administration/alertes", element: <PageParametresAlerte />, handle: reperes("configuration", "parametresAlertes") },
       { path: "/eclosions", element: <PageEclosions />, handle: reperes("eclosions", "eclosions") },
       { path: "/eclosions/:id", element: <PageEclosion />, handle: reperes("eclosions", "eclosions") },
@@ -204,6 +216,7 @@ export const routes: RouteObject[] = [
       { path: "/analytique/rapports", element: <PageRapports />, handle: reperes("analytique", "rapports") },
       { path: "/analytique/exports", element: <PageExports />, handle: reperes("analytique", "exports") },
       { path: "/administration/indicateurs", element: <PageIndicateurs />, handle: reperes("configuration", "indicateurs") },
+      { path: "/administration/calendrier-financier", element: <PageCalendrierFinancier />, handle: reperes("configuration", "calendrierFinancier") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
       { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },
       { path: "/administration/tableau-de-bord", element: <PageParametresTableauDeBord />, handle: reperes("administration", "tableauDeBordTenant") },

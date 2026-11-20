@@ -7,6 +7,10 @@ import st01 from "../donnees/st01-messages.json" with { type: "json" };
 import st01bis from "../donnees/st01bis-resultats.json" with { type: "json" };
 import st04 from "../donnees/st04-parcours.json" with { type: "json" };
 import st05 from "../donnees/st05-portages.json" with { type: "json" };
+import st13bis from "../donnees/st13bis-sexe.json" with { type: "json" };
+import st14 from "../donnees/st14-authentification.json" with { type: "json" };
+import st16 from "../donnees/st16-sejours.json" with { type: "json" };
+import st16b from "../donnees/st16-taux-ventiles.json" with { type: "json" };
 import st17 from "../donnees/st17-contacts.json" with { type: "json" };
 import st06 from "../donnees/st06-eclosions.json" with { type: "json" };
 import st08 from "../donnees/st08-indicateurs.json" with { type: "json" };
@@ -306,6 +310,33 @@ exiger(st05.portage.debut < `${st04.moments.transfert.slice(0, 4)}-${st04.moment
 
 /** ST-05 — portage déclaré dans la fiche, transfert ADT (gabarits de ST-04) rejoué, alerte unique accusée dans la file. */
 export const ST05 = { ...st05, tenant: texte(st05.tenant, "tenant") };
+
+structureFixe(st13bis.installation, "installation");
+exiger(st13bis.admission.segments.some((segment) => segment.startsWith("PID|") && segment.endsWith("|{sexe}")), "admission : PID-8 = {sexe}");
+exiger(st13bis.sexes.traduit !== st13bis.sexes.sansCorrespondance, "sexes : un code traduit et un code sans correspondance distincts");
+
+/** ST-13 bis — sexe transmis par PID-8 : traduit par la correspondance CLINIBASE du tenant, ou message en exception. */
+export const ST13BIS = { ...st13bis, tenant: texte(st13bis.tenant, "tenant"), admission: gabaritHl7(st13bis.admission, "admission") };
+
+exiger(st14.utilisatrice.identifiant !== st14.refus.identifiant, "st14 : l'utilisatrice refusée est distincte (le verrouillage d'un compte ne gêne pas l'autre)");
+exiger(Object.values(st14.fournisseur).every((selecteur) => selecteur.startsWith("#")), "st14 : sélecteurs d'identifiant de la page du fournisseur");
+
+/** ST-14 — connexion par le compte de l'organisation : Keycloak de la pile, fédéré à l'annuaire LDAP fictif (ADR 0026). */
+export const ST14 = { ...st14, utilisatrice: { identifiant: texte(st14.utilisatrice.identifiant, "utilisatrice.identifiant"),
+  motDePasse: texte(st14.utilisatrice.motDePasse, "utilisatrice.motDePasse") } };
+
+structureFixe(st16.installation, "installation");
+exiger(st16.admission.segments.some((segment) => segment.startsWith("PV2|")) && st16.admission.segments.some((segment) => segment.startsWith("DG1|")),
+  "st16 : admission enrichie (PV2 et DG1)");
+
+/** ST-16 a — séjour enrichi reçu par ADT (médecin, spécialité, raison, diagnostic), traduit par les correspondances de démonstration. */
+export const ST16 = { ...st16, tenant: texte(st16.tenant, "tenant"), admission: gabaritHl7(st16.admission, "admission") };
+
+structureFixe(st16b.installation, "installation");
+exiger(st16b.exercice.periodesNonContigues.length === 2, "st16-taux-ventiles : deux périodes non contiguës (CA-8)");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(st16b.exercice.premierJour), "st16-taux-ventiles : premier jour ISO");
+
+export const ST16B = { ...st16b, tenant: texte(st16b.tenant, "tenant") };
 
 structureFixe(st17.installation, "installation");
 exiger(/^\d{12}$/.test(st17.moments.admissionIndex) && st17.moments.admissionIndex < st17.moments.admissionContact

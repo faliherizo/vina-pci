@@ -7,6 +7,8 @@ import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 /** Prépare la transmission d'une décision de cas dans sa transaction (ST-07 a, règle 2, CA-1) : aucune n'est perdue. */
 @Component
 public class CasDecideEcouteur {
@@ -20,6 +22,6 @@ public class CasDecideEcouteur {
     @EventListener
     public void preparer(CasDecide decision) {
         preparation.traiter(new PreparerTransmissionCommande(decision.locataire(), new ChargeTransmission(decision.cas(),
-                decision.constat().programme(), decision.constat().installation(), decision.constat().debut(), decision.etat(), decision.decideLe())));
+                Optional.of(decision.patient()), decision.constat().programme(), decision.constat().installation(), decision.constat().debut(), decision.etat(), decision.decideLe())));
     }
 }

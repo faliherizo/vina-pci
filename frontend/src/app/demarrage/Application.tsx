@@ -5,6 +5,7 @@ import { I18nextProvider } from "react-i18next";
 import { ContexteSession } from "../../commun/application/cas-utilisation/useSession";
 import { ContexteAcces } from "../../identite/application/cas-utilisation/useAccesGateway";
 import { ContexteConnexion } from "../../identite/application/cas-utilisation/useConnexionGateway";
+import { ContexteFournisseurIdentite } from "../../identite/application/cas-utilisation/useFournisseurIdentite";
 import { ContexteIntegration } from "../../integration/application/cas-utilisation/useIntegrationGateway";
 import { ContexteLaboratoire } from "../../laboratoire/application/cas-utilisation/useLaboratoireGateway";
 import { ContexteParcours } from "../../parcours/application/cas-utilisation/useParcoursGateway";
@@ -45,7 +46,7 @@ function avec<T>(Contexte: Context<T | null>, valeur: T): Enveloppe {
 function enveloppes(dependances: Dependances): readonly Enveloppe[] {
   return [avec(ContexteSession, dependances.session), avec(ContextePatient, dependances.patients),
     avec(ContexteTypesIdentifiant, dependances.typesIdentifiant), avec(ContexteOrganisation, dependances.organisation),
-    avec(ContexteCatalogues, dependances.catalogues), avec(ContexteAcces, dependances.acces), avec(ContexteConnexion, dependances.connexion), avec(ContexteIntegration, dependances.integration),
+    avec(ContexteCatalogues, dependances.catalogues), avec(ContexteAcces, dependances.acces), avec(ContexteConnexion, dependances.connexion), avec(ContexteFournisseurIdentite, dependances.fournisseurIdentite), avec(ContexteIntegration, dependances.integration),
     avec(ContexteLaboratoire, dependances.laboratoire), avec(ContexteParcours, dependances.parcours), avec(ContextePrecaution, dependances.precaution),
     avec(ContexteSurveillance, dependances.surveillance), avec(ContexteAlerte, dependances.alerte), avec(ContexteEclosion, dependances.eclosion),
     avec(ContexteExposition, dependances.exposition), avec(ContexteAnalytique, dependances.analytique), avec(ContexteAudit, dependances.audit),

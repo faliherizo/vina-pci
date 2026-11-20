@@ -29,6 +29,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.TransitionInterdite;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.VersionCasPerimee;
 import ca.vinaitsolution.pci.surveillance.domaine.exception.WorkflowAbsent;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ConstatCas;
@@ -456,6 +457,19 @@ class CommandesCasTest {
 
         // Assert
         assertThat(memoire.cas()).singleElement().extracting(cas -> cas.constat().acquisition()).isEqualTo(AcquisitionCas.NOSOCOMIALE);
+    }
+
+    /** ST-16 b, règle 8 : le cas déclaré conserve le séjour en cours à sa date de début. */
+    @Test
+    void doitRattacherLeCasDeclareAuSejourEnCours() {
+        // Arrange
+        UUID sejour = catalogues.sejourDe(patient, hull, AUJOURDHUI.minusDays(3).atStartOfDay());
+
+        // Act
+        declaration.traiter(new DeclarerCasCommande(locataire, Optional.of(patient), saisie(hull), CONSEILLERE));
+
+        // Assert
+        assertThat(memoire.cas()).singleElement().extracting(cas -> cas.constat().sejour()).isEqualTo(Optional.of(new SejourRef(sejour)));
     }
 
     private SaisieCasVue saisie(UUID installation) {

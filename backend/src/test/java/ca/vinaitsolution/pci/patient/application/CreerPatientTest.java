@@ -7,11 +7,13 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.patient.application.commande.CreerPatientCommande;
 import ca.vinaitsolution.pci.patient.application.commande.gestionnaire.CreerPatientGestionnaire;
 import ca.vinaitsolution.pci.patient.application.validator.CreerPatientValidator;
+import ca.vinaitsolution.pci.patient.application.validator.SexeValidator;
 import ca.vinaitsolution.pci.patient.application.vue.TypeIdentifiantPatientVue;
 import ca.vinaitsolution.pci.patient.domaine.entite.IdentifiantPatient;
 import ca.vinaitsolution.pci.patient.domaine.entite.Patient;
 import ca.vinaitsolution.pci.patient.domaine.valeur.PatientId;
 import ca.vinaitsolution.pci.patient.domaine.valeur.TypeIdentifiantRef;
+import ca.vinaitsolution.pci.patient.doublure.CataloguesPatientFixes;
 import ca.vinaitsolution.pci.patient.doublure.ChiffrementIdentifiantsFactice;
 import ca.vinaitsolution.pci.patient.doublure.InstallationsPatientMemoire;
 import ca.vinaitsolution.pci.patient.doublure.PatientRepositoryMemoire;
@@ -39,7 +41,8 @@ class CreerPatientTest {
     private final UUID hull = UUID.randomUUID();
     private final PatientRepositoryMemoire patients = new PatientRepositoryMemoire();
     private final CreerPatientGestionnaire creation = new CreerPatientGestionnaire(
-            new CreerPatientValidator(types, new InstallationsPatientMemoire().avec(locataire, hull), horloge()), new ChiffrementIdentifiantsFactice(), patients,
+            new CreerPatientValidator(types, new InstallationsPatientMemoire().avec(locataire, hull), horloge(),
+                    new SexeValidator(new CataloguesPatientFixes(), new CataloguesPatientFixes())), new ChiffrementIdentifiantsFactice(), patients,
             UUID::randomUUID);
 
     @Test
@@ -67,7 +70,7 @@ class CreerPatientTest {
         CreerPatientCommande commande = new CreerPatientCommande(locataire, " ", "Jeanne", AUJOURDHUI.plusDays(1),
                 List.of(new CreerPatientCommande.Identifiant("INCONNU", Optional.empty(), "1"),
                         new CreerPatientCommande.Identifiant("NAS", Optional.of(UUID.randomUUID()), "046454287"),
-                        new CreerPatientCommande.Identifiant("DOSSIER", Optional.empty(), "H-1")));
+                        new CreerPatientCommande.Identifiant("DOSSIER", Optional.empty(), "H-1")), Optional.empty());
 
         // Act & Assert
         assertThatThrownBy(() -> creation.traiter(commande)).isInstanceOf(ValidationEchouee.class)
@@ -116,7 +119,7 @@ class CreerPatientTest {
     }
 
     private CreerPatientCommande commande(List<CreerPatientCommande.Identifiant> identifiants) {
-        return new CreerPatientCommande(locataire, "Tremblay", "Jeanne", LocalDate.parse("1985-04-12"), identifiants);
+        return new CreerPatientCommande(locataire, "Tremblay", "Jeanne", LocalDate.parse("1985-04-12"), identifiants, Optional.empty());
     }
 
     private static Horloge horloge() {

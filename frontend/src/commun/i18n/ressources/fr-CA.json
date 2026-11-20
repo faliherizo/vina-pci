@@ -65,7 +65,10 @@
     "deconnexion": "Se déconnecter",
     "offres": "Offres de la plateforme",
     "facturation": "Facturation des tenants",
-    "migration": "Migration des données"
+    "migration": "Migration des données",
+    "parametresPatients": "Paramètres des patients",
+    "sejours": "Séjours",
+    "calendrierFinancier": "Calendrier financier"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -405,7 +408,27 @@
       "alerte.contacts.duree-invalide": "Indiquez une durée minimale positive ou laissez le champ vide.",
       "alerte.contacts.contacts-requis": "Choisissez entre 1 et 200 contacts.",
       "surveillance.parametres.seuil-invalide": "Indiquez un seuil de 1 à 720 heures, ou laissez le champ vide.",
-      "surveillance.cas.acquisition-inconnue": "Choisissez une acquisition de la liste."
+      "surveillance.cas.acquisition-inconnue": "Choisissez une acquisition de la liste.",
+      "patient.sexe-inconnu": "Choisissez un sexe en vigueur du catalogue désigné.",
+      "patient.sexe-sans-correspondance": "Le code de sexe transmis n'a aucune correspondance pour ce système source.",
+      "referentiel.designation.catalogue-inconnu": "Choisissez un catalogue de votre organisation.",
+      "referentiel.designation.role-invalide": "Ce rôle de catalogue n'existe pas.",
+      "parcours.sejours.periode-invalide": "Indiquez une période d'admission d'au plus 366 jours, la fin après le début.",
+      "parcours.sejours.duree-invalide": "Indiquez des durées positives, la durée minimale au plus égale à la durée maximale.",
+      "analytique.exercice.nom-invalide": "Le nom de l'exercice compte de 1 à 40 caractères, sans espace au début ni à la fin.",
+      "analytique.exercice.periodes-requises": "Indiquez de 1 à 53 périodes.",
+      "analytique.exercice.periode-inversee": "La fin de la période précède son début.",
+      "analytique.exercice.periodes-non-contigues": "La période doit commencer le lendemain de la fin de la précédente, sans trou ni chevauchement.",
+      "analytique.exercice.trop-long": "Un exercice couvre au plus 366 jours.",
+      "analytique.exercice.introuvable": "Exercice financier introuvable.",
+      "analytique.exercice.debut-requis": "Indiquez le premier jour.",
+      "analytique.exercice.fin-requise": "Indiquez le dernier jour.",
+      "analytique.exercice.strategie-inconnue": "Choisissez une méthode de découpage proposée.",
+      "analytique.exercice.nom-deja-utilise": "Un exercice de ce nom vient d'être enregistré ; rechargez le calendrier.",
+      "analytique.ventilation.axe-inconnu": "Choisissez un axe de ventilation proposé.",
+      "analytique.ventilation.exercice-requis": "Choisissez un exercice financier.",
+      "analytique.ventilation.denominateur-non-ventilable": "Seul un indicateur rapporté aux patients-jours se ventile par séjour.",
+      "analytique.ventilation.trop-de-sejours": "Trop de séjours pour ventiler sur cette période ; réduisez la période."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -442,7 +465,9 @@
       "identifiants": "Identifiants",
       "aucunIdentifiant": "Aucun identifiant enregistré.",
       "typeInconnu": "Type d'identifiant retiré",
-      "afficher": "Afficher {{type}}"
+      "afficher": "Afficher {{type}}",
+      "sexe": "Sexe",
+      "sexeAbsent": "non renseigné"
     },
     "demasquage": {
       "titre": "Afficher l'identifiant {{type}}",
@@ -450,6 +475,23 @@
       "motif": "Motif de la consultation",
       "confirmer": "Afficher la valeur",
       "valeur": "Valeur en clair"
+    },
+    "parametres": {
+      "titre": "Paramètres des patients",
+      "modification": "Paramètres des patients",
+      "modifier": "Modifier les paramètres",
+      "enregistrer": "Enregistrer les paramètres",
+      "catalogueSexes": "Catalogue des sexes",
+      "aucun": "Aucun",
+      "explication": "Le sexe d'un patient est une valeur du catalogue que vous désignez. Les codes reçus des systèmes sources (PID-8) sont traduits par les correspondances de ce catalogue ; un code sans correspondance met le message en exception. La désignation exige la permission d'administrer le référentiel.",
+      "valeurs": "Valeurs du catalogue désigné",
+      "enVigueur": "En vigueur",
+      "retire": "Retirée",
+      "colonne": {
+        "code": "Code",
+        "libelle": "Libellé",
+        "vigueur": "Vigueur"
+      }
     }
   },
   "referentiel": {
@@ -765,6 +807,51 @@
       "ADMISSION": "Admission",
       "TRANSFERT": "Transfert",
       "SORTIE": "Sortie"
+    },
+    "nonTraduit": "Non traduit ({{code}})",
+    "clinique": {
+      "medecin": "Médecin traitant",
+      "specialite": "Spécialité",
+      "raison": "Raison d'admission",
+      "diagnostic": "Diagnostic d'admission"
+    },
+    "liste": {
+      "titre": "Séjours",
+      "explication": "Séjours d'une installation admis pendant la période, filtrés et triés ; spécialité et raison d'admission traduites par les correspondances de votre organisation.",
+      "criteres": "Critères de recherche des séjours",
+      "installation": "Installation",
+      "choisir": "Choisir",
+      "debut": "Admission à partir du",
+      "fin": "Admission jusqu'au (inclus)",
+      "specialite": "Code de spécialité",
+      "medecin": "Code du médecin traitant",
+      "aideCode": "Code du système source ; laissez vide pour tout retenir.",
+      "dureeMin": "Durée minimale (jours)",
+      "dureeMax": "Durée maximale (jours)",
+      "tri": "Trier par",
+      "afficher": "Afficher les séjours",
+      "installationRequise": "Choisissez une installation.",
+      "aucun": "Aucun séjour ne correspond à ces critères.",
+      "trouves_one": "{{count}} séjour trouvé.",
+      "trouves_other": "{{count}} séjours trouvés.",
+      "tableau": "Séjours de l'installation",
+      "jours_one": "{{count}} jour",
+      "jours_other": "{{count}} jours",
+      "enCours": "en cours",
+      "fiche": "Fiche du patient",
+      "colonne": {
+        "admission": "Admission",
+        "duree": "Durée",
+        "actions": "Actions"
+      },
+      "tris": {
+        "-admission": "Admission (plus récente d'abord)",
+        "admission": "Admission (plus ancienne d'abord)",
+        "-duree": "Durée (plus longue d'abord)",
+        "duree": "Durée (plus courte d'abord)",
+        "specialite": "Spécialité",
+        "medecin": "Médecin traitant"
+      }
     }
   },
   "precaution": {
@@ -1328,6 +1415,51 @@
       "motifAide": "Obligatoire pour un export nominatif ; consigné au journal de consultation.",
       "exporter": "Exporter",
       "remis": "Fichier {{nom}} remis."
+    },
+    "ventilation": {
+      "axe": "Ventiler par",
+      "sansAxe": "Aucune ventilation (taux global)",
+      "exercice": "Exercice financier (ventilation par période)",
+      "aucunExercice": "Aucun exercice choisi",
+      "titre": "Taux par {{axe}}",
+      "axes": {
+        "SPECIALITE": "Spécialité",
+        "MEDECIN": "Médecin traitant",
+        "PERIODE_FINANCIERE": "Période financière"
+      },
+      "periode": "Période {{numero}} (du {{debut}} au {{fin}})",
+      "medecin": "{{nom}} ({{code}})",
+      "nonTraduit": "Non traduit ({{code}})",
+      "aucune": "Aucune valeur pour cet axe sur la période.",
+      "nonAttribue": "Non attribué (cas sans séjour ou sans valeur)",
+      "sansTaux": "Sans taux : aucun dénominateur ne s'y rapporte"
+    },
+    "calendrier": {
+      "titre": "Calendrier financier",
+      "explication": "Les exercices et leurs périodes servent au calcul des taux par période financière. Proposez un découpage, corrigez-le au besoin, puis enregistrez : les périodes doivent se suivre sans trou ni chevauchement.",
+      "exercices": "Exercices financiers",
+      "aucun": "Aucun exercice n'est encore défini.",
+      "nouveau": "Définir un exercice",
+      "corriger": "Corriger les périodes de l'exercice {{nom}}",
+      "corrigerCourt": "Corriger les périodes",
+      "nom": "Nom de l'exercice",
+      "aideNom": "Par exemple 2026-2027. Enregistrer un nom existant remplace ses périodes.",
+      "nombrePeriodes": "Périodes",
+      "actions": "Actions",
+      "proposition": "Proposer un découpage",
+      "strategie": "Méthode de découpage",
+      "strategies": {
+        "TREIZE_PERIODES": "13 périodes de 4 semaines",
+        "MENSUELLE": "12 mois"
+      },
+      "premierJour": "Premier jour de l'exercice",
+      "proposer": "Proposer les périodes",
+      "periodes": "Périodes de l'exercice",
+      "debutPeriode": "Début de la période {{numero}}",
+      "finPeriode": "Fin de la période {{numero}}",
+      "ajouterPeriode": "Ajouter une période",
+      "retirerPeriode": "Retirer la dernière période",
+      "enregistrer": "Enregistrer l'exercice"
     }
   },
   "audit": {
@@ -1400,7 +1532,8 @@
       "patient": "Patient (identifiant interne)",
       "natures": {
         "DEMASQUAGE_IDENTIFIANT": "Démasquage d'un identifiant",
-        "EXPORT_NOMINATIF": "Export nominatif"
+        "EXPORT_NOMINATIF": "Export nominatif",
+        "TRANSMISSION_EXTERNE": "Transmission externe (SI-SPIN)"
       }
     },
     "isolement": {
@@ -1886,6 +2019,14 @@
     "explication": "Choisissez avec quel utilisateur fictif vous connecter. Ses droits sont ceux de ses rôles dans l'organisation.",
     "expiree": "Votre session a expiré. Reconnectez-vous pour continuer.",
     "deconnectee": "Vous êtes déconnecté.",
-    "fournisseur": "La connexion se fait par le fournisseur d'identité de votre organisation. Communiquez avec votre administrateur si vous n'y avez pas accès."
+    "fournisseur": "La connexion se fait par le fournisseur d'identité de votre organisation. Communiquez avec votre administrateur si vous n'y avez pas accès.",
+    "organisation": {
+      "titre": "Compte de l'organisation",
+      "explication": "Utilisez l'identifiant et le mot de passe de l'annuaire de votre organisation (Active Directory).",
+      "bouton": "Se connecter avec le compte de l'organisation",
+      "retour": "Ouverture de la session…",
+      "refus": "La connexion par le compte de l'organisation a échoué.",
+      "reessayer": "Revenir à la connexion"
+    }
   }
 }

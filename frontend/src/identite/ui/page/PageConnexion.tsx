@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ConnexionOrganisation } from "../composant/ConnexionOrganisation";
 import { Navigate, useSearchParams } from "react-router";
 import { useSessionObservee } from "../../../commun/application/cas-utilisation/useSession";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
@@ -26,6 +27,7 @@ export function PageConnexion() {
         <h1>{t("connexion.titre")}</h1>
         {motif === "expiree" && <p role="status" className="avis">{t("connexion.expiree")}</p>}
         {motif === "deconnexion" && <p role="status" className="avis">{t("connexion.deconnectee")}</p>}
+        <ConnexionOrganisation retour={parametres.get("retour") ?? "/"} />
         {profils.isPending && <p role="status">{t("commun.chargement")}</p>}
         {profils.isError && <p>{t("connexion.fournisseur")}</p>}
         {ouverture.isError && <AlerteErreur erreur={ouverture.error} />}

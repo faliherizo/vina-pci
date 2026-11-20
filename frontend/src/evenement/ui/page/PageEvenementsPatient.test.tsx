@@ -23,7 +23,7 @@ function memoire(): EvenementMemoire {
   return evenement;
 }
 
-const PATIENTS = () => new PatientMemoire([{ id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const, identifiants: [] }]);
+const PATIENTS = () => new PatientMemoire([{ id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const, identifiants: [], sexeId: null }]);
 
 async function ouvrir(evenement: EvenementMemoire) {
   const utilisateur = userEvent.setup();

@@ -153,3 +153,20 @@ distribution existante (issues du canal), E2E inchangé (destination non configu
 | CA-8 | **Étant donné** un cas déclarable d'une patiente connue, **alors** le message porte son dossier, sa date de naissance et son sexe. |
 | CA-9 | **Étant donné** une patiente sans sexe connu, **alors** la transmission passe en exception, motif stable, sans appel à SI-SPIN. |
 | CA-10 | **Étant donné** un accusé `AE`, **alors** la transmission est en exception avec le texte de l'accusé. |
+
+## Version de base de ST-07 c (20 novembre 2026) — conception et hypothèses
+- **Référence du patient** : l'événement `CasDecide` et la charge de la boîte d'envoi portent l'**identifiant interne** du patient
+  (UUID opaque, nouvelle colonne `patient_id`) ; aucune donnée démographique n'y est copiée (règle 2). Une transmission antérieure,
+  sans patient, passe en exception `transmission.donnees-patient-incompletes`.
+- **Port publié** `patient.application.port.DonneesDeclarationPatient.donnees(locataire, patient, installation)` →
+  `DonneesDeclarationVue` (numéro de dossier, date de naissance, code du sexe), lu au moment de l'envoi, déchiffré en mémoire.
+- **Numéro de dossier (H-7)** : l'identifiant du patient rattaché à l'installation du cas (type de portée installation), le plus ancien
+  s'il y en a plusieurs ; cas sans installation : pas de dossier, donc exception. À confirmer avec Q-51 / Q-07.
+- **Sexe** : code de la valeur du catalogue désigné `patient.sexe` (ST-13 bis) ; sans sexe connu : exception (CA-9).
+- **Message** (`HL7 v2.5` provisoire, `ORU^R01` configurable) : `MSH`, `PID` (PID-3 dossier^^^installation^MR, PID-7 AAAAMMJJ, PID-8
+  sexe), `OBR` (identifiant du cas), `OBX` 1 à 4 (programme, installation, date de début, état — identifiants internes en attendant
+  les codes des catalogues, MT-04). Transport HTTPS inchangé (`Content-Type: x-application/hl7-v2+er7`).
+- **Accusé** : `MSA-1` `AA` (ou `CA`) → acceptée ; `AE`/`AR` (ou `CE`/`CR`) → exception avec `MSA-3` (200 caractères au plus) ;
+  5xx, réponse sans `MSA` ou illisible → indisponible.
+- **Journal de consultation** : la divulgation des trois données à SI-SPIN est consignée (motif `transmission.si-spin`) avant l'envoi,
+  comme un démasquage (ADR 0006).
