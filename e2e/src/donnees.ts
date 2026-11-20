@@ -20,6 +20,7 @@ import mt06b from "../donnees/mt06b-formulaires.json" with { type: "json" };
 import mt08 from "../donnees/mt08-notifications.json" with { type: "json" };
 import mt08b from "../donnees/mt08b-retention.json" with { type: "json" };
 import mt08c from "../donnees/mt08c-archivage.json" with { type: "json" };
+import mt11 from "../donnees/mt11-aide.json" with { type: "json" };
 import mt09 from "../donnees/mt09-export.json" with { type: "json" };
 import mt09b from "../donnees/mt09b-destruction.json" with { type: "json" };
 import mt09c from "../donnees/mt09c-preuves.json" with { type: "json" };
@@ -44,7 +45,8 @@ import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
 import st13 from "../donnees/st13-patients.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
-export interface Ecran { readonly nom: string; readonly chemin: string; readonly titre: string }
+/** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
+export interface Ecran { readonly nom: string; readonly chemin: string; readonly titre: string; readonly estAvecAide: boolean }
 export interface IdentifiantGabarit {
   readonly codeType: string; readonly libelle: string; readonly gabaritValeur: string; readonly visibles: number;
   readonly installationId?: string;
@@ -70,6 +72,7 @@ function valeursAuGabarit(gabarit: string): void {
 
 export const ECRANS: readonly Ecran[] = ecrans.ecrans.map((ecran) => ({
   nom: texte(ecran.nom, "ecrans[].nom"), chemin: texte(ecran.chemin, "ecrans[].chemin"), titre: texte(ecran.titre, "ecrans[].titre"),
+  estAvecAide: ecran.aide !== false,
 }));
 
 const PATIENTS_ST13 = st13.patients.map((patient): PatientGabarit => {
@@ -421,6 +424,13 @@ export const MT08B = { ...mt08b, tenant: texte(mt08b.tenant, "tenant"),
 exiger(mt08c.categorie.trim() !== "", "mt08c-archivage : catégorie protégée");
 
 export const MT08C = { ...mt08c, tenant: texte(mt08c.tenant, "tenant") };
+
+exiger(/^https:\/\/[^\s/]+/.test(mt11.ajout.lienValide) && !mt11.ajout.lienInvalide.startsWith("https://")
+  && !mt11.ajout.lienInvalide.startsWith("/"), "mt11-aide : un lien sûr et un lien refusé (https:// ou chemin interne)");
+exiger(mt11.ecranConsigne.toLocaleLowerCase().includes(mt11.recherche), "mt11-aide : la recherche retrouve l'écran de la consigne");
+
+/** MT-11 — aide contextuelle de l'écran (consigne de démonstration), index des aides, complément ajouté par l'organisation. */
+export const MT11 = { ...mt11, tenant: texte(mt11.tenant, "tenant") };
 
 exiger(mt09.motifTropCourt.trim().length < 5 && mt09.gabaritMotif.length >= 5 && mt09.gabaritMotif.includes("#"),
   "motifs : un trop court, un gabarit valide et unique");

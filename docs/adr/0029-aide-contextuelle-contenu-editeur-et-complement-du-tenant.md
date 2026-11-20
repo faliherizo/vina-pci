@@ -1,6 +1,6 @@
 # ADR 0029 — Aide contextuelle : contenu de l'éditeur dans les ressources du client, complément du tenant en configuration
 
-- **Statut :** Proposé · **Date :** 2026-11-19 · **Story :** [MT-11](../SQO-2627-034-L_Dossier_Analyse/05_stories/MT-11/01_story_et_analyse.md)
+- **Statut :** Accepté · **Date :** 2026-11-19 (accepté le 2026-11-20, livraison de MT-11) · **Story :** [MT-11](../SQO-2627-034-L_Dossier_Analyse/05_stories/MT-11/01_story_et_analyse.md)
 
 ## Contexte
 B.1.16 exige une aide contextuelle en français ; le critère 5 (éliminatoire) évalue les aide-mémoire intégrés. L'aide décrit un écran
@@ -29,6 +29,11 @@ aucune injection de contenu actif.
 - Complément : agrégat `ComplementAide` du module `configuration` (Spring Data JPA, RLS forcée), écrit par `configuration.administrer`,
   journalisé comme configuration (ADR 0013), lu par toute session authentifiée du tenant ; liens `https://` ou chemins internes
   seulement ; rendu par React en texte (jamais `dangerouslySetInnerHTML`).
+- Mise en œuvre (20 novembre 2026) : écritures en `POST /api/v1/configuration/aides/{cle}` et `POST …/{cle}/retrait` plutôt que
+  `PUT`/`DELETE`, faute de ces verbes dans le client HTTP commun (même convention que les autres écritures du module) ; le
+  complément et ses écrans vivent dans le module client `configuration` (`BoutonAide`, `ContenuAide`, `ModaleAide`, `PageAide`,
+  `PageAidesTenant`), le gabarit `routes.tsx` fournit les clés d'aide des routes et filtre celles de la page « Aide » par le même
+  filtre de permissions que le menu.
 
 ## Conséquences
 - (+) L'aide de l'éditeur évolue avec l'écran, dans le même changement, et sa parité de langue est vérifiée par les tests existants.

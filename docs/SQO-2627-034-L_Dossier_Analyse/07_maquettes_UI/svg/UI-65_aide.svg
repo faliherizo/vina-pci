@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1108" y="8" width="140" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1150" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">VUE D'ENSEMBLE</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Tableau de bord</text>
+<rect x="12" y="146" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="146" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<text x="20" y="212" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PATIENTS ET ALERTES</text>
+<text x="28" y="246" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Patients</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Vue d'ensemble › Aide</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Aide</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Aide des écrans qui vous sont permis, et commandes clavier de l'application.</text>
+<text x="288" y="188" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Chercher un écran</text>
+<rect x="288" y="196" width="360" height="44" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="298" y="224" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">registre</text>
+<rect x="664" y="196" width="120" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="690" y="224" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Chercher</text>
+<rect x="288" y="260" width="540" height="250" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="290" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Aides des écrans</text>
+<rect x="312" y="306" width="300" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="326" y="334" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Tableau de bord</text>
+<rect x="312" y="356" width="300" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="326" y="384" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Aide</text>
+<rect x="312" y="406" width="300" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="326" y="434" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Patients</text>
+<rect x="312" y="456" width="300" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="326" y="484" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Paramètres des patients</text>
+<rect x="288" y="530" width="540" height="230" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="560" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Commandes clavier</text>
+<text x="326" y="592" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">• Tab : passer à l'élément suivant</text>
+<text x="326" y="618" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">• Maj+Tab : revenir à l'élément précédent</text>
+<text x="326" y="644" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">• Entrée : activer un bouton ou un lien</text>
+<text x="326" y="670" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">• Échap : fermer une fenêtre de dialogue</text>
+<text x="326" y="696" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">• Flèches : parcourir une liste ou un menu déroulant</text>
+<text x="312" y="740" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Le guide d'utilisation détaille chaque écran ; demandez-le à votre administration.</text>
+<rect x="256" y="60" width="1184" height="840" fill="#10243a" fill-opacity="0.35"/>
+<rect x="860" y="150" width="548" height="600" rx="8" fill="#ffffff" stroke="#10243a"/>
+<text x="884" y="186" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Aide — Patients</text>
+<rect x="1300" y="160" width="92" height="40" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
+<text x="1318" y="186" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Fermer</text>
+<text x="884" y="226" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">À quoi sert cet écran</text>
+<text x="884" y="252" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Rechercher un patient et ouvrir sa fiche.</text>
+<text x="884" y="290" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Étapes principales</text>
+<text x="896" y="316" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">1. Choisissez le type d'identifiant.</text>
+<text x="896" y="340" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">2. Saisissez la valeur, puis « Rechercher ».</text>
+<text x="896" y="364" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">3. Ouvrez la fiche du patient.</text>
+<text x="884" y="408" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Notions</text>
+<text x="896" y="434" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">• Identifiant masqué : démasquage motivé et consigné.</text>
+<rect x="872" y="460" width="524" height="150" rx="6" fill="#eef4fb" stroke="#8cc0f5"/>
+<text x="884" y="490" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Consignes de votre organisation</text>
+<text x="884" y="518" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Vérifier l'identité avec deux identifiants avant toute consultation.</text>
+<text x="884" y="548" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Procédure d'identification ↗</text>
+<text x="884" y="586" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">(lang du bloc : fr-CA si non traduit en en-CA)</text>
+<text x="884" y="650" fill="#1d5fa8" font-size="13" font-family="Arial" font-weight="700">Toutes les aides</text>
+<text x="288" y="800" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Le bouton « Aide » du bandeau ouvre la même modale pour l'écran courant ; Échap la ferme et rend le focus au bouton.</text>
+</svg>

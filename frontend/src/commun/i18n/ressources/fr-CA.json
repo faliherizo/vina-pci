@@ -69,7 +69,9 @@
     "parametresPatients": "Paramètres des patients",
     "sejours": "Séjours",
     "calendrierFinancier": "Calendrier financier",
-    "archives": "Archives"
+    "archives": "Archives",
+    "aide": "Aide",
+    "aidesTenant": "Aides de l'organisation"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -435,7 +437,16 @@
       "retention.disposition.sans-archivage": "Fixez d'abord la durée d'archivage de cette catégorie.",
       "retention.disposition.introuvable": "Demande de disposition introuvable.",
       "retention.disposition.deja-approuvee": "Cette demande de disposition a déjà été approuvée.",
-      "retention.archive.introuvable": "Document d'archive introuvable."
+      "retention.archive.introuvable": "Document d'archive introuvable.",
+      "configuration.aide.cle-invalide": "La clé d'écran commence par une lettre et compte au plus 60 lettres, chiffres, points ou traits d'union.",
+      "configuration.aide.francais-requis": "Ajoutez au moins un bloc en français.",
+      "configuration.aide.langue-inconnue": "Seuls le français (fr-CA) et l'anglais (en-CA) sont proposés.",
+      "configuration.aide.trop-de-blocs": "Au plus 20 blocs par langue.",
+      "configuration.aide.texte-invalide": "Indiquez un texte de 2 000 caractères au plus.",
+      "configuration.aide.libelle-invalide": "Indiquez un libellé de lien de 120 caractères au plus.",
+      "configuration.aide.lien-invalide": "Indiquez une adresse https:// ou un chemin de l'application commençant par /.",
+      "configuration.aide.type-inconnu": "Choisissez un paragraphe ou un lien.",
+      "configuration.aide.introuvable": "Aucun complément d'aide pour cet écran."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1415,7 +1426,8 @@
         "XLSX": "Excel (.xlsx)",
         "CSV": "CSV (.csv)",
         "DOCX": "Word (.docx)",
-        "PPTX": "PowerPoint (.pptx)"
+        "PPTX": "PowerPoint (.pptx)",
+        "PDF": "PDF (document accessible)"
       },
       "nominatif": "Export nominatif (permission requise)",
       "motif": "Motif de l'export nominatif",
@@ -2089,6 +2101,563 @@
       "retour": "Ouverture de la session…",
       "refus": "La connexion par le compte de l'organisation a échoué.",
       "reessayer": "Revenir à la connexion"
+    }
+  },
+  "aide": {
+    "ui": {
+      "bouton": "Aide",
+      "nomBouton": "Aide sur l'écran {{titre}}",
+      "titreModale": "Aide — {{titre}}",
+      "objet": "À quoi sert cet écran",
+      "etapes": "Étapes principales",
+      "notions": "Notions",
+      "consignes": "Consignes de votre organisation",
+      "toutes": "Toutes les aides",
+      "fermer": "Fermer",
+      "page": {
+        "titre": "Aide",
+        "explication": "Aide des écrans qui vous sont permis, et commandes clavier de l'application.",
+        "recherche": "Chercher un écran",
+        "chercher": "Chercher",
+        "aucune": "Aucun écran ne correspond à votre recherche.",
+        "ecrans": "Aides des écrans",
+        "lire": "Lire l'aide — {{titre}}",
+        "clavier": "Commandes clavier",
+        "guide": "Le guide d'utilisation détaille chaque écran ; demandez-le à votre administration.",
+        "touches": {
+          "tab": "Tab : passer à l'élément suivant",
+          "majTab": "Maj+Tab : revenir à l'élément précédent",
+          "entree": "Entrée : activer un bouton ou un lien",
+          "echap": "Échap : fermer une fenêtre de dialogue",
+          "fleches": "Flèches : parcourir une liste ou un menu déroulant"
+        }
+      },
+      "tenant": {
+        "titre": "Aides de l'organisation",
+        "explication": "Ajoutez aux aides des écrans les consignes propres à votre organisation : elles s'affichent sous l'aide de l'éditeur.",
+        "aucun": "Aucun complément d'aide.",
+        "tableau": "Compléments d'aide par écran",
+        "ecran": "Écran",
+        "blocs": "Blocs",
+        "actions": "Actions",
+        "orphelin": "Écran inconnu (sans effet)",
+        "nouveau": "Ajouter un complément",
+        "modifier": "Modifier le complément — {{titre}}",
+        "retirer": "Retirer le complément — {{titre}}",
+        "confirmerRetrait": "Le complément sera retiré ; l'aide de l'éditeur reste affichée.",
+        "confirmer": "Retirer",
+        "annuler": "Annuler",
+        "modale": "Complément d'aide",
+        "choixEcran": "Écran",
+        "langue": {
+          "fr-CA": "Français (requis)",
+          "en-CA": "Anglais (facultatif)"
+        },
+        "type": "Type de bloc",
+        "types": {
+          "PARAGRAPHE": "Paragraphe",
+          "LIEN": "Lien"
+        },
+        "texte": "Texte du bloc {{numero}}",
+        "libelle": "Libellé du lien {{numero}}",
+        "adresse": "Adresse du lien {{numero}}",
+        "aideAdresse": "https:// ou chemin de l'application commençant par /",
+        "ajouterParagraphe": "Ajouter un paragraphe",
+        "ajouterLien": "Ajouter un lien",
+        "retirerBloc": "Retirer le bloc {{numero}}",
+        "enregistrer": "Enregistrer le complément"
+      }
+    },
+    "tableauDeBord": {
+      "titre": "Tableau de bord",
+      "objet": "Vue d'ensemble de l'activité PCI de votre portée : cas, alertes, éclosions et indicateurs configurés par votre organisation.",
+      "etapes": [
+        "Parcourez les cartes d'indicateurs pour repérer ce qui demande votre attention.",
+        "Activez une carte pour ouvrir l'écran détaillé correspondant."
+      ],
+      "notions": [
+        "Portée : installations sur lesquelles vos permissions s'appliquent."
+      ]
+    },
+    "patients": {
+      "titre": "Patients",
+      "objet": "Rechercher un patient de votre organisation et ouvrir sa fiche.",
+      "etapes": [
+        "Saisissez un nom, une date de naissance ou un identifiant.",
+        "Lancez la recherche, puis ouvrez la fiche voulue dans la liste."
+      ],
+      "notions": [
+        "Identifiant masqué : seuls les derniers caractères sont affichés ; le démasquage exige une permission et un motif."
+      ]
+    },
+    "patientsFiche": {
+      "titre": "Fiche du patient",
+      "objet": "Tout ce qui concerne un patient : identité, séjours, précautions, portages, expositions, événements et cas.",
+      "etapes": [
+        "Consultez les sections dans l'ordre de la page.",
+        "Utilisez les boutons de chaque section pour ajouter ou modifier ; une modale s'ouvre."
+      ],
+      "notions": [
+        "Séjour : passage du patient dans une installation, avec ses mouvements.",
+        "Démasquage : affichage complet d'un identifiant, consigné au journal."
+      ]
+    },
+    "patientsContacts": {
+      "titre": "Contacts du patient",
+      "objet": "Personnes ayant partagé une unité avec le patient pendant sa période contagieuse.",
+      "etapes": [
+        "Vérifiez la période et l'unité retenues.",
+        "Ouvrez la fiche d'un contact pour suivre ses expositions."
+      ],
+      "notions": [
+        "Co-présence : séjour dans la même unité au même moment."
+      ]
+    },
+    "cas": {
+      "titre": "Registre des cas",
+      "objet": "Suivre les cas de surveillance détectés ou déclarés, et les décider selon le workflow de votre organisation.",
+      "etapes": [
+        "Filtrez par programme, état ou période.",
+        "Ouvrez un cas pour le confirmer, l'exclure ou le corriger.",
+        "Déclarez un cas avec le bouton prévu à cet effet."
+      ],
+      "notions": [
+        "Cas candidat : cas détecté par une définition, jamais confirmé automatiquement.",
+        "Acquisition : nosocomiale ou communautaire selon le seuil de votre organisation."
+      ]
+    },
+    "sejours": {
+      "titre": "Séjours",
+      "objet": "Lister les séjours d'une installation sur une période, avec leur contexte clinique.",
+      "etapes": [
+        "Choisissez l'installation et la période d'admission.",
+        "Filtrez par spécialité, médecin ou durée, puis triez.",
+        "Ouvrez la fiche d'un patient depuis la liste."
+      ],
+      "notions": [
+        "Non traduit : code reçu sans correspondance dans vos catalogues."
+      ]
+    },
+    "alertes": {
+      "titre": "Alertes porteurs",
+      "objet": "Être averti de l'admission ou du transfert d'un porteur connu de BMR.",
+      "etapes": [
+        "Consultez les alertes en attente.",
+        "Prenez connaissance de l'alerte et appliquez la précaution prévue."
+      ],
+      "notions": [
+        "Porteur : patient porteur d'une bactérie multirésistante."
+      ]
+    },
+    "parametresPatients": {
+      "titre": "Paramètres des patients",
+      "objet": "Choisir le catalogue des sexes utilisé par les fiches et la réception HL7.",
+      "etapes": [
+        "Désignez le catalogue dans la modale.",
+        "Vérifiez les valeurs en vigueur."
+      ],
+      "notions": [
+        "Catalogue désigné : liste de valeurs de votre organisation retenue pour un usage."
+      ]
+    },
+    "parametresAlertes": {
+      "titre": "Paramètres des alertes",
+      "objet": "Configurer les catalogues et les règles des alertes porteurs.",
+      "etapes": [
+        "Désignez les catalogues demandés.",
+        "Enregistrez ; la modification est journalisée."
+      ],
+      "notions": [
+        "Journal de configuration : trace de chaque modification."
+      ]
+    },
+    "eclosions": {
+      "titre": "Éclosions",
+      "objet": "Suivre les éclosions déclarées et le signal de regroupement des cas.",
+      "etapes": [
+        "Consultez les éclosions ouvertes.",
+        "Déclarez une éclosion ou ouvrez-en une pour la suivre."
+      ],
+      "notions": [
+        "Signal de regroupement : nombre de cas inhabituel sur une période."
+      ]
+    },
+    "eclosion": {
+      "titre": "Éclosion",
+      "objet": "Détail d'une éclosion : cas liés, mesures, chronologie.",
+      "etapes": [
+        "Ajoutez ou retirez des cas liés.",
+        "Consignez les mesures et fermez l'éclosion à la fin."
+      ],
+      "notions": [
+        "Cas lié : cas rattaché à l'éclosion."
+      ]
+    },
+    "parametresEclosions": {
+      "titre": "Paramètres des éclosions",
+      "objet": "Configurer les catalogues et les règles du signal de regroupement.",
+      "etapes": [
+        "Désignez les catalogues.",
+        "Fixez les règles du signal."
+      ],
+      "notions": [
+        "Seuil : nombre de cas qui déclenche le signal."
+      ]
+    },
+    "typesIdentifiant": {
+      "titre": "Types d'identifiant",
+      "objet": "Définir les identifiants des patients utilisés par votre organisation (dossier, NAM…).",
+      "etapes": [
+        "Ajoutez un type dans la modale.",
+        "Précisez sa portée, sa validation et sa sensibilité."
+      ],
+      "notions": [
+        "Portée : installation ou organisation entière."
+      ]
+    },
+    "installations": {
+      "titre": "Installations et unités",
+      "objet": "Gérer les installations de votre organisation et leurs unités de soins.",
+      "etapes": [
+        "Ajoutez une installation, puis ses unités.",
+        "Activez ou désactivez une installation selon sa période d'activité."
+      ],
+      "notions": [
+        "Unité : lieu de soins d'une installation."
+      ]
+    },
+    "catalogues": {
+      "titre": "Catalogues et correspondances",
+      "objet": "Gérer les listes de valeurs de votre organisation et leurs correspondances avec les codes reçus.",
+      "etapes": [
+        "Créez un catalogue et ses valeurs.",
+        "Ajoutez les correspondances avec les codes des systèmes sources.",
+        "Désignez un catalogue pour un usage."
+      ],
+      "notions": [
+        "Correspondance : lien entre un code reçu (HL7) et une valeur de votre catalogue."
+      ]
+    },
+    "acces": {
+      "titre": "Accès et rôles",
+      "objet": "Gérer les rôles de votre organisation et les personnes qui y sont rattachées.",
+      "etapes": [
+        "Créez un rôle et choisissez ses permissions.",
+        "Rattachez les utilisateurs aux rôles, au besoin limités à des installations."
+      ],
+      "notions": [
+        "Permission : droit défini par la plateforme ; le rôle est défini par votre organisation."
+      ]
+    },
+    "integration": {
+      "titre": "Intégration",
+      "objet": "Suivre la réception des messages HL7 (ADT) et configurer les connecteurs.",
+      "etapes": [
+        "Créez un connecteur par système source et installation.",
+        "Consultez les messages reçus et traitez les exceptions."
+      ],
+      "notions": [
+        "Exception : message reçu qui n'a pas pu être traité."
+      ]
+    },
+    "laboratoire": {
+      "titre": "Laboratoire",
+      "objet": "Configurer la réception des résultats de laboratoire et leurs catalogues.",
+      "etapes": [
+        "Désignez les catalogues des analyses et des micro-organismes.",
+        "Vérifiez les résultats reçus."
+      ],
+      "notions": [
+        "Résultat : analyse reçue du laboratoire, rattachée au patient."
+      ]
+    },
+    "precautions": {
+      "titre": "Précautions",
+      "objet": "Configurer les types de précautions additionnelles et leurs règles.",
+      "etapes": [
+        "Désignez le catalogue des précautions.",
+        "Enregistrez les règles de levée."
+      ],
+      "notions": [
+        "Précaution additionnelle : mesure de contrôle appliquée à un patient."
+      ]
+    },
+    "surveillance": {
+      "titre": "Définitions de surveillance",
+      "objet": "Rédiger, versionner et publier les définitions qui détectent les cas.",
+      "etapes": [
+        "Rédigez une version de définition.",
+        "Faites-la publier par une autre personne."
+      ],
+      "notions": [
+        "Version publiée : version appliquée aux résultats reçus à partir de sa date d'effet."
+      ]
+    },
+    "denominateurs": {
+      "titre": "Dénominateurs",
+      "objet": "Saisir ou consulter les dénominateurs des taux : patients-jours et expositions.",
+      "etapes": [
+        "Choisissez l'installation et la période.",
+        "Vérifiez les valeurs calculées."
+      ],
+      "notions": [
+        "Patients-jours : somme des jours de présence des patients."
+      ]
+    },
+    "parametresExpositions": {
+      "titre": "Paramètres des expositions",
+      "objet": "Configurer les types d'exposition (dispositifs) et leur mode de calcul.",
+      "etapes": [
+        "Désignez le catalogue des types.",
+        "Choisissez jours ou nombre d'expositions."
+      ],
+      "notions": [
+        "Exposition : dispositif invasif posé à un patient."
+      ]
+    },
+    "rapports": {
+      "titre": "Rapports et analyses",
+      "objet": "Calculer le taux d'un indicateur, le ventiler, tracer la courbe épidémique et exporter les résultats.",
+      "etapes": [
+        "Choisissez l'indicateur, l'installation et la période.",
+        "Choisissez au besoin un axe de ventilation.",
+        "Exportez le résultat dans le format voulu."
+      ],
+      "notions": [
+        "Taux : cas retenus rapportés au dénominateur, multipliés (ex. pour 1 000 patients-jours).",
+        "Non attribué : cas sans séjour ou sans valeur pour l'axe."
+      ]
+    },
+    "exports": {
+      "titre": "Exports",
+      "objet": "Extraire la liste des cas d'une période, dé-identifiée par défaut.",
+      "etapes": [
+        "Choisissez le programme, la période et le format.",
+        "Pour un export nominatif, indiquez le motif : il est consigné."
+      ],
+      "notions": [
+        "Dé-identifié : patients remplacés par des pseudonymes."
+      ]
+    },
+    "indicateurs": {
+      "titre": "Indicateurs",
+      "objet": "Définir les indicateurs de votre organisation et réviser leur formule.",
+      "etapes": [
+        "Créez un indicateur et sa formule.",
+        "Révisez la formule : une nouvelle version est créée."
+      ],
+      "notions": [
+        "Version : chaque révision de formule, affichée avec chaque résultat."
+      ]
+    },
+    "calendrierFinancier": {
+      "titre": "Calendrier financier",
+      "objet": "Définir les exercices financiers et leurs périodes pour les taux par période financière.",
+      "etapes": [
+        "Proposez un découpage, puis corrigez les périodes.",
+        "Enregistrez l'exercice."
+      ],
+      "notions": [
+        "Périodes contiguës : chaque période commence le lendemain de la précédente."
+      ]
+    },
+    "formulaires": {
+      "titre": "Formulaires",
+      "objet": "Concevoir les formulaires d'événements propres à votre organisation.",
+      "etapes": [
+        "Créez un formulaire et ses champs.",
+        "Publiez-le pour le rendre disponible."
+      ],
+      "notions": [
+        "Version publiée : version utilisée pour les nouvelles saisies."
+      ]
+    },
+    "journal": {
+      "titre": "Journal de configuration",
+      "objet": "Consulter et vérifier la trace des modifications de configuration.",
+      "etapes": [
+        "Filtrez par famille ou période.",
+        "Vérifiez l'intégrité de la chaîne et exportez au besoin."
+      ],
+      "notions": [
+        "Chaîne : chaque entrée scelle la précédente."
+      ]
+    },
+    "tableauDeBordTenant": {
+      "titre": "Tableau de bord de l'organisation",
+      "objet": "Choisir les indicateurs affichés au tableau de bord.",
+      "etapes": [
+        "Sélectionnez les indicateurs et leur ordre.",
+        "Enregistrez."
+      ],
+      "notions": [
+        "Carte : indicateur affiché au tableau de bord."
+      ]
+    },
+    "notifications": {
+      "titre": "Notifications",
+      "objet": "Configurer les destinataires des notifications par courriel.",
+      "etapes": [
+        "Indiquez les destinataires de chaque type.",
+        "Enregistrez."
+      ],
+      "notions": [
+        "Notification : courriel sans renseignement personnel."
+      ]
+    },
+    "retention": {
+      "titre": "Conservation et archivage",
+      "objet": "Fixer les durées de conservation et d'archivage par catégorie, et disposer des archives.",
+      "etapes": [
+        "Fixez la durée active puis la durée d'archivage de chaque catégorie.",
+        "Demandez une disposition ; une autre personne l'approuve."
+      ],
+      "notions": [
+        "Famille protégée : données cliniques ou de surveillance, toujours archivées."
+      ]
+    },
+    "archives": {
+      "titre": "Archives",
+      "objet": "Consulter les données archivées au terme de leur durée active.",
+      "etapes": [
+        "Filtrez par catégorie.",
+        "Consultez le contenu d'un document."
+      ],
+      "notions": [
+        "Archive : donnée sortie des écrans courants, conservée jusqu'à sa disposition."
+      ]
+    },
+    "transmissions": {
+      "titre": "Transmissions",
+      "objet": "Suivre les transmissions des cas vers SI-SPIN.",
+      "etapes": [
+        "Désignez le déclencheur des transmissions.",
+        "Consultez la file et les exceptions."
+      ],
+      "notions": [
+        "Exception : transmission refusée ou incomplète, à reprendre."
+      ]
+    },
+    "migration": {
+      "titre": "Migration des données",
+      "objet": "Charger l'historique par lots HL7 et suivre leur traitement.",
+      "etapes": [
+        "Déposez un lot.",
+        "Suivez son avancement et ses rejets."
+      ],
+      "notions": [
+        "Lot : ensemble de messages rejoués dans l'ordre."
+      ]
+    },
+    "portabilite": {
+      "titre": "Portabilité",
+      "objet": "Exporter l'ensemble des données de votre organisation, après approbation.",
+      "etapes": [
+        "Demandez l'export.",
+        "Une autre personne l'approuve, puis téléchargez l'archive."
+      ],
+      "notions": [
+        "Approbation : validation par une seconde personne."
+      ]
+    },
+    "preuves": {
+      "titre": "Preuves",
+      "objet": "Produire les preuves de conformité (journaux, consultations sensibles).",
+      "etapes": [
+        "Choisissez la période.",
+        "Téléchargez le paquet de preuves."
+      ],
+      "notions": [
+        "Consultation sensible : démasquage ou export nominatif consigné."
+      ]
+    },
+    "securite": {
+      "titre": "Sécurité",
+      "objet": "Suivre les événements de sécurité et les accès anormaux.",
+      "etapes": [
+        "Consultez les événements ouverts.",
+        "Ouvrez un événement pour le qualifier."
+      ],
+      "notions": [
+        "Accès anormal : volume de démasquages inhabituel."
+      ]
+    },
+    "evenementSecurite": {
+      "titre": "Événement de sécurité",
+      "objet": "Qualifier et documenter un événement de sécurité.",
+      "etapes": [
+        "Lisez la chronologie.",
+        "Qualifiez l'événement et consignez les mesures."
+      ],
+      "notions": [
+        "Qualification : décision sur la nature de l'événement."
+      ]
+    },
+    "locataires": {
+      "titre": "Organisations clientes",
+      "objet": "Gérer les organisations clientes de la plateforme.",
+      "etapes": [
+        "Inscrivez une organisation.",
+        "Suivez son état et ses modules."
+      ],
+      "notions": [
+        "Organisation cliente : tenant isolé de la plateforme."
+      ]
+    },
+    "locataire": {
+      "titre": "Organisation cliente",
+      "objet": "Détail d'une organisation : modules, offre, licences.",
+      "etapes": [
+        "Activez les modules souscrits.",
+        "Gérez l'offre et les licences."
+      ],
+      "notions": [
+        "Licence nommée : droit d'usage d'une personne."
+      ]
+    },
+    "offres": {
+      "titre": "Offres",
+      "objet": "Définir les offres commerciales de la plateforme.",
+      "etapes": [
+        "Créez une offre et ses modules.",
+        "Fixez les prix."
+      ],
+      "notions": [
+        "Offre : ensemble de modules vendus ensemble."
+      ]
+    },
+    "facturation": {
+      "titre": "Facturation",
+      "objet": "Produire les préfactures des organisations clientes.",
+      "etapes": [
+        "Choisissez la période.",
+        "Produisez et exportez la préfacture."
+      ],
+      "notions": [
+        "Préfacture : base de facturation exportée vers la comptabilité."
+      ]
+    },
+    "aide": {
+      "titre": "Aide",
+      "objet": "Index des aides des écrans qui vous sont permis et commandes clavier de l'application.",
+      "etapes": [
+        "Cherchez un écran par un mot de son titre.",
+        "Ouvrez l'aide d'un écran pour la lire."
+      ],
+      "notions": [
+        "Aide contextuelle : bouton « Aide » du bandeau, au même endroit sur chaque écran."
+      ]
+    },
+    "aidesTenant": {
+      "titre": "Aides de l'organisation",
+      "objet": "Ajouter aux aides des écrans les consignes propres à votre organisation.",
+      "etapes": [
+        "Choisissez un écran et rédigez ses blocs (paragraphes, liens).",
+        "Enregistrez : le complément paraît dans l'aide de l'écran."
+      ],
+      "notions": [
+        "Complément : consignes locales ajoutées à l'aide de l'éditeur, sans la remplacer."
+      ]
     }
   }
 }

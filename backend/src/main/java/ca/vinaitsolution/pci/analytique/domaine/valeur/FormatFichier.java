@@ -8,7 +8,9 @@ public enum FormatFichier {
     CSV,
     XLSX,
     DOCX,
-    PPTX;
+    PPTX,
+    /** Document balisé, PDF/UA visé (ST-08 bis, ADR 0028). */
+    PDF;
 
     public static Optional<FormatFichier> parNom(String nom) {
         return Arrays.stream(values()).filter(format -> format.name().equalsIgnoreCase(nom)).findFirst();

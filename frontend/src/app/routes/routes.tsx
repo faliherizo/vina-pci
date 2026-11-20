@@ -1,6 +1,10 @@
 import { Link, Navigate, Outlet, useMatches, type RouteObject } from "react-router";
 import { useEstOperateurPlateforme } from "../../commun/ui/composant/useEstOperateurPlateforme";
 import { BoutonDeconnexion } from "../../commun/ui/composant/BoutonDeconnexion";
+import { cleAide } from "../../configuration/domaine/regle/aide";
+import { BoutonAide } from "../../configuration/ui/composant/BoutonAide";
+import { PageAide } from "../../configuration/ui/page/PageAide";
+import { PageAidesTenant } from "../../configuration/ui/page/PageAidesTenant";
 import { GardeSession } from "../../commun/ui/composant/GardeSession";
 import { PageConnexion } from "../../identite/ui/page/PageConnexion";
 import { PageRetourOrganisation } from "../../identite/ui/page/PageRetourOrganisation";
@@ -67,7 +71,7 @@ import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentif
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
-  { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }] },
+  { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -87,7 +91,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/alertes", libelle: "parametresAlertes", permission: "alerte.lire" }, { chemin: "/administration/eclosions", libelle: "parametresEclosions", permission: "eclosion.lire" },
     { chemin: "/administration/expositions", libelle: "parametresExpositions", permission: "exposition.lire" }, { chemin: "/administration/indicateurs", libelle: "indicateurs", permission: "analytique.lire" },
     { chemin: "/administration/calendrier-financier", libelle: "calendrierFinancier", permission: "analytique.administrer" },
-    { chemin: "/administration/formulaires", libelle: "formulaires", permission: "configuration.administrer" }] },
+    { chemin: "/administration/formulaires", libelle: "formulaires", permission: "configuration.administrer" },
+    { chemin: "/administration/aides", libelle: "aidesTenant", permission: "configuration.administrer" }] },
   { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces", permission: "identite.lire" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
@@ -106,10 +111,11 @@ const INDICATEURS = {
   CONNECTEURS_ACTIFS: <IndicateurConnecteursActifs />,
 };
 
-/** Repères d'une route pour le fil d'Ariane : groupe de navigation et libellé de la vue. */
+/** Repères d'une route pour le fil d'Ariane : groupe de navigation, libellé de la vue, clé d'aide si elle diffère de la vue (MT-11, H-1). */
 interface Reperes {
   readonly groupe: string;
   readonly vue: string;
+  readonly aide?: string;
 }
 
 /** Seules les routes de ce fichier portent un `handle`, toujours des repères. */
@@ -170,6 +176,7 @@ function Gabarit() {
           {t("application.menu")}
         </button>
         <p>{t("application.titre")}</p>
+        <AideEcranCourant />
         <BoutonDeconnexion />
       </header>
       <RenouvellementSession />
@@ -184,7 +191,35 @@ function Gabarit() {
   );
 }
 
-const reperes = (groupe: string, vue: string): Reperes => ({ groupe, vue });
+const reperes = (groupe: string, vue: string, aide?: string): Reperes => (aide === undefined ? { groupe, vue } : { groupe, vue, aide });
+
+/** Aide de l'écran courant (MT-11, règle 1) : la clé vient des repères de la route affichée. */
+function AideEcranCourant() {
+  const courants = useMatches().map((correspondance) => correspondance.handle).filter(estReperes).at(-1);
+  return courants === undefined ? null : <BoutonAide key={cleAide(courants)} cle={cleAide(courants)} />;
+}
+
+/** Clés d'aide de toutes les routes de l'application, dans l'ordre des routes (aide de la page d'aide et des compléments). */
+function clesDesRoutes(): readonly string[] {
+  return [...new Set(routes.flatMap((route) => [route, ...(route.children ?? [])]).map((route) => route.handle as unknown)
+    .filter((handle): handle is Reperes => handle !== undefined && handle !== null).map(cleAide))];
+}
+
+/** Compléments du tenant : toutes les clés d'aide des routes (écran connu ou orphelin, règle 5), lues au rendu. */
+function AidesDeLOrganisation() {
+  return <PageAidesTenant cles={clesDesRoutes()} />;
+}
+
+/** Page « Aide » : seuls les écrans dont le lien de menu est permis (même filtre que la navigation, MT-11 règle 7). */
+function AideDesEcransPermis() {
+  const permissions = usePermissions();
+  const estPlateforme = useEstOperateurPlateforme();
+  const parChemin = new Map(routes.flatMap((route) => route.children ?? []).filter((route) => route.path !== undefined && route.handle !== undefined)
+    .map((route) => [route.path, cleAide(route.handle as Reperes)]));
+  const cles = groupesPermis(permissions, estPlateforme).flatMap((groupe) => groupe.liens)
+    .map((lien) => parChemin.get(lien.chemin)).filter((cle): cle is string => cle !== undefined);
+  return <PageAide cles={[...new Set(cles)]} />;
+}
 
 export const routes: RouteObject[] = [
   { path: "/connexion", element: <PageConnexion />, errorElement: <PageErreurInattendue /> },
@@ -195,15 +230,15 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <Accueil />, handle: reperes("ensemble", "tableauDeBord") },
       { path: "/patients", element: <PageRecherchePatients />, handle: reperes("patients", "patients") },
-      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><PageEvenementsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients") },
-      { path: "/patients/:id/contacts", element: <PageContactsPatient />, handle: reperes("patients", "patients") },
+      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><PageEvenementsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients", "patientsFiche") },
+      { path: "/patients/:id/contacts", element: <PageContactsPatient />, handle: reperes("patients", "patients", "patientsContacts") },
       { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
       { path: "/parcours/sejours", element: <PageSejours />, handle: reperes("patients", "sejours") },
       { path: "/alertes", element: <PageAlertes />, handle: reperes("patients", "alertes") },
       { path: "/administration/patients", element: <PageParametresPatient />, handle: reperes("configuration", "parametresPatients") },
       { path: "/administration/alertes", element: <PageParametresAlerte />, handle: reperes("configuration", "parametresAlertes") },
       { path: "/eclosions", element: <PageEclosions />, handle: reperes("eclosions", "eclosions") },
-      { path: "/eclosions/:id", element: <PageEclosion />, handle: reperes("eclosions", "eclosions") },
+      { path: "/eclosions/:id", element: <PageEclosion />, handle: reperes("eclosions", "eclosions", "eclosion") },
       { path: "/administration/eclosions", element: <PageParametresEclosion />, handle: reperes("configuration", "parametresEclosions") },
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant />, handle: reperes("configuration", "typesIdentifiant") },
       { path: "/administration/installations", element: <PageInstallations />, handle: reperes("administration", "installations") },
@@ -230,11 +265,13 @@ export const routes: RouteObject[] = [
       { path: "/administration/portabilite", element: <PagePortabilite />, handle: reperes("administration", "portabilite") },
       { path: "/administration/preuves", element: <PagePreuves />, handle: reperes("administration", "preuves") },
       { path: "/administration/securite", element: <PageSecurite />, handle: reperes("administration", "securite") },
-      { path: "/administration/securite/:id", element: <PageEvenementSecurite />, handle: reperes("administration", "securite") },
+      { path: "/administration/securite/:id", element: <PageEvenementSecurite />, handle: reperes("administration", "securite", "evenementSecurite") },
       { path: "/plateforme/locataires", element: <PageLocataires />, handle: reperes("plateforme", "locataires") },
-      { path: "/plateforme/locataires/:id", element: <PageLocataire />, handle: reperes("plateforme", "locataires") },
+      { path: "/plateforme/locataires/:id", element: <PageLocataire />, handle: reperes("plateforme", "locataires", "locataire") },
       { path: "/plateforme/offres", element: <PageOffres />, handle: reperes("plateforme", "offres") },
       { path: "/plateforme/facturation", element: <PageFacturation />, handle: reperes("plateforme", "facturation") },
+      { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
+      { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },
     ],
   },

@@ -16,3 +16,24 @@ for (const ecran of ECRANS) {
     await verifierConformite(page);
   });
 }
+
+/** MT-11, CA-2 : l'aide de chaque écran sous session a un contenu, conforme modale ouverte ; Échap la ferme et rend le focus. */
+for (const ecran of ECRANS.filter((candidat) => candidat.estAvecAide)) {
+  test(`${ecran.nom} : aide de l'écran conforme, modale ouverte`, async ({ page }) => {
+    // Arrange
+    await page.goto(ecran.chemin);
+    const bouton = page.getByRole("button", { name: /^Aide sur l'écran / });
+    await bouton.click();
+    const modale = page.getByRole("dialog", { name: /^Aide — / });
+    await expect(modale.getByRole("heading", { name: "À quoi sert cet écran" })).toBeVisible();
+    await expect(modale.getByRole("listitem").first()).toBeVisible();
+    await verifierConformite(page);
+
+    // Act
+    await page.keyboard.press("Escape");
+
+    // Assert
+    await expect(modale).toBeHidden();
+    await expect(bouton).toBeFocused();
+  });
+}

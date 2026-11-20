@@ -1,10 +1,13 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { ConfigurationGateway } from "../../application/port/ConfigurationGateway";
 import type { CatalogueTenant, ChampSaisi, Formulaire, NouveauFormulaire } from "../../domaine/modele/Formulaire";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
+import type { BlocAide, ComplementAide } from "../../domaine/modele/Aide";
 import type { Session, TableauDeBord } from "../../domaine/modele/Session";
 
 const RACINE = "/api/v1/configuration";
 const FORMULAIRES = `${RACINE}/formulaires`;
+const AIDES = `${RACINE}/aides`;
 
 /** Nombre saisi, ou absent si vide (le serveur refuse un texte non numérique par champ). */
 function nombre(texte: string): number | string | undefined {
@@ -56,5 +59,26 @@ export class ConfigurationGatewayHttp implements ConfigurationGateway {
   async listerCatalogues(): Promise<readonly CatalogueTenant[]> {
     return (await this.http.lire<readonly CatalogueTenant[]>("/api/v1/referentiels/catalogues")).map((catalogue) => ({ id: catalogue.id,
       code: catalogue.code }));
+  }
+
+  async lireComplementAide(cle: string): Promise<ComplementAide | null> {
+    try {
+      return await this.http.lire<ComplementAide>(`${AIDES}/${encodeURIComponent(cle)}`);
+    } catch (erreur) {
+      if (erreur instanceof ErreurApi && erreur.statut === 404) return null;
+      throw erreur;
+    }
+  }
+
+  listerComplementsAide(): Promise<readonly ComplementAide[]> {
+    return this.http.lire<readonly ComplementAide[]>(AIDES);
+  }
+
+  async definirComplementAide(cle: string, blocs: Readonly<Record<string, readonly BlocAide[]>>): Promise<void> {
+    await this.http.envoyer<unknown>(`${AIDES}/${encodeURIComponent(cle)}`, { blocs });
+  }
+
+  async retirerComplementAide(cle: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${AIDES}/${encodeURIComponent(cle)}/retrait`);
   }
 }

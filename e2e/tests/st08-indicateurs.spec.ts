@@ -155,6 +155,26 @@ test.describe("ST-08 — indicateurs, courbe et exports", () => {
     await verifierConformite(page);
   });
 
+  test("la liste des cas s'exporte en PDF accessible (ST-08 bis, CA-1)", async ({ page, request }) => {
+    // Arrange
+    await declarerUnCas(request);
+    await page.goto("/analytique/exports");
+    const formulaire = page.getByRole("form", { name: "Préparer une extraction" });
+    await formulaire.getByLabel("Programme de surveillance").selectOption({ label: libelle(ST02.programme) });
+    await formulaire.getByLabel("Format").selectOption("PDF");
+    await periode(formulaire);
+    const telechargement = page.waitForEvent("download");
+
+    // Act
+    await formulaire.getByRole("button", { name: "Exporter" }).click();
+
+    // Assert
+    const fichier = await telechargement;
+    expect(fichier.suggestedFilename()).toMatch(/^cas-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.pdf$/);
+    const contenu = await readFile(await fichier.path());
+    expect(contenu.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+  });
+
   test("l'export nominatif sans motif est refusé sur son champ (CA-3)", async ({ page }) => {
     // Arrange
     await page.goto("/analytique/exports");

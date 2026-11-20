@@ -1,6 +1,6 @@
 # ADR 0028 — Export PDF balisé produit par Apache PDFBox, police Noto Sans incorporée
 
-- **Statut :** Proposé · **Date :** 2026-11-19 · **Story :** [ST-08 bis](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-08-bis/01_story_et_analyse.md)
+- **Statut :** Accepté (mis en œuvre par ST-08 bis) · **Date :** 2026-11-19, révisé le 2026-11-20 · **Story :** [ST-08 bis](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-08-bis/01_story_et_analyse.md)
 
 ## Contexte
 B.2.4 (obligatoire) et le critère 6 exigent l'export **PDF** en plus d'Excel, Word et CSV, déjà produits par Apache POI (ST-08). Le
@@ -37,3 +37,12 @@ peut être retenue sans attendre un accès réseau. Présentes : PDFBox 2.0.31, 
 - (−) veraPDF n'étant pas disponible hors ligne, la conformité PDF/UA complète est vérifiée à la main sur échantillon avant le dépôt ;
   l'ajout de veraPDF aux tests reste à faire dès qu'un accès au dépôt central est possible.
 - (−) La taille du fichier croît du sous-ensemble de police (quelques dizaines de Kio).
+
+## Mise en œuvre (20 novembre 2026)
+- Moteur de mise en page repris du produit Vina « fleet » (même bibliothèque, même balisage PDF/UA, ADR 0038 de ce produit) et placé
+  dans `analytique/infrastructure/export/pdf/` : `PolicesPdf`, `StructurePdf`, `RedactionPdf`, `TableauMisEnForme`, `GrilleColonnes`,
+  `Coupure`, `MetadonneesXmp`, `DocumentPdf`. `xmpbox` 3.x n'étant pas disponible hors ligne, le paquet XMP est écrit directement.
+- Police : Noto Sans 2.015 (normale, grasse), licence SIL OFL 1.1 vérifiée dans la table `name` des fichiers, `OFL.txt` versé avec elle
+  dans `backend/src/main/resources/polices/`.
+- Orientation : portrait jusqu'à 5 colonnes, paysage au-delà (ST-08 bis, H-1) ; pied « Produit le … — Page n de m » en artefact, au
+  fuseau de la plateforme (`pci.fuseau-horaire`, en attendant le fuseau par tenant).

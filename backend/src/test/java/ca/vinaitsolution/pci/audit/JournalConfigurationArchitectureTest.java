@@ -33,7 +33,7 @@ class JournalConfigurationArchitectureTest {
             "DesignerParametresAlerteGestionnaire", "DefinirSeuilNosocomialGestionnaire", "DesignerCatalogueGestionnaire", "DesignerParametresPrecautionGestionnaire", "DesignerParametresEclosionGestionnaire",
             "DefinirReglesSignalGestionnaire", "DesignerTypesExpositionGestionnaire", "DefinirDenombrementsGestionnaire",
             "CreerIndicateurGestionnaire", "ReviserIndicateurGestionnaire", "DefinirExerciceGestionnaire", "ExporterJournalGestionnaire",
-            "DefinirTableauDeBordGestionnaire", "CreerFormulaireGestionnaire", "RedigerFormulaireGestionnaire", "PublierFormulaireGestionnaire",
+            "DefinirTableauDeBordGestionnaire", "DefinirComplementAideGestionnaire", "RetirerComplementAideGestionnaire", "CreerFormulaireGestionnaire", "RedigerFormulaireGestionnaire", "PublierFormulaireGestionnaire",
             "DefinirDestinatairesGestionnaire", "DefinirDureesGestionnaire", "CompleterRubriquesGestionnaire", "CloreEvenementGestionnaire",
             "DefinirSeuilsGestionnaire", "DefinirDesignationGestionnaire");
 

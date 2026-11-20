@@ -69,7 +69,9 @@
     "parametresPatients": "Patient settings",
     "sejours": "Stays",
     "calendrierFinancier": "Fiscal calendar",
-    "archives": "Archives"
+    "archives": "Archives",
+    "aide": "Help",
+    "aidesTenant": "Organization help"
   },
   "commun": {
     "chargement": "Loading…",
@@ -435,7 +437,16 @@
       "retention.disposition.sans-archivage": "Set this category's archiving period first.",
       "retention.disposition.introuvable": "Disposition request not found.",
       "retention.disposition.deja-approuvee": "This disposition request has already been approved.",
-      "retention.archive.introuvable": "Archive document not found."
+      "retention.archive.introuvable": "Archive document not found.",
+      "configuration.aide.cle-invalide": "The screen key starts with a letter and has at most 60 letters, digits, dots or hyphens.",
+      "configuration.aide.francais-requis": "Add at least one block in French.",
+      "configuration.aide.langue-inconnue": "Only French (fr-CA) and English (en-CA) are offered.",
+      "configuration.aide.trop-de-blocs": "At most 20 blocks per language.",
+      "configuration.aide.texte-invalide": "Enter a text of at most 2,000 characters.",
+      "configuration.aide.libelle-invalide": "Enter a link label of at most 120 characters.",
+      "configuration.aide.lien-invalide": "Enter an https:// address or an application path starting with /.",
+      "configuration.aide.type-inconnu": "Choose a paragraph or a link.",
+      "configuration.aide.introuvable": "No help complement for this screen."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1415,7 +1426,8 @@
         "XLSX": "Excel (.xlsx)",
         "CSV": "CSV (.csv)",
         "DOCX": "Word (.docx)",
-        "PPTX": "PowerPoint (.pptx)"
+        "PPTX": "PowerPoint (.pptx)",
+        "PDF": "PDF (accessible document)"
       },
       "nominatif": "Identified export (permission required)",
       "motif": "Reason for the identified export",
@@ -2089,6 +2101,563 @@
       "retour": "Opening the session…",
       "refus": "Signing in with the organization account failed.",
       "reessayer": "Back to sign-in"
+    }
+  },
+  "aide": {
+    "ui": {
+      "bouton": "Help",
+      "nomBouton": "Help on the {{titre}} screen",
+      "titreModale": "Help — {{titre}}",
+      "objet": "What this screen is for",
+      "etapes": "Main steps",
+      "notions": "Concepts",
+      "consignes": "Your organization's instructions",
+      "toutes": "All help",
+      "fermer": "Close",
+      "page": {
+        "titre": "Help",
+        "explication": "Help for the screens available to you, and the application's keyboard commands.",
+        "recherche": "Search for a screen",
+        "chercher": "Search",
+        "aucune": "No screen matches your search.",
+        "ecrans": "Screen help",
+        "lire": "Read the help — {{titre}}",
+        "clavier": "Keyboard commands",
+        "guide": "The user guide details each screen; ask your administration for it.",
+        "touches": {
+          "tab": "Tab: move to the next element",
+          "majTab": "Shift+Tab: go back to the previous element",
+          "entree": "Enter: activate a button or link",
+          "echap": "Escape: close a dialog",
+          "fleches": "Arrows: browse a list or a drop-down menu"
+        }
+      },
+      "tenant": {
+        "titre": "Organization help",
+        "explication": "Add your organization's own instructions to the screens' help: they appear below the publisher's help.",
+        "aucun": "No help complement.",
+        "tableau": "Help complements by screen",
+        "ecran": "Screen",
+        "blocs": "Blocks",
+        "actions": "Actions",
+        "orphelin": "Unknown screen (no effect)",
+        "nouveau": "Add a complement",
+        "modifier": "Edit the complement — {{titre}}",
+        "retirer": "Remove the complement — {{titre}}",
+        "confirmerRetrait": "The complement will be removed; the publisher's help remains.",
+        "confirmer": "Remove",
+        "annuler": "Cancel",
+        "modale": "Help complement",
+        "choixEcran": "Screen",
+        "langue": {
+          "fr-CA": "French (required)",
+          "en-CA": "English (optional)"
+        },
+        "type": "Block type",
+        "types": {
+          "PARAGRAPHE": "Paragraph",
+          "LIEN": "Link"
+        },
+        "texte": "Text of block {{numero}}",
+        "libelle": "Link label {{numero}}",
+        "adresse": "Link address {{numero}}",
+        "aideAdresse": "https:// or an application path starting with /",
+        "ajouterParagraphe": "Add a paragraph",
+        "ajouterLien": "Add a link",
+        "retirerBloc": "Remove block {{numero}}",
+        "enregistrer": "Save the complement"
+      }
+    },
+    "tableauDeBord": {
+      "titre": "Dashboard",
+      "objet": "Overview of IPC activity in your scope: cases, alerts, outbreaks and the indicators configured by your organization.",
+      "etapes": [
+        "Review the indicator cards to spot what needs your attention.",
+        "Activate a card to open the corresponding detailed screen."
+      ],
+      "notions": [
+        "Scope: facilities to which your permissions apply."
+      ]
+    },
+    "patients": {
+      "titre": "Patients",
+      "objet": "Search for a patient of your organization and open their record.",
+      "etapes": [
+        "Enter a name, a date of birth or an identifier.",
+        "Run the search, then open the record from the list."
+      ],
+      "notions": [
+        "Masked identifier: only the last characters are shown; unmasking requires a permission and a reason."
+      ]
+    },
+    "patientsFiche": {
+      "titre": "Patient record",
+      "objet": "Everything about a patient: identity, stays, precautions, carriage, exposures, events and cases.",
+      "etapes": [
+        "Review the sections in page order.",
+        "Use each section's buttons to add or edit; a dialog opens."
+      ],
+      "notions": [
+        "Stay: the patient's time in a facility, with its movements.",
+        "Unmasking: full display of an identifier, recorded in the log."
+      ]
+    },
+    "patientsContacts": {
+      "titre": "Patient contacts",
+      "objet": "People who shared a unit with the patient during the contagious period.",
+      "etapes": [
+        "Check the period and unit used.",
+        "Open a contact's record to follow their exposures."
+      ],
+      "notions": [
+        "Co-presence: a stay in the same unit at the same time."
+      ]
+    },
+    "cas": {
+      "titre": "Case register",
+      "objet": "Follow detected or reported surveillance cases and decide them according to your organization's workflow.",
+      "etapes": [
+        "Filter by program, status or period.",
+        "Open a case to confirm, exclude or correct it.",
+        "Report a case with the dedicated button."
+      ],
+      "notions": [
+        "Candidate case: case detected by a definition, never confirmed automatically.",
+        "Acquisition: healthcare-associated or community, per your organization's threshold."
+      ]
+    },
+    "sejours": {
+      "titre": "Stays",
+      "objet": "List a facility's stays over a period, with their clinical context.",
+      "etapes": [
+        "Choose the facility and the admission period.",
+        "Filter by specialty, physician or length, then sort.",
+        "Open a patient's record from the list."
+      ],
+      "notions": [
+        "Not translated: code received without a mapping in your catalogues."
+      ]
+    },
+    "alertes": {
+      "titre": "Carrier alerts",
+      "objet": "Be notified when a known MDRO carrier is admitted or transferred.",
+      "etapes": [
+        "Review pending alerts.",
+        "Acknowledge the alert and apply the planned precaution."
+      ],
+      "notions": [
+        "Carrier: patient colonized or infected with a multidrug-resistant organism."
+      ]
+    },
+    "parametresPatients": {
+      "titre": "Patient settings",
+      "objet": "Choose the sex catalogue used by records and HL7 reception.",
+      "etapes": [
+        "Designate the catalogue in the dialog.",
+        "Check the values in effect."
+      ],
+      "notions": [
+        "Designated catalogue: one of your organization's value lists retained for a use."
+      ]
+    },
+    "parametresAlertes": {
+      "titre": "Alert settings",
+      "objet": "Configure the catalogues and rules of carrier alerts.",
+      "etapes": [
+        "Designate the requested catalogues.",
+        "Save; the change is logged."
+      ],
+      "notions": [
+        "Configuration log: record of every change."
+      ]
+    },
+    "eclosions": {
+      "titre": "Outbreaks",
+      "objet": "Follow declared outbreaks and the case cluster signal.",
+      "etapes": [
+        "Review open outbreaks.",
+        "Declare an outbreak or open one to follow it."
+      ],
+      "notions": [
+        "Cluster signal: unusual number of cases over a period."
+      ]
+    },
+    "eclosion": {
+      "titre": "Outbreak",
+      "objet": "Outbreak detail: linked cases, measures, timeline.",
+      "etapes": [
+        "Add or remove linked cases.",
+        "Record the measures and close the outbreak at the end."
+      ],
+      "notions": [
+        "Linked case: case attached to the outbreak."
+      ]
+    },
+    "parametresEclosions": {
+      "titre": "Outbreak settings",
+      "objet": "Configure the catalogues and the cluster signal rules.",
+      "etapes": [
+        "Designate the catalogues.",
+        "Set the signal rules."
+      ],
+      "notions": [
+        "Threshold: number of cases that triggers the signal."
+      ]
+    },
+    "typesIdentifiant": {
+      "titre": "Identifier types",
+      "objet": "Define the patient identifiers used by your organization (chart number, health card…).",
+      "etapes": [
+        "Add a type in the dialog.",
+        "Set its scope, validation and sensitivity."
+      ],
+      "notions": [
+        "Scope: one facility or the whole organization."
+      ]
+    },
+    "installations": {
+      "titre": "Facilities and units",
+      "objet": "Manage your organization's facilities and their care units.",
+      "etapes": [
+        "Add a facility, then its units.",
+        "Activate or deactivate a facility according to its active period."
+      ],
+      "notions": [
+        "Unit: a care location within a facility."
+      ]
+    },
+    "catalogues": {
+      "titre": "Catalogues and mappings",
+      "objet": "Manage your organization's value lists and their mappings to received codes.",
+      "etapes": [
+        "Create a catalogue and its values.",
+        "Add mappings to source system codes.",
+        "Designate a catalogue for a use."
+      ],
+      "notions": [
+        "Mapping: link between a received code (HL7) and a value of your catalogue."
+      ]
+    },
+    "acces": {
+      "titre": "Access and roles",
+      "objet": "Manage your organization's roles and the people assigned to them.",
+      "etapes": [
+        "Create a role and choose its permissions.",
+        "Assign users to roles, limited to facilities if needed."
+      ],
+      "notions": [
+        "Permission: right defined by the platform; the role is defined by your organization."
+      ]
+    },
+    "integration": {
+      "titre": "Integration",
+      "objet": "Follow HL7 (ADT) message reception and configure connectors.",
+      "etapes": [
+        "Create one connector per source system and facility.",
+        "Review received messages and handle exceptions."
+      ],
+      "notions": [
+        "Exception: received message that could not be processed."
+      ]
+    },
+    "laboratoire": {
+      "titre": "Laboratory",
+      "objet": "Configure the reception of laboratory results and their catalogues.",
+      "etapes": [
+        "Designate the test and organism catalogues.",
+        "Check the results received."
+      ],
+      "notions": [
+        "Result: test received from the laboratory, linked to the patient."
+      ]
+    },
+    "precautions": {
+      "titre": "Precautions",
+      "objet": "Configure the types of additional precautions and their rules.",
+      "etapes": [
+        "Designate the precaution catalogue.",
+        "Save the lifting rules."
+      ],
+      "notions": [
+        "Additional precaution: control measure applied to a patient."
+      ]
+    },
+    "surveillance": {
+      "titre": "Surveillance definitions",
+      "objet": "Write, version and publish the definitions that detect cases.",
+      "etapes": [
+        "Write a definition version.",
+        "Have another person publish it."
+      ],
+      "notions": [
+        "Published version: version applied to results received from its effective date."
+      ]
+    },
+    "denominateurs": {
+      "titre": "Denominators",
+      "objet": "Enter or review rate denominators: patient-days and exposures.",
+      "etapes": [
+        "Choose the facility and the period.",
+        "Check the calculated values."
+      ],
+      "notions": [
+        "Patient-days: sum of the patients' days of presence."
+      ]
+    },
+    "parametresExpositions": {
+      "titre": "Exposure settings",
+      "objet": "Configure exposure types (devices) and how they are counted.",
+      "etapes": [
+        "Designate the type catalogue.",
+        "Choose days or number of exposures."
+      ],
+      "notions": [
+        "Exposure: invasive device placed on a patient."
+      ]
+    },
+    "rapports": {
+      "titre": "Reports and analyses",
+      "objet": "Calculate an indicator's rate, break it down, plot the epidemic curve and export the results.",
+      "etapes": [
+        "Choose the indicator, facility and period.",
+        "Choose a breakdown axis if needed.",
+        "Export the result in the format you want."
+      ],
+      "notions": [
+        "Rate: retained cases over the denominator, multiplied (e.g. per 1,000 patient-days).",
+        "Unassigned: cases without a stay or without a value for the axis."
+      ]
+    },
+    "exports": {
+      "titre": "Exports",
+      "objet": "Extract the list of cases for a period, de-identified by default.",
+      "etapes": [
+        "Choose the program, period and format.",
+        "For a named export, give the reason: it is recorded."
+      ],
+      "notions": [
+        "De-identified: patients replaced by pseudonyms."
+      ]
+    },
+    "indicateurs": {
+      "titre": "Indicators",
+      "objet": "Define your organization's indicators and revise their formula.",
+      "etapes": [
+        "Create an indicator and its formula.",
+        "Revise the formula: a new version is created."
+      ],
+      "notions": [
+        "Version: each formula revision, shown with every result."
+      ]
+    },
+    "calendrierFinancier": {
+      "titre": "Fiscal calendar",
+      "objet": "Define fiscal years and their periods for rates by fiscal period.",
+      "etapes": [
+        "Propose a split, then correct the periods.",
+        "Save the fiscal year."
+      ],
+      "notions": [
+        "Contiguous periods: each period starts the day after the previous one."
+      ]
+    },
+    "formulaires": {
+      "titre": "Forms",
+      "objet": "Design your organization's event forms.",
+      "etapes": [
+        "Create a form and its fields.",
+        "Publish it to make it available."
+      ],
+      "notions": [
+        "Published version: version used for new entries."
+      ]
+    },
+    "journal": {
+      "titre": "Configuration log",
+      "objet": "Review and verify the trail of configuration changes.",
+      "etapes": [
+        "Filter by family or period.",
+        "Verify the chain's integrity and export if needed."
+      ],
+      "notions": [
+        "Chain: each entry seals the previous one."
+      ]
+    },
+    "tableauDeBordTenant": {
+      "titre": "Organization dashboard",
+      "objet": "Choose the indicators shown on the dashboard.",
+      "etapes": [
+        "Select the indicators and their order.",
+        "Save."
+      ],
+      "notions": [
+        "Card: indicator shown on the dashboard."
+      ]
+    },
+    "notifications": {
+      "titre": "Notifications",
+      "objet": "Configure the recipients of email notifications.",
+      "etapes": [
+        "Enter the recipients of each type.",
+        "Save."
+      ],
+      "notions": [
+        "Notification: email without personal information."
+      ]
+    },
+    "retention": {
+      "titre": "Retention and archiving",
+      "objet": "Set retention and archiving periods by category, and dispose of archives.",
+      "etapes": [
+        "Set the active period, then the archiving period, of each category.",
+        "Request a disposition; another person approves it."
+      ],
+      "notions": [
+        "Protected family: clinical or surveillance data, always archived."
+      ]
+    },
+    "archives": {
+      "titre": "Archives",
+      "objet": "View data archived at the end of its active period.",
+      "etapes": [
+        "Filter by category.",
+        "View a document's content."
+      ],
+      "notions": [
+        "Archive: data removed from the current screens, kept until its disposition."
+      ]
+    },
+    "transmissions": {
+      "titre": "Transmissions",
+      "objet": "Follow case transmissions to SI-SPIN.",
+      "etapes": [
+        "Designate the transmission trigger.",
+        "Review the queue and exceptions."
+      ],
+      "notions": [
+        "Exception: refused or incomplete transmission, to be handled."
+      ]
+    },
+    "migration": {
+      "titre": "Data migration",
+      "objet": "Load history in HL7 batches and follow their processing.",
+      "etapes": [
+        "Upload a batch.",
+        "Follow its progress and rejections."
+      ],
+      "notions": [
+        "Batch: set of messages replayed in order."
+      ]
+    },
+    "portabilite": {
+      "titre": "Portability",
+      "objet": "Export all of your organization's data, after approval.",
+      "etapes": [
+        "Request the export.",
+        "Another person approves it, then download the archive."
+      ],
+      "notions": [
+        "Approval: validation by a second person."
+      ]
+    },
+    "preuves": {
+      "titre": "Evidence",
+      "objet": "Produce compliance evidence (logs, sensitive consultations).",
+      "etapes": [
+        "Choose the period.",
+        "Download the evidence package."
+      ],
+      "notions": [
+        "Sensitive consultation: recorded unmasking or named export."
+      ]
+    },
+    "securite": {
+      "titre": "Security",
+      "objet": "Follow security events and abnormal access.",
+      "etapes": [
+        "Review open events.",
+        "Open an event to qualify it."
+      ],
+      "notions": [
+        "Abnormal access: unusual volume of unmaskings."
+      ]
+    },
+    "evenementSecurite": {
+      "titre": "Security event",
+      "objet": "Qualify and document a security event.",
+      "etapes": [
+        "Read the timeline.",
+        "Qualify the event and record the measures."
+      ],
+      "notions": [
+        "Qualification: decision on the nature of the event."
+      ]
+    },
+    "locataires": {
+      "titre": "Client organizations",
+      "objet": "Manage the platform's client organizations.",
+      "etapes": [
+        "Register an organization.",
+        "Follow its status and modules."
+      ],
+      "notions": [
+        "Client organization: an isolated tenant of the platform."
+      ]
+    },
+    "locataire": {
+      "titre": "Client organization",
+      "objet": "Organization detail: modules, offer, licences.",
+      "etapes": [
+        "Activate the subscribed modules.",
+        "Manage the offer and licences."
+      ],
+      "notions": [
+        "Named licence: right of use for one person."
+      ]
+    },
+    "offres": {
+      "titre": "Offers",
+      "objet": "Define the platform's commercial offers.",
+      "etapes": [
+        "Create an offer and its modules.",
+        "Set the prices."
+      ],
+      "notions": [
+        "Offer: set of modules sold together."
+      ]
+    },
+    "facturation": {
+      "titre": "Billing",
+      "objet": "Produce the client organizations' pre-invoices.",
+      "etapes": [
+        "Choose the period.",
+        "Produce and export the pre-invoice."
+      ],
+      "notions": [
+        "Pre-invoice: billing basis exported to accounting."
+      ]
+    },
+    "aide": {
+      "titre": "Help",
+      "objet": "Index of the help for the screens available to you, and the application's keyboard commands.",
+      "etapes": [
+        "Search for a screen by a word of its title.",
+        "Open a screen's help to read it."
+      ],
+      "notions": [
+        "Contextual help: the « Help » button in the header, in the same place on every screen."
+      ]
+    },
+    "aidesTenant": {
+      "titre": "Organization help",
+      "objet": "Add your organization's own instructions to the screens' help.",
+      "etapes": [
+        "Choose a screen and write its blocks (paragraphs, links).",
+        "Save: the complement appears in the screen's help."
+      ],
+      "notions": [
+        "Complement: local instructions added to the publisher's help, without replacing it."
+      ]
     }
   }
 }

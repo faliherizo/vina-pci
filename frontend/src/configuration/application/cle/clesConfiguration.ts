@@ -5,4 +5,6 @@ export const clesConfiguration = {
   tableau: (locataire: string) => ["configuration", locataire, "tableau"] as const,
   formulaires: (locataire: string) => ["configuration", locataire, "formulaires"] as const,
   catalogues: (locataire: string) => ["configuration", locataire, "catalogues"] as const,
+  aide: (locataire: string, cle: string) => ["configuration", locataire, "aide", cle] as const,
+  aides: (locataire: string) => ["configuration", locataire, "aides"] as const,
 };

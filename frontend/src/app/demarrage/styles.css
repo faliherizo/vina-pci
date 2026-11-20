@@ -214,6 +214,13 @@ header.bandeau { flex-wrap: wrap; }
 .deconnexion { margin-left: auto; flex-shrink: 0; background: transparent; color: var(--sur-entete); border: 2px solid var(--sur-entete);
   font-weight: 600; }
 .deconnexion:hover { background: var(--survol-entete); }
+/* MT-11 : « Aide » au même endroit sur chaque écran (3.2.6), juste avant la déconnexion. */
+.bouton-aide { margin-left: auto; flex-shrink: 0; background: transparent; color: var(--sur-entete); border: 2px solid var(--sur-entete);
+  font-weight: 600; }
+.bouton-aide:hover { background: var(--survol-entete); }
+.bouton-aide + .deconnexion { margin-left: 0.5rem; }
+.contenu-aide h3 { margin-top: 1rem; }
+.liste-aides { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 /* Connexion (UI-53) : colonne lisible, un bouton pleine largeur par profil de démonstration. */
 main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .profils-connexion { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }

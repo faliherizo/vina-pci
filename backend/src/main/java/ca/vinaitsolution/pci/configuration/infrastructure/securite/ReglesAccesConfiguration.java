@@ -29,7 +29,9 @@ public class ReglesAccesConfiguration implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, RACINE + "/session").authenticated()
+        autorisations.requestMatchers(HttpMethod.GET, RACINE + "/session", RACINE + "/aides/*").authenticated()
+                .requestMatchers(HttpMethod.GET, RACINE + "/aides").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.POST, RACINE + "/aides/*", RACINE + "/aides/*/retrait").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, RACINE + "/tableau-de-bord").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, RACINE + "/tableau-de-bord").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, RACINE + "/formulaires").hasAuthority(ADMINISTRER)

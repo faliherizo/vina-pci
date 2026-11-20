@@ -216,7 +216,7 @@ class AnalytiqueDomaineTest {
     @Test
     void doitIgnorerUnFormatOuUneGranulariteInconnus() {
         // Act
-        Optional<FormatFichier> format = FormatFichier.parNom("pdf");
+        Optional<FormatFichier> format = FormatFichier.parNom("odt");
 
         // Assert
         assertThat(format).isEmpty();

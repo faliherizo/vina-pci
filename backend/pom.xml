@@ -26,11 +26,18 @@
         <pitest-junit5.version>1.2.3</pitest-junit5.version>
         <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
         <checkstyle.version>14.3.0</checkstyle.version>
+        <!-- ST-08 bis (ADR 0028) : export PDF balisé (PDF/UA visé), licence Apache 2.0. -->
+        <pdfbox.version>3.0.8</pdfbox.version>
         <!-- Régénère docs/api/openapi.json au lieu de le comparer : -Dopenapi.regenerer=true -->
         <openapi.regenerer>false</openapi.regenerer>
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>

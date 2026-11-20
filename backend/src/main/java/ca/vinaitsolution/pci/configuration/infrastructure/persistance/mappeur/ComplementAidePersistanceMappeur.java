@@ -1,0 +1,56 @@
+package ca.vinaitsolution.pci.configuration.infrastructure.persistance.mappeur;
+
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.configuration.domaine.entite.ComplementAide;
+import ca.vinaitsolution.pci.configuration.domaine.valeur.BlocAide;
+import ca.vinaitsolution.pci.configuration.domaine.valeur.CleEcran;
+import ca.vinaitsolution.pci.configuration.infrastructure.persistance.jpa.ComplementAideJpa;
+import org.springframework.stereotype.Component;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+/** Complément d'aide ⇄ entité JPA (MT-11) : blocs en JSON (type, texte ou libellé et adresse), par langue. */
+@Component
+public class ComplementAidePersistanceMappeur {
+
+    private static final TypeReference<Map<String, List<BlocJson>>> BLOCS = new TypeReference<>() {
+    };
+
+    private final JsonMapper json;
+
+    public ComplementAidePersistanceMappeur(JsonMapper json) {
+        this.json = json;
+    }
+
+    /** Forme stockée d'un bloc. */
+    record BlocJson(String type, String texte, String libelle, String adresse) {
+
+        static BlocJson de(BlocAide bloc) {
+            return switch (bloc) {
+                case BlocAide.Paragraphe paragraphe -> new BlocJson("PARAGRAPHE", paragraphe.texte(), null, null);
+                case BlocAide.Lien lien -> new BlocJson("LIEN", null, lien.libelle(), lien.adresse());
+            };
+        }
+
+        BlocAide bloc() {
+            return "LIEN".equals(type) ? new BlocAide.Lien(libelle, adresse) : new BlocAide.Paragraphe(texte);
+        }
+    }
+
+    public String blocs(ComplementAide complement) {
+        Map<String, List<BlocJson>> parLangue = new TreeMap<>();
+        complement.blocs().forEach((langue, blocs) -> parLangue.put(langue, blocs.stream().map(BlocJson::de).toList()));
+        return json.writeValueAsString(parLangue);
+    }
+
+    public ComplementAide complement(LocataireId locataire, ComplementAideJpa jpa) {
+        Map<String, List<BlocAide>> blocs = json.readValue(jpa.blocs(), BLOCS).entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey, entree -> entree.getValue().stream().map(BlocJson::bloc).toList()));
+        return new ComplementAide(locataire, new CleEcran(jpa.cleEcran()), blocs);
+    }
+}

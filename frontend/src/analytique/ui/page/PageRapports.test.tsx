@@ -144,6 +144,29 @@ describe("PageRapports", () => {
   });
 });
 
+describe("PageRapports — export PDF (ST-08 bis)", () => {
+  it("exporte le résultat en PDF accessible", async () => {
+    // Arrange
+    const analytique = memoire();
+    const clic = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    const utilisateur = userEvent.setup();
+    rendreRoute("/analytique/rapports", { analytique });
+    const formulaire = await screen.findByRole("form", { name: "Taux d'un indicateur" }, { timeout: 5000 });
+    await within(formulaire).findByRole("option", { name: "sarm-1000 — SARM nosocomial" });
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Indicateur"), "ind-sarm");
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Installation"), "i-hull");
+    await utilisateur.click(within(formulaire).getByRole("button", { name: "Calculer" }));
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Exporter en PDF" }));
+
+    // Assert
+    await vi.waitFor(() => { expect(clic).toHaveBeenCalledOnce(); });
+    expect(analytique.exports.at(-1)).toMatchObject({ format: "PDF" });
+    clic.mockRestore();
+  });
+});
+
 describe("PageRapports — taux ventilés (ST-16 b)", () => {
   async function calculerVentile(axe: string, exercice?: string): Promise<void> {
     const utilisateur = userEvent.setup();

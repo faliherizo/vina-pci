@@ -136,19 +136,23 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/analytique/indicateurs` | E1 | 500 ms | à mesurer (ST-08, fin de semaine) |
 | `POST /api/v1/analytique/indicateurs/{id}/revision` | E1 | 500 ms | à mesurer (ST-08, fin de semaine) |
 | `GET /api/v1/analytique/indicateurs/{id}/resultat` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — agrégats SQL, période ≤ 366 jours |
-| `GET /api/v1/analytique/indicateurs/{id}/resultat/export` | T1 | 2 s | à mesurer (ST-08, fin de semaine) |
+| `GET /api/v1/analytique/indicateurs/{id}/resultat/export` | T1 | 2 s | à mesurer (ST-08, fin de semaine) ; PDF compris (ST-08 bis) |
 | `GET /api/v1/analytique/courbe` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — agrégats SQL par jour |
 | `GET /api/v1/analytique/indicateurs/{id}/resultat/ventilation` | T1 | 2 s | à mesurer (ST-16 b, fin de semaine) — cas par séjour (SQL), attributs d'au plus 20 000 séjours, 14 calculs pour un exercice |
 | `GET /api/v1/analytique/exercices` | L2 | 300 ms | à mesurer (ST-16 b, fin de semaine) — au plus 100 exercices |
 | `POST /api/v1/analytique/exercices` | E1 | 500 ms | à mesurer (ST-16 b, fin de semaine) |
 | `GET /api/v1/analytique/exercices/generation` | L2 | 300 ms | à mesurer (ST-16 b, fin de semaine) — calcul pur, sans lecture |
-| `POST /api/v1/analytique/exports/cas` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — au plus 1 000 cas |
+| `POST /api/v1/analytique/exports/cas` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — au plus 1 000 cas ; PDF balisé compris (ST-08 bis, JMeter st08bis) |
 | `GET /api/v1/analytique/parametres` | L2 | 300 ms | à mesurer (ST-08, fin de semaine) |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — chaîne entière, par pages de 100 |
 | `POST /api/v1/audit/configuration/exports` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — au plus 10 000 entrées |
 | `GET /api/v1/configuration/session` | L1 | 150 ms | à mesurer (MT-06 a, fin de semaine) — à chaque ouverture de l'application |
+| `GET /api/v1/configuration/aides/{cle}` | L1 | 150 ms | à mesurer (MT-11, fin de semaine) — un complément par écran |
+| `GET /api/v1/configuration/aides` | L2 | 300 ms | à mesurer (MT-11, fin de semaine) — au plus 200 compléments |
+| `POST /api/v1/configuration/aides/{cle}` | E1 | 500 ms | à mesurer (MT-11, fin de semaine) |
+| `POST /api/v1/configuration/aides/{cle}/retrait` | E1 | 500 ms | à mesurer (MT-11, fin de semaine) |
 | `GET /api/v1/configuration/tableau-de-bord` | L1 | 150 ms | à mesurer (MT-06 a, fin de semaine) |
 | `POST /api/v1/configuration/tableau-de-bord` | E1 | 500 ms | à mesurer (MT-06 a, fin de semaine) |
 | `GET /api/v1/configuration/formulaires` | L2 | 300 ms | à mesurer (MT-06 b, fin de semaine) |

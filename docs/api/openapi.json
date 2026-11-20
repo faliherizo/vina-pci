@@ -207,7 +207,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait" : {
       "post" : {
-        "operationId" : "retirer_2",
+        "operationId" : "retirer_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -275,7 +275,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_42",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -402,7 +402,7 @@
     },
     "/api/v1/alertes/parametres" : {
       "get" : {
-        "operationId" : "lire_13",
+        "operationId" : "lire_14",
         "responses" : {
           "200" : {
             "content" : {
@@ -536,7 +536,7 @@
         "tags" : [ "exercice-controller" ]
       },
       "post" : {
-        "operationId" : "definir_11",
+        "operationId" : "definir_12",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -890,7 +890,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_22",
+        "operationId" : "lire_23",
         "responses" : {
           "200" : {
             "content" : {
@@ -908,7 +908,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_40",
+        "operationId" : "lister_41",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1068,7 +1068,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_39",
+        "operationId" : "lister_40",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1171,6 +1171,99 @@
         "tags" : [ "dossier-preuves-controller" ]
       }
     },
+    "/api/v1/configuration/aides" : {
+      "get" : {
+        "operationId" : "lister_39",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ComplementAideReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "complement-aide-controller" ]
+      }
+    },
+    "/api/v1/configuration/aides/{cle}" : {
+      "get" : {
+        "operationId" : "lire_13",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "cle",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComplementAideReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "complement-aide-controller" ]
+      },
+      "post" : {
+        "operationId" : "definir_11",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "cle",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComplementAideDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "edition-complement-aide-controller" ]
+      }
+    },
+    "/api/v1/configuration/aides/{cle}/retrait" : {
+      "post" : {
+        "operationId" : "retirer_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "cle",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "edition-complement-aide-controller" ]
+      }
+    },
     "/api/v1/configuration/formulaires" : {
       "get" : {
         "operationId" : "lister_19",
@@ -1270,7 +1363,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_21",
+        "operationId" : "lire_22",
         "responses" : {
           "200" : {
             "content" : {
@@ -1445,7 +1538,7 @@
     },
     "/api/v1/eclosions/parametres" : {
       "get" : {
-        "operationId" : "lire_20",
+        "operationId" : "lire_21",
         "responses" : {
           "200" : {
             "content" : {
@@ -1526,7 +1619,7 @@
     },
     "/api/v1/eclosions/{id}" : {
       "get" : {
-        "operationId" : "lire_19",
+        "operationId" : "lire_20",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1707,7 +1800,7 @@
     },
     "/api/v1/expositions/parametres" : {
       "get" : {
-        "operationId" : "lire_18",
+        "operationId" : "lire_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -2387,7 +2480,7 @@
     },
     "/api/v1/patients/parametres" : {
       "get" : {
-        "operationId" : "lire_17",
+        "operationId" : "lire_18",
         "responses" : {
           "200" : {
             "content" : {
@@ -3076,7 +3169,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_16",
+        "operationId" : "lire_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4554,7 +4647,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_15",
+        "operationId" : "lire_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4756,7 +4849,7 @@
     },
     "/api/v1/surveillance/cas/{id}" : {
       "get" : {
-        "operationId" : "lire_14",
+        "operationId" : "lire_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5337,6 +5430,40 @@
           }
         }
       },
+      "BlocAideDemande" : {
+        "type" : "object",
+        "properties" : {
+          "adresse" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "texte" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BlocAideReponse" : {
+        "type" : "object",
+        "properties" : {
+          "adresse" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "texte" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "BrouillonDemande" : {
         "type" : "object",
         "properties" : {
@@ -5812,6 +5939,37 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "ComplementAideDemande" : {
+        "type" : "object",
+        "properties" : {
+          "blocs" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/components/schemas/BlocAideDemande"
+              }
+            }
+          }
+        }
+      },
+      "ComplementAideReponse" : {
+        "type" : "object",
+        "properties" : {
+          "blocs" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/components/schemas/BlocAideReponse"
+              }
+            }
+          },
+          "cle" : {
+            "type" : "string"
           }
         }
       },

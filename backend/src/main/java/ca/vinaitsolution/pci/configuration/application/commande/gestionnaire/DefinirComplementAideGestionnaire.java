@@ -1,0 +1,59 @@
+package ca.vinaitsolution.pci.configuration.application.commande.gestionnaire;
+
+import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfiguration;
+import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.pci.configuration.application.commande.DefinirComplementAideCommande;
+import ca.vinaitsolution.pci.configuration.application.mappeur.ComplementAideVueMappeur;
+import ca.vinaitsolution.pci.configuration.domaine.entite.ComplementAide;
+import ca.vinaitsolution.pci.configuration.domaine.port.ComplementAideRepository;
+import ca.vinaitsolution.pci.configuration.domaine.valeur.BlocAide;
+import ca.vinaitsolution.pci.configuration.domaine.valeur.CleEcran;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Définit le complément d'aide d'un écran (MT-11, règles 4 à 6) : blocs typés, liens sûrs, fr-CA requis ; création ou remplacement,
+ * journalisé comme configuration (ADR 0013). Une clé qu'aucun écran n'emploie est admise : le complément y reste sans effet.
+ */
+public class DefinirComplementAideGestionnaire {
+
+    static final String TYPE_INCONNU = "configuration.aide.type-inconnu";
+
+    private final ComplementAideRepository complements;
+
+    public DefinirComplementAideGestionnaire(ComplementAideRepository complements) {
+        this.complements = complements;
+    }
+
+    @ModificationConfiguration(domaine = "configuration.aide.definir")
+    public void traiter(DefinirComplementAideCommande commande) {
+        CleEcran cle = new CleEcran(commande.cle());
+        List<ErreurChamp> erreurs = new ArrayList<>();
+        Map<String, List<BlocAide>> blocs = new LinkedHashMap<>();
+        commande.blocs().forEach((langue, saisies) -> blocs.put(langue, blocs(langue, saisies, erreurs)));
+        if (!erreurs.isEmpty()) {
+            throw new ValidationEchouee(erreurs);
+        }
+        complements.enregistrer(new ComplementAide(commande.locataire(), cle, blocs));
+    }
+
+    private static List<BlocAide> blocs(String langue, List<DefinirComplementAideCommande.SaisieBloc> saisies, List<ErreurChamp> erreurs) {
+        List<BlocAide> blocs = new ArrayList<>();
+        for (int rang = 0; rang < saisies.size(); rang++) {
+            DefinirComplementAideCommande.SaisieBloc saisie = saisies.get(rang);
+            String type = saisie.type().orElse("");
+            if (ComplementAideVueMappeur.PARAGRAPHE.equals(type)) {
+                blocs.add(new BlocAide.Paragraphe(saisie.texte().orElse("")));
+            } else if (ComplementAideVueMappeur.LIEN.equals(type)) {
+                blocs.add(new BlocAide.Lien(saisie.libelle().orElse(""), saisie.adresse().orElse("")));
+            } else {
+                erreurs.add(new ErreurChamp("blocs." + langue + "[" + rang + "].type", TYPE_INCONNU));
+            }
+        }
+        return blocs;
+    }
+}

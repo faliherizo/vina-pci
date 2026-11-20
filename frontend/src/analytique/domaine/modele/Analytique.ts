@@ -3,7 +3,7 @@ import type { Libelles } from "../../../commun/domaine/modele/Libelles";
 /** Dénominateurs proposés par le code (stratégies) ; le type d'exposition est une valeur du tenant. */
 export type NomDenominateur = "PATIENTS_JOURS" | "EXPOSITION";
 export type Granularite = "JOUR" | "SEMAINE";
-export type FormatExport = "CSV" | "XLSX" | "DOCX" | "PPTX";
+export type FormatExport = "CSV" | "XLSX" | "DOCX" | "PPTX" | "PDF";
 
 /** Formule d'un indicateur (ST-08, règle 1) : cas du programme aux états retenus (aucun : tous) ÷ dénominateur × multiplicateur. */
 export interface Formule {

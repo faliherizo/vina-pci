@@ -1,0 +1,17 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "ecranConsigne": "Registre des cas",
+  "consigneDemonstration": "Joindre l'équipe PCI au poste 1234 avant de confirmer un cas de C. difficile.",
+  "recherche": "registre",
+  "ajout": {
+    "cle": "patients",
+    "ecran": "Patients",
+    "texte": "Vérifier l'identité du patient avec deux identifiants avant toute consultation.",
+    "libelleLien": "Procédure d'identification",
+    "lienInvalide": "http://intranet.exemple.ca/identification",
+    "lienValide": "https://intranet.exemple.ca/identification"
+  },
+  "attendus": {
+    "lienInvalide": "Indiquez une adresse https:// ou un chemin de l'application commençant par /."
+  }
+}

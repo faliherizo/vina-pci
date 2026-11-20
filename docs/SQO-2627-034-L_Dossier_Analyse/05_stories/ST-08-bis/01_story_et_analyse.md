@@ -93,3 +93,23 @@ et non modifiable à un rapport de direction ou à un comité, tout en pouvant e
 - La police Noto Sans n'est pas encore dans `backend/src/main/resources` : une copie existe sur le poste (produit Vina « fleet », mêmes
   fichiers et `OFL.txt`) ; vérifier la version et la licence avant de la verser au dépôt.
 - Le paysage au-delà de 5 colonnes (H-1) est une hypothèse de lisibilité : à valider sur l'export de cas le plus large.
+
+## Bilan ST-08 bis (20 novembre 2026, version de base, ADR 0028 acceptée)
+- `FormatFichier.PDF` et `PdfExportAdaptateur` (stratégie `FormatExport`, aucun gestionnaire modifié — OCP) : rapport tabulaire balisé
+  (PDF/UA visé : catalogue marqué, `/Lang` de la requête, titre affiché, XMP `pdfuaid:part 1`, arbre `Document › H1 › Table › TR ›
+  TH|TD`, `TH` de portée colonne, `Tabs=S`, arbre parent), en-têtes répétés en artefact, pied « Produit le … — Page n de m » en
+  artefact, police Noto Sans 2.015 incorporée en sous-ensemble (texte extractible, accents compris), Lettre portrait jusqu'à 5 colonnes,
+  paysage au-delà.
+- Moteur de mise en page repris du produit Vina « fleet » (même conception, ses tests portés) dans
+  `analytique/infrastructure/export/pdf/` ; `application/pdf` déclaré ; export nominatif et dé-identification inchangés (CA-5).
+- Client : format « PDF (document accessible) » dans les rapports et les exports (fr-CA, en-CA).
+- Écarts assumés : validation veraPDF ou PAC non outillée hors ligne — à faire à la main sur un échantillon avant le dépôt ; courbe
+  épidémique dessinée et logo du tenant : ST-08 bis b ; fuseau de la plateforme (fuseau par tenant non disponible) ; le test E2E vit dans
+  `st08-indicateurs.spec.ts` (réutilise la préparation de ST-08) plutôt que dans une spécification distincte.
+
+| Porte | Résultat |
+|---|---|
+| Backend `verify` | **Vert** : 2 766 tests, 0 échec ; seuils agrégé, par classe et domaine tenus ; OpenAPI régénéré |
+| Frontend `verifier` | **Vert** : 820 tests ; 100 % lignes ; seuils par fichier atteints |
+| E2E `st08-indicateurs`, `ecrans` (quatre largeurs) | **168/168** |
+| Suite E2E complète, PIT, Stryker, JMeter `st08bis` | **Non exécutés** (cadence) |

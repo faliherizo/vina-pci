@@ -36,7 +36,8 @@ public final class AnalytiqueMappeur {
     private static final Map<FormatFichier, String> TYPES = Map.of(FormatFichier.CSV, "text/csv;charset=UTF-8",
             FormatFichier.XLSX, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             FormatFichier.DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            FormatFichier.PPTX, "application/vnd.openxmlformats-officedocument.presentationml.presentation");
+            FormatFichier.PPTX, "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            FormatFichier.PDF, "application/pdf");
 
     private AnalytiqueMappeur() {
     }

@@ -4,7 +4,7 @@
 > définition de « terminé » (CLAUDE.md). Sources du besoin : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md),
 > [exigences fonctionnelles](../02_exigences/01_exigences_fonctionnelles.md), [non fonctionnelles](../02_exigences/02_exigences_non_fonctionnelles.md).
 > Dernière mise à jour : 19 novembre 2026 (addenda 01, grille de conformité, critères d'évaluation, bordereau de prix).
-> Ordre recommandé des stories à faire : ST-08 bis, MT-11, ST-15 (ST-16, ST-07 c et MT-08 c livrées le 20 novembre 2026).
+> Ordre recommandé des stories à faire : MT-11, ST-15 (ST-16, ST-07 c, MT-08 c et ST-08 bis livrées le 20 novembre 2026).
 
 ## 1. Méthode appliquée à chaque story (une à la fois, sans multi-agent)
 
@@ -62,7 +62,7 @@
 | 29 | ST-14 — authentification Active Directory / LDAP, fin de session par inactivité paramétrable, verrouillage | **Livrée** (19 novembre 2026 ; Keycloak fédéré en LDAP, ADR 0026) | B.8.3, B.8.5, B.8.6, B.10.19, critère 6 | [analyse](../reponses/03_analyse_pieces_manquantes.md) |
 | 30 | ST-16 — séjour enrichi (médecin, spécialité, diagnostic, raison d'admission) ; taux par médecin et par période financière | **Livrée** (ST-16 a le 19, ST-16 b le 20 novembre 2026, versions de base ; ST-16 a' et b' reportés : tri par sexe et âge, axe unité, exports ventilés) | B.7.11, A.1.5, A.1.8, A.7.1, A.7.2 | [analyse](../reponses/03_analyse_pieces_manquantes.md) |
 | 31 | ST-15 — réception HL7 par MLLP | À faire | B.7.1 | [analyse](../reponses/03_analyse_pieces_manquantes.md) |
-| 32 | ST-08 bis — export PDF | À faire | B.2.4, critère 6 | [analyse](../reponses/03_analyse_pieces_manquantes.md) |
+| 32 | **ST-08 bis** — export PDF | **Livrée en version de base** (20 novembre 2026 ; PDF balisé PDF/UA visé, ADR 0028 ; validation veraPDF manuelle à faire) | B.2.4, critère 6 | [analyse](../reponses/03_analyse_pieces_manquantes.md) |
 | 33 | MT-11 — aide contextuelle par écran | À faire | B.1.16, critère 5 | [analyse](../reponses/03_analyse_pieces_manquantes.md) |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
 

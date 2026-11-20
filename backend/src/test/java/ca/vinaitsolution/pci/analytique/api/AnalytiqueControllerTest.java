@@ -4,6 +4,9 @@ import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -137,6 +140,20 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
         assertThat(journal()).isZero();
     }
 
+    /** ST-08 bis, CA-5 : sans la permission nominative, la liste des cas en PDF est dé-identifiée et rien n'est consigné. */
+    @Test
+    void doitExporterLaListeDesCasEnPdfDeIdentifiee() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(analyste, EXPORT_CAS, exportCas("pdf", true, "Comité de direction"));
+
+        // Assert
+        byte[] contenu = reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("application/pdf")))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(new String(contenu, 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+        assertThat(textePdf(contenu)).contains("P-").doesNotContain("Tremblay");
+        assertThat(journal()).isZero();
+    }
+
     @Test
     void doitConsignerChaquePatientAvantDeRemettreUnExportNominatif() throws Exception {
         // Act
@@ -164,7 +181,10 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
                 .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("indicateur-sarm-1000-2026-03-01_2026-03-31.docx")));
         lire(analyste, resultat(indicateur).replace("/resultat?", "/resultat/export?") + "&format=pptx")
                 .andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("presentationml")));
-        lire(analyste, resultat(indicateur).replace("/resultat?", "/resultat/export?") + "&format=pdf").andExpect(status().isBadRequest());
+        lire(analyste, resultat(indicateur).replace("/resultat?", "/resultat/export?") + "&format=pdf")
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("application/pdf")))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString(".pdf")));
+        lire(analyste, resultat(indicateur).replace("/resultat?", "/resultat/export?") + "&format=odt").andExpect(status().isBadRequest());
         lire(analyste, resultat(UUID.randomUUID().toString()).replace("/resultat?", "/resultat/export?") + "&format=csv")
                 .andExpect(status().isNotFound());
     }
@@ -304,6 +324,13 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
     private String exportCas(String format, boolean nominatif, String raison) {
         return "{\"programmeId\": \"" + programme + "\", \"debut\": \"2026-03-01\", \"fin\": \"2026-03-31\", \"format\": \"" + format
                 + "\", \"nominatif\": " + nominatif + ", \"motif\": \"" + raison + "\"}";
+    }
+
+    /** Texte extrait d'un PDF, tel qu'un lecteur le copierait. */
+    private static String textePdf(byte[] contenu) throws Exception {
+        try (PDDocument pdf = Loader.loadPDF(contenu)) {
+            return new PDFTextStripper().getText(pdf);
+        }
     }
 
     private long journal() {

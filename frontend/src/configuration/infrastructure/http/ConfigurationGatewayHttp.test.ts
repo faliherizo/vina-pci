@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { ConfigurationGatewayHttp } from "./ConfigurationGatewayHttp";
 
@@ -48,5 +49,46 @@ describe("ConfigurationGatewayHttp", () => {
     expect(http.appels[2]?.corps).toEqual({ code: "iso", libelles: { "fr-CA": "ISO" }, champs: [] });
     expect(http.appels[3]?.corps).toEqual({ champs: [{ code: "delai", libelles: { "fr-CA": "Délai" }, type: "NOMBRE", estObligatoire: false,
       minimum: 0, maximum: "neuf", catalogueId: "k" }] });
+  });
+  it("lit, liste, définit et retire les compléments d'aide, la clé encodée dans le chemin", async () => {
+    // Arrange
+    const complement = { cle: "cas", blocs: { "fr-CA": [{ type: "PARAGRAPHE", texte: "Appelez la PCI." }] } } as const;
+    const http = new ClientHttpFactice({
+      "/api/v1/configuration/aides": () => [complement],
+      "/api/v1/configuration/aides/cas": (corps) => (corps === undefined ? complement : undefined),
+      "/api/v1/configuration/aides/a%2Fb/retrait": () => undefined,
+    });
+    const configuration = new ConfigurationGatewayHttp(http);
+
+    // Act
+    const [lu, liste] = await Promise.all([configuration.lireComplementAide("cas"), configuration.listerComplementsAide(),
+      configuration.definirComplementAide("cas", complement.blocs), configuration.retirerComplementAide("a/b")]);
+
+    // Assert
+    expect(lu).toEqual(complement);
+    expect(liste).toEqual([complement]);
+    expect(http.appels[2]).toEqual({ chemin: "/api/v1/configuration/aides/cas", corps: { blocs: complement.blocs } });
+    expect(http.appels[3]?.chemin).toBe("/api/v1/configuration/aides/a%2Fb/retrait");
+  });
+
+  it("répond « aucun complément » à un 404 : l'aide de l'éditeur suffit", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/configuration/aides/cas": () => { throw new ErreurApi(404, "configuration.aide.introuvable"); } });
+    const configuration = new ConfigurationGatewayHttp(http);
+
+    // Act
+    const lu = await configuration.lireComplementAide("cas");
+
+    // Assert
+    expect(lu).toBeNull();
+  });
+
+  it("propage toute autre erreur de lecture d'un complément", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/configuration/aides/cas": () => { throw new ErreurApi(500, "commun.erreur"); } });
+    const configuration = new ConfigurationGatewayHttp(http);
+
+    // Act & Assert
+    await expect(configuration.lireComplementAide("cas")).rejects.toMatchObject({ statut: 500 });
   });
 });

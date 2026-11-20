@@ -14,6 +14,11 @@ import ca.vinaitsolution.pci.configuration.application.commande.gestionnaire.Red
 import ca.vinaitsolution.pci.configuration.application.requete.gestionnaire.ListerFormulairesGestionnaire;
 import ca.vinaitsolution.pci.configuration.domaine.port.FormulaireRepository;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
+import ca.vinaitsolution.pci.configuration.application.commande.gestionnaire.DefinirComplementAideGestionnaire;
+import ca.vinaitsolution.pci.configuration.application.commande.gestionnaire.RetirerComplementAideGestionnaire;
+import ca.vinaitsolution.pci.configuration.application.requete.gestionnaire.LireComplementAideGestionnaire;
+import ca.vinaitsolution.pci.configuration.application.requete.gestionnaire.ListerComplementsAideGestionnaire;
+import ca.vinaitsolution.pci.configuration.domaine.port.ComplementAideRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -60,5 +65,25 @@ public class ConfigurationModuleConfiguration {
     @Bean
     ListerFormulairesGestionnaire listerFormulairesGestionnaire(FormulaireRepository formulaires) {
         return new ListerFormulairesGestionnaire(formulaires);
+    }
+
+    @Bean
+    DefinirComplementAideGestionnaire definirComplementAideGestionnaire(ComplementAideRepository complements) {
+        return new DefinirComplementAideGestionnaire(complements);
+    }
+
+    @Bean
+    RetirerComplementAideGestionnaire retirerComplementAideGestionnaire(ComplementAideRepository complements) {
+        return new RetirerComplementAideGestionnaire(complements);
+    }
+
+    @Bean
+    LireComplementAideGestionnaire lireComplementAideGestionnaire(ComplementAideRepository complements) {
+        return new LireComplementAideGestionnaire(complements);
+    }
+
+    @Bean
+    ListerComplementsAideGestionnaire listerComplementsAideGestionnaire(ComplementAideRepository complements) {
+        return new ListerComplementsAideGestionnaire(complements);
     }
 }

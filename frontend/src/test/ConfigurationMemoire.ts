@@ -1,5 +1,7 @@
 import type { ConfigurationGateway } from "../configuration/application/port/ConfigurationGateway";
 import type { CatalogueTenant, ChampSaisi, Formulaire, NouveauFormulaire } from "../configuration/domaine/modele/Formulaire";
+import type { BlocAide, ComplementAide } from "../configuration/domaine/modele/Aide";
+import { estLienSur } from "../configuration/domaine/regle/aide";
 import type { Session, TableauDeBord } from "../configuration/domaine/modele/Session";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
@@ -19,6 +21,7 @@ export class ConfigurationMemoire implements ConfigurationGateway {
   publicationRefusee = false;
   private compteur = 0;
   retenus: readonly string[] | null = null;
+  complements: ComplementAide[] = [];
 
   lireSession(): Promise<Session> {
     return Promise.resolve({ sujet: "moi", permissions: this.permissions, indicateurs: this.retenus ?? INDICATEURS });
@@ -71,6 +74,30 @@ export class ConfigurationMemoire implements ConfigurationGateway {
 
   listerCatalogues(): Promise<readonly CatalogueTenant[]> {
     return Promise.resolve(this.catalogues);
+  }
+
+  lireComplementAide(cle: string): Promise<ComplementAide | null> {
+    return Promise.resolve(this.complements.find((complement) => complement.cle === cle) ?? null);
+  }
+
+  listerComplementsAide(): Promise<readonly ComplementAide[]> {
+    return Promise.resolve([...this.complements].sort((a, b) => a.cle.localeCompare(b.cle)));
+  }
+
+  /** Mêmes refus que l'API : fr-CA requis, lien sûr (premier bloc fautif désigné). */
+  definirComplementAide(cle: string, blocs: Readonly<Record<string, readonly BlocAide[]>>): Promise<void> {
+    if ((blocs["fr-CA"] ?? []).length === 0) return refus("blocs.fr-CA", "configuration.aide.francais-requis");
+    for (const [langue, liste] of Object.entries(blocs)) {
+      const fautif = liste.findIndex((bloc) => bloc.type === "LIEN" && !estLienSur(bloc.adresse));
+      if (fautif >= 0) return refus(`blocs.${langue}[${String(fautif)}].adresse`, "configuration.aide.lien-invalide");
+    }
+    this.complements = [...this.complements.filter((complement) => complement.cle !== cle), { cle, blocs }];
+    return Promise.resolve();
+  }
+
+  retirerComplementAide(cle: string): Promise<void> {
+    this.complements = this.complements.filter((complement) => complement.cle !== cle);
+    return Promise.resolve();
   }
 }
 

@@ -25,6 +25,16 @@ public class TraductionExportAdaptateur {
         return tableau.entetes().stream().map(this::traduire).toList();
     }
 
+    /** Message du serveur dans la langue de la requête ; sans argument, le modèle est rendu tel quel (ex. « Page {0} de {1} »). */
+    public String message(String code, Object... arguments) {
+        return messages.getMessage(code, arguments.length == 0 ? null : arguments, code, LocaleContextHolder.getLocale());
+    }
+
+    /** Langue de la requête en étiquette BCP 47 (ex. fr-CA). */
+    public String langue() {
+        return LocaleContextHolder.getLocale().toLanguageTag();
+    }
+
     private String traduire(String code) {
         return messages.getMessage(code, null, code, LocaleContextHolder.getLocale());
     }

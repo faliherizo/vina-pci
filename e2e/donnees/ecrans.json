@@ -178,7 +178,18 @@
     {
       "nom": "Connexion",
       "chemin": "/connexion",
-      "titre": "Connexion"
+      "titre": "Connexion",
+      "aide": false
+    },
+    {
+      "nom": "Aide",
+      "chemin": "/aide",
+      "titre": "Aide"
+    },
+    {
+      "nom": "Aides de l'organisation",
+      "chemin": "/administration/aides",
+      "titre": "Aides de l'organisation"
     }
   ]
 }

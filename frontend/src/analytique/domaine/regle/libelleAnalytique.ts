@@ -2,7 +2,7 @@ import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import type { AxeVentilation, Exercice, InstallationAnalytique, StrategiePeriodes, ValeurAnalytique } from "../modele/Analytique";
 
 /** Formats d'export proposés (règle 3), dans l'ordre de la maquette UI-12. */
-export const FORMATS_EXPORT = ["XLSX", "CSV", "DOCX", "PPTX"] as const;
+export const FORMATS_EXPORT = ["XLSX", "CSV", "DOCX", "PPTX", "PDF"] as const;
 
 /** « CODE — libellé » d'une valeur du tenant ; l'identifiant brut si la valeur n'est plus listée. */
 export function libelleValeur(valeurs: readonly ValeurAnalytique[], id: string, langue: string): string {
