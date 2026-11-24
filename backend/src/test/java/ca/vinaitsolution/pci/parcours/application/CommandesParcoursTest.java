@@ -5,6 +5,8 @@ import ca.vinaitsolution.pci.parcours.application.critere.CriteresSejours;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.parcours.application.port.SejourLecture;
 import ca.vinaitsolution.pci.patient.doublure.CataloguesPatientFixes;
+import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import ca.vinaitsolution.pci.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.TraductionCliniqueGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
@@ -24,6 +26,7 @@ import ca.vinaitsolution.pci.parcours.application.vue.SejourVue;
 import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
 import ca.vinaitsolution.pci.parcours.domaine.evenement.MouvementEnregistre;
 import ca.vinaitsolution.pci.parcours.domaine.exception.SejourIntrouvable;
+import ca.vinaitsolution.pci.parcours.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.Mouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.PatientRef;
@@ -150,7 +153,7 @@ class CommandesParcoursTest {
     void doitListerTousLesSejoursPourUnePorteeSurToutLeTenant() {
         // Arrange
         ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire(lecture(List.of(vue(HULL), vue(GATINEAU))),
-                permission -> Optional.empty(), TRADUCTION);
+                permission -> Optional.empty(), TRADUCTION, patientsConnus(patient));
 
         // Act
         List<SejourVue> visibles = liste.traiter(new ListerSejoursRequete(locataire, new PatientRef(UUID.fromString(patient))));
@@ -163,13 +166,44 @@ class CommandesParcoursTest {
     void doitNeListerQueLesSejoursDesInstallationsDeLaPortee() {
         // Arrange
         ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire(lecture(List.of(vue(HULL), vue(GATINEAU))),
-                permission -> Optional.of(Set.of(GATINEAU)), TRADUCTION);
+                permission -> Optional.of(Set.of(GATINEAU)), TRADUCTION, patientsConnus(patient));
 
         // Act
         List<SejourVue> visibles = liste.traiter(new ListerSejoursRequete(locataire, new PatientRef(UUID.fromString(patient))));
 
         // Assert
         assertThat(visibles).extracting(SejourVue::installationId).containsExactly(GATINEAU);
+    }
+
+    @Test
+    void doitRefuserLesSejoursDUnPatientInconnuDuTenant() {
+        // Arrange
+        ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire(lecture(List.of(vue(HULL))), permission -> Optional.empty(),
+                TRADUCTION, patientsConnus(patient));
+        ListerSejoursRequete requete = new ListerSejoursRequete(locataire, new PatientRef(UUID.randomUUID()));
+
+        // Act & Assert
+        assertThatExceptionOfType(PatientInconnu.class).isThrownBy(() -> liste.traiter(requete));
+    }
+
+    /** Répertoire des patients réduit à l'existence : seuls les patients donnés sont connus du tenant. */
+    private static RepertoirePatients patientsConnus(String... connus) {
+        return new RepertoirePatients() {
+            @Override
+            public List<String> rapprocher(LocataireId tenant, String codeType, String valeur) {
+                return List.of();
+            }
+
+            @Override
+            public String inscrire(LocataireId tenant, PatientSourceVue source) {
+                throw new UnsupportedOperationException("inscription non sollicitée");
+            }
+
+            @Override
+            public boolean existe(LocataireId tenant, String patientId) {
+                return List.of(connus).contains(patientId);
+            }
+        };
     }
 
     /** Lecture fixe des séjours d'un patient ; la liste d'une installation n'est pas sollicitée ici. */

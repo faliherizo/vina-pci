@@ -16,7 +16,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.ErrorResponse;
@@ -86,6 +88,15 @@ public class TraitementErreursController {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ProblemDetail> requeteIllisible(HttpMessageNotReadableException exception,
                                                    HttpServletResponse reponse) {
+        return traducteur.probleme(HttpStatus.BAD_REQUEST, Erreur.simple(REQUETE_ILLISIBLE), contexte(reponse));
+    }
+
+    /**
+     * Chaîne de requête mal formée (ex. paramètre sans nom « ?=x ») refusée par Tomcat, ou requête piégée refusée par le pare-feu
+     * (ex. caractère nul dans un paramètre) : 400, pas 500.
+     */
+    @ExceptionHandler({InvalidParameterException.class, RequestRejectedException.class})
+    ResponseEntity<ProblemDetail> parametresIllisibles(RuntimeException exception, HttpServletResponse reponse) {
         return traducteur.probleme(HttpStatus.BAD_REQUEST, Erreur.simple(REQUETE_ILLISIBLE), contexte(reponse));
     }
 

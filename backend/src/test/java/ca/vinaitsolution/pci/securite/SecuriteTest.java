@@ -35,6 +35,20 @@ class SecuriteTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitIsolerChaqueReponseParOrigine() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get(PATIENT));
+
+        // Assert
+        reponse.andExpect(header().string("Cross-Origin-Opener-Policy", "same-origin"))
+                .andExpect(header().string("Cross-Origin-Resource-Policy", "same-origin"))
+                .andExpect(header().string("Cross-Origin-Embedder-Policy", "require-corp"))
+                .andExpect(header().string("Permissions-Policy", startsWith("accelerometer=()")))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+    }
+
+    @Test
     void doitRejeterUnJetonSansTenant() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(get(PATIENT).header(HttpHeaders.AUTHORIZATION,
@@ -42,6 +56,16 @@ class SecuriteTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void doitRejeterUnJetonSansSujet() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get(PATIENT).header(HttpHeaders.AUTHORIZATION,
+                Jetons.porteurSansSujet(UUID.randomUUID(), "patient.lire")));
+
+        // Assert
+        reponse.andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("commun.securite.non-authentifie"));
     }
 
     @Test
@@ -70,6 +94,26 @@ class SecuriteTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("id"));
+    }
+
+    @Test
+    void doitRefuserUnCaractereNulDansUnTexteSansErreurServeur() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(post("/api/v1/patients").header(HttpHeaders.AUTHORIZATION, lecteur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"nom\": \"Trem\\u0000blay\", \"prenom\": \"Jeanne\", \"dateNaissance\": \"1985-04-12\"}"));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("commun.requete.illisible"));
+    }
+
+    @Test
+    void doitRefuserUnCaractereNulDansUnParametreSansErreurServeur() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/audit/consultations").param("acteur", "Trem\u0000blay")
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(UUID.randomUUID(), "audit.consultations.lire")));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("commun.requete.illisible"));
     }
 
     @Test

@@ -29,6 +29,8 @@ En cas de doute, **l'appel d'offres fait foi sur le besoin** (références `DV-p
 - `e2e/` — Playwright, projet séparé ; données de test en JSON (`e2e/donnees/*.json`) validées par `e2e/src/donnees.ts`.
 - `docker-compose.yml` — PostgreSQL local ; `docker/postgres/initdb` crée le rôle applicatif soumis à la RLS.
 - `perf/` — projet JMeter à créer (story PERF-01).
+- `pentest/` — tests de pénétration de la pile locale (chaque route de l'OpenAPI, client, MLLP) ; synthèse dans
+  [docs/securite/rapport-tests-penetration.md](docs/securite/rapport-tests-penetration.md).
 
 ## Commandes
 
@@ -51,6 +53,7 @@ docker compose --profile e2e run --rm e2e                       # E2E contre la 
 docker exec pci-postgres dropdb -U pci_proprietaire --if-exists pci_e2e && docker exec pci-postgres createdb -U pci_proprietaire pci_e2e
 PCI_BASE=pci_e2e docker compose --profile e2e run --rm e2e     # E2E sur une base neuve (PCI_BASE à exporter pour toute la séquence)
 PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm perf mt04 10 120   # tir JMeter
+cd pentest && npm test && npm run zap && npm run trivy           # tests de pénétration de la pile locale (jamais un environnement client)
 ```
 
 - Liquibase : un changelog par module (`backend/src/main/resources/db/changelog/<module>/`), changeset publié jamais modifié,

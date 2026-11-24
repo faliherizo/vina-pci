@@ -161,6 +161,18 @@ class SejoursControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitTaireLesSejoursDUnPatientDUnAutreTenant() throws Exception {
+        // Arrange
+        String patientAilleurs = patient("V-1001");
+
+        // Act
+        ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), "parcours.lire"), "/api/v1/patients/" + patientAilleurs + "/sejours");
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("parcours.patient-introuvable"));
+    }
+
+    @Test
     void doitNeRienMontrerAUnAutreTenant() throws Exception {
         // Act
         ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), "parcours.lire"), LISTE + "?installationId=" + installation

@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurSujet;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurEmetteurs;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurLocataire;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurLocataireActif;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurSujet;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,7 +36,7 @@ public class ConfigurationJetonDeveloppement {
                 .withSecretKey(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"))
                 .build();
         decodeur.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(),
-                new ValidateurLocataire(), new ValidateurLocataireActif(registre)));
+                new ValidateurSujet(DecodeurSujet.SUB), new ValidateurLocataire(), new ValidateurLocataireActif(registre)));
         if (!fournisseur.estConfigure()) {
             return decodeur;
         }
@@ -46,7 +47,8 @@ public class ConfigurationJetonDeveloppement {
     private static JwtDecoder royaume(ProprietesFournisseurOidc fournisseur, RegistreLocataires registre) {
         NimbusJwtDecoder decodeur = NimbusJwtDecoder.withJwkSetUri(fournisseur.clesPubliques()).build();
         decodeur.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(),
-                new ValidateurEmetteurs(fournisseur.ensembleEmetteurs()), new ValidateurLocataire(), new ValidateurLocataireActif(registre)));
+                new ValidateurEmetteurs(fournisseur.ensembleEmetteurs()), new ValidateurSujet(fournisseur.revendicationSujet()),
+                new ValidateurLocataire(), new ValidateurLocataireActif(registre)));
         return new DecodeurSujet(decodeur, fournisseur.revendicationSujet());
     }
 }

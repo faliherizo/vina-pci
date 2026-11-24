@@ -1,11 +1,13 @@
 package ca.vinaitsolution.pci.commun.api.controller;
 
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.StaticMessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.web.firewall.RequestRejectedException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,5 +29,34 @@ class TraitementErreursControllerTest {
         assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.erreur-interne");
         assertThat(probleme.getBody().getDetail()).isNull();
         assertThat(probleme.getBody().getInstance()).hasToString("urn:pci:requete:correlation-0001");
+    }
+
+    @Test
+    void doitRefuserUneChaineDeRequeteMalFormeeSansErreurInterne() {
+        // Arrange
+        TraitementErreursController controleur = new TraitementErreursController(new StaticMessageSource());
+        MockHttpServletResponse reponse = new MockHttpServletResponse();
+
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur.parametresIllisibles(
+                new InvalidParameterException("Invalid chunk starting at byte [0] with a value of [=] ignored"), reponse);
+
+        // Assert
+        assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.requete.illisible");
+    }
+
+    @Test
+    void doitRefuserUneRequetePiegeeRejeteeParLePareFeuSansErreurInterne() {
+        // Arrange
+        TraitementErreursController controleur = new TraitementErreursController(new StaticMessageSource());
+        MockHttpServletResponse reponse = new MockHttpServletResponse();
+
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur.parametresIllisibles(new RequestRejectedException("caractère nul"), reponse);
+
+        // Assert
+        assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.requete.illisible");
     }
 }
