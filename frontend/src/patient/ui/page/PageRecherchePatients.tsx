@@ -6,6 +6,7 @@ import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useRecherchePatients } from "../../application/cas-utilisation/useRecherchePatients";
 import type { CriteresRecherche } from "../../domaine/modele/Patient";
 import { LONGUEUR_MINIMALE_NOM } from "../../domaine/regle/estRechercheValide";
+import { RechercheParIdentifiant } from "../composant/RechercheParIdentifiant";
 import { TableauPatients } from "../composant/TableauPatients";
 
 function criteresDe(parametres: URLSearchParams): CriteresRecherche {
@@ -16,7 +17,10 @@ function texte(valeur: FormDataEntryValue | null): string {
   return typeof valeur === "string" ? valeur : "";
 }
 
-/** Recherche de patients (UI-31) : critères et page dans l'URL (normes §5), résultats paginés côté serveur. */
+/**
+ * Recherche de patients (UI-31) : critères nominatifs et page dans l'URL (normes §5), résultats paginés côté serveur ; la recherche par
+ * identifiant (EF-025) garde sa valeur hors de l'URL.
+ */
 export function PageRecherchePatients() {
   const { t } = useTranslation();
   const [parametres, setParametres] = useSearchParams();
@@ -50,6 +54,7 @@ export function PageRecherchePatients() {
           <Pagination page={resultats.data.page} totalPages={resultats.data.totalPages} onChanger={changerPage} />
         </>
       )}
+      <RechercheParIdentifiant />
     </main>
   );
 }

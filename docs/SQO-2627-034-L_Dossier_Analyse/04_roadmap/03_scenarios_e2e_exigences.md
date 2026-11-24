@@ -1,5 +1,10 @@
 # Scénarios de bout en bout par exigence fonctionnelle
 
+> **Remplacé (20 novembre 2026)** par l'[inventaire complet des scénarios par exigence](04_scenarios_exigences/README.md) : toutes
+> les grilles (A, B, EF/EFT, ENF), avec les scénarios BDD du backend (`backend/src/bdd`). Cette matrice reste la référence des
+> spécifications E2E ; ses écarts ont été traités ainsi : EFT-006 automatisé (`eft006-multi-tenant`), EF-017 prouvé en BDD
+> (`07-droits-securite`, portée d'installation).
+
 > Une ligne par scénario, rattachée à une exigence du client ([exigences fonctionnelles](../02_exigences/01_exigences_fonctionnelles.md),
 > issues du [Devis](../00_sources/01_devis_technique.md)). Chaque scénario automatisé nomme sa spécification Playwright
 > (`e2e/tests/`) et son jeu de données JSON (`e2e/donnees/`, validé au chargement par `e2e/src/donnees.ts`) : aucun littéral métier
@@ -65,7 +70,7 @@ toutes les spécifications : en fin de semaine ou de nuit (cadence du dépôt).
 | Exigence | Scénario | Spécification · données | Statut |
 |---|---|---|---|
 | **EF-020 / EF-025** Recherche et chronologie | Un patient · recherche par **nom et date de naissance** dans l'écran · il est trouvé ; une autre date de naissance l'exclut. | `ef020-recherche` · `ef020-recherche.json` | 🆕 |
-| EF-025 | Un patient · recherche par **valeur exacte d'identifiant** (corps de la requête, jamais l'URL) · trouvé ; une valeur voisine ne trouve personne. | `ef020-recherche` (API) | 🆕 ◐ pas de champ identifiant dans l'écran de recherche |
+| EF-025 | Un patient · recherche par **valeur exacte d'identifiant** (corps de la requête, jamais l'URL) · trouvé ; une valeur voisine ne trouve personne. | `ef025-recherche-identifiant` (écran) | ✅ |
 | EF-020 | Chronologie régionale : séjours de deux installations dans la même fiche. | `st04-parcours` | ✅ |
 | **EF-023** Fiche patient | Fiche avec nom, prénom, date de naissance et identifiants. | `st13-identifiants` · `st13-patients.json` | ✅ |
 | EF-023 | Champs configurables activés par le tenant (sexe, langue, décès). | — | ◐ non livrés (Q-13) |
@@ -82,7 +87,7 @@ toutes les spécifications : en fin de semaine ou de nuit (cadence du dépôt).
 | **EF-015** Interface conviviale | Pour **chaque écran** de `ecrans.json` · ouvert à chaque largeur · titre visible, axe-core à 0, aucun débordement, cibles ≥ 44 px. | `ecrans` · `ecrans.json` | ✅ |
 | EF-015 | Aucune page sans session ; reconnexion par profil ; déconnexion. | `mt02ter-connexion` · `mt02ter-connexion.json` | ✅ |
 | **EF-017** Consultation régionale autorisée | Fiche réunissant les séjours de plusieurs installations ; données d'un autre tenant introuvables. | `st04-parcours`, `st13-identifiants` | ✅ |
-| EF-017 | Utilisateur limité à une installation. | — | ➖ intégration (MT-07 CA-2) ; ◐ pas de scénario E2E |
+| EF-017 | Utilisateur limité à une installation. | BDD `07-droits-securite` ; E2E `ef017-portee-installation` | ✅ |
 | **EF-018** Historique et traçabilité | Journal de configuration (domaine, objet, version), chaîne intègre, export CSV ; transfert annulé gardé ; version du cas ; dossier de preuves (consultations, isolement). | `mt05-journal`, `st04-parcours`, `st02-cas`, `mt09c-preuves` | ✅ |
 
 ## 7. Exigences transverses multi-tenant
@@ -94,7 +99,7 @@ toutes les spécifications : en fin de semaine ou de nuit (cadence du dépôt).
 | **EFT-003** Console d'administration du tenant | Catalogues, règles, tableaux de bord, formulaires, rôles, notifications, rétention, transmissions paramétrés dans l'interface. | `mt04`, `st03`, `mt06`, `mt06b`, `mt07`, `mt08`, `mt08b-retention`, `st07a` | ✅ |
 | **EFT-004** Configuration versionnée, auditée, approuvée | Publication par une autre personne ; version au journal ; chaîne vérifiée. | `st03-surveillance`, `mt05-journal`, `mt06b-formulaires` | ✅ |
 | **EFT-005** Appliquée sans redéploiement | Définition publiée → effective sur le résultat suivant ; déclencheur désigné → effectif à la décision suivante. | `st03-surveillance`, `st07a-transmissions` | ✅ |
-| **EFT-006** Utilisateur dans plusieurs tenants | Le même sujet connecté à l'organisation de démonstration puis à l'organisation voisine ne voit que les données de chacune. | — | ◐ profils de connexion livrés (MT-02 ter), scénario à automatiser |
+| **EFT-006** Utilisateur dans plusieurs tenants | Le même sujet connecté à l'organisation de démonstration puis à l'organisation voisine ne voit que les données de chacune. | `eft006-multi-tenant` · `eft006-multi-tenant.json` ; BDD `08-configuration-multitenant` | ✅ |
 | **EFT-007** Traitements asynchrones dans le contexte du tenant | Notification préparée par le traitement planifié ; transmission distribuée ; export complet téléchargé. | `mt08-notifications`, `st07a-transmissions`, `mt09-export` | ✅ |
 | **EFT-008** Console opérateur séparée | Tenant inscrit, suspendu, détruit après approbation d'une autre personne ; aucun accès clinique. | `mt01bis-console`, `mt09b-destruction` | ✅ |
 
@@ -102,9 +107,9 @@ toutes les spécifications : en fin de semaine ou de nuit (cadence du dépôt).
 
 | Écart | Exigence | Suite proposée |
 |---|---|---|
-| Recherche par identifiant absente de l'écran (API seulement) | EF-025 | Ajouter un champ « type + valeur » au formulaire de recherche (valeur dans le corps de la requête) |
+| ~~Recherche par identifiant absente de l'écran~~ | EF-025 | Livrée le 22 novembre 2026 : zone « Recherche par identifiant » de l'écran UI-31 ; E2E `ef025-recherche-identifiant` |
 | Ventilation par unité de soins | EF-007 | Porter l'unité sur le cas (ST-06) |
 | Champs patient configurables | EF-023 | Après réponse à Q-13 |
 | Scénario multi-tenant d'un même utilisateur | EFT-006 | Spécification `eft006-multi-tenant` avec les profils de connexion de démonstration |
-| Scénario d'utilisateur limité à une installation | EF-017 | Spécification E2E (portée d'installation déjà couverte en intégration) |
+| ~~Scénario d'utilisateur limité à une installation~~ | EF-017 | Automatisé le 22 novembre 2026 : E2E `ef017-portee-installation` |
 | Interfaces GIC, Renal insight, eClinibase, ERDV, Radimage ; SI-SPIN / ESV2 ; migration | EF-003, EF-010 à EF-013 | Bloqués par Q-04, Q-05, Q-07 |

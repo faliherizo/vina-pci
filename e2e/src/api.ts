@@ -326,3 +326,47 @@ export function deciderCas(api: APIRequestContext, tenant: string, cas: string, 
   });
 }
 
+
+/** Rôle du tenant créé par l'API (Arrange, EF-017) ; rend son identifiant. */
+export function creerRole(api: APIRequestContext, tenant: string, role: { readonly code: string; readonly nom: string;
+  readonly permissions: readonly string[] }): Promise<string> {
+  return creer(api, tenant, "/api/v1/acces/roles", role);
+}
+
+/** Utilisateur inscrit au tenant par l'API (Arrange, EF-017) ; rend son identifiant. */
+export function inscrireUtilisateur(api: APIRequestContext, tenant: string, utilisateur: { readonly sujet: string; readonly nomAffiche: string }):
+Promise<string> {
+  return creer(api, tenant, "/api/v1/acces/utilisateurs", utilisateur);
+}
+
+/** Attribution d'un rôle, limitée à une installation quand `installationId` est donné (MT-07 CA-2, EF-017). */
+export function attribuerRole(api: APIRequestContext, tenant: string, utilisateur: string,
+  attribution: { readonly roleId: string; readonly installationId?: string }): Promise<string> {
+  return creer(api, tenant, `/api/v1/acces/utilisateurs/${utilisateur}/attributions`, attribution);
+}
+
+/** Définition de surveillance demandée : code fixe, programme, organisme, spécimen et délai nosocomial (heures). */
+export interface DefinitionDemandee {
+  readonly code: string; readonly libelle: string; readonly programmeId: string; readonly organismeId: string;
+  readonly specimenId: string; readonly heures: number;
+}
+
+/**
+ * Définition fixe du tenant (ST-03) : rédigée par l'administratrice, publiée en vigueur depuis 2020 par l'approbateur au premier tir,
+ * réutilisée ensuite ; rend son identifiant.
+ */
+export async function definitionFixe(api: APIRequestContext, tenant: string, definition: DefinitionDemandee, approbateur: string):
+Promise<string> {
+  const existante = await definitionDuCode(api, tenant, definition.code);
+  if (existante !== undefined) return existante;
+  const id = await creer(api, tenant, "/api/v1/surveillance/definitions",
+    { code: definition.code, libelles: { "fr-CA": definition.libelle }, programmeId: definition.programmeId });
+  const version = await api.post(`${ADRESSE_API}/api/v1/surveillance/definitions/${id}/versions`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { criteres: [{ type: "ORGANISME", valeurs: [definition.organismeId] },
+      { type: "SPECIMEN", valeurs: [definition.specimenId] }, { type: "DELAI_ADMISSION", heures: definition.heures }] },
+  });
+  if (version.status() !== 200) throw new Error(`Version refusée : ${String(version.status())} ${await version.text()}`);
+  const publication = await publierDefinition(api, jetonSujet(tenant, approbateur), id, "2020-01-01");
+  if (publication.status() !== 200) throw new Error(`Publication refusée : ${String(publication.status())} ${await publication.text()}`);
+  return id;
+}

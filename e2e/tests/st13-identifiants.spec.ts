@@ -15,7 +15,7 @@ test.describe("ST-13 — identifiants patient", () => {
       const valeur = patient.valeurs[0] ?? "";
       await page.goto("/patients");
       await page.getByLabel("Nom (début)").fill(patient.nom);
-      await page.getByRole("button", { name: "Rechercher" }).click();
+      await page.getByRole("button", { name: "Rechercher", exact: true }).click();
 
       // Act
       await page.getByRole("link", { name: patient.nom }).click();

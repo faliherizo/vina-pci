@@ -1,0 +1,45 @@
+{
+  "_description": "EF-017 — une conseillère dont le rôle ne vaut que pour une installation ne voit que les cas de cette installation. Installations fixes du tenant de démonstration, patient et utilisatrice fictifs uniques par tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installations": {
+    "hull": {
+      "code": "E2E-PRT-HUL",
+      "nom": "Hôpital de Hull (E2E, portée)"
+    },
+    "gatineau": {
+      "code": "E2E-PRT-GAT",
+      "nom": "Hôpital de Gatineau (E2E, portée)"
+    }
+  },
+  "patient": {
+    "cas": "patient porteur d'un cas dans chaque installation (EF-017)",
+    "gabaritNom": "Portee",
+    "prenom": "Céline",
+    "dateNaissance": "1972-09-03",
+    "identifiants": [
+      {
+        "codeType": "NAM",
+        "libelle": "Numéro d'assurance maladie",
+        "gabaritValeur": "PORT########",
+        "visibles": 3
+      }
+    ]
+  },
+  "role": {
+    "gabaritCode": "e2e-conseillere-######",
+    "nom": "Conseillère PCI (lecture des cas, E2E)",
+    "permissions": [
+      "surveillance.lire",
+      "patient.lire",
+      "organisation.lire"
+    ]
+  },
+  "utilisatrice": {
+    "gabaritSujet": "e2e-limitee-######",
+    "nomAffiche": "Conseillère limitée (E2E)"
+  },
+  "debutCas": "2026-11-01",
+  "attendus": {
+    "tableau": "Cas de surveillance"
+  }
+}

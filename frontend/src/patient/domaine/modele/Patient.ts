@@ -66,3 +66,15 @@ export interface CriteresRecherche {
   readonly dateNaissance: string;
   readonly page: number;
 }
+
+/** Identifiant recherché par valeur exacte (EF-025) : transmis dans le corps de la requête, jamais dans l'URL ni dans un cache. */
+export interface IdentifiantRecherche {
+  readonly codeType: string;
+  readonly valeur: string;
+}
+
+/** Type d'identifiant actif du tenant, proposé à la recherche par valeur exacte (EF-025). */
+export interface TypeRecherchable {
+  readonly code: string;
+  readonly libelles: Readonly<Record<string, string>>;
+}

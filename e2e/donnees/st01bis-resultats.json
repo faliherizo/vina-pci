@@ -70,5 +70,9 @@
       "libelle": "Féminin",
       "codeSource": "F"
     }
-  }
+  },
+  "codesObservationOrganisme": [
+    "11475-1",
+    "94500-6"
+  ]
 }

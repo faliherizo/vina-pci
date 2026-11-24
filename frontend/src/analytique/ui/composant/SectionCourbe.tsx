@@ -1,48 +1,63 @@
-import { useState, type SyntheticEvent } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
-import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
 import { useCourbe } from "../../application/cas-utilisation/useLecturesAnalytique";
-import type { DemandeCourbe, InstallationAnalytique, ParametresAnalytique } from "../../domaine/modele/Analytique";
+import type { Courbe, DemandeCourbe, InstallationAnalytique, ParametresAnalytique } from "../../domaine/modele/Analytique";
+import { comparerCourbes } from "../../domaine/regle/comparerCourbes";
 import { libelleValeur } from "../../domaine/regle/libelleAnalytique";
 import { CourbeAnalytique } from "./CourbeAnalytique";
+import { FormulaireCourbe, type DemandeComparee } from "./FormulaireCourbe";
+import { TableauComparaison } from "./TableauComparaison";
 
 interface Proprietes {
   readonly installations: readonly InstallationAnalytique[];
   readonly parametres: ParametresAnalytique;
 }
 
-/** Courbe épidémique d'un programme sur une installation ou toute la portée (CA-4), par jour ou par semaine. */
+/** Même période, même installation et même pas que la courbe demandée, pour le programme comparé ; aucune sans programme comparé. */
+function demandeComparee(demande: DemandeComparee | null): DemandeCourbe | null {
+  if (demande === null || demande.programmeCompareId === "") return null;
+  return { ...demande.courbe, programmeId: demande.programmeCompareId };
+}
+
+interface ProprietesResultats {
+  readonly courbe: Courbe | undefined;
+  readonly comparee: Courbe | undefined;
+  readonly installations: readonly InstallationAnalytique[];
+  readonly libelle: (programme: string) => string;
+}
+
+function ResultatsCourbe({ courbe, comparee, installations, libelle }: ProprietesResultats) {
+  if (courbe === undefined) return null;
+  return (
+    <>
+      <CourbeAnalytique courbe={courbe} installations={installations} />
+      {comparee !== undefined && (
+        <TableauComparaison points={comparerCourbes(courbe, comparee)} granularite={courbe.granularite}
+          programme={libelle(courbe.programmeId)} programmeCompare={libelle(comparee.programmeId)} />
+      )}
+    </>
+  );
+}
+
+/**
+ * Courbe épidémique d'un programme sur une installation ou toute la portée (CA-4), par jour ou par semaine, et sa comparaison
+ * facultative à la courbe d'un second programme sur la même période (A.7.4).
+ */
 export function SectionCourbe({ installations, parametres }: Proprietes) {
   const { t, i18n } = useTranslation();
-  const [demande, setDemande] = useState<DemandeCourbe | null>(null);
-  const courbe = useCourbe(demande);
-  const soumettre = (evenement: SyntheticEvent<HTMLFormElement>) => {
-    evenement.preventDefault();
-    const donnees = new FormData(evenement.currentTarget);
-    setDemande({ programmeId: valeurDuChamp(donnees, "programmeId"), installationId: valeurDuChamp(donnees, "installationId"),
-      debut: valeurDuChamp(donnees, "debut"), fin: valeurDuChamp(donnees, "fin"), granularite: valeurDuChamp(donnees, "granularite") });
-  };
+  const [demande, setDemande] = useState<DemandeComparee | null>(null);
+  const courbe = useCourbe(demande?.courbe ?? null);
+  const comparee = useCourbe(demandeComparee(demande));
+  const erreur = courbe.error ?? comparee.error;
   return (
     <section aria-labelledby="titre-courbe">
       <h2 id="titre-courbe">{t("analytique.rapports.courbe")}</h2>
-      <form onSubmit={soumettre} noValidate aria-label={t("analytique.rapports.courbe")}>
-        <ChampSelection libelle={t("analytique.formule.programme")} nom="programmeId" optionVide={t("analytique.choisir")}
-          options={parametres.programmes.map((valeur) => ({ valeur: valeur.id, libelle: libelleValeur(parametres.programmes, valeur.id,
-            i18n.language) }))} erreur={courbe.error} />
-        <ChampSelection libelle={t("analytique.champ.installation")} nom="installationId" optionVide={t("analytique.toutePortee")}
-          options={installations.map((installation) => ({ valeur: installation.id, libelle: `${installation.code} — ${installation.nom}` }))}
-          erreur={courbe.error} />
-        <ChampFormulaire libelle={t("analytique.champ.debut")} nom="debut" type="date" erreur={courbe.error} />
-        <ChampFormulaire libelle={t("analytique.champ.fin")} nom="fin" type="date" erreur={courbe.error} />
-        <ChampSelection libelle={t("analytique.courbe.granularite")} nom="granularite" erreur={courbe.error}
-          options={[{ valeur: "JOUR", libelle: t("analytique.courbe.pas.JOUR") }, { valeur: "SEMAINE", libelle: t("analytique.courbe.pas.SEMAINE") }]} />
-        <button type="submit">{t("analytique.rapports.tracer")}</button>
-      </form>
-      {courbe.isError && <AlerteErreur erreur={courbe.error} />}
-      {courbe.isFetching && <p role="status">{t("commun.chargement")}</p>}
-      {courbe.data !== undefined && <CourbeAnalytique courbe={courbe.data} installations={installations} />}
+      <FormulaireCourbe installations={installations} parametres={parametres} erreur={courbe.error} onTracer={setDemande} />
+      {erreur !== null && <AlerteErreur erreur={erreur} />}
+      {(courbe.isFetching || comparee.isFetching) && <p role="status">{t("commun.chargement")}</p>}
+      <ResultatsCourbe courbe={courbe.data} comparee={comparee.data} installations={installations}
+        libelle={(programme) => libelleValeur(parametres.programmes, programme, i18n.language)} />
     </section>
   );
 }

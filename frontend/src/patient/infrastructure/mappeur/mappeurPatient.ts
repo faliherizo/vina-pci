@@ -1,5 +1,5 @@
 import type {
-  CriteresRecherche, EtatIdentite, FichePatient, PagePatients, ParametresPatient, PatientResume,
+  CriteresRecherche, EtatIdentite, FichePatient, IdentifiantRecherche, PagePatients, ParametresPatient, PatientResume,
 } from "../../domaine/modele/Patient";
 import type { PagePatientsDto, ParametresPatientDto, PatientDto, PatientResumeDto } from "../dto/PatientDto";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
@@ -43,4 +43,9 @@ export function versDemandeRecherche(criteres: CriteresRecherche): Record<string
     taille: TAILLE_PAGE,
     tri: "nom",
   };
+}
+
+/** Corps de la recherche par identifiant (EF-025) : seule la valeur exacte, sans espaces de bord ; le serveur la normalise et l'empreinte. */
+export function versDemandeRechercheParIdentifiant(identifiant: IdentifiantRecherche, page: number): Record<string, unknown> {
+  return { identifiant: { codeType: identifiant.codeType, valeur: identifiant.valeur.trim() }, page, taille: TAILLE_PAGE, tri: "nom" };
 }

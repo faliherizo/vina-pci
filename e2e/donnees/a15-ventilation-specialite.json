@@ -1,0 +1,9 @@
+{
+  "_description": "A.1.5, A.4.5, A.7.5 — taux d'un indicateur ventilé par spécialité du séjour. Installation, connecteur et admission enrichie de ST-16 a (spécialité MED traduite « Médecine interne ») ; indicateur et patient uniques par tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "indicateur": { "gabaritCode": "e2e-spec-######", "libelle": "Taux par spécialité (E2E)", "multiplicateur": 1000 },
+  "debutCas": "2026-11-03",
+  "periode": { "debut": "2026-11-01", "fin": "2026-11-30" },
+  "axe": "Spécialité",
+  "attendus": { "tableau": "Taux par Spécialité", "specialite": "Médecine interne" }
+}

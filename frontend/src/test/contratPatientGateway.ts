@@ -21,6 +21,39 @@ export function contratPatientGateway(nom: string, fabrique: () => PatientGatewa
       expect(page.elements.map((patient) => patient.id)).toEqual(["p-1"]);
     });
 
+    it("trouve un patient par la valeur exacte de son identifiant, sans espaces de bord (EF-025)", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const page = await gateway.rechercherParIdentifiant({ codeType: "NAS", valeur: " 046454286 " }, 1);
+
+      // Assert
+      expect(page.elements.map((patient) => patient.id)).toEqual(["p-1"]);
+    });
+
+    it("ne trouve personne pour une valeur voisine (EF-025)", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const page = await gateway.rechercherParIdentifiant({ codeType: "NAS", valeur: "046454287" }, 1);
+
+      // Assert
+      expect(page.elements).toEqual([]);
+    });
+
+    it("propose à la recherche les seuls types actifs (EF-025)", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const types = await gateway.typesRecherchables();
+
+      // Assert
+      expect(types).toEqual([{ code: "NAS", libelles: { "fr-CA": "NAS" } }]);
+    });
+
     it("rend la fiche avec ses identifiants masqués seulement", async () => {
       // Arrange
       const gateway = fabrique();

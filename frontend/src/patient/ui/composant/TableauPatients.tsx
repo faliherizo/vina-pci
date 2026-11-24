@@ -4,14 +4,16 @@ import type { PatientResume } from "../../domaine/modele/Patient";
 
 interface Proprietes {
   readonly patients: readonly PatientResume[];
+  /** Légende du tableau ; par défaut, celle des résultats de la recherche par nom. */
+  readonly legende?: string;
 }
 
 /** Résultats de recherche (UI-31) : tableau natif, en-têtes de colonne, lien vers la fiche. */
-export function TableauPatients({ patients }: Proprietes) {
+export function TableauPatients({ patients, legende }: Proprietes) {
   const { t } = useTranslation();
   return (
     <table>
-      <caption>{t("patient.recherche.resultats")}</caption>
+      <caption>{legende ?? t("patient.recherche.resultats")}</caption>
       <thead>
         <tr>
           <th scope="col">{t("patient.colonne.nom")}</th>
