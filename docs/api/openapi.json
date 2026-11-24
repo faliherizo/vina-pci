@@ -7226,6 +7226,12 @@
       "ExpositionDemande" : {
         "type" : "object",
         "properties" : {
+          "chirurgienCode" : {
+            "type" : "string"
+          },
+          "chirurgienNom" : {
+            "type" : "string"
+          },
           "debut" : {
             "type" : "string",
             "format" : "date-time"
@@ -7233,6 +7239,9 @@
           "installationId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "typeChirurgie" : {
+            "type" : "string"
           },
           "typeId" : {
             "type" : "string",
@@ -7265,6 +7274,9 @@
           "installationId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "precisions" : {
+            "$ref" : "#/components/schemas/PrecisionsReponse"
           },
           "provenance" : {
             "type" : "string"
@@ -9570,6 +9582,20 @@
           "typeId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "PrecisionsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "chirurgienCode" : {
+            "type" : "string"
+          },
+          "chirurgienNom" : {
+            "type" : "string"
+          },
+          "typeChirurgie" : {
+            "type" : "string"
           }
         }
       },

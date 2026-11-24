@@ -2,12 +2,16 @@ import { useTranslation } from "react-i18next";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import type { LigneVentilee, ResultatVentile } from "../../domaine/modele/Analytique";
 
-/** Libellé d'une ligne : période numérotée, médecin (nom et code), spécialité traduite, ou code non traduit. */
-function useLibelleLigne(): (ligne: LigneVentilee) => string {
+/**
+ * Libellé d'une ligne : période numérotée, médecin ou chirurgien (nom et code), spécialité traduite, type de chirurgie (code du tenant,
+ * sans traduction, ST-21), ou code non traduit.
+ */
+function useLibelleLigne(axe: string): (ligne: LigneVentilee) => string {
   const { t, i18n } = useTranslation();
   return (ligne) => {
     if (ligne.periode !== null) return t("analytique.ventilation.periode", { ...ligne.periode });
     if (ligne.nom !== null) return t("analytique.ventilation.medecin", { nom: ligne.nom, code: ligne.code });
+    if (axe === "TYPE_CHIRURGIE" || axe === "CHIRURGIEN") return ligne.code;
     if (Object.keys(ligne.libelles).length === 0) return t("analytique.ventilation.nonTraduit", { code: ligne.code });
     return libelleTraduit(ligne.libelles, i18n.language, ligne.code);
   };
@@ -16,7 +20,7 @@ function useLibelleLigne(): (ligne: LigneVentilee) => string {
 /** Taux ventilé (ST-16 b, règles 9 et 10) : une ligne par valeur de l'axe, puis les cas non attribués, sans taux. */
 export function TableauTauxVentiles({ ventile }: { readonly ventile: ResultatVentile }) {
   const { t } = useTranslation();
-  const libelle = useLibelleLigne();
+  const libelle = useLibelleLigne(ventile.axe);
   const multiplicateur = ventile.global.indicateur.formule.multiplicateur;
   return (
     <table>

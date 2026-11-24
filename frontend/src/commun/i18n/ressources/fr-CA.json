@@ -455,7 +455,10 @@
       "evenement.rapport.requis": "Précisez ce critère du rapport.",
       "evenement.rapport.periode-invalide": "Indiquez une période de 366 jours au plus, le début avant la fin.",
       "parcours.patient-introuvable": "Patient introuvable.",
-      "parcours.sejours.age-invalide": "Indiquez des âges de 0 à 150 ans, l'âge minimal au plus égal à l'âge maximal."
+      "parcours.sejours.age-invalide": "Indiquez des âges de 0 à 150 ans, l'âge minimal au plus égal à l'âge maximal.",
+      "exposition.precision-invalide": "Saisissez un code de 20 caractères au plus et un nom de 250 caractères au plus.",
+      "analytique.ventilation.denominateur-non-intervention": "Seul un indicateur rapporté à un type d'exposition (interventions) se ventile par chirurgien ou par type de chirurgie.",
+      "analytique.ventilation.trop-de-cas": "Trop de cas pour ventiler sur cette période ; réduisez la période."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1378,7 +1381,8 @@
       "installation": "Installation",
       "periode": "Période",
       "provenance": "Provenance",
-      "actions": "Actions"
+      "actions": "Actions",
+      "intervention": "Intervention"
     },
     "provenance": {
       "SAISIE": "Saisie",
@@ -1416,6 +1420,12 @@
       "aucunType": "Désignez d'abord un catalogue de types en vigueur.",
       "enregistrer": "Enregistrer le catalogue",
       "enregistrerModes": "Enregistrer les modes"
+    },
+    "intervention": {
+      "titre": "Intervention (facultatif)",
+      "chirurgienCode": "Code du chirurgien",
+      "chirurgienNom": "Nom du chirurgien",
+      "typeChirurgie": "Type de chirurgie (code)"
     }
   },
   "analytique": {
@@ -1525,7 +1535,9 @@
       "axes": {
         "SPECIALITE": "Spécialité",
         "MEDECIN": "Médecin traitant",
-        "PERIODE_FINANCIERE": "Période financière"
+        "PERIODE_FINANCIERE": "Période financière",
+        "CHIRURGIEN": "Chirurgien",
+        "TYPE_CHIRURGIE": "Type de chirurgie"
       },
       "periode": "Période {{numero}} (du {{debut}} au {{fin}})",
       "medecin": "{{nom}} ({{code}})",

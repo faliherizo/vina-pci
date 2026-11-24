@@ -16,6 +16,7 @@ import ca.vinaitsolution.pci.exposition.domaine.valeur.ExpositionId;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.PermissionExposition;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.PrecisionsIntervention;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Provenance;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Signature;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ValeurRef;
@@ -38,6 +39,7 @@ public class DeclarerExpositionGestionnaire {
     static final String INSTALLATION_HORS_PORTEE = "exposition.installation-hors-portee";
     static final String DEBUT_REQUIS = "exposition.debut-requis";
     static final String DEBUT_FUTUR = "exposition.debut-futur";
+    static final String PRECISION_INVALIDE = "exposition.precision-invalide";
 
     private final ExpositionRepository expositions;
     private final ParametresExpositionRepository parametres;
@@ -67,7 +69,10 @@ public class DeclarerExpositionGestionnaire {
             throw new PatientInconnu();
         }
         SaisieExpositionVue saisie = commande.saisie();
-        List<ErreurChamp> erreurs = Stream.of(erreurType(locataire, saisie), erreurInstallation(locataire, saisie), erreurDebut(saisie))
+        List<ErreurChamp> erreurs = Stream.of(erreurType(locataire, saisie), erreurInstallation(locataire, saisie), erreurDebut(saisie),
+                        erreurPrecision("chirurgienCode", saisie.precisions().chirurgienCode(), PrecisionsIntervention.CODE_MAXIMAL),
+                        erreurPrecision("chirurgienNom", saisie.precisions().chirurgienNom(), PrecisionsIntervention.NOM_MAXIMAL),
+                        erreurPrecision("typeChirurgie", saisie.precisions().typeChirurgie(), PrecisionsIntervention.CODE_MAXIMAL))
                 .flatMap(Optional::stream).toList();
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
@@ -76,8 +81,24 @@ public class DeclarerExpositionGestionnaire {
                 new Exposition.Declaration(new PatientRef(commande.patient()), new ValeurRef(saisie.type().orElseThrow()),
                         new InstallationRef(saisie.installation().orElseThrow()), saisie.debut().orElseThrow(),
                         new Exposition.Origine(Provenance.SAISIE, new Signature(commande.auteur(), services.horloge().maintenant()))));
+        exposition.preciser(precisions(saisie.precisions()));
         expositions.ajouter(exposition);
         return exposition.id();
+    }
+
+    /** ST-21 : un code vide vaut absence ; le nom n'a de sens qu'avec un code de chirurgien. */
+    static PrecisionsIntervention precisions(SaisieExpositionVue.PrecisionsSaisies saisies) {
+        Optional<String> code = texte(saisies.chirurgienCode());
+        return new PrecisionsIntervention(code.map(valeur -> new PrecisionsIntervention.Chirurgien(valeur,
+                texte(saisies.chirurgienNom()).orElse(""))), texte(saisies.typeChirurgie()));
+    }
+
+    private static Optional<String> texte(Optional<String> valeur) {
+        return valeur.map(String::trim).filter(texte -> !texte.isEmpty());
+    }
+
+    private static Optional<ErreurChamp> erreurPrecision(String champ, Optional<String> valeur, int longueur) {
+        return texte(valeur).filter(texte -> texte.length() > longueur).map(texte -> new ErreurChamp(champ, PRECISION_INVALIDE));
     }
 
     private Optional<ErreurChamp> erreurType(LocataireId locataire, SaisieExpositionVue saisie) {

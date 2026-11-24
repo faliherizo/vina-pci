@@ -18,6 +18,7 @@ Chaque scénario s'exécute aux quatre largeurs (390, 768, 1280, 1680 px), avec 
 | [a410-sejours-duree.md](a410-sejours-duree.md) | A.4.10, A.7.1, A.7.2 | `a410-sejours-duree` · `a410-sejours-duree.json` |
 | [a77-nouvel-agent.md](a77-nouvel-agent.md) | A.7.7, A.4.2 ; EF-006 | `a77-nouvel-agent` · `a77-nouvel-agent.json` |
 | [st20-sejours-profil.md](st20-sejours-profil.md) | A.7.2 (ST-20, 24 novembre 2026) | `st20-sejours-profil` · `st20-sejours-profil.json` |
+| [st21-interventions.md](st21-interventions.md) | A.1.7.3, A.4.7, A.1.3 (ST-21, 24 novembre 2026) | `st21-interventions` · `st21-interventions.json` |
 
 ## Exécution
 

@@ -10,6 +10,8 @@ public class VentilationImpossible extends RegleMetierViolee {
 
     public static final String DENOMINATEUR = "analytique.ventilation.denominateur-non-ventilable";
     public static final String TROP_DE_SEJOURS = "analytique.ventilation.trop-de-sejours";
+    public static final String DENOMINATEUR_INTERVENTION = "analytique.ventilation.denominateur-non-intervention";
+    public static final String TROP_DE_CAS = "analytique.ventilation.trop-de-cas";
 
     public VentilationImpossible(String code) {
         super(code);

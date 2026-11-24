@@ -51,3 +51,13 @@ GRANT USAGE ON SCHEMA exposition TO ${role_application};
 GRANT SELECT, INSERT, UPDATE ON exposition.parametres, exposition.exposition TO ${role_application};
 --rollback REVOKE ALL ON exposition.parametres, exposition.exposition FROM ${role_application};
 --rollback REVOKE USAGE ON SCHEMA exposition FROM ${role_application};
+
+--changeset pci:exposition:003-precisions-intervention
+-- ST-21 (ADR 0033) : précisions d'une intervention (chirurgien, type de chirurgie), facultatives, fixées à la déclaration.
+ALTER TABLE exposition.exposition
+    ADD COLUMN chirurgien_code     VARCHAR(20),
+    ADD COLUMN chirurgien_nom      VARCHAR(250),
+    ADD COLUMN type_chirurgie_code VARCHAR(20);
+CREATE INDEX exposition_attribution_ix ON exposition.exposition (locataire_id, type_id, patient_id, debut);
+--rollback DROP INDEX exposition.exposition_attribution_ix;
+--rollback ALTER TABLE exposition.exposition DROP COLUMN chirurgien_code, DROP COLUMN chirurgien_nom, DROP COLUMN type_chirurgie_code;

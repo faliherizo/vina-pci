@@ -31,6 +31,11 @@ public final class ExpositionMemoire implements ExpositionRepository, Parametres
     private final Map<ExpositionId, Exposition> expositions = new LinkedHashMap<>();
     private final Map<LocataireId, ParametresExposition> parametres = new HashMap<>();
 
+    /** Copies des expositions enregistrées (lecture des doublures voisines, ST-21). */
+    public List<Exposition> toutes() {
+        return expositions.values().stream().map(ExpositionMemoire::copie).toList();
+    }
+
     @Override
     public void ajouter(Exposition exposition) {
         expositions.put(exposition.id(), copie(exposition));
@@ -90,10 +95,15 @@ public final class ExpositionMemoire implements ExpositionRepository, Parametres
                 new ExpositionVue.Lieu(declaration.type().valeur(), declaration.installation().valeur()),
                 new ExpositionVue.Periode(declaration.debut(), exposition.retrait().map(Exposition.Retrait::fin)),
                 new ExpositionVue.Trace(declaration.origine().provenance().name(), declaration.origine().signature().auteur().sujet(),
-                        declaration.origine().signature().le()));
+                        declaration.origine().signature().le()), new ExpositionVue.Precisions(
+                exposition.precisions().chirurgien().map(chirurgien -> chirurgien.code()),
+                exposition.precisions().chirurgien().map(chirurgien -> chirurgien.nom()).filter(nom -> !nom.isEmpty()),
+                exposition.precisions().typeChirurgie()));
     }
 
     private static Exposition copie(Exposition original) {
-        return new Exposition(new Exposition.Identite(original.id(), original.locataire()), original.declaration(), original.retrait());
+        Exposition copie = new Exposition(new Exposition.Identite(original.id(), original.locataire()), original.declaration(), original.retrait());
+        copie.preciser(original.precisions());
+        return copie;
     }
 }

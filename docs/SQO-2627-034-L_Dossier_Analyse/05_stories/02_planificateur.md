@@ -4,7 +4,7 @@
 > définition de « terminé » (CLAUDE.md). Sources du besoin : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md),
 > [exigences fonctionnelles](../02_exigences/01_exigences_fonctionnelles.md), [non fonctionnelles](../02_exigences/02_exigences_non_fonctionnelles.md).
 > Dernière mise à jour : 19 novembre 2026 (addenda 01, grille de conformité, critères d'évaluation, bordereau de prix).
-> Toutes les stories du planificateur sont livrées (ST-16, ST-07 c, MT-08 c, ST-08 bis, MT-11 et ST-15 le 20 novembre 2026 ; ST-18 et ST-19 le 21 novembre 2026 ; ST-20 le 24 novembre 2026, sur hypothèses documentées en attendant les réponses du client) ; restent les questions client ouvertes et les tirs de cadence.
+> Toutes les stories du planificateur sont livrées (ST-16, ST-07 c, MT-08 c, ST-08 bis, MT-11 et ST-15 le 20 novembre 2026 ; ST-18 et ST-19 le 21 novembre 2026 ; ST-20 et ST-21 le 24 novembre 2026, sur hypothèses documentées en attendant les réponses du client) ; restent les questions client ouvertes et les tirs de cadence.
 > Scénarios d'acceptation par exigence (20 novembre 2026) : [inventaire complet](../04_roadmap/04_scenarios_exigences/README.md) des grilles A, B, EF/EFT et ENF ; 105 scénarios BDD exécutables (`backend/src/bdd`) et E2E complété (EFT-006).
 
 ## 1. Méthode appliquée à chaque story (une à la fois, sans multi-agent)
@@ -68,6 +68,7 @@
 | 34 | **ST-18** — taux de réadmission (30 jours par défaut, délai paramétrable) | **Livrée** (21 novembre 2026 ; UI-68) | A.4.11 | [fiche](ST-18/01_story_et_analyse.md) |
 | 35 | **ST-19** — rapport des événements cliniques (complications DACD : colectomies, décès) | **Livrée** (21 novembre 2026 ; UI-69 ; alerte sur complication à paramétrer, mortalité : Q-13) | A.4.12, A.1.2.7 | [fiche](ST-19/01_story_et_analyse.md) |
 | 36 | **ST-20** — séjours triés et filtrés selon le sexe et l'âge à l'admission (profil reçu par l'ADT, ADR 0032) | **Livrée** (24 novembre 2026 ; UI-62 mis à jour ; hypothèses à confirmer : Q-13, Q-54, Q-76) | A.7.2 | [fiche](ST-20/01_story_et_analyse.md) |
+| 37 | **ST-21** — interventions (chirurgien, type de chirurgie) et taux d'ISO ventilés par intervention (ADR 0033) | **Livrée** (24 novembre 2026 ; fiche patient et UI-63 mis à jour ; par pathogène : Q-79) | A.1.7.3, A.4.7, A.1.3 | [fiche](ST-21/01_story_et_analyse.md) |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
 
 ## 3. Validation des analyses restantes au regard du besoin du client (11 novembre 2026)

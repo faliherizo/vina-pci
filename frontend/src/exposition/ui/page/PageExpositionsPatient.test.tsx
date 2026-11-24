@@ -7,7 +7,7 @@ import { PatientMemoire } from "../../../test/PatientMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
 const EN_PLACE = { id: "x-1", typeId: "x-vent", installationId: "i-hull", debut: "2026-03-10T09:00", fin: null, provenance: "SAISIE",
-  declarePar: "moi" };
+  declarePar: "moi", precisions: { chirurgienCode: null, chirurgienNom: null, typeChirurgie: null } };
 
 const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const,
   identifiants: [], sexeId: null };
@@ -21,7 +21,8 @@ describe("PageExpositionsPatient", () => {
     // Arrange
     const exposition = memoire();
     exposition.expositions = [EN_PLACE, { ...EN_PLACE, id: "x-2", typeId: "x-inconnu", installationId: "i-autre", fin: "2026-03-13T07:00",
-      provenance: "INCONNUE" }];
+      provenance: "INCONNUE", precisions: { chirurgienCode: "C9", chirurgienNom: null, typeChirurgie: null } },
+      { ...EN_PLACE, id: "x-3", typeId: "x-ancien", provenance: "LOT", precisions: { chirurgienCode: null, chirurgienNom: null, typeChirurgie: "GENOU" } }];
 
     // Act
     const { container } = rendreRoute("/patients/p-1", { patients: new PatientMemoire([PATIENT]), exposition });
@@ -32,7 +33,10 @@ describe("PageExpositionsPatient", () => {
     expect(within(tableau).getByRole("cell", { name: "x-inconnu" })).toBeInTheDocument();
     expect(within(tableau).getByRole("cell", { name: "i-autre" })).toBeInTheDocument();
     expect(within(tableau).getByRole("cell", { name: "Saisie" })).toBeInTheDocument();
-    expect(within(tableau).getAllByRole("button", { name: /^Retirer l'exposition/ })).toHaveLength(1);
+    expect(within(tableau).getAllByRole("button", { name: /^Retirer l'exposition/ })).toHaveLength(2);
+    expect(within(tableau).getByRole("cell", { name: "(C9)" })).toBeInTheDocument();
+    expect(within(tableau).getByRole("cell", { name: "GENOU" })).toBeInTheDocument();
+    expect(within(tableau).getByRole("cell", { name: "—" })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -47,12 +51,16 @@ describe("PageExpositionsPatient", () => {
     await utilisateur.selectOptions(within(modale).getByLabelText("Type d'exposition"), "x-vent");
     await utilisateur.selectOptions(within(modale).getByLabelText("Installation"), "i-hull");
     await utilisateur.type(within(modale).getByLabelText("Début"), "2026-03-10T09:00");
+    await utilisateur.type(within(modale).getByLabelText("Code du chirurgien"), "C100");
+    await utilisateur.type(within(modale).getByLabelText("Nom du chirurgien"), "Dre Roy");
+    await utilisateur.type(within(modale).getByLabelText("Type de chirurgie (code)"), "HANCHE");
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'exposition" }));
 
     // Assert
     expect(await within(await section()).findByRole("cell", { name: "VENTILATEUR — VENTILATEUR" })).toBeInTheDocument();
+    expect(within(await section()).getByRole("cell", { name: "Dre Roy (C100) · HANCHE" })).toBeInTheDocument();
     expect(exposition.expositions[0]?.installationId).toBe("i-hull");
   });
 

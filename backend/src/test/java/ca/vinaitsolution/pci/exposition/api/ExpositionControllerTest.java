@@ -82,6 +82,33 @@ class ExpositionControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitConserverEtRendreLesPrecisionsDUneIntervention() throws Exception {
+        // Arrange
+        String corps = "{\"typeId\": \"" + ventilateur + "\", \"installationId\": \"" + installation + "\", \"debut\": \"2026-03-10T09:00:00\", "
+                + "\"chirurgienCode\": \" C100 \", \"chirurgienNom\": \"Dre Roy\", \"typeChirurgie\": \"HANCHE\"}";
+
+        // Act
+        ResultActions reponse = envoyer(conseillere, expositions(), corps);
+
+        // Assert
+        reponse.andExpect(status().isCreated());
+        lire(conseillere, expositions()).andExpect(jsonPath("$.elements[0].precisions.chirurgienCode").value("C100"))
+                .andExpect(jsonPath("$.elements[0].precisions.chirurgienNom").value("Dre Roy"))
+                .andExpect(jsonPath("$.elements[0].precisions.typeChirurgie").value("HANCHE"));
+    }
+
+    @Test
+    void doitRefuserUnePrecisionTropLongueSurSonChamp() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(conseillere, expositions(), "{\"typeId\": \"" + ventilateur + "\", \"installationId\": \""
+                + installation + "\", \"debut\": \"2026-03-10T09:00:00\", \"typeChirurgie\": \"" + "X".repeat(21) + "\"}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("typeChirurgie"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("exposition.precision-invalide"));
+    }
+
+    @Test
     void doitCalculerLesDenominateursDeMars() throws Exception {
         // Arrange
         retirer(idCree(declarer(conseillere, installation)), "2026-03-13T07:00:00").andExpect(status().isNoContent());

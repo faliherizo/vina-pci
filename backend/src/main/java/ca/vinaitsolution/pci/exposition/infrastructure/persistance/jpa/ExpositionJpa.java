@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.exposition.infrastructure.persistance.jpa;
 
 import ca.vinaitsolution.pci.exposition.domaine.entite.Exposition;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.PrecisionsIntervention;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -50,6 +51,15 @@ public class ExpositionJpa {
     @Column(name = "retire_le")
     private Instant retireLe;
 
+    @Column(name = "chirurgien_code", updatable = false)
+    private String chirurgienCode;
+
+    @Column(name = "chirurgien_nom", updatable = false)
+    private String chirurgienNom;
+
+    @Column(name = "type_chirurgie_code", updatable = false)
+    private String typeChirurgieCode;
+
     protected ExpositionJpa() {
     }
 
@@ -64,6 +74,9 @@ public class ExpositionJpa {
         this.provenance = declaration.origine().provenance().name();
         this.declarePar = declaration.origine().signature().auteur().sujet();
         this.declareLe = declaration.origine().signature().le();
+        this.chirurgienCode = exposition.precisions().chirurgien().map(PrecisionsIntervention.Chirurgien::code).orElse(null);
+        this.chirurgienNom = exposition.precisions().chirurgien().map(PrecisionsIntervention.Chirurgien::nom).orElse(null);
+        this.typeChirurgieCode = exposition.precisions().typeChirurgie().orElse(null);
         appliquer(exposition);
     }
 
@@ -118,6 +131,18 @@ public class ExpositionJpa {
 
     public String retirePar() {
         return retirePar;
+    }
+
+    public String chirurgienCode() {
+        return chirurgienCode;
+    }
+
+    public String chirurgienNom() {
+        return chirurgienNom;
+    }
+
+    public String typeChirurgieCode() {
+        return typeChirurgieCode;
     }
 
     public Instant retireLe() {

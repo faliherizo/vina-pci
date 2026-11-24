@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { Exposition, InstallationExposition, ParametresExposition } from "../../domaine/modele/Exposition";
+import type { Exposition, InstallationExposition, ParametresExposition, PrecisionsIntervention } from "../../domaine/modele/Exposition";
 import { libelleValeur } from "../../domaine/regle/libelleValeur";
 
 interface Proprietes {
@@ -7,6 +7,14 @@ interface Proprietes {
   readonly parametres: ParametresExposition;
   readonly installations: readonly InstallationExposition[];
   readonly onRetirer: (exposition: Exposition, type: string) => void;
+}
+
+/** « Nom (code) · type » de l'intervention (ST-21) ; absent sans précision. */
+function libelleIntervention(precisions: PrecisionsIntervention): string | null {
+  const chirurgien = precisions.chirurgienCode === null ? null
+    : `${precisions.chirurgienNom ?? ""} (${precisions.chirurgienCode})`.trim();
+  const parties = [chirurgien, precisions.typeChirurgie].filter((partie): partie is string => partie !== null);
+  return parties.length === 0 ? null : parties.join(" · ");
 }
 
 /** Expositions d'une page : type, installation, période et provenance ; le retrait n'est proposé qu'à une exposition en place. */
@@ -22,6 +30,7 @@ export function TableauExpositions({ expositions, parametres, installations, onR
           <th scope="col">{t("exposition.colonne.installation")}</th>
           <th scope="col">{t("exposition.colonne.periode")}</th>
           <th scope="col">{t("exposition.colonne.provenance")}</th>
+          <th scope="col">{t("exposition.colonne.intervention")}</th>
           <th scope="col">{t("exposition.colonne.actions")}</th>
         </tr>
       </thead>
@@ -35,6 +44,7 @@ export function TableauExpositions({ expositions, parametres, installations, onR
               <td>{exposition.fin === null ? t("exposition.enPlace", { debut: moment.format(new Date(exposition.debut)) })
                 : t("exposition.retiree", { debut: moment.format(new Date(exposition.debut)), fin: moment.format(new Date(exposition.fin)) })}</td>
               <td>{t(`exposition.provenance.${exposition.provenance}`, { defaultValue: exposition.provenance })}</td>
+              <td>{libelleIntervention(exposition.precisions) ?? "—"}</td>
               <td>{exposition.fin === null
                 && <button type="button" onClick={() => onRetirer(exposition, type)}>{t("exposition.action.retirer", { type })}</button>}</td>
             </tr>

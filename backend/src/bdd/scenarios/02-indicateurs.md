@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| A.1.2.7, A.1.5, A.1.7.1, A.1.7.2, A.1.8, A.4.1, A.4.4, A.4.5, A.4.9, A.4.12, A.4.13, A.7.3, A.7.4 ; B.1.2, B.1.8, B.2.1 à B.2.4, B.12.1 ; EF-007, EF-008, EF-009 ; ENF-022 | [`indicateurs.json`](../resources/donnees/indicateurs.json), [`evenements.json`](../resources/donnees/evenements.json) | `EtapesIndicateurs`, `EtapesRapportEvenements`, `EtapesCommunes` |
+| A.1.2.7, A.1.3, A.1.5, A.1.7.1, A.1.7.3, A.1.7.2, A.1.8, A.4.1, A.4.4, A.4.5, A.4.7, A.4.9, A.4.12, A.4.13, A.7.3, A.7.4 ; B.1.2, B.1.8, B.2.1 à B.2.4, B.12.1 ; EF-007, EF-008, EF-009 ; ENF-022 | [`indicateurs.json`](../resources/donnees/indicateurs.json), [`evenements.json`](../resources/donnees/evenements.json), [`interventions.json`](../resources/donnees/interventions.json) | `EtapesIndicateurs`, `EtapesRapportEvenements`, `EtapesInterventions`, `EtapesCommunes` |
 
 **Ce que le client attend.** Des rapports à jour : taux d'incidence par 1 000 ou 10 000 jours-présence, révisables par le tenant,
 ventilés par installation, médecin, spécialité et période financière ; des courbes épidémiologiques comparables ; des exports
@@ -60,6 +60,18 @@ Fonctionnalité: Indicateurs, taux, courbes, ventilations et exports
     Étant donné l'indicateur du jeu créé par la pilote sur les cas confirmés
     Quand « gestionnaire » ventile le résultat de l'indicateur par « MEDECIN »
     Alors la ventilation compte 1 ligne dont la première totalise 2 cas
+
+  Plan du Scénario: Le taux d'ISO se ventile par chirurgien et par type de chirurgie de l'intervention (A.1.7.3, A.4.7, ST-21)
+    Étant donné le type d'exposition « intervention » dénombré en interventions, paramétré par la pilote
+    Et les interventions du jeu saisies par la conseillère pour le patient à Hull, avec chirurgien et type de chirurgie
+    Et l'indicateur d'ISO du jeu créé par la pilote sur les cas confirmés, rapporté aux interventions
+    Quand « gestionnaire » ventile le résultat de l'indicateur par « <axe> »
+    Alors la ventilation compte 2 lignes dont la première totalise 1 cas
+
+    Exemples:
+      | axe            |
+      | CHIRURGIEN     |
+      | TYPE_CHIRURGIE |
 
   Scénario: La ventilation par médecin exige sa permission distincte
     Étant donné l'indicateur du jeu créé par la pilote sur les cas confirmés

@@ -87,6 +87,16 @@ public class StatistiquesCasAdaptateur implements StatistiquesCas {
 
     @Override
     @Transactional(readOnly = true)
+    public List<CasListeVue> casRetenus(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats, int borne) {
+        portee.appliquer(locataire);
+        return etats(StatistiquesCasSql.LISTE, StatistiquesCasSql.ORDONNER_LISTE, new Demande(locataire, filtre, etats)).param("borne", borne)
+                .query((ligne, rang) -> new CasListeVue(ligne.getObject("id", UUID.class), ligne.getObject("patient_id", UUID.class),
+                        Optional.ofNullable(ligne.getObject("installation_id", UUID.class)), ligne.getObject("debut", LocalDate.class),
+                        Optional.ofNullable(ligne.getObject("etat_id", UUID.class)))).list();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<CasListeVue> liste(LocataireId locataire, FiltreStatistiquesVue filtre, int borne) {
         portee.appliquer(locataire);
         return parametres(jdbc.sql(StatistiquesCasSql.LISTE + filtre(filtre) + StatistiquesCasSql.ORDONNER_LISTE), locataire, filtre)

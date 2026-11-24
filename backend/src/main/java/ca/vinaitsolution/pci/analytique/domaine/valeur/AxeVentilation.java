@@ -10,7 +10,10 @@ import java.util.Optional;
 public enum AxeVentilation {
     SPECIALITE,
     MEDECIN,
-    PERIODE_FINANCIERE;
+    PERIODE_FINANCIERE,
+    /** ST-21 (ADR 0033) : chirurgien et type de chirurgie de l'intervention attribuée au cas ; dénominateur : interventions. */
+    CHIRURGIEN,
+    TYPE_CHIRURGIE;
 
     public static Optional<AxeVentilation> parNom(String nom) {
         return Arrays.stream(values()).filter(axe -> axe.name().equals(nom)).findFirst();

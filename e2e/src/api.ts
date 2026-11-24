@@ -370,3 +370,23 @@ Promise<string> {
   if (publication.status() !== 200) throw new Error(`Publication refusée : ${String(publication.status())} ${await publication.text()}`);
   return id;
 }
+
+/** Intervention déclarée dans la fiche par l'API (Arrange, ST-21) : type d'exposition, installation, début et précisions. */
+export function declarerIntervention(api: APIRequestContext, tenant: string, patient: string,
+  intervention: { readonly typeId: string; readonly installationId: string; readonly debut: string; readonly chirurgienCode: string;
+    readonly chirurgienNom: string; readonly typeChirurgie: string }): Promise<string> {
+  return creer(api, tenant, `/api/v1/patients/${patient}/expositions`, intervention);
+}
+
+/** Catalogue des types d'exposition désigné et modes de dénombrement (Arrange, ST-03 bis et ST-21 : mêmes valeurs à chaque tir). */
+export async function parametrerExpositions(api: APIRequestContext, tenant: string,
+  parametres: { readonly catalogue: string; readonly modes: readonly { readonly typeId: string; readonly mode: string }[] }): Promise<void> {
+  const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
+  const designation = await api.post(`${ADRESSE_API}/api/v1/expositions/parametres/catalogue`, { headers: autorisation,
+    data: { catalogueTypesId: parametres.catalogue } });
+  const modes = await api.post(`${ADRESSE_API}/api/v1/expositions/parametres/denombrements`, { headers: autorisation,
+    data: { denombrements: parametres.modes } });
+  if (![200, 204].includes(designation.status()) || ![200, 204].includes(modes.status())) {
+    throw new Error(`Paramètres d'exposition refusés : ${String(designation.status())} ${String(modes.status())}`);
+  }
+}

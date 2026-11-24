@@ -31,6 +31,8 @@ import ca.vinaitsolution.pci.exposition.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Denombrements;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ExpositionId;
+import ca.vinaitsolution.pci.exposition.domaine.entite.Exposition;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.PrecisionsIntervention;
 import ca.vinaitsolution.pci.exposition.doublure.ExpositionMemoire;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsCasFixes;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
@@ -92,6 +94,32 @@ class CommandesExpositionTest {
             assertThat(exposition.declaration().origine().provenance().name()).isEqualTo("SAISIE");
             assertThat(exposition.declaration().origine().signature().auteur()).isEqualTo(CONSEILLERE);
         });
+    }
+
+    @Test
+    void doitConserverLesPrecisionsSansEspacesNiValeurVide() {
+        // Arrange
+        SaisieExpositionVue saisie = new SaisieExpositionVue(Optional.of(ventilateur), Optional.of(hull), Optional.of(LocalDateTime.parse("2026-03-01T08:00")),
+                new SaisieExpositionVue.PrecisionsSaisies(Optional.of(" C100 "), Optional.empty(), Optional.of("   ")));
+
+        // Act
+        ExpositionId id = declaration.traiter(new DeclarerExpositionCommande(locataire, patient, saisie, CONSEILLERE));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(Exposition::precisions).isEqualTo(new PrecisionsIntervention(
+                Optional.of(new PrecisionsIntervention.Chirurgien("C100", "")), Optional.empty()));
+    }
+
+    @Test
+    void doitRefuserUnCodeDeChirurgienEtUnNomTropLongs() {
+        // Arrange
+        SaisieExpositionVue saisie = new SaisieExpositionVue(Optional.of(ventilateur), Optional.of(hull), Optional.of(LocalDateTime.parse("2026-03-01T08:00")),
+                new SaisieExpositionVue.PrecisionsSaisies(Optional.of("C".repeat(21)), Optional.of("N".repeat(251)), Optional.empty()));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class)
+                .isThrownBy(() -> declaration.traiter(new DeclarerExpositionCommande(locataire, patient, saisie, CONSEILLERE)))
+                .satisfies(erreur -> assertThat(erreur.erreurs()).extracting(ErreurChamp::champ).containsExactly("chirurgienCode", "chirurgienNom"));
     }
 
     @Test
