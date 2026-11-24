@@ -177,9 +177,9 @@ Ce rapport décrit ce qui a été éprouvé et ce qui ne l'a pas été.
 - **Contrats des ports de mesure.** `MesureReadmissions` et `MesureEvenements` ont chacun une suite de contrat
   (`MesureReadmissionsContrat`, `MesureEvenementsContrat`) exécutée contre une doublure en mémoire et contre l'adaptateur PostgreSQL
   sous RLS : bornes de période et de délai, autre tenant, autre formulaire ou installation, ordre de tri, départage des identifiants
-  selon l'ordre du type `uuid` de PostgreSQL, plafond de la répartition (18 tests, tous verts). **Écart ouvert, sans portée de
-  sécurité directe** : le port antérieur `VentilationSejours` (ST-16 b) n'a pas encore la sienne ; son adaptateur est éprouvé par
-  `VentilationSejoursAdaptateurTest` et les tests d'intégration des contrôleurs.
+  selon l'ordre du type `uuid` de PostgreSQL, plafond de la répartition (18 tests, tous verts). Le port antérieur `VentilationSejours`
+  (ST-16 b) a reçu la sienne le 24 novembre 2026 (`VentilationSejoursContrat`, 10 tests : valeur de l'axe, autre tenant, patients-jours
+  bornés à la période et à l'installation).
 - **Avertissements ZAP restants** : informatifs ou faux positifs (§ 4.2), conservés au rapport plutôt que masqués.
 - **Cadence.** La suite E2E complète (4 largeurs) et les tests de mutation suivent la cadence de nuit du dépôt. Pour ce tir, les E2E
   ont couvert la connexion, ST-18, ST-19 et tous les écrans à 1280 px (123 sur 123, après l'isolation d'origine C-7), puis, au tir
