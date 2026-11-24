@@ -81,6 +81,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/integration/connecteurs/{id}/desactivation` | E1 | 500 ms | à mesurer (ST-01, fin de semaine) |
 | `POST /api/v1/integration/connecteurs/{id}/reactivation` | E1 | 500 ms | à mesurer (ST-01, fin de semaine) |
 | `GET /api/v1/integration/ecouteurs` | L1 | 150 ms | à mesurer (ST-15, fin de semaine) — état en mémoire des écouteurs du tenant |
+| `GET /api/v1/parcours/readmissions` | L2 | 300 ms | à mesurer (ST-18, fin de semaine) — séjours sortis d'une période d'au plus 366 jours, détail paginé |
+| `GET /api/v1/evenements/rapport` | L2 | 300 ms | à mesurer (ST-19, fin de semaine) — événements d'un formulaire, d'une installation et d'une période d'au plus 366 jours ; répartition bornée à 200 valeurs, détail paginé |
 | Réception MLLP (trame → accusé, par écouteur) | E1 | 500 ms | à mesurer (ST-15) — métriques `pci.mllp.messages` et `pci.mllp.connexions` ; tir TCP à outiller |
 | `GET /api/v1/integration/exceptions` | L2 | 300 ms | à mesurer (ST-01, fin de semaine) |
 | `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (ST-01, fin de semaine) |

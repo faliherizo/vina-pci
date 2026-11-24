@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1108" y="8" width="140" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1150" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ANALYTIQUE</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Indicateurs</text>
+<text x="28" y="164" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Exports</text>
+<rect x="12" y="180" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="180" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="200" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Rapport des événements</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Analytique › Rapport des événements</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Rapport des événements</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Événements cliniques saisis avec un formulaire de l'organisation, répartis par un champ de liste (ex. complications : colectomies, décès — A.4.12).</text>
+<text x="288" y="188" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Formulaire</text>
+<rect x="288" y="196" width="220" height="44" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="298" y="224" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Complication DACD</text>
+<text x="524" y="188" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Champ de répartition</text>
+<rect x="524" y="196" width="180" height="44" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="534" y="224" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">Issue</text>
+<text x="720" y="188" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Installation</text>
+<rect x="720" y="196" width="250" height="44" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="730" y="224" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">HULL — Hôpital de Hull</text>
+<text x="986" y="188" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Du</text>
+<rect x="986" y="196" width="130" height="44" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="996" y="224" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">2026-03-01</text>
+<text x="1132" y="188" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Au</text>
+<rect x="1132" y="196" width="130" height="44" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="1142" y="224" fill="#1f2d3d" font-size="13" font-family="Arial" font-weight="400">2026-03-31</text>
+<rect x="1272" y="252" width="136" height="44" rx="6" fill="#1d5fa8" stroke="#1d5fa8"/>
+<text x="1280" y="280" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Produire</text>
+<rect x="288" y="312" width="1120" height="90" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="344" fill="#10243a" font-size="17" font-family="Arial" font-weight="700">Résultat</text>
+<text x="312" y="380" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">3 événements dans la période.</text>
+<rect x="288" y="420" width="540" height="170" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="448" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Répartition par valeur</text>
+<text x="312" y="482" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Valeur</text>
+<text x="700" y="482" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Nombre</text>
+<text x="312" y="518" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">COLECTOMIE — Colectomie</text>
+<text x="700" y="518" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">2</text>
+<text x="312" y="548" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">DECES — Décès</text>
+<text x="700" y="548" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">1</text>
+<text x="312" y="578" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Non renseigné</text>
+<text x="700" y="578" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">0</text>
+<rect x="848" y="420" width="560" height="300" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="872" y="448" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Détail des événements</text>
+<text x="872" y="482" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Moment</text>
+<text x="1040" y="482" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Installation</text>
+<text x="1160" y="482" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Valeur</text>
+<text x="1300" y="482" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">Fiche</text>
+<text x="872" y="518" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">15 mars 2026 08:00</text>
+<text x="1040" y="518" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">HULL</text>
+<text x="1160" y="518" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Colectomie</text>
+<text x="1300" y="518" fill="#1d5fa8" font-size="14" font-family="Arial" font-weight="400">Ouvrir</text>
+<text x="872" y="554" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">18 mars 2026 09:30</text>
+<text x="1040" y="554" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">HULL</text>
+<text x="1160" y="554" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Colectomie</text>
+<text x="1300" y="554" fill="#1d5fa8" font-size="14" font-family="Arial" font-weight="400">Ouvrir</text>
+<text x="872" y="590" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">25 mars 2026 22:10</text>
+<text x="1040" y="590" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">HULL</text>
+<text x="1160" y="590" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Décès</text>
+<text x="1300" y="590" fill="#1d5fa8" font-size="14" font-family="Arial" font-weight="400">Ouvrir</text>
+<text x="872" y="640" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Page 1 sur 1</text>
+<text x="288" y="760" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Les types d'événement et leurs valeurs sont ceux des formulaires publiés par l'organisation ; aucun nom de patient n'est affiché.</text>
+</svg>

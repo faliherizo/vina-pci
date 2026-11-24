@@ -1,5 +1,5 @@
 import type { EvenementGateway } from "../evenement/application/port/EvenementGateway";
-import type { Evenement, FormulaireSaisie, InstallationEvenement, NouvelEvenement, Page } from "../evenement/domaine/modele/Evenement";
+import type { CriteresRapport, Evenement, FormulaireSaisie, InstallationEvenement, NouvelEvenement, Page, RapportEvenements } from "../evenement/domaine/modele/Evenement";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 /** Doublure des événements : formulaires et installations fixés par le test, mêmes refus par champ que l'API. */
@@ -8,6 +8,18 @@ export class EvenementMemoire implements EvenementGateway {
   installations: InstallationEvenement[] = [];
   evenements: Evenement[] = [];
   private compteur = 0;
+
+  /** ST-19 : rapport fixé par le test ; même refus que l'API pour une période inversée. */
+  rapport: RapportEvenements = { total: 0, repartition: [], elements: [], page: 1, totalPages: 0 };
+  readonly demandesRapport: CriteresRapport[] = [];
+
+  rapporter(criteres: CriteresRapport): Promise<RapportEvenements> {
+    this.demandesRapport.push(criteres);
+    if (criteres.debut !== "" && criteres.fin !== "" && criteres.fin < criteres.debut) {
+      return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "periode", code: "evenement.rapport.periode-invalide" }]));
+    }
+    return Promise.resolve(this.rapport);
+  }
 
   listerFormulaires(): Promise<readonly FormulaireSaisie[]> {
     return Promise.resolve([...this.formulaires]);

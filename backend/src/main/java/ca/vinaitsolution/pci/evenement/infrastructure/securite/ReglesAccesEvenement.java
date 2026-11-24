@@ -25,7 +25,8 @@ public class ReglesAccesEvenement implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, EVENEMENTS_PATIENT, "/api/v1/evenements/formulaires").hasAuthority(LIRE)
+        autorisations.requestMatchers(HttpMethod.GET, EVENEMENTS_PATIENT, "/api/v1/evenements/formulaires", "/api/v1/evenements/rapport")
+                .hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, EVENEMENTS_PATIENT).hasAuthority(SAISIR);
     }
 }

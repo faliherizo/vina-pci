@@ -26,3 +26,8 @@ GRANT USAGE ON SCHEMA evenement TO ${role_application};
 GRANT SELECT, INSERT ON evenement.evenement TO ${role_application};
 --rollback DROP TABLE evenement.evenement;
 --rollback DROP SCHEMA evenement;
+
+--changeset pci:evenement:002-index-rapport
+-- ST-19 : événements d'un formulaire, d'une installation et d'une période, du plus récent au plus ancien.
+CREATE INDEX evenement_rapport_ix ON evenement.evenement (locataire_id, formulaire_id, installation_id, moment DESC);
+--rollback DROP INDEX evenement.evenement_rapport_ix;

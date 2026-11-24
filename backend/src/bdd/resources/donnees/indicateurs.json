@@ -1,0 +1,104 @@
+{
+  "_description": "Indicateurs, taux, courbes, ventilations et exports (grille A.1.5, A.1.7, A.1.8, A.4, A.7.3, A.7.4 ; B.1.2, B.1.8, B.2 ; EF-007 à EF-009). Un patient fictif admis à Hull le 10 mars 2026 ; des cas déclarés en mars, certains confirmés par la conseillère.",
+  "periode": {
+    "debut": "2026-03-01",
+    "fin": "2026-03-31"
+  },
+  "admission": "202603100800",
+  "programmes": [
+    "SARM",
+    "ERV"
+  ],
+  "etats": {
+    "initial": "A-VALIDER",
+    "confirme": "CONFIRME"
+  },
+  "motif": "CRITERES-REMPLIS",
+  "cas": [
+    {
+      "programme": "SARM",
+      "installation": "HULL",
+      "debut": "2026-03-12",
+      "confirme": true
+    },
+    {
+      "programme": "SARM",
+      "installation": "HULL",
+      "debut": "2026-03-20",
+      "confirme": true
+    },
+    {
+      "programme": "SARM",
+      "installation": "HULL",
+      "debut": "2026-03-21",
+      "confirme": false
+    },
+    {
+      "programme": "SARM",
+      "installation": "GATINEAU",
+      "debut": "2026-03-22",
+      "confirme": false
+    },
+    {
+      "programme": "ERV",
+      "installation": "HULL",
+      "debut": "2026-03-14",
+      "confirme": false
+    },
+    {
+      "programme": "ERV",
+      "installation": "HULL",
+      "debut": "2026-03-27",
+      "confirme": false
+    }
+  ],
+  "indicateur": {
+    "code": "sarm-1000",
+    "libelle": "SARM nosocomial par 1 000 patients-jours",
+    "programme": "SARM",
+    "multiplicateur": 1000,
+    "denominateur": "PATIENTS_JOURS"
+  },
+  "exercice": {
+    "nom": "2025-2026",
+    "periodes": [
+      {
+        "debut": "2025-04-01",
+        "fin": "2026-03-15"
+      },
+      {
+        "debut": "2026-03-16",
+        "fin": "2026-03-31"
+      }
+    ]
+  },
+  "formats": {
+    "csv": {
+      "type": "text/csv",
+      "extension": "csv"
+    },
+    "xlsx": {
+      "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "extension": "xlsx"
+    },
+    "docx": {
+      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "extension": "docx"
+    },
+    "pptx": {
+      "type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "extension": "pptx"
+    },
+    "pdf": {
+      "type": "application/pdf",
+      "extension": "pdf"
+    }
+  },
+  "motifExportNominatif": "Enquête d'éclosion en cours à l'unité de médecine",
+  "medecin": {
+    "code": "M1",
+    "nom": "Lavoie",
+    "prenom": "Marie"
+  },
+  "specialite": "MED"
+}

@@ -4,7 +4,8 @@
 > définition de « terminé » (CLAUDE.md). Sources du besoin : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md),
 > [exigences fonctionnelles](../02_exigences/01_exigences_fonctionnelles.md), [non fonctionnelles](../02_exigences/02_exigences_non_fonctionnelles.md).
 > Dernière mise à jour : 19 novembre 2026 (addenda 01, grille de conformité, critères d'évaluation, bordereau de prix).
-> Toutes les stories du planificateur sont livrées (ST-16, ST-07 c, MT-08 c, ST-08 bis, MT-11 et ST-15 le 20 novembre 2026) ; restent les questions client ouvertes et les tirs de cadence.
+> Toutes les stories du planificateur sont livrées (ST-16, ST-07 c, MT-08 c, ST-08 bis, MT-11 et ST-15 le 20 novembre 2026 ; ST-18 et ST-19 le 21 novembre 2026) ; restent les questions client ouvertes et les tirs de cadence.
+> Scénarios d'acceptation par exigence (20 novembre 2026) : [inventaire complet](../04_roadmap/04_scenarios_exigences/README.md) des grilles A, B, EF/EFT et ENF ; 105 scénarios BDD exécutables (`backend/src/bdd`) et E2E complété (EFT-006).
 
 ## 1. Méthode appliquée à chaque story (une à la fois, sans multi-agent)
 
@@ -64,6 +65,8 @@
 | 31 | **ST-15** — réception HL7 par MLLP | **Livrée en version de base** (20 novembre 2026 ; ADR 0030 ; UI-67 ; Q-51, Q-69, Q-66 ouvertes) | B.7.1 | [fiche](ST-15/01_story_et_analyse.md) |
 | 32 | **ST-08 bis** — export PDF | **Livrée en version de base** (20 novembre 2026 ; PDF balisé PDF/UA visé, ADR 0028 ; validation veraPDF manuelle à faire) | B.2.4, critère 6 | [analyse](../reponses/03_analyse_pieces_manquantes.md) |
 | 33 | **MT-11** — aide contextuelle par écran | **Livrée** (20 novembre 2026 ; ADR 0029 ; UI-65, UI-66) | B.1.16, critère 5 | [fiche](MT-11/01_story_et_analyse.md) |
+| 34 | **ST-18** — taux de réadmission (30 jours par défaut, délai paramétrable) | **Livrée** (21 novembre 2026 ; UI-68) | A.4.11 | [fiche](ST-18/01_story_et_analyse.md) |
+| 35 | **ST-19** — rapport des événements cliniques (complications DACD : colectomies, décès) | **Livrée** (21 novembre 2026 ; UI-69 ; alerte sur complication à paramétrer, mortalité : Q-13) | A.4.12, A.1.2.7 | [fiche](ST-19/01_story_et_analyse.md) |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
 
 ## 3. Validation des analyses restantes au regard du besoin du client (11 novembre 2026)

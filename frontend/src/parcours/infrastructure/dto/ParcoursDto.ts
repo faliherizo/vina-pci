@@ -57,3 +57,26 @@ export interface PageSejoursDto {
   readonly totalPages: number;
   readonly total: number;
 }
+
+export interface ReadmissionDto {
+  readonly sejourIndex: string;
+  readonly visiteIndex: string;
+  readonly sortiLe: string;
+  readonly patientId: string;
+  /** Absents quand l'installation de réadmission est hors de la portée de l'utilisateur (MT-07). */
+  readonly sejourReadmission?: string;
+  readonly installationReadmission?: string;
+  readonly readmisLe: string;
+  readonly joursEcart: number;
+}
+
+export interface ReadmissionsDto {
+  readonly sejoursIndex: number;
+  readonly readmissions: number;
+  readonly taux?: number | null;
+  readonly delaiJours: number;
+  readonly elements: readonly ReadmissionDto[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+}

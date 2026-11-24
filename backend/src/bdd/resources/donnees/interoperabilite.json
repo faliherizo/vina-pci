@@ -1,0 +1,10 @@
+{
+  "_description": "Interopérabilité HL7 v2 (B.6.10, B.7.1, B.7.4, B.7.7, B.7.8, B.7.15, B.7.17, B.7.18, B.7.26, B.7.28 ; A.3.2, A.6.1 ; EF-010, EF-012, EF-013 ; EFT-007 ; ENF-018, ENF-021). Messages fictifs construits par les fabriques de test (patient H-123).",
+  "uniteInconnue": "XX",
+  "motifUniteInconnue": "integration.unite-inconnue",
+  "nouveauConnecteur": { "code": "SICHELD-HULL", "nom": "SICHELD Hull", "systemeSource": "SICHELD", "installation": "HULL",
+    "typeDossier": "DOSSIER", "typeProvincial": "NAM" },
+  "destinataireExceptions": "integration-pci@exemple.ca",
+  "lot": { "enveloppeDebut": "FHS|^~\\&|CLINIBASE", "enveloppeFin": "FTS|1", "valide": "HIST-1", "rejete": "HIST-2", "visiteRejetee": "V-2" },
+  "transmission": { "destination": "SI_SPIN", "statut": "EN_ATTENTE", "motif": "destination-non-configuree" }
+}

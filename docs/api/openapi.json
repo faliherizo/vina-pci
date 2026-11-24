@@ -459,7 +459,7 @@
     },
     "/api/v1/analytique/courbe" : {
       "get" : {
-        "operationId" : "calculer_3",
+        "operationId" : "calculer_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "programmeId",
@@ -677,7 +677,7 @@
     },
     "/api/v1/analytique/indicateurs/{id}/resultat" : {
       "get" : {
-        "operationId" : "calculer_2",
+        "operationId" : "calculer_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1755,9 +1755,35 @@
         "tags" : [ "formulaire-saisie-controller" ]
       }
     },
+    "/api/v1/evenements/rapport" : {
+      "get" : {
+        "operationId" : "rapporter",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "demande",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Demande"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RapportEvenementsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rapport-evenements-controller" ]
+      }
+    },
     "/api/v1/expositions/denominateurs" : {
       "get" : {
-        "operationId" : "calculer_1",
+        "operationId" : "calculer_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "installationId",
@@ -2421,6 +2447,40 @@
           }
         },
         "tags" : [ "destinataires-controller" ]
+      }
+    },
+    "/api/v1/parcours/readmissions" : {
+      "get" : {
+        "operationId" : "calculer_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "installationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "demande",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Demande"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReadmissionsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "readmissions-controller" ]
       }
     },
     "/api/v1/parcours/sejours" : {
@@ -5994,6 +6054,18 @@
           }
         }
       },
+      "Compte" : {
+        "type" : "object",
+        "properties" : {
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "valeur" : {
+            "type" : "string"
+          }
+        }
+      },
       "ConnecteurReponse" : {
         "type" : "object",
         "properties" : {
@@ -6269,6 +6341,31 @@
             "items" : {
               "$ref" : "#/components/schemas/VersionReponse"
             }
+          }
+        }
+      },
+      "Demande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "delaiJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -9585,6 +9682,39 @@
           }
         }
       },
+      "RapportEvenementsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Ligne"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repartition" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Compte"
+            }
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "RattachementDemande" : {
         "type" : "object",
         "properties" : {
@@ -9594,6 +9724,48 @@
           },
           "justification" : {
             "type" : "string"
+          }
+        }
+      },
+      "ReadmissionsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "delaiJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Ligne"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "readmissions" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sejoursIndex" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taux" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

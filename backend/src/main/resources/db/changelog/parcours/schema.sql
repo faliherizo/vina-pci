@@ -85,3 +85,8 @@ CREATE INDEX sejour_specialite_ix ON parcours.sejour (locataire_id, installation
 CREATE INDEX sejour_medecin_ix ON parcours.sejour (locataire_id, installation_id, medecin_code);
 --rollback DROP INDEX parcours.sejour_medecin_ix; DROP INDEX parcours.sejour_specialite_ix;
 --rollback ALTER TABLE parcours.sejour DROP COLUMN medecin_systeme, DROP COLUMN medecin_code, DROP COLUMN medecin_nom, DROP COLUMN specialite_systeme, DROP COLUMN specialite_code, DROP COLUMN raison_systeme, DROP COLUMN raison_code, DROP COLUMN diagnostic_code, DROP COLUMN diagnostic_libelle, DROP COLUMN diagnostic_systeme;
+
+--changeset pci:parcours:005-index-readmissions
+-- ST-18 : séjours index d'une installation sortis dans une période (le séjour de réadmission est trouvé par sejour_patient_ix).
+CREATE INDEX sejour_sortie_ix ON parcours.sejour (locataire_id, installation_id, sorti_le) WHERE sorti_le IS NOT NULL;
+--rollback DROP INDEX parcours.sejour_sortie_ix;

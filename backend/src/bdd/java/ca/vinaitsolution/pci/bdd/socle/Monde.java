@@ -51,7 +51,7 @@ public class Monde {
         return Optional.ofNullable(derniere).orElseThrow(() -> new IllegalStateException("Aucune requête envoyée par ce scénario"));
     }
 
-    /** Réponse de l'API : statut et corps (texte). */
-    public record Reponse(int statut, String corps) {
+    /** Réponse de l'API : statut, corps (texte), type de contenu et nom du fichier joint (export). */
+    public record Reponse(int statut, String corps, String typeContenu, String disposition) {
     }
 }

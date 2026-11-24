@@ -85,4 +85,30 @@ describe("ParcoursGatewayHttp", () => {
     // Assert
     expect(installations).toEqual([{ id: "a", code: "A", nom: "A" }]);
   });
+
+  it("calcule les réadmissions avec les seuls critères saisis, taux absent rendu null (ST-18)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/parcours/readmissions?installationId=i-1&debut=2026-11-01&fin=2026-11-30&page=1&taille=10": () => ({ sejoursIndex: 0,
+        readmissions: 0, delaiJours: 30, elements: [], page: 1, totalPages: 0, total: 0 }),
+      "/api/v1/parcours/readmissions?installationId=i-1&debut=2026-11-01&fin=2026-11-30&delaiJours=60&page=1&taille=10": () => ({ sejoursIndex: 2,
+        readmissions: 1, taux: 50, delaiJours: 60, page: 1, totalPages: 1, total: 1, elements: [{ sejourIndex: "s", visiteIndex: "V-1",
+          sortiLe: "2026-11-05T10:00:00", patientId: "p", sejourReadmission: "r", installationReadmission: "i-2", readmisLe: "2026-11-17T08:00:00",
+          joursEcart: 12 }, { sejourIndex: "s2", visiteIndex: "V-2", sortiLe: "2026-11-06T10:00:00", patientId: "p2", readmisLe: "2026-11-20T08:00:00",
+          joursEcart: 14 }] }),
+    });
+    const gateway = new ParcoursGatewayHttp(http);
+    const criteres = { installationId: "i-1", debut: "2026-11-01", fin: "2026-11-30", delaiJours: "", page: 1 };
+
+    // Act
+    const [sansSortie, avecReadmission] = await Promise.all([gateway.calculerReadmissions(criteres),
+      gateway.calculerReadmissions({ ...criteres, delaiJours: "60" })]);
+
+    // Assert
+    expect(sansSortie.taux).toBeNull();
+    expect(avecReadmission).toEqual({ sejoursIndex: 2, readmissions: 1, taux: 50, delaiJours: 60, page: 1, totalPages: 1, total: 1,
+      elements: [{ sejourIndex: "s", visiteIndex: "V-1", sortiLe: "2026-11-05T10:00:00", patientId: "p", installationReadmission: "i-2",
+        readmisLe: "2026-11-17T08:00:00", joursEcart: 12 }, { sejourIndex: "s2", visiteIndex: "V-2", sortiLe: "2026-11-06T10:00:00", patientId: "p2",
+        installationReadmission: null, readmisLe: "2026-11-20T08:00:00", joursEcart: 14 }] });
+  });
 });

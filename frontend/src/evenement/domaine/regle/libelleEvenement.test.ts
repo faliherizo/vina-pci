@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChampSaisie, Evenement } from "../modele/Evenement";
-import { libelleOption, valeurAffichee } from "./libelleEvenement";
+import { champsDeListe, libelleOption, libelleValeurRapport, valeurAffichee } from "./libelleEvenement";
 
 const SITE: ChampSaisie = { code: "site", libelles: { "fr-CA": "Site" }, type: "LISTE", estObligatoire: true, longueurMaximale: null, minimum: null,
   maximum: null, options: [] };
@@ -24,5 +24,24 @@ describe("libelleEvenement", () => {
 
     // Assert
     expect(libelle).toBe("v-x");
+  });
+
+  it("ne retient que les champs de liste d'un formulaire, aucun sans formulaire (ST-19)", () => {
+    // Act
+    const champs = [champsDeListe({ id: "f", code: "f", libelles: {}, version: 1, champs: [SITE, NOTE] }), champsDeListe(undefined)];
+
+    // Assert
+    expect(champs).toEqual([[SITE], []]);
+  });
+
+  it("libelle une valeur de répartition, ou la garde telle quelle si elle est inconnue (ST-19)", () => {
+    // Arrange
+    const champ = { ...SITE, options: [{ id: "v-deces", code: "DECES", libelles: { "fr-CA": "Décès" } }] };
+
+    // Act
+    const libelles = [libelleValeurRapport(champ, "v-deces", "fr-CA"), libelleValeurRapport(undefined, "v-x", "fr-CA")];
+
+    // Assert
+    expect(libelles).toEqual(["DECES — Décès", "v-x"]);
   });
 });

@@ -38,7 +38,8 @@ public class Api {
     private Monde.Reponse executer(MockHttpServletRequestBuilder requete, String jeton) {
         try {
             var resultat = mvc.perform(jeton.isEmpty() ? requete : requete.header(HttpHeaders.AUTHORIZATION, jeton)).andReturn().getResponse();
-            Monde.Reponse reponse = new Monde.Reponse(resultat.getStatus(), resultat.getContentAsString(StandardCharsets.UTF_8));
+            Monde.Reponse reponse = new Monde.Reponse(resultat.getStatus(), resultat.getContentAsString(StandardCharsets.UTF_8),
+                    String.valueOf(resultat.getContentType()), String.valueOf(resultat.getHeader(HttpHeaders.CONTENT_DISPOSITION)));
             monde.repondu(reponse);
             return reponse;
         } catch (Exception erreur) {

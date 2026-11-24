@@ -1,6 +1,8 @@
 package ca.vinaitsolution.pci.parcours.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.parcours.application.port.MesureReadmissions;
+import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.CalculerReadmissionsGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.ListerSejoursInstallationGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.TraductionCliniqueGestionnaire;
 import ca.vinaitsolution.pci.referentiel.application.port.DesignationsCatalogues;
@@ -15,6 +17,7 @@ import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.PasserGe
 import ca.vinaitsolution.pci.parcours.application.port.SejourLecture;
 import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.ListerSejoursGestionnaire;
 import ca.vinaitsolution.pci.parcours.domaine.port.SejourRepository;
+import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -44,14 +47,19 @@ public class ConfigurationParcours {
 
     @Bean
     ListerSejoursGestionnaire listerSejoursGestionnaire(SejourLecture lecture, PorteeUtilisateur portee,
-                                                        TraductionCliniqueGestionnaire traduction) {
-        return new ListerSejoursGestionnaire(lecture, portee, traduction);
+                                                        TraductionCliniqueGestionnaire traduction, RepertoirePatients patients) {
+        return new ListerSejoursGestionnaire(lecture, portee, traduction, patients);
     }
 
     @Bean
     ListerSejoursInstallationGestionnaire listerSejoursInstallationGestionnaire(SejourLecture lecture, PorteeUtilisateur portee,
                                                                                 TraductionCliniqueGestionnaire traduction, Horloge horloge) {
         return new ListerSejoursInstallationGestionnaire(lecture, portee, traduction, horloge);
+    }
+
+    @Bean
+    CalculerReadmissionsGestionnaire calculerReadmissionsGestionnaire(MesureReadmissions lecture, PorteeUtilisateur portee) {
+        return new CalculerReadmissionsGestionnaire(lecture, portee);
     }
 
     @Bean

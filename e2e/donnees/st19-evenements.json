@@ -1,0 +1,42 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "approbateur": "approbateur-surveillance",
+  "catalogue": {
+    "code": "e2e-issues-dacd",
+    "libelle": "Issues des complications DACD (E2E)"
+  },
+  "issues": {
+    "colectomie": {
+      "code": "COLECTOMIE-E2E",
+      "libelle": "Colectomie"
+    },
+    "deces": {
+      "code": "DECES-E2E",
+      "libelle": "Décès"
+    }
+  },
+  "installation": {
+    "code": "E2E-RAPPORT",
+    "nom": "Hôpital E2E (rapport des événements)"
+  },
+  "formulaire": {
+    "gabaritCode": "e2e-dacd-######",
+    "libelle": "Complication DACD (E2E)",
+    "champ": {
+      "code": "issue",
+      "libelle": "Issue"
+    }
+  },
+  "patient": {
+    "gabaritNam": "DACD########",
+    "nom": "Fictif",
+    "prenom": "Damien",
+    "dateNaissance": "1950-06-21"
+  },
+  "anneeEvenements": 2023,
+  "attendus": {
+    "total": "2 événements dans la période.",
+    "incomplet": "Choisissez le formulaire, le champ et l'installation.",
+    "periodeRefusee": "Indiquez une période de 366 jours au plus, le début avant la fin."
+  }
+}
