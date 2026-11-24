@@ -39,7 +39,8 @@ export class ParcoursGatewayHttp implements ParcoursGateway {
     const dto = await this.http.lire<PageSejoursDto>(`/api/v1/parcours/sejours?${parametres.toString()}`);
     return { page: dto.page, totalPages: dto.totalPages, total: dto.total, elements: dto.elements.map((sejour) => ({ id: sejour.id,
       patientId: sejour.patientId, numeroVisite: sejour.numeroVisite, admisLe: sejour.admisLe, sortiLe: sejour.sortiLe ?? null,
-      dureeJours: sejour.dureeJours, clinique: versClinique(sejour.clinique) })) };
+      dureeJours: sejour.dureeJours, clinique: versClinique(sejour.clinique),
+      profil: { sexe: sejour.profil?.sexe ?? null, age: sejour.profil?.age ?? null } })) };
   }
 
   async listerInstallations(): Promise<readonly InstallationParcours[]> {

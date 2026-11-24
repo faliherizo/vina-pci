@@ -8,6 +8,7 @@ import ca.vinaitsolution.pci.parcours.domaine.exception.SejourDejaExistant;
 import ca.vinaitsolution.pci.parcours.domaine.port.SejourRepository;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ProfilAdmission;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +39,21 @@ public interface SejourRepositoryContrat {
         assertThat(relu).get().usingRecursiveComparison().isEqualTo(sejour);
         assertThat(sejours().parNumero(new LocataireId(UUID.randomUUID()), sejour.contexte().installation(),
                 sejour.contexte().numero())).isEmpty();
+    }
+
+    @Test
+    default void doitRelireLeProfilFixeALAdmission() {
+        // Arrange
+        Sejour sejour = ParcoursFabrique.sejour(new LocataireId(UUID.randomUUID()), new InstallationRef(UUID.randomUUID()), "V-1002");
+        ProfilAdmission profil = new ProfilAdmission(Optional.of(new CodeSource("CLINIBASE", "F")), Optional.of(86));
+        sejour.fixerProfil(profil);
+        sejours().ajouter(sejour);
+
+        // Act
+        Optional<Sejour> relu = sejours().parNumero(sejour.locataire(), sejour.contexte().installation(), sejour.contexte().numero());
+
+        // Assert
+        assertThat(relu).get().extracting(Sejour::profil).isEqualTo(profil);
     }
 
     @Test

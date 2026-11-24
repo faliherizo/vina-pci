@@ -10,10 +10,13 @@ import ca.vinaitsolution.pci.parcours.application.requete.ListerSejoursInstallat
 import ca.vinaitsolution.pci.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourListeVue;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.PermissionParcours;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ProfilAdmission;
 
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 /**
  * Liste des séjours d'une installation de la portée (ST-16 a, règle 6) : période d'admission d'au plus 366 jours, durées positives et
@@ -24,6 +27,7 @@ public class ListerSejoursInstallationGestionnaire {
 
     static final String PERIODE_INVALIDE = "parcours.sejours.periode-invalide";
     static final String DUREE_INVALIDE = "parcours.sejours.duree-invalide";
+    static final String AGE_INVALIDE = "parcours.sejours.age-invalide";
     static final long JOURS_MAXIMUM = 366;
 
     private final SejourLecture lecture;
@@ -59,12 +63,27 @@ public class ListerSejoursInstallationGestionnaire {
             erreurs.ajouter("periode", PERIODE_INVALIDE);
         }
         CriteresSejours.Filtres filtres = requete.filtres();
+        if (!estDureeValide(filtres)) {
+            erreurs.ajouter("duree", DUREE_INVALIDE);
+        }
+        if (!estAgeValide(filtres.profil())) {
+            erreurs.ajouter("age", AGE_INVALIDE);
+        }
+        erreurs.verifier();
+    }
+
+    private static boolean estDureeValide(CriteresSejours.Filtres filtres) {
         boolean negative = filtres.dureeMinimale().filter(jours -> jours < 0).isPresent() || filtres.dureeMaximale().filter(jours -> jours < 0).isPresent();
         boolean inversee = filtres.dureeMinimale().isPresent() && filtres.dureeMaximale().isPresent()
                 && filtres.dureeMinimale().get() > filtres.dureeMaximale().get();
-        if (negative || inversee) {
-            erreurs.ajouter("duree", DUREE_INVALIDE);
-        }
-        erreurs.verifier();
+        return !negative && !inversee;
+    }
+
+    /** ST-20 : âges de 0 à 150, minimum au plus égal au maximum. */
+    private static boolean estAgeValide(CriteresSejours.Profil profil) {
+        boolean horsBornes = Stream.of(profil.ageMinimal(), profil.ageMaximal()).flatMap(Optional::stream)
+                .anyMatch(age -> age < 0 || age > ProfilAdmission.AGE_MAXIMAL);
+        boolean inverse = profil.ageMinimal().isPresent() && profil.ageMaximal().isPresent() && profil.ageMinimal().get() > profil.ageMaximal().get();
+        return !horsBornes && !inverse;
     }
 }

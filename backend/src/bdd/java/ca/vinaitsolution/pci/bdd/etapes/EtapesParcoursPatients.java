@@ -211,6 +211,21 @@ public class EtapesParcoursPatients {
                 + "&fin=" + JEU.texte("/periodeSejours/fin") + "&dureeMin=" + dureeMin);
     }
 
+    @Quand("{texte} liste les séjours de Hull de la période, de sexe {texte}, âgés de {int} à {int} ans")
+    public void listerSelonLeProfil(String profil, String sexe, int minimum, int maximum) {
+        api.lire(profils.jeton(profil), "/api/v1/parcours/sejours?installationId=${installation HULL}&debut=" + JEU.texte("/periodeSejours/debut")
+                + "&fin=" + JEU.texte("/periodeSejours/fin") + "&sexe=" + sexe + "&ageMin=" + minimum + "&ageMax=" + maximum);
+    }
+
+    @Alors("la liste compte {int} séjour(s), chacun d’une patiente de {int} ans à l’admission")
+    public void laListeCompteSelonLeProfil(int nombre, int age) {
+        String corps = monde.derniere().corps();
+        assertThat(monde.derniere().statut()).as(corps).isEqualTo(200);
+        assertThat(JsonPath.<List<Object>>read(corps, "$.elements")).hasSize(nombre);
+        assertThat(JsonPath.<List<Integer>>read(corps, "$.elements[*].profil.age")).allSatisfy(valeur -> assertThat(valeur).isEqualTo(age));
+        assertThat(JsonPath.<List<String>>read(corps, "$.elements[*].profil.sexe")).allSatisfy(sexe -> assertThat(sexe).isEqualTo("F"));
+    }
+
     @Alors("la liste compte {int} séjour(s) de {int} jours")
     public void laListeCompte(int nombre, int duree) {
         String corps = monde.derniere().corps();

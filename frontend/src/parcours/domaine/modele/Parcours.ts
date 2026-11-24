@@ -45,6 +45,13 @@ export interface SejourListe {
   readonly sortiLe: string | null;
   readonly dureeJours: number;
   readonly clinique: Clinique;
+  readonly profil: ProfilAdmission;
+}
+
+/** Profil à l'admission (ST-20, ADR 0032) : code de sexe reçu et âge en années révolues ; jamais la naissance. */
+export interface ProfilAdmission {
+  readonly sexe: string | null;
+  readonly age: number | null;
 }
 
 export interface PageSejours {
@@ -54,7 +61,7 @@ export interface PageSejours {
   readonly total: number;
 }
 
-export type TriSejours = "-admission" | "admission" | "-duree" | "duree" | "specialite" | "medecin";
+export type TriSejours = "-admission" | "admission" | "-duree" | "duree" | "specialite" | "medecin" | "-age" | "age";
 
 /** Critères saisis ; une chaîne vide n'est pas transmise. */
 export interface CriteresSejours {
@@ -65,6 +72,9 @@ export interface CriteresSejours {
   readonly medecin: string;
   readonly dureeMin: string;
   readonly dureeMax: string;
+  readonly sexe: string;
+  readonly ageMin: string;
+  readonly ageMax: string;
   readonly tri: TriSejours;
   readonly page: number;
 }

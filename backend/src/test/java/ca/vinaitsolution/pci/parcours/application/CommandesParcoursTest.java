@@ -24,6 +24,8 @@ import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourVue;
 import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.CodeSource;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ProfilAdmission;
 import ca.vinaitsolution.pci.parcours.domaine.evenement.MouvementEnregistre;
 import ca.vinaitsolution.pci.parcours.domaine.exception.SejourIntrouvable;
 import ca.vinaitsolution.pci.parcours.domaine.exception.PatientInconnu;
@@ -69,7 +71,7 @@ class CommandesParcoursTest {
     void doitAdmettreLePatientDansLUniteAuMomentTransmis() {
         // Act
         SejourId id = admission.traiter(new AdmettreCommande(locataire, new AdmissionVue(patient, installation, "V-1",
-                urgence, ADMIS)));
+                urgence, ADMIS, AdmissionVue.Profil.INCONNU)));
 
         // Assert
         assertThat(id.valeur()).isEqualTo(identifiant);
@@ -80,6 +82,19 @@ class CommandesParcoursTest {
         });
         assertThat(publies).containsExactly(new MouvementEnregistre(locataire, new MouvementEnregistre.Sujet(
                 UUID.fromString(patient), identifiant, UUID.fromString(installation)), "ADMISSION", ADMIS));
+    }
+
+    @Test
+    void doitFixerLeProfilALAdmissionSansConserverLaNaissance() {
+        // Arrange
+        AdmissionVue.Profil profil = new AdmissionVue.Profil("CLINIBASE", Optional.of("F"), Optional.of(ADMIS.toLocalDate().minusYears(86)));
+
+        // Act
+        admission.traiter(new AdmettreCommande(locataire, new AdmissionVue(patient, installation, "V-1", urgence, ADMIS, profil)));
+
+        // Assert
+        assertThat(sejours.tous()).singleElement().extracting(Sejour::profil)
+                .isEqualTo(new ProfilAdmission(Optional.of(new CodeSource("CLINIBASE", "F")), Optional.of(86)));
     }
 
     @Test
@@ -227,7 +242,7 @@ class CommandesParcoursTest {
     }
 
     private void admettre() {
-        admission.traiter(new AdmettreCommande(locataire, new AdmissionVue(patient, installation, "V-1", urgence, ADMIS)));
+        admission.traiter(new AdmettreCommande(locataire, new AdmissionVue(patient, installation, "V-1", urgence, ADMIS, AdmissionVue.Profil.INCONNU)));
     }
 
     private Sejour seul() {

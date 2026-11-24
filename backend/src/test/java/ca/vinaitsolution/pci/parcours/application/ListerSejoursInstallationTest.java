@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.assertj.core.api.Assertions.tuple;
 
 /** Liste des séjours d'une installation (ST-16 a, règle 6) : validation, portée, horloge, traduction. */
 class ListerSejoursInstallationTest {
@@ -52,7 +53,7 @@ class ListerSejoursInstallationTest {
         public Page<SejourListeVue> sejours(LocataireId tenant, CriteresSejours criteres) {
             transmis.set(criteres);
             return new Page<>(List.of(new SejourListeVue(UUID.randomUUID(), UUID.randomUUID(), "V-1", AUJOURDHUI.atStartOfDay(),
-                    Optional.empty(), 0, CliniqueVue.VIDE)), 1, 20, 1);
+                    Optional.empty(), 0, CliniqueVue.VIDE, new SejourListeVue.ProfilVue(Optional.of("F"), Optional.of(86)))), 1, 20, 1);
         }
     };
 
@@ -88,6 +89,39 @@ class ListerSejoursInstallationTest {
 
         // Assert
         assertThat(erreurs).extracting(ErreurChamp::champ).containsExactly(champ);
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {"-1, AUCUN", "AUCUN, 151", "70, 60"}, nullValues = "AUCUN")
+    void doitRefuserDesAgesHorsBornesOuInverses(Integer minimum, Integer maximum) {
+        // Arrange
+        ListerSejoursInstallationRequete demande = new ListerSejoursInstallationRequete(locataire, hull, new CriteresSejours.Periode(
+                LocalDate.parse("2026-10-01"), LocalDate.parse("2026-11-19")), new CriteresSejours.Filtres(Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty(), new CriteresSejours.Profil(Optional.empty(), Optional.ofNullable(minimum), Optional.ofNullable(maximum))),
+                new ListerSejoursInstallationRequete.Affichage(new CriteresSejours.Tri(ChampTriSejour.AGE, true), PAGE));
+
+        // Act
+        List<ErreurChamp> erreurs = catchThrowableOfType(ValidationEchouee.class, () -> gestionnaire(Optional.empty()).traiter(demande)).erreurs();
+
+        // Assert
+        assertThat(erreurs).extracting(ErreurChamp::champ, ErreurChamp::code).containsExactly(tuple("age", "parcours.sejours.age-invalide"));
+    }
+
+    @Test
+    void doitAccepterDesAgesDansLesBornes() {
+        // Arrange
+        ListerSejoursInstallationRequete demande = new ListerSejoursInstallationRequete(locataire, hull, new CriteresSejours.Periode(
+                LocalDate.parse("2026-10-01"), LocalDate.parse("2026-11-19")), new CriteresSejours.Filtres(Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty(), new CriteresSejours.Profil(Optional.of("F"), Optional.of(0), Optional.of(150))),
+                new ListerSejoursInstallationRequete.Affichage(new CriteresSejours.Tri(ChampTriSejour.AGE, false), PAGE));
+
+        // Act
+        Page<SejourListeVue> page = gestionnaire(Optional.empty()).traiter(demande);
+
+        // Assert
+        assertThat(page.elements()).singleElement().extracting(SejourListeVue::profil)
+                .isEqualTo(new SejourListeVue.ProfilVue(Optional.of("F"), Optional.of(86)));
+        assertThat(transmis.get().filtres().profil().sexe()).contains("F");
     }
 
     private ListerSejoursInstallationGestionnaire gestionnaire(Optional<Set<UUID>> portee) {

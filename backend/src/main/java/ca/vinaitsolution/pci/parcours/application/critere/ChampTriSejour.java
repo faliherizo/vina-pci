@@ -5,5 +5,6 @@ public enum ChampTriSejour {
     ADMISSION,
     DUREE,
     SPECIALITE,
-    MEDECIN
+    MEDECIN,
+    AGE
 }

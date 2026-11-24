@@ -45,8 +45,8 @@ public class SejoursInstallationController {
     public record Periode(@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate debut, @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin) {
     }
 
-    /** Filtres de la liste, liés aux paramètres de même nom. */
-    public record Filtres(String specialite, String medecin, Integer dureeMin, Integer dureeMax) {
+    /** Filtres de la liste, liés aux paramètres de même nom ; sexe et âge à l'admission (ST-20). */
+    public record Filtres(String specialite, String medecin, Integer dureeMin, Integer dureeMax, String sexe, Integer ageMin, Integer ageMax) {
     }
 
     /** Tri et page demandés, liés aux paramètres de même nom. */
@@ -62,7 +62,8 @@ public class SejoursInstallationController {
     public PageReponse<SejourListeReponse> lister(@RequestParam UUID installationId, Periode periode, Filtres filtres, Affichage affichage) {
         Page<SejourListeVue> page = liste.traiter(new ListerSejoursInstallationRequete(contexte.locataireId(), installationId,
                 new CriteresSejours.Periode(periode.debut(), periode.fin()), new CriteresSejours.Filtres(texte(filtres.specialite()), texte(filtres.medecin()),
-                Optional.ofNullable(filtres.dureeMin()), Optional.ofNullable(filtres.dureeMax())),
+                Optional.ofNullable(filtres.dureeMin()), Optional.ofNullable(filtres.dureeMax()), new CriteresSejours.Profil(texte(filtres.sexe()),
+                Optional.ofNullable(filtres.ageMin()), Optional.ofNullable(filtres.ageMax()))),
                 new ListerSejoursInstallationRequete.Affichage(tri(affichage.tri()), new Pagination(affichage.page(), affichage.taille()))));
         return new PageReponse<>(page.elements().stream().map(SejoursInstallationController::reponse).toList(), page.page(), page.taille(),
                 page.total(), page.totalPages());
@@ -83,6 +84,7 @@ public class SejoursInstallationController {
 
     private static SejourListeReponse reponse(SejourListeVue sejour) {
         return new SejourListeReponse(sejour.id(), sejour.patientId(), sejour.numeroVisite(), sejour.admisLe(), sejour.sortiLe().orElse(null),
-                sejour.dureeJours(), SejourController.clinique(sejour.clinique()));
+                sejour.dureeJours(), SejourController.clinique(sejour.clinique()),
+                new SejourListeReponse.ProfilReponse(sejour.profil().sexe().orElse(null), sejour.profil().age().orElse(null)));
     }
 }

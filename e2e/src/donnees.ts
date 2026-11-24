@@ -54,6 +54,7 @@ import a74 from "../donnees/a74-comparaison-courbes.json" with { type: "json" };
 import a15 from "../donnees/a15-ventilation-specialite.json" with { type: "json" };
 import a410 from "../donnees/a410-sejours-duree.json" with { type: "json" };
 import a77 from "../donnees/a77-nouvel-agent.json" with { type: "json" };
+import st20 from "../donnees/st20-sejours-profil.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -664,3 +665,11 @@ valeursAuGabarit(a77.agent.gabaritCode);
 
 /** A.7.7 — un nouvel agent ajouté au catalogue déclenche ses propres alertes. */
 export const A77 = { ...a77, tenant: texte(a77.tenant, "tenant") };
+
+exiger(st20.patients.aine.sexe !== st20.patients.jeune.sexe, "ST-20 : deux sexes distincts");
+exiger(/^\d{12}$/.test(st20.admission), "ST-20 : admission AAAAMMJJhhmm");
+
+/** ST-20 (A.7.2) — séjours filtrés et triés selon le sexe et l'âge à l'admission (ADT PID-7, PID-8). */
+export const ST20 = { ...st20, tenant: texte(st20.tenant, "tenant"), admission: gabaritHl7(st20.messages.admission, "admission"),
+  moment: st20.admission };
+

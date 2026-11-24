@@ -17,6 +17,7 @@ Chaque scénario s'exécute aux quatre largeurs (390, 768, 1280, 1680 px), avec 
 | [a15-ventilation-specialite.md](a15-ventilation-specialite.md) | A.1.5, A.4.5, A.7.5 ; EF-007 | `a15-ventilation-specialite` · `a15-ventilation-specialite.json` |
 | [a410-sejours-duree.md](a410-sejours-duree.md) | A.4.10, A.7.1, A.7.2 | `a410-sejours-duree` · `a410-sejours-duree.json` |
 | [a77-nouvel-agent.md](a77-nouvel-agent.md) | A.7.7, A.4.2 ; EF-006 | `a77-nouvel-agent` · `a77-nouvel-agent.json` |
+| [st20-sejours-profil.md](st20-sejours-profil.md) | A.7.2 (ST-20, 24 novembre 2026) | `st20-sejours-profil` · `st20-sejours-profil.json` |
 
 ## Exécution
 

@@ -90,3 +90,13 @@ CREATE INDEX sejour_medecin_ix ON parcours.sejour (locataire_id, installation_id
 -- ST-18 : séjours index d'une installation sortis dans une période (le séjour de réadmission est trouvé par sejour_patient_ix).
 CREATE INDEX sejour_sortie_ix ON parcours.sejour (locataire_id, installation_id, sorti_le) WHERE sorti_le IS NOT NULL;
 --rollback DROP INDEX parcours.sejour_sortie_ix;
+
+--changeset pci:parcours:006-profil-admission
+-- ST-20 (ADR 0032) : profil démographique à l'admission, code de sexe reçu et âge en années révolues ; jamais la naissance.
+ALTER TABLE parcours.sejour
+    ADD COLUMN sexe_systeme  VARCHAR(30),
+    ADD COLUMN sexe_code     VARCHAR(20),
+    ADD COLUMN age_admission SMALLINT CHECK (age_admission BETWEEN 0 AND 150);
+CREATE INDEX sejour_profil_ix ON parcours.sejour (locataire_id, installation_id, age_admission);
+--rollback DROP INDEX parcours.sejour_profil_ix;
+--rollback ALTER TABLE parcours.sejour DROP COLUMN sexe_systeme, DROP COLUMN sexe_code, DROP COLUMN age_admission;

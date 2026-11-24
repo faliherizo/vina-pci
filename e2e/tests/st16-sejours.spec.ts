@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from "../src/session";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "../src/session";
 import { envoyerHl7, installationFixe, nomUnique, patientDuDossier, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST04, ST16 } from "../src/donnees";
@@ -13,6 +13,22 @@ async function admettre(request: APIRequestContext): Promise<string> {
     prenom: ST04.patient.prenom, naissance: ST04.patient.naissance, visite: valeurUnique(ST04.visite.gabaritNumero),
     controle: valeurUnique("ST16-######") }));
   return await patientDuDossier(request, ST16.tenant, dossier) ?? "";
+}
+
+/**
+ * Parcourt la liste paginée jusqu'au séjour du patient : l'installation fixe accumule les séjours des tirs, tous admis au même
+ * moment, et un tir peut repousser celui-ci au-delà de la première page.
+ */
+async function allerJusquAuPatient(page: Page, lien: Locator): Promise<void> {
+  const tableau = page.getByRole("table", { name: "Séjours de l'installation" });
+  await expect(tableau).toBeVisible();
+  const suivante = page.getByRole("button", { name: "Page suivante" });
+  const position = page.getByText(/^Page \d+ sur \d+$/);
+  while (await lien.count() === 0 && await suivante.isEnabled()) {
+    const avant = await position.textContent();
+    await suivante.click();
+    await expect(position).not.toHaveText(avant ?? "");
+  }
 }
 
 test.describe("ST-16 a — séjour enrichi", () => {
@@ -46,6 +62,7 @@ test.describe("ST-16 a — séjour enrichi", () => {
 
     // Assert
     const tableau = page.getByRole("table", { name: "Séjours de l'installation" });
+    await allerJusquAuPatient(page, tableau.locator(`a[href="/patients/${patient}"]`));
     await expect(tableau.locator(`a[href="/patients/${patient}"]`)).toHaveCount(1);
     await expect(tableau.getByRole("cell", { name: ST16.attendus.specialite }).first()).toBeVisible();
     await verifierConformite(page);

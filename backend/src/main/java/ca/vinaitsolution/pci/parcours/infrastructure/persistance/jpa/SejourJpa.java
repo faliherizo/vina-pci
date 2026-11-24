@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa;
 
 import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.CodeSource;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -45,6 +46,15 @@ public class SejourJpa {
     @Embedded
     private ContexteCliniqueJpa clinique;
 
+    @Column(name = "sexe_systeme")
+    private String sexeSysteme;
+
+    @Column(name = "sexe_code")
+    private String sexeCode;
+
+    @Column(name = "age_admission")
+    private Integer ageAdmission;
+
     @ElementCollection
     @CollectionTable(schema = "parcours", name = "mouvement", joinColumns = @JoinColumn(name = "sejour_id"))
     @OrderColumn(name = "rang")
@@ -62,6 +72,9 @@ public class SejourJpa {
         this.admisLe = sejour.historique().mouvements().getFirst().debut();
         this.sortiLe = sejour.sortie().orElse(null);
         this.clinique = clinique;
+        this.sexeSysteme = sejour.profil().sexe().map(CodeSource::systeme).orElse(null);
+        this.sexeCode = sejour.profil().sexe().map(CodeSource::code).orElse(null);
+        this.ageAdmission = sejour.profil().age().orElse(null);
         this.mouvements = new ArrayList<>(sejour.historique().mouvements().stream()
                 .map(mouvement -> new MouvementJpa(locataireId, mouvement)).toList());
     }
@@ -92,6 +105,18 @@ public class SejourJpa {
 
     public ContexteCliniqueJpa clinique() {
         return clinique;
+    }
+
+    public String sexeSysteme() {
+        return sexeSysteme;
+    }
+
+    public String sexeCode() {
+        return sexeCode;
+    }
+
+    public Integer ageAdmission() {
+        return ageAdmission;
     }
 
     public List<MouvementJpa> mouvements() {
