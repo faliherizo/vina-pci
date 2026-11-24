@@ -12,7 +12,7 @@ function fiche(numero: number, nom: string): FichePatient {
 }
 
 const PATIENTS = new PatientMemoire([fiche(1, "Tremblay"), fiche(2, "Gagnon")]);
-const NOMBREUX = new PatientMemoire(Array.from({ length: 25 }, (_, rang) => fiche(rang, `Tremblay${String(rang)}`)));
+const NOMBREUX = new PatientMemoire(Array.from({ length: 15 }, (_, rang) => fiche(rang, `Tremblay${String(rang)}`)));
 
 describe("PageRecherchePatients", () => {
   it("affiche les patients dont le nom commence par la saisie, sans violation d'accessibilité", async () => {

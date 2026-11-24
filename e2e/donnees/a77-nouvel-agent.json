@@ -1,0 +1,6 @@
+{
+  "_description": "A.7.7, A.4.2 — un nouvel agent ajouté au catalogue des agents (BMR) dans l'écran des catalogues déclenche ses propres alertes, sans redéploiement. Catalogues et installation de ST-05 ; agent et patient fictifs uniques par tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "agent": { "gabaritCode": "NOUV-######", "libelle": "Agent émergent (E2E)" },
+  "portage": { "debut": "2026-10-01" }
+}

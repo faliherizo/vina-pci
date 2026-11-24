@@ -36,3 +36,11 @@ export interface PagePatientsDto {
 export interface ValeurDemasqueeDto {
   readonly valeur: string;
 }
+
+/** Type d'identifiant du référentiel du tenant, réduit aux champs lus par le client. */
+export interface TypeIdentifiantDto {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: Readonly<Record<string, string>>;
+  readonly estActif: boolean;
+}

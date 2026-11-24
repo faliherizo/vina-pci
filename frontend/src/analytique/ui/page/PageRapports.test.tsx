@@ -112,6 +112,32 @@ describe("PageRapports", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("compare la courbe d'un programme à celle d'un second programme, semaine par semaine (A.7.4)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.courbesParProgramme = {
+      "p-sarm": { programmeId: "p-sarm", granularite: "SEMAINE", points: [{ debut: "2026-03-01", cas: 2 }], ventilation: [] },
+      "p-ancien": { programmeId: "p-ancien", granularite: "SEMAINE", points: [{ debut: "2026-03-01", cas: 1 }, { debut: "2026-03-08", cas: 3 }],
+        ventilation: [] },
+    };
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/analytique/rapports", { analytique });
+    const formulaire = await screen.findByRole("form", { name: "Courbe épidémique" }, { timeout: 5000 });
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Programme de surveillance"), "p-sarm");
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Programme comparé (facultatif)"), "p-ancien");
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Pas"), "SEMAINE");
+    await saisirPeriode(utilisateur, formulaire);
+
+    // Act
+    await utilisateur.click(within(formulaire).getByRole("button", { name: "Tracer la courbe" }));
+
+    // Assert
+    const comparaison = await screen.findByRole("table", { name: "Comparaison des courbes" });
+    expect(within(comparaison).getByRole("row", { name: "2026-03-01 2 1" })).toBeInTheDocument();
+    expect(within(comparaison).getByRole("row", { name: "2026-03-08 0 3" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("annonce une courbe sans cas et l'erreur de programme", async () => {
     // Arrange
     const analytique = memoire();

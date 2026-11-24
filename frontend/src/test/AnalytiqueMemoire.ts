@@ -40,6 +40,8 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
   installations: InstallationAnalytique[] = [];
   resultat: Omit<ResultatIndicateur, "indicateur" | "installationId" | "debut" | "fin"> = { numerateur: 0, denominateur: 0, valeur: null };
   courbe: Courbe = { programmeId: "", granularite: "JOUR", points: [], ventilation: [] };
+  /** Courbe propre à un programme (comparaison, A.7.4) ; à défaut, la courbe commune. */
+  courbesParProgramme: Readonly<Record<string, Courbe>> = {};
   readonly exports: (DemandeExportCas | { readonly demande: DemandeResultat; readonly format: string })[] = [];
   lignes: LigneVentilee[] = [];
   nonAttribues = 0;
@@ -90,7 +92,7 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
 
   calculerCourbe(demande: DemandeCourbe): Promise<Courbe> {
     if (demande.programmeId === "") return refus("programmeId", "analytique.courbe.programme-requis");
-    return Promise.resolve(this.courbe);
+    return Promise.resolve(this.courbesParProgramme[demande.programmeId] ?? this.courbe);
   }
 
   exporterCas(demande: DemandeExportCas): Promise<FichierTelecharge> {

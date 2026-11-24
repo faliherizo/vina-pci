@@ -69,6 +69,13 @@ export interface PointCourbe {
   readonly cas: number;
 }
 
+/** Un pas de la période et les cas de chacune des deux courbes comparées (A.7.4). */
+export interface PointCompare {
+  readonly debut: string;
+  readonly cas: number;
+  readonly casCompares: number;
+}
+
 export interface VentilationCourbe {
   readonly installationId: string;
   readonly cas: number;

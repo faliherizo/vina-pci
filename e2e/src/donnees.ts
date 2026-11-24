@@ -22,6 +22,9 @@ import mt08b from "../donnees/mt08b-retention.json" with { type: "json" };
 import mt08c from "../donnees/mt08c-archivage.json" with { type: "json" };
 import mt11 from "../donnees/mt11-aide.json" with { type: "json" };
 import st15 from "../donnees/st15-mllp.json" with { type: "json" };
+import eft006 from "../donnees/eft006-multi-tenant.json" with { type: "json" };
+import st18 from "../donnees/st18-readmissions.json" with { type: "json" };
+import st19 from "../donnees/st19-evenements.json" with { type: "json" };
 import mt09 from "../donnees/mt09-export.json" with { type: "json" };
 import mt09b from "../donnees/mt09b-destruction.json" with { type: "json" };
 import mt09c from "../donnees/mt09c-preuves.json" with { type: "json" };
@@ -44,6 +47,13 @@ import st03bis from "../donnees/st03bis-expositions.json" with { type: "json" };
 import st02 from "../donnees/st02-cas.json" with { type: "json" };
 import st03 from "../donnees/st03-surveillance.json" with { type: "json" };
 import st13 from "../donnees/st13-patients.json" with { type: "json" };
+import ef025 from "../donnees/ef025-recherche-identifiant.json" with { type: "json" };
+import ef017 from "../donnees/ef017-portee-installation.json" with { type: "json" };
+import a51 from "../donnees/a51-surveillance-programmes.json" with { type: "json" };
+import a74 from "../donnees/a74-comparaison-courbes.json" with { type: "json" };
+import a15 from "../donnees/a15-ventilation-specialite.json" with { type: "json" };
+import a410 from "../donnees/a410-sejours-duree.json" with { type: "json" };
+import a77 from "../donnees/a77-nouvel-agent.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -499,6 +509,27 @@ exiger(st15.connecteur.code === "E2E-MLLP", "st15-mllp : le connecteur est celui
 /** ST-15 — A01 envoyé en trame MLLP à l'écouteur de la pile, accusé AA, séjour créé ; écouteur visible dans l'écran Intégration. */
 export const ST15 = { ...st15, tenant: texte(st15.tenant, "tenant"), admission: st15.admission as GabaritHl7 };
 
+exiger(eft006.profils.demonstration !== eft006.profils.voisine, "eft006 : deux profils de connexion distincts (un même sujet, deux tenants)");
+exiger(eft006.patient.gabaritNom.includes("Isolement") && /#/.test(eft006.patient.gabaritNam), "eft006 : gabarits du patient");
+
+/** EFT-006 — un même utilisateur affecté à deux tenants ne voit, dans chacun, que les données de ce tenant (profils MT-02 ter). */
+export const EFT006 = { ...eft006, tenant: texte(eft006.tenant, "tenant") };
+
+exiger(st18.joursAvantReadmission > 0 && st18.joursAvantReadmission < 30, "st18 : une réadmission dans les 30 jours");
+
+/** ST-18 — taux de réadmission : un patient fictif sorti puis réadmis, reçu par ADT ; écran Réadmissions. */
+export const ST18 = { ...st18, tenant: texte(st18.tenant, "tenant"), admission: { evenement: "A01", segments: st18.messages.admission } as GabaritHl7,
+  sortie: { evenement: "A03", segments: st18.messages.sortie } as GabaritHl7 };
+
+structureFixe(st19.installation, "installation");
+valeursAuGabarit(st19.patient.gabaritNam);
+valeursAuGabarit(st19.formulaire.gabaritCode);
+codesDistincts(Object.values(st19.issues), "st19 issues");
+exiger(st19.anneeEvenements < new Date().getFullYear(), "st19 : événements d'une année révolue");
+
+/** ST-19 — rapport des événements (A.4.12) : formulaire « complication DACD » publié, deux événements saisis, rapport réparti par issue. */
+export const ST19 = { ...st19, tenant: texte(st19.tenant, "tenant") };
+
 /* ---- Exigences fonctionnelles du devis (scénarios : docs/SQO-2627-034-L_Dossier_Analyse/04_roadmap/03_scenarios_e2e_exigences.md) ---- */
 
 /** Codes tous distincts : un même code désignerait deux valeurs du catalogue partagé. */
@@ -580,3 +611,56 @@ exiger(st10.enveloppe.debut.startsWith("FHS") && st10.enveloppe.fin.startsWith("
 
 /** ST-10 — lot de migration HL7 rejoué dans la réception courante (messages de ST-01). */
 export const ST10 = st10;
+
+/* ---- Scénarios E2E ajoutés le 22 novembre 2026 (e2e/scenarios/*.md) ---- */
+
+valeursAuGabarit(ef025.patient.identifiants[0]?.gabaritValeur ?? "");
+
+/** EF-025 — recherche par valeur exacte d'identifiant dans l'écran UI-31, valeur absente de l'URL. */
+export const EF025 = { ...ef025, tenant: texte(ef025.tenant, "tenant"), patient: ef025.patient as PatientGabarit };
+
+structureFixe(ef017.installations.hull, "installations.hull");
+structureFixe(ef017.installations.gatineau, "installations.gatineau");
+valeursAuGabarit(ef017.role.gabaritCode);
+valeursAuGabarit(ef017.utilisatrice.gabaritSujet);
+exiger(ef017.role.permissions.includes("surveillance.lire"), "EF-017 : le rôle lit les cas");
+
+/** EF-017 — un rôle limité à une installation ne montre que les cas de cette installation. */
+export const EF017 = { ...ef017, tenant: texte(ef017.tenant, "tenant"), patient: ef017.patient as PatientGabarit };
+
+/** Programme SI-SPIN du jeu A.5.1 : valeur du catalogue des programmes, organisme et spécimen du laboratoire, observation reçue. */
+export type ProgrammeSpin = (typeof a51.programmes)[number];
+
+structureFixe(a51.installation, "installation");
+codesDistincts(a51.programmes.map((programme) => programme.programme), "A.5.1 programmes");
+exiger(a51.programmes.some((programme) => programme.observation.type === "ST"), "A.5.1 : un résultat textuel (A.1.2.8)");
+exiger(a51.heuresAvantPrelevement > a51.heuresDelai, "A.5.1 : prélèvement après le délai nosocomial");
+exiger(a51.nonConforme.valeur !== a51.programmes[0]?.observation.valeur, "A.5.1 : le résultat non conforme vise un autre organisme");
+
+/** A.1.2.x, A.1.6, A.5.1, A.6.2 — une définition par programme, résultat textuel, résultat non conforme, pathogène émergent. */
+export const A51 = { ...a51, tenant: texte(a51.tenant, "tenant"), admission: gabaritHl7(a51.messages.admission, "admission"),
+  resultat: a51.messages.resultat as GabaritHl7 };
+
+exiger(a74.programmeCompare.code !== st02.programme.code, "A.7.4 : deux programmes distincts");
+exiger(a74.cas.premierJour.programme !== a74.cas.premierJour.compare, "A.7.4 : des comptes qui distinguent les deux courbes");
+
+/** A.7.3 / A.7.4 — deux courbes comparées pas par pas. */
+export const A74 = { ...a74, tenant: texte(a74.tenant, "tenant"), patient: a74.patient as PatientGabarit };
+
+valeursAuGabarit(a15.indicateur.gabaritCode);
+
+/** A.1.5 / A.4.5 — taux ventilé par spécialité du séjour. */
+export const A15 = { ...a15, tenant: texte(a15.tenant, "tenant") };
+
+structureFixe(a410.installation, "installation");
+valeursAuGabarit(a410.medecin.gabaritCode);
+exiger(Number(a410.seuilJours) > 2 && Number(a410.seuilJours) < 9, "A.4.10 : un seuil entre les deux durées");
+
+/** A.4.10 / A.7.2 — séjours filtrés par durée d'hospitalisation et par médecin traitant. */
+export const A410 = { ...a410, tenant: texte(a410.tenant, "tenant"), admission: gabaritHl7(a410.messages.admission, "admission"),
+  sortie: gabaritHl7(a410.messages.sortie, "sortie") };
+
+valeursAuGabarit(a77.agent.gabaritCode);
+
+/** A.7.7 — un nouvel agent ajouté au catalogue déclenche ses propres alertes. */
+export const A77 = { ...a77, tenant: texte(a77.tenant, "tenant") };

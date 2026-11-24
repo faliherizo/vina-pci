@@ -69,7 +69,7 @@ test.describe("ST-01 bis — réception des résultats de laboratoire", () => {
       // Arrange
       const { connecteur, specimens, organismes } = await preparer(request);
       await designerLaboratoire(request, ST01BIS.tenant, { catalogueSpecimensId: specimens, catalogueOrganismesId: organismes,
-        codesObservationOrganisme: [ST01BIS.codeObservation] });
+        codesObservationOrganisme: ST01BIS.codesObservationOrganisme });
       const dossier = valeurUnique(ST01BIS.patient.gabaritDossier);
       const controle = valeurUnique("ORU-######");
       const message = oru({ dossier, identifiant: valeurUnique(ST01BIS.resultat.gabaritIdentifiant), statut: "F",

@@ -190,6 +190,16 @@
       "nom": "Aides de l'organisation",
       "chemin": "/administration/aides",
       "titre": "Aides de l'organisation"
+    },
+    {
+      "nom": "Réadmissions",
+      "chemin": "/parcours/readmissions",
+      "titre": "Réadmissions"
+    },
+    {
+      "nom": "Rapport des événements",
+      "chemin": "/analytique/evenements",
+      "titre": "Rapport des événements"
     }
   ]
 }

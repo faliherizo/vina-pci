@@ -121,14 +121,16 @@ function defauts() {
 }
 
 /** Rend l'application complète sur une route, avec des doublures en mémoire à la place des adaptateurs HTTP. */
-export function rendreRoute(chemin: string, options: Options = {}): RenderResult {
+export function rendreRoute(chemin: string, options: Options = {}): RenderResult & { readonly routeur: ReturnType<typeof createMemoryRouter> } {
   const { langue, ...surcharges } = options;
   const dependances = { ...defauts(), ...surcharges };
-  return render(
+  const routeur = createMemoryRouter(routes, { initialEntries: [chemin] });
+  const rendu = render(
     <Application dependances={dependances} i18n={creerI18n(langue)}>
-      <RouterProvider router={createMemoryRouter(routes, { initialEntries: [chemin] })} />
+      <RouterProvider router={routeur} />
     </Application>,
   );
+  return { ...rendu, routeur };
 }
 
 /** Rend un composant isolé avec les traductions (fr-CA). */

@@ -1,0 +1,18 @@
+{
+  "_description": "A.7.3, A.7.4, A.1.7.2 — deux courbes comparées pas par pas dans l'écran Rapports et analyses. Cas déclarés dans une installation fixe propre à chaque largeur, un jour propre au tir : les comptes attendus sont exacts.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": { "prefixeCode": "E2E-CMP", "nom": "Hôpital E2E (comparaison)" },
+  "programmeCompare": { "code": "ERV-E2E", "libelle": "ERV" },
+  "patient": {
+    "cas": "patient des cas comparés (A.7.4)",
+    "gabaritNom": "Courbe",
+    "prenom": "Diane",
+    "dateNaissance": "1969-05-30",
+    "identifiants": [ { "codeType": "NAM", "libelle": "Numéro d'assurance maladie", "gabaritValeur": "COUR########", "visibles": 3 } ]
+  },
+  "cas": {
+    "premierJour": { "programme": 2, "compare": 1 },
+    "secondJour": { "programme": 0, "compare": 1 }
+  },
+  "attendus": { "tableau": "Comparaison des courbes" }
+}

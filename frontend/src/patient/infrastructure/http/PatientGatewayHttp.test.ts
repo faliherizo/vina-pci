@@ -6,7 +6,11 @@ import { PatientGatewayHttp } from "./PatientGatewayHttp";
 
 function serveur(): ClientHttpFactice {
   return new ClientHttpFactice({
-    "/api/v1/patients/recherches": () => ({ elements: [FICHE_TREMBLAY], page: 1, taille: 20, total: 1, totalPages: 1 }),
+    "/api/v1/patients/recherches": (corps) => {
+      const identifiant = (corps as { identifiant?: { codeType: string; valeur: string } }).identifiant;
+      const trouve = identifiant === undefined || (identifiant.codeType === "NAS" && identifiant.valeur === "046454286");
+      return { elements: trouve ? [FICHE_TREMBLAY] : [], page: 1, taille: 20, total: trouve ? 1 : 0, totalPages: trouve ? 1 : 0 };
+    },
     "/api/v1/patients/p-1": () => ({ ...FICHE_TREMBLAY, identifiants: [{ ...FICHE_TREMBLAY.identifiants[0], installationId: null }] }),
     "/api/v1/patients/inconnu": () => {
       throw new ErreurApi(404, "patient.introuvable");
@@ -33,6 +37,32 @@ describe("PatientGatewayHttp", () => {
 
     // Assert
     expect(http.appels).toEqual([{ chemin: "/api/v1/patients/recherches", corps: { nom: "Tre", dateNaissance: "1985-04-12", page: 2, taille: 10, tri: "nom" } }]);
+  });
+
+  it("transmet la valeur d'identifiant recherchée dans le corps seulement (EF-025)", async () => {
+    // Arrange
+    const http = serveur();
+
+    // Act
+    await new PatientGatewayHttp(http).rechercherParIdentifiant({ codeType: "NAS", valeur: " 046454286 " }, 2);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: "/api/v1/patients/recherches",
+      corps: { identifiant: { codeType: "NAS", valeur: "046454286" }, page: 2, taille: 10, tri: "nom" } }]);
+  });
+
+  it("écarte de la recherche un type inactif (EF-025)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/referentiels/types-identifiant": () => [
+      { id: "t-nam", code: "NAM", libelles: { "fr-CA": "NAM" }, estActif: true },
+      { id: "t-nas", code: "NAS", libelles: { "fr-CA": "NAS" }, estActif: false },
+    ] });
+
+    // Act
+    const types = await new PatientGatewayHttp(http).typesRecherchables();
+
+    // Assert
+    expect(types.map((type) => type.code)).toEqual(["NAM"]);
   });
 
   it("encode les identifiants placés dans le chemin", async () => {

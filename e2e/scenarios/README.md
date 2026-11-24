@@ -1,0 +1,34 @@
+# Scénarios E2E ajoutés par exigence du client (22 novembre 2026)
+
+Scénarios de bout en bout écrits pour les exigences fonctionnelles de l'appel d'offres SQO-2627-034-L qui n'étaient prouvées qu'en
+BDD ou en intégration, ou dont l'écran manquait. Chaque fichier rédige ses scénarios en « Étant donné · Lorsque · Alors », nomme la
+spécification Playwright qui les exécute (`e2e/tests/`) et son jeu de données JSON (`e2e/donnees/`, validé au chargement par
+`e2e/src/donnees.ts`). L'inventaire complet des exigences reste [04_scenarios_exigences](../../docs/SQO-2627-034-L_Dossier_Analyse/04_roadmap/04_scenarios_exigences/README.md).
+
+Chaque scénario s'exécute aux quatre largeurs (390, 768, 1280, 1680 px), avec contrôle axe-core et contrôle de mise en page
+(`verifierConformite`) à chaque écran traversé.
+
+| Fichier | Exigences | Spécification · données |
+|---|---|---|
+| [ef025-recherche-identifiant.md](ef025-recherche-identifiant.md) | EF-025, EF-020 | `ef025-recherche-identifiant` · `ef025-recherche-identifiant.json` |
+| [ef017-portee-installation.md](ef017-portee-installation.md) | EF-017, EF-014, A.4.5 | `ef017-portee-installation` · `ef017-portee-installation.json` |
+| [a51-surveillance-programmes.md](a51-surveillance-programmes.md) | A.1.2.4, A.1.2.5, A.1.2.6, A.1.2.8, A.1.2.9, A.1.6, A.5.1, A.6.2 ; EF-002, EF-019 | `a51-surveillance-programmes` · `a51-surveillance-programmes.json` |
+| [a74-comparaison-courbes.md](a74-comparaison-courbes.md) | A.7.3, A.7.4, A.1.7.2 ; EF-008 | `a74-comparaison-courbes` · `a74-comparaison-courbes.json` |
+| [a15-ventilation-specialite.md](a15-ventilation-specialite.md) | A.1.5, A.4.5, A.7.5 ; EF-007 | `a15-ventilation-specialite` · `a15-ventilation-specialite.json` |
+| [a410-sejours-duree.md](a410-sejours-duree.md) | A.4.10, A.7.1, A.7.2 | `a410-sejours-duree` · `a410-sejours-duree.json` |
+| [a77-nouvel-agent.md](a77-nouvel-agent.md) | A.7.7, A.4.2 ; EF-006 | `a77-nouvel-agent` · `a77-nouvel-agent.json` |
+
+## Exécution
+
+```bash
+cd e2e && npx playwright test tests/ef025-recherche-identifiant.spec.ts --project=largeur-1280   # une spécification, une largeur
+cd e2e && npx playwright test tests/ef025-recherche-identifiant.spec.ts tests/ef017-portee-installation.spec.ts \
+  tests/a51-surveillance-programmes.spec.ts tests/a74-comparaison-courbes.spec.ts tests/a15-ventilation-specialite.spec.ts \
+  tests/a410-sejours-duree.spec.ts tests/a77-nouvel-agent.spec.ts                               # les nouvelles, 4 largeurs
+```
+
+## Restent hors E2E
+
+Bloqués par une réponse du client : Q-04 (GIC, Renal insight, eClinibase, ERDV, Radimage ; synchronisation vers l'admission), Q-05
+(chargement historique), Q-07 (format SI-SPIN), Q-13 (sexe, âge, décès : mortalité A.4.6 et A.4.8), Q-51 (ESV2). Ils n'ont pas de
+scénario E2E tant que le flux ou le champ n'existe pas.

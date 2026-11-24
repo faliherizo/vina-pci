@@ -1,0 +1,199 @@
+{
+  "_description": "A.1.2.4 à A.1.2.9, A.1.6, A.5.1, A.6.2 — une définition par programme SI-SPIN, résultat textuel COVID-19, résultat non conforme, pathogène émergent. Catalogues du laboratoire de ST-01 bis (système source SIL-E2E) et des programmes de ST-03 ; définitions fixes par largeur ; patients fictifs uniques par tir. Nomenclature de travail en attendant la nomenclature SPIN officielle (Q-07).",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "approbateur": "approbateur-surveillance",
+  "installation": {
+    "code": "E2E-SPN",
+    "nom": "Hôpital E2E (programmes SI-SPIN)"
+  },
+  "connecteur": {
+    "code": "E2E-SIL-SPN",
+    "nom": "SIL E2E (programmes SI-SPIN)"
+  },
+  "unite": {
+    "code": "URG",
+    "nom": "Urgence"
+  },
+  "heuresDelai": 48,
+  "heuresAvantPrelevement": 72,
+  "joursDepuisAdmission": 6,
+  "programmes": [
+    {
+      "cas": "SARM (A.1.2.4)",
+      "cle": "sarm",
+      "programme": {
+        "code": "SARM-E2E",
+        "libelle": "SARM"
+      },
+      "organisme": {
+        "code": "SARM",
+        "libelle": "SARM",
+        "codeSource": "MRSA"
+      },
+      "specimen": {
+        "code": "ECOUV-NASAL",
+        "libelle": "Écouvillon nasal",
+        "codeSource": "NS"
+      },
+      "observation": {
+        "code": "11475-1",
+        "type": "CWE",
+        "valeur": "MRSA^Organisme^L"
+      }
+    },
+    {
+      "cas": "ERV (A.1.2.5)",
+      "cle": "erv",
+      "programme": {
+        "code": "ERV-E2E",
+        "libelle": "ERV"
+      },
+      "organisme": {
+        "code": "ERV",
+        "libelle": "ERV",
+        "codeSource": "VRE"
+      },
+      "specimen": {
+        "code": "SELLES",
+        "libelle": "Selles",
+        "codeSource": "ST"
+      },
+      "observation": {
+        "code": "11475-1",
+        "type": "CWE",
+        "valeur": "VRE^Organisme^L"
+      }
+    },
+    {
+      "cas": "BGNPC (A.1.2.6)",
+      "cle": "bgnpc",
+      "programme": {
+        "code": "BGNPC-E2E",
+        "libelle": "BGNPC"
+      },
+      "organisme": {
+        "code": "BGNPC",
+        "libelle": "BGNPC",
+        "codeSource": "CPE"
+      },
+      "specimen": {
+        "code": "SELLES",
+        "libelle": "Selles",
+        "codeSource": "ST"
+      },
+      "observation": {
+        "code": "11475-1",
+        "type": "CWE",
+        "valeur": "CPE^Organisme^L"
+      }
+    },
+    {
+      "cas": "BGNMR (A.1.2.9)",
+      "cle": "bgnmr",
+      "programme": {
+        "code": "BGNMR-E2E",
+        "libelle": "BGNMR"
+      },
+      "organisme": {
+        "code": "BGNMR",
+        "libelle": "BGNMR",
+        "codeSource": "MDRGN"
+      },
+      "specimen": {
+        "code": "URINE",
+        "libelle": "Urine",
+        "codeSource": "UR"
+      },
+      "observation": {
+        "code": "11475-1",
+        "type": "CWE",
+        "valeur": "MDRGN^Organisme^L"
+      }
+    },
+    {
+      "cas": "COVID-19, résultat textuel (A.1.2.8)",
+      "cle": "covid",
+      "programme": {
+        "code": "COVID19-E2E",
+        "libelle": "COVID-19"
+      },
+      "organisme": {
+        "code": "SARS-COV-2",
+        "libelle": "SARS-CoV-2",
+        "codeSource": "DETECTE"
+      },
+      "specimen": {
+        "code": "NASOPHARYNX",
+        "libelle": "Nasopharynx",
+        "codeSource": "NP"
+      },
+      "observation": {
+        "code": "94500-6",
+        "type": "ST",
+        "valeur": "DETECTE"
+      }
+    },
+    {
+      "cas": "pathogène émergent ajouté au catalogue (A.1.6, A.6.2)",
+      "cle": "cauris",
+      "programme": {
+        "code": "CAURIS-E2E",
+        "libelle": "Candida auris"
+      },
+      "organisme": {
+        "code": "CANDIDA-AURIS",
+        "libelle": "Candida auris",
+        "codeSource": "CAUR"
+      },
+      "specimen": {
+        "code": "PLAIE",
+        "libelle": "Plaie",
+        "codeSource": "WD"
+      },
+      "observation": {
+        "code": "11475-1",
+        "type": "CWE",
+        "valeur": "CAUR^Organisme^L"
+      }
+    }
+  ],
+  "nonConforme": {
+    "cas": "résultat d'un autre organisme que la définition SARM (A.5.1)",
+    "cle": "sarm-nc",
+    "valeur": "VRE^Organisme^L"
+  },
+  "patient": {
+    "gabaritDossier": "E2E-N-######",
+    "nom": "Spin",
+    "prenom": "Agathe",
+    "naissance": "19610808"
+  },
+  "visite": {
+    "gabaritNumero": "V-######"
+  },
+  "messages": {
+    "admission": {
+      "evenement": "A01",
+      "segments": [
+        "MSH|^~\\&|SIL|E2E|PCI|SQO|20261102083000||ADT^A01|{controle}|P|2.5",
+        "EVN|A01|{admission}",
+        "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+        "PV1|1|I|{unite}^^^E2E||||||||||||||||{visite}|||||||||||||||||||||||||{admission}"
+      ]
+    },
+    "resultat": {
+      "evenement": "R01",
+      "segments": [
+        "MSH|^~\\&|SIL|E2E|PCI|SQO|20261102130000||ORU^R01|{controle}|P|2.5",
+        "PID|1||{dossier}^^^E2E^MR||{nom}^{prenom}||{naissance}|F",
+        "PV1|1|I|{unite}^^^E2E||||||||||||||||{visite}",
+        "OBR|1||{identifiant}^SIL|600-7^Culture^LN|||{prelevement}||||||||{specimen}||||||||||F",
+        "OBX|1|{type}|{observation}^Observation^LN||{valeur}||||||F"
+      ]
+    }
+  },
+  "attendus": {
+    "tableau": "Cas de surveillance",
+    "aucun": "Aucun cas pour ce patient."
+  }
+}
