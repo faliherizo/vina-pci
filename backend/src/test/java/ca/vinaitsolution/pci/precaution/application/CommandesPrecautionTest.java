@@ -247,6 +247,16 @@ class CommandesPrecautionTest {
     }
 
     @Test
+    void doitRefuserLesPrecautionsDUnPatientInconnuDuTenant() {
+        // Arrange
+        ListerPrecautionsGestionnaire liste = new ListerPrecautionsGestionnaire(memoire, contexte);
+        ListerPrecautionsRequete requete = new ListerPrecautionsRequete(locataire, UUID.randomUUID(), new Pagination(1, 20));
+
+        // Act & Assert
+        assertThatExceptionOfType(PatientInconnu.class).isThrownBy(() -> liste.traiter(requete));
+    }
+
+    @Test
     void doitDesignerLesCataloguesDuTenant() {
         // Arrange
         DesignerParametresPrecautionGestionnaire designation = new DesignerParametresPrecautionGestionnaire(memoire, voisins);

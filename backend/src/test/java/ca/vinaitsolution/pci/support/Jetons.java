@@ -58,6 +58,12 @@ public final class Jetons {
         return preparer(new Acces(locataire, false, List.of(permissions), Optional.empty()));
     }
 
+    /** Jeton bien signé d'un tenant inscrit, mais sans sujet : personne n'est authentifié (tests de pénétration). */
+    public static String porteurSansSujet(UUID locataire, String... permissions) {
+        inscrire(locataire);
+        return "Bearer " + signer(new JWTClaimsSet.Builder().claim("locataire", locataire.toString()).claim("permissions", List.of(permissions)));
+    }
+
     /** Jeton d'un sujet sans aucun rôle dans le tenant (inscrit) : ex. l'administrateur initial d'un tenant neuf. */
     public static String porteurSujet(UUID locataire, String sujet) {
         inscrire(locataire);

@@ -13,7 +13,7 @@ import java.util.Objects;
  */
 public class DecodeurSujet implements JwtDecoder {
 
-    static final String SUB = "sub";
+    public static final String SUB = "sub";
 
     private final JwtDecoder delegue;
     private final String revendication;

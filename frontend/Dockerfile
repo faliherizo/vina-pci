@@ -15,7 +15,13 @@ COPY . .
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS production
+# Paquets Alpine à jour au moment de la construction (Trivy, 22 novembre 2026 : curl, OpenSSL, expat, musl… corrigés en amont après
+# la publication de l'image de base) ; l'image reste exécutée par l'utilisateur non privilégié de nginx-unprivileged.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 COPY docker/nginx/pci.conf.template /etc/nginx/templates/default.conf.template
+COPY docker/nginx/pci-en-tetes-securite.conf /etc/nginx/snippets/pci-en-tetes-securite.conf
 COPY --from=construction /src/dist/ /usr/share/nginx/html/
 # Adresse de l'API vue depuis ce conteneur ; résolue au démarrage par le gabarit nginx (envsubst).
 ENV PCI_API_AMONT=http://api:8091

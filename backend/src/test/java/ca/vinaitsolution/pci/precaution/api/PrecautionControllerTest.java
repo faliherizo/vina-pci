@@ -159,7 +159,7 @@ class PrecautionControllerTest extends IntegrationPostgres {
         ResultActions reponse = lire(voisin, precautions());
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("precaution.patient-introuvable"));
         envoyer(voisin, precautions() + "/" + precaution + "/levee", "{\"fin\": \"2026-11-05T10:00:00\", \"motifLevee\": \""
                 + negativation + "\"}").andExpect(status().isNotFound());
     }
