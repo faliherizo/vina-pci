@@ -85,7 +85,8 @@ class RecevoirMessageTest {
             assertThat(patient.sexe()).contains(new PatientSourceVue.Sexe(connecteur.parametres().systemeSource(), "F"));
         });
         assertThat(voisins.admissions()).containsExactly(new AdmissionVue(PortsVoisinsFixes.PATIENT_INSCRIT,
-                installation.toString(), "V-1001", urgence.toString(), MOMENT));
+                installation.toString(), "V-1001", urgence.toString(), MOMENT, new AdmissionVue.Profil(connecteur.parametres().systemeSource(),
+                Optional.of("F"), Optional.of(LocalDate.parse("1985-04-12")))));
         assertThat(unitesDeTravail).isEqualTo(1);
     }
 

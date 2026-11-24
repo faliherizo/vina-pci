@@ -43,7 +43,8 @@ public class TraitementAdtGestionnaire {
             case "A01" -> {
                 String unite = unite(locataire, installation, visite);
                 parcours.admettre(locataire, new AdmissionVue(rapprochement.rapprocher(connecteur, message.patient()),
-                        installation, visite.numero(), unite, visite.moment()));
+                        installation, visite.numero(), unite, visite.moment(), new AdmissionVue.Profil(connecteur.parametres().systemeSource(),
+                        message.patient().sexe(), message.patient().naissance())));
                 completer(connecteur, visite);
             }
             case "A02" -> {

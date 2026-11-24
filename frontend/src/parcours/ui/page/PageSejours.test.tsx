@@ -8,7 +8,8 @@ import { CLINIQUE_VIDE, type SejourListe } from "../../domaine/modele/Parcours";
 
 const SEJOUR: SejourListe = { id: "s-1", patientId: "p-1", numeroVisite: "V-1001", admisLe: "2026-11-02T08:00:00", sortiLe: null,
   dureeJours: 17, clinique: { medecin: { code: "M123", nom: "Marie Tremblay" }, specialite: { code: "MED", libelles: { "fr-CA": "Médecine" } },
-    raison: { code: "XYZ", libelles: {} }, diagnostic: null } };
+    raison: { code: "XYZ", libelles: {} }, diagnostic: null }, profil: { sexe: "F", age: 86 } };
+const SANS_PROFIL: SejourListe = { ...SEJOUR, id: "s-2", patientId: "p-2", profil: { sexe: null, age: null } };
 
 function memoire(...sejours: SejourListe[]): ParcoursMemoire {
   const parcours = new ParcoursMemoire();
@@ -56,7 +57,22 @@ describe("PageSejours (ST-16 a)", () => {
     // Assert
     await screen.findByRole("table", { name: "Séjours de l'installation" });
     expect(parcours.demandes.at(-1)).toEqual({ installationId: "i-hull", debut: "2026-10-01", fin: "2026-11-30", specialite: "MED",
-      medecin: "", dureeMin: "5", dureeMax: "", tri: "-duree", page: 1 });
+      medecin: "", dureeMin: "5", dureeMax: "", sexe: "", ageMin: "", ageMax: "", tri: "-duree", page: 1 });
+  });
+
+  it("transmet le sexe et les âges, et affiche le profil à l'admission (ST-20)", async () => {
+    // Arrange
+    const parcours = memoire(SEJOUR, SANS_PROFIL);
+
+    // Act
+    await rechercher(parcours, { "Code de sexe": "F", "Âge minimal à l'admission (ans)": "65", "Âge maximal à l'admission (ans)": "90" });
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Séjours de l'installation" });
+    expect(within(tableau).getByRole("cell", { name: "86 ans" })).toBeInTheDocument();
+    expect(within(tableau).getByRole("cell", { name: "F" })).toBeInTheDocument();
+    expect(within(tableau).getAllByRole("cell", { name: "—" })).toHaveLength(2);
+    expect(parcours.demandes.at(-1)).toMatchObject({ sexe: "F", ageMin: "65", ageMax: "90" });
   });
 
   it("explique des durées incohérentes", async () => {

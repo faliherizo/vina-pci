@@ -44,6 +44,7 @@ public class SejourRepositoryMemoire implements SejourRepository {
     private static Sejour copie(Sejour sejour) {
         Sejour copie = new Sejour(sejour.id(), sejour.locataire(), sejour.contexte(), sejour.historique());
         copie.completerContexte(sejour.clinique());
+        copie.fixerProfil(sejour.profil());
         return copie;
     }
 }

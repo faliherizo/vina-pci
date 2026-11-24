@@ -18,12 +18,17 @@ public final class SejoursInstallationSql {
     public static final String FILTRE_MEDECIN = " AND s.medecin_code = :medecin";
     public static final String FILTRE_DUREE_MINIMALE = " AND " + DUREE + " >= :dureeMinimale";
     public static final String FILTRE_DUREE_MAXIMALE = " AND " + DUREE + " <= :dureeMaximale";
+    public static final String FILTRE_SEXE = " AND s.sexe_code = :sexe";
+    public static final String FILTRE_AGE_MINIMAL = " AND s.age_admission >= :ageMinimal";
+    public static final String FILTRE_AGE_MAXIMAL = " AND s.age_admission <= :ageMaximal";
     public static final String SELECTION = "SELECT s.id, s.patient_id, s.numero_visite, s.admis_le, s.sorti_le, " + DUREE + " AS duree_jours, "
-            + "s.medecin_code, s.medecin_nom, s.specialite_systeme, s.specialite_code, s.raison_systeme, s.raison_code" + BASE;
+            + "s.medecin_code, s.medecin_nom, s.specialite_systeme, s.specialite_code, s.raison_systeme, s.raison_code, s.sexe_code, s.age_admission"
+            + BASE;
     public static final String DENOMBREMENT = "SELECT count(*)" + BASE;
     public static final String PAGE = " LIMIT :limite OFFSET :decalage";
     private static final Map<ChampTriSejour, String> TRIS = Map.of(ChampTriSejour.ADMISSION, "s.admis_le",
-            ChampTriSejour.DUREE, "duree_jours", ChampTriSejour.SPECIALITE, "s.specialite_code", ChampTriSejour.MEDECIN, "s.medecin_nom");
+            ChampTriSejour.DUREE, "duree_jours", ChampTriSejour.SPECIALITE, "s.specialite_code", ChampTriSejour.MEDECIN, "s.medecin_nom",
+            ChampTriSejour.AGE, "s.age_admission");
 
     private SejoursInstallationSql() {
     }

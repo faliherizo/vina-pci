@@ -71,6 +71,10 @@ public class SejourLectureAdaptateur implements SejourLecture {
                 Map.entry("dureeMinimale", jours)));
         filtres.dureeMaximale().ifPresent(jours -> ajouter(clauses, parametres, SejoursInstallationSql.FILTRE_DUREE_MAXIMALE,
                 Map.entry("dureeMaximale", jours)));
+        CriteresSejours.Profil profil = filtres.profil();
+        profil.sexe().ifPresent(code -> ajouter(clauses, parametres, SejoursInstallationSql.FILTRE_SEXE, Map.entry("sexe", code)));
+        profil.ageMinimal().ifPresent(age -> ajouter(clauses, parametres, SejoursInstallationSql.FILTRE_AGE_MINIMAL, Map.entry("ageMinimal", age)));
+        profil.ageMaximal().ifPresent(age -> ajouter(clauses, parametres, SejoursInstallationSql.FILTRE_AGE_MAXIMAL, Map.entry("ageMaximal", age)));
         return clauses.toString();
     }
 

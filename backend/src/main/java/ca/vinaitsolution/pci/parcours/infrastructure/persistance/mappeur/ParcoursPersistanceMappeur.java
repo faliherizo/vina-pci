@@ -14,6 +14,8 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.NumeroVisite;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.SejourId;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.CodeSource;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ProfilAdmission;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.SejourJpa;
 
 import java.util.Optional;
@@ -32,6 +34,8 @@ public final class ParcoursPersistanceMappeur {
                         new UniteRef(mouvement.uniteId()), mouvement.debut(), NatureMouvement.valueOf(mouvement.nature()),
                         Optional.ofNullable(mouvement.annuleLe()))).toList()));
         sejour.completerContexte(ParcoursCliniqueMappeur.versDomaine(ligne.clinique()));
+        sejour.fixerProfil(new ProfilAdmission(Optional.ofNullable(ligne.sexeCode())
+                .map(code -> new CodeSource(ligne.sexeSysteme() == null ? "" : ligne.sexeSysteme(), code)), Optional.ofNullable(ligne.ageAdmission())));
         return sejour;
     }
 

@@ -454,7 +454,8 @@
       "parcours.readmissions.delai-invalide": "Enter a readmission delay from 1 to 365 days.",
       "evenement.rapport.requis": "Specify this report criterion.",
       "evenement.rapport.periode-invalide": "Enter a period of at most 366 days, start before end.",
-      "parcours.patient-introuvable": "Patient not found."
+      "parcours.patient-introuvable": "Patient not found.",
+      "parcours.sejours.age-invalide": "Enter ages from 0 to 150, the minimum no greater than the maximum."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -901,7 +902,9 @@
       "colonne": {
         "admission": "Admission",
         "duree": "Length",
-        "actions": "Actions"
+        "actions": "Actions",
+        "age": "Age",
+        "sexe": "Sex"
       },
       "tris": {
         "-admission": "Admission (newest first)",
@@ -909,8 +912,15 @@
         "-duree": "Length (longest first)",
         "duree": "Length (shortest first)",
         "specialite": "Specialty",
-        "medecin": "Attending physician"
-      }
+        "medecin": "Attending physician",
+        "-age": "Age (oldest first)",
+        "age": "Age (youngest first)"
+      },
+      "sexe": "Sex code",
+      "ageMin": "Minimum age at admission (years)",
+      "ageMax": "Maximum age at admission (years)",
+      "ans_one": "{{count}} year",
+      "ans_other": "{{count}} years"
     },
     "readmissions": {
       "titre": "Readmissions",

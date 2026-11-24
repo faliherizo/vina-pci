@@ -95,6 +95,17 @@ Fonctionnalité: Fiche patient, identifiants, recherche et parcours régional
     Quand « conseillère PCI » liste les séjours de Hull de la période, d'au moins 3 jours
     Alors la liste compte 1 séjour de 5 jours
 
+  Plan du Scénario: Les séjours d'une installation se filtrent par sexe et par âge à l'admission (A.7.2, ST-20)
+    Étant donné le patient admis à l'urgence de Hull, transféré en médecine puis sorti
+    Quand « conseillère PCI » liste les séjours de Hull de la période, de sexe « <sexe> », âgés de <minimum> à <maximum> ans
+    Alors la liste compte <nombre> séjours, chacun d’une patiente de 41 ans à l’admission
+
+    Exemples:
+      | sexe | minimum | maximum | nombre |
+      | F    | 40      | 45      | 1      |
+      | M    | 40      | 45      | 0      |
+      | F    | 65      | 150     | 0      |
+
   Scénario: Une précaution déclarée est active, puis levée passe à l'historique
     Étant donné les types, motifs et motifs de levée des précautions paramétrés par la pilote
     Et la conseillère crée la fiche du patient du jeu avec son NAM

@@ -55,8 +55,8 @@ class SejoursControllerTest extends IntegrationPostgres {
                 + "\"}").andExpect(status().isNoContent());
         recevoir(clinique(Hl7Fabrique.adt("A01", "ADT-1").texte("202611020800"), "M123^Tremblay^Marie", "MED"))
                 .andExpect(jsonPath("$.statut").value("TRAITE"));
-        recevoir(clinique(Hl7Fabrique.adt("A01", "ADT-2").identifiants("H-456^^^HULL^MR").visite("V-2002").texte("202610200800"),
-                "M777^Martin^Paul", "CHIR")).andExpect(jsonPath("$.statut").value("TRAITE"));
+        recevoir(clinique(Hl7Fabrique.adt("A01", "ADT-2").identifiants("H-456^^^HULL^MR").visite("V-2002").naissance("19400510")
+                .texte("202610200800").replace("||19400510|F", "||19400510|M"), "M777^Martin^Paul", "CHIR")).andExpect(jsonPath("$.statut").value("TRAITE"));
         recevoir(Hl7Fabrique.adt("A03", "ADT-3").identifiants("H-456^^^HULL^MR").visite("V-2002").texte("202610230800"))
                 .andExpect(jsonPath("$.statut").value("TRAITE"));
     }
@@ -140,6 +140,46 @@ class SejoursControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(jsonPath("$.elements", hasSize(1))).andExpect(jsonPath("$.elements[0].numeroVisite").value("V-2002"));
+    }
+
+    @Test
+    void doitFiltrerParAgeALAdmissionEtExposerLeProfilSansNaissance() throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&ageMin=65");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.elements", hasSize(1))).andExpect(jsonPath("$.elements[0].numeroVisite").value("V-2002"))
+                .andExpect(jsonPath("$.elements[0].profil.age").value(86)).andExpect(jsonPath("$.elements[0].profil.sexe").value("M"))
+                .andExpect(jsonPath("$.elements[0].profil.naissance").doesNotExist());
+    }
+
+    @Test
+    void doitFiltrerParSexeEtAgeMaximal() throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&sexe=F&ageMax=64");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.elements", hasSize(1))).andExpect(jsonPath("$.elements[0].numeroVisite").value("V-1001"))
+                .andExpect(jsonPath("$.elements[0].profil.age").value(41));
+    }
+
+    @Test
+    void doitTrierParAgeDecroissant() throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&tri=-age");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.elements[0].numeroVisite").value("V-2002")).andExpect(jsonPath("$.elements[1].numeroVisite").value("V-1001"));
+    }
+
+    @Test
+    void doitRefuserDesAgesInverses() throws Exception {
+        // Act
+        ResultActions reponse = lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&ageMin=70&ageMax=60");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("age"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("parcours.sejours.age-invalide"));
     }
 
     @Test

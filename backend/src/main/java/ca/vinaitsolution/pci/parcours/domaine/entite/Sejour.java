@@ -8,6 +8,7 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.ContexteClinique;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.ContexteSejour;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.Mouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ProfilAdmission;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.SejourId;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
 
@@ -29,6 +30,7 @@ public final class Sejour {
     private final ContexteSejour contexte;
     private final List<Mouvement> mouvements;
     private ContexteClinique clinique = ContexteClinique.VIDE;
+    private ProfilAdmission profil = ProfilAdmission.INCONNU;
 
     /** Historique d'un séjour existant : tous ses mouvements dans l'ordre, annulés compris. */
     public record Historique(List<Mouvement> mouvements) {
@@ -61,6 +63,15 @@ public final class Sejour {
 
     public ContexteClinique clinique() {
         return clinique;
+    }
+
+    /** ST-20, ADR 0032 : profil fixé à l'admission (photographie), jamais modifié par une correction ultérieure. */
+    public void fixerProfil(ProfilAdmission admission) {
+        profil = Objects.requireNonNull(admission, "admission");
+    }
+
+    public ProfilAdmission profil() {
+        return profil;
     }
 
     public void transferer(UniteRef unite, LocalDateTime debut) {

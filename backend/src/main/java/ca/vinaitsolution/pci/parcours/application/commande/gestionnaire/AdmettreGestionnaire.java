@@ -7,12 +7,14 @@ import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
 import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
 import ca.vinaitsolution.pci.parcours.domaine.evenement.MouvementEnregistre;
 import ca.vinaitsolution.pci.parcours.domaine.port.SejourRepository;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.CodeSource;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.ContexteSejour;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.Mouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NumeroVisite;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ProfilAdmission;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.SejourId;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
 
@@ -41,6 +43,8 @@ public class AdmettreGestionnaire {
                         new InstallationRef(UUID.fromString(admission.installationId())),
                         new NumeroVisite(admission.numeroVisite())),
                 new Mouvement(new UniteRef(UUID.fromString(admission.uniteId())), admission.moment(), NatureMouvement.ADMISSION));
+        sejour.fixerProfil(ProfilAdmission.aLAdmission(admission.profil().sexe()
+                .map(code -> new CodeSource(admission.profil().systemeSource(), code)), admission.profil().naissance(), admission.moment()));
         sejours.ajouter(sejour);
         publicateur.publier(new MouvementEnregistre(commande.locataire(), new MouvementEnregistre.Sujet(
                 sejour.contexte().patient().valeur(), sejour.id().valeur(), sejour.contexte().installation().valeur()),

@@ -454,7 +454,8 @@
       "parcours.readmissions.delai-invalide": "Indiquez un délai de réadmission de 1 à 365 jours.",
       "evenement.rapport.requis": "Précisez ce critère du rapport.",
       "evenement.rapport.periode-invalide": "Indiquez une période de 366 jours au plus, le début avant la fin.",
-      "parcours.patient-introuvable": "Patient introuvable."
+      "parcours.patient-introuvable": "Patient introuvable.",
+      "parcours.sejours.age-invalide": "Indiquez des âges de 0 à 150 ans, l'âge minimal au plus égal à l'âge maximal."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -901,7 +902,9 @@
       "colonne": {
         "admission": "Admission",
         "duree": "Durée",
-        "actions": "Actions"
+        "actions": "Actions",
+        "age": "Âge",
+        "sexe": "Sexe"
       },
       "tris": {
         "-admission": "Admission (plus récente d'abord)",
@@ -909,8 +912,15 @@
         "-duree": "Durée (plus longue d'abord)",
         "duree": "Durée (plus courte d'abord)",
         "specialite": "Spécialité",
-        "medecin": "Médecin traitant"
-      }
+        "medecin": "Médecin traitant",
+        "-age": "Âge (plus âgé d'abord)",
+        "age": "Âge (plus jeune d'abord)"
+      },
+      "sexe": "Code de sexe",
+      "ageMin": "Âge minimal à l'admission (ans)",
+      "ageMax": "Âge maximal à l'admission (ans)",
+      "ans_one": "{{count}} an",
+      "ans_other": "{{count}} ans"
     },
     "readmissions": {
       "titre": "Réadmissions",

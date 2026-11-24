@@ -23,7 +23,9 @@ public final class ParcoursListeMappeur {
                 ligne.getLong("duree_jours"), new CliniqueVue(Optional.ofNullable(ligne.getString("medecin_code"))
                 .map(code -> new CliniqueVue.MedecinVue(code, medecinNom == null ? "" : medecinNom)),
                 code(ligne.getString("specialite_systeme"), ligne.getString("specialite_code")),
-                code(ligne.getString("raison_systeme"), ligne.getString("raison_code")), Optional.empty()));
+                code(ligne.getString("raison_systeme"), ligne.getString("raison_code")), Optional.empty()),
+                new SejourListeVue.ProfilVue(Optional.ofNullable(ligne.getString("sexe_code")),
+                        Optional.ofNullable(ligne.getObject("age_admission", Integer.class))));
     }
 
     private static Optional<CliniqueVue.CodeVue> code(String systeme, String code) {

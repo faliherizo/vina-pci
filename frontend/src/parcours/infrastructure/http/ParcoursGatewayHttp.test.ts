@@ -67,11 +67,28 @@ describe("ParcoursGatewayHttp", () => {
 
     // Act
     const page = await new ParcoursGatewayHttp(http).listerSejoursInstallation({ installationId: "i-1", debut: "2026-10-01",
-      fin: "2026-11-30", specialite: "", medecin: "", dureeMin: "2", dureeMax: "", tri: "-duree", page: 1 });
+      fin: "2026-11-30", specialite: "", medecin: "", dureeMin: "2", dureeMax: "", sexe: "", ageMin: "", ageMax: "", tri: "-duree", page: 1 });
 
     // Assert
     expect(page).toEqual({ page: 1, totalPages: 1, total: 1, elements: [{ id: "s", patientId: "p", numeroVisite: "V-1",
-      admisLe: "2026-11-02T08:00:00", sortiLe: null, dureeJours: 3, clinique: { medecin: null, specialite: null, raison: null, diagnostic: null } }] });
+      admisLe: "2026-11-02T08:00:00", sortiLe: null, dureeJours: 3, clinique: { medecin: null, specialite: null, raison: null, diagnostic: null },
+      profil: { sexe: null, age: null } }] });
+  });
+
+  it("transmet le sexe et les âges, et lit le profil à l'admission (ST-20)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/parcours/sejours?installationId=i-1&debut=2026-10-01&fin=2026-11-30&sexe=F&ageMin=65&ageMax=90&tri=-age&page=1&taille=10": () => ({
+        elements: [{ id: "s", patientId: "p", numeroVisite: "V-1", admisLe: "2026-11-02T08:00:00", dureeJours: 3, profil: { sexe: "F", age: 86 } }],
+        page: 1, totalPages: 1, total: 1 }),
+    });
+
+    // Act
+    const page = await new ParcoursGatewayHttp(http).listerSejoursInstallation({ installationId: "i-1", debut: "2026-10-01",
+      fin: "2026-11-30", specialite: "", medecin: "", dureeMin: "", dureeMax: "", sexe: "F", ageMin: "65", ageMax: "90", tri: "-age", page: 1 });
+
+    // Assert
+    expect(page.elements[0]?.profil).toEqual({ sexe: "F", age: 86 });
   });
 
   it("ne propose que les installations actives", async () => {

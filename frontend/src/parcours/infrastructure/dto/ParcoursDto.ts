@@ -49,6 +49,7 @@ export interface SejourListeDto {
   readonly sortiLe?: string | null;
   readonly dureeJours: number;
   readonly clinique?: CliniqueDto | null;
+  readonly profil?: { readonly sexe?: string | null; readonly age?: number | null } | null;
 }
 
 export interface PageSejoursDto {

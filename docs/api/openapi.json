@@ -7287,6 +7287,14 @@
       "Filtres" : {
         "type" : "object",
         "properties" : {
+          "ageMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ageMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "dureeMax" : {
             "type" : "integer",
             "format" : "int32"
@@ -7296,6 +7304,9 @@
             "format" : "int32"
           },
           "medecin" : {
+            "type" : "string"
+          },
+          "sexe" : {
             "type" : "string"
           },
           "specialite" : {
@@ -9626,6 +9637,18 @@
           }
         }
       },
+      "ProfilReponse" : {
+        "type" : "object",
+        "properties" : {
+          "age" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sexe" : {
+            "type" : "string"
+          }
+        }
+      },
       "PublicationDemande" : {
         "type" : "object",
         "properties" : {
@@ -10088,6 +10111,9 @@
           "patientId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "profil" : {
+            "$ref" : "#/components/schemas/ProfilReponse"
           },
           "sortiLe" : {
             "type" : "string",

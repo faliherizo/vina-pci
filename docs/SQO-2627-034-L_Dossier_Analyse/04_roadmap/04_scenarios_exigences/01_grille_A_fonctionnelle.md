@@ -83,7 +83,7 @@
 | Critère | Exigence (résumé) | Scénario | Vérification | Statut |
 |---|---|---|---|---|
 | A.7.1 | Localiser les patients opérés, suivre leur parcours (lieu, durée, service, médecin) avec alerte | Admission ADT avec médecin et spécialité, transfert · séjour avec mouvements, médecin, durée. | BDD `04-parcours-patients` « Parcours d'un séjour » ; E2E `st04-parcours`, `st16-sejours` | ✅ |
-| A.7.2 | Trier selon sexe, âge, spécialité, raison d'admission, durée | Séjours de l'installation filtrés par spécialité et raison d'admission. | BDD `04-parcours-patients` « Séjours filtrés » ; E2E `st16-sejours`, `a410-sejours-duree` (durée, médecin) | ◐ sexe/âge : champs Q-13 |
+| A.7.2 | Trier selon sexe, âge, spécialité, raison d'admission, durée | Séjours de l'installation filtrés par spécialité et raison d'admission. | BDD `04-parcours-patients` « Séjours filtrés », « … par sexe et par âge à l'admission » ; E2E `st16-sejours`, `a410-sejours-duree`, `st20-sejours-profil` (ST-20, ADR 0032 ; hypothèses Q-13, Q-54, Q-76) | ✅ |
 | A.7.3 | Courbes de tendances, taux d'incidence/prévalence | Courbe mensuelle d'un programme · taux d'incidence de l'indicateur. | BDD `02-indicateurs` « Courbe épidémiologique » ; E2E `st08-indicateurs`, `a74-comparaison-courbes` | ✅ |
 | A.7.4 | Comparer des courbes de tendances | Deux programmes · deux courbes sur la même période · comparables point par point. | BDD `02-indicateurs` « Comparaison de courbes » ; E2E `a74-comparaison-courbes` (programme comparé dans l'écran Rapports, livré le 22 novembre 2026) | ✅ |
 | A.7.5 | Croiser les domaines pour détecter des corrélations (souhaitable) | Ventilation d'un taux par axe clinique (spécialité, médecin). | BDD `02-indicateurs` | ◐ |

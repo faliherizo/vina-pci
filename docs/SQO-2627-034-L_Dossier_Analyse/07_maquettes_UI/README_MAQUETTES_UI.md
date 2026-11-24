@@ -441,7 +441,7 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
-| UI-62 Séjours (`/parcours/sejours`, menu Patients) : installation, période d'admission, codes de spécialité et de médecin, durées, tri ; liste paginée côté serveur, lien vers la fiche ; contexte clinique sur la fiche patient (UI-32) | `svg/UI-62_sejours_d_une_installation.svg` | B.7.11, A.7.1, A.7.2 | `PageSejours`, `TableauSejours`, `SectionParcours` (`ContexteClinique`) |
+| UI-62 Séjours (`/parcours/sejours`, menu Patients) : installation, période d'admission, codes de spécialité et de médecin, durées, code de sexe et âges à l'admission (ST-20, 24 novembre 2026 : colonnes Âge et Sexe, tri par âge), tri ; liste paginée côté serveur, lien vers la fiche ; contexte clinique sur la fiche patient (UI-32) | `svg/UI-62_sejours_d_une_installation.svg` | B.7.11, A.7.1, A.7.2 | `PageSejours`, `TableauSejours`, `SectionParcours` (`ContexteClinique`) |
 
 ## Écran UI-63 — calendrier financier et taux ventilés (ST-16 b, 20 novembre 2026)
 
