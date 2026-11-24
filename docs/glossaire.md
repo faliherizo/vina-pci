@@ -18,6 +18,12 @@
 | État d'identité | Provisoire, confirmée ou fusionnée selon le rapprochement des sources | `EtatIdentite` |
 | Cas (de surveillance) | Infection candidate ou confirmée au sens d'une définition de surveillance | `CAS` (MCD) |
 | Définition de surveillance | Critères déclaratifs versionnés d'un programme (DACD, SARM, ERV, EPC, BAC, ISO, PAV…) | `DEFINITION_SURVEILLANCE` (MCD) |
+| Séjour index | Séjour sorti dans la période étudiée, point de départ du calcul de réadmission (ST-18) | `ReadmissionVue.sejourIndex` |
+| Réadmission | Première admission ultérieure du même patient, dans toute installation du tenant, dans le délai de réadmission suivant la sortie d'un séjour index | `ReadmissionVue`, `MesureReadmissions` |
+| Délai de réadmission | Nombre de jours après la sortie (1 à 365, 30 par défaut) dans lequel une admission compte comme réadmission | `DelaiReadmission` |
+| Taux de réadmission | Réadmissions ÷ séjours index × 100, à deux décimales ; absent sans séjour index | `TauxReadmission` |
+| Rapport des événements | Dénombrement des événements cliniques d'un formulaire publié, pour une installation et une période (ex. complications DACD) (ST-19) | `RapporterEvenementsRequete`, `RapportEvenementsVue` |
+| Répartition | Nombre d'événements par valeur d'un champ de liste du formulaire, du plus fréquent au moins fréquent ; « non renseigné » compris | `CompteValeurVue` |
 | Précaution / isolement | Mesure appliquée à un patient (type et motif configurables) | `PRECAUTION` (MCD) |
 | Portage | Statut de porteur d'un agent (BMR) sur une période | `PORTAGE` (MCD) |
 | Éclosion | Regroupement de cas liés, avec lieux et mesures | `ECLOSION` (MCD) |

@@ -71,7 +71,9 @@
     "calendrierFinancier": "Fiscal calendar",
     "archives": "Archives",
     "aide": "Help",
-    "aidesTenant": "Organization help"
+    "aidesTenant": "Organization help",
+    "readmissions": "Readmissions",
+    "rapportEvenements": "Event report"
   },
   "commun": {
     "chargement": "Loading…",
@@ -447,7 +449,12 @@
       "configuration.aide.lien-invalide": "Enter an https:// address or an application path starting with /.",
       "configuration.aide.trop-de-complements": "Your organization already has help additions for 200 screens: edit or remove one.",
       "configuration.aide.type-inconnu": "Choose a paragraph or a link.",
-      "configuration.aide.introuvable": "No help complement for this screen."
+      "configuration.aide.introuvable": "No help complement for this screen.",
+      "parcours.readmissions.periode-invalide": "Enter a discharge period of at most 366 days, start before end.",
+      "parcours.readmissions.delai-invalide": "Enter a readmission delay from 1 to 365 days.",
+      "evenement.rapport.requis": "Specify this report criterion.",
+      "evenement.rapport.periode-invalide": "Enter a period of at most 366 days, start before end.",
+      "parcours.patient-introuvable": "Patient not found."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -466,7 +473,16 @@
       "lancer": "Search",
       "aucun": "No patient matches these criteria.",
       "nomTropCourt": "Enter at least two characters of the name.",
-      "resultats": "Search results"
+      "resultats": "Search results",
+      "identifiant": {
+        "titre": "Search by identifier",
+        "type": "Identifier type",
+        "choisir": "Choose a type",
+        "valeur": "Exact identifier value",
+        "lancer": "Search by identifier",
+        "incomplet": "Choose an identifier type and enter its exact value.",
+        "resultats": "Identifier search results"
+      }
     },
     "colonne": {
       "nom": "Last name",
@@ -895,6 +911,31 @@
         "specialite": "Specialty",
         "medecin": "Attending physician"
       }
+    },
+    "readmissions": {
+      "titre": "Readmissions",
+      "explication": "Share of stays followed by a readmission of the same patient within the delay, in any facility of the organization (A.4.11).",
+      "criteres": "Calculation criteria",
+      "debut": "Discharged from",
+      "fin": "Discharged to",
+      "delai": "Readmission delay (days)",
+      "aideDelai": "From 1 to 365 days; 30 days by default.",
+      "calculer": "Compute the rate",
+      "resultat": "Result",
+      "taux": "Readmission rate: {{taux}} %",
+      "sansSortie": "No stay discharged in the period: no rate to compute.",
+      "comptes": "{{readmissions}} readmission(s) within {{delaiJours}} days, out of {{sejoursIndex}} discharged stay(s).",
+      "tableau": "Readmission details",
+      "colonne": {
+        "visite": "Index stay",
+        "sortie": "Discharge",
+        "installation": "Readmission facility",
+        "readmission": "Readmission",
+        "ecart": "Gap"
+      },
+      "jours_one": "{{count}} day",
+      "jours_other": "{{count}} days",
+      "horsPortee": "Outside your scope"
     }
   },
   "precaution": {
@@ -1440,7 +1481,12 @@
       "tableau": "Cases by step of the period",
       "cas": "Cases",
       "ventilation": "Cases by facility",
-      "aucunCas": "No case over the period."
+      "aucunCas": "No case over the period.",
+      "comparaison": {
+        "programme": "Compared program (optional)",
+        "aucune": "No comparison",
+        "titre": "Curve comparison"
+      }
     },
     "exports": {
       "titre": "Exports and extractions",
@@ -1665,7 +1711,35 @@
     "tableau": "Patient events, newest first",
     "valeurs": "Values",
     "saisiPar": "Recorded by",
-    "versionDe": "{{formulaire}} (version {{version}})"
+    "versionDe": "{{formulaire}} (version {{version}})",
+    "rapport": {
+      "titre": "Event report",
+      "explication": "Clinical events entered with an organization form, broken down by a list field (e.g. complications: colectomies, deaths — A.4.12).",
+      "criteres": "Report criteria",
+      "formulaire": "Form",
+      "champ": "Breakdown field",
+      "installation": "Facility",
+      "debut": "From",
+      "fin": "To",
+      "choisir": "Choose…",
+      "produire": "Produce the report",
+      "incomplet": "Choose the form, the field and the facility.",
+      "resultat": "Result",
+      "total_one": "{{count}} event in the period.",
+      "total_other": "{{count}} events in the period.",
+      "repartition": "Breakdown by value",
+      "detail": "Event details",
+      "nonRenseigne": "Not entered",
+      "ouvrirFiche": "Open the record — event of {{moment}}",
+      "colonne": {
+        "valeur": "Value",
+        "nombre": "Count",
+        "moment": "Time",
+        "installation": "Facility",
+        "patient": "Record"
+      },
+      "total_zero": "No event in the period."
+    }
   },
   "notification": {
     "titre": "Email notifications",
@@ -2684,6 +2758,33 @@
       ],
       "notions": [
         "Complement: local instructions added to the publisher's help, without replacing it."
+      ]
+    },
+    "readmissions": {
+      "titre": "Readmissions",
+      "objet": "Compute a facility's readmission rate: the share of stays followed by a new admission of the same patient within the chosen delay after discharge.",
+      "etapes": [
+        "Choose the facility and the discharge period.",
+        "Keep 30 days or enter another delay, then compute.",
+        "Browse the readmission details and open a patient's record if needed."
+      ],
+      "notions": [
+        "Index stay: a stay of the facility discharged within the period.",
+        "Readmission: an admission of the same patient, in any facility of the organization, no later than the end of the delay.",
+        "Without a stay discharged in the period, no rate is computed."
+      ]
+    },
+    "rapportEvenements": {
+      "titre": "Event report",
+      "objet": "Count clinical events entered with one of your organization's forms (e.g. C. difficile complications: colectomies, deaths), broken down by one of its list fields.",
+      "etapes": [
+        "Choose the form, then the breakdown field.",
+        "Choose the facility and the event period, then produce the report.",
+        "Browse the breakdown and the details; open a record if needed."
+      ],
+      "notions": [
+        "Event types and their values are those of your organization's forms and catalogues.",
+        "Not entered: event saved without a value for this field."
       ]
     }
   }

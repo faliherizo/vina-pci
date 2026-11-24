@@ -1,0 +1,9 @@
+{
+  "_description": "Gestion des éclosions (EF-005, EF-021) : catalogues du tenant, règle de signal (3 cas en 2 jours), éclosions de courte et de longue durée. Dates relatives au jour du test (le signal porte sur les jours récents).",
+  "programme": "GASTRO",
+  "categories": ["COURTE-DUREE", "LONGUE-DUREE"],
+  "mesures": ["ISOLEMENT", "COHORTE"],
+  "regle": { "seuil": 3, "fenetreJours": 2 },
+  "eclosion": { "numero": "ECL-2026-001", "debutIlYA": 5 },
+  "justification": "Même unité, même semaine, même agent"
+}

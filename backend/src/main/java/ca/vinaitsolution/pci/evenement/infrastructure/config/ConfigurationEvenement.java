@@ -13,11 +13,18 @@ import ca.vinaitsolution.pci.evenement.domaine.port.EvenementRepository;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
+import ca.vinaitsolution.pci.evenement.application.port.MesureEvenements;
+import ca.vinaitsolution.pci.evenement.application.requete.gestionnaire.RapporterEvenementsGestionnaire;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class ConfigurationEvenement {
+
+    @Bean
+    RapporterEvenementsGestionnaire rapporterEvenementsGestionnaire(MesureEvenements mesure, PorteeUtilisateur portee) {
+        return new RapporterEvenementsGestionnaire(mesure, portee);
+    }
 
     @Bean
     ControleValeursGestionnaire controleValeursGestionnaire(ValeursCatalogue catalogues) {

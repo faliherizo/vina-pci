@@ -74,3 +74,36 @@ export interface InstallationParcours {
   readonly code: string;
   readonly nom: string;
 }
+
+/** Réadmissions demandées (ST-18) : installation des séjours index, jours de sortie, délai en jours (vide : 30), page du détail. */
+export interface CriteresReadmissions {
+  readonly installationId: string;
+  readonly debut: string;
+  readonly fin: string;
+  readonly delaiJours: string;
+  readonly page: number;
+}
+
+/** Une réadmission : séjour index (visite, sortie), réadmission (installation, admission) et écart en jours ; rien de nominatif. */
+export interface Readmission {
+  readonly sejourIndex: string;
+  readonly visiteIndex: string;
+  readonly sortiLe: string;
+  readonly patientId: string;
+  /** null : installation de réadmission hors de la portée de l'utilisateur (la réadmission reste comptée). */
+  readonly installationReadmission: string | null;
+  readonly readmisLe: string;
+  readonly joursEcart: number;
+}
+
+/** Taux de réadmission (A.4.11) : comptes, taux en pourcentage (null sans séjour index), délai appliqué, page du détail. */
+export interface Readmissions {
+  readonly sejoursIndex: number;
+  readonly readmissions: number;
+  readonly taux: number | null;
+  readonly delaiJours: number;
+  readonly elements: readonly Readmission[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+}

@@ -71,7 +71,9 @@
     "calendrierFinancier": "Calendrier financier",
     "archives": "Archives",
     "aide": "Aide",
-    "aidesTenant": "Aides de l'organisation"
+    "aidesTenant": "Aides de l'organisation",
+    "readmissions": "Réadmissions",
+    "rapportEvenements": "Rapport des événements"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -447,7 +449,12 @@
       "configuration.aide.lien-invalide": "Indiquez une adresse https:// ou un chemin de l'application commençant par /.",
       "configuration.aide.trop-de-complements": "Votre organisation a déjà un complément d'aide pour 200 écrans : modifiez ou retirez-en un.",
       "configuration.aide.type-inconnu": "Choisissez un paragraphe ou un lien.",
-      "configuration.aide.introuvable": "Aucun complément d'aide pour cet écran."
+      "configuration.aide.introuvable": "Aucun complément d'aide pour cet écran.",
+      "parcours.readmissions.periode-invalide": "Indiquez une période de sortie de 366 jours au plus, le début avant la fin.",
+      "parcours.readmissions.delai-invalide": "Indiquez un délai de réadmission de 1 à 365 jours.",
+      "evenement.rapport.requis": "Précisez ce critère du rapport.",
+      "evenement.rapport.periode-invalide": "Indiquez une période de 366 jours au plus, le début avant la fin.",
+      "parcours.patient-introuvable": "Patient introuvable."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -466,7 +473,16 @@
       "lancer": "Rechercher",
       "aucun": "Aucun patient ne correspond à ces critères.",
       "nomTropCourt": "Saisissez au moins deux caractères du nom.",
-      "resultats": "Résultats de la recherche"
+      "resultats": "Résultats de la recherche",
+      "identifiant": {
+        "titre": "Recherche par identifiant",
+        "type": "Type d'identifiant",
+        "choisir": "Choisir un type",
+        "valeur": "Valeur exacte de l'identifiant",
+        "lancer": "Rechercher par identifiant",
+        "incomplet": "Choisissez un type d'identifiant et saisissez sa valeur exacte.",
+        "resultats": "Résultats de la recherche par identifiant"
+      }
     },
     "colonne": {
       "nom": "Nom",
@@ -895,6 +911,31 @@
         "specialite": "Spécialité",
         "medecin": "Médecin traitant"
       }
+    },
+    "readmissions": {
+      "titre": "Réadmissions",
+      "explication": "Part des séjours suivis d'une réadmission du même patient dans le délai, dans toute installation de l'organisation (A.4.11).",
+      "criteres": "Critères du calcul",
+      "debut": "Sortie du",
+      "fin": "Sortie au",
+      "delai": "Délai de réadmission (jours)",
+      "aideDelai": "De 1 à 365 jours ; 30 jours par défaut.",
+      "calculer": "Calculer le taux",
+      "resultat": "Résultat",
+      "taux": "Taux de réadmission : {{taux}} %",
+      "sansSortie": "Aucun séjour sorti dans la période : aucun taux à calculer.",
+      "comptes": "{{readmissions}} réadmission(s) dans les {{delaiJours}} jours, sur {{sejoursIndex}} séjour(s) sorti(s).",
+      "tableau": "Détail des réadmissions",
+      "colonne": {
+        "visite": "Séjour index",
+        "sortie": "Sortie",
+        "installation": "Installation de réadmission",
+        "readmission": "Réadmission",
+        "ecart": "Écart"
+      },
+      "jours_one": "{{count}} jour",
+      "jours_other": "{{count}} jours",
+      "horsPortee": "Hors de votre portée"
     }
   },
   "precaution": {
@@ -1440,7 +1481,12 @@
       "tableau": "Cas par pas de la période",
       "cas": "Cas",
       "ventilation": "Cas par installation",
-      "aucunCas": "Aucun cas sur la période."
+      "aucunCas": "Aucun cas sur la période.",
+      "comparaison": {
+        "programme": "Programme comparé (facultatif)",
+        "aucune": "Aucune comparaison",
+        "titre": "Comparaison des courbes"
+      }
     },
     "exports": {
       "titre": "Exports et extractions",
@@ -1665,7 +1711,35 @@
     "tableau": "Événements du patient, du plus récent au plus ancien",
     "valeurs": "Valeurs",
     "saisiPar": "Saisi par",
-    "versionDe": "{{formulaire}} (version {{version}})"
+    "versionDe": "{{formulaire}} (version {{version}})",
+    "rapport": {
+      "titre": "Rapport des événements",
+      "explication": "Événements cliniques saisis avec un formulaire de l'organisation, répartis par un champ de liste (ex. complications : colectomies, décès — A.4.12).",
+      "criteres": "Critères du rapport",
+      "formulaire": "Formulaire",
+      "champ": "Champ de répartition",
+      "installation": "Installation",
+      "debut": "Du",
+      "fin": "Au",
+      "choisir": "Choisir…",
+      "produire": "Produire le rapport",
+      "incomplet": "Choisissez le formulaire, le champ et l'installation.",
+      "resultat": "Résultat",
+      "total_one": "{{count}} événement dans la période.",
+      "total_other": "{{count}} événements dans la période.",
+      "repartition": "Répartition par valeur",
+      "detail": "Détail des événements",
+      "nonRenseigne": "Non renseigné",
+      "ouvrirFiche": "Ouvrir la fiche — événement du {{moment}}",
+      "colonne": {
+        "valeur": "Valeur",
+        "nombre": "Nombre",
+        "moment": "Moment",
+        "installation": "Installation",
+        "patient": "Fiche"
+      },
+      "total_zero": "Aucun événement dans la période."
+    }
   },
   "notification": {
     "titre": "Notifications courriel",
@@ -2684,6 +2758,33 @@
       ],
       "notions": [
         "Complément : consignes locales ajoutées à l'aide de l'éditeur, sans la remplacer."
+      ]
+    },
+    "readmissions": {
+      "titre": "Réadmissions",
+      "objet": "Calculer le taux de réadmission d'une installation : la part des séjours suivis d'une nouvelle admission du même patient dans le délai choisi après le congé.",
+      "etapes": [
+        "Choisissez l'installation et la période de sortie.",
+        "Gardez 30 jours ou indiquez un autre délai, puis calculez.",
+        "Parcourez le détail des réadmissions et ouvrez la fiche d'un patient au besoin."
+      ],
+      "notions": [
+        "Séjour index : séjour de l'installation dont la sortie tombe dans la période.",
+        "Réadmission : admission du même patient, dans toute installation de l'organisation, au plus tard au terme du délai.",
+        "Sans séjour sorti dans la période, aucun taux n'est calculé."
+      ]
+    },
+    "rapportEvenements": {
+      "titre": "Rapport des événements",
+      "objet": "Compter les événements cliniques saisis avec un formulaire de votre organisation (ex. complications DACD : colectomies, décès), répartis selon un de ses champs de liste.",
+      "etapes": [
+        "Choisissez le formulaire, puis le champ de répartition.",
+        "Choisissez l'installation et la période des événements, puis produisez le rapport.",
+        "Parcourez la répartition et le détail ; ouvrez une fiche au besoin."
+      ],
+      "notions": [
+        "Les types d'événement et leurs valeurs sont ceux des formulaires et catalogues de votre organisation.",
+        "Non renseigné : événement saisi sans valeur pour ce champ."
       ]
     }
   }

@@ -916,6 +916,22 @@ ST15 = plan("ST-15 — réception HL7 par MLLP : A01 en trame sur une connexion 
 ])
 
 
+ST18 = plan("ST-18 — taux de réadmission d'une installation (A.4.11) : période de sortie d'un mois, délais de 30 et 7 jours ; propriété "
+            "installation = installation mesurée du tenant", [
+    groupe("Gestionnaires et conseillères (taux de réadmission)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/parcours/readmissions (30 jours)", "/api/v1/parcours/readmissions?installationId=${__P(installation)}"
+                   "&debut=2026-10-01&fin=2026-10-31", "200")
+           + requete("GET /api/v1/parcours/readmissions (7 jours)", "/api/v1/parcours/readmissions?installationId=${__P(installation)}"
+                     "&debut=2026-10-01&fin=2026-10-31&delaiJours=7", "200")),
+])
+
+ST19 = plan("ST-19 — rapport des événements (A.4.12) : formulaire, champ de liste et installation mesurés du tenant (propriétés formulaire, "
+            "champ, installation), période d'un mois", [
+    groupe("Conseillères PCI (rapport des complications)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/evenements/rapport", "/api/v1/evenements/rapport?formulaireId=${__P(formulaire)}&champ=${__P(champ,issue)}"
+                   "&installationId=${__P(installation)}&debut=2026-10-01&fin=2026-10-31", "200")),
+])
+
 if __name__ == "__main__":
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
     (PLANS / "mt10c.jmx").write_text(MT10C, encoding="utf-8")
@@ -928,6 +944,8 @@ if __name__ == "__main__":
     (PLANS / "mt08b.jmx").write_text(MT08B, encoding="utf-8")
     (PLANS / "mt11.jmx").write_text(MT11, encoding="utf-8")
     (PLANS / "st15.jmx").write_text(ST15, encoding="utf-8")
+    (PLANS / "st18.jmx").write_text(ST18, encoding="utf-8")
+    (PLANS / "st19.jmx").write_text(ST19, encoding="utf-8")
     (PLANS / "mt08.jmx").write_text(MT08, encoding="utf-8")
     (PLANS / "mt06b.jmx").write_text(MT06B, encoding="utf-8")
     (PLANS / "mt06.jmx").write_text(MT06, encoding="utf-8")

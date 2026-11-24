@@ -50,6 +50,8 @@ import { PageRegistreCas } from "../../surveillance/ui/page/PageRegistreCas";
 import { PageSurveillance } from "../../surveillance/ui/page/PageSurveillance";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
+import { PageRapportEvenements } from "../../evenement/ui/page/PageRapportEvenements";
+import { PageReadmissions } from "../../parcours/ui/page/PageReadmissions";
 import { PageSejours } from "../../parcours/ui/page/PageSejours";
 import { PageParametresPatient } from "../../patient/ui/page/PageParametresPatient";
 import { PageRecherchePatients } from "../../patient/ui/page/PageRecherchePatients";
@@ -78,13 +80,15 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas", permission: "surveillance.lire" }, { chemin: "/administration/surveillance", libelle: "surveillance", permission: "surveillance.lire" },
     { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" },
-    { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" }] },
+    { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" },
+    { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" }] },
   { cle: "eclosions", liens: [{ chemin: "/eclosions", libelle: "eclosions", permission: "eclosion.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
     { chemin: "/administration/transmissions", libelle: "transmissions", permission: "transmission.administrer" },
     { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
-  { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports", permission: "analytique.lire" }, { chemin: "/analytique/exports", libelle: "exports", permission: "analytique.lire" }] },
+  { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports", permission: "analytique.lire" }, { chemin: "/analytique/exports", libelle: "exports", permission: "analytique.lire" },
+    { chemin: "/analytique/evenements", libelle: "rapportEvenements", permission: "evenement.lire" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
     { chemin: "/administration/patients", libelle: "parametresPatients", permission: "patient.lire" }, { chemin: "/administration/precautions", libelle: "precautions", permission: "precaution.lire" },
@@ -234,6 +238,7 @@ export const routes: RouteObject[] = [
       { path: "/patients/:id/contacts", element: <PageContactsPatient />, handle: reperes("patients", "patients", "patientsContacts") },
       { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
       { path: "/parcours/sejours", element: <PageSejours />, handle: reperes("patients", "sejours") },
+      { path: "/parcours/readmissions", element: <PageReadmissions />, handle: reperes("patients", "readmissions") },
       { path: "/alertes", element: <PageAlertes />, handle: reperes("patients", "alertes") },
       { path: "/administration/patients", element: <PageParametresPatient />, handle: reperes("configuration", "parametresPatients") },
       { path: "/administration/alertes", element: <PageParametresAlerte />, handle: reperes("configuration", "parametresAlertes") },
@@ -252,6 +257,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/expositions", element: <PageParametresExposition />, handle: reperes("configuration", "parametresExpositions") },
       { path: "/analytique/rapports", element: <PageRapports />, handle: reperes("analytique", "rapports") },
       { path: "/analytique/exports", element: <PageExports />, handle: reperes("analytique", "exports") },
+      { path: "/analytique/evenements", element: <PageRapportEvenements />, handle: reperes("analytique", "rapportEvenements") },
       { path: "/administration/indicateurs", element: <PageIndicateurs />, handle: reperes("configuration", "indicateurs") },
       { path: "/administration/calendrier-financier", element: <PageCalendrierFinancier />, handle: reperes("configuration", "calendrierFinancier") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },

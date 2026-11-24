@@ -59,3 +59,36 @@ export interface Page<T> {
   readonly page: number;
   readonly totalPages: number;
 }
+
+/** Rapport demandé (ST-19, A.4.12) : formulaire, champ de liste de répartition, installation, période des événements, page du détail. */
+export interface CriteresRapport {
+  readonly formulaireId: string;
+  readonly champ: string;
+  readonly installationId: string;
+  readonly debut: string;
+  readonly fin: string;
+  readonly page: number;
+}
+
+/** Nombre d'événements pour une valeur du champ (identifiant de la valeur) ; null : champ non renseigné. */
+export interface CompteValeur {
+  readonly valeur: string | null;
+  readonly nombre: number;
+}
+
+/** Ligne du détail : moment, installation, valeur du champ, patient par son identifiant technique (aucun nom). */
+export interface EvenementRapporte {
+  readonly evenement: string;
+  readonly patientId: string;
+  readonly installationId: string;
+  readonly moment: string;
+  readonly valeur: string | null;
+}
+
+export interface RapportEvenements {
+  readonly total: number;
+  readonly repartition: readonly CompteValeur[];
+  readonly elements: readonly EvenementRapporte[];
+  readonly page: number;
+  readonly totalPages: number;
+}

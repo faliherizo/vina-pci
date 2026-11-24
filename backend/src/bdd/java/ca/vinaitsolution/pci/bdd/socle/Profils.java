@@ -30,6 +30,31 @@ public class Profils {
         };
     }
 
+    /** Jeton d'un profil dont les permissions ne valent que pour une installation (portée d'installation, MT-07 CA-2). */
+    public String jetonLimite(String profil, String installation) {
+        return Jetons.porteurLimite(monde.locataire(), java.util.UUID.fromString(installation), permissions(profil));
+    }
+
+    /** Jeton du même profil dans un autre tenant, inscrit (même sujet : un utilisateur affecté à deux tenants, EFT-006). */
+    public String jetonAilleurs(String profil, java.util.UUID autreTenant) {
+        return Jetons.porteur(autreTenant, permissions(profil));
+    }
+
+    /** Jeton d'un tenant jamais inscrit au registre (EFT-002). */
+    public String jetonNonInscrit(String profil) {
+        return Jetons.porteurNonInscrit(java.util.UUID.randomUUID(), permissions(profil));
+    }
+
+    /** Jeton de l'opératrice de la plateforme (console séparée, ADR 0011). */
+    public String jetonOperatrice() {
+        return Jetons.porteurPlateforme("plateforme.locataires.lire", "plateforme.locataires.administrer");
+    }
+
+    /** Jeton d'un utilisateur nommé du tenant : ses droits sont exactement ceux des rôles que la pilote lui attribue. */
+    public String jetonDe(String sujet) {
+        return Jetons.porteurSujet(monde.locataire(), sujet);
+    }
+
     private static String[] permissions(String profil) {
         List<String> permissions = new ArrayList<>();
         PROFILS.noeud("/" + profil.replace("~", "~0").replace("/", "~1")).forEach(permission -> permissions.add(permission.asString()));

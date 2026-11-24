@@ -1,0 +1,13 @@
+{
+  "_description": "Porteurs de BMR, alertes et recensement des contacts (grille A.2.1, A.4.2, A.7.6, A.7.7 ; EF-006). Patients fictifs H-123 (index) et H-456 (contact) admis à l'urgence de Hull ; transfert vers la médecine le lendemain.",
+  "agents": ["EPC", "SARM"],
+  "agentAjoute": "CANDIDA-AURIS",
+  "motifsFin": ["NEGATIVATION"],
+  "index": { "dossier": "H-123", "visite": "V-1001", "admission": "202611020800" },
+  "contact": { "dossier": "H-456", "visite": "V-2002", "admission": "202611021000" },
+  "transfert": { "unite": "MED", "moment": "202611031000" },
+  "debutPortage": "2026-10-01",
+  "debutSuivi": "2026-11-02",
+  "finPortage": "2026-11-02",
+  "periodeContacts": { "debut": "2026-11-01T00:00:00", "fin": "2026-11-03T00:00:00" }
+}

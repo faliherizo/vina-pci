@@ -1,8 +1,8 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { ParcoursGateway } from "../../application/port/ParcoursGateway";
-import type { CriteresSejours, InstallationParcours, PageSejours, Sejour } from "../../domaine/modele/Parcours";
-import type { InstallationDto, PageSejoursDto, SejourDto, UniteDto } from "../dto/ParcoursDto";
-import { versClinique, versSejour } from "../mappeur/mappeurParcours";
+import type { CriteresReadmissions, CriteresSejours, InstallationParcours, PageSejours, Readmissions, Sejour } from "../../domaine/modele/Parcours";
+import type { InstallationDto, PageSejoursDto, ReadmissionsDto, SejourDto, UniteDto } from "../dto/ParcoursDto";
+import { versClinique, versReadmissions, versSejour } from "../mappeur/mappeurParcours";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 /** Séjours du patient, puis libellés des installations et des unités qu'ils mentionnent (référentiels bornés de MT-03). */
@@ -21,6 +21,14 @@ export class ParcoursGatewayHttp implements ParcoursGateway {
       unites: new Map(unites.map((unite) => [unite.id, `${unite.code} — ${unite.nom}`])),
     };
     return sejours.map((sejour) => versSejour(sejour, libelles));
+  }
+
+  async calculerReadmissions(criteres: CriteresReadmissions): Promise<Readmissions> {
+    const { page, ...filtres } = criteres;
+    const parametres = new URLSearchParams(Object.entries(filtres).filter(([, valeur]) => valeur !== ""));
+    parametres.set("page", String(page));
+    parametres.set("taille", String(TAILLE_PAGE));
+    return versReadmissions(await this.http.lire<ReadmissionsDto>(`/api/v1/parcours/readmissions?${parametres.toString()}`));
   }
 
   async listerSejoursInstallation(criteres: CriteresSejours): Promise<PageSejours> {

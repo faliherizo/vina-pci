@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Evenement, FormulaireSaisie, InstallationEvenement, NouvelEvenement, Page } from "../../domaine/modele/Evenement";
+import type { CriteresRapport, Evenement, FormulaireSaisie, InstallationEvenement, NouvelEvenement, Page, RapportEvenements } from "../../domaine/modele/Evenement";
 import { clesEvenement } from "../cle/clesEvenement";
 import { useEvenementGateway } from "./useEvenementGateway";
 
@@ -28,4 +28,12 @@ export function useSaisirEvenement(patient: string): UseMutationResult<string, E
   const session = useSession();
   return useMutation({ mutationFn: (nouvel: NouvelEvenement) => gateway.saisir(patient, nouvel),
     onSuccess: () => client.invalidateQueries({ queryKey: clesEvenement.tout(session.locataire()) }) });
+}
+
+/** ST-19 : rapport des événements ; aucune requête tant que formulaire, champ et installation ne sont pas choisis. */
+export function useRapportEvenements(criteres: CriteresRapport): UseQueryResult<RapportEvenements> {
+  const gateway = useEvenementGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesEvenement.rapport(session.locataire(), criteres), queryFn: () => gateway.rapporter(criteres),
+    enabled: criteres.formulaireId !== "" && criteres.champ !== "" && criteres.installationId !== "" });
 }

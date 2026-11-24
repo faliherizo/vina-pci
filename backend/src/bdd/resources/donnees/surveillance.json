@@ -1,0 +1,38 @@
+{
+  "_description": "Surveillance automatisée (grille A.1, A.5, A.6 ; EF-001, EF-002, EF-019) : catalogues du tenant, codes du système source SIL-P et une définition par programme du devis. Résultats fictifs ; nomenclature de travail en attendant la nomenclature SPIN officielle (Q-07).",
+  "systemeSource": "SIL-P",
+  "codesObservationOrganisme": ["11475-1", "94500-6"],
+  "catalogues": {
+    "specimens": { "code": "type-specimen", "valeurs": [
+      { "code": "HEMOC", "source": "BC" }, { "code": "ECOUV-NASAL", "source": "NS" }, { "code": "SELLES", "source": "ST" },
+      { "code": "URINE", "source": "UR" }, { "code": "NASOPHARYNX", "source": "NP" }, { "code": "PLAIE", "source": "WD" },
+      { "code": "SECRETION-BRONCHIQUE", "source": "BAL" } ] },
+    "organismes": { "code": "organisme", "valeurs": [
+      { "code": "SARM", "source": "MRSA" }, { "code": "ERV", "source": "VRE" }, { "code": "BGNPC", "source": "CPE" },
+      { "code": "BGNMR", "source": "MDRGN" }, { "code": "STAPH-AUREUS", "source": "SAUR" }, { "code": "ECOLI", "source": "ECO" },
+      { "code": "CDIFF", "source": "CDIF" }, { "code": "SARS-COV-2", "source": "DETECTE" }, { "code": "INFLUENZA-A", "source": "FLUA" },
+      { "code": "NOROVIRUS", "source": "NORO" }, { "code": "PSEUDOMONAS", "source": "PSAE" }, { "code": "CANDIDA-AURIS", "source": "CAUR" } ] },
+    "programmes": { "code": "programme", "valeurs": [
+      { "code": "SARM" }, { "code": "ERV" }, { "code": "BGNPC" }, { "code": "BGNMR" }, { "code": "BACTERIEMIE" }, { "code": "BAC-CVC" },
+      { "code": "BAC-HEMO" }, { "code": "DACD" }, { "code": "COVID19" }, { "code": "INFLUENZA" }, { "code": "GASTRO" }, { "code": "IU-SONDE" },
+      { "code": "ISO" }, { "code": "PAV" } ] }
+  },
+  "programmeEmergent": { "code": "EMERGENT-CAURIS", "organisme": "CANDIDA-AURIS", "specimen": "PLAIE", "organismeSource": "CAUR",
+    "specimenSource": "WD" },
+  "definitions": {
+    "SARM":        { "programme": "SARM",        "organisme": "SARM",         "specimen": "ECOUV-NASAL", "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "ERV":         { "programme": "ERV",         "organisme": "ERV",          "specimen": "SELLES",      "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "BGNPC":       { "programme": "BGNPC",       "organisme": "BGNPC",        "specimen": "SELLES",      "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "BGNMR":       { "programme": "BGNMR",       "organisme": "BGNMR",        "specimen": "URINE",       "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "BACTERIEMIE": { "programme": "BACTERIEMIE", "organisme": "STAPH-AUREUS", "specimen": "HEMOC",       "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "BAC-CVC":     { "programme": "BAC-CVC",     "organisme": "STAPH-AUREUS", "specimen": "HEMOC",       "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "BAC-HEMO":    { "programme": "BAC-HEMO",    "organisme": "STAPH-AUREUS", "specimen": "HEMOC",       "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "DACD":        { "programme": "DACD",        "organisme": "CDIFF",        "specimen": "SELLES",      "delaiHeures": 72, "observation": "11475-1", "type": "CWE" },
+    "COVID19":     { "programme": "COVID19",     "organisme": "SARS-COV-2",   "specimen": "NASOPHARYNX", "delaiHeures": 120, "observation": "94500-6", "type": "ST" },
+    "INFLUENZA":   { "programme": "INFLUENZA",   "organisme": "INFLUENZA-A",  "specimen": "NASOPHARYNX", "delaiHeures": 72, "observation": "11475-1", "type": "CWE" },
+    "GASTRO":      { "programme": "GASTRO",      "organisme": "NOROVIRUS",    "specimen": "SELLES",      "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "IU-SONDE":    { "programme": "IU-SONDE",    "organisme": "ECOLI",        "specimen": "URINE",       "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "ISO":         { "programme": "ISO",         "organisme": "STAPH-AUREUS", "specimen": "PLAIE",       "delaiHeures": 48, "observation": "11475-1", "type": "CWE" },
+    "PAV":         { "programme": "PAV",         "organisme": "PSEUDOMONAS",  "specimen": "SECRETION-BRONCHIQUE", "delaiHeures": 48, "observation": "11475-1", "type": "CWE" }
+  }
+}

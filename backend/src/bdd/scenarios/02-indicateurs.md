@@ -1,0 +1,131 @@
+# 02 — Indicateurs, taux, courbes, ventilations et exports
+
+| Exigences couvertes | Jeu de données | Étapes |
+|---|---|---|
+| A.1.2.7, A.1.5, A.1.7.1, A.1.7.2, A.1.8, A.4.1, A.4.4, A.4.5, A.4.9, A.4.12, A.4.13, A.7.3, A.7.4 ; B.1.2, B.1.8, B.2.1 à B.2.4, B.12.1 ; EF-007, EF-008, EF-009 ; ENF-022 | [`indicateurs.json`](../resources/donnees/indicateurs.json), [`evenements.json`](../resources/donnees/evenements.json) | `EtapesIndicateurs`, `EtapesRapportEvenements`, `EtapesCommunes` |
+
+**Ce que le client attend.** Des rapports à jour : taux d'incidence par 1 000 ou 10 000 jours-présence, révisables par le tenant,
+ventilés par installation, médecin, spécialité et période financière ; des courbes épidémiologiques comparables ; des exports
+utilisables dans la suite Microsoft (et PDF accessible), dé-identifiés par défaut.
+
+**Préparation commune.** Un patient fictif admis à Hull le 10 mars 2026 (22 jours-présence en mars) ; six cas déclarés en mars
+(quatre SARM dont deux confirmés à Hull et un à Gatineau, deux ERV), confirmés par la conseillère selon le workflow du tenant.
+Le taux attendu de l'indicateur « SARM par 1 000 patients-jours » est donc 2 / 22 × 1 000 = 90,91.
+
+```gherkin
+# language: fr
+Fonctionnalité: Indicateurs, taux, courbes, ventilations et exports
+
+  Contexte:
+    Étant donné le tenant de référence configuré par la pilote
+    Et les programmes et le workflow des cas paramétrés par la pilote
+    Et le patient admis à Hull et les cas du jeu déclarés, puis confirmés par la conseillère
+```
+
+## Taux d'incidence et indicateurs personnalisables (A.1.8, A.4.4, A.4.9, A.4.13 ; EF-008)
+
+```gherkin
+  Scénario: Le taux d'un indicateur est calculé par 1 000 patients-jours avec sa définition
+    Étant donné l'indicateur du jeu créé par la pilote sur les cas confirmés
+    Quand « gestionnaire » consulte le résultat de l'indicateur pour Hull sur la période du jeu
+    Alors le résultat compte 2 cas pour 22 patients-jours, soit « 90.91 », dans la version 1 de l'indicateur
+
+  Scénario: Un indicateur révisé par le tenant porte sa nouvelle version
+    Étant donné l'indicateur du jeu créé par la pilote sur les cas confirmés
+    Quand la pilote révise l'indicateur pour compter tous les cas, par 100 patients-jours
+    Et « gestionnaire » consulte le résultat de l'indicateur pour Hull sur la période du jeu
+    Alors le résultat compte 3 cas pour 22 patients-jours, soit « 13.64 », dans la version 2 de l'indicateur
+```
+
+## Courbes épidémiologiques, comparaison et répartition par installation (A.1.7.2, A.4.5, A.7.3, A.7.4 ; B.1.2, B.2.1, B.2.2 ; EF-007)
+
+```gherkin
+  Scénario: La courbe hebdomadaire compte les cas de chaque semaine et les répartit par installation
+    Quand « conseillère PCI » trace la courbe hebdomadaire du programme « SARM » sur la période du jeu
+    Alors la courbe du programme « SARM » compte 5 semaines et 4 cas
+    Et la ventilation de la courbe « SARM » compte 3 cas à « HULL »
+    Et la ventilation de la courbe « SARM » compte 1 cas à « GATINEAU »
+
+  Scénario: Deux courbes de tendance se comparent semaine par semaine
+    Quand « conseillère PCI » trace la courbe hebdomadaire du programme « SARM » sur la période du jeu
+    Et « conseillère PCI » trace la courbe hebdomadaire du programme « ERV » sur la période du jeu
+    Alors la courbe du programme « ERV » compte 5 semaines et 2 cas
+    Et les courbes des programmes « SARM » et « ERV » portent sur les mêmes semaines
+```
+
+## Ventilations par médecin et par période financière (A.1.5, A.1.8)
+
+```gherkin
+  Scénario: Le taux est ventilé par médecin traitant pour la direction
+    Étant donné l'indicateur du jeu créé par la pilote sur les cas confirmés
+    Quand « gestionnaire » ventile le résultat de l'indicateur par « MEDECIN »
+    Alors la ventilation compte 1 ligne dont la première totalise 2 cas
+
+  Scénario: La ventilation par médecin exige sa permission distincte
+    Étant donné l'indicateur du jeu créé par la pilote sur les cas confirmés
+    Quand « conseillère PCI » ventile le résultat de l'indicateur par « MEDECIN »
+    Alors la réponse a le statut 403
+
+  Scénario: Le taux est ventilé par période financière de l'exercice du tenant
+    Étant donné l'indicateur du jeu créé par la pilote sur les cas confirmés
+    Et l'exercice financier du jeu enregistré par la pilote
+    Quand « gestionnaire » ventile le résultat de l'indicateur par période financière de l'exercice
+    Alors la ventilation compte 2 lignes dont la première totalise 1 cas
+```
+
+## Exports utilisables dans la suite Microsoft, dé-identifiés par défaut (A.1.7.1 ; B.1.8, B.2.4, B.12.1 ; EF-009 ; ENF-022)
+
+```gherkin
+  Plan du Scénario: La liste des cas s'exporte dans chaque format, nommée d'après la période
+    Quand « gestionnaire » exporte la liste des cas du programme « SARM » au format « <format> »
+    Alors le fichier exporté est du type attendu pour le format « <format> », nommé d'après la période
+
+    Exemples:
+      | format |
+      | csv    |
+      | xlsx   |
+      | docx   |
+      | pptx   |
+      | pdf    |
+
+  Scénario: Un export est dé-identifié par défaut
+    Quand « gestionnaire » exporte la liste des cas du programme « SARM » au format « csv »
+    Alors le fichier est dé-identifié : des pseudonymes, aucun nom de patient
+
+  Scénario: Un export nominatif sans motif est refusé
+    Quand « enquêteuse » exporte la liste nominative des cas du programme « SARM » au format « csv » sans motif
+    Alors la réponse a le statut 400
+    Et la réponse est refusée avec le code « analytique.export.motif-requis »
+
+  Scénario: Un export nominatif motivé nomme les patients
+    Quand « enquêteuse » exporte la liste nominative des cas du programme « SARM » au format « csv » avec le motif du jeu
+    Alors le fichier nomme les patients
+
+  Scénario: Sans la permission dédiée, une demande d'export nominatif reste dé-identifiée
+    Quand « gestionnaire » exporte la liste nominative des cas du programme « SARM » au format « csv » avec le motif du jeu
+    Alors le fichier est dé-identifié : des pseudonymes, aucun nom de patient
+```
+
+## Rapport des complications DACD et des événements cliniques (A.4.12, A.1.2.7 ; ST-19)
+
+Le devis demande un rapport des complications des DACD (colectomies, décès). La plateforme ne fige aucun type de complication :
+l'organisation définit un formulaire d'événement (MT-06 b) dont un champ de liste porte l'issue, et le rapport répartit les
+événements saisis par ce champ, pour une installation et une période ; le détail renvoie au patient par son identifiant technique.
+
+```gherkin
+  Scénario: Les complications DACD sont comptées par issue, sans renseignement nominatif
+    Étant donné le formulaire « complication DACD » défini par la pilote et publié par l'approbatrice
+    Et les complications du jeu saisies par la conseillère pour le patient admis à Hull
+    Quand « gestionnaire » produit le rapport des complications de Hull, réparti par issue, sur la période « 2026-03-01 » au « 2026-03-31 »
+    Alors la réponse a le statut 403
+    Quand « conseillère PCI » produit le rapport des complications de Hull, réparti par issue, sur la période « 2026-03-01 » au « 2026-03-31 »
+    Alors le rapport compte 3 événements
+    Et la répartition compte 2 événements « COLECTOMIE » et 1 « DECES »
+    Et le détail ne porte aucun renseignement nominatif du patient
+
+  Scénario: Une période inversée est refusée avec un code stable
+    Étant donné le formulaire « complication DACD » défini par la pilote et publié par l'approbatrice
+    Quand « conseillère PCI » produit le rapport des complications de Hull, réparti par issue, sur la période « 2026-03-31 » au « 2026-03-01 »
+    Alors la réponse est refusée avec le code « evenement.rapport.periode-invalide »
+```
+

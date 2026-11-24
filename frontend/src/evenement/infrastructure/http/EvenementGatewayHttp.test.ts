@@ -7,6 +7,9 @@ function gateway() {
     "/api/v1/evenements/formulaires": () => [{ id: "f", code: "iso", libelles: {}, version: 1, champs: [] }],
     "/api/v1/patients/p%2F1/evenements?page=2&taille=10": () => ({ elements: [], page: 2, totalPages: 2 }),
     "/api/v1/patients/p%2F1/evenements": () => ({ id: "ev-1" }),
+    "/api/v1/evenements/rapport?formulaireId=f&champ=issue&installationId=i&page=2&taille=10": () => ({ total: 1, page: 2, totalPages: 2,
+      repartition: [{ valeur: "v", nombre: 1 }, { nombre: 0 }],
+      elements: [{ evenement: "e", patientId: "p", installationId: "i", moment: "2026-11-10T08:00:00" }] }),
     "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull", estActive: true }, { id: "x", code: "X", nom: "X", estActive: false }],
   });
   return { http, evenements: new EvenementGatewayHttp(http) };
@@ -39,5 +42,17 @@ describe("EvenementGatewayHttp", () => {
     expect(resultats[0]).toBe("ev-1");
     expect(http.appels.map((appel) => appel.corps)).toEqual([{ formulaireId: "f", installationId: "i", moment: "2026-11-10T08:00", valeurs: { site: "v" } },
       { valeurs: {} }]);
+  });
+
+  it("produit le rapport sans critère vide et rend null une valeur absente (ST-19)", async () => {
+    // Arrange
+    const { evenements } = gateway();
+
+    // Act
+    const rapport = await evenements.rapporter({ formulaireId: "f", champ: "issue", installationId: "i", debut: "", fin: "", page: 2 });
+
+    // Assert
+    expect(rapport).toEqual({ total: 1, page: 2, totalPages: 2, repartition: [{ valeur: "v", nombre: 1 }, { valeur: null, nombre: 0 }],
+      elements: [{ evenement: "e", patientId: "p", installationId: "i", moment: "2026-11-10T08:00:00", valeur: null }] });
   });
 });

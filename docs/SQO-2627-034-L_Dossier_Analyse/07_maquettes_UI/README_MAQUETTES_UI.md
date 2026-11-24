@@ -468,6 +468,18 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-67 Écouteurs MLLP, section de l'écran Intégration (UI-29, `integration.lire`) : par connecteur, port, chiffrement (TLS mutuel, TLS ou en clair restreint par adresses), état, connexions actives, dernier message ; lecture seule, déclarés par l'exploitant | `svg/UI-67_ecouteurs_mllp.svg` | B.7.1, B.10.5, B.11.2 | `PageIntegration`, `TableauEcouteurs` |
 
+## Écran UI-68 — réadmissions (ST-18, 21 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-68 Réadmissions (`/parcours/readmissions`, `parcours.lire`) : installation, période de sortie, délai (30 jours par défaut) ; taux, comptes et détail paginé des réadmissions (séjour index, installation et date de réadmission, écart), sans renseignement nominatif | `svg/UI-68_readmissions.svg` | A.4.11 | `PageReadmissions`, `TableauReadmissions` |
+
+## Écran UI-69 — rapport des événements (ST-19, 21 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-69 Rapport des événements (`/analytique/evenements`, `evenement.lire`) : formulaire publié, champ de liste de répartition, installation, période ; total, répartition par valeur (« non renseigné » compris) et détail paginé (moment, installation, valeur, lien vers la fiche), sans renseignement nominatif | `svg/UI-69_rapport_evenements.svg` | A.4.12, A.1.2.7 | `PageRapportEvenements`, `TableauRepartition`, `TableauDetailRapport` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -515,4 +527,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-67 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-68 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
