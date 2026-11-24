@@ -1,6 +1,9 @@
 package ca.vinaitsolution.pci.analytique.application;
 
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionCasGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionInterventionsGestionnaire;
+import ca.vinaitsolution.pci.exposition.doublure.ExpositionMemoire;
+import ca.vinaitsolution.pci.exposition.doublure.VentilationInterventionsMemoire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CatalogueFormatsGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CreerIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.DefinirExerciceGestionnaire;
@@ -9,6 +12,7 @@ import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.Fabriq
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.PorteeAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ReviserIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ValeursAnalytiqueGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionVentilationGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerCourbeGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurVentileGestionnaire;
@@ -65,6 +69,7 @@ final class MontageAnalytique {
     final CatalogueFormatsGestionnaire formats = new CatalogueFormatsGestionnaire(List.of(csv, new FormatFixe(FormatFichier.XLSX)));
     final MontageAnalytique.Portee portee = new Portee();
     final SejoursVentilesFixes sejours = new SejoursVentilesFixes();
+    final ExpositionMemoire interventions = new ExpositionMemoire();
     final ExerciceMemoire exercices = new ExerciceMemoire();
 
     MontageAnalytique() {
@@ -111,8 +116,9 @@ final class MontageAnalytique {
     }
 
     CalculerIndicateurVentileGestionnaire ventilation() {
-        return new CalculerIndicateurVentileGestionnaire(calcul(), new AttributionCasGestionnaire(voisins, sejours), exercices,
-                porteeAnalytique());
+        return new CalculerIndicateurVentileGestionnaire(calcul(), new AttributionVentilationGestionnaire(
+                new AttributionCasGestionnaire(voisins, sejours), new AttributionInterventionsGestionnaire(voisins,
+                new VentilationInterventionsMemoire(interventions))), exercices, porteeAnalytique());
     }
 
     DefinirExerciceGestionnaire definitionExercice() {

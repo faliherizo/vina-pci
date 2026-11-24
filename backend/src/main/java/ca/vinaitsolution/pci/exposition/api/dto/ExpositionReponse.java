@@ -6,5 +6,9 @@ import java.util.UUID;
 
 /** Exposition d'un patient ; {@code fin} nulle : en place. */
 public record ExpositionReponse(UUID id, UUID typeId, UUID installationId, LocalDateTime debut, LocalDateTime fin, String provenance,
-                                String declarePar, Instant declareLe) {
+                                String declarePar, Instant declareLe, PrecisionsReponse precisions) {
+
+    /** Précisions d'intervention (ST-21) ; champs nuls : non saisis. */
+    public record PrecisionsReponse(String chirurgienCode, String chirurgienNom, String typeChirurgie) {
+    }
 }

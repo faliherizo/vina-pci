@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,4 +36,10 @@ public interface ExpositionDepot extends JpaRepository<ExpositionJpa, UUID> {
             + "AND (e.fin IS NULL OR CAST(e.fin AS date) >= :debut) GROUP BY e.type_id ORDER BY e.type_id", nativeQuery = true)
     List<Object[]> cumuls(@Param("locataire") UUID locataire, @Param("installation") UUID installation,
                           @Param("debut") LocalDate debut, @Param("apres") LocalDate apres);
+
+    /** ST-21 : interventions candidates à l'attribution des cas (type, patients, commencées depuis {@code debut}). */
+    @Query(value = "SELECT * FROM exposition.exposition e WHERE e.locataire_id = :locataire AND e.type_id = :type "
+            + "AND e.patient_id IN (:patients) AND CAST(e.debut AS date) >= :debut", nativeQuery = true)
+    List<ExpositionJpa> candidates(@Param("locataire") UUID locataire, @Param("type") UUID type, @Param("patients") Collection<UUID> patients,
+                                   @Param("debut") LocalDate debut);
 }

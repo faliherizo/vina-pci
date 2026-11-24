@@ -36,12 +36,23 @@ export interface Exposition {
   readonly fin: string | null;
   readonly provenance: string;
   readonly declarePar: string;
+  readonly precisions: PrecisionsIntervention;
+}
+
+/** Précisions d'une intervention (ST-21, ADR 0033) : chirurgien et type de chirurgie, chacun facultatif. */
+export interface PrecisionsIntervention {
+  readonly chirurgienCode: string | null;
+  readonly chirurgienNom: string | null;
+  readonly typeChirurgie: string | null;
 }
 
 export interface NouvelleExposition {
   readonly typeId: string;
   readonly installationId: string;
   readonly debut: string;
+  readonly chirurgienCode: string;
+  readonly chirurgienNom: string;
+  readonly typeChirurgie: string;
 }
 
 /** Dénominateurs d'une installation sur une période (règle 4, CA-3). */

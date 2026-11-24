@@ -455,7 +455,10 @@
       "evenement.rapport.requis": "Specify this report criterion.",
       "evenement.rapport.periode-invalide": "Enter a period of at most 366 days, start before end.",
       "parcours.patient-introuvable": "Patient not found.",
-      "parcours.sejours.age-invalide": "Enter ages from 0 to 150, the minimum no greater than the maximum."
+      "parcours.sejours.age-invalide": "Enter ages from 0 to 150, the minimum no greater than the maximum.",
+      "exposition.precision-invalide": "Enter a code of at most 20 characters and a name of at most 250 characters.",
+      "analytique.ventilation.denominateur-non-intervention": "Only an indicator based on an exposure type (procedures) can be broken down by surgeon or surgery type.",
+      "analytique.ventilation.trop-de-cas": "Too many cases to break down over this period; shorten the period."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1378,7 +1381,8 @@
       "installation": "Facility",
       "periode": "Period",
       "provenance": "Origin",
-      "actions": "Actions"
+      "actions": "Actions",
+      "intervention": "Procedure"
     },
     "provenance": {
       "SAISIE": "Entered",
@@ -1416,6 +1420,12 @@
       "aucunType": "First designate a catalogue with types in effect.",
       "enregistrer": "Save the catalogue",
       "enregistrerModes": "Save the modes"
+    },
+    "intervention": {
+      "titre": "Procedure (optional)",
+      "chirurgienCode": "Surgeon code",
+      "chirurgienNom": "Surgeon name",
+      "typeChirurgie": "Surgery type (code)"
     }
   },
   "analytique": {
@@ -1525,7 +1535,9 @@
       "axes": {
         "SPECIALITE": "Specialty",
         "MEDECIN": "Attending physician",
-        "PERIODE_FINANCIERE": "Fiscal period"
+        "PERIODE_FINANCIERE": "Fiscal period",
+        "CHIRURGIEN": "Surgeon",
+        "TYPE_CHIRURGIE": "Surgery type"
       },
       "periode": "Period {{numero}} ({{debut}} to {{fin}})",
       "medecin": "{{nom}} ({{code}})",

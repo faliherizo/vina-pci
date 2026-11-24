@@ -58,7 +58,8 @@ public class ExpositionController {
     public ResponseEntity<IdentifiantExpositionReponse> declarer(@PathVariable UUID patient, @RequestBody ExpositionDemande demande) {
         ExpositionId creee = declaration.traiter(new DeclarerExpositionCommande(contexte.locataireId(), patient,
                 new SaisieExpositionVue(Optional.ofNullable(demande.typeId()), Optional.ofNullable(demande.installationId()),
-                        Optional.ofNullable(demande.debut())), utilisateur.acteur()));
+                        Optional.ofNullable(demande.debut()), new SaisieExpositionVue.PrecisionsSaisies(Optional.ofNullable(demande.chirurgienCode()),
+                        Optional.ofNullable(demande.chirurgienNom()), Optional.ofNullable(demande.typeChirurgie()))), utilisateur.acteur()));
         return ResponseEntity.created(URI.create("/api/v1/patients/" + patient + "/expositions/" + creee.valeur()))
                 .body(new IdentifiantExpositionReponse(creee.valeur()));
     }

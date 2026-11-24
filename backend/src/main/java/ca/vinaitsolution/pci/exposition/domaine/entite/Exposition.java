@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.exposition.domaine.exception.ExpositionDejaRetiree;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ExpositionId;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.PrecisionsIntervention;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Periode;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Provenance;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Signature;
@@ -27,6 +28,7 @@ public final class Exposition {
     private final Identite identite;
     private final Declaration declaration;
     private Optional<Retrait> retrait;
+    private PrecisionsIntervention precisions = PrecisionsIntervention.AUCUNE;
 
     public record Identite(ExpositionId id, LocataireId locataire) {
 
@@ -65,6 +67,15 @@ public final class Exposition {
             Objects.requireNonNull(fin, "fin");
             Objects.requireNonNull(signature, "signature");
         }
+    }
+
+    /** ST-21 : précisions de l'intervention (chirurgien, type de chirurgie), fixées à la déclaration. */
+    public void preciser(PrecisionsIntervention nouvelles) {
+        precisions = Objects.requireNonNull(nouvelles, "nouvelles");
+    }
+
+    public PrecisionsIntervention precisions() {
+        return precisions;
     }
 
     public Exposition(Identite identite, Declaration declaration, Optional<Retrait> retrait) {

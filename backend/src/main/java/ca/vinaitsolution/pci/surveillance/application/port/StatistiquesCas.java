@@ -33,6 +33,12 @@ public interface StatistiquesCas {
      */
     List<CompteSejourVue> parSejour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats);
 
+    /**
+     * Cas du filtre aux états retenus (vide : tous), par date de début, au plus {@code borne} (ST-21 : attribution des cas aux
+     * interventions) ; mêmes états retenus que {@link #compter}.
+     */
+    List<CasListeVue> casRetenus(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats, int borne);
+
     /** Cas du filtre par date de début, au plus {@code borne}. */
     List<CasListeVue> liste(LocataireId locataire, FiltreStatistiquesVue filtre, int borne);
 

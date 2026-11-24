@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.exposition.domaine.valeur.ExpositionId;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ModeDenombrement;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.PrecisionsIntervention;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Provenance;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Signature;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ValeurRef;
@@ -40,18 +41,23 @@ public class ExpositionPersistanceMappeur {
     }
 
     public static Exposition exposition(ExpositionJpa jpa) {
-        return new Exposition(new Exposition.Identite(new ExpositionId(jpa.id()), new LocataireId(jpa.locataireId())),
+        Exposition exposition = new Exposition(new Exposition.Identite(new ExpositionId(jpa.id()), new LocataireId(jpa.locataireId())),
                 new Exposition.Declaration(new PatientRef(jpa.patientId()), new ValeurRef(jpa.typeId()),
                         new InstallationRef(jpa.installationId()), jpa.debut(), new Exposition.Origine(
                         Provenance.valueOf(jpa.provenance()), new Signature(new Acteur(jpa.declarePar()), jpa.declareLe()))),
                 Optional.ofNullable(jpa.fin()).map(fin -> new Exposition.Retrait(fin, new Signature(new Acteur(jpa.retirePar()),
                         jpa.retireLe()))));
+        exposition.preciser(new PrecisionsIntervention(Optional.ofNullable(jpa.chirurgienCode()).map(code -> new PrecisionsIntervention.Chirurgien(
+                code, jpa.chirurgienNom() == null ? "" : jpa.chirurgienNom())), Optional.ofNullable(jpa.typeChirurgieCode())));
+        return exposition;
     }
 
     public static ExpositionVue vue(ExpositionJpa jpa) {
         return new ExpositionVue(jpa.id(), jpa.patientId(), new ExpositionVue.Lieu(jpa.typeId(), jpa.installationId()),
                 new ExpositionVue.Periode(jpa.debut(), Optional.ofNullable(jpa.fin())),
-                new ExpositionVue.Trace(jpa.provenance(), jpa.declarePar(), jpa.declareLe()));
+                new ExpositionVue.Trace(jpa.provenance(), jpa.declarePar(), jpa.declareLe()), new ExpositionVue.Precisions(
+                Optional.ofNullable(jpa.chirurgienCode()), Optional.ofNullable(jpa.chirurgienNom()).filter(nom -> !nom.isEmpty()),
+                Optional.ofNullable(jpa.typeChirurgieCode())));
     }
 
     public ParametresExposition parametres(LocataireId locataire, ParametresExpositionJpa jpa) {

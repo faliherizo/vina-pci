@@ -19,6 +19,8 @@ export interface ExpositionDto {
   readonly debut: string;
   readonly fin?: string | null;
   readonly provenance: string;
+  readonly precisions?: { readonly chirurgienCode?: string | null; readonly chirurgienNom?: string | null;
+    readonly typeChirurgie?: string | null } | null;
   readonly declarePar: string;
 }
 

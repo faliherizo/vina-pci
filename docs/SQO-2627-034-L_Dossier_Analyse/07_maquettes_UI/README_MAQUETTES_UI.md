@@ -447,7 +447,7 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
-| UI-63 Calendrier financier (`/administration/calendrier-financier`, menu Configuration PCI) : exercices, modale de définition (proposition 13 périodes ou 12 mois, correction, refus de la première période non contiguë) ; ventilation par spécialité, médecin ou période financière dans les rapports (UI-11) | `svg/UI-63_calendrier_financier.svg` | A.1.5, A.1.8, A.7.1, A.7.2 | `PageCalendrierFinancier`, `ModaleExercice`, `SectionTaux`, `TableauTauxVentiles` |
+| UI-63 Calendrier financier (`/administration/calendrier-financier`, menu Configuration PCI) : exercices, modale de définition (proposition 13 périodes ou 12 mois, correction, refus de la première période non contiguë) ; ventilation par spécialité, médecin, période financière, chirurgien ou type de chirurgie (ST-21, 24 novembre 2026) dans les rapports (UI-11) ; précisions d'intervention (chirurgien, type de chirurgie) dans la déclaration d'exposition de la fiche | `svg/UI-63_calendrier_financier.svg` | A.1.5, A.1.8, A.7.1, A.7.2, A.1.7.3, A.4.7 | `PageCalendrierFinancier`, `ModaleExercice`, `SectionTaux`, `TableauTauxVentiles` |
 
 ## Écran UI-64 — archives et dispositions (MT-08 c, 20 novembre 2026)
 

@@ -1,0 +1,10 @@
+{
+  "_description": "ST-21 (A.1.7.3, A.4.7, A.1.3 ; ADR 0033) : type d'exposition « intervention » dénombré en événements, deux interventions du patient du jeu à Hull avec leur chirurgien et leur type de chirurgie, indicateur d'ISO rapporté aux interventions. Les cas SARM confirmés du jeu des indicateurs (12 et 20 mars 2026) sont attribués à l'intervention qui les précède dans les 30 jours. Données fictives.",
+  "catalogue": "type-exposition",
+  "type": "INTERVENTION",
+  "interventions": [
+    { "debut": "2026-03-05T08:00:00", "chirurgien": "C100", "nom": "Dre Roy", "typeChirurgie": "HANCHE" },
+    { "debut": "2026-03-15T08:00:00", "chirurgien": "C200", "nom": "Dr Lavoie", "typeChirurgie": "GENOU" }
+  ],
+  "indicateur": { "code": "iso-100", "libelle": "ISO par 100 interventions", "multiplicateur": 100 }
+}

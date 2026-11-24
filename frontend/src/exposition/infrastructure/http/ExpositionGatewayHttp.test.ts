@@ -37,12 +37,13 @@ describe("ExpositionGatewayHttp", () => {
     const { http, expositions } = gateway();
 
     // Act
-    const resultats = await Promise.all([expositions.declarer("p/1", { typeId: "t", installationId: "", debut: "2026-03-10T09:00" }),
+    const resultats = await Promise.all([expositions.declarer("p/1", { typeId: "t", installationId: "", debut: "2026-03-10T09:00",
+      chirurgienCode: "C100", chirurgienNom: "", typeChirurgie: "HANCHE" }),
       expositions.retirer("p/1", "x/1", "2026-03-13T07:00"), expositions.retirer("p/1", "x/1", "")]);
 
     // Assert
     expect(resultats[0]).toBe("x-9");
-    expect(http.appels.map((appel) => appel.corps)).toEqual([{ typeId: "t", debut: "2026-03-10T09:00" }, { fin: "2026-03-13T07:00" }, {}]);
+    expect(http.appels.map((appel) => appel.corps)).toEqual([{ typeId: "t", debut: "2026-03-10T09:00", chirurgienCode: "C100", typeChirurgie: "HANCHE" }, { fin: "2026-03-13T07:00" }, {}]);
   });
 
   it("calcule les dénominateurs en n'envoyant que les bornes saisies", async () => {

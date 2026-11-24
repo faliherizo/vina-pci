@@ -28,7 +28,8 @@ export class ExpositionMemoire implements ExpositionGateway {
     this.compteur += 1;
     const id = `x-${String(this.compteur)}`;
     this.expositions = [...this.expositions, { id, typeId: nouvelle.typeId, installationId: nouvelle.installationId, debut: nouvelle.debut,
-      fin: null, provenance: "SAISIE", declarePar: "moi" }];
+      fin: null, provenance: "SAISIE", declarePar: "moi", precisions: { chirurgienCode: nouvelle.chirurgienCode || null,
+        chirurgienNom: nouvelle.chirurgienNom || null, typeChirurgie: nouvelle.typeChirurgie || null } }];
     return Promise.resolve(id);
   }
 

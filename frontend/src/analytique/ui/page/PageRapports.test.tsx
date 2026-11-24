@@ -231,6 +231,20 @@ describe("PageRapports — taux ventilés (ST-16 b)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("ventile par type de chirurgie en affichant le code du tenant (ST-21)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lignes = [{ cle: "HANCHE", code: "HANCHE", nom: null, libelles: {}, periode: null, numerateur: 1, denominateur: 2, valeur: 50 }];
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("TYPE_CHIRURGIE");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Taux par Type de chirurgie" });
+    expect(within(tableau).getByRole("rowheader", { name: "HANCHE" })).toBeInTheDocument();
+  });
+
   it("nomme le médecin et sa période financière", async () => {
     // Arrange
     const analytique = memoire();

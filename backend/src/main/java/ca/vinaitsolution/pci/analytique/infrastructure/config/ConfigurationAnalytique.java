@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionCasGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionInterventionsGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CatalogueFormatsGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CreerIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ExporterCasGestionnaire;
@@ -13,6 +14,7 @@ import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.Portee
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ReviserIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ValeursAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.port.FormatExport;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionVentilationGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerCourbeGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ExporterResultatGestionnaire;
@@ -25,6 +27,7 @@ import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.Generer
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerExercicesGestionnaire;
 import ca.vinaitsolution.pci.analytique.domaine.port.ExerciceFinancierRepository;
 import ca.vinaitsolution.pci.parcours.application.port.VentilationSejours;
+import ca.vinaitsolution.pci.exposition.application.port.VentilationInterventions;
 import ca.vinaitsolution.pci.exposition.application.port.RepertoireDenominateurs;
 import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
@@ -128,11 +131,23 @@ public class ConfigurationAnalytique {
     }
 
     @Bean
+    AttributionInterventionsGestionnaire attributionInterventionsGestionnaire(StatistiquesCas statistiques,
+                                                                              VentilationInterventions interventions) {
+        return new AttributionInterventionsGestionnaire(statistiques, interventions);
+    }
+
+    @Bean
     CalculerIndicateurVentileGestionnaire calculerIndicateurVentileGestionnaire(CalculerIndicateurGestionnaire calcul,
-                                                                                AttributionCasGestionnaire attribution,
+                                                                                AttributionVentilationGestionnaire attributions,
                                                                                 ExerciceFinancierRepository exercices,
                                                                                 PorteeAnalytiqueGestionnaire portee) {
-        return new CalculerIndicateurVentileGestionnaire(calcul, attribution, exercices, portee);
+        return new CalculerIndicateurVentileGestionnaire(calcul, attributions, exercices, portee);
+    }
+
+    @Bean
+    AttributionVentilationGestionnaire attributions(AttributionCasGestionnaire sejours,
+                                                                     AttributionInterventionsGestionnaire interventions) {
+        return new AttributionVentilationGestionnaire(sejours, interventions);
     }
 
     @Bean

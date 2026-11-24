@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.analytique.application.requete.gestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionCasGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.PorteeAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.mappeur.ExerciceVueMappeur;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionVentilationGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.CalculerIndicateurRequete;
 import ca.vinaitsolution.pci.analytique.application.requete.CalculerIndicateurVentileRequete;
 import ca.vinaitsolution.pci.analytique.application.vue.LigneVentileeVue;
@@ -20,11 +21,13 @@ import ca.vinaitsolution.pci.analytique.domaine.valeur.ExerciceId;
 import ca.vinaitsolution.pci.analytique.domaine.valeur.PeriodeFinanciere;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.exposition.application.vue.AxeInterventionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.AxeSejourVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PeriodePresenceVue;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -38,15 +41,18 @@ public class CalculerIndicateurVentileGestionnaire {
     static final String EXERCICE_REQUIS = "analytique.ventilation.exercice-requis";
     private static final String PATIENTS_JOURS = new Denominateur.PatientsJours().nom();
 
+    private static final Set<AxeVentilation> AXES_INTERVENTION = Set.of(AxeVentilation.CHIRURGIEN, AxeVentilation.TYPE_CHIRURGIE);
+    private static final Set<AxeVentilation> AXES_NOMINATIFS = Set.of(AxeVentilation.MEDECIN, AxeVentilation.CHIRURGIEN);
+
     private final CalculerIndicateurGestionnaire calcul;
-    private final AttributionCasGestionnaire attribution;
+    private final AttributionVentilationGestionnaire attributions;
     private final ExerciceFinancierRepository exercices;
     private final PorteeAnalytiqueGestionnaire portee;
 
-    public CalculerIndicateurVentileGestionnaire(CalculerIndicateurGestionnaire calcul, AttributionCasGestionnaire attribution,
+    public CalculerIndicateurVentileGestionnaire(CalculerIndicateurGestionnaire calcul, AttributionVentilationGestionnaire attributions,
                                                  ExerciceFinancierRepository exercices, PorteeAnalytiqueGestionnaire portee) {
         this.calcul = calcul;
-        this.attribution = attribution;
+        this.attributions = attributions;
         this.exercices = exercices;
         this.portee = portee;
     }
@@ -57,11 +63,14 @@ public class CalculerIndicateurVentileGestionnaire {
         CalculerIndicateurRequete base = requete.calcul();
         UUID installation = base.installation().orElseThrow(() -> ValidationEchouee.surLeChamp("installationId",
                 CalculerIndicateurGestionnaire.INSTALLATION_REQUISE));
-        if (axe == AxeVentilation.MEDECIN) {
+        if (AXES_NOMINATIFS.contains(axe)) {
             portee.exigerVentilationMedecin(installation);
         }
         if (axe == AxeVentilation.PERIODE_FINANCIERE) {
             return parPeriode(base, exercice(base, requete.exercice()));
+        }
+        if (AXES_INTERVENTION.contains(axe)) {
+            return calcul.traiter(base).map(global -> parIntervention(base.locataire(), global, new AxeInterventionVue(axe.name())));
         }
         return calcul.traiter(base).map(global -> parSejour(base.locataire(), global, new AxeSejourVue(axe.name())));
     }
@@ -92,8 +101,18 @@ public class CalculerIndicateurVentileGestionnaire {
         if (!PATIENTS_JOURS.equals(global.indicateur().formule().denominateur())) {
             throw new VentilationImpossible(VentilationImpossible.DENOMINATEUR);
         }
-        AttributionCasGestionnaire.Ventilation ventilation = attribution.ventiler(locataire, global.indicateur().formule(), axe,
+        AttributionCasGestionnaire.Ventilation ventilation = attributions.sejours().ventiler(locataire, global.indicateur().formule(), axe,
                 new PeriodePresenceVue(global.installationId(), global.debut(), global.fin()));
+        return new ResultatVentileVue(global, axe.code(), ventilation.lignes(), ventilation.nonAttribues());
+    }
+
+    /** ST-21 : seul un indicateur rapporté à un type d'exposition (interventions) se ventile par intervention. */
+    private ResultatVentileVue parIntervention(LocataireId locataire, ResultatIndicateurVue global, AxeInterventionVue axe) {
+        if (PATIENTS_JOURS.equals(global.indicateur().formule().denominateur())) {
+            throw new VentilationImpossible(VentilationImpossible.DENOMINATEUR_INTERVENTION);
+        }
+        AttributionCasGestionnaire.Ventilation ventilation = attributions.interventions().ventiler(locataire, global.indicateur().formule(),
+                axe, new PeriodePresenceVue(global.installationId(), global.debut(), global.fin()));
         return new ResultatVentileVue(global, axe.code(), ventilation.lignes(), ventilation.nonAttribues());
     }
 }

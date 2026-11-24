@@ -135,6 +135,17 @@ class StatistiquesCasAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitListerLesCasAuxEtatsRetenusDansLaBorne() {
+        // Act
+        List<CasListeVue> confirmes = statistiques.casRetenus(locataire, filtre(Optional.empty()), Set.of(SurveillanceFabrique.CONFIRME.valeur()), 10);
+
+        // Assert
+        assertThat(confirmes).extracting(CasListeVue::casId).containsExactly(confirme.id().valeur());
+        assertThat(statistiques.casRetenus(locataire, filtre(Optional.empty()), Set.of(SurveillanceFabrique.A_VALIDER.valeur()), 10)).hasSize(3);
+        assertThat(statistiques.casRetenus(locataire, filtre(Optional.empty()), Set.of(), 2)).hasSize(2);
+    }
+
+    @Test
     void doitListerLesCasParDateDeDebutDansLaBorne() {
         // Act
         List<CasListeVue> liste = statistiques.liste(locataire, filtre(Optional.empty()), 2);

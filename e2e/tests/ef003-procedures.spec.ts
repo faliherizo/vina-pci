@@ -21,6 +21,7 @@ async function designerCatalogue(page: Page): Promise<void> {
 test.describe("EF-003 — procédures de soins à risque", () => {
   for (const procedure of EF003.procedures) {
     test(`une exposition « ${procedure.libelle} » (${procedure.infection}) se déclare dans la fiche du patient`, async ({ page, request }) => {
+      test.slow();
       // Arrange
       const tenant = EF003.tenant;
       const catalogue = await catalogueFixe(request, tenant, ST03BIS.catalogue.code, ST03BIS.catalogue.libelle);

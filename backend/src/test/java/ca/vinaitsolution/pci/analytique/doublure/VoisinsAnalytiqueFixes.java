@@ -99,6 +99,12 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
     }
 
     @Override
+    public List<CasListeVue> casRetenus(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etatsRetenus, int borne) {
+        return retenus(filtre).filter(ligne -> etatsRetenus.isEmpty() || ligne.etatId().filter(etatsRetenus::contains).isPresent())
+                .limit(borne).toList();
+    }
+
+    @Override
     public List<CasListeVue> liste(LocataireId locataire, FiltreStatistiquesVue filtre, int borne) {
         return retenus(filtre).limit(borne).toList();
     }

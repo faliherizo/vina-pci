@@ -6,7 +6,9 @@ export function versParametres(dto: ParametresExpositionDto): ParametresExpositi
 }
 
 export function versExposition(dto: ExpositionDto): Exposition {
-  return { ...dto, fin: dto.fin ?? null };
+  const { precisions, ...exposition } = dto;
+  return { ...exposition, fin: dto.fin ?? null, precisions: { chirurgienCode: precisions?.chirurgienCode ?? null,
+    chirurgienNom: precisions?.chirurgienNom ?? null, typeChirurgie: precisions?.typeChirurgie ?? null } };
 }
 
 /** Un choix vide n'est pas transmis : l'API le refuse sur son champ. */
