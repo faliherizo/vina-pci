@@ -1,6 +1,6 @@
 # ADR 0036 — Fournisseur d'identité OIDC par tenant, tenant déduit de l'émetteur
 
-- **Statut :** Proposé (25 novembre 2026) · **Story :** [MT-12](../SQO-2627-034-L_Dossier_Analyse/05_stories/MT-12/01_story_et_analyse.md)
+- **Statut :** Accepté (25 novembre 2026) · **Story :** [MT-12](../SQO-2627-034-L_Dossier_Analyse/05_stories/MT-12/01_story_et_analyse.md)
 
 ## Contexte
 La production n'accepte qu'un émetteur OIDC, l'audience n'est pas contrôlée et le tenant vient d'une revendication `locataire` que
@@ -21,3 +21,24 @@ organisations sans OIDC (annuaire LDAP, ADR 0026). L'option 3 ne sert qu'Entra I
 - La portée plateforme (ADR 0011) garde son propre émetteur, jamais confondu avec celui d'un tenant.
 - L'audience et l'expiration deviennent obligatoires ; les fournisseurs existants doivent déclarer leur audience avant migration.
 - Les adresses saisies par l'éditeur sont appelées par le serveur : HTTPS exigé et réseaux internes refusés (SSRF), sauf profil local.
+
+## Liaison entre l'identité externe et le compte
+Conception fournie par le responsable du produit ([note](../securite/oidc.md)), adaptée à la plateforme (API sans état, pas de BFF ni de
+Redis) :
+- table `identite.identite_externe` (tenant, émetteur, sujet externe, utilisateur), unique par tenant, émetteur et sujet, RLS
+  forcée ; un utilisateur peut en avoir plusieurs, donc changer de fournisseur sans perdre son compte ;
+- l'identifiant externe n'est jamais la clé de l'utilisateur ; pour Entra ID, le sujet externe est `oid` (l'émetteur porte `tid`) ;
+- **aucun rattachement par le courriel ni création automatique** : l'administrateur du tenant rattache l'identité au compte, ou la
+  personne la rattache par une **invitation** à usage unique et à durée limitée ;
+- un compte désactivé dans l'application est refusé même si le fournisseur l'authentifie.
+
+## Contraintes propres à Entra ID
+- Le client doit demander l'étendue de l'API (`api://<API>/<étendue>`) : avec `openid` seul, le jeton vise Graph et ne peut être validé.
+- L'API doit demander des jetons v2 (`requestedAccessTokenVersion` = 2) ; `aud` est alors l'identifiant client de l'API.
+- Le client est d'une autre origine que le fournisseur : la CSP (`connect-src`) doit nommer les origines des fournisseurs actifs.
+- Clés en cache, relues sur `kid` inconnu avec une limite de fréquence.
+
+## Autres décisions du 25 novembre 2026
+- E-01 : un administrateur n'attribue que des rôles dont il détient toutes les permissions, dans une portée qu'il couvre.
+- E-11 : l'archive CSV de portabilité reste fidèle ; un avertissement accompagne l'archive.
+- Organisations masquées du choix par défaut, avec un lien direct (MT-12 b).

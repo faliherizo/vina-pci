@@ -75,6 +75,20 @@ services:
       retries: 30
       start_period: 360s
 
+  # MT-12 (ADR 0036) : simulateur local d'Entra ID (répertoires et comptes fictifs, aucun mot de passe) ; démarré à la demande.
+  entra-bac-a-sable:
+    profiles: ["entra"]
+    image: pci-entra-bac-a-sable:local
+    build: ./docker/entra-bac-a-sable
+    container_name: pci-entra-bac-a-sable
+    environment:
+      ENTRA_HOTES: localhost:8096,127.0.0.1:8080,entra-bac-a-sable:8080
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:8096:8080"
+
   api:
     build:
       context: ./backend

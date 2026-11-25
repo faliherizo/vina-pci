@@ -40,16 +40,18 @@
 | CA-2 | Audience, émetteur, expiration ou signature invalides : 401 (E-05, E-06 corrigés). |
 | CA-3 | Clés injoignables : refus, pas de 500 (E-03 corrigé). |
 | CA-4 | Compte absent ou suspendu dans l'application : accès refusé malgré un jeton valide ; message clair à l'écran. |
+| CA-8 | Une identité externe se rattache à un compte par l'administrateur ou par une invitation à usage unique ; jamais par le courriel. |
 | CA-5 | L'utilisateur choisit son organisation au clavier, puis arrive à la connexion de son fournisseur ; axe-core à 0, 4 largeurs. |
 | CA-6 | Une organisation non visible n'apparaît pas ; son lien direct fonctionne. |
 | CA-7 | Le relais `/oidc/` n'expose ni console d'administration ni royaume `master` (E-14 corrigé). |
 
-## Essais avec Keycloak
-Deux royaumes jouent deux répertoires Entra ID (émetteurs distincts, revendication `oid`, audience propre). Essais : connexion
-complète, compte absent, compte suspendu, jeton d'un autre royaume, mauvaise audience, jeton expiré, clés arrêtées.
+## Essais avec un bac à sable
+Aucun répertoire Entra de test n'est disponible : le simulateur local [`docker/entra-bac-a-sable`](../../../../docker/entra-bac-a-sable/README.md)
+joue deux répertoires. Essais : connexion complète, compte absent, compte désactivé, jeton de l'autre répertoire, mauvaise audience,
+jeton expiré, jeton Graph, clés en panne, rotation des clés. Keycloak (ST-14) reste l'essai des organisations à annuaire LDAP.
 
-**Ce que Keycloak ne prouve pas** : consentement d'administrateur, accès conditionnel, dépassement de groupes, particularités des
-jetons v1 et v2 d'Entra ID. Une recette dans un répertoire Entra de test reste nécessaire ; elle est notée **non exécutée**.
+**Ce que le simulateur ne prouve pas** est listé dans son README : une recette dans un vrai répertoire Entra reste nécessaire avant la
+production ; elle est **non exécutée**.
 
 ## Hypothèses à confirmer
 | ID | Hypothèse |
