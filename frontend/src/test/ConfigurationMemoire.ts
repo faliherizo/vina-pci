@@ -10,7 +10,7 @@ const INDICATEURS = ["CAS_SUIVIS", "ALERTES_A_TRAITER", "ALERTES_EMISES", "ECLOS
 /** Toutes les permissions de lecture et d'administration : la navigation complète des tests existants. */
 export const TOUTES_PERMISSIONS = ["surveillance.lire", "exposition.lire", "patient.lire", "alerte.lire", "eclosion.lire", "integration.lire",
   "laboratoire.lire", "analytique.lire", "referentiel.lire", "precaution.lire", "identite.lire", "organisation.lire",
-  "audit.configuration.lire", "configuration.administrer", "evenement.lire", "notification.administrer", "retention.administrer", "portabilite.exporter", "audit.consultations.lire", "securite.evenements.gerer", "transmission.administrer",
+  "audit.configuration.lire", "configuration.administrer", "evenement.lire", "evenement.administrer", "notification.administrer", "retention.administrer", "portabilite.exporter", "audit.consultations.lire", "securite.evenements.gerer", "transmission.administrer",
   "mortalite.lire", "mortalite.declarer"];
 
 /** Doublure de la session et du tableau de bord ; par défaut, un utilisateur qui voit tout, tableau par défaut. */

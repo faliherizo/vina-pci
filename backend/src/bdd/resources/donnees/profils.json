@@ -67,7 +67,8 @@
     "portabilite.exporter",
     "securite.evenements.gerer",
     "transmission.administrer",
-    "evenement.lire"
+    "evenement.lire",
+    "evenement.administrer"
   ],
   "approbatrice": [
     "surveillance.lire",

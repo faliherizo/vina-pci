@@ -8,7 +8,9 @@ public enum TypeNotification {
     ALERTE_PORTEUR("/alertes"),
     MESSAGE_EN_EXCEPTION("/administration/integration"),
     /** Événement de sécurité détecté (ST-12 a) : signalement immédiat de CT-10.15.04 b. */
-    EVENEMENT_SECURITE("/administration/securite");
+    EVENEMENT_SECURITE("/administration/securite"),
+    /** Complication saisie d'un formulaire désigné par le tenant (ST-23, ADR 0035) : mène au rapport des événements. */
+    COMPLICATION("/analytique/evenements");
 
     private final String chemin;
 

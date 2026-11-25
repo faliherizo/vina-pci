@@ -57,6 +57,7 @@ import a77 from "../donnees/a77-nouvel-agent.json" with { type: "json" };
 import st20 from "../donnees/st20-sejours-profil.json" with { type: "json" };
 import st21 from "../donnees/st21-interventions.json" with { type: "json" };
 import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
+import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -691,3 +692,6 @@ exiger(st22.debutCas >= st22.periode.debut && st22.debutCas <= st22.deces.date, 
 
 /** ST-22 (A.4.6, A.4.8) — décès déclaré dans la fiche ; rapport de mortalité avec cause, statut de porteur et diagnostic. */
 export const ST22 = { ...st22, tenant: texte(st22.tenant, "tenant"), patient: st22.patient as PatientGabarit };
+
+/** ST-23 (A.4.12) — formulaire désigné et notification préparée à la saisie. */
+export const ST23 = { ...st23, tenant: texte(st23.tenant, "tenant") };

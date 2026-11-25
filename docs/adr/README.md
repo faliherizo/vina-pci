@@ -39,6 +39,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0032](0032-profil-demographique-du-sejour.md) | Profil démographique du séjour figé à l'admission : code de sexe reçu et âge, jamais la naissance (ST-20) | Accepté |
 | [0033](0033-ventilation-par-intervention.md) | Ventilation des taux par intervention : chirurgien et type saisis, cas attribué à l'intervention des 30 jours précédents (ST-21) | Accepté |
 | [0034](0034-module-mortalite.md) | Décès du patient dans un module `mortalite` ; rapport croisant portages et cas des 30 jours par ports publiés (ST-22) | Accepté |
+| [0035](0035-alerte-sur-complication.md) | Alerte sur complication : formulaires désignés, événement de domaine et boîte d'envoi (ST-23) | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

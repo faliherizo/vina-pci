@@ -486,6 +486,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-71 Rapport de mortalité (`/analytique/mortalite`, `mortalite.lire`) : période (366 jours au plus), installation facultative (« Toutes ») ; totaux de la période (décès, associés à une infection nosocomiale, attribuables) et détail paginé (date, installation, cause, imputabilité, statut de porteur, diagnostic des 30 jours avec marque « nosocomial », lien vers la fiche), sans renseignement nominatif. Dans la fiche patient (UI-04), section « Décès » : décès actif ou « aucun décès déclaré », déclaration en modale `<dialog>` (installation, date, cause ≤ 250 caractères, imputabilité « indéterminée » par défaut) et retrait confirmé, selon `mortalite.declarer` | `svg/UI-71_rapport_mortalite.svg` | A.4.6, A.4.8 | `PageRapportMortalite`, `TableauRapportMortalite`, `TotauxRapportMortalite`, `PageDecesPatient`, `FicheDeces`, `ModaleDeclarationDeces`, `ModaleRetraitDeces` |
 
+## Écran UI-72 — alertes de complication (ST-23, 24 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-72 Alertes de complication (`/administration/alertes-complication`, `evenement.administrer`) : cases à cocher des formulaires publiés (code — libellé), enregistrées ensemble ; états « aucun formulaire publié », confirmation et refus expliqué. Les destinataires se désignent en UI-46, type « Complication saisie » | `svg/UI-72_alertes_complication.svg` | A.4.12, A.1.2.7 | `PageAlertesComplication`, `FormulairesAlerte` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -533,4 +539,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-71 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-72 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

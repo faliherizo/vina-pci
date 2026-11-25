@@ -41,6 +41,14 @@ export interface Evenement {
   readonly declarePar: string;
 }
 
+/** Formulaire publié et sa désignation pour l'alerte de complication (ST-23). */
+export interface FormulaireAlerte {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: Libelles;
+  readonly designe: boolean;
+}
+
 export interface NouvelEvenement {
   readonly formulaireId: string;
   readonly installationId: string;

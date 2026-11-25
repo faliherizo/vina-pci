@@ -1,6 +1,6 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { EvenementGateway } from "../../application/port/EvenementGateway";
-import type { CriteresRapport, Evenement, FormulaireSaisie, InstallationEvenement, NouvelEvenement, Page, RapportEvenements } from "../../domaine/modele/Evenement";
+import type { CriteresRapport, Evenement, FormulaireAlerte, FormulaireSaisie, InstallationEvenement, NouvelEvenement, Page, RapportEvenements } from "../../domaine/modele/Evenement";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 function chemin(patient: string): string {
@@ -34,6 +34,14 @@ export class EvenementGatewayHttp implements EvenementGateway {
     const installations = await this.http.lire<readonly (InstallationEvenement & { readonly estActive: boolean })[]>("/api/v1/installations");
     return installations.filter((installation) => installation.estActive)
       .map((installation) => ({ id: installation.id, code: installation.code, nom: installation.nom }));
+  }
+
+  async lireAlertes(): Promise<readonly FormulaireAlerte[]> {
+    return (await this.http.lire<{ readonly formulaires: readonly FormulaireAlerte[] }>("/api/v1/evenements/alertes")).formulaires;
+  }
+
+  designerAlertes(formulaires: readonly string[]): Promise<void> {
+    return this.http.envoyer<undefined>("/api/v1/evenements/alertes", { formulaires });
   }
 
   async rapporter(criteres: CriteresRapport): Promise<RapportEvenements> {

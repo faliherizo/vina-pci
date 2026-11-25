@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1108" y="8" width="140" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1150" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ADMINISTRATION</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Notifications courriel</text>
+<rect x="12" y="146" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="146" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Alertes de complication</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Administration › Alertes de complication</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Alertes de complication</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Cochez les formulaires d'événement dont la saisie déclenche une alerte, au plus 20.</text>
+<text x="288" y="200" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Formulaires qui déclenchent une alerte</text>
+<rect x="288" y="220" width="24" height="24" rx="4" fill="#24476e" stroke="#5b6b7d"/>
+<text x="293" y="238" fill="#ffffff" font-size="16" font-family="Arial" font-weight="700">✓</text>
+<text x="328" y="238" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">complication-dacd — Complication DACD</text>
+<rect x="288" y="272" width="24" height="24" rx="4" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="328" y="290" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">iso — Infection de site opératoire</text>
+<rect x="288" y="336" width="220" height="44" rx="6" fill="#24476e"/>
+<text x="312" y="363" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Enregistrer la désignation</text>
+</svg>

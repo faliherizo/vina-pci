@@ -1,5 +1,5 @@
 import type { EvenementGateway } from "../evenement/application/port/EvenementGateway";
-import type { CriteresRapport, Evenement, FormulaireSaisie, InstallationEvenement, NouvelEvenement, Page, RapportEvenements } from "../evenement/domaine/modele/Evenement";
+import type { CriteresRapport, Evenement, FormulaireAlerte, FormulaireSaisie, InstallationEvenement, NouvelEvenement, Page, RapportEvenements } from "../evenement/domaine/modele/Evenement";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 /** Doublure des événements : formulaires et installations fixés par le test, mêmes refus par champ que l'API. */
@@ -19,6 +19,23 @@ export class EvenementMemoire implements EvenementGateway {
       return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "periode", code: "evenement.rapport.periode-invalide" }]));
     }
     return Promise.resolve(this.rapport);
+  }
+
+  /** ST-23 : formulaires d'alerte ; `alertesRefusees` simule un utilisateur sans evenement.administrer. */
+  formulairesAlerte: FormulaireAlerte[] = [];
+  alertesRefusees = false;
+
+  lireAlertes(): Promise<readonly FormulaireAlerte[]> {
+    if (this.alertesRefusees) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    return Promise.resolve([...this.formulairesAlerte]);
+  }
+
+  designerAlertes(formulaires: readonly string[]): Promise<void> {
+    if (formulaires.some((id) => !this.formulairesAlerte.some((formulaire) => formulaire.id === id))) {
+      return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "formulaires", code: "evenement.alertes.formulaire-inconnu" }]));
+    }
+    this.formulairesAlerte = this.formulairesAlerte.map((formulaire) => ({ ...formulaire, designe: formulaires.includes(formulaire.id) }));
+    return Promise.resolve();
   }
 
   listerFormulaires(): Promise<readonly FormulaireSaisie[]> {

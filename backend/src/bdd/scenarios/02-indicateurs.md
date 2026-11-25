@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| A.1.2.7, A.1.3, A.1.5, A.1.7.1, A.1.7.3, A.1.7.2, A.1.8, A.4.1, A.4.4, A.4.5, A.4.6, A.4.7, A.4.8, A.4.9, A.4.12, A.4.13, A.7.3, A.7.4 ; B.1.2, B.1.8, B.2.1 à B.2.4, B.12.1 ; EF-007, EF-008, EF-009 ; ENF-022 | [`indicateurs.json`](../resources/donnees/indicateurs.json), [`evenements.json`](../resources/donnees/evenements.json), [`interventions.json`](../resources/donnees/interventions.json), [`mortalite.json`](../resources/donnees/mortalite.json) | `EtapesIndicateurs`, `EtapesRapportEvenements`, `EtapesInterventions`, `EtapesMortalite`, `EtapesCommunes` |
+| A.1.2.7, A.1.3, A.1.5, A.1.7.1, A.1.7.3, A.1.7.2, A.1.8, A.4.1, A.4.4, A.4.5, A.4.6, A.4.7, A.4.8, A.4.9, A.4.12, A.4.13, A.7.3, A.7.4 ; B.1.2, B.1.8, B.2.1 à B.2.4, B.12.1 ; EF-007, EF-008, EF-009 ; ENF-022 | [`indicateurs.json`](../resources/donnees/indicateurs.json), [`evenements.json`](../resources/donnees/evenements.json), [`interventions.json`](../resources/donnees/interventions.json), [`mortalite.json`](../resources/donnees/mortalite.json), [`alerte-complication.json`](../resources/donnees/alerte-complication.json) | `EtapesIndicateurs`, `EtapesRapportEvenements`, `EtapesInterventions`, `EtapesMortalite`, `EtapesAlerteComplication`, `EtapesCommunes` |
 
 **Ce que le client attend.** Des rapports à jour : taux d'incidence par 1 000 ou 10 000 jours-présence, révisables par le tenant,
 ventilés par installation, médecin, spécialité et période financière ; des courbes épidémiologiques comparables ; des exports
@@ -139,6 +139,31 @@ l'organisation définit un formulaire d'événement (MT-06 b) dont un champ de l
     Étant donné le formulaire « complication DACD » défini par la pilote et publié par l'approbatrice
     Quand « conseillère PCI » produit le rapport des complications de Hull, réparti par issue, sur la période « 2026-03-31 » au « 2026-03-01 »
     Alors la réponse est refusée avec le code « evenement.rapport.periode-invalide »
+```
+
+## Alerte sur complication (A.4.12 ; ST-23, ADR 0035)
+
+L'organisation désigne les formulaires dont la saisie déclenche une alerte et les destinataires prévenus ; chaque saisie prépare une
+notification sans renseignement de santé (hypothèses à confirmer : Q-73).
+
+```gherkin
+  Scénario: Chaque complication d'un formulaire désigné prépare une notification
+    Étant donné le formulaire « complication DACD » défini par la pilote et publié par l'approbatrice
+    Et le destinataire du jeu désigné par la pilote pour les complications
+    Et le formulaire « complication DACD » désigné par la pilote pour l'alerte
+    Et les complications du jeu saisies par la conseillère pour le patient admis à Hull
+    Quand « pilote » consulte « /api/v1/notifications »
+    Alors le champ « $.total » vaut « 3 »
+    Et le champ « $.elements[0].type » vaut « COMPLICATION »
+
+  Scénario: Un formulaire non désigné ne déclenche aucune alerte
+    Étant donné le formulaire « complication DACD » défini par la pilote et publié par l'approbatrice
+    Et le destinataire du jeu désigné par la pilote pour les complications
+    Et les complications du jeu saisies par la conseillère pour le patient admis à Hull
+    Quand « pilote » consulte « /api/v1/notifications »
+    Alors le champ « $.total » vaut « 0 »
+    Quand « conseillère PCI » consulte « /api/v1/evenements/alertes »
+    Alors la réponse a le statut 403
 ```
 
 ## Mortalité liée aux infections (A.4.6, A.4.8 ; ST-22, ADR 0034)

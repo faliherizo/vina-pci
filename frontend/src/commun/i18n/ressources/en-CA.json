@@ -74,7 +74,8 @@
     "aidesTenant": "Organization help",
     "readmissions": "Readmissions",
     "rapportEvenements": "Event report",
-    "rapportMortalite": "Mortality report"
+    "rapportMortalite": "Mortality report",
+    "alertesComplication": "Complication alerts"
   },
   "commun": {
     "chargement": "Loading…",
@@ -477,7 +478,9 @@
       "mortalite.rapport.fin-requise": "Enter the end of the period.",
       "mortalite.rapport.periode-invalide": "The end of the period must follow its start.",
       "mortalite.rapport.periode-trop-longue": "The period cannot exceed 366 days.",
-      "mortalite.rapport.trop-de-deces": "Too many deaths in the period: shorten it or choose a facility."
+      "mortalite.rapport.trop-de-deces": "Too many deaths in the period: shorten it or choose a facility.",
+      "evenement.alertes.formulaire-inconnu": "Choose published forms of your organization.",
+      "evenement.alertes.trop-de-formulaires": "Designate at most 20 forms."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1780,6 +1783,14 @@
         "patient": "Record"
       },
       "total_zero": "No event in the period."
+    },
+    "alertes": {
+      "titre": "Complication alerts",
+      "explication": "Select the event forms whose entry triggers an alert, at most 20. Recipients are designated under email notifications, for the “Complication recorded” type.",
+      "formulaires": "Forms that trigger an alert",
+      "aucun": "No published form.",
+      "enregistrer": "Save designation",
+      "enregistrees": "Designation saved."
     }
   },
   "notification": {
@@ -1792,12 +1803,14 @@
     "type": {
       "ALERTE_PORTEUR": "New carrier alert",
       "MESSAGE_EN_EXCEPTION": "Interface message in exception",
-      "EVENEMENT_SECURITE": "Security event detected"
+      "EVENEMENT_SECURITE": "Security event detected",
+      "COMPLICATION": "Complication recorded"
     },
     "aide": {
       "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each carrier alert issued.",
       "MESSAGE_EN_EXCEPTION": "One address per line, at most 20. Notified of each HL7 message placed in exception.",
-      "EVENEMENT_SECURITE": "One address per line, at most 20. Notified immediately of abnormal access (CT-10.15.04)."
+      "EVENEMENT_SECURITE": "One address per line, at most 20. Notified immediately of abnormal access (CT-10.15.04).",
+      "COMPLICATION": "One address per line, at most 20. Notified each time a form designated in complication alerts is filled in."
     },
     "statut": {
       "EN_ATTENTE": "Pending",
@@ -2841,6 +2854,19 @@
         "Attributable: the attributability declared in the record is \"attributable to the infection\".",
         "Carrier status: carriages active on the day of death.",
         "No patient name is shown; the record opens according to your permissions."
+      ]
+    },
+    "alertesComplication": {
+      "titre": "Complication alerts",
+      "objet": "Choose the event forms whose entry notifies the designated recipients (e.g. CDI complications).",
+      "etapes": [
+        "Select the forms that report a complication.",
+        "Save the designation.",
+        "Designate the recipients of the “Complication recorded” type under email notifications."
+      ],
+      "notions": [
+        "Only a published form can be designated; a new designation replaces the previous one.",
+        "The email contains no health information."
       ]
     }
   },

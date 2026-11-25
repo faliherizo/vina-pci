@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.configuration.application.port.RepertoireFormulaires;
 import ca.vinaitsolution.pci.configuration.application.vue.FormulairePublieVue;
 import ca.vinaitsolution.pci.evenement.application.commande.SaisirEvenementCommande;
+import ca.vinaitsolution.pci.evenement.application.port.UniteDeTravailEvenement;
 import ca.vinaitsolution.pci.evenement.application.vue.SaisieEvenementVue;
 import ca.vinaitsolution.pci.evenement.domaine.entite.EvenementPatient;
 import ca.vinaitsolution.pci.evenement.domaine.exception.PatientInconnu;
@@ -49,8 +50,9 @@ public class SaisirEvenementGestionnaire {
                           PorteeUtilisateur portee) {
     }
 
-    /** Services techniques injectés : identifiants et horloge. */
-    public record Services(GenerateurIdentifiant generateur, Horloge horloge) {
+    /** Services injectés : identifiants, horloge, signalement des complications (ST-23) et atomicité de la saisie. */
+    public record Services(GenerateurIdentifiant generateur, Horloge horloge, SignalementComplicationGestionnaire signalement,
+                           UniteDeTravailEvenement uniteDeTravail) {
     }
 
     public SaisirEvenementGestionnaire(EvenementRepository evenements, Voisins voisins, ControleValeursGestionnaire controle, Services services) {
@@ -80,8 +82,11 @@ public class SaisirEvenementGestionnaire {
                 new EvenementPatient.Contexte(new PatientRef(commande.patient()), new FormulaireRef(publie.id(), publie.version()),
                         new InstallationRef(saisie.installation().orElseThrow()), saisie.moment().orElseThrow()),
                 retenues(saisie.valeurs()), new Signature(commande.auteur(), services.horloge().maintenant()));
-        evenements.ajouter(evenement);
-        return evenement.id();
+        return services.uniteDeTravail().executer(() -> {
+            evenements.ajouter(evenement);
+            services.signalement().signaler(evenement);
+            return evenement.id();
+        });
     }
 
     private Optional<ErreurChamp> erreurInstallation(LocataireId locataire, SaisieEvenementVue saisie) {

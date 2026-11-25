@@ -141,6 +141,11 @@
       "titre": "Notifications courriel"
     },
     {
+      "nom": "Alertes de complication",
+      "chemin": "/administration/alertes-complication",
+      "titre": "Alertes de complication"
+    },
+    {
       "nom": "Conservation et archivage",
       "chemin": "/administration/retention",
       "titre": "Conservation et archivage"

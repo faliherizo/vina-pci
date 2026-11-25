@@ -6,5 +6,6 @@ export const clesEvenement = {
   patient: (locataire: string, patient: string, page: number) => ["evenement", locataire, "patient", patient, page] as const,
   formulaires: (locataire: string) => ["evenement", locataire, "formulaires"] as const,
   installations: (locataire: string) => ["evenement", locataire, "installations"] as const,
+  alertes: (locataire: string) => ["evenement", locataire, "alertes"] as const,
   rapport: (locataire: string, criteres: CriteresRapport) => ["evenement", locataire, "rapport", criteres] as const,
 };

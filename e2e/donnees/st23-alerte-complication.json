@@ -1,0 +1,11 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "approbateur": "approbateur-surveillance",
+  "formulaire": { "gabaritCode": "e2e-alerte-######", "libelle": "Complication à signaler (E2E)", "champ": { "code": "note", "libelle": "Note" } },
+  "installation": { "code": "E2E-ALERTE", "nom": "Hôpital E2E (alerte de complication)" },
+  "patient": { "gabaritNam": "ALRT########", "nom": "Fictif", "prenom": "Alix", "dateNaissance": "1948-02-11" },
+  "gabaritDestinataire": "complication-######@exemple.ca",
+  "moment": "2024-03-11T09:00",
+  "valeur": "Note fictive E2E",
+  "attendus": { "designee": "Désignation enregistrée.", "type": "Complication saisie" }
+}
