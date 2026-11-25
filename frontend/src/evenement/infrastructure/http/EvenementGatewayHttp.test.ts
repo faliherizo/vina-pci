@@ -10,6 +10,7 @@ function gateway() {
     "/api/v1/evenements/rapport?formulaireId=f&champ=issue&installationId=i&page=2&taille=10": () => ({ total: 1, page: 2, totalPages: 2,
       repartition: [{ valeur: "v", nombre: 1 }, { nombre: 0 }],
       elements: [{ evenement: "e", patientId: "p", installationId: "i", moment: "2026-11-10T08:00:00" }] }),
+    "/api/v1/evenements/alertes": (corps) => (corps === undefined ? { formulaires: [{ id: "f", code: "dacd", libelles: {}, designe: true }] } : undefined),
     "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull", estActive: true }, { id: "x", code: "X", nom: "X", estActive: false }],
   });
   return { http, evenements: new EvenementGatewayHttp(http) };
@@ -28,6 +29,19 @@ describe("EvenementGatewayHttp", () => {
     expect(formulaires).toHaveLength(1);
     expect(page.page).toBe(2);
     expect(installations).toEqual([{ id: "i", code: "HULL", nom: "Hull" }]);
+  });
+
+  it("lit puis remplace les formulaires d'alerte (ST-23)", async () => {
+    // Arrange
+    const { http, evenements } = gateway();
+    const lus = await evenements.lireAlertes();
+
+    // Act
+    await evenements.designerAlertes(["f"]);
+
+    // Assert
+    expect(lus).toEqual([{ id: "f", code: "dacd", libelles: {}, designe: true }]);
+    expect(http.appels.at(-1)).toEqual({ chemin: "/api/v1/evenements/alertes", corps: { formulaires: ["f"] } });
   });
 
   it("saisit un événement sans champ vide", async () => {

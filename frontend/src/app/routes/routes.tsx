@@ -29,6 +29,7 @@ import { PageJournal } from "../../audit/ui/page/PageJournal";
 import { IndicateursConfigures } from "../../configuration/ui/composant/IndicateursConfigures";
 import { usePermissions } from "../../configuration/ui/composant/usePermissions";
 import { PageFormulaires } from "../../configuration/ui/page/PageFormulaires";
+import { PageAlertesComplication } from "../../evenement/ui/page/PageAlertesComplication";
 import { PageEvenementsPatient } from "../../evenement/ui/page/PageEvenementsPatient";
 import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
 import { PageExports } from "../../analytique/ui/page/PageExports";
@@ -104,6 +105,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
     { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
+    { chemin: "/administration/alertes-complication", libelle: "alertesComplication", permission: "evenement.administrer" },
     { chemin: "/administration/retention", libelle: "retention", permission: "retention.administrer" },
     { chemin: "/administration/archives", libelle: "archives", permission: "retention.archives.lire" },
     { chemin: "/administration/portabilite", libelle: "portabilite", permission: "portabilite.exporter" },
@@ -273,6 +275,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },
       { path: "/administration/tableau-de-bord", element: <PageParametresTableauDeBord />, handle: reperes("administration", "tableauDeBordTenant") },
       { path: "/administration/notifications", element: <PageNotifications />, handle: reperes("administration", "notifications") },
+      { path: "/administration/alertes-complication", element: <PageAlertesComplication />, handle: reperes("administration", "alertesComplication") },
       { path: "/administration/retention", element: <PageRetention />, handle: reperes("administration", "retention") },
       { path: "/administration/archives", element: <PageArchives />, handle: reperes("administration", "archives") },
       { path: "/administration/transmissions", element: <PageTransmissions />, handle: reperes("interoperabilite", "transmissions") },

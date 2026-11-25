@@ -74,7 +74,8 @@
     "aidesTenant": "Aides de l'organisation",
     "readmissions": "Réadmissions",
     "rapportEvenements": "Rapport des événements",
-    "rapportMortalite": "Rapport de mortalité"
+    "rapportMortalite": "Rapport de mortalité",
+    "alertesComplication": "Alertes de complication"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -477,7 +478,9 @@
       "mortalite.rapport.fin-requise": "Saisissez la fin de la période.",
       "mortalite.rapport.periode-invalide": "La fin de la période doit suivre son début.",
       "mortalite.rapport.periode-trop-longue": "La période ne peut pas dépasser 366 jours.",
-      "mortalite.rapport.trop-de-deces": "Trop de décès dans la période : réduisez-la ou choisissez une installation."
+      "mortalite.rapport.trop-de-deces": "Trop de décès dans la période : réduisez-la ou choisissez une installation.",
+      "evenement.alertes.formulaire-inconnu": "Choisissez des formulaires publiés de votre organisation.",
+      "evenement.alertes.trop-de-formulaires": "Désignez au plus 20 formulaires."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1780,6 +1783,14 @@
         "patient": "Fiche"
       },
       "total_zero": "Aucun événement dans la période."
+    },
+    "alertes": {
+      "titre": "Alertes de complication",
+      "explication": "Cochez les formulaires d'événement dont la saisie déclenche une alerte, au plus 20. Les destinataires se désignent dans les notifications courriel, pour le type « Complication saisie ».",
+      "formulaires": "Formulaires qui déclenchent une alerte",
+      "aucun": "Aucun formulaire publié.",
+      "enregistrer": "Enregistrer la désignation",
+      "enregistrees": "Désignation enregistrée."
     }
   },
   "notification": {
@@ -1792,12 +1803,14 @@
     "type": {
       "ALERTE_PORTEUR": "Nouvelle alerte de porteur",
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
-      "EVENEMENT_SECURITE": "Événement de sécurité détecté"
+      "EVENEMENT_SECURITE": "Événement de sécurité détecté",
+      "COMPLICATION": "Complication saisie"
     },
     "aide": {
       "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte de porteur émise.",
       "MESSAGE_EN_EXCEPTION": "Une adresse par ligne, au plus 20. Prévenues à chaque message HL7 mis en exception.",
-      "EVENEMENT_SECURITE": "Une adresse par ligne, au plus 20. Avisées immédiatement d'un accès anormal (CT-10.15.04)."
+      "EVENEMENT_SECURITE": "Une adresse par ligne, au plus 20. Avisées immédiatement d'un accès anormal (CT-10.15.04).",
+      "COMPLICATION": "Une adresse par ligne, au plus 20. Prévenues à chaque saisie d'un formulaire désigné dans les alertes de complication."
     },
     "statut": {
       "EN_ATTENTE": "En attente",
@@ -2841,6 +2854,19 @@
         "Attribuable : l'imputabilité déclarée dans la fiche est « attribuable à l'infection ».",
         "Statut de porteur : portages actifs le jour du décès.",
         "Aucun nom de patient n'est affiché ; la fiche s'ouvre selon vos droits."
+      ]
+    },
+    "alertesComplication": {
+      "titre": "Alertes de complication",
+      "objet": "Choisir les formulaires d'événement dont la saisie prévient les destinataires désignés (ex. complications DACD).",
+      "etapes": [
+        "Cochez les formulaires qui signalent une complication.",
+        "Enregistrez la désignation.",
+        "Désignez les destinataires du type « Complication saisie » dans les notifications courriel."
+      ],
+      "notions": [
+        "Seul un formulaire publié peut être désigné ; la nouvelle désignation remplace la précédente.",
+        "Le courriel ne contient aucun renseignement de santé."
       ]
     }
   },

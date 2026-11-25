@@ -1,0 +1,4 @@
+{
+  "_description": "Alerte sur complication (ST-23, A.4.12) : destinataire fictif du type « Complication saisie » ; le formulaire et les trois complications saisies sont ceux de evenements.json.",
+  "destinataire": "pci-fictif@exemple.ca"
+}

@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.evenement.application;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
@@ -18,6 +19,8 @@ import ca.vinaitsolution.pci.configuration.infrastructure.publication.adaptateur
 import ca.vinaitsolution.pci.evenement.application.commande.SaisirEvenementCommande;
 import ca.vinaitsolution.pci.evenement.application.commande.gestionnaire.ControleValeursGestionnaire;
 import ca.vinaitsolution.pci.evenement.application.commande.gestionnaire.SaisirEvenementGestionnaire;
+import ca.vinaitsolution.pci.evenement.application.commande.gestionnaire.SignalementComplicationGestionnaire;
+import ca.vinaitsolution.pci.evenement.application.port.UniteDeTravailEvenement;
 import ca.vinaitsolution.pci.evenement.application.requete.ListerEvenementsRequete;
 import ca.vinaitsolution.pci.evenement.application.requete.ListerFormulairesSaisieRequete;
 import ca.vinaitsolution.pci.evenement.application.requete.gestionnaire.ListerEvenementsGestionnaire;
@@ -25,7 +28,10 @@ import ca.vinaitsolution.pci.evenement.application.requete.gestionnaire.ListerFo
 import ca.vinaitsolution.pci.evenement.application.vue.EvenementAfficheVue;
 import ca.vinaitsolution.pci.evenement.application.vue.FormulaireSaisieVue;
 import ca.vinaitsolution.pci.evenement.application.vue.SaisieEvenementVue;
+import ca.vinaitsolution.pci.evenement.domaine.entite.AlertesComplication;
+import ca.vinaitsolution.pci.evenement.domaine.evenement.ComplicationSignalee;
 import ca.vinaitsolution.pci.evenement.domaine.exception.PatientInconnu;
+import ca.vinaitsolution.pci.evenement.doublure.AlertesComplicationMemoire;
 import ca.vinaitsolution.pci.evenement.doublure.EvenementMemoire;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsCasFixes;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
@@ -36,12 +42,14 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -55,6 +63,8 @@ class CommandesEvenementTest {
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final EvenementMemoire memoire = new EvenementMemoire();
+    private final AlertesComplicationMemoire alertes = new AlertesComplicationMemoire();
+    private final List<EvenementDomaine> publies = new ArrayList<>();
     private final FormulaireMemoire formulaires = new FormulaireMemoire();
     private final RepertoireFormulairesAdaptateur repertoire = new RepertoireFormulairesAdaptateur(formulaires);
     private final VoisinsSurveillanceFixes catalogues = new VoisinsSurveillanceFixes();
@@ -100,6 +110,30 @@ class CommandesEvenementTest {
             assertThat(evenement.valeurs()).containsEntry("delai", "12.5").hasSize(6);
             assertThat(evenement.declaration().acteur()).isEqualTo(AUTEURE);
         });
+    }
+
+    @Test
+    void doitPublierUnSignalementPourUnFormulaireDesigne() {
+        // Arrange
+        alertes.enregistrer(new AlertesComplication(locataire,
+                Set.of(new ca.vinaitsolution.pci.evenement.domaine.valeur.FormulaireId(formulaire.id().valeur()))));
+
+        // Act
+        saisir(Map.of("site", profond.toString()));
+
+        // Assert
+        assertThat(publies).containsExactly(new ComplicationSignalee(locataire, memoire.evenements().getFirst().id().valeur(),
+                formulaire.id().valeur(), hull));
+    }
+
+    @Test
+    void doitNeRienPublierPourUnFormulaireNonDesigne() {
+        // Act
+        saisir(Map.of("site", profond.toString()));
+
+        // Assert
+        assertThat(memoire.evenements()).hasSize(1);
+        assertThat(publies).isEmpty();
     }
 
     @Test
@@ -242,6 +276,11 @@ class CommandesEvenementTest {
                     @Override
                     public LocalDate aujourdhui() {
                         return LocalDate.parse("2026-11-12");
+                    }
+                }, new SignalementComplicationGestionnaire(alertes, publies::add), new UniteDeTravailEvenement() {
+                    @Override
+                    public <T> T executer(Supplier<T> traitement) {
+                        return traitement.get();
                     }
                 }));
     }
