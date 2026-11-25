@@ -22,7 +22,9 @@
     "evenement.saisir",
     "referentiel.lire",
     "organisation.lire",
-    "integration.lire"
+    "integration.lire",
+    "mortalite.lire",
+    "mortalite.declarer"
   ],
   "pilote": [
     "surveillance.lire",
@@ -83,7 +85,8 @@
     "analytique.lire",
     "analytique.ventiler-medecin",
     "surveillance.lire",
-    "eclosion.lire"
+    "eclosion.lire",
+    "mortalite.lire"
   ],
   "moteur d'interface": [
     "integration.recevoir"

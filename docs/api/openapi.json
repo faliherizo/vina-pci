@@ -207,7 +207,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait" : {
       "post" : {
-        "operationId" : "retirer_3",
+        "operationId" : "retirer_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -402,7 +402,7 @@
     },
     "/api/v1/alertes/parametres" : {
       "get" : {
-        "operationId" : "lire_14",
+        "operationId" : "lire_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -890,7 +890,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_23",
+        "operationId" : "lire_24",
         "responses" : {
           "200" : {
             "content" : {
@@ -1194,7 +1194,7 @@
     },
     "/api/v1/configuration/aides/{cle}" : {
       "get" : {
-        "operationId" : "lire_13",
+        "operationId" : "lire_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -1247,7 +1247,7 @@
     },
     "/api/v1/configuration/aides/{cle}/retrait" : {
       "post" : {
-        "operationId" : "retirer_2",
+        "operationId" : "retirer_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -1363,7 +1363,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_22",
+        "operationId" : "lire_23",
         "responses" : {
           "200" : {
             "content" : {
@@ -1381,7 +1381,7 @@
     },
     "/api/v1/configuration/tableau-de-bord" : {
       "get" : {
-        "operationId" : "lire_12",
+        "operationId" : "lire_13",
         "responses" : {
           "200" : {
             "content" : {
@@ -1538,7 +1538,7 @@
     },
     "/api/v1/eclosions/parametres" : {
       "get" : {
-        "operationId" : "lire_21",
+        "operationId" : "lire_22",
         "responses" : {
           "200" : {
             "content" : {
@@ -1619,7 +1619,7 @@
     },
     "/api/v1/eclosions/{id}" : {
       "get" : {
-        "operationId" : "lire_20",
+        "operationId" : "lire_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1757,7 +1757,7 @@
     },
     "/api/v1/evenements/rapport" : {
       "get" : {
-        "operationId" : "rapporter",
+        "operationId" : "rapporter_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "demande",
@@ -1826,7 +1826,7 @@
     },
     "/api/v1/expositions/parametres" : {
       "get" : {
-        "operationId" : "lire_19",
+        "operationId" : "lire_20",
         "responses" : {
           "200" : {
             "content" : {
@@ -1933,7 +1933,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_11",
+        "operationId" : "lire_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -2340,7 +2340,7 @@
     },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
-        "operationId" : "lire_10",
+        "operationId" : "lire_11",
         "responses" : {
           "200" : {
             "content" : {
@@ -2373,6 +2373,58 @@
           }
         },
         "tags" : [ "parametres-laboratoire-controller" ]
+      }
+    },
+    "/api/v1/mortalite/rapport" : {
+      "get" : {
+        "operationId" : "rapporter",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "installationId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RapportMortaliteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rapport-mortalite-controller" ]
       }
     },
     "/api/v1/notifications" : {
@@ -2414,7 +2466,7 @@
     },
     "/api/v1/notifications/destinataires" : {
       "get" : {
-        "operationId" : "lire_9",
+        "operationId" : "lire_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -2561,7 +2613,7 @@
     },
     "/api/v1/patients/parametres" : {
       "get" : {
-        "operationId" : "lire_18",
+        "operationId" : "lire_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -2721,7 +2773,7 @@
         "tags" : [ "precaution-controller" ]
       },
       "post" : {
-        "operationId" : "declarer_3",
+        "operationId" : "declarer_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2867,6 +2919,96 @@
           }
         },
         "tags" : [ "sejour-controller" ]
+      }
+    },
+    "/api/v1/patients/{patient}/deces" : {
+      "get" : {
+        "operationId" : "lire_9",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DecesPatientReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "deces-controller" ]
+      },
+      "post" : {
+        "operationId" : "declarer_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantDecesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "deces-controller" ]
+      }
+    },
+    "/api/v1/patients/{patient}/deces/{deces}/retrait" : {
+      "post" : {
+        "operationId" : "retirer_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "deces",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "retrait-deces-controller" ]
       }
     },
     "/api/v1/patients/{patient}/evenements" : {
@@ -3250,7 +3392,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_17",
+        "operationId" : "lire_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4728,7 +4870,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_16",
+        "operationId" : "lire_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4930,7 +5072,7 @@
     },
     "/api/v1/surveillance/cas/{id}" : {
       "get" : {
-        "operationId" : "lire_15",
+        "operationId" : "lire_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6267,6 +6409,67 @@
           }
         }
       },
+      "DecesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "cause" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "imputabilite" : {
+            "type" : "string"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "DecesPatientReponse" : {
+        "type" : "object",
+        "properties" : {
+          "deces" : {
+            "$ref" : "#/components/schemas/DecesReponse"
+          }
+        }
+      },
+      "DecesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cause" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "declareLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "declarePar" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "imputabilite" : {
+            "type" : "string"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "DecisionCasDemande" : {
         "type" : "object",
         "properties" : {
@@ -6653,6 +6856,26 @@
           },
           "systeme" : {
             "type" : "string"
+          }
+        }
+      },
+      "DiagnosticReponse" : {
+        "type" : "object",
+        "properties" : {
+          "casId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nosocomial" : {
+            "type" : "boolean"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -7443,6 +7666,15 @@
           }
         }
       },
+      "IdentifiantDecesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "IdentifiantDefinitionReponse" : {
         "type" : "object",
         "properties" : {
@@ -7744,6 +7976,29 @@
           },
           "type" : {
             "type" : "string"
+          }
+        }
+      },
+      "LigneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "associe" : {
+            "type" : "boolean"
+          },
+          "deces" : {
+            "$ref" : "#/components/schemas/DecesReponse"
+          },
+          "diagnostics" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiagnosticReponse"
+            }
+          },
+          "portages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PortageReponse"
+            }
           }
         }
       },
@@ -8715,6 +8970,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ExpositionReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLigneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneReponse"
             }
           },
           "page" : {
@@ -9764,6 +10046,17 @@
           }
         }
       },
+      "RapportMortaliteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "lignes" : {
+            "$ref" : "#/components/schemas/PageReponseLigneReponse"
+          },
+          "totaux" : {
+            "$ref" : "#/components/schemas/TotauxReponse"
+          }
+        }
+      },
       "RattachementDemande" : {
         "type" : "object",
         "properties" : {
@@ -10502,6 +10795,23 @@
           },
           "taux" : {
             "type" : "number"
+          }
+        }
+      },
+      "TotauxReponse" : {
+        "type" : "object",
+        "properties" : {
+          "associes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "attribuables" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "deces" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

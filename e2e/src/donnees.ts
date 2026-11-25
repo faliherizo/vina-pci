@@ -56,6 +56,7 @@ import a410 from "../donnees/a410-sejours-duree.json" with { type: "json" };
 import a77 from "../donnees/a77-nouvel-agent.json" with { type: "json" };
 import st20 from "../donnees/st20-sejours-profil.json" with { type: "json" };
 import st21 from "../donnees/st21-interventions.json" with { type: "json" };
+import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -683,3 +684,10 @@ exiger(st21.debutCas > st21.interventions.rare.slice(0, 10), "ST-21 : le cas sui
 /** ST-21 (A.1.7.3, A.4.7) — interventions avec chirurgien et type de chirurgie ; taux d'ISO ventilé par chirurgien. */
 export const ST21 = { ...st21, tenant: texte(st21.tenant, "tenant"), patient: st21.patient as PatientGabarit };
 
+structureFixe(st22.installation, "installation");
+valeursAuGabarit(st22.installationRapport.gabaritCode);
+valeursAuGabarit(st22.deces.gabaritCause);
+exiger(st22.debutCas >= st22.periode.debut && st22.debutCas <= st22.deces.date, "ST-22 : le cas précède le décès dans la période");
+
+/** ST-22 (A.4.6, A.4.8) — décès déclaré dans la fiche ; rapport de mortalité avec cause, statut de porteur et diagnostic. */
+export const ST22 = { ...st22, tenant: texte(st22.tenant, "tenant"), patient: st22.patient as PatientGabarit };

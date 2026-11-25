@@ -200,6 +200,11 @@
       "nom": "Rapport des événements",
       "chemin": "/analytique/evenements",
       "titre": "Rapport des événements"
+    },
+    {
+      "nom": "Rapport de mortalité",
+      "chemin": "/analytique/mortalite",
+      "titre": "Rapport de mortalité"
     }
   ]
 }

@@ -73,7 +73,8 @@
     "aide": "Help",
     "aidesTenant": "Organization help",
     "readmissions": "Readmissions",
-    "rapportEvenements": "Event report"
+    "rapportEvenements": "Event report",
+    "rapportMortalite": "Mortality report"
   },
   "commun": {
     "chargement": "Loading…",
@@ -458,7 +459,25 @@
       "parcours.sejours.age-invalide": "Enter ages from 0 to 150, the minimum no greater than the maximum.",
       "exposition.precision-invalide": "Enter a code of at most 20 characters and a name of at most 250 characters.",
       "analytique.ventilation.denominateur-non-intervention": "Only an indicator based on an exposure type (procedures) can be broken down by surgeon or surgery type.",
-      "analytique.ventilation.trop-de-cas": "Too many cases to break down over this period; shorten the period."
+      "analytique.ventilation.trop-de-cas": "Too many cases to break down over this period; shorten the period.",
+      "mortalite.deces-deja-declare": "This patient already has a declared death; withdraw the erroneous declaration before entering another one.",
+      "mortalite.deces-deja-retire": "This death declaration is already withdrawn.",
+      "mortalite.deces-introuvable": "Death not found.",
+      "mortalite.patient-introuvable": "Patient not found.",
+      "mortalite.installation-introuvable": "Facility not found or outside your scope.",
+      "mortalite.installation-requise": "Choose the facility of the death.",
+      "mortalite.installation-hors-portee": "This facility is outside your scope.",
+      "mortalite.date-requise": "Enter the date of death.",
+      "mortalite.date-future": "The date of death cannot be in the future.",
+      "mortalite.cause-requise": "Enter the cause of death.",
+      "mortalite.cause-trop-longue": "The cause of death cannot exceed 250 characters.",
+      "mortalite.imputabilite-requise": "Choose the attributability of the death.",
+      "mortalite.imputabilite-inconnue": "Choose an attributability from the list.",
+      "mortalite.rapport.debut-requis": "Enter the start of the period.",
+      "mortalite.rapport.fin-requise": "Enter the end of the period.",
+      "mortalite.rapport.periode-invalide": "The end of the period must follow its start.",
+      "mortalite.rapport.periode-trop-longue": "The period cannot exceed 366 days.",
+      "mortalite.rapport.trop-de-deces": "Too many deaths in the period: shorten it or choose a facility."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2808,6 +2827,82 @@
         "Event types and their values are those of your organization's forms and catalogues.",
         "Not entered: event saved without a value for this field."
       ]
+    },
+    "rapportMortalite": {
+      "titre": "Mortality report",
+      "objet": "Track mortality related to healthcare-associated infections: deaths declared in patient records, with their cause, carrier status and infectious diagnosis.",
+      "etapes": [
+        "Enter the start and end of the period (366 days at most).",
+        "Choose a facility, or keep \"All\" for your scope, then show the report.",
+        "Read the totals, browse the deaths page by page and open a record if needed."
+      ],
+      "notions": [
+        "Associated: the patient had a healthcare-associated case started within the 30 days before death.",
+        "Attributable: the attributability declared in the record is \"attributable to the infection\".",
+        "Carrier status: carriages active on the day of death.",
+        "No patient name is shown; the record opens according to your permissions."
+      ]
+    }
+  },
+  "mortalite": {
+    "titre": "Death",
+    "aucun": "No death declared.",
+    "declarer": "Declare the death",
+    "titreDeclaration": "Declare the death",
+    "enregistrer": "Save the death",
+    "choisir": "Choose…",
+    "champ": {
+      "installation": "Facility",
+      "date": "Date of death",
+      "cause": "Cause of death",
+      "imputabilite": "Attributability"
+    },
+    "aideCause": "{{longueur}} characters at most.",
+    "declarePar": "Declared by",
+    "auteurDeclaration": "{{auteur}}, on {{moment}}",
+    "retirer": "Withdraw the declaration",
+    "retrait": {
+      "titre": "Withdraw the death declaration",
+      "explication": "The declaration is kept for traceability, but no longer appears in the record or in the mortality report. A new death can then be declared.",
+      "confirmer": "Confirm the withdrawal"
+    },
+    "imputabilite": {
+      "ATTRIBUABLE": "Attributable to the infection",
+      "CONTRIBUTIVE": "Infection contributed",
+      "NON_LIEE": "Unrelated to the infection",
+      "INDETERMINEE": "Undetermined"
+    },
+    "rapport": {
+      "titre": "Mortality report",
+      "explication": "Deaths declared in the facilities within your scope, with their cause, the carrier status on the day of death and the surveillance cases of the previous 30 days (A.4.6, A.4.8).",
+      "criteres": "Report criteria",
+      "debut": "Start",
+      "fin": "End",
+      "toutes": "All",
+      "afficher": "Show the report",
+      "resultat": "Result",
+      "totaux": "Totals for the period",
+      "total": {
+        "deces": "Deaths",
+        "associes": "Associated with a healthcare-associated infection",
+        "attribuables": "Attributable"
+      },
+      "vide": "No death in the period.",
+      "detail": "Deaths in the period",
+      "colonne": {
+        "date": "Date",
+        "installation": "Facility",
+        "cause": "Cause",
+        "imputabilite": "Attributability",
+        "porteur": "Carrier status",
+        "diagnostic": "Diagnosis",
+        "lien": "Link"
+      },
+      "aucun": "None",
+      "portage": "{{agent}} (since {{debut}})",
+      "diagnostic": "{{programme}} — started on {{debut}}",
+      "nosocomial": "healthcare-associated",
+      "voirFiche": "View the record — death on {{date}}"
     }
   }
 }

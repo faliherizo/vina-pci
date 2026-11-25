@@ -17,6 +17,7 @@ import { ContexteIncident } from "../../incident/application/cas-utilisation/use
 import { ContextePlateforme } from "../../locataire/application/cas-utilisation/usePlateformeGateway";
 import { ContextePortabilite } from "../../portabilite/application/cas-utilisation/usePortabiliteGateway";
 import { ContexteRetention } from "../../retention/application/cas-utilisation/useRetentionGateway";
+import { ContexteMortalite } from "../../mortalite/application/cas-utilisation/useMortaliteGateway";
 import { ContexteTransmission } from "../../transmission/application/cas-utilisation/useTransmissionGateway";
 import { ContexteNotification } from "../../notification/application/cas-utilisation/useNotificationGateway";
 import { ContexteAudit } from "../../audit/application/cas-utilisation/useAuditGateway";
@@ -54,6 +55,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteNotification, dependances.notification),
     avec(ContexteRetention, dependances.retention),
     avec(ContexteTransmission, dependances.transmission),
+    avec(ContexteMortalite, dependances.mortalite),
     avec(ContextePortabilite, dependances.portabilite),
     avec(ContextePlateforme, dependances.plateforme),
     avec(ContexteIncident, dependances.incident)];

@@ -9,6 +9,8 @@ import { PlateformeGatewayHttp } from "../../locataire/infrastructure/http/Plate
 import type { PortabiliteGateway } from "../../portabilite/application/port/PortabiliteGateway";
 import { PortabiliteGatewayHttp } from "../../portabilite/infrastructure/http/PortabiliteGatewayHttp";
 import type { RetentionGateway } from "../../retention/application/port/RetentionGateway";
+import type { MortaliteGateway } from "../../mortalite/application/port/MortaliteGateway";
+import { MortaliteGatewayHttp } from "../../mortalite/infrastructure/http/MortaliteGatewayHttp";
 import type { TransmissionGateway } from "../../transmission/application/port/TransmissionGateway";
 import { TransmissionGatewayHttp } from "../../transmission/infrastructure/http/TransmissionGatewayHttp";
 import { RetentionGatewayHttp } from "../../retention/infrastructure/http/RetentionGatewayHttp";
@@ -78,6 +80,7 @@ export interface Dependances {
   readonly notification: NotificationGateway;
   readonly retention: RetentionGateway;
   readonly transmission: TransmissionGateway;
+  readonly mortalite: MortaliteGateway;
   readonly portabilite: PortabiliteGateway;
   readonly plateforme: PlateformeGateway;
   readonly incident: IncidentGateway;
@@ -109,6 +112,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     notification: new NotificationGatewayHttp(http),
     retention: new RetentionGatewayHttp(http),
     transmission: new TransmissionGatewayHttp(http),
+    mortalite: new MortaliteGatewayHttp(http),
     portabilite: new PortabiliteGatewayHttp(http),
     plateforme: new PlateformeGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),

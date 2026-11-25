@@ -40,6 +40,8 @@ import type { PortabiliteGateway } from "../portabilite/application/port/Portabi
 import { PortabiliteMemoire } from "./PortabiliteMemoire";
 import type { RetentionGateway } from "../retention/application/port/RetentionGateway";
 import { RetentionMemoire } from "./RetentionMemoire";
+import type { MortaliteGateway } from "../mortalite/application/port/MortaliteGateway";
+import { MortaliteMemoire } from "./MortaliteMemoire";
 import type { TransmissionGateway } from "../transmission/application/port/TransmissionGateway";
 import { TransmissionMemoire } from "./TransmissionMemoire";
 import type { NotificationGateway } from "../notification/application/port/NotificationGateway";
@@ -94,6 +96,7 @@ interface Options {
   readonly notification?: NotificationGateway;
   readonly retention?: RetentionGateway;
   readonly transmission?: TransmissionGateway;
+  readonly mortalite?: MortaliteGateway;
   readonly portabilite?: PortabiliteGateway;
   readonly plateforme?: PlateformeGateway;
   readonly incident?: IncidentGateway;
@@ -114,6 +117,7 @@ function defauts() {
     notification: new NotificationMemoire(),
     retention: new RetentionMemoire(),
     transmission: new TransmissionMemoire(),
+    mortalite: new MortaliteMemoire(),
     portabilite: new PortabiliteMemoire(),
     plateforme: new PlateformeMemoire(),
     incident: new IncidentMemoire(),

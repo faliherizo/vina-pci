@@ -73,7 +73,8 @@
     "aide": "Aide",
     "aidesTenant": "Aides de l'organisation",
     "readmissions": "Réadmissions",
-    "rapportEvenements": "Rapport des événements"
+    "rapportEvenements": "Rapport des événements",
+    "rapportMortalite": "Rapport de mortalité"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -458,7 +459,25 @@
       "parcours.sejours.age-invalide": "Indiquez des âges de 0 à 150 ans, l'âge minimal au plus égal à l'âge maximal.",
       "exposition.precision-invalide": "Saisissez un code de 20 caractères au plus et un nom de 250 caractères au plus.",
       "analytique.ventilation.denominateur-non-intervention": "Seul un indicateur rapporté à un type d'exposition (interventions) se ventile par chirurgien ou par type de chirurgie.",
-      "analytique.ventilation.trop-de-cas": "Trop de cas pour ventiler sur cette période ; réduisez la période."
+      "analytique.ventilation.trop-de-cas": "Trop de cas pour ventiler sur cette période ; réduisez la période.",
+      "mortalite.deces-deja-declare": "Ce patient a déjà un décès déclaré ; retirez la déclaration erronée avant d'en saisir une autre.",
+      "mortalite.deces-deja-retire": "Cette déclaration de décès est déjà retirée.",
+      "mortalite.deces-introuvable": "Décès introuvable.",
+      "mortalite.patient-introuvable": "Patient introuvable.",
+      "mortalite.installation-introuvable": "Installation introuvable ou hors de votre portée.",
+      "mortalite.installation-requise": "Choisissez l'installation du décès.",
+      "mortalite.installation-hors-portee": "Cette installation n'est pas dans votre portée.",
+      "mortalite.date-requise": "Saisissez la date du décès.",
+      "mortalite.date-future": "La date du décès ne peut pas être dans le futur.",
+      "mortalite.cause-requise": "Saisissez la cause du décès.",
+      "mortalite.cause-trop-longue": "La cause du décès ne peut pas dépasser 250 caractères.",
+      "mortalite.imputabilite-requise": "Choisissez l'imputabilité du décès.",
+      "mortalite.imputabilite-inconnue": "Choisissez une imputabilité de la liste.",
+      "mortalite.rapport.debut-requis": "Saisissez le début de la période.",
+      "mortalite.rapport.fin-requise": "Saisissez la fin de la période.",
+      "mortalite.rapport.periode-invalide": "La fin de la période doit suivre son début.",
+      "mortalite.rapport.periode-trop-longue": "La période ne peut pas dépasser 366 jours.",
+      "mortalite.rapport.trop-de-deces": "Trop de décès dans la période : réduisez-la ou choisissez une installation."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2808,6 +2827,82 @@
         "Les types d'événement et leurs valeurs sont ceux des formulaires et catalogues de votre organisation.",
         "Non renseigné : événement saisi sans valeur pour ce champ."
       ]
+    },
+    "rapportMortalite": {
+      "titre": "Rapport de mortalité",
+      "objet": "Suivre la mortalité liée aux infections nosocomiales : décès déclarés dans les fiches, avec leur cause, le statut de porteur et le diagnostic infectieux.",
+      "etapes": [
+        "Saisissez le début et la fin de la période (366 jours au plus).",
+        "Choisissez une installation, ou laissez « Toutes » pour votre portée, puis affichez le rapport.",
+        "Lisez les totaux, parcourez les décès page par page et ouvrez une fiche au besoin."
+      ],
+      "notions": [
+        "Associé : le patient avait un cas d'acquisition nosocomiale débuté dans les 30 jours précédant le décès.",
+        "Attribuable : l'imputabilité déclarée dans la fiche est « attribuable à l'infection ».",
+        "Statut de porteur : portages actifs le jour du décès.",
+        "Aucun nom de patient n'est affiché ; la fiche s'ouvre selon vos droits."
+      ]
+    }
+  },
+  "mortalite": {
+    "titre": "Décès",
+    "aucun": "Aucun décès déclaré.",
+    "declarer": "Déclarer le décès",
+    "titreDeclaration": "Déclarer le décès",
+    "enregistrer": "Enregistrer le décès",
+    "choisir": "Choisir…",
+    "champ": {
+      "installation": "Installation",
+      "date": "Date du décès",
+      "cause": "Cause du décès",
+      "imputabilite": "Imputabilité"
+    },
+    "aideCause": "{{longueur}} caractères au plus.",
+    "declarePar": "Déclaré par",
+    "auteurDeclaration": "{{auteur}}, le {{moment}}",
+    "retirer": "Retirer la déclaration",
+    "retrait": {
+      "titre": "Retirer la déclaration de décès",
+      "explication": "La déclaration est conservée pour la traçabilité, mais n'apparaît plus dans la fiche ni dans le rapport de mortalité. Un nouveau décès pourra ensuite être déclaré.",
+      "confirmer": "Confirmer le retrait"
+    },
+    "imputabilite": {
+      "ATTRIBUABLE": "Attribuable à l'infection",
+      "CONTRIBUTIVE": "Infection contributive",
+      "NON_LIEE": "Non liée à l'infection",
+      "INDETERMINEE": "Indéterminée"
+    },
+    "rapport": {
+      "titre": "Rapport de mortalité",
+      "explication": "Décès déclarés dans les installations de votre portée, avec leur cause, le statut de porteur au jour du décès et les cas de surveillance des 30 jours précédents (A.4.6, A.4.8).",
+      "criteres": "Critères du rapport",
+      "debut": "Début",
+      "fin": "Fin",
+      "toutes": "Toutes",
+      "afficher": "Afficher le rapport",
+      "resultat": "Résultat",
+      "totaux": "Totaux de la période",
+      "total": {
+        "deces": "Décès",
+        "associes": "Associés à une infection nosocomiale",
+        "attribuables": "Attribuables"
+      },
+      "vide": "Aucun décès dans la période.",
+      "detail": "Décès de la période",
+      "colonne": {
+        "date": "Date",
+        "installation": "Installation",
+        "cause": "Cause",
+        "imputabilite": "Imputabilité",
+        "porteur": "Statut de porteur",
+        "diagnostic": "Diagnostic",
+        "lien": "Lien"
+      },
+      "aucun": "Aucun",
+      "portage": "{{agent}} (depuis le {{debut}})",
+      "diagnostic": "{{programme}} — début le {{debut}}",
+      "nosocomial": "nosocomial",
+      "voirFiche": "Voir la fiche — décès du {{date}}"
     }
   }
 }

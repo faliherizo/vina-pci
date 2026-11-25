@@ -83,6 +83,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/integration/ecouteurs` | L1 | 150 ms | à mesurer (ST-15, fin de semaine) — état en mémoire des écouteurs du tenant |
 | `GET /api/v1/parcours/readmissions` | L2 | 300 ms | à mesurer (ST-18, fin de semaine) — séjours sortis d'une période d'au plus 366 jours, détail paginé |
 | `GET /api/v1/evenements/rapport` | L2 | 300 ms | à mesurer (ST-19, fin de semaine) — événements d'un formulaire, d'une installation et d'une période d'au plus 366 jours ; répartition bornée à 200 valeurs, détail paginé |
+| `GET /api/v1/mortalite/rapport` | L2 | 500 ms | à mesurer (ST-22, fin de semaine) — décès d'une période d'au plus 366 jours (≤ 5 000), cas des patients en une requête, statut de porteur pour la page seulement |
 | Réception MLLP (trame → accusé, par écouteur) | E1 | 500 ms | à mesurer (ST-15) — métriques `pci.mllp.messages` et `pci.mllp.connexions` ; tir TCP à outiller |
 | `GET /api/v1/integration/exceptions` | L2 | 300 ms | à mesurer (ST-01, fin de semaine) |
 | `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (ST-01, fin de semaine) |
@@ -132,6 +133,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/patients/{patient}/expositions` | L2 | 300 ms | à mesurer (ST-03 bis, fin de semaine) |
 | `POST /api/v1/patients/{patient}/expositions` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |
 | `POST /api/v1/patients/{patient}/expositions/{exposition}/retrait` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |
+| `GET /api/v1/patients/{patient}/deces` | L2 | 300 ms | à mesurer (ST-22, fin de semaine) |
+| `POST /api/v1/patients/{patient}/deces` | E1 | 500 ms | à mesurer (ST-22, fin de semaine) |
+| `POST /api/v1/patients/{patient}/deces/{deces}/retrait` | E1 | 500 ms | à mesurer (ST-22, fin de semaine) |
 | `GET /api/v1/expositions/denominateurs` | L2 | 500 ms | à mesurer (ST-03 bis, fin de semaine) — agrégats SQL, période ≤ 366 jours |
 | `GET /api/v1/expositions/parametres` | L2 | 300 ms | à mesurer (ST-03 bis, fin de semaine) |
 | `POST /api/v1/expositions/parametres/catalogue` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |
