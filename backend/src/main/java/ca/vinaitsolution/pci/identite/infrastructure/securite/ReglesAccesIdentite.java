@@ -15,6 +15,7 @@ public class ReglesAccesIdentite implements ReglesAcces {
 
     public static final String LIRE = ResoudrePermissionsGestionnaire.LIRE;
     public static final String ADMINISTRER = ResoudrePermissionsGestionnaire.ADMINISTRER;
+    static final String CONNEXION = "/api/v1/connexion";
     static final String ACCES = "/api/v1/acces";
 
     @Override
@@ -26,10 +27,14 @@ public class ReglesAccesIdentite implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, ACCES + "/roles", ACCES + "/permissions", ACCES + "/utilisateurs",
-                        ACCES + "/utilisateurs/*/attributions").hasAuthority(LIRE)
+                        ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/identites").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, CONNEXION + "/compte").authenticated()
+                .requestMatchers(HttpMethod.POST, CONNEXION + "/invitation").authenticated()
                 .requestMatchers(HttpMethod.POST, ACCES + "/roles", ACCES + "/utilisateurs",
                         ACCES + "/utilisateurs/*/desactivation", ACCES + "/utilisateurs/*/reactivation",
-                        ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/attributions/*/retrait")
+                        ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/attributions/*/retrait",
+                        ACCES + "/utilisateurs/*/identites", ACCES + "/utilisateurs/*/identites/*/retrait",
+                        ACCES + "/utilisateurs/*/invitation")
                 .hasAuthority(ADMINISTRER);
     }
 }

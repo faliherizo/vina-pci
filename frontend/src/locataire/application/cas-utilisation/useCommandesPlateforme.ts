@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
-import type { ContenuOffre, ContenuTaxe, FormatPrefactures, NouveauLocataire, NouvelleOffre, NouvelleTaxe, TarifSaisi }
+import type { ContenuOffre, FournisseurIdentiteTenant, ContenuTaxe, FormatPrefactures, NouveauLocataire, NouvelleOffre, NouvelleTaxe, TarifSaisi }
   from "../../domaine/modele/Locataire";
 import { clesPlateforme } from "../cle/clesPlateforme";
 import { usePlateformeGateway } from "./usePlateformeGateway";
@@ -100,4 +100,11 @@ export function useExporterPrefactures(): UseMutationResult<FichierTelecharge, E
   const gateway = usePlateformeGateway();
   return useMutation({ mutationFn: ({ periode, format }: { readonly periode: string; readonly format: FormatPrefactures }) =>
     gateway.exporterPrefactures(periode, format) });
+}
+
+export function useDefinirFournisseurIdentite(id: string): UseMutationResult<void, Error, FournisseurIdentiteTenant> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (fournisseur: FournisseurIdentiteTenant) => gateway.definirFournisseurIdentite(id, fournisseur),
+    onSuccess: relire });
 }

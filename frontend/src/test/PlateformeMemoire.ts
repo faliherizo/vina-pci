@@ -1,6 +1,6 @@
 import type { PlateformeGateway } from "../locataire/application/port/PlateformeGateway";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
-import type { Abonnement, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
+import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
   NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../locataire/domaine/modele/Locataire";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
@@ -97,6 +97,19 @@ export class PlateformeMemoire implements PlateformeGateway {
     if (this.estModulesRefuses) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
     const inactifs = this.inactifs.get(id) ?? [];
     return Promise.resolve(this.catalogueModules.map((module) => ({ ...module, estActif: !inactifs.includes(module.code) })));
+  }
+
+  readonly fournisseurs = new Map<string, FournisseurIdentiteTenant>();
+
+  fournisseurIdentite(id: string): Promise<FournisseurIdentiteTenant | null> {
+    return Promise.resolve(this.fournisseurs.get(id) ?? null);
+  }
+
+  /** Même règle que l'API : émetteur en HTTPS. */
+  definirFournisseurIdentite(id: string, fournisseur: FournisseurIdentiteTenant): Promise<void> {
+    if (!fournisseur.emetteur.startsWith("https://")) return Promise.reject(refus("emetteur", "locataire.fournisseur.adresse-invalide"));
+    this.fournisseurs.set(id, fournisseur);
+    return Promise.resolve();
   }
 
   definirModules(id: string, inactifs: readonly string[]): Promise<void> {

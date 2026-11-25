@@ -1,9 +1,17 @@
 package ca.vinaitsolution.pci.locataire.infrastructure.config;
 
+import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.DefinirFournisseurIdentiteGestionnaire;
 import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.DefinirModulesLocataireGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.port.FournisseurIdentiteLecture;
 import ca.vinaitsolution.pci.locataire.application.port.ModulesConnus;
 import ca.vinaitsolution.pci.locataire.application.port.ModulesLocataireLecture;
+import ca.vinaitsolution.pci.locataire.application.port.OrganisationLecture;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireFournisseurIdentiteGestionnaire;
 import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireModulesLocataireGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireOrganisationGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.validator.FournisseurIdentiteValidator;
+import ca.vinaitsolution.pci.locataire.domaine.politique.PolitiqueAdresseFournisseur;
+import ca.vinaitsolution.pci.locataire.domaine.port.FournisseurIdentiteRepository;
 import ca.vinaitsolution.pci.locataire.domaine.port.ModulesLocataireRepository;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.ApprouverDestructionGestionnaire;
@@ -12,6 +20,7 @@ import ca.vinaitsolution.pci.locataire.application.port.EffacementTenant;
 import ca.vinaitsolution.pci.locataire.application.port.TransactionPlateforme;
 import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireDestructionGestionnaire;
 import ca.vinaitsolution.pci.locataire.infrastructure.empreinte.adaptateur.EmpreinteAttestationAdaptateur;
+import ca.vinaitsolution.pci.locataire.infrastructure.proprietes.ProprietesFournisseurs;
 import ca.vinaitsolution.pci.locataire.infrastructure.proprietes.ProprietesSauvegardes;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.InscrireLocataireGestionnaire;
@@ -201,5 +210,22 @@ public class ConfigurationLocataire {
     @Bean
     LireDestructionGestionnaire lireDestructionGestionnaire(DestructionRepository destructions) {
         return new LireDestructionGestionnaire(destructions);
+    }
+
+    @Bean
+    DefinirFournisseurIdentiteGestionnaire definirFournisseurIdentiteGestionnaire(FournisseurIdentiteRepository fournisseurs,
+                                                                                  ProprietesFournisseurs proprietes) {
+        return new DefinirFournisseurIdentiteGestionnaire(new FournisseurIdentiteValidator(
+                new PolitiqueAdresseFournisseur(proprietes.reseauInterneAdmis())), fournisseurs);
+    }
+
+    @Bean
+    LireFournisseurIdentiteGestionnaire lireFournisseurIdentiteGestionnaire(FournisseurIdentiteLecture lecture) {
+        return new LireFournisseurIdentiteGestionnaire(lecture);
+    }
+
+    @Bean
+    LireOrganisationGestionnaire lireOrganisationGestionnaire(OrganisationLecture lecture) {
+        return new LireOrganisationGestionnaire(lecture);
     }
 }

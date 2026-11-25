@@ -1,4 +1,5 @@
 import type { FournisseurIdentite } from "../identite/application/port/FournisseurIdentite";
+import type { CibleConnexion } from "../identite/domaine/modele/Connexion";
 
 /** Doublure du fournisseur d'identité (ST-14) : disponibilité, échange et renouvellement programmables. */
 export class FournisseurIdentiteMemoire implements FournisseurIdentite {
@@ -9,14 +10,16 @@ export class FournisseurIdentiteMemoire implements FournisseurIdentite {
   jetonRenouvele: string | null = null;
   delaiInactivite: number | null = null;
   readonly demandes: string[] = [];
+  readonly cibles: (CibleConnexion | undefined)[] = [];
   oublis = 0;
 
   estDisponible(): Promise<boolean> {
     return Promise.resolve(this.disponible);
   }
 
-  adresseConnexion(retour: string): Promise<string> {
+  adresseConnexion(retour: string, organisation?: CibleConnexion): Promise<string> {
     this.demandes.push(retour);
+    this.cibles.push(organisation);
     return Promise.resolve(`/oidc/connexion?retour=${encodeURIComponent(retour)}`);
   }
 

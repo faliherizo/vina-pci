@@ -1,0 +1,84 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { violations } from "../../../test/accessibilite";
+import { ConnexionMemoire, jetonDeTest } from "../../../test/ConnexionMemoire";
+import { FournisseurIdentiteMemoire } from "../../../test/FournisseurIdentiteMemoire";
+import { rendreRoute } from "../../../test/rendu";
+import { sessionOnglet } from "../../../test/sessionOnglet";
+
+const ATTENTE = { timeout: 5000 };
+const CIBLE = { emetteur: "https://login.exemple.test/a/v2.0", client: "client-a", etendue: "api://a/acces_application" };
+
+function retour(connexion: ConnexionMemoire) {
+  const identite = new FournisseurIdentiteMemoire();
+  identite.jetonEchange = jetonDeTest({ iss: CIBLE.emetteur, exp: 4_102_444_800 });
+  identite.retour = "/patients";
+  return rendreRoute("/connexion/organisation?code=c-1&state=e-1", { session: sessionOnglet(""), connexion, fournisseurIdentite: identite });
+}
+
+describe("Connexion par le lien direct d'une organisation (MT-12 a)", () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it("redirige vers le fournisseur de l'organisation avec son étendue d'API", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    vi.stubGlobal("location", { assign: vi.fn(), origin: "http://localhost" });
+    const connexion = new ConnexionMemoire();
+    connexion.organisations = [{ code: "cisss", nom: "CISSS de l'Outaouais", cible: CIBLE }];
+    const identite = new FournisseurIdentiteMemoire();
+    const { container } = rendreRoute("/connexion?organisation=cisss&retour=%2Falertes", { session: sessionOnglet(""), connexion,
+      fournisseurIdentite: identite });
+    const bouton = await screen.findByRole("button", { name: "Se connecter avec le compte de l'organisation" }, ATTENTE);
+    expect(screen.getByRole("heading", { level: 2, name: "CISSS de l'Outaouais" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(identite.cibles).toEqual([CIBLE]);
+    expect(identite.demandes).toEqual(["/alertes"]);
+  });
+
+  it("répond de même à un code inconnu, sans rien proposer", async () => {
+    // Act
+    rendreRoute("/connexion?organisation=inconnue", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+      fournisseurIdentite: new FournisseurIdentiteMemoire() });
+
+    // Assert
+    expect(await screen.findByRole("alert", undefined, ATTENTE)).toHaveTextContent("Organisation introuvable");
+    expect(screen.queryByRole("button", { name: "Se connecter avec le compte de l'organisation" })).not.toBeInTheDocument();
+  });
+
+  it("dit à une personne sans compte qu'elle n'a accès à rien, puis la rattache par invitation (CA-4, CA-8)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const connexion = new ConnexionMemoire();
+    connexion.estCompteRattache = false;
+    const { container } = retour(connexion);
+    const formulaire = await screen.findByRole("heading", { name: "Aucun compte dans l'application" }, ATTENTE);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.type(screen.getByLabelText("Code d'invitation"), "perime");
+    await utilisateur.click(screen.getByRole("button", { name: "Utiliser l'invitation" }));
+    expect(await screen.findByText(/Invitation invalide, déjà utilisée ou expirée/u)).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.clear(screen.getByLabelText("Code d'invitation"));
+    await utilisateur.type(screen.getByLabelText("Code d'invitation"), " valide ");
+
+    // Act
+    await utilisateur.click(within(formulaire.closest("section") ?? document.body).getByRole("button", { name: "Utiliser l'invitation" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Recherche de patients" }, ATTENTE)).toBeInTheDocument();
+    expect(connexion.codesInvitation).toEqual(["perime", "valide"]);
+  });
+
+  it("ouvre directement la page demandée pour une personne rattachée", async () => {
+    // Act
+    retour(new ConnexionMemoire());
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Recherche de patients" }, ATTENTE)).toBeInTheDocument();
+  });
+});

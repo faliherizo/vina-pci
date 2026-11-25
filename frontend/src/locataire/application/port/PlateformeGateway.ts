@@ -1,5 +1,5 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
-import type { Abonnement, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
+import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
   NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../../domaine/modele/Locataire";
 
 /** Console de la plateforme (MT-01, MT-09 b, MT-10 a, MT-10 b) : registre des tenants, statut, destruction attestée, modules, offres. */
@@ -17,6 +17,9 @@ export interface PlateformeGateway {
   modules(id: string): Promise<readonly ModuleLocataire[]>;
   /** Désactive ces modules ; tous les autres deviennent actifs. */
   definirModules(id: string, inactifs: readonly string[]): Promise<void>;
+  /** Fournisseur d'identité du tenant ; aucun : `null` (MT-12 a). */
+  fournisseurIdentite(id: string): Promise<FournisseurIdentiteTenant | null>;
+  definirFournisseurIdentite(id: string, fournisseur: FournisseurIdentiteTenant): Promise<void>;
   /** Modules de la plateforme, pour composer une offre (MT-10 b). */
   modulesPlateforme(): Promise<readonly ModulePlateforme[]>;
   /** Catalogue des offres, trié par code. */

@@ -182,3 +182,10 @@ GRANT SELECT, INSERT, UPDATE ON plateforme.taxe, plateforme.prefacture TO ${role
 --rollback DROP TABLE plateforme.prefacture;
 --rollback DROP TABLE plateforme.taxe;
 --rollback ALTER TABLE plateforme.offre DROP CONSTRAINT offre_prix_ck, DROP COLUMN prix_abonnement, DROP COLUMN prix_licence_sus, DROP COLUMN prix_modules_codes, DROP COLUMN prix_modules_montants;
+
+--changeset pci:locataire:008-fournisseur-identite
+-- MT-12 a (ADR 0036) : fournisseur d'identité OIDC du tenant (client public, aucun secret), porté par le registre des tenants, seule
+-- table de la portée plateforme (ADR 0011). Un émetteur ne désigne qu'un tenant.
+ALTER TABLE locataire.locataire ADD COLUMN fournisseur_identite JSONB;
+CREATE UNIQUE INDEX locataire_emetteur_uk ON locataire.locataire ((fournisseur_identite ->> 'emetteur'));
+--rollback ALTER TABLE locataire.locataire DROP COLUMN fournisseur_identite;

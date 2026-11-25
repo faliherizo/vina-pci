@@ -15,6 +15,17 @@ function stockage(valeurs: Record<string, string> = {}): StockageSession {
 const VALIDE = jeton({ locataire: "tenant-a", exp: MAINTENANT / 1000 + 60 });
 
 describe("AuthentificationNavigateur", () => {
+  it("préfixe le cache par l'émetteur d'un jeton de fournisseur sans tenant (MT-12 a)", () => {
+    // Arrange
+    const session = new AuthentificationNavigateur(stockage(), jeton({ iss: "https://idp/a", exp: MAINTENANT / 1000 + 60 }), () => MAINTENANT);
+
+    // Act
+    const locataire = session.locataire();
+
+    // Assert
+    expect(locataire).toBe("https://idp/a");
+  });
+
   it("lit le tenant d'un jeton initial non expiré et la tient pour ouverte", () => {
     // Arrange
     const session = new AuthentificationNavigateur(stockage(), VALIDE, () => MAINTENANT);

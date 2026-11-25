@@ -480,7 +480,21 @@
       "mortalite.rapport.periode-trop-longue": "The period cannot exceed 366 days.",
       "mortalite.rapport.trop-de-deces": "Too many deaths in the period: shorten it or choose a facility.",
       "evenement.alertes.formulaire-inconnu": "Choose published forms of your organization.",
-      "evenement.alertes.trop-de-formulaires": "Designate at most 20 forms."
+      "evenement.alertes.trop-de-formulaires": "Designate at most 20 forms.",
+      "locataire.fournisseur.adresse-invalide": "Enter a public HTTPS address, without parameters",
+      "locataire.fournisseur.revendication-invalide": "Choose “oid” (Entra ID) or “sub”",
+      "locataire.fournisseur.client-invalide": "Enter the client identifier, without spaces",
+      "locataire.fournisseur.audience-invalide": "Enter the API token audience, without spaces",
+      "locataire.fournisseur.etendue-invalide": "Enter the API scope to request, without spaces",
+      "locataire.fournisseur.emetteur-deja-utilise": "This issuer already belongs to another organization",
+      "locataire.organisation-introuvable": "Organization not found: check the link you received",
+      "identite.externe.sujet-invalide": "Enter the person's external identifier, without spaces",
+      "identite.externe.deja-rattachee": "This identity is already linked to an account",
+      "identite.externe.introuvable": "Link not found",
+      "identite.externe.fournisseur-absent": "No active identity provider for your organization: contact the publisher",
+      "identite.externe.absente": "Sign in with your organization account to use an invitation",
+      "identite.invitation.invalide": "Invalid, used or expired invitation: ask for a new one",
+      "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator"
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -741,7 +755,8 @@
       "action": {
         "acces": "Access of {{nom}}",
         "desactiver": "Deactivate {{nom}}",
-        "reactiver": "Reactivate {{nom}}"
+        "reactiver": "Reactivate {{nom}}",
+        "identites": "Identities of {{nom}}"
       },
       "creation": {
         "titre": "New user",
@@ -759,6 +774,20 @@
       "choisirRole": "Choose a role",
       "portee": "Scope",
       "attribuer": "Assign the role"
+    },
+    "identites": {
+      "titre": "Sign-in identities — {{nom}}",
+      "explication": "An identity is the person's immutable identifier at your organization's provider (Entra ID: “oid”). Never their email.",
+      "aucune": "No linked identity: this person cannot sign in yet.",
+      "liste": "Linked identities",
+      "detacher": "Unlink {{sujet}}",
+      "sujetExterne": "External identifier",
+      "aideSujet": "Copied from the organization's directory (Entra ID: object ID).",
+      "rattacher": "Link the identity",
+      "invitation": "Invitation",
+      "aideInvitation": "The person signs in with their organization account, then enters this code. A new invitation replaces the previous one.",
+      "codeEmis": "Code to send: {{code}} (valid until {{expiration}}). It will not be shown again.",
+      "inviter": "Issue an invitation"
     }
   },
   "integration": {
@@ -2138,6 +2167,29 @@
     "facturation": {
       "titre": "Tenant billing",
       "explication": "Prepare the tenants' pre-invoices each month from the plan pricing and the taxes entered; the accounting software then issues the official invoices."
+    },
+    "fournisseur": {
+      "titre": "Identity provider",
+      "explication": "This tenant's users sign in through this provider; the tenant is deduced from its issuer.",
+      "aucun": "No provider: this tenant's users cannot sign in.",
+      "emetteur": "Issuer",
+      "adresseCles": "Public keys address",
+      "clientId": "Client identifier",
+      "audience": "API audience",
+      "etendue": "API scope",
+      "revendicationSujet": "Subject claim",
+      "etat": "Status",
+      "actif": "Active",
+      "inactif": "Inactive",
+      "modifier": "Set the identity provider",
+      "titreModale": "Tenant identity provider",
+      "aideEmetteur": "Exact HTTPS address of the token issuer (Entra ID: https://login.microsoftonline.com/<directory>/v2.0).",
+      "aideCles": "Public HTTPS address of the signing keys (jwks_uri).",
+      "aideAudience": "“aud” value of tokens issued for the API (Entra ID: the API's client ID).",
+      "aideEtendue": "Scope requested at sign-in, e.g. api://<API>/acces_application.",
+      "oid": "oid — object ID (Entra ID)",
+      "sub": "sub — subject",
+      "enregistrer": "Save"
     }
   },
   "incident": {
@@ -2253,7 +2305,17 @@
       "bouton": "Sign in with the organization account",
       "retour": "Opening the session…",
       "refus": "Signing in with the organization account failed.",
-      "reessayer": "Back to sign-in"
+      "reessayer": "Back to sign-in",
+      "explicationFournisseur": "You will be taken to your organization's sign-in page, then brought back here.",
+      "indisponible": "Your organization's identity provider is not responding. Try again in a few minutes.",
+      "introuvable": "Organization not found: check the link you received from your administrator."
+    },
+    "compte": {
+      "titre": "No account in the application",
+      "explication": "Your organization recognized you, but no application account is linked to you: you have no access. Enter the invitation code you received from your administrator, or contact them.",
+      "code": "Invitation code",
+      "aideCode": "43 characters, valid for 72 hours and only once.",
+      "utiliser": "Use the invitation"
     }
   },
   "aide": {

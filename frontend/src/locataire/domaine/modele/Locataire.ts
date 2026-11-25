@@ -156,3 +156,14 @@ export interface Prefacture {
 
 /** Format d'export vers le logiciel comptable. */
 export type FormatPrefactures = "csv" | "xlsx";
+
+/** Fournisseur d'identité OIDC d'un tenant (MT-12 a, ADR 0036) : client public, aucun secret. */
+export interface FournisseurIdentiteTenant {
+  readonly emetteur: string;
+  readonly adresseCles: string;
+  readonly clientId: string;
+  readonly audience: string;
+  readonly etendue: string;
+  readonly revendicationSujet: string;
+  readonly estActif: boolean;
+}

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { NouveauRole, NouvelleAttribution, NouvelUtilisateur } from "../../domaine/modele/Acces";
+import type { Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur } from "../../domaine/modele/Acces";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useAccesGateway } from "./useAccesGateway";
 
@@ -36,4 +36,21 @@ export function useRetirerAttribution(utilisateur: string): UseMutationResult<vo
   const gateway = useAccesGateway();
   return useMutation({ mutationFn: (attribution: string) => gateway.retirerAttribution(utilisateur, attribution),
     onSuccess: useInvalidation() });
+}
+
+export function useRattacherIdentite(utilisateur: string): UseMutationResult<string, Error, string> {
+  const gateway = useAccesGateway();
+  return useMutation({ mutationFn: (sujetExterne: string) => gateway.rattacherIdentite(utilisateur, sujetExterne),
+    onSuccess: useInvalidation() });
+}
+
+export function useDetacherIdentite(utilisateur: string): UseMutationResult<void, Error, string> {
+  const gateway = useAccesGateway();
+  return useMutation({ mutationFn: (identite: string) => gateway.detacherIdentite(utilisateur, identite), onSuccess: useInvalidation() });
+}
+
+/** Le code rendu n'est conservé que par la mutation : jamais en cache ni dans l'URL. */
+export function useInviter(utilisateur: string): UseMutationResult<Invitation, Error, void> {
+  const gateway = useAccesGateway();
+  return useMutation({ mutationFn: () => gateway.inviter(utilisateur) });
 }

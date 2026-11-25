@@ -1,11 +1,19 @@
 package ca.vinaitsolution.pci.commun.infrastructure.config;
 
+import ca.vinaitsolution.pci.commun.application.port.FournisseursIdentite;
+import ca.vinaitsolution.pci.commun.application.port.RattachementIdentite;
 import ca.vinaitsolution.pci.commun.application.port.RegistreLocataires;
+import ca.vinaitsolution.pci.commun.infrastructure.proprietes.ProprietesEmetteurPlateforme;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.AccesReseauFournisseur;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurControle;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurFournisseurs;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurLocataireActif;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurSujet;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurAudience;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurExpiration;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurLocataire;
-import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurLocataireActif;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurPorteePlateforme;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ValidateurSujet;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -15,22 +23,26 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
 /**
- * Jetons du fournisseur d'identité (Entra ID, AD FS, OIDC) : signature vérifiée par les clés publiées, émetteur et tenant
- * contrôlés ; sujet lu dans la revendication configurée (ST-14 : {@code preferred_username} pour Keycloak). Un émetteur par tenant
- * est l'objet de MT-02 ; le squelette en accepte un seul, configuré.
+ * Jetons hors développement (MT-12 a, ADR 0036) : ceux du fournisseur de chaque tenant, inscrit par l'éditeur au registre, et ceux de
+ * l'émetteur de l'éditeur, qui n'ouvrent que la console plateforme. Signature, émetteur, audience et expiration toujours contrôlées.
  */
 @Configuration
 @Profile("!local & !test")
 public class ConfigurationJetonOidc {
 
     @Bean
-    JwtDecoder decodeurJeton(@Value("${pci.securite.jeton.emetteur}") String emetteur,
-                             @Value("${pci.securite.jeton.cles-publiques}") String clesPubliques,
-                             @Value("${pci.securite.jeton.revendication-sujet:sub}") String revendicationSujet,
+    JwtDecoder decodeurJeton(ProprietesEmetteurPlateforme plateforme, FournisseursIdentite fournisseurs, RattachementIdentite rattachement,
                              RegistreLocataires registre) {
-        NimbusJwtDecoder decodeur = NimbusJwtDecoder.withJwkSetUri(clesPubliques).build();
-        decodeur.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(emetteur),
-                new ValidateurSujet(revendicationSujet), new ValidateurLocataire(), new ValidateurLocataireActif(registre)));
-        return new DecodeurSujet(decodeur, revendicationSujet);
+        JwtDecoder tenants = new DecodeurFournisseurs(fournisseurs, rattachement, new AccesReseauFournisseur(false),
+                editeur(plateforme));
+        return new DecodeurControle(new DecodeurLocataireActif(tenants, registre));
+    }
+
+    private static JwtDecoder editeur(ProprietesEmetteurPlateforme plateforme) {
+        NimbusJwtDecoder decodeur = NimbusJwtDecoder.withJwkSetUri(plateforme.clesPubliques()).build();
+        decodeur.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(plateforme.emetteur()),
+                new ValidateurExpiration(), ValidateurAudience.obligatoire(plateforme.audience()),
+                new ValidateurSujet(plateforme.revendicationSujet()), new ValidateurPorteePlateforme(), new ValidateurLocataire()));
+        return new DecodeurSujet(decodeur, plateforme.revendicationSujet());
     }
 }

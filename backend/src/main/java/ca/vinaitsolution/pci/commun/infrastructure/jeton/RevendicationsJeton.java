@@ -14,6 +14,15 @@ public final class RevendicationsJeton {
     /** Préfixe des permissions de la console plateforme, jamais accordées à un jeton de tenant (et réciproquement). */
     public static final String PREFIXE_PLATEFORME = "plateforme.";
 
+    /** Émetteur du jeton, vérifié. */
+    public static final String EMETTEUR = "iss";
+
+    /** Identifiant externe de la personne, établi par {@code DecodeurFournisseurs} (ADR 0036) ; jamais repris d'un autre jeton. */
+    public static final String SUJET_EXTERNE = "pci_sujet_externe";
+
+    /** Sujet d'une personne authentifiée sans compte : l'espace, interdit dans un sujet, exclut toute confusion avec un compte. */
+    public static final String PREFIXE_NON_RATTACHE = "non rattache ";
+
     private RevendicationsJeton() {
     }
 }
