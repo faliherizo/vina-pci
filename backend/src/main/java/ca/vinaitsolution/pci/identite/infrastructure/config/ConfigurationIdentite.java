@@ -47,8 +47,8 @@ public class ConfigurationIdentite {
 
     @Bean
     AttribuerRoleValidator attribuerRoleValidator(UtilisateurRepository utilisateurs, RoleRepository roles,
-                                                  InstallationsDuTenant installations) {
-        return new AttribuerRoleValidator(utilisateurs, roles, installations);
+                                                  InstallationsDuTenant installations, RegistreLocataires registre) {
+        return new AttribuerRoleValidator(utilisateurs, roles, installations, registre);
     }
 
     @Bean
