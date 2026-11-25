@@ -1,8 +1,10 @@
 package ca.vinaitsolution.pci.identite.application;
 
+import ca.vinaitsolution.pci.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.pci.commun.application.vue.PermissionsEffectivesVue;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.identite.application.commande.AttribuerRoleCommande;
 import ca.vinaitsolution.pci.identite.application.commande.CreerRoleCommande;
@@ -20,6 +22,7 @@ import ca.vinaitsolution.pci.identite.application.validator.CreerRoleValidator;
 import ca.vinaitsolution.pci.identite.domaine.entite.Role;
 import ca.vinaitsolution.pci.identite.domaine.entite.Utilisateur;
 import ca.vinaitsolution.pci.identite.domaine.exception.AttributionIntrouvable;
+import ca.vinaitsolution.pci.identite.domaine.exception.AutoAttributionInterdite;
 import ca.vinaitsolution.pci.identite.domaine.exception.PlafondLicencesAtteint;
 import ca.vinaitsolution.pci.identite.domaine.exception.UtilisateurIntrouvable;
 import ca.vinaitsolution.pci.identite.domaine.valeur.AttributionId;
@@ -39,17 +42,30 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 /** Gestionnaires de l'administration des accès (MT-07) contre la doublure en mémoire. */
 class CommandesIdentiteTest {
 
+    private static final String INITIAL = "administrateur-initial";
+    private static final Acteur DEMANDEUR = new Acteur("administratrice");
     private static final UUID HULL = UUID.randomUUID();
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final IdentiteMemoire memoire = new IdentiteMemoire();
     private final CreerRoleGestionnaire creationRole = new CreerRoleGestionnaire(
             new CreerRoleValidator(() -> Set.of("patient.lire", "organisation.lire")), memoire, UUID::randomUUID);
+    private final RegistreLocataires registre = new RegistreLocataires() {
+        @Override
+        public boolean estActif(LocataireId tenant) {
+            return true;
+        }
+
+        @Override
+        public boolean estAdministrateurInitial(LocataireId tenant, String sujet) {
+            return INITIAL.equals(sujet);
+        }
+    };
     private Optional<Integer> plafond = Optional.empty();
     private final InscrireUtilisateurGestionnaire inscription = new InscrireUtilisateurGestionnaire(memoire, UUID::randomUUID,
             tenant -> plafond);
     private final ChangerEtatUtilisateurGestionnaire etat = new ChangerEtatUtilisateurGestionnaire(memoire, tenant -> plafond);
     private final AttribuerRoleGestionnaire attribution = new AttribuerRoleGestionnaire(
-            new AttribuerRoleValidator(memoire, memoire, (tenant, installation) -> installation.equals(HULL.toString())),
+            new AttribuerRoleValidator(memoire, memoire, (tenant, installation) -> installation.equals(HULL.toString()), registre),
             memoire, UUID::randomUUID);
     private final RetirerAttributionGestionnaire retrait = new RetirerAttributionGestionnaire(memoire);
 
@@ -184,7 +200,7 @@ class CommandesIdentiteTest {
         Role role = role();
 
         // Act
-        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, utilisateur.id(), role.id(),
+        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, DEMANDEUR, utilisateur.id(), role.id(),
                 Optional.of(HULL)));
 
         // Assert
@@ -193,9 +209,47 @@ class CommandesIdentiteTest {
     }
 
     @Test
+    void doitRefuserDeSAttribuerUnRole() {
+        // Arrange
+        Utilisateur utilisateur = utilisateur();
+        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, new Acteur(utilisateur.identite().sujet().valeur()),
+                utilisateur.id(), role().id(), Optional.empty());
+
+        // Act & Assert
+        assertThatExceptionOfType(AutoAttributionInterdite.class).isThrownBy(() -> attribution.traiter(commande));
+    }
+
+    @Test
+    void doitPermettreALAdministrateurInitialSeulDeSAttribuerUnRole() {
+        // Arrange
+        Utilisateur initial = IdentiteFabrique.utilisateur(locataire, INITIAL);
+        memoire.ajouter(initial);
+
+        // Act
+        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, new Acteur(INITIAL), initial.id(), role().id(),
+                Optional.empty()));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).isPresent();
+    }
+
+    @Test
+    void doitRefuserALAdministrateurInitialDeSAttribuerUnRoleQuandIlNEstPlusSeul() {
+        // Arrange
+        Utilisateur initial = IdentiteFabrique.utilisateur(locataire, INITIAL);
+        memoire.ajouter(initial);
+        utilisateur();
+        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, new Acteur(INITIAL), initial.id(), role().id(),
+                Optional.empty());
+
+        // Act & Assert
+        assertThatExceptionOfType(AutoAttributionInterdite.class).isThrownBy(() -> attribution.traiter(commande));
+    }
+
+    @Test
     void doitRefuserUneInstallationInconnueOuFermee() {
         // Arrange
-        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, utilisateur().id(), role().id(),
+        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, DEMANDEUR, utilisateur().id(), role().id(),
                 Optional.of(UUID.randomUUID()));
 
         // Act & Assert
@@ -207,7 +261,7 @@ class CommandesIdentiteTest {
     @Test
     void doitRefuserUnRoleInconnu() {
         // Arrange
-        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, utilisateur().id(),
+        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, DEMANDEUR, utilisateur().id(),
                 new RoleId(UUID.randomUUID()), Optional.empty());
 
         // Act & Assert
@@ -219,7 +273,7 @@ class CommandesIdentiteTest {
     @Test
     void doitRefuserUnUtilisateurInconnuPourLAttribution() {
         // Arrange
-        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, new UtilisateurId(UUID.randomUUID()),
+        AttribuerRoleCommande commande = new AttribuerRoleCommande(locataire, DEMANDEUR, new UtilisateurId(UUID.randomUUID()),
                 role().id(), Optional.empty());
 
         // Act & Assert
@@ -230,7 +284,7 @@ class CommandesIdentiteTest {
     void doitRetirerUneAttributionDeLUtilisateur() {
         // Arrange
         Utilisateur utilisateur = utilisateur();
-        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, utilisateur.id(), role().id(),
+        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, DEMANDEUR, utilisateur.id(), role().id(),
                 Optional.empty()));
 
         // Act
@@ -243,7 +297,7 @@ class CommandesIdentiteTest {
     @Test
     void doitRefuserDeRetirerLAttributionDUnAutreUtilisateur() {
         // Arrange
-        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, utilisateur().id(), role().id(),
+        AttributionId id = attribution.traiter(new AttribuerRoleCommande(locataire, DEMANDEUR, utilisateur().id(), role().id(),
                 Optional.empty()));
         RetirerAttributionCommande commande = new RetirerAttributionCommande(locataire,
                 new UtilisateurId(UUID.randomUUID()), id);

@@ -10,12 +10,12 @@ Légende : **E** test existant (familles 01 à 07, tir du 22 novembre) · **A** 
 
 | Catégorie | Existant | Ajouté | Non testable ici |
 |---|---|---|---|
-| A01 Contrôle d'accès défaillant (inclut la SSRF) | 02, 03 | 09 : chaque permission est nécessaire (route × permission), portée par installation, auto-attribution (E-01), contournements d'URL et de méthode ; 10 : BOLA sur décès, rapports et sous-ressources du patient (E-10) ; 08 : SSRF par `jku`, `x5u`, `iss` | Portée par installation avec des séjours réels : le tenant voisin n'en a pas, le résultat vide est donc une preuve faible ; couvert par les tests d'intégration du dépôt |
+| A01 Contrôle d'accès défaillant (inclut la SSRF) | 02, 03 | 09 : chaque permission est nécessaire (route × permission), portée par installation, auto-attribution refusée (ADR 0037), contournements d'URL et de méthode ; 10 : BOLA sur décès, rapports et sous-ressources du patient (E-10) ; 08 : SSRF par `jku`, `x5u`, `iss` | Portée par installation avec des séjours réels : le tenant voisin n'en a pas, le résultat vide est donc une preuve faible ; couvert par les tests d'intégration du dépôt |
 | A02 Mauvaise configuration | 05 | 12 : CORS par origines proches, négociation, `/error` (E-13), relais nginx (E-14, E-15), traversées, corps YAML (E-18) | HSTS et TLS : la pile locale est en HTTP ; profil de production absent |
 | A03 Chaîne d'approvisionnement | Trivy (`npm run trivy`) | Veille des versions (§ 4) | Trivy non rejoué ce jour (cadence de nuit) ; provenance et signature des images : hors dépôt |
 | A04 Défaillances cryptographiques | 03 (démasquage) | 08 (algorithmes et signatures de jeton) | Chiffrement AES-GCM et clés : non observables par l'API ; tests unitaires du dépôt. TLS : hébergeur |
 | A05 Injection | 04 | 11 (XSS, formules d'export) ; 12 (JSON, YAML, en-têtes, caractères spéciaux) ; 06 (HL7) ; 04 attaque désormais les paramètres liés (`demande`, `filtres`…) | Exécution d'une XSS dans un navigateur : aucun navigateur dans cette suite, relève des E2E |
-| A06 Conception non sécurisée | 07 | 08 (révocation) ; 09 (séparation des pouvoirs, E-01) ; 10 (bornes du rapport) | — |
+| A06 Conception non sécurisée | 07 | 08 (révocation) ; 09 (séparation des pouvoirs) ; 10 (bornes du rapport) | — |
 | A07 Authentification | 01 | 08 : algorithmes, revendications hostiles, confusion de portée, `aud` (E-05), `exp` (E-06), transport, révocation, tenant suspendu | Force brute, inactivité, MFA, PKCE : Keycloak, arrêté dans la pile éprouvée |
 | A08 Intégrité des logiciels et des données | 04 | 12 (aucune désérialisation de type, YAML piégé) | Intégrité du journal (chaînage) : tests du dépôt, lecture `audit/configuration/verification` seulement |
 | A09 Journalisation et alertes | — | 12 (corrélation jamais reprise si hostile) | Contenu du journal et détection d'accès anormal : lecture des journaux hors de portée d'une suite boîte noire ; tests du dépôt (ST-12) |

@@ -230,7 +230,7 @@
             "description" : "OK"
           }
         },
-        "tags" : [ "attribution-controller" ]
+        "tags" : [ "retrait-attribution-controller" ]
       }
     },
     "/api/v1/acces/utilisateurs/{id}/desactivation" : {
