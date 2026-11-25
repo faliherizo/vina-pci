@@ -11,6 +11,10 @@
 
 ## 1. Verdict
 
+> Les sections 1 à 7 décrivent le tir du **22 novembre 2026**. Le tir enrichi du **24 novembre 2026** (§ 8) a trouvé **18 écarts ouverts**
+> (E-01 à E-18) et cinq constats de version (V-1 à V-5) : le verdict ci-dessous ne vaut plus pour la version courante tant qu'ils ne sont pas traités.
+> Couverture par catégorie : [matrice](matrice-couverture-tests-penetration.md).
+
 **Chaque route de l'API et chaque page du client a été attaquée ; aucune vulnérabilité exploitable ne subsiste au tir final.**
 
 | Contrôle | Portée | Résultat final |
@@ -197,3 +201,75 @@ npm run trivy       # rapports/trivy/{pci-api,pci-web-demo}.{json,txt}
 
 Les sorties brutes ne sont pas versionnées (`pentest/.gitignore`) ; ce rapport en est la synthèse. À rejouer à chaque version livrée.
 La suite lit l'OpenAPI : une nouvelle route est attaquée dès le tir suivant.
+
+## 8. Tir enrichi du 24 novembre 2026
+
+### 8.1 Cible et conditions
+
+- Pile locale déjà en marche, **ni reconstruite ni relancée** : images `pci-api:local` du 24 novembre 23 h 07 UTC et `pci-web-demo:local`,
+  base `pci_e2e`, profil `local`. L'image précède la fusion `6593395` de `develop`, mais son contrat OpenAPI est **identique** à celui
+  du dépôt (186 opérations, schémas compris) : ST-21 et ST-22 sont bien éprouvées.
+- Keycloak (`pci-identite-oidc`) était arrêté. Tir final : 25 novembre 2026, 03 h 54 UTC, 63 s, Node 22.22.0, essais en séquence.
+
+### 8.2 Résultats réellement obtenus
+
+| Famille | Réussis | Échoués | Écarts connus |
+|---|---:|---:|---:|
+| 01 — Authentification | 1 656 | 0 | 0 |
+| 02 — Autorisation | 548 | 0 | 0 |
+| 03 — Isolation des tenants | 16 | 0 | 0 |
+| 04 — Injections | 1 172 | 0 | 0 |
+| 05 — Configuration | 38 | 0 | 0 |
+| 06 — Port MLLP (6 essais devenus 21) | 21 | 0 | 0 |
+| 07 — Limites (sans l'essai de 200 requêtes concurrentes) | 118 | 0 | 0 |
+| 08 — Jetons (nouvelle) | 52 | 0 | 5 |
+| 09 — Élévation de privilèges (nouvelle) | 329 | 0 | 1 |
+| 10 — Routes récentes (nouvelle) | 31 | 0 | 5 |
+| 11 — XSS, redirection, formules (nouvelle) | 48 | 0 | 3 |
+| 12 — Protocole et cas limites (nouvelle) | 221 | 0 | 41 |
+| **Total : 4 305 essais** | **4 250** | **0** | **55** |
+
+Un « écart connu » est un essai **qui échoue** : son assertion est intacte, il est marqué `todo` (`pentest/src/ecarts.ts`) et compté à
+part. 751 essais ajoutés (15 en 06, 736 en 08 à 12). La famille 04 attaque aussi, désormais, les vrais paramètres des routes à objet
+lié (`evenements/rapport`, `readmissions`, `parcours/sejours`), que l'inventaire précédent manquait.
+
+**Non exécuté** : ZAP et Trivy (cadence de nuit) ; 200 lectures concurrentes ; essais contre Keycloak en marche ; E2E,
+`./mvnw verify`, navigateur réel ; profil de production.
+
+### 8.3 Écarts ouverts
+
+Aucune fuite de données entre tenants n'a été observée, et aucun accès n'a été obtenu sans jeton valide.
+
+| # | Gravité | Constat et preuve | Correctif proposé |
+|---|---|---|---|
+| E-01 | Moyenne | Un utilisateur qui n'a que `identite.administrer` et `identite.lire` s'attribue un rôle portant `patient.identifiant.demasquer` : `POST /acces/utilisateurs/{soi}/attributions` → **201**. Ni `CreerRoleValidator` ni `AttribuerRoleValidator` ne regardent l'acteur. | Refuser l'auto-attribution ; n'autoriser que des permissions détenues, ou double approbation ; ADR (complète 0007). À arbitrer : l'administrateur des accès est un rôle de confiance, journalisé. |
+| E-05 | Moyenne | Jeton signé destiné à une autre application (`aud: autre-application`) → **200**. Les validateurs de `ConfigurationJetonOidc` (production) ne vérifient pas non plus l'audience ; un jeton d'un autre client du même royaume, muni de `locataire`, serait accepté (lu dans le code, non joué en production). | `JwtClaimValidator` sur `aud`, audience configurée obligatoire. |
+| E-03 | Moyenne | Jeton forgé sans clé, `iss` du fournisseur, clés injoignables → **500** (et pile d'erreurs au journal) au lieu d'un refus. Tout anonyme peut le répéter tant que Keycloak est arrêté ; le décodeur de production suit le même chemin (lu dans le code). | Traduire `AuthenticationServiceException` (401 ou 503 RFC 9457), cache de clés et délai d'appel bornés. |
+| E-14 | Moyenne | nginx relaie **tout** `/oidc/` : `/oidc/admin/`, royaume `master`, `/oidc/metrics` (502 : relais tenté, Keycloak arrêté). Le gabarit est celui de l'image de production. La console d'administration elle-même n'a pas pu être atteinte. | Liste blanche : `/oidc/realms/<royaume>/` et `/oidc/resources/` ; le reste 404. |
+| E-06 | Faible | Jeton signé sans `exp` → **200** : jamais périmé. Exige un fournisseur mal configuré. | Exiger `exp` et borner la durée. |
+| E-02 | Faible | Jeton JWE fabriqué sans clé → **500** : `DecodeurParEmetteur.emetteur` (NPE, `getJWTClaimsSet()` nul). Profils `local` et `test` seulement. | Traiter la charge nulle comme un jeton illisible. |
+| E-04 | Faible | Jeton signé dont le sujet contient un caractère nul → **500** (PostgreSQL). | Restreindre le sujet au format de `SujetUtilisateur` dans `ValidateurSujet`. |
+| E-07 | Faible | `page=2147483647` → **500** sur 21 listes : `Pagination` calcule `(page - 1) * taille` en `int`, le décalage devient négatif. | Décalage en `long`, page bornée (400). |
+| E-08 | Faible | Date `±999999999` bien formée → **500** sur 6 lectures (audit, dénominateurs, mortalité, réadmissions, séjours) et à la déclaration d'un décès. | Bornes de date plausibles à la frontière. |
+| E-09 | Faible | `[null]` dans un tableau du corps → **500** sur 5 `POST` (patients, suivis de contacts, laboratoire, versions de définition, règles de workflow). | Refuser les éléments nuls à la désérialisation (Jackson, comme C-2). |
+| E-17 | Faible | Date de naissance `-999999999-01-01` acceptée (**201**) et enregistrée `-infinity`. Intégrité. | Borner la date de naissance. |
+| E-10 | Faible | Sous-ressources d'un patient d'un autre tenant (`deces`, `portages`, `expositions`, `resultats`) → **200 vide** au lieu de 404. Aucune donnée. Même défaut que C-5. | Vérifier l'existence du patient avant la lecture. |
+| E-11 | Faible | Archive de portabilité : `=pentest-formule()` sort sans neutralisation (`identite.utilisateur.csv`), contrairement aux autres exports. Par ailleurs, ceux-ci ne neutralisent pas la tabulation ni le retour en tête (lu dans le code ; un prénom `\t=1+1` est accepté). | Arbitrer fidélité ou neutralisation (archive de réimport), au moins l'annoncer au manifeste ; ajouter `\t`, `\r` aux préfixes. |
+| E-16 | Faible | `retourApresConnexion("/\t/attaquant")` rend une adresse qui se résout vers un autre hôte (navigateurs : tabulation ignorée). Règle prouvée, exploitation en navigateur **non vérifiée**. | Refuser les caractères de contrôle, ou comparer l'origine de l'URL résolue. |
+| E-18 | Faible | Corps `application/yaml` accepté (**201**) et rendu YAML : convertisseur apporté par springdoc. YAML piégé refusé (3 essais). Surface inutile. | Limiter les convertisseurs à JSON. |
+| E-15 | Faible | Erreurs du relais `/oidc/` sans CSP. | Inclure l'extrait d'en-têtes sur les réponses d'erreur propres à nginx. |
+| E-13 | Information | `GET /error` public → 500 (`status: 999`), hors RFC 9457 ; aucune fuite. | Fermer la route en accès direct. |
+| E-12 | Information | OpenAPI : deux records `Demande` partagent un schéma ; les paramètres publiés de `evenements/rapport` sont faux. | Renommer les records. |
+
+Constats de version V-1 à V-5 (nginx et Tomcat **élevés**, Keycloak à confirmer) : [matrice § 4](matrice-couverture-tests-penetration.md#4-veille-des-versions-réellement-utilisées).
+
+### 8.4 Traces laissées dans la base d'essai
+
+Tenant voisin : rôles `pt-sauf-*` et `pentest-*`, utilisateurs `pentest-*` et `=pentest-formule()` sans attribution, deux installations
+`PENTEST-A/B` (codes fixes, réutilisés) ; quelques patients fictifs par tir, dont certains à la date `-infinity` (E-17). Organisation de
+démonstration : patients fictifs, décès déclaré puis retiré. Plateforme : tenant `pentest-jetable`, laissé **suspendu**.
+
+### Rejeu du 25 novembre 2026 (pile reconstruite avec ST-23, base neuve)
+
+4 335 essais (les routes `/api/v1/evenements/alertes` sont classées `evenement.administrer`) : 4 280 réussis, 0 échec bloquant,
+55 écarts connus, 0 ignoré. Le code de sortie 0 ne signifie donc pas « sans vulnérabilité ». Keycloak arrêté, ZAP et Trivy non exécutés.
