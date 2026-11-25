@@ -1,0 +1,22 @@
+{
+  "_description": "ST-22 (A.4.6, A.4.8 ; ADR 0034) — décès déclaré dans la fiche, rapport de mortalité filtré par installation. Programme de ST-02 ; installation fixe pour la fiche, installation unique par tir pour le rapport (totaux isolés) ; cause unique par tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": { "code": "E2E-MORT", "nom": "Hôpital E2E (mortalité)" },
+  "installationRapport": { "gabaritCode": "MRT######", "nom": "Hôpital E2E (rapport de mortalité)" },
+  "patient": {
+    "cas": "patient décédé (ST-22)",
+    "gabaritNom": "Defunt",
+    "prenom": "Armand",
+    "dateNaissance": "1938-04-02",
+    "identifiants": [ { "codeType": "NAM", "libelle": "Numéro d'assurance maladie", "gabaritValeur": "DEFU########", "visibles": 3 } ]
+  },
+  "deces": {
+    "date": "2026-10-20",
+    "gabaritCause": "Choc septique ######",
+    "imputabilite": "ATTRIBUABLE",
+    "libelleImputabilite": "Attribuable à l'infection"
+  },
+  "debutCas": "2026-10-05",
+  "periode": { "debut": "2026-10-01", "fin": "2026-10-31" },
+  "attendus": { "totaux": { "deces": "1", "associes": "0", "attribuables": "1" } }
+}

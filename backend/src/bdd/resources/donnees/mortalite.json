@@ -1,0 +1,8 @@
+{
+  "_description": "Décès du patient et rapport de mortalité (ST-22 ; grille A.4.6, A.4.8 ; ADR 0034). Le patient du jeu des indicateurs décède à Hull le 25 mars 2026 : ses cas débutés du 23 février au 25 mars (5 sur 6) sont les diagnostics du décès.",
+  "deces": {
+    "date": "2026-03-25",
+    "cause": "Choc septique",
+    "imputabilite": "ATTRIBUABLE"
+  }
+}

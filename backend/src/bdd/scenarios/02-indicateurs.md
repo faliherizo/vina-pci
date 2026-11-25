@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| A.1.2.7, A.1.3, A.1.5, A.1.7.1, A.1.7.3, A.1.7.2, A.1.8, A.4.1, A.4.4, A.4.5, A.4.7, A.4.9, A.4.12, A.4.13, A.7.3, A.7.4 ; B.1.2, B.1.8, B.2.1 à B.2.4, B.12.1 ; EF-007, EF-008, EF-009 ; ENF-022 | [`indicateurs.json`](../resources/donnees/indicateurs.json), [`evenements.json`](../resources/donnees/evenements.json), [`interventions.json`](../resources/donnees/interventions.json) | `EtapesIndicateurs`, `EtapesRapportEvenements`, `EtapesInterventions`, `EtapesCommunes` |
+| A.1.2.7, A.1.3, A.1.5, A.1.7.1, A.1.7.3, A.1.7.2, A.1.8, A.4.1, A.4.4, A.4.5, A.4.6, A.4.7, A.4.8, A.4.9, A.4.12, A.4.13, A.7.3, A.7.4 ; B.1.2, B.1.8, B.2.1 à B.2.4, B.12.1 ; EF-007, EF-008, EF-009 ; ENF-022 | [`indicateurs.json`](../resources/donnees/indicateurs.json), [`evenements.json`](../resources/donnees/evenements.json), [`interventions.json`](../resources/donnees/interventions.json), [`mortalite.json`](../resources/donnees/mortalite.json) | `EtapesIndicateurs`, `EtapesRapportEvenements`, `EtapesInterventions`, `EtapesMortalite`, `EtapesCommunes` |
 
 **Ce que le client attend.** Des rapports à jour : taux d'incidence par 1 000 ou 10 000 jours-présence, révisables par le tenant,
 ventilés par installation, médecin, spécialité et période financière ; des courbes épidémiologiques comparables ; des exports
@@ -141,3 +141,24 @@ l'organisation définit un formulaire d'événement (MT-06 b) dont un champ de l
     Alors la réponse est refusée avec le code « evenement.rapport.periode-invalide »
 ```
 
+## Mortalité liée aux infections (A.4.6, A.4.8 ; ST-22, ADR 0034)
+
+Le patient du jeu décède à Hull le 25 mars 2026. Ses cas débutés dans les 30 jours précédents (du 23 février au 25 mars) sont les
+diagnostics du décès : cinq des six cas du jeu, le cas ERV du 27 mars étant postérieur.
+
+```gherkin
+  Scénario: Le rapport de mortalité montre la cause, l'imputabilité et les cas des 30 jours précédant le décès
+    Étant donné le décès du patient du jeu déclaré par la conseillère à Hull
+    Quand « gestionnaire » consulte « /api/v1/mortalite/rapport?debut=2026-03-01&fin=2026-03-31 »
+    Alors la réponse a le statut 200
+    Et le champ « $.totaux.deces » vaut « 1 »
+    Et le champ « $.totaux.attribuables » vaut « 1 »
+    Et le champ « $.lignes.elements[0].deces.cause » vaut « Choc septique »
+    Et le champ « $.lignes.elements[0].diagnostics » compte 5 éléments
+
+  Scénario: Un second décès du même patient est refusé
+    Étant donné le décès du patient du jeu déclaré par la conseillère à Hull
+    Quand la conseillère déclare de nouveau le décès du patient du jeu
+    Alors la réponse a le statut 409
+    Et la réponse est refusée avec le code « mortalite.deces-deja-declare »
+```

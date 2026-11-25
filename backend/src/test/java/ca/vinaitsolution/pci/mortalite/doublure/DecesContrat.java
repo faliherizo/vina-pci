@@ -1,0 +1,89 @@
+package ca.vinaitsolution.pci.mortalite.doublure;
+
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.mortalite.application.port.RegistreDeces;
+import ca.vinaitsolution.pci.mortalite.application.vue.DecesVue;
+import ca.vinaitsolution.pci.mortalite.application.vue.PeriodeDecesVue;
+import ca.vinaitsolution.pci.mortalite.domaine.entite.Deces;
+import ca.vinaitsolution.pci.mortalite.domaine.port.DecesRepository;
+import ca.vinaitsolution.pci.mortalite.domaine.valeur.PatientRef;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Contrat du dépôt et du registre des décès (ST-22), exécuté contre la doublure et contre PostgreSQL (LSP, ADR 0009). */
+public interface DecesContrat {
+
+    LocalDate OCTOBRE = LocalDate.parse("2026-10-01");
+
+    DecesRepository depot();
+
+    RegistreDeces registre();
+
+    @Test
+    default void doitRelireUnDecesRetireDansSonTenantSeulement() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Deces deces = MortaliteFabrique.deces(locataire, UUID.randomUUID(), UUID.randomUUID(), OCTOBRE);
+        depot().ajouter(deces);
+        deces.retirer(MortaliteFabrique.CONSEILLERE);
+
+        // Act
+        depot().mettreAJour(deces);
+
+        // Assert
+        assertThat(depot().charger(locataire, deces.id())).get().usingRecursiveComparison().isEqualTo(deces);
+        assertThat(depot().charger(new LocataireId(UUID.randomUUID()), deces.id())).isEmpty();
+        assertThat(depot().actif(locataire, deces.patient())).isEmpty();
+        assertThat(registre().decesActif(locataire, deces.patient())).isEmpty();
+    }
+
+    @Test
+    default void doitRendreLeDecesActifDuPatient() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID patient = UUID.randomUUID();
+        Deces deces = MortaliteFabrique.deces(locataire, patient, UUID.randomUUID(), OCTOBRE);
+        depot().ajouter(deces);
+
+        // Act
+        Optional<DecesVue> lu = registre().decesActif(locataire, new PatientRef(patient));
+
+        // Assert
+        assertThat(lu).get().extracting(DecesVue::id, vue -> vue.constat().cause(), vue -> vue.constat().imputabilite(),
+                vue -> vue.declaration().auteur()).containsExactly(deces.id().valeur(), "Choc septique", "ATTRIBUABLE", "conseillere-1");
+        assertThat(depot().actif(locataire, new PatientRef(patient))).get().usingRecursiveComparison().isEqualTo(deces);
+        assertThat(registre().decesActif(new LocataireId(UUID.randomUUID()), new PatientRef(patient))).isEmpty();
+    }
+
+    @Test
+    default void doitRendreLesDecesDeLaPeriodeLesPlusRecentsDAbordDansLesInstallations() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID hull = UUID.randomUUID();
+        Deces premier = MortaliteFabrique.deces(locataire, UUID.randomUUID(), hull, OCTOBRE);
+        Deces dernier = MortaliteFabrique.deces(locataire, UUID.randomUUID(), hull, LocalDate.parse("2026-10-31"));
+        Deces ailleurs = MortaliteFabrique.deces(locataire, UUID.randomUUID(), UUID.randomUUID(), LocalDate.parse("2026-10-15"));
+        Deces retire = MortaliteFabrique.deces(locataire, UUID.randomUUID(), hull, LocalDate.parse("2026-10-20"));
+        retire.retirer(MortaliteFabrique.CONSEILLERE);
+        List.of(premier, dernier, ailleurs, retire, MortaliteFabrique.deces(locataire, UUID.randomUUID(), hull, LocalDate.parse("2026-11-01")))
+                .forEach(depot()::ajouter);
+        PeriodeDecesVue octobre = new PeriodeDecesVue(OCTOBRE, LocalDate.parse("2026-10-31"), Optional.empty());
+
+        // Act
+        List<DecesVue> tous = registre().periode(locataire, octobre, 10);
+
+        // Assert
+        assertThat(tous).extracting(DecesVue::id).containsExactly(dernier.id().valeur(), ailleurs.id().valeur(), premier.id().valeur());
+        assertThat(registre().periode(locataire, new PeriodeDecesVue(OCTOBRE, LocalDate.parse("2026-10-31"), Optional.of(Set.of(hull))), 1))
+                .extracting(DecesVue::id).containsExactly(dernier.id().valeur());
+        assertThat(registre().periode(locataire, new PeriodeDecesVue(OCTOBRE, LocalDate.parse("2026-10-31"), Optional.of(Set.of())), 10))
+                .isEmpty();
+    }
+}

@@ -197,3 +197,11 @@ INSERT INTO identite.permission_role (locataire_id, role_id, permission)
 SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'retention.archives.lire'
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
 --rollback DELETE FROM identite.permission_role WHERE permission = 'retention.archives.lire';
+
+--changeset pci:identite:volume-023-mortalite context:volume
+-- ST-22 : le rôle d'administration fictif déclare les décès et consulte le rapport de mortalité.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
+CROSS JOIN (VALUES ('mortalite.lire'), ('mortalite.declarer')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE permission LIKE 'mortalite.%';

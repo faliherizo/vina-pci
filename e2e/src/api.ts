@@ -378,6 +378,12 @@ export function declarerIntervention(api: APIRequestContext, tenant: string, pat
   return creer(api, tenant, `/api/v1/patients/${patient}/expositions`, intervention);
 }
 
+/** Décès déclaré par l'API (Arrange, ST-22). */
+export function declarerDeces(api: APIRequestContext, tenant: string, patient: string,
+  deces: { readonly installationId: string; readonly date: string; readonly cause: string; readonly imputabilite: string }): Promise<string> {
+  return creer(api, tenant, `/api/v1/patients/${patient}/deces`, deces);
+}
+
 /** Catalogue des types d'exposition désigné et modes de dénombrement (Arrange, ST-03 bis et ST-21 : mêmes valeurs à chaque tir). */
 export async function parametrerExpositions(api: APIRequestContext, tenant: string,
   parametres: { readonly catalogue: string; readonly modes: readonly { readonly typeId: string; readonly mode: string }[] }): Promise<void> {

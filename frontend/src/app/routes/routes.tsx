@@ -50,6 +50,8 @@ import { PageRegistreCas } from "../../surveillance/ui/page/PageRegistreCas";
 import { PageSurveillance } from "../../surveillance/ui/page/PageSurveillance";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
+import { PageDecesPatient } from "../../mortalite/ui/page/PageDecesPatient";
+import { PageRapportMortalite } from "../../mortalite/ui/page/PageRapportMortalite";
 import { PageRapportEvenements } from "../../evenement/ui/page/PageRapportEvenements";
 import { PageReadmissions } from "../../parcours/ui/page/PageReadmissions";
 import { PageSejours } from "../../parcours/ui/page/PageSejours";
@@ -88,7 +90,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/transmissions", libelle: "transmissions", permission: "transmission.administrer" },
     { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
   { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports", permission: "analytique.lire" }, { chemin: "/analytique/exports", libelle: "exports", permission: "analytique.lire" },
-    { chemin: "/analytique/evenements", libelle: "rapportEvenements", permission: "evenement.lire" }] },
+    { chemin: "/analytique/evenements", libelle: "rapportEvenements", permission: "evenement.lire" },
+    { chemin: "/analytique/mortalite", libelle: "rapportMortalite", permission: "mortalite.lire" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
     { chemin: "/administration/patients", libelle: "parametresPatients", permission: "patient.lire" }, { chemin: "/administration/precautions", libelle: "precautions", permission: "precaution.lire" },
@@ -195,6 +198,11 @@ function Gabarit() {
   );
 }
 
+/** Section « Décès » de la fiche (ST-22) : déclaration et retrait proposés selon la permission `mortalite.declarer`. */
+function SectionDeces() {
+  return <PageDecesPatient peutDeclarer={usePermissions()?.has("mortalite.declarer") === true} />;
+}
+
 const reperes = (groupe: string, vue: string, aide?: string): Reperes => (aide === undefined ? { groupe, vue } : { groupe, vue, aide });
 
 /** Aide de l'écran courant (MT-11, règle 1) : la clé vient des repères de la route affichée. */
@@ -234,7 +242,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <Accueil />, handle: reperes("ensemble", "tableauDeBord") },
       { path: "/patients", element: <PageRecherchePatients />, handle: reperes("patients", "patients") },
-      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><PageEvenementsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients", "patientsFiche") },
+      { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><SectionDeces /><PageEvenementsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients", "patientsFiche") },
       { path: "/patients/:id/contacts", element: <PageContactsPatient />, handle: reperes("patients", "patients", "patientsContacts") },
       { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
       { path: "/parcours/sejours", element: <PageSejours />, handle: reperes("patients", "sejours") },
@@ -258,6 +266,7 @@ export const routes: RouteObject[] = [
       { path: "/analytique/rapports", element: <PageRapports />, handle: reperes("analytique", "rapports") },
       { path: "/analytique/exports", element: <PageExports />, handle: reperes("analytique", "exports") },
       { path: "/analytique/evenements", element: <PageRapportEvenements />, handle: reperes("analytique", "rapportEvenements") },
+      { path: "/analytique/mortalite", element: <PageRapportMortalite />, handle: reperes("analytique", "rapportMortalite") },
       { path: "/administration/indicateurs", element: <PageIndicateurs />, handle: reperes("configuration", "indicateurs") },
       { path: "/administration/calendrier-financier", element: <PageCalendrierFinancier />, handle: reperes("configuration", "calendrierFinancier") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
