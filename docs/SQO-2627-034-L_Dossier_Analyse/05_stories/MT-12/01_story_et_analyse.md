@@ -59,3 +59,16 @@ production ; elle est **non exécutée**.
 | H-1 | Comptes créés par l'administrateur du tenant ; provisionnement SCIM hors portée. |
 | H-2 | Un fournisseur par tenant. |
 | H-3 | Le nom d'une organisation cliente n'est pas public par défaut (règle 7). |
+
+## Livraison MT-12 a (25 novembre 2026, branche `feature/mt12-choix-tenant-entra`)
+| Élément | Livré |
+|---|---|
+| Console de l'éditeur | `GET|POST /api/v1/plateforme/locataires/{id}/fournisseur-identite` ; section et modale UI-74 |
+| Connexion | `GET /api/v1/connexion/organisations/{code}` (public, débit limité) ; `/connexion?organisation=<code>` ; PKCE, nonce, étendue d'API |
+| Compte exigé | `GET /api/v1/connexion/compte` ; écran « Aucun compte dans l'application » (CA-4) |
+| Rattachement (CA-8) | `GET|POST /api/v1/acces/utilisateurs/{id}/identites`, `…/identites/{identiteId}/retrait`, `POST …/invitation` ; `POST /api/v1/connexion/invitation` ; modale UI-73 |
+| Validation des jetons | `DecodeurFournisseurs` (CA-1 à CA-3) ; écarts E-02 à E-06 corrigés côté serveur |
+| Client Web | CSP `connect-src` par `PCI_CSP_CONNEXION` ; relais `/oidc/` restreint (E-14) ; erreurs du relais avec CSP (E-15) |
+| Essais | unitaires, contrat de port (doublure et PostgreSQL), intégration RS256 avec un fournisseur d'essai, E2E `mt12a-fournisseur-identite` contre le bac à sable |
+
+**Non exécuté** : recette dans un vrai répertoire Entra ID ; suite E2E complète, PIT, Stryker (cadence de nuit).

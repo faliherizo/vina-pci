@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1108" y="8" width="140" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1150" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PLATEFORME</text>
+<rect x="12" y="114" width="232" height="30" rx="6" fill="#24476e" stroke="#24476e"/>
+<rect x="12" y="114" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="134" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Tenants</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Console de la plateforme › Tenants › CISSS de l'Outaouais</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">CISSS de l'Outaouais</text>
+<text x="288" y="176" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Fournisseur d'identité</text>
+<text x="288" y="200" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Les utilisateurs de ce tenant se connectent par ce fournisseur ; le tenant est déduit de son émetteur.</text>
+<text x="288" y="232" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Émetteur</text>
+<text x="520" y="232" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">https://login.microsoftonline.com/11111111-aaaa-…/v2.0</text>
+<text x="288" y="260" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Identifiant du client</text>
+<text x="520" y="260" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">22222222-aaaa-…</text>
+<text x="288" y="288" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Audience de l'API</text>
+<text x="520" y="288" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">33333333-aaaa-…</text>
+<text x="288" y="316" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Étendue de l'API</text>
+<text x="520" y="316" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">api://33333333-aaaa-…/acces_application</text>
+<text x="288" y="344" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Revendication du sujet</text>
+<text x="520" y="344" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">oid</text>
+<text x="288" y="372" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">État</text>
+<text x="520" y="372" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Actif</text>
+<rect x="288" y="400" width="280" height="44" rx="6" fill="#ffffff" stroke="#24476e"/>
+<text x="306" y="427" fill="#24476e" font-size="14" font-family="Arial" font-weight="700">Définir le fournisseur d'identité</text>
+<rect x="256" y="60" width="1184" height="840" fill="#000000" opacity="0.15"/>
+<rect x="760" y="150" width="640" height="700" rx="8" fill="#ffffff" stroke="#10243a"/>
+<text x="784" y="190" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Fournisseur d'identité du tenant</text>
+<text x="784" y="226" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Émetteur</text>
+<text x="784" y="244" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Adresse HTTPS exacte de l'émetteur des jetons.</text>
+<rect x="784" y="252" width="590" height="36" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="794" y="275" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">https://login.microsoftonline.com/…/v2.0</text>
+<text x="784" y="300" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Adresse des clés publiques</text>
+<rect x="784" y="308" width="590" height="36" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="794" y="331" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">https://login.microsoftonline.com/…/discovery/v2.0/keys</text>
+<text x="784" y="356" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Identifiant du client</text>
+<rect x="784" y="364" width="590" height="36" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="794" y="387" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">22222222-aaaa-…</text>
+<text x="784" y="412" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Audience de l'API</text>
+<rect x="784" y="420" width="590" height="36" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="794" y="443" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">33333333-aaaa-…</text>
+<text x="784" y="468" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Étendue de l'API</text>
+<rect x="784" y="476" width="590" height="36" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="794" y="499" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">api://…/acces_application</text>
+<text x="784" y="524" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Revendication du sujet</text>
+<rect x="784" y="532" width="590" height="36" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="794" y="555" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">oid — identifiant d'objet (Entra ID)   ▾</text>
+<rect x="784" y="580" width="24" height="24" rx="4" fill="#24476e" stroke="#5b6b7d"/>
+<text x="789" y="598" fill="#ffffff" font-size="16" font-family="Arial" font-weight="700">✓</text>
+<text x="818" y="598" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Actif</text>
+<rect x="784" y="620" width="150" height="44" rx="6" fill="#24476e" stroke="#24476e"/>
+<text x="808" y="647" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Enregistrer</text>
+<rect x="950" y="620" width="120" height="44" rx="6" fill="#ffffff" stroke="#24476e"/>
+<text x="980" y="647" fill="#24476e" font-size="14" font-family="Arial" font-weight="700">Annuler</text>
+</svg>

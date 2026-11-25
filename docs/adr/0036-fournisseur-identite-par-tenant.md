@@ -32,6 +32,26 @@ Redis) :
   personne la rattache par une **invitation** à usage unique et à durée limitée ;
 - un compte désactivé dans l'application est refusé même si le fournisseur l'authentifie.
 
+## Mise en œuvre (MT-12 a, 25 novembre 2026)
+- Le fournisseur est une colonne JSONB `fournisseur_identite` du registre des tenants (seule table de la portée plateforme, ADR 0011) ;
+  index unique sur l'émetteur. La lecture par émetteur précède l'authentification : elle ne rend que des données de l'éditeur.
+- `DecodeurFournisseurs` choisit le fournisseur **actif** par l'émetteur annoncé, vérifie signature (RS256), émetteur, audience,
+  expiration et format du sujet, puis **reconstruit** le jeton : tenant, émetteur, sujet externe et sujet du compte rattaché ; aucune
+  autre revendication du fournisseur n'est gardée (`portee`, `permissions`, groupes).
+- Sans compte rattaché, le sujet devient « non rattache <sujet externe> » : l'espace, interdit dans un sujet inscrit, exclut toute
+  confusion ; la personne n'a aucune permission, mais peut lire `GET /connexion/compte` et accepter une invitation.
+- Démarrage d'un tenant : le sujet externe désigné par l'éditeur comme administrateur initial (MT-01) vaut rattachement chez l'émetteur
+  propre à ce tenant ; il ne reçoit que l'administration des accès.
+- Clés : cache de 5 minutes, relecture sur `kid` inconnu au plus toutes les 30 secondes, 2 s de connexion et 3 s de lecture, 64 Kio,
+  aucune redirection, HTTPS et adresse publique résolue à l'appel (réseau interne admis en profil local seulement). Clés injoignables :
+  401, jamais 500 (E-03).
+- L'émetteur configuré par l'environnement (`PCI_JETON_EMETTEUR`) n'ouvre plus que la console de l'éditeur ; son audience est
+  obligatoire (`PCI_JETON_AUDIENCE`).
+- Client : lien direct `/connexion?organisation=<code>`, PKCE S256 et `nonce`, étendue de l'API demandée ; CSP `connect-src` alimentée
+  par `PCI_CSP_CONNEXION` ; relais `/oidc/` restreint au royaume de démonstration (E-14).
+- Risques résiduels : un administrateur du tenant peut rattacher une identité qu'il contrôle à un compte plus puissant que le sien (geste
+  journalisé, ADR 0013) ; la résolution DNS de l'adresse des clés est contrôlée, pas la connexion qui suit (rebinding DNS).
+
 ## Contraintes propres à Entra ID
 - Le client doit demander l'étendue de l'API (`api://<API>/<étendue>`) : avec `openid` seul, le jeton vise Graph et ne peut être validé.
 - L'API doit demander des jetons v2 (`requestedAccessTokenVersion` = 2) ; `aud` est alors l'identifiant client de l'API.
@@ -39,6 +59,7 @@ Redis) :
 - Clés en cache, relues sur `kid` inconnu avec une limite de fréquence.
 
 ## Autres décisions du 25 novembre 2026
-- E-01 : un administrateur n'attribue que des rôles dont il détient toutes les permissions, dans une portée qu'il couvre.
+- E-01 : remplacée le même jour par l'interdiction de s'attribuer un rôle ([ADR 0037](0037-attribution-par-une-autre-personne.md)) :
+  la règle « droits détenus » aurait empêché l'administrateur initial, sans accès clinique, de configurer son tenant.
 - E-11 : l'archive CSV de portabilité reste fidèle ; un avertissement accompagne l'archive.
 - Organisations masquées du choix par défaut, avec un lien direct (MT-12 b).

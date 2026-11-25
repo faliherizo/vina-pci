@@ -131,7 +131,7 @@ services:
       PCI_API_AMONT: http://api:8091
       PCI_OIDC_AMONT: http://identite-oidc:8080
       # MT-12 a : bac à sable Entra ID local (profil entra), joint directement par le navigateur.
-      PCI_CSP_CONNEXION: http://localhost:8096
+      PCI_CSP_CONNEXION: http://localhost:8096 http://entra-bac-a-sable:8080
     ports:
       - "5182:8080"
 
@@ -150,6 +150,8 @@ services:
       PCI_E2E_API: http://api:8091
       PCI_E2E_CLIENT: http://web:8080
       PCI_E2E_MLLP: api:2575
+      PCI_E2E_ENTRA: http://entra-bac-a-sable:8080
+      PCI_E2E_ENTRA_API: http://entra-bac-a-sable:8080
     volumes:
       - ./e2e/rapport:/depot/e2e/rapport
 
