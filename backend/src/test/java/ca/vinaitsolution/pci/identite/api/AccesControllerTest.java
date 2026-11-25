@@ -225,9 +225,9 @@ class AccesControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitPermettreALAdministrateurInitialDeSAttribuerUnRole() throws Exception {
+    void doitPermettreALAdministrateurInitialSeulDeSAttribuerUnRole() throws Exception {
         // Arrange
-        String initial = Jetons.porteurSujet(locataire, "administrateur-initial-test");
+        String initial = Jetons.porteurSujet(UUID.randomUUID(), "administrateur-initial-test");
         String role = idCree(par(initial, ACCES + "/roles", "{\"code\": \"lecteur\", \"nom\": \"Lecteur\", "
                 + "\"permissions\": [\"organisation.lire\"]}"));
         String lui = idCree(par(initial, ACCES + "/utilisateurs", "{\"sujet\": \"administrateur-initial-test\", "
@@ -239,6 +239,22 @@ class AccesControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk());
+    }
+
+    @Test
+    void doitRefuserALAdministrateurInitialDeSAttribuerUnRoleQuandIlNEstPlusSeul() throws Exception {
+        // Arrange
+        String initial = Jetons.porteurSujet(locataire, "administrateur-initial-test");
+        String role = idCree(role("lecteur", "\"organisation.lire\""));
+        String lui = idCree(utilisateur("administrateur-initial-test"));
+        String collegue = idCree(utilisateur("collegue"));
+
+        // Act
+        ResultActions reponse = par(initial, ACCES + "/utilisateurs/" + lui + "/attributions", "{\"roleId\": \"" + role + "\"}");
+
+        // Assert
+        reponse.andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("identite.attribution.auto-attribution"));
+        idCree(par(initial, ACCES + "/utilisateurs/" + collegue + "/attributions", "{\"roleId\": \"" + role + "\"}"));
     }
 
     @Test

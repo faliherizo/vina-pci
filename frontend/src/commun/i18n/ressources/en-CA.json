@@ -480,7 +480,8 @@
       "mortalite.rapport.periode-trop-longue": "The period cannot exceed 366 days.",
       "mortalite.rapport.trop-de-deces": "Too many deaths in the period: shorten it or choose a facility.",
       "evenement.alertes.formulaire-inconnu": "Choose published forms of your organization.",
-      "evenement.alertes.trop-de-formulaires": "Designate at most 20 forms."
+      "evenement.alertes.trop-de-formulaires": "Designate at most 20 forms.",
+      "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator"
     },
     "liste": {
       "filtrer": "Filter the list",
