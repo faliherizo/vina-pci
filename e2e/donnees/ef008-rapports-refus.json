@@ -1,0 +1,115 @@
+{
+  "_description": "EF-008, EF-009, EF-018 — refus et cas limites des rapports (courbes, indicateurs, événements, mortalité, réadmissions), des extractions et du journal de configuration. Cible « {programme} » préparée au tir (programme GASTRO-E2E de ST-02) ; installation de démonstration.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "tenantVoisin": "0f3c2b1a-0000-4000-8000-00000000e2e9",
+  "refus": [
+    {
+      "exigence": "EF-008", "action": "courbe épidémiologique sans programme",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET", "chemin": "/api/v1/analytique/courbe",
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "programmeId", "code": "analytique.courbe.programme-requis" } ] }
+    },
+    {
+      "exigence": "EF-008", "action": "courbe épidémiologique dont la fin précède le début",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET",
+      "chemin": "/api/v1/analytique/courbe?programmeId={programme}&debut=2026-11-20&fin=2026-11-01",
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "fin", "code": "analytique.periode.invalide" } ] }
+    },
+    {
+      "exigence": "EF-008", "action": "courbe épidémiologique de plus de 366 jours (limite de période)",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET",
+      "chemin": "/api/v1/analytique/courbe?programmeId={programme}&debut=2024-01-01&fin=2025-12-31",
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "fin", "code": "analytique.periode.invalide" } ] }
+    },
+    {
+      "exigence": "EF-008", "action": "indicateur créé sans code, libellé, programme, dénominateur ni multiplicateur",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/analytique/indicateurs",
+      "corps": {},
+      "statut": 400,
+      "attendu": { "erreurs": [
+        { "champ": "code", "code": "analytique.indicateur.code-invalide" },
+        { "champ": "libelles", "code": "analytique.indicateur.libelle-requis" },
+        { "champ": "programmeId", "code": "analytique.formule.programme-inconnu" },
+        { "champ": "denominateur", "code": "analytique.formule.denominateur-inconnu" },
+        { "champ": "multiplicateur", "code": "analytique.formule.multiplicateur-invalide" }
+      ] }
+    },
+    {
+      "exigence": "EF-008", "action": "résultat d'indicateur demandé sans installation",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET",
+      "chemin": "/api/v1/analytique/indicateurs/00000000-0000-4000-8000-0000000ef008/resultat",
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "installationId", "code": "analytique.installation.requise" } ] }
+    },
+    {
+      "exigence": "EF-008", "action": "rapport des événements sans formulaire, champ ni installation, période inversée",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET",
+      "chemin": "/api/v1/evenements/rapport?debut=2026-11-20&fin=2026-11-01",
+      "statut": 400,
+      "attendu": { "erreurs": [
+        { "champ": "formulaireId", "code": "evenement.rapport.requis" },
+        { "champ": "champ", "code": "evenement.rapport.requis" },
+        { "champ": "installationId", "code": "evenement.rapport.requis" },
+        { "champ": "periode", "code": "evenement.rapport.periode-invalide" }
+      ] }
+    },
+    {
+      "exigence": "EF-008", "action": "rapport de mortalité sans début",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET", "chemin": "/api/v1/mortalite/rapport",
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "debut", "code": "mortalite.rapport.debut-requis" } ] }
+    },
+    {
+      "exigence": "EF-008", "action": "rapport de mortalité dont la fin précède le début",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET", "chemin": "/api/v1/mortalite/rapport?debut=2026-11-20&fin=2026-11-01",
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "fin", "code": "mortalite.rapport.periode-invalide" } ] }
+    },
+    {
+      "exigence": "EF-008", "action": "taux de réadmission dont la fin précède le début",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET",
+      "chemin": "/api/v1/parcours/readmissions?installationId=6b2e0d7c-0000-4000-8000-0000000000b1&debut=2026-11-20&fin=2026-11-01",
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "periode", "code": "parcours.readmissions.periode-invalide" } ] }
+    },
+    {
+      "exigence": "EF-008", "action": "taux de réadmission à zéro jour (limite du délai)",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "GET",
+      "chemin": "/api/v1/parcours/readmissions?installationId=6b2e0d7c-0000-4000-8000-0000000000b1&debut=2026-10-01&fin=2026-11-01&delaiJours=0",
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "delaiJours", "code": "parcours.readmissions.delai-invalide" } ] }
+    },
+    {
+      "exigence": "EF-009", "action": "extraction des cas sans programme",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/analytique/exports/cas",
+      "corps": {},
+      "statut": 400,
+      "attendu": { "erreurs": [ { "champ": "programmeId", "code": "analytique.export.programme-requis" } ] }
+    },
+    {
+      "exigence": "EF-009", "action": "extraction des cas par l'approbateur, sans permission d'extraire",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST", "chemin": "/api/v1/analytique/exports/cas",
+      "corps": {},
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    },
+    {
+      "exigence": "EF-018", "action": "journal de configuration lu par l'approbateur, sans permission d'audit",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "GET", "chemin": "/api/v1/audit/configuration",
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    },
+    {
+      "exigence": "EF-018", "action": "journal de configuration exporté par l'approbateur",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST", "chemin": "/api/v1/audit/configuration/exports",
+      "corps": {},
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    }
+  ],
+  "ecran": {
+    "programmeRequis": "Choisissez le programme de surveillance."
+  }
+}

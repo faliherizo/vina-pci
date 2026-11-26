@@ -21,6 +21,7 @@ Chaque scénario s'exécute aux quatre largeurs (390, 768, 1280, 1680 px), avec 
 | [st21-interventions.md](st21-interventions.md) | A.1.7.3, A.4.7, A.1.3 (ST-21, 24 novembre 2026) | `st21-interventions` · `st21-interventions.json` |
 | [st22-mortalite.md](st22-mortalite.md) | A.4.6, A.4.8 (ST-22, 24 novembre 2026) | `st22-mortalite` · `st22-mortalite.json` |
 | [st23-alerte-complication.md](st23-alerte-complication.md) | A.4.12 (ST-23, 24 novembre 2026) | `st23-alerte-complication` · `st23-alerte-complication.json` |
+| [refus-par-exigence.md](refus-par-exigence.md) | refus et cas limites de EF-001 à EF-027 (26 novembre 2026) | `ef023-patient-refus`, `ef001-surveillance-refus`, `ef004-parcours-refus`, `ef008-rapports-refus`, `ef012-referentiels-refus` · JSON homonymes |
 
 ## Exécution
 
