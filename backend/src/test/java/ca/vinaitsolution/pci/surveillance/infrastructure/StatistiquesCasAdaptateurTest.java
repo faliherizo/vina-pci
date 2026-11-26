@@ -8,10 +8,15 @@ import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.FiltreStatistiquesVue;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
 import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
+import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
+import ca.vinaitsolution.pci.surveillance.application.vue.CasResultatVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
@@ -50,6 +55,9 @@ class StatistiquesCasAdaptateurTest extends IntegrationPostgres {
 
     @Autowired
     private StatistiquesCas statistiques;
+
+    @Autowired
+    private DefinitionRepository definitions;
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private Cas confirme;
@@ -143,6 +151,27 @@ class StatistiquesCasAdaptateurTest extends IntegrationPostgres {
         assertThat(confirmes).extracting(CasListeVue::casId).containsExactly(confirme.id().valeur());
         assertThat(statistiques.casRetenus(locataire, filtre(Optional.empty()), Set.of(SurveillanceFabrique.A_VALIDER.valeur()), 10)).hasSize(3);
         assertThat(statistiques.casRetenus(locataire, filtre(Optional.empty()), Set.of(), 2)).hasSize(2);
+    }
+
+    @Test
+    void doitRendreLeResultatDeclencheurDesSeulsCasDetectes() {
+        // Arrange
+        UUID resultat = UUID.randomUUID();
+        Definition definition = SurveillanceFabrique.definition(locataire, "bacteriemie-" + UUID.randomUUID().toString().substring(0, 8));
+        definitions.ajouter(definition);
+        Cas detecte = Cas.detecter(new Cas.Identite(new CasId(UUID.randomUUID()), locataire, new PatientRef(UUID.randomUUID())),
+                new ConstatCas(SurveillanceFabrique.PROGRAMME, Optional.of(SurveillanceFabrique.HULL), LocalDate.parse("2026-03-20")),
+                new Evaluation.Application(definition.id(), 1, new ResultatRef(resultat)), SurveillanceFabrique.SIGNALE_LE);
+        cas.ajouter(detecte);
+
+        // Act
+        List<CasResultatVue> lignes = statistiques.resultatsDeclencheurs(locataire, filtre(Optional.empty()), Set.of(), 10);
+
+        // Assert
+        assertThat(lignes).contains(new CasResultatVue(detecte.id().valeur(), Optional.of(resultat)),
+                new CasResultatVue(confirme.id().valeur(), Optional.empty()));
+        assertThat(statistiques.resultatsDeclencheurs(locataire, filtre(Optional.empty()), Set.of(SurveillanceFabrique.CONFIRME.valeur()), 10))
+                .containsExactly(new CasResultatVue(confirme.id().valeur(), Optional.empty()));
     }
 
     @Test
