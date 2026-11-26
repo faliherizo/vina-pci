@@ -18,7 +18,8 @@ async function preparerCatalogues(request: APIRequestContext): Promise<string> {
   const programme = await valeurDuCatalogue({ api: request, tenant: ST06.tenant, catalogue: programmes }, ST02.programme);
   await designerProgrammes(request, ST06.tenant, programmes);
   const categories = await catalogueFixe(request, ST06.tenant, ST06.catalogues.categories.code, ST06.catalogues.categories.libelle);
-  await valeurDuCatalogue({ api: request, tenant: ST06.tenant, catalogue: categories }, ST06.categorie);
+  const dansCategories = { api: request, tenant: ST06.tenant, catalogue: categories };
+  for (const milieu of ST06.milieux) await valeurDuCatalogue(dansCategories, milieu.categorie);
   const mesures = await catalogueFixe(request, ST06.tenant, ST06.catalogues.mesures.code, ST06.catalogues.mesures.libelle);
   await valeurDuCatalogue({ api: request, tenant: ST06.tenant, catalogue: mesures }, ST06.mesure);
   return programme;
@@ -56,53 +57,57 @@ async function choisirCas(modale: Locator, cas: string): Promise<void> {
   await liste.selectOption(cas);
 }
 
-test.describe("ST-06 — éclosions", () => {
-  test("un signal propose l'investigation ; l'éclosion ouverte rattache un cas justifié et refuse une clôture prématurée (CA-1 à CA-4)",
-    async ({ page, request }) => {
-      // Parcours long (préparation, paramétrage, trois modales, contrôles axe-core) : délai triplé.
-      test.slow();
+test.describe("ST-06 — éclosions, en soins de courte durée et en milieu de vie (EF-005)", () => {
+  for (const milieu of ST06.milieux) {
+    test(`${milieu.exigence} : un signal propose l'investigation ; l'éclosion ouverte rattache un cas justifié et refuse une `
+      + "clôture prématurée (CA-1 à CA-4)",
+      async ({ page, request }) => {
+        // Parcours long (préparation, paramétrage, trois modales, contrôles axe-core) : délai triplé.
+        test.slow();
 
-      // Arrange
-      const programme = await preparerCatalogues(request);
-      await parametrer(page);
-      const installation = await installationFixe(request, ST06.tenant, { ...ST06.installation, unites: [] });
-      const patient = await creerPatientAuNam(request, ST06.tenant, { nom: nomUnique(ST06.patient.nom), prenom: ST06.patient.prenom,
-        dateNaissance: ST06.patient.dateNaissance, nam: valeurUnique(ST06.patient.gabaritNam) });
-      const saisie = { patientId: patient, programmeId: programme, installationId: installation, debut: joursAvant(0) };
-      await declarerCas(request, ST06.tenant, saisie);
-      await declarerCas(request, ST06.tenant, saisie);
-      const cas = await declarerCas(request, ST06.tenant, saisie);
-      await page.goto("/eclosions");
-      await verifierConformite(page);
-      await page.getByRole("button", { name: `Ouvrir une éclosion pour ${libelle(ST02.programme)} à ${ST06.installation.code}` }).click();
-      const ouverture = page.getByRole("dialog");
-      const numero = valeurUnique(ST06.gabaritNumero);
-      await ouverture.getByLabel("Numéro").fill(numero);
-      await ouverture.getByLabel("Catégorie").selectOption({ label: libelle(ST06.categorie) });
-      await ouverture.getByLabel("Date de début").fill(joursAvant(ST06.joursAvantDebutEclosion));
-      await ouverture.getByRole("checkbox", { name: libelle(ST06.mesure) }).check();
-      await verifierConformite(page);
-      await ouverture.getByRole("button", { name: "Ouvrir l'éclosion" }).click();
-      await expect(page.getByRole("heading", { name: `Éclosion ${numero}` })).toBeVisible();
-      await page.getByRole("button", { name: "Rattacher un cas" }).click();
-      const rattachement = page.getByRole("dialog");
-      await choisirCas(rattachement, cas);
-      await rattachement.getByLabel("Justification").fill(ST06.justification);
-      await verifierConformite(page);
+        // Arrange
+        const programme = await preparerCatalogues(request);
+        await parametrer(page);
+        const installation = await installationFixe(request, ST06.tenant, { ...milieu.installation, unites: [] });
+        const patient = await creerPatientAuNam(request, ST06.tenant, { nom: nomUnique(ST06.patient.nom), prenom: ST06.patient.prenom,
+          dateNaissance: ST06.patient.dateNaissance, nam: valeurUnique(ST06.patient.gabaritNam) });
+        const saisie = { patientId: patient, programmeId: programme, installationId: installation, debut: joursAvant(0) };
+        await declarerCas(request, ST06.tenant, saisie);
+        await declarerCas(request, ST06.tenant, saisie);
+        const cas = await declarerCas(request, ST06.tenant, saisie);
+        await page.goto("/eclosions");
+        await verifierConformite(page);
+        await page.getByRole("button", { name: `Ouvrir une éclosion pour ${libelle(ST02.programme)} à ${milieu.installation.code}` })
+          .click();
+        const ouverture = page.getByRole("dialog");
+        const numero = valeurUnique(ST06.gabaritNumero);
+        await ouverture.getByLabel("Numéro").fill(numero);
+        await ouverture.getByLabel("Catégorie").selectOption({ label: libelle(milieu.categorie) });
+        await ouverture.getByLabel("Date de début").fill(joursAvant(ST06.joursAvantDebutEclosion));
+        await ouverture.getByRole("checkbox", { name: libelle(ST06.mesure) }).check();
+        await verifierConformite(page);
+        await ouverture.getByRole("button", { name: "Ouvrir l'éclosion" }).click();
+        await expect(page.getByRole("heading", { name: `Éclosion ${numero}` })).toBeVisible();
+        await page.getByRole("button", { name: "Rattacher un cas" }).click();
+        const rattachement = page.getByRole("dialog");
+        await choisirCas(rattachement, cas);
+        await rattachement.getByLabel("Justification").fill(ST06.justification);
+        await verifierConformite(page);
 
-      // Act
-      await rattachement.getByRole("button", { name: "Rattacher le cas" }).click();
+        // Act
+        await rattachement.getByRole("button", { name: "Rattacher le cas" }).click();
 
-      // Assert
-      await expect(page.getByRole("dialog")).toBeHidden();
-      await expect(page.getByRole("table", { name: "Cas rattachés" }).getByRole("cell", { name: ST06.justification })).toBeVisible();
-      await expect(page.getByRole("list", { name: "Ligne du temps" }).getByRole("listitem")).toHaveCount(2);
-      await expect(page.getByRole("table", { name: "Cas par date de début" }).getByRole("row")).toHaveCount(2);
-      await verifierConformite(page);
-      await page.getByRole("button", { name: "Clôturer l'éclosion" }).click();
-      await page.getByRole("dialog").getByLabel("Date de fin").fill(joursAvant(ST06.joursAvantCloture));
-      await page.getByRole("dialog").getByRole("button", { name: "Clôturer" }).click();
-      await expect(page.getByRole("dialog").getByText(ST06.attendus.clotureRefusee)).toBeVisible();
-      await verifierConformite(page);
-    });
+        // Assert
+        await expect(page.getByRole("dialog")).toBeHidden();
+        await expect(page.getByRole("table", { name: "Cas rattachés" }).getByRole("cell", { name: ST06.justification })).toBeVisible();
+        await expect(page.getByRole("list", { name: "Ligne du temps" }).getByRole("listitem")).toHaveCount(2);
+        await expect(page.getByRole("table", { name: "Cas par date de début" }).getByRole("row")).toHaveCount(2);
+        await verifierConformite(page);
+        await page.getByRole("button", { name: "Clôturer l'éclosion" }).click();
+        await page.getByRole("dialog").getByLabel("Date de fin").fill(joursAvant(ST06.joursAvantCloture));
+        await page.getByRole("dialog").getByRole("button", { name: "Clôturer" }).click();
+        await expect(page.getByRole("dialog").getByText(ST06.attendus.clotureRefusee)).toBeVisible();
+        await verifierConformite(page);
+      });
+  }
 });

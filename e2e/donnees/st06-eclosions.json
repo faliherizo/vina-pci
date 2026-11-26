@@ -10,21 +10,37 @@
       "libelle": "Mesures d'éclosion (E2E)"
     }
   },
-  "categorie": {
-    "code": "COURTE-DUREE-E2E",
-    "libelle": "Soins de courte durée"
-  },
   "mesure": {
     "code": "COHORTE-E2E",
     "libelle": "Cohorte du personnel"
   },
+  "milieux": [
+    {
+      "exigence": "EF-005 (soins de courte durée)",
+      "categorie": {
+        "code": "COURTE-DUREE-E2E",
+        "libelle": "Soins de courte durée"
+      },
+      "installation": {
+        "code": "E2E-ECL",
+        "nom": "Hôpital E2E (éclosions)"
+      }
+    },
+    {
+      "exigence": "EF-005 (milieu de vie, soins de longue durée)",
+      "categorie": {
+        "code": "LONGUE-DUREE-E2E",
+        "libelle": "Soins de longue durée (CHSLD)"
+      },
+      "installation": {
+        "code": "E2E-CHSLD",
+        "nom": "CHSLD E2E (éclosions en milieu de vie)"
+      }
+    }
+  ],
   "regle": {
     "seuil": 3,
     "fenetreJours": 2
-  },
-  "installation": {
-    "code": "E2E-ECL",
-    "nom": "Hôpital E2E (éclosions)"
   },
   "patient": {
     "gabaritNam": "ECLO########",
