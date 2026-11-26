@@ -124,8 +124,11 @@ export class AccesMemoire implements AccesGateway {
   }
 
   inactiviteMinutes = 30;
+  /** Lecture du délai refusée (403), comme sans identite.lire. */
+  estSessionRefusee = false;
 
   lireDelaiInactivite(): Promise<number> {
+    if (this.estSessionRefusee) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
     return Promise.resolve(this.inactiviteMinutes);
   }
 

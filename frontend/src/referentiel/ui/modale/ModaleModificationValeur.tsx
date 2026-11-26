@@ -5,6 +5,7 @@ import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/Cha
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { useModifierValeur } from "../../application/cas-utilisation/useModifierValeur";
 import type { Catalogue, ValeurCatalogue } from "../../domaine/modele/Catalogue";
+import { libelleSaisi } from "../../domaine/regle/libelleSaisi";
 
 interface Proprietes {
   readonly catalogue: Catalogue;
@@ -30,9 +31,9 @@ export function ModaleModificationValeur({ catalogue, valeur, onFermer }: Propri
       {modification.isError && <AlerteErreur erreur={modification.error} />}
       <form onSubmit={soumettre} noValidate>
         <ChampFormulaire libelle={t("referentiel.champ.libelleFrancais")} nom="libelles" erreur={modification.error}
-          valeurInitiale={valeur.libelles["fr-CA"] ?? ""} />
+          valeurInitiale={libelleSaisi(valeur.libelles, "fr-CA")} />
         <ChampFormulaire libelle={t("referentiel.champ.libelleAnglais")} nom="libelleAnglais" erreur={modification.error}
-          valeurInitiale={valeur.libelles["en-CA"] ?? ""} />
+          valeurInitiale={libelleSaisi(valeur.libelles, "en-CA")} />
         <ChampFormulaire libelle={t("referentiel.valeurs.ordre")} aide={t("referentiel.valeurs.aideOrdre")} nom="ordre"
           erreur={modification.error} valeurInitiale={String(valeur.ordre)} />
         <button type="submit" disabled={modification.isPending}>{t("referentiel.valeurs.modification.enregistrer")}</button>

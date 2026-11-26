@@ -13,18 +13,21 @@ describe("ConnexionGatewayHttp", () => {
       "/api/v1/connexion/organisations/a%2Fb": () => { throw new ErreurApi(404, "locataire.organisation-introuvable", []); },
       "/api/v1/connexion/compte": () => ({ estRattache: false }),
       "/api/v1/connexion/organisations": () => [{ code: "cisss", nom: "CISSS" }],
+      "/api/v1/connexion/session": () => ({ inactiviteMinutes: 15 }),
       "/api/v1/connexion/invitation": () => undefined,
     });
     const connexion = new ConnexionGatewayHttp(http);
 
     // Act
-    const [organisation, inconnue, rattachee, , liste] = await Promise.all([connexion.organisation("cisss"), connexion.organisation("a/b"),
-      connexion.estRattachee(), connexion.accepterInvitation("code"), connexion.organisations()]);
+    const [organisation, inconnue, rattachee, , liste, delai] = await Promise.all([connexion.organisation("cisss"),
+      connexion.organisation("a/b"), connexion.estRattachee(), connexion.accepterInvitation("code"), connexion.organisations(),
+      connexion.delaiInactivite()]);
 
     // Assert
     expect(organisation).toEqual({ code: "cisss", nom: "CISSS", cible: { emetteur: "https://e", client: "c", etendue: "s" } });
     expect(inconnue).toBeNull();
     expect(liste).toEqual([{ code: "cisss", nom: "CISSS" }]);
+    expect(delai).toBe(15);
     expect(rattachee).toBe(false);
     expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ code: "code" });
   });

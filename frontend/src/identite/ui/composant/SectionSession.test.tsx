@@ -43,4 +43,18 @@ describe("Fin de session après inactivité (B.8.3, ST-25)", () => {
     expect(await within(zone).findAllByText("Saisissez un délai d'inactivité de 5 à 480 minutes")).not.toHaveLength(0);
     expect(await violations(container)).toEqual([]);
   });
+
+  it("annonce un refus de lecture du délai", async () => {
+    // Arrange
+    const acces = new AccesMemoire();
+    acces.estSessionRefusee = true;
+
+    // Act
+    rendreRoute("/administration/acces", { acces });
+
+    // Assert
+    const zone = (await screen.findByRole("heading", { name: "Fin de session" }, { timeout: 5000 })).closest("section") ?? document.body;
+    expect(await within(zone).findByText("Vous n'avez pas la permission pour cette action.")).toBeInTheDocument();
+    expect(within(zone).queryByLabelText("Délai d'inactivité (minutes)")).not.toBeInTheDocument();
+  });
 });
