@@ -64,7 +64,7 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | EF-006 | — | Marquage porteur renvoyé au système d'admission (A.4.3, souhaitable). | — | ⛔ Q-60 (flux sortant vers l'admission) |
 | **EF-005** Éclosions (courte et longue durée) | N, R | Signal de regroupement · investigation, éclosion ouverte, cas rattaché avec justification · clôture refusée avant le dernier cas. | `st06-eclosions` · `st06-eclosions.json` | ✅ |
 | EF-005 | R | Éclosion sans numéro, catégorie, début ni lieux → 400 (quatre champs) ; déclarée par l'approbateur → 403 ; éclosion inexistante (lecture, clôture) → 404. | `ef001-surveillance-refus` | 🆕 |
-| EF-005 | N | Même parcours dans un milieu de vie (CHSLD) : le signal se calcule par installation, quel que soit son type. | `st06-eclosions` (installation générique) | ◐ aucun jeu CHSLD dédié |
+| EF-005 | N | Même parcours dans un milieu de vie (CHSLD, catégorie « soins de longue durée ») : signal, éclosion ouverte, cas rattaché, clôture prématurée refusée. | `st06-eclosions` · `st06-eclosions.json` (`milieux`) | 🆕 |
 | **EF-021** Cas liés, constitution d'une éclosion | N | Cas rattachés à l'éclosion avec justification. | `st06-eclosions` ; BDD `05-eclosions` | ✅ |
 | EF-021 | R | Cas rattaché à une éclosion inexistante → 404. | `ef001-surveillance-refus` | 🆕 |
 
@@ -170,7 +170,6 @@ Les critères A.x de la [grille de conformité](04_scenarios_exigences/01_grille
 |---|---|---|
 | **D-01** La modale de démasquage n'affiche que « Certaines valeurs sont invalides. » quand le motif est refusé ; le message du champ (« Le motif doit compter de 5 à 500 caractères. ») existe dans `fr-CA.json` mais n'est pas affiché, et la zone n'est pas marquée `aria-invalid` (WCAG 3.3.1, 3.3.3). | EF-026 | **Corrigé le 26 novembre 2026** : erreur par champ dans `ModaleDemasquage` ; `ef023-patient-refus` exige le texte du champ. |
 | **D-02** `GET /parcours/sejours` et `/parcours/readmissions` sans `installationId` répondent `400 commun.http.400` sans liste `erreurs`. | EF-004, EF-008 | **Corrigé le 26 novembre 2026** : un paramètre obligatoire absent est refusé sur son champ (`commun.validation.requis`). |
-| Ventilation propre aux milieux de vie (CHSLD) | EF-005 | Jeu d'éclosion CHSLD dédié. |
 | Champs patient configurables (langue, code postal) | EF-023 | Non requis : Q-13 répondue (A-15) ; sexe, date de naissance, dossier et décès livrés. |
 | Interfaces GIC, Renal insight, eClinibase, ERDV, Radimage ; synchronisation vers l'admission | EF-003, EF-006, EF-012 | Q-60. |
 | SI-SPIN / ESV2 | EF-010, EF-011 | Q-51. |

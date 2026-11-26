@@ -387,7 +387,8 @@ exiger(/^\d+$/.test(st17.seuilHeures) && Number(st17.seuilHeures) >= 1 && Number
 /** ST-17 — deux patients admis dans la même unité ; contact recherché, mis sous suivi, alerté au transfert ; seuil d'acquisition. */
 export const ST17 = { ...st17, tenant: texte(st17.tenant, "tenant") };
 
-structureFixe(st06.installation, "installation");
+st06.milieux.forEach((milieu) => { structureFixe(milieu.installation, "installation"); });
+exiger(st06.milieux.length >= 2, "st06-eclosions : un milieu de courte durée et un milieu de vie (EF-005)");
 valeursAuGabarit(st06.patient.gabaritNam);
 valeursAuGabarit(st06.gabaritNumero);
 exiger(/^[A-Za-z0-9._-]{1,30}$/.test(st06.gabaritNumero.replace(/#/g, "0")), "gabaritNumero : 1 à 30 lettres, chiffres, . _ -");
