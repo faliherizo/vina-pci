@@ -499,6 +499,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | UI-73 Identités de connexion (modale de `/administration/acces`, `identite.administrer`) : identités rattachées et détachement, rattachement par l'identifiant immuable (jamais le courriel), invitation à usage unique dont le code n'est affiché qu'une fois | `svg/UI-73_identites_connexion.svg` | EFT-002, EFT-006 | `ModaleIdentites` |
 | UI-74 Fournisseur d'identité du tenant (section et modale de `/plateforme/locataires/{id}`, `plateforme.locataires.*`) : émetteur, clés, client public, audience, étendue, revendication du sujet (`oid`, `sub`), actif ; aucun secret. La page Connexion par lien direct (`/connexion?organisation=<code>`) et l'écran « Aucun compte dans l'application » (retour du fournisseur) complètent UI-53 | `svg/UI-74_fournisseur_identite.svg` | EFT-002, EFT-008 | `SectionFournisseurIdentite`, `ModaleFournisseurIdentite`, `CompteNonRattache` |
 
+## Écran UI-75 — choix de l'organisation avant la connexion (MT-12 b, 25 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-75 Choix de l'organisation (`/connexion`, public) : liste déroulante des seules organisations rendues visibles par l'éditeur, « Continuer » mène au lien direct `?organisation=<code>` puis au fournisseur d'identité ; aucune organisation visible : la liste n'apparaît pas | `svg/UI-75_choix_organisation.svg` | EFT-002, EFT-008 | `ChoixOrganisation` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,

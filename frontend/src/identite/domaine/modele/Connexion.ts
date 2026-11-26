@@ -12,6 +12,12 @@ export interface CibleConnexion {
   readonly etendue: string;
 }
 
+/** Organisation proposée dans la liste de la page Connexion (MT-12 b) : code du lien direct et nom. */
+export interface OrganisationListee {
+  readonly code: string;
+  readonly nom: string;
+}
+
 /** Organisation atteinte par son lien direct (MT-12, règle 7) : nom affiché et fournisseur de connexion. */
 export interface OrganisationConnexion {
   readonly code: string;

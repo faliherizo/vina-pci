@@ -1,7 +1,7 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { ConnexionGateway } from "../../application/port/ConnexionGateway";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
-import type { OrganisationConnexion, ProfilConnexion } from "../../domaine/modele/Connexion";
+import type { OrganisationConnexion, OrganisationListee, ProfilConnexion } from "../../domaine/modele/Connexion";
 
 const RACINE = "/api/v1/developpement";
 const CONNEXION = "/api/v1/connexion";
@@ -23,6 +23,10 @@ export class ConnexionGatewayHttp implements ConnexionGateway {
 
   async ouvrir(profil: string): Promise<string> {
     return (await this.http.envoyer<{ readonly jeton: string }>(`${RACINE}/sessions`, { profil })).jeton;
+  }
+
+  organisations(): Promise<readonly OrganisationListee[]> {
+    return this.http.lire<readonly OrganisationListee[]>(`${CONNEXION}/organisations`);
   }
 
   /** Code inconnu, organisation suspendue ou sans fournisseur : 404, une seule réponse. */

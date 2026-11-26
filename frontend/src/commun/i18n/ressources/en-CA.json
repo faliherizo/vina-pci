@@ -2189,7 +2189,11 @@
       "aideEtendue": "Scope requested at sign-in, e.g. api://<API>/acces_application.",
       "oid": "oid — object ID (Entra ID)",
       "sub": "sub — subject",
-      "enregistrer": "Save"
+      "enregistrer": "Save",
+      "visibleAuChoix": "Offered in the sign-in page list (otherwise, direct link only)",
+      "liste": "Sign-in page",
+      "visible": "Offered in the list",
+      "masquee": "Direct link only"
     }
   },
   "incident": {
@@ -2316,6 +2320,13 @@
       "code": "Invitation code",
       "aideCode": "43 characters, valid for 72 hours and only once.",
       "utiliser": "Use the invitation"
+    },
+    "choix": {
+      "titre": "Your organization",
+      "explication": "Choose your organization to sign in with its account. Not in the list? Use the link you received from your administrator.",
+      "organisation": "Organization",
+      "vide": "Choose an organization",
+      "continuer": "Continue"
     }
   },
   "aide": {

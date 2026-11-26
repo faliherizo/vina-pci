@@ -17,8 +17,11 @@ public record FournisseurIdentite(LocataireId locataire, AdressesFournisseur adr
         Objects.requireNonNull(reglage, "reglage");
     }
 
-    /** Revendication du sujet et état. */
-    public record Reglage(RevendicationSujet revendication, boolean estActif) {
+    /**
+     * Revendication du sujet, état, et présence dans la liste publique de la page Connexion (MT-12 b, règle 7) : masquée par défaut,
+     * l'organisation reste joignable par son lien direct.
+     */
+    public record Reglage(RevendicationSujet revendication, boolean estActif, boolean estVisibleAuChoix) {
 
         public Reglage {
             Objects.requireNonNull(revendication, "revendication");

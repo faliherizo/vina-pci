@@ -50,6 +50,11 @@ public final class LocataireSql {
             + "FROM locataire.locataire WHERE fournisseur_identite ->> 'emetteur' = :emetteur "
             + "AND CAST(fournisseur_identite ->> 'estActif' AS boolean)";
 
+    /** Liste publique (MT-12 b) : organisations actives, à fournisseur actif, rendues visibles par l'éditeur ; code et nom seulement. */
+    public static final String ORGANISATIONS_VISIBLES = "SELECT code, nom FROM locataire.locataire WHERE motif_suspension IS NULL "
+            + "AND CAST(fournisseur_identite ->> 'estActif' AS boolean) "
+            + "AND COALESCE(CAST(fournisseur_identite ->> 'estVisibleAuChoix' AS boolean), false) ORDER BY nom, code LIMIT :limite";
+
     public static final String ORGANISATION_PAR_CODE = "SELECT code, nom, CAST(fournisseur_identite AS text) AS fournisseur "
             + "FROM locataire.locataire WHERE code = :code AND motif_suspension IS NULL "
             + "AND CAST(fournisseur_identite ->> 'estActif' AS boolean)";

@@ -7,6 +7,6 @@ public record DefinirFournisseurIdentiteCommande(LocataireId locataire, Saisie s
 
     /** Valeurs saisies par l'éditeur, non vérifiées. */
     public record Saisie(String emetteur, String adresseCles, String clientId, String audience, String etendue,
-                         String revendicationSujet, boolean estActif) {
+                         String revendicationSujet, boolean estActif, boolean estVisibleAuChoix) {
     }
 }

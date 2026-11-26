@@ -63,6 +63,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/acces/utilisateurs/{id}/invitation` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
 | `GET /api/v1/connexion/compte` | L1 | 150 ms | à mesurer (MT-12 a, fin de semaine) — au retour du fournisseur d'identité |
 | `POST /api/v1/connexion/invitation` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
+| `GET /api/v1/connexion/organisations` | L1 | 150 ms | à mesurer (MT-12 b, fin de semaine) — public, débit limité par le client Web |
 | `GET /api/v1/connexion/organisations/{code}` | L1 | 150 ms | à mesurer (MT-12 a, fin de semaine) — public, débit limité par le client Web |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ (MT-03) |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ (MT-03) |

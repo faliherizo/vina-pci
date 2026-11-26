@@ -3,6 +3,7 @@ export const clesIdentite = {
   profilsConnexion: () => ["identite", "connexion", "profils"] as const,
   fournisseurIdentite: () => ["identite", "connexion", "fournisseur"] as const,
   retourOrganisation: (code: string) => ["identite", "connexion", "retour", code] as const,
+  organisations: () => ["identite", "connexion", "organisations"] as const,
   organisation: (code: string) => ["identite", "connexion", "organisation", code] as const,
   compte: (locataire: string) => ["identite", locataire, "compte"] as const,
   identites: (locataire: string, utilisateur: string) => ["identite", locataire, "utilisateurs", utilisateur, "identites"] as const,

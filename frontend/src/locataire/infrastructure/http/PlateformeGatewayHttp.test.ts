@@ -10,7 +10,7 @@ describe("PlateformeGatewayHttp", () => {
   it("lit puis définit le fournisseur d'identité d'un tenant (MT-12 a)", async () => {
     // Arrange
     const fournisseur = { emetteur: "https://e", adresseCles: "https://e/cles", clientId: "c", audience: "a", etendue: "s",
-      revendicationSujet: "oid", estActif: true };
+      revendicationSujet: "oid", estActif: true, estVisibleAuChoix: false };
     const http = new ClientHttpFactice({ [`${RACINE}/t%2F1/fournisseur-identite`]: (corps?: unknown) => (corps === undefined
       ? { fournisseur: null } : undefined) });
     const plateforme = new PlateformeGatewayHttp(http);

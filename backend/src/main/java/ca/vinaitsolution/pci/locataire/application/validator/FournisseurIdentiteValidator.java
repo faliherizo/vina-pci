@@ -28,6 +28,7 @@ public class FournisseurIdentiteValidator {
         Optional<RevendicationSujet> sujet = erreurs.champ(() -> new RevendicationSujet(saisie.revendicationSujet()));
         erreurs.verifier();
         return new FournisseurIdentite(locataire, new AdressesFournisseur(emetteur.orElseThrow(), cles.orElseThrow()),
-                client.orElseThrow(), new FournisseurIdentite.Reglage(sujet.orElseThrow(), saisie.estActif()));
+                client.orElseThrow(), new FournisseurIdentite.Reglage(sujet.orElseThrow(), saisie.estActif(),
+                saisie.estVisibleAuChoix()));
     }
 }

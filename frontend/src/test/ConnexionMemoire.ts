@@ -1,5 +1,5 @@
 import type { ConnexionGateway } from "../identite/application/port/ConnexionGateway";
-import type { OrganisationConnexion, ProfilConnexion } from "../identite/domaine/modele/Connexion";
+import type { OrganisationConnexion, OrganisationListee, ProfilConnexion } from "../identite/domaine/modele/Connexion";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 /** Jeton lisible par la session de l'onglet, valide une heure ; le sujet distingue les profils. */
@@ -14,7 +14,9 @@ export class ConnexionMemoire implements ConnexionGateway {
   profilsProposes: ProfilConnexion[] = [];
   /** Simule une API sans émetteur de démonstration (profils et sessions refusés). */
   estSansDemonstration = false;
-  organisations: OrganisationConnexion[] = [];
+  organisationsConnues: OrganisationConnexion[] = [];
+  /** Codes des organisations proposées dans la liste ; les autres ne se joignent que par leur lien direct. */
+  visibles: string[] = [];
   estCompteRattache = true;
   readonly codesInvitation: string[] = [];
 
@@ -30,8 +32,13 @@ export class ConnexionMemoire implements ConnexionGateway {
       ? { sub: profil, portee: "plateforme", permissions: ["plateforme.locataires.lire"] } : { sub: profil, locataire: "tenant-a" }));
   }
 
+  organisations(): Promise<readonly OrganisationListee[]> {
+    return Promise.resolve(this.organisationsConnues.filter((organisation) => this.visibles.includes(organisation.code))
+      .map(({ code, nom }) => ({ code, nom })));
+  }
+
   organisation(code: string): Promise<OrganisationConnexion | null> {
-    return Promise.resolve(this.organisations.find((organisation) => organisation.code === code) ?? null);
+    return Promise.resolve(this.organisationsConnues.find((organisation) => organisation.code === code) ?? null);
   }
 
   estRattachee(): Promise<boolean> {

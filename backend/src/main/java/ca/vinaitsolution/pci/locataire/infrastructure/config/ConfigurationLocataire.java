@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.locataire.application.port.OrganisationLecture;
 import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireFournisseurIdentiteGestionnaire;
 import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireModulesLocataireGestionnaire;
 import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireOrganisationGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ListerOrganisationsGestionnaire;
 import ca.vinaitsolution.pci.locataire.application.validator.FournisseurIdentiteValidator;
 import ca.vinaitsolution.pci.locataire.domaine.politique.PolitiqueAdresseFournisseur;
 import ca.vinaitsolution.pci.locataire.domaine.port.FournisseurIdentiteRepository;
@@ -222,6 +223,11 @@ public class ConfigurationLocataire {
     @Bean
     LireFournisseurIdentiteGestionnaire lireFournisseurIdentiteGestionnaire(FournisseurIdentiteLecture lecture) {
         return new LireFournisseurIdentiteGestionnaire(lecture);
+    }
+
+    @Bean
+    ListerOrganisationsGestionnaire listerOrganisationsGestionnaire(OrganisationLecture lecture) {
+        return new ListerOrganisationsGestionnaire(lecture);
     }
 
     @Bean

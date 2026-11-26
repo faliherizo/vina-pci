@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.locataire.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.pci.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.pci.commun.application.port.FournisseursIdentite;
 import ca.vinaitsolution.pci.commun.application.vue.FournisseurIdentiteVue;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -7,6 +8,7 @@ import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteePlateforme;
 import ca.vinaitsolution.pci.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.pci.locataire.application.port.FournisseurIdentiteLecture;
 import ca.vinaitsolution.pci.locataire.application.port.OrganisationLecture;
+import ca.vinaitsolution.pci.locataire.application.vue.OrganisationListeeVue;
 import ca.vinaitsolution.pci.locataire.application.vue.OrganisationVue;
 import ca.vinaitsolution.pci.locataire.application.vue.ReglageFournisseurVue;
 import ca.vinaitsolution.pci.locataire.domaine.entite.FournisseurIdentite;
@@ -23,6 +25,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -71,7 +74,7 @@ public class FournisseurIdentiteAdaptateur implements FournisseurIdentiteReposit
     public Optional<ReglageFournisseurVue> duLocataire(LocataireId locataire) {
         portee.appliquer();
         return parIdentifiant(locataire).map(document -> new ReglageFournisseurVue(
-                FournisseurIdentiteMappeur.vue(locataire, document), document.estActif()));
+                FournisseurIdentiteMappeur.vue(locataire, document), document.estActif(), document.estVisibleAuChoix()));
     }
 
     @Override
@@ -98,6 +101,15 @@ public class FournisseurIdentiteAdaptateur implements FournisseurIdentiteReposit
         return jdbc.sql(LocataireSql.ORGANISATION_PAR_CODE).param("code", code.valeur())
                 .query((ligne, rang) -> FournisseurIdentiteMappeur.organisation(ligne.getString("code"), ligne.getString("nom"),
                         document(ligne.getString("fournisseur")))).optional();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @ReferentielBorne
+    public List<OrganisationListeeVue> visibles() {
+        portee.appliquer();
+        return jdbc.sql(LocataireSql.ORGANISATIONS_VISIBLES).param("limite", ReferentielBorne.MAXIMUM)
+                .query((ligne, rang) -> new OrganisationListeeVue(ligne.getString("code"), ligne.getString("nom"))).list();
     }
 
     private Optional<FournisseurIdentiteEnregistrement> parIdentifiant(LocataireId locataire) {

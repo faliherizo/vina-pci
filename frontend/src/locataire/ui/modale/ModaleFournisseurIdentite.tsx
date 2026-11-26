@@ -8,7 +8,7 @@ import type { FournisseurIdentiteTenant } from "../../domaine/modele/Locataire";
 
 /** Valeurs proposées pour un premier fournisseur : sujet immuable « oid » (Entra ID), actif. */
 const NOUVEAU: FournisseurIdentiteTenant = { emetteur: "", adresseCles: "", clientId: "", audience: "", etendue: "",
-  revendicationSujet: "oid", estActif: true };
+  revendicationSujet: "oid", estActif: true, estVisibleAuChoix: false };
 
 interface Proprietes {
   readonly fournisseur: FournisseurIdentiteTenant | null;
@@ -30,7 +30,8 @@ export function ModaleFournisseurIdentite({ fournisseur, erreur, enCours, onEnre
     const donnees = new FormData(evenement.currentTarget);
     const champ = (nom: string) => valeurDuChamp(donnees, nom).trim();
     onEnregistrer({ emetteur: champ("emetteur"), adresseCles: champ("adresseCles"), clientId: champ("clientId"), audience: champ("audience"),
-      etendue: champ("etendue"), revendicationSujet: champ("revendicationSujet"), estActif: donnees.get("estActif") !== null });
+      etendue: champ("etendue"), revendicationSujet: champ("revendicationSujet"), estActif: donnees.get("estActif") !== null,
+      estVisibleAuChoix: donnees.get("estVisibleAuChoix") !== null });
   };
   return (
     <ModaleDialogue titre={t("plateforme.fournisseur.titreModale")} onFermer={onFermer}>
@@ -49,6 +50,8 @@ export function ModaleFournisseurIdentite({ fournisseur, erreur, enCours, onEnre
           valeurInitiale={initial.revendicationSujet}
           options={[{ valeur: "oid", libelle: t("plateforme.fournisseur.oid") }, { valeur: "sub", libelle: t("plateforme.fournisseur.sub") }]} />
         <label className="case"><input type="checkbox" name="estActif" defaultChecked={initial.estActif} />{t("plateforme.fournisseur.actif")}</label>
+        <label className="case"><input type="checkbox" name="estVisibleAuChoix" defaultChecked={initial.estVisibleAuChoix} />
+          {t("plateforme.fournisseur.visibleAuChoix")}</label>
         <div className="actions">
           <button type="submit" className="principal" disabled={enCours}>{t("plateforme.fournisseur.enregistrer")}</button>
           <button type="button" onClick={onFermer}>{t("commun.annuler")}</button>

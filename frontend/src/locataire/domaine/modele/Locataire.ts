@@ -166,4 +166,6 @@ export interface FournisseurIdentiteTenant {
   readonly etendue: string;
   readonly revendicationSujet: string;
   readonly estActif: boolean;
+  /** Proposée dans la liste de la page Connexion (MT-12 b) ; masquée par défaut. */
+  readonly estVisibleAuChoix: boolean;
 }

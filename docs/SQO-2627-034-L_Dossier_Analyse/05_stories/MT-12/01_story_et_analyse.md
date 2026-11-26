@@ -72,3 +72,14 @@ production ; elle est **non exécutée**.
 | Essais | unitaires, contrat de port (doublure et PostgreSQL), intégration RS256 avec un fournisseur d'essai, E2E `mt12a-fournisseur-identite` contre le bac à sable |
 
 **Non exécuté** : recette dans un vrai répertoire Entra ID ; suite E2E complète, PIT, Stryker (cadence de nuit).
+
+## Livraison MT-12 b (25 novembre 2026, branche `feature/mt12b-choix-organisation`)
+| Élément | Livré |
+|---|---|
+| Règle 7 | Marque « proposée dans la liste » du fournisseur (`estVisibleAuChoix`, **faux par défaut**) ; une organisation masquée reste joignable par son lien direct |
+| API | `GET /api/v1/connexion/organisations` (public) : code et nom des organisations actives, à fournisseur actif et visibles, triées par nom, au plus 200 |
+| Client | Page Connexion : liste déroulante « Votre organisation » (UI-75), puis lien direct `?organisation=<code>` ; console : case « Proposée dans la liste » (UI-74) |
+| Débit | Relais nginx : liste et lecture par code limitées à 30 requêtes par minute et par adresse |
+| Essais | adaptateur PostgreSQL (masquée exclue), contrôleur (liste sans émetteur ni client), client (CA-5, CA-6, axe-core), E2E `mt12a-fournisseur-identite` (choix dans la liste) |
+
+Le choix à l'écran ne désigne jamais le tenant de la session : celui-ci reste déduit de l'émetteur du jeton (ADR 0036).

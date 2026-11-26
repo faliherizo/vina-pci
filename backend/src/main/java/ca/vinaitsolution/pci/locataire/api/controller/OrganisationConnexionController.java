@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Lecture publique, par lien direct, de l'organisation vers laquelle se connecter (MT-12, règle 7) : aucune liste. */
+/** Lecture publique, par lien direct, de l'organisation vers laquelle se connecter (MT-12, règle 7), visible ou non dans la liste. */
 @RestController
 @RequestMapping("/api/v1/connexion/organisations/{code}")
 public class OrganisationConnexionController {
