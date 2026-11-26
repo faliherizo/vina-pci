@@ -51,7 +51,7 @@ services:
   # ST-14 (ADR 0026) : fournisseur d'identité de démonstration (Keycloak), fédéré à l'annuaire ; servi sous /oidc par le client web
   # (même origine : l'émetteur suit l'origine du navigateur). Administration : http://localhost:8095/oidc/ (compte de développement).
   identite-oidc:
-    image: quay.io/keycloak/keycloak:26.2.5
+    image: quay.io/keycloak/keycloak:26.8.2
     container_name: pci-identite-oidc
     command: start-dev --import-realm
     depends_on:
