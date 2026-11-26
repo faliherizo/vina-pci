@@ -333,7 +333,7 @@ class CommandesAlerteTest {
 
         // Assert
         assertThat(transmis.get()).isEqualTo(new AlerteLecture.FiltreAlertes(Optional.of(Set.of(new InstallationRef(hull))), true));
-        new ListerPortagesGestionnaire(lecture).traiter(new ListerPortagesRequete(locataire, patient, new Pagination(1, 20)));
+        new ListerPortagesGestionnaire(lecture, voisins).traiter(new ListerPortagesRequete(locataire, patient, new Pagination(1, 20)));
         assertThat(transmis.get()).isEqualTo(new PatientRef(patient));
     }
 

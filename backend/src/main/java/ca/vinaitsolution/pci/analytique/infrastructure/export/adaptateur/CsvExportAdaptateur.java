@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 /**
  * CSV (règle 3) : UTF-8 avec marque d'ordre (ouverture correcte dans Excel), séparateur point-virgule, fins de ligne CRLF.
- * Une cellule commençant par = + - @ est préfixée d'une apostrophe (injection de formule, OWASP).
+ * Une cellule commençant par = + - @, tabulation ou retour chariot est préfixée d'une apostrophe (injection de formule, OWASP).
  */
 @Component
 public class CsvExportAdaptateur implements FormatExport {
@@ -42,7 +42,7 @@ public class CsvExportAdaptateur implements FormatExport {
     }
 
     static String cellule(String valeur) {
-        String sure = !valeur.isEmpty() && "=+-@".indexOf(valeur.charAt(0)) >= 0 ? "'" + valeur : valeur;
+        String sure = !valeur.isEmpty() && "=+-@\t\r".indexOf(valeur.charAt(0)) >= 0 ? "'" + valeur : valeur;
         return "\"" + sure.replace("\"", "\"\"") + "\"";
     }
 }

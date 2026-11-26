@@ -60,13 +60,13 @@ class ExportsAdaptateursTest {
     void doitNeutraliserChaqueCaractereDeFormuleEtGarderLesCellulesVides() {
         // Arrange
         TableauExportVue tableau = new TableauExportVue("titre.cas", List.of("absent"), List.of(List.of("+1"), List.of("-1"), List.of("@a"),
-                List.of("")));
+                List.of("\t=1"), List.of("")));
 
         // Act
         byte[] contenu = new CsvExportAdaptateur(traduction).produire(tableau);
 
         // Assert
-        assertThat(new String(contenu, StandardCharsets.UTF_8)).isEqualTo("﻿\"absent\"\r\n\"'+1\"\r\n\"'-1\"\r\n\"'@a\"\r\n\"\"\r\n");
+        assertThat(new String(contenu, StandardCharsets.UTF_8)).isEqualTo("﻿\"absent\"\r\n\"'+1\"\r\n\"'-1\"\r\n\"'@a\"\r\n\"'\t=1\"\r\n\"\"\r\n");
     }
 
     @Test

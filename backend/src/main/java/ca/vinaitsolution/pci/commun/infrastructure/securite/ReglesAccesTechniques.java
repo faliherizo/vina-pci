@@ -1,11 +1,15 @@
 package ca.vinaitsolution.pci.commun.infrastructure.securite;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.stereotype.Component;
 
-/** Routes techniques publiques : sonde de santé (sans détail) et page d'erreur de Spring. */
+/**
+ * Routes techniques publiques : sonde de santé (sans détail) et rendu des erreurs internes (répartition ERROR du conteneur). La page
+ * {@code /error} n'est plus servie en accès direct (écart E-13) : la demande tombe sous le refus par défaut.
+ */
 @Component
 public class ReglesAccesTechniques implements ReglesAcces {
 
@@ -17,6 +21,6 @@ public class ReglesAccesTechniques implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/prometheus").hasAuthority(SLI)
-                .requestMatchers("/error").permitAll();
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
     }
 }

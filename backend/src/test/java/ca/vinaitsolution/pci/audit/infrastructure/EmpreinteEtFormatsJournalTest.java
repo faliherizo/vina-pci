@@ -57,11 +57,11 @@ class EmpreinteEtFormatsJournalTest {
     @Test
     void doitNeutraliserUneCelluleCommencantParUnSigneDeFormule() {
         // Act
-        byte[] contenu = new CsvJournalAdaptateur().produire(List.of(new EntreeJournalVue(1, ENTREE.horodatage(), "=admin", "a.b.c", "-o",
+        byte[] contenu = new CsvJournalAdaptateur().produire(List.of(new EntreeJournalVue(1, ENTREE.horodatage(), "=admin", "\ta.b.c", "-o",
                 1, new TreeMap<>(), ENTREE.chainage())), new VerificationChaineVue(true, 1, Optional.empty()));
 
         // Assert
-        assertThat(new String(contenu, StandardCharsets.UTF_8)).contains("\"'=admin\"").contains("\"'-o\"").contains("\"premier_rang_altere\";\"\"");
+        assertThat(new String(contenu, StandardCharsets.UTF_8)).contains("\"'=admin\"").contains("\"'-o\"").contains("\"'\ta.b.c\"").contains("\"premier_rang_altere\";\"\"");
     }
 
     @Test

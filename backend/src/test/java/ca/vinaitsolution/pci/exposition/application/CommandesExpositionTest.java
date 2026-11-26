@@ -338,7 +338,7 @@ class CommandesExpositionTest {
         assertThat(vue.catalogueTypesId()).contains(types);
         assertThat(vue.types()).hasSize(2);
         assertThat(vue.denombrements()).singleElement().extracting(ParametresExpositionVue.Denombrement::mode).isEqualTo("JOURS");
-        assertThat(new ListerExpositionsGestionnaire(memoire).traiter(new ListerExpositionsRequete(locataire, patient,
+        assertThat(new ListerExpositionsGestionnaire(memoire, voisins).traiter(new ListerExpositionsRequete(locataire, patient,
                 new Pagination(1, 10))).total()).isEqualTo(1);
     }
 

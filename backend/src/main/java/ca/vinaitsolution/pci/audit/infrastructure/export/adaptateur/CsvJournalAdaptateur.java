@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 /**
  * Journal en CSV (MT-05, règle 5) : UTF-8 avec marque d'ordre, point-virgule, CRLF ; vérification de la chaîne en tête ; une
- * cellule commençant par = + - @ est préfixée d'une apostrophe (injection de formule, OWASP).
+ * cellule commençant par = + - @, tabulation ou retour chariot est préfixée d'une apostrophe (injection de formule, OWASP).
  */
 @Component
 public class CsvJournalAdaptateur implements FormatJournal {
@@ -46,7 +46,7 @@ public class CsvJournalAdaptateur implements FormatJournal {
     }
 
     static String cellule(String valeur) {
-        String sure = !valeur.isEmpty() && "=+-@".indexOf(valeur.charAt(0)) >= 0 ? "'" + valeur : valeur;
+        String sure = !valeur.isEmpty() && "=+-@\t\r".indexOf(valeur.charAt(0)) >= 0 ? "'" + valeur : valeur;
         return "\"" + sure.replace("\"", "\"\"") + "\"";
     }
 }

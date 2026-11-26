@@ -29,4 +29,14 @@ class ExportPrefacturesAdaptateurTest {
         // Assert
         assertThat(cellule).isEqualTo("\"'=SOMME(A1)\"");
     }
+
+    @Test
+    void doitNeutraliserUneTabulationOuUnRetourEnTete() {
+        // Act
+        String tabulation = PrefacturesCsvAdaptateur.cellule("\t=1+1");
+
+        // Assert
+        assertThat(tabulation).isEqualTo("\"'\t=1+1\"");
+        assertThat(PrefacturesCsvAdaptateur.cellule("\r=1+1")).isEqualTo("\"'\r=1+1\"");
+    }
 }

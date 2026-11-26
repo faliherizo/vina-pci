@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** Export CSV (UTF-8 avec marque, point-virgule) ; toute cellule commençant par = + - @ est neutralisée (injection de formule). */
+/** Export CSV (UTF-8 avec marque, point-virgule) ; toute cellule commençant par = + - @, tabulation ou retour chariot est neutralisée (injection de formule). */
 @Component
 public class PrefacturesCsvAdaptateur implements ExportPrefactures {
 
     private static final String MARQUE_UTF8 = "﻿";
-    private static final String FORMULES = "=+-@";
+    private static final String FORMULES = "=+-@\t\r";
 
     private final LignesPrefacturesAdaptateur table;
 
