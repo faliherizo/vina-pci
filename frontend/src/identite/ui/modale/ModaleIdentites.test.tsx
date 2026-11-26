@@ -58,4 +58,33 @@ describe("Identités de connexion d'un compte (MT-12 a, CA-8)", () => {
     expect(await within(modale).findByRole("status")).toHaveTextContent("Code à transmettre : code-1");
     expect(acces.invitations).toBe(1);
   });
+
+  it("annonce les refus de lecture et d'invitation", async () => {
+    // Arrange
+    const acces = new AccesMemoire([], [JEANNE]);
+    acces.estIdentitesRefusees = true;
+    const { utilisateur, modale, container } = await ouvrir(acces);
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Émettre une invitation" }));
+
+    // Assert
+    expect(await within(modale).findAllByText("Vous n'avez pas la permission pour cette action.")).toHaveLength(2);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce le refus d'un détachement", async () => {
+    // Arrange
+    const acces = new AccesMemoire([], [JEANNE]);
+    acces.identites.set("u-1", [{ id: "x-1", emetteur: "https://idp.exemple.ca/a", sujetExterne: "oid-jeanne" }]);
+    const { utilisateur, modale } = await ouvrir(acces);
+    const detacher = await within(modale).findByRole("button", { name: "Détacher oid-jeanne" });
+    acces.estIdentitesRefusees = true;
+
+    // Act
+    await utilisateur.click(detacher);
+
+    // Assert
+    expect(await within(modale).findByText("Vous n'avez pas la permission pour cette action.")).toBeInTheDocument();
+  });
 });

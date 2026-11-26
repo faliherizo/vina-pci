@@ -37,7 +37,9 @@ export class ConnexionMemoire implements ConnexionGateway {
       .map(({ code, nom }) => ({ code, nom })));
   }
 
+  /** Le code « panne » simule une API indisponible. */
   organisation(code: string): Promise<OrganisationConnexion | null> {
+    if (code === "panne") return Promise.reject(new ErreurApi(500, "commun.erreur-interne", []));
     return Promise.resolve(this.organisationsConnues.find((organisation) => organisation.code === code) ?? null);
   }
 

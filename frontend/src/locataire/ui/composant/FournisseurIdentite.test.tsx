@@ -61,4 +61,32 @@ describe("Fournisseur d'identité d'un tenant (MT-12 a, UI-74)", () => {
     expect(await screen.findByText("Proposée dans la liste")).toBeInTheDocument();
     expect(memoire.fournisseurs.get("t-1")?.estVisibleAuChoix).toBe(true);
   });
+
+  it("affiche un fournisseur inactif et ses valeurs", async () => {
+    // Arrange
+    const memoire = plateforme();
+    memoire.fournisseurs.set("t-1", { emetteur: "https://idp.exemple.ca/a", adresseCles: "https://idp.exemple.ca/a/cles", clientId: "client-a",
+      audience: "api-a", etendue: "api://a/acces", revendicationSujet: "sub", estActif: false, estVisibleAuChoix: true });
+
+    // Act
+    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme: memoire });
+
+    // Assert
+    expect(await screen.findByText("Inactif", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText("client-a")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce un refus de lecture du fournisseur", async () => {
+    // Arrange
+    const memoire = plateforme();
+    memoire.estFournisseurRefuse = true;
+
+    // Act
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme: memoire });
+
+    // Assert
+    expect(await screen.findByText("Vous n'avez pas la permission pour cette action.", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Définir le fournisseur d'identité" })).not.toBeInTheDocument();
+  });
 });

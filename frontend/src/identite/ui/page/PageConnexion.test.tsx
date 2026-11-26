@@ -113,4 +113,33 @@ describe("Connexion par le lien direct d'une organisation (MT-12 a)", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Connexion" }, ATTENTE)).toBeInTheDocument();
     expect(screen.queryByLabelText("Organisation")).not.toBeInTheDocument();
   });
+
+  it("annonce un fournisseur injoignable et permet de réessayer", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const connexion = new ConnexionMemoire();
+    connexion.organisationsConnues = [{ code: "cisss", nom: "CISSS de l'Outaouais", cible: CIBLE }];
+    const identite = new FournisseurIdentiteMemoire();
+    identite.estAdresseRefusee = true;
+    const { container } = rendreRoute("/connexion?organisation=cisss", { session: sessionOnglet(""), connexion, fournisseurIdentite: identite });
+    const bouton = await screen.findByRole("button", { name: "Se connecter avec le compte de l'organisation" }, ATTENTE);
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent("Le fournisseur d'identité de votre organisation ne répond pas.");
+    expect(bouton).toBeEnabled();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("explique une panne de l'API à la lecture de l'organisation", async () => {
+    // Act
+    rendreRoute("/connexion?organisation=panne", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+      fournisseurIdentite: new FournisseurIdentiteMemoire() });
+
+    // Assert
+    expect(await screen.findByRole("alert", undefined, ATTENTE)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Se connecter avec le compte de l'organisation" })).not.toBeInTheDocument();
+  });
 });

@@ -26,8 +26,8 @@ export function useOuvrirSession(): UseMutationResult<void, Error, string> {
 /** Organisation atteinte par son lien direct (MT-12 a) ; aucun code : aucune lecture. */
 export function useOrganisationConnexion(code: string | null): UseQueryResult<OrganisationConnexion | null> {
   const gateway = useConnexionGateway();
-  return useQuery({ queryKey: clesIdentite.organisation(code ?? ""), enabled: code !== null && code !== "",
-    queryFn: () => gateway.organisation(code ?? "") });
+  const valeur = code ?? "";
+  return useQuery({ queryKey: clesIdentite.organisation(valeur), enabled: valeur !== "", queryFn: () => gateway.organisation(valeur) });
 }
 
 /** La personne que le fournisseur vient d'authentifier a-t-elle un compte (MT-12 a, CA-4) ? Lu une fois la session ouverte. */
