@@ -1,5 +1,8 @@
 package ca.vinaitsolution.pci.laboratoire.application;
 
+import java.util.Set;
+import ca.vinaitsolution.pci.laboratoire.domaine.exception.PatientInconnu;
+import ca.vinaitsolution.pci.laboratoire.doublure.PatientsConnus;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
@@ -242,10 +245,20 @@ class CommandesLaboratoireTest {
     }
 
     @Test
+    void doitRefuserLesResultatsDUnPatientInconnuDuTenant() {
+        // Arrange
+        ListerResultatsGestionnaire liste = new ListerResultatsGestionnaire(memoire, new PatientsConnus(Set.of()));
+        ListerResultatsRequete requete = new ListerResultatsRequete(locataire, UUID.fromString(patient), new Pagination(1, 20));
+
+        // Act & Assert
+        assertThatExceptionOfType(PatientInconnu.class).isThrownBy(() -> liste.traiter(requete));
+    }
+
+    @Test
     void doitListerLesResultatsDuPatient() {
         // Arrange
         reception.traiter(commande("FINAL", "BC", observation("MRSA")));
-        ListerResultatsGestionnaire liste = new ListerResultatsGestionnaire(memoire);
+        ListerResultatsGestionnaire liste = new ListerResultatsGestionnaire(memoire, new PatientsConnus(Set.of(patient)));
 
         // Act
         Page<ResultatVue> page = liste.traiter(new ListerResultatsRequete(locataire, UUID.fromString(patient),

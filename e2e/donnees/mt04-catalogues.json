@@ -10,10 +10,13 @@
   "retrait": { "date": "2026-01-01" },
   "remplacement": { "date": "2026-06-01" },
   "typeInstallation": { "gabaritCode": "HTYP-######", "nom": "Hôpital typé", "type": "Centre hospitalier" },
+  "donneesReference": { "libelleCatalogue": "Organismes surveillés (E2E)", "libelleValeur": "Staphylocoque doré résistant (E2E)", "ordreValeur": "7" },
   "attendus": {
     "enVigueur": "En vigueur",
     "horsVigueur": "Hors vigueur",
     "valeurDejaUtilisee": "Ce code de valeur est déjà utilisé dans le catalogue.",
-    "cibleRequise": "Choisissez la valeur du catalogue."
+    "cibleRequise": "Choisissez la valeur du catalogue.",
+    "suspendue": "Suspendue",
+    "dejaSuspendue": "referentiel.valeur.deja-suspendue"
   }
 }

@@ -116,6 +116,8 @@
       "referentiel.valeur.code-deja-utilise": "This value code is already used in the catalogue.",
       "referentiel.valeur.ordre-invalide": "Enter an order from 0 to 9999.",
       "referentiel.valeur.retiree": "This value is already retired.",
+      "referentiel.valeur.deja-suspendue": "This value is already suspended.",
+      "referentiel.valeur.non-suspendue": "This value is not suspended: it is already offered.",
       "referentiel.valeur.date-requise": "Enter the retirement date.",
       "referentiel.date-effet-invalide": "The date precedes the effective date.",
       "referentiel.correspondance.systeme-invalide": "Enter a system of 1 to 30 characters: uppercase letters, digits, hyphen or underscore.",
@@ -481,7 +483,21 @@
       "mortalite.rapport.trop-de-deces": "Too many deaths in the period: shorten it or choose a facility.",
       "evenement.alertes.formulaire-inconnu": "Choose published forms of your organization.",
       "evenement.alertes.trop-de-formulaires": "Designate at most 20 forms.",
-      "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator"
+      "locataire.fournisseur.adresse-invalide": "Enter a public HTTPS address, without parameters",
+      "locataire.fournisseur.revendication-invalide": "Choose “oid” (Entra ID) or “sub”",
+      "locataire.fournisseur.client-invalide": "Enter the client identifier, without spaces",
+      "locataire.fournisseur.audience-invalide": "Enter the API token audience, without spaces",
+      "locataire.fournisseur.etendue-invalide": "Enter the API scope to request, without spaces",
+      "locataire.fournisseur.emetteur-deja-utilise": "This issuer already belongs to another organization",
+      "locataire.organisation-introuvable": "Organization not found: check the link you received",
+      "identite.externe.sujet-invalide": "Enter the person's external identifier, without spaces",
+      "identite.externe.deja-rattachee": "This identity is already linked to an account",
+      "identite.externe.introuvable": "Link not found",
+      "identite.externe.fournisseur-absent": "No active identity provider for your organization: contact the publisher",
+      "identite.externe.absente": "Sign in with your organization account to use an invitation",
+      "identite.invitation.invalide": "Invalid, used or expired invitation: ask for a new one",
+      "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator",
+      "identite.session.inactivite-invalide": "Enter an inactivity timeout from 5 to 480 minutes"
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -578,7 +594,8 @@
     },
     "etat": {
       "enVigueur": "In effect",
-      "horsVigueur": "Not in effect"
+      "horsVigueur": "Not in effect",
+      "suspendue": "Suspended"
     },
     "champ": {
       "code": "Code",
@@ -597,12 +614,18 @@
       },
       "action": {
         "valeurs": "Values of {{code}}",
-        "correspondances": "Mappings of {{code}}"
+        "correspondances": "Mappings of {{code}}",
+        "modifier": "Edit {{code}}"
       },
       "creation": {
         "titre": "New catalogue",
         "aideCode": "Lowercase letters, digits and hyphen (e.g. precaution-type).",
         "enregistrer": "Save the catalogue"
+      },
+      "modification": {
+        "titre": "Edit catalogue {{code}}",
+        "explication": "The code {{code}} does not change: only the labels can be edited.",
+        "enregistrer": "Save the labels"
       }
     },
     "valeurs": {
@@ -620,7 +643,15 @@
         "actions": "Actions"
       },
       "action": {
-        "retirer": "Retire {{code}}"
+        "retirer": "Retire {{code}}",
+        "modifier": "Edit {{code}}",
+        "suspendre": "Suspend {{code}}",
+        "reactiver": "Reactivate {{code}}"
+      },
+      "modification": {
+        "titre": "Edit value {{code}}",
+        "explication": "The code {{code}} and the effective period do not change.",
+        "enregistrer": "Save the value"
       }
     },
     "retrait": {
@@ -644,6 +675,18 @@
         "valeur": "Value",
         "periode": "Effective period",
         "etat": "Status"
+      }
+    },
+    "disponibilite": {
+      "suspension": {
+        "titre": "Suspend value {{code}}",
+        "explication": "The value will no longer be offered in choice lists or as the target of a new mapping. Data that already uses it stays unchanged and received codes are still translated. You can reactivate it.",
+        "confirmer": "Suspend {{code}}"
+      },
+      "reactivation": {
+        "titre": "Reactivate value {{code}}",
+        "explication": "The value will be offered again in choice lists while it is within its effective period.",
+        "confirmer": "Reactivate {{code}}"
       }
     }
   },
@@ -742,7 +785,8 @@
       "action": {
         "acces": "Access of {{nom}}",
         "desactiver": "Deactivate {{nom}}",
-        "reactiver": "Reactivate {{nom}}"
+        "reactiver": "Reactivate {{nom}}",
+        "identites": "Identities of {{nom}}"
       },
       "creation": {
         "titre": "New user",
@@ -760,6 +804,28 @@
       "choisirRole": "Choose a role",
       "portee": "Scope",
       "attribuer": "Assign the role"
+    },
+    "identites": {
+      "titre": "Sign-in identities — {{nom}}",
+      "explication": "An identity is the person's immutable identifier at your organization's provider (Entra ID: “oid”). Never their email.",
+      "aucune": "No linked identity: this person cannot sign in yet.",
+      "liste": "Linked identities",
+      "detacher": "Unlink {{sujet}}",
+      "sujetExterne": "External identifier",
+      "aideSujet": "Copied from the organization's directory (Entra ID: object ID).",
+      "rattacher": "Link the identity",
+      "invitation": "Invitation",
+      "aideInvitation": "The person signs in with their organization account, then enters this code. A new invitation replaces the previous one.",
+      "codeEmis": "Code to send: {{code}} (valid until {{expiration}}). It will not be shown again.",
+      "inviter": "Issue an invitation"
+    },
+    "session": {
+      "titre": "Session timeout",
+      "explication": "A session without activity closes after this delay, whatever the sign-in method.",
+      "inactivite": "Inactivity timeout (minutes)",
+      "aide": "From 5 to 480 minutes; 30 by default.",
+      "enregistrer": "Save the timeout",
+      "enregistre": "Timeout saved. It applies to open sessions."
     }
   },
   "integration": {
@@ -1560,7 +1626,8 @@
         "MEDECIN": "Attending physician",
         "PERIODE_FINANCIERE": "Fiscal period",
         "CHIRURGIEN": "Surgeon",
-        "TYPE_CHIRURGIE": "Surgery type"
+        "TYPE_CHIRURGIE": "Surgery type",
+        "PATHOGENE": "Pathogen"
       },
       "periode": "Period {{numero}} ({{debut}} to {{fin}})",
       "medecin": "{{nom}} ({{code}})",
@@ -2139,6 +2206,33 @@
     "facturation": {
       "titre": "Tenant billing",
       "explication": "Prepare the tenants' pre-invoices each month from the plan pricing and the taxes entered; the accounting software then issues the official invoices."
+    },
+    "fournisseur": {
+      "titre": "Identity provider",
+      "explication": "This tenant's users sign in through this provider; the tenant is deduced from its issuer.",
+      "aucun": "No provider: this tenant's users cannot sign in.",
+      "emetteur": "Issuer",
+      "adresseCles": "Public keys address",
+      "clientId": "Client identifier",
+      "audience": "API audience",
+      "etendue": "API scope",
+      "revendicationSujet": "Subject claim",
+      "etat": "Status",
+      "actif": "Active",
+      "inactif": "Inactive",
+      "modifier": "Set the identity provider",
+      "titreModale": "Tenant identity provider",
+      "aideEmetteur": "Exact HTTPS address of the token issuer (Entra ID: https://login.microsoftonline.com/<directory>/v2.0).",
+      "aideCles": "Public HTTPS address of the signing keys (jwks_uri).",
+      "aideAudience": "“aud” value of tokens issued for the API (Entra ID: the API's client ID).",
+      "aideEtendue": "Scope requested at sign-in, e.g. api://<API>/acces_application.",
+      "oid": "oid — object ID (Entra ID)",
+      "sub": "sub — subject",
+      "enregistrer": "Save",
+      "visibleAuChoix": "Offered in the sign-in page list (otherwise, direct link only)",
+      "liste": "Sign-in page",
+      "visible": "Offered in the list",
+      "masquee": "Direct link only"
     }
   },
   "incident": {
@@ -2254,7 +2348,24 @@
       "bouton": "Sign in with the organization account",
       "retour": "Opening the session…",
       "refus": "Signing in with the organization account failed.",
-      "reessayer": "Back to sign-in"
+      "reessayer": "Back to sign-in",
+      "explicationFournisseur": "You will be taken to your organization's sign-in page, then brought back here.",
+      "indisponible": "Your organization's identity provider is not responding. Try again in a few minutes.",
+      "introuvable": "Organization not found: check the link you received from your administrator."
+    },
+    "compte": {
+      "titre": "No account in the application",
+      "explication": "Your organization recognized you, but no application account is linked to you: you have no access. Enter the invitation code you received from your administrator, or contact them.",
+      "code": "Invitation code",
+      "aideCode": "43 characters, valid for 72 hours and only once.",
+      "utiliser": "Use the invitation"
+    },
+    "choix": {
+      "titre": "Your organization",
+      "explication": "Choose your organization to sign in with its account. Not in the list? Use the link you received from your administrator.",
+      "organisation": "Organization",
+      "vide": "Choose an organization",
+      "continuer": "Continue"
     }
   },
   "aide": {

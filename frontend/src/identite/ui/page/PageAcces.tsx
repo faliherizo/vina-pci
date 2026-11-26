@@ -8,11 +8,14 @@ import { useChangerEtat } from "../../application/cas-utilisation/useCommandesAc
 import { useRoles, useUtilisateurs } from "../../application/cas-utilisation/useLecturesAcces";
 import type { Utilisateur } from "../../domaine/modele/Acces";
 import { TableauUtilisateurs } from "../composant/TableauUtilisateurs";
+import { ModaleIdentites } from "../modale/ModaleIdentites";
+import { SectionSession } from "../composant/SectionSession";
 import { ModaleAttributions } from "../modale/ModaleAttributions";
 import { ModaleNouveauRole } from "../modale/ModaleNouveauRole";
 import { ModaleNouvelUtilisateur } from "../modale/ModaleNouvelUtilisateur";
 
-type Modale = { readonly nature: "role" } | { readonly nature: "utilisateur" } | { readonly nature: "acces"; readonly utilisateur: Utilisateur };
+type Modale = { readonly nature: "role" } | { readonly nature: "utilisateur" }
+  | { readonly nature: "acces" | "identites"; readonly utilisateur: Utilisateur };
 
 function ModaleCourante({ modale, onFermer }: { readonly modale: Modale; readonly onFermer: () => void }) {
   switch (modale.nature) {
@@ -22,6 +25,8 @@ function ModaleCourante({ modale, onFermer }: { readonly modale: Modale; readonl
       return <ModaleNouvelUtilisateur onFermer={onFermer} />;
     case "acces":
       return <ModaleAttributions utilisateur={modale.utilisateur} onFermer={onFermer} />;
+    case "identites":
+      return <ModaleIdentites utilisateur={modale.utilisateur} onFermer={onFermer} />;
   }
 }
 
@@ -43,7 +48,8 @@ function ListeRoles() {
 }
 
 /** Utilisateurs paginés côté serveur, avec leurs actions. */
-function ListeUtilisateurs({ onAcces }: { readonly onAcces: (utilisateur: Utilisateur) => void }) {
+function ListeUtilisateurs({ onAcces, onIdentites }: { readonly onAcces: (utilisateur: Utilisateur) => void;
+  readonly onIdentites: (utilisateur: Utilisateur) => void; }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const utilisateurs = useUtilisateurs(page);
@@ -54,7 +60,7 @@ function ListeUtilisateurs({ onAcces }: { readonly onAcces: (utilisateur: Utilis
   return (
     <>
       {etat.isError && <AlerteErreur erreur={etat.error} />}
-      <TableauUtilisateurs utilisateurs={utilisateurs.data.elements} onAcces={onAcces}
+      <TableauUtilisateurs utilisateurs={utilisateurs.data.elements} onAcces={onAcces} onIdentites={onIdentites}
         onChangerEtat={(utilisateur) => etat.mutate({ utilisateur: utilisateur.id, actif: !utilisateur.estActif })} />
       <Pagination page={utilisateurs.data.page} totalPages={utilisateurs.data.totalPages} onChanger={setPage} />
     </>
@@ -76,8 +82,10 @@ export function PageAcces() {
       <section aria-labelledby="titre-utilisateurs">
         <h2 id="titre-utilisateurs">{t("identite.utilisateurs.titre")}</h2>
         <button type="button" onClick={() => setModale({ nature: "utilisateur" })}>{t("identite.utilisateurs.nouveau")}</button>
-        <ListeUtilisateurs onAcces={(utilisateur) => setModale({ nature: "acces", utilisateur })} />
+        <ListeUtilisateurs onAcces={(utilisateur) => setModale({ nature: "acces", utilisateur })}
+          onIdentites={(utilisateur) => setModale({ nature: "identites", utilisateur })} />
       </section>
+      <SectionSession />
       {modale !== null && <ModaleCourante modale={modale} onFermer={() => setModale(null)} />}
     </main>
   );

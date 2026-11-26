@@ -1,5 +1,11 @@
 package ca.vinaitsolution.pci.identite.infrastructure.securite;
 
+import java.util.function.Supplier;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.authorization.AuthorizationDecision;
+import ca.vinaitsolution.pci.commun.infrastructure.jeton.RevendicationsJeton;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ReglesAcces;
 import ca.vinaitsolution.pci.identite.application.requete.gestionnaire.ResoudrePermissionsGestionnaire;
 import org.springframework.http.HttpMethod;
@@ -15,6 +21,7 @@ public class ReglesAccesIdentite implements ReglesAcces {
 
     public static final String LIRE = ResoudrePermissionsGestionnaire.LIRE;
     public static final String ADMINISTRER = ResoudrePermissionsGestionnaire.ADMINISTRER;
+    static final String CONNEXION = "/api/v1/connexion";
     static final String ACCES = "/api/v1/acces";
 
     @Override
@@ -26,10 +33,24 @@ public class ReglesAccesIdentite implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, ACCES + "/roles", ACCES + "/permissions", ACCES + "/utilisateurs",
-                        ACCES + "/utilisateurs/*/attributions").hasAuthority(LIRE)
+                        ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/identites").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, CONNEXION + "/compte").authenticated()
+                .requestMatchers(HttpMethod.GET, CONNEXION + "/session").access(ReglesAccesIdentite::sessionDeTenant)
+                .requestMatchers(HttpMethod.GET, ACCES + "/session").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, ACCES + "/session").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.POST, CONNEXION + "/invitation").authenticated()
                 .requestMatchers(HttpMethod.POST, ACCES + "/roles", ACCES + "/utilisateurs",
                         ACCES + "/utilisateurs/*/desactivation", ACCES + "/utilisateurs/*/reactivation",
-                        ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/attributions/*/retrait")
+                        ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/attributions/*/retrait",
+                        ACCES + "/utilisateurs/*/identites", ACCES + "/utilisateurs/*/identites/*/retrait",
+                        ACCES + "/utilisateurs/*/invitation")
                 .hasAuthority(ADMINISTRER);
+    }
+
+    /** Délai d'inactivité (ST-25) : toute session d'un tenant le lit ; une session de la console de l'éditeur n'a pas de tenant (403). */
+    static AuthorizationDecision sessionDeTenant(Supplier<? extends Authentication> authentification, RequestAuthorizationContext contexte) {
+        boolean estTenant = authentification.get() instanceof JwtAuthenticationToken jeton
+                && jeton.getToken().hasClaim(RevendicationsJeton.LOCATAIRE);
+        return new AuthorizationDecision(estTenant);
     }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decisionRenouvellement, expirationJeton } from "./renouvellement";
+import { decisionRenouvellement, delaiApplicable, expirationJeton } from "./renouvellement";
 
 const INACTIVITE = 30 * 60_000;
 
@@ -31,5 +31,21 @@ describe("expirationJeton", () => {
 
     // Assert
     expect(expiration).toBe(attendue);
+  });
+});
+
+describe("delaiApplicable", () => {
+  it.each([
+    [1000, 2000, 1000],
+    [3000, 2000, 2000],
+    [null, 2000, 2000],
+    [1000, null, 1000],
+    [null, null, null],
+  ])("retient le plus court de %s et %s : %s", (fournisseur, tenant, attendu) => {
+    // Act
+    const delai = delaiApplicable(fournisseur, tenant);
+
+    // Assert
+    expect(delai).toBe(attendu);
   });
 });

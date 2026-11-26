@@ -7,6 +7,22 @@ import { PlateformeGatewayHttp } from "./PlateformeGatewayHttp";
 const RACINE = "/api/v1/plateforme/locataires";
 
 describe("PlateformeGatewayHttp", () => {
+  it("lit puis définit le fournisseur d'identité d'un tenant (MT-12 a)", async () => {
+    // Arrange
+    const fournisseur = { emetteur: "https://e", adresseCles: "https://e/cles", clientId: "c", audience: "a", etendue: "s",
+      revendicationSujet: "oid", estActif: true, estVisibleAuChoix: false };
+    const http = new ClientHttpFactice({ [`${RACINE}/t%2F1/fournisseur-identite`]: (corps?: unknown) => (corps === undefined
+      ? { fournisseur: null } : undefined) });
+    const plateforme = new PlateformeGatewayHttp(http);
+
+    // Act
+    const [lu] = await Promise.all([plateforme.fournisseurIdentite("t/1"), plateforme.definirFournisseurIdentite("t/1", fournisseur)]);
+
+    // Assert
+    expect(lu).toBeNull();
+    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual(fournisseur);
+  });
+
   it("lit le registre et une fiche, inscrit, suspend, réactive, demande et approuve une destruction", async () => {
     // Arrange
     const http = new ClientHttpFactice({
@@ -41,6 +57,7 @@ describe("PlateformeGatewayHttp", () => {
     const refus: ClientHttp = {
       lire: (chemin: string) => Promise.reject(new ErreurApi(chemin.includes("t-404") ? 404 : 403, "x", [])),
       envoyer: () => Promise.reject(new Error("inattendu")),
+      remplacer: () => Promise.reject(new Error("inattendu")),
       telecharger: () => Promise.reject(new Error("inattendu")),
     };
     const plateforme = new PlateformeGatewayHttp(refus);

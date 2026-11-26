@@ -135,7 +135,7 @@ class ExpositionControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("exposition.installation.introuvable"));
         declarer(ailleurs, installation).andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("installationId"));
-        lire(Jetons.porteur(UUID.randomUUID(), "exposition.lire"), expositions()).andExpect(jsonPath("$.total").value(0));
+        lire(Jetons.porteur(UUID.randomUUID(), "exposition.lire"), expositions()).andExpect(status().isNotFound());
         envoyer(conseillere, "/api/v1/patients/" + UUID.randomUUID() + "/expositions", "{}").andExpect(status().isNotFound());
     }
 

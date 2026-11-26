@@ -1,7 +1,8 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { CataloguesGateway } from "../../application/port/CataloguesGateway";
 import type {
-  Catalogue, Correspondance, NouveauCatalogue, NouvelleCorrespondance, NouvelleValeur, PageDe, ValeurCatalogue,
+  Catalogue, ChangementDisponibilite, Correspondance, LibellesSaisis, ModificationValeur, NouveauCatalogue, NouvelleCorrespondance,
+  NouvelleValeur, PageDe, ValeurCatalogue,
 } from "../../domaine/modele/Catalogue";
 import type { CatalogueDto } from "../dto/CatalogueDto";
 import type { CorrespondanceDto } from "../dto/CorrespondanceDto";
@@ -9,7 +10,8 @@ import type { IdentifiantCreeDto } from "../dto/IdentifiantCreeDto";
 import type { ReponsePagineeDto } from "../dto/ReponsePagineeDto";
 import type { ValeurCatalogueDto } from "../dto/ValeurCatalogueDto";
 import {
-  versCorrespondance, versDemandeCatalogue, versDemandeCorrespondance, versDemandeValeur, versPage, versValeur,
+  versCorrespondance, versDemandeCatalogue, versDemandeCorrespondance, versDemandeModificationValeur, versDemandeValeur, versLibelles,
+  versPage, versValeur,
 } from "../mappeur/mappeurCatalogue";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
@@ -31,6 +33,10 @@ export class CataloguesGatewayHttp implements CataloguesGateway {
     return (await this.http.envoyer<IdentifiantCreeDto>(CATALOGUES, versDemandeCatalogue(nouveau))).id;
   }
 
+  async modifierCatalogue(catalogue: string, libelles: LibellesSaisis): Promise<void> {
+    await this.http.remplacer<unknown>(`${CATALOGUES}/${encodeURIComponent(catalogue)}`, { libelles: versLibelles(libelles) });
+  }
+
   async listerValeurs(catalogue: string, page: number): Promise<PageDe<ValeurCatalogue>> {
     const dto = await this.http.lire<ReponsePagineeDto<ValeurCatalogueDto>>(
       `${chemin(catalogue, "valeurs")}?page=${String(page)}&taille=${String(TAILLE_PAGE)}`);
@@ -41,11 +47,21 @@ export class CataloguesGatewayHttp implements CataloguesGateway {
     const aujourdhui = new Date().toISOString().slice(0, 10);
     const dto = await this.http.lire<ReponsePagineeDto<ValeurCatalogueDto>>(
       `${chemin(catalogue, "valeurs")}?enVigueurLe=${aujourdhui}&taille=${String(TAILLE_MAXIMALE)}`);
-    return dto.elements.map(versValeur);
+    // Le filtre du serveur porte sur la période d'effet ; une valeur suspendue n'est pas proposée (MT-04 bis, H-6).
+    return dto.elements.map(versValeur).filter((valeur) => valeur.estEnVigueur);
   }
 
   async creerValeur(catalogue: string, nouvelle: NouvelleValeur): Promise<string> {
     return (await this.http.envoyer<IdentifiantCreeDto>(chemin(catalogue, "valeurs"), versDemandeValeur(nouvelle))).id;
+  }
+
+  async modifierValeur(catalogue: string, valeur: string, modification: ModificationValeur): Promise<void> {
+    await this.http.remplacer<unknown>(chemin(catalogue, `valeurs/${encodeURIComponent(valeur)}`),
+      versDemandeModificationValeur(modification));
+  }
+
+  async changerDisponibilite(catalogue: string, valeur: string, changement: ChangementDisponibilite): Promise<void> {
+    await this.http.envoyer<unknown>(chemin(catalogue, `valeurs/${encodeURIComponent(valeur)}/${changement}`));
   }
 
   async retirerValeur(catalogue: string, valeur: string, date: string): Promise<void> {

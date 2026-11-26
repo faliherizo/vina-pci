@@ -13,7 +13,9 @@ public enum AxeVentilation {
     PERIODE_FINANCIERE,
     /** ST-21 (ADR 0033) : chirurgien et type de chirurgie de l'intervention attribuée au cas ; dénominateur : interventions. */
     CHIRURGIEN,
-    TYPE_CHIRURGIE;
+    TYPE_CHIRURGIE,
+    /** ST-24 : organismes du résultat qui a déclenché le cas ; dénominateur : celui du taux global. */
+    PATHOGENE;
 
     public static Optional<AxeVentilation> parNom(String nom) {
         return Arrays.stream(values()).filter(axe -> axe.name().equals(nom)).findFirst();

@@ -1,11 +1,8 @@
 package ca.vinaitsolution.pci.commun.infrastructure.securite;
 
-import com.nimbusds.jwt.JWTParser;
-import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 
-import java.text.ParseException;
 import java.util.Objects;
 import java.util.Set;
 
@@ -28,15 +25,6 @@ public class DecodeurParEmetteur implements JwtDecoder {
 
     @Override
     public Jwt decode(String jeton) {
-        return emetteurs.contains(emetteur(jeton)) ? fournisseur.decode(jeton) : defaut.decode(jeton);
-    }
-
-    private static String emetteur(String jeton) {
-        try {
-            String emetteur = JWTParser.parse(jeton).getJWTClaimsSet().getIssuer();
-            return emetteur == null ? "" : emetteur;
-        } catch (ParseException exception) {
-            throw new BadJwtException("Jeton illisible", exception);
-        }
+        return emetteurs.contains(LectureEmetteur.lire(jeton)) ? fournisseur.decode(jeton) : defaut.decode(jeton);
     }
 }

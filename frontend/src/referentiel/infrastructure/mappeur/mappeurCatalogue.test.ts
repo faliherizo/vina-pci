@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  versCorrespondance, versDemandeCatalogue, versDemandeCorrespondance, versDemandeValeur, versLibelles, versPage, versValeur,
+  versCorrespondance, versDemandeCatalogue, versDemandeCorrespondance, versDemandeModificationValeur, versDemandeValeur, versLibelles,
+  versPage, versValeur,
 } from "./mappeurCatalogue";
 
-const VALEUR = { id: "v", catalogueId: "c", code: "SARM", libelles: { "fr-CA": "SARM" }, ordre: 2, effetDu: "2020-01-01", estEnVigueur: true };
+const VALEUR = { id: "v", catalogueId: "c", code: "SARM", libelles: { "fr-CA": "SARM" }, ordre: 2, effetDu: "2020-01-01", estEnVigueur: true,
+  estSuspendue: false };
 
 describe("mappeurCatalogue", () => {
   it("n'envoie pas un libellé anglais vide", () => {
@@ -28,6 +30,22 @@ describe("mappeurCatalogue", () => {
 
     // Assert
     expect(demande).toEqual({ code: "CONTACT", libelles: { "fr-CA": "Contact" } });
+  });
+
+  it("n'envoie pas d'ordre vide pour modifier une valeur", () => {
+    // Act
+    const demande = versDemandeModificationValeur({ libelles: { francais: "Contact", anglais: "Contact EN" }, ordre: "" });
+
+    // Assert
+    expect(demande).toEqual({ libelles: { "fr-CA": "Contact", "en-CA": "Contact EN" } });
+  });
+
+  it("envoie l'ordre modifié en nombre", () => {
+    // Act
+    const demande = versDemandeModificationValeur({ libelles: { francais: "Contact", anglais: "" }, ordre: "4" });
+
+    // Assert
+    expect(demande).toEqual({ libelles: { "fr-CA": "Contact" }, ordre: 4 });
   });
 
   it("envoie l'ordre en nombre et la date d'effet saisis", () => {

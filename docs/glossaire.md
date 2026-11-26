@@ -37,6 +37,9 @@
 | Permission | Capacité élémentaire définie par le logiciel (`patient.lire`) | chaînes déclarées dans `ReglesAcces…` |
 | Rôle | Ensemble de permissions défini par le tenant | `ROLE` (MCD, MT-07) |
 | Catalogue | Liste de valeurs administrable et versionnée par tenant | `CATALOGUE`, `VALEUR_CATALOGUE` (MCD) |
+| Retrait (d'une valeur) | Fin définitive et datée de la période d'effet d'une valeur de catalogue ; la valeur reste dans l'historique | `ValeurCatalogue.retirer` |
+| Suspension (d'une valeur) | Mise de côté réversible et non datée d'une valeur : elle n'est plus proposée dans les listes de choix, les données existantes restent intactes (MT-04 bis) ; contraire : réactivation | `ValeurCatalogue.suspendre`, `reactiver` |
+| Disponibilité | État d'une valeur pour les nouvelles saisies : proposée ou suspendue | `Disponibilite` (`PROPOSEE`, `SUSPENDUE`) |
 | Politique (de validation) | Stratégie du code choisie par la configuration d'un type | `Politique…` |
 | Empreinte | HMAC de la valeur normalisée, pour rechercher sans déchiffrer | `Empreinte` |
 | Masque | Affichage partiel d'une valeur (`••••••286`) | `ValeurMasquee` |

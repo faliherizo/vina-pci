@@ -124,6 +124,34 @@ describe("Fin de session par inactivité (ST-14, B.8.3)", () => {
     expect(identite.oublis).toBe(1);
   });
 
+  it("ferme une session de démonstration au-delà du délai d'inactivité du tenant (ST-25)", async () => {
+    // Arrange
+    const connexion = new ConnexionMemoire();
+    connexion.inactiviteMinutes = 1;
+    const session = sessionOnglet(jetonDeTest({ locataire: "tenant-a", exp: 4_102_444_800 }));
+    rendreRoute("/patients", { session, connexion, fournisseurIdentite: fournisseur() });
+    await screen.findByRole("heading", { level: 1, name: "Recherche de patients" }, ATTENTE);
+
+    // Act
+    await act(async () => { await vi.advanceTimersByTimeAsync(5 * INTERVALLE_CONTROLE); });
+
+    // Assert
+    expect(await screen.findByText("Votre session a expiré. Reconnectez-vous pour continuer.", undefined, ATTENTE)).toBeInTheDocument();
+  });
+
+  it("ne contrôle rien sans délai connu : session de la console sans délai du fournisseur (ST-25)", async () => {
+    // Arrange
+    const session = sessionOnglet(jetonDeTest({ portee: "plateforme", permissions: ["plateforme.locataires.lire"], exp: 4_102_444_800 }));
+    rendreRoute("/plateforme/locataires", { session, fournisseurIdentite: fournisseur() });
+    await screen.findByRole("heading", { level: 1 }, ATTENTE);
+
+    // Act
+    await act(async () => { await vi.advanceTimersByTimeAsync(5 * INTERVALLE_CONTROLE); });
+
+    // Assert
+    expect(session.estOuverte()).toBe(true);
+  });
+
   it("n'agit pas sur une session de démonstration", async () => {
     // Arrange
     const identite = fournisseur();

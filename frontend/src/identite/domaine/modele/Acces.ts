@@ -51,3 +51,16 @@ export interface NouvelleAttribution {
   readonly roleId: string;
   readonly installationId: string;
 }
+
+/** Identité du fournisseur de l'organisation rattachée à un compte (MT-12 a, ADR 0036). */
+export interface IdentiteExterne {
+  readonly id: string;
+  readonly emetteur: string;
+  readonly sujetExterne: string;
+}
+
+/** Invitation émise : son code n'est montré qu'une fois, à l'administrateur qui le transmet. */
+export interface Invitation {
+  readonly code: string;
+  readonly expireLe: string;
+}

@@ -161,6 +161,13 @@ public class EtapesIndicateurs {
         assertThat(JsonPath.<Integer>read(monde.derniere().corps(), "$.lignes[0].numerateur")).isEqualTo(numerateur);
     }
 
+    @Alors("la ventilation ne compte aucune ligne et {int} cas non attribués")
+    public void laVentilationNeCompteAucuneLigne(int nonAttribues) {
+        assertThat(monde.derniere().statut()).as(monde.derniere().corps()).isEqualTo(200);
+        assertThat(JsonPath.<List<Object>>read(monde.derniere().corps(), "$.lignes")).isEmpty();
+        assertThat(JsonPath.<Integer>read(monde.derniere().corps(), "$.nonAttribues")).isEqualTo(nonAttribues);
+    }
+
     @Étantdonné("l'exercice financier du jeu enregistré par la pilote")
     public void lExerciceFinancier() {
         api.envoyer(pilote(), "/api/v1/analytique/exercices", JEU.json("/exercice"));

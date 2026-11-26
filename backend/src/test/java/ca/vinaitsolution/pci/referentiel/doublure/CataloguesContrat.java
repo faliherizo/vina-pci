@@ -74,6 +74,66 @@ public interface CataloguesContrat {
     }
 
     @Test
+    default void doitRelireUneValeurSuspenduePuisReactivee() {
+        // Arrange
+        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("pathogene"), "SARM");
+        valeurs().ajouter(valeur);
+        valeur.suspendre();
+        valeurs().mettreAJour(valeur);
+        ValeurCatalogue suspendue = valeurs().charger(valeur.locataire(), valeur.id()).orElseThrow();
+        suspendue.reactiver();
+
+        // Act
+        valeurs().mettreAJour(suspendue);
+
+        // Assert
+        assertThat(valeurs().charger(valeur.locataire(), valeur.id())).get().usingRecursiveComparison().isEqualTo(suspendue);
+    }
+
+    @Test
+    default void doitRelireUneValeurSuspendue() {
+        // Arrange
+        ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("pathogene"), "SARM");
+        valeurs().ajouter(valeur);
+        valeur.suspendre();
+        valeurs().mettreAJour(valeur);
+
+        // Act
+        Optional<ValeurCatalogue> relue = valeurs().charger(valeur.locataire(), valeur.id());
+
+        // Assert
+        assertThat(relue).get().extracting(ValeurCatalogue::estSuspendue).isEqualTo(true);
+    }
+
+    @Test
+    default void doitModifierLesLibellesDUnCatalogueSansChangerSonCode() {
+        // Arrange
+        Catalogue catalogue = catalogue("type-precaution");
+        Catalogue renomme = catalogue.renommer(CatalogueFabrique.libelles("Précautions additionnelles"));
+
+        // Act
+        catalogues().mettreAJour(renomme);
+
+        // Assert
+        assertThat(catalogues().charger(catalogue.locataire(), catalogue.id())).contains(renomme);
+    }
+
+    @Test
+    default void doitIgnorerLaModificationDUnCatalogueInconnuDuTenant() {
+        // Arrange
+        Catalogue catalogue = catalogue("type-precaution");
+        Catalogue autreTenant = new Catalogue(catalogue.id(), new LocataireId(UUID.randomUUID()), catalogue.code(),
+                CatalogueFabrique.libelles("Détourné"));
+
+        // Act
+        catalogues().mettreAJour(autreTenant);
+
+        // Assert
+        assertThat(catalogues().charger(catalogue.locataire(), catalogue.id())).contains(catalogue);
+        assertThat(catalogues().charger(autreTenant.locataire(), catalogue.id())).isEmpty();
+    }
+
+    @Test
     default void doitNeRelireAucuneValeurDepuisUnAutreTenant() {
         // Arrange
         ValeurCatalogue valeur = CatalogueFabrique.valeur(catalogue("pathogene"), "SARM");

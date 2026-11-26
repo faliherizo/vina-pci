@@ -22,6 +22,9 @@ pci:
         emetteurs: ${PCI_OIDC_EMETTEURS:}
         cles-publiques: ${PCI_OIDC_CLES:}
         revendication-sujet: preferred_username
+    # Bac à sable Entra ID local (docker/entra-bac-a-sable), en HTTP sur le réseau de la pile.
+    fournisseurs:
+      reseau-interne-admis: true
   # Connexion de démonstration (ADR 0018) : profils proposés par la page /connexion. Les sujets sont ceux des données de
   # démonstration (identite/demo.sql) ; leurs permissions viennent de leurs rôles dans le tenant (MT-07).
   developpement:

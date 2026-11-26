@@ -7,4 +7,5 @@ export interface ValeurCatalogueDto {
   readonly effetDu: string;
   readonly effetAu?: string | null;
   readonly estEnVigueur: boolean;
+  readonly estSuspendue: boolean;
 }

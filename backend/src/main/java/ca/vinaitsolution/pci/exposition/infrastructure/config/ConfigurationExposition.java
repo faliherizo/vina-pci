@@ -67,8 +67,8 @@ public class ConfigurationExposition {
     }
 
     @Bean
-    ListerExpositionsGestionnaire listerExpositionsGestionnaire(ExpositionLecture lecture) {
-        return new ListerExpositionsGestionnaire(lecture);
+    ListerExpositionsGestionnaire listerExpositionsGestionnaire(ExpositionLecture lecture, RepertoirePatients patients) {
+        return new ListerExpositionsGestionnaire(lecture, patients);
     }
 
     @Bean

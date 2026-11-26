@@ -42,8 +42,8 @@ public class ConfigurationMortalite {
     }
 
     @Bean
-    LireDecesGestionnaire lireDecesGestionnaire(RegistreDeces registre, PorteeUtilisateur portee) {
-        return new LireDecesGestionnaire(registre, portee);
+    LireDecesGestionnaire lireDecesGestionnaire(RegistreDeces registre, PorteeUtilisateur portee, RepertoirePatients patients) {
+        return new LireDecesGestionnaire(registre, portee, patients);
     }
 
     @Bean

@@ -20,6 +20,8 @@ public class ReglesAccesLocataire implements ReglesAcces {
     static final String MODULES = "/api/v1/plateforme/modules";
     public static final String LIRE_FACTURATION = "plateforme.facturation.lire";
     public static final String ADMINISTRER_FACTURATION = "plateforme.facturation.administrer";
+    /** Lecture publique d'une organisation par son code : on s'y connecte (MT-12, règle 7). */
+    static final String ORGANISATIONS = "/api/v1/connexion/organisations";
     static final String TAXES = "/api/v1/plateforme/taxes";
     static final String PREFACTURES = "/api/v1/plateforme/prefactures";
 
@@ -33,6 +35,9 @@ public class ReglesAccesLocataire implements ReglesAcces {
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/modules").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/abonnement").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/abonnement").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/fournisseur-identite").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/fournisseur-identite").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.GET, ORGANISATIONS, ORGANISATIONS + "/*").permitAll()
                 .requestMatchers(HttpMethod.GET, OFFRES, MODULES).hasAuthority(LIRE_OFFRES)
                 .requestMatchers(HttpMethod.POST, OFFRES).hasAuthority(ADMINISTRER_OFFRES)
                 .requestMatchers(HttpMethod.POST, OFFRES + "/*").hasAuthority(ADMINISTRER_OFFRES)

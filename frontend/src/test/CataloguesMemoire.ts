@@ -1,7 +1,8 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { CataloguesGateway } from "../referentiel/application/port/CataloguesGateway";
 import type {
-  Catalogue, Correspondance, NouveauCatalogue, NouvelleCorrespondance, NouvelleValeur, PageDe, ValeurCatalogue,
+  Catalogue, ChangementDisponibilite, Correspondance, LibellesSaisis, ModificationValeur, NouveauCatalogue, NouvelleCorrespondance,
+  NouvelleValeur, PageDe, ValeurCatalogue,
 } from "../referentiel/domaine/modele/Catalogue";
 
 const CODE_CATALOGUE = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -11,7 +12,10 @@ const TAILLE = 2;
 
 type Erreurs = { champ: string; code: string }[];
 
-/** Doublure en mémoire : mêmes refus que l'API (400 par champ, 409, 422, 404) ; pages de deux éléments pour tester la pagination. */
+/**
+ * Doublure en mémoire : mêmes refus que l'API (400 par champ, 409, 422, 404) ; pages de deux éléments pour tester la pagination.
+ * Une valeur suspendue n'est plus en vigueur, comme côté serveur (MT-04 bis).
+ */
 export class CataloguesMemoire implements CataloguesGateway {
   private readonly catalogues: Catalogue[];
   private readonly valeurs: ValeurCatalogue[];
@@ -44,6 +48,14 @@ export class CataloguesMemoire implements CataloguesGateway {
     });
   }
 
+  modifierCatalogue(catalogue: string, libelles: LibellesSaisis): Promise<void> {
+    return this.executer(() => {
+      const trouve = this.trouver(catalogue);
+      CataloguesMemoire.verifier(CataloguesMemoire.erreursLibelles(libelles.francais));
+      this.catalogues[this.catalogues.indexOf(trouve)] = { ...trouve, libelles: CataloguesMemoire.libelles(libelles) };
+    });
+  }
+
   listerValeurs(catalogue: string, page: number): Promise<PageDe<ValeurCatalogue>> {
     return this.executer(() => CataloguesMemoire.paginer(this.valeursDe(catalogue), page));
   }
@@ -64,8 +76,29 @@ export class CataloguesMemoire implements CataloguesGateway {
       }
       const id = this.nouvelId();
       this.valeurs.push({ id, catalogueId: catalogue, code: nouvelle.code, libelles: { "fr-CA": nouvelle.libelles.francais },
-        ordre: Number(nouvelle.ordre || "0"), effetDu: nouvelle.effetDu || AUJOURDHUI, effetAu: null, estEnVigueur: true });
+        ordre: Number(nouvelle.ordre || "0"), effetDu: nouvelle.effetDu || AUJOURDHUI, effetAu: null, estEnVigueur: true, estSuspendue: false });
       return id;
+    });
+  }
+
+  modifierValeur(catalogue: string, valeur: string, modification: ModificationValeur): Promise<void> {
+    return this.executer(() => {
+      const trouvee = this.valeurDe(catalogue, valeur);
+      CataloguesMemoire.verifier(CataloguesMemoire.erreursLibelles(modification.libelles.francais));
+      this.valeurs[this.valeurs.indexOf(trouvee)] = { ...trouvee, libelles: CataloguesMemoire.libelles(modification.libelles),
+        ordre: Number(modification.ordre || "0") };
+    });
+  }
+
+  changerDisponibilite(catalogue: string, valeur: string, changement: ChangementDisponibilite): Promise<void> {
+    return this.executer(() => {
+      const trouvee = this.valeurDe(catalogue, valeur);
+      if (trouvee.effetAu !== null) throw new ErreurApi(422, "referentiel.valeur.retiree");
+      const suspendre = changement === "suspension";
+      if (trouvee.estSuspendue === suspendre) {
+        throw new ErreurApi(422, suspendre ? "referentiel.valeur.deja-suspendue" : "referentiel.valeur.non-suspendue");
+      }
+      this.valeurs[this.valeurs.indexOf(trouvee)] = { ...trouvee, estSuspendue: suspendre, estEnVigueur: !suspendre };
     });
   }
 
@@ -74,8 +107,7 @@ export class CataloguesMemoire implements CataloguesGateway {
       if (date === "") {
         throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "date", code: "referentiel.valeur.date-requise" }]);
       }
-      const trouvee = this.valeursDe(catalogue).find((candidate) => candidate.id === valeur);
-      if (trouvee === undefined) throw new ErreurApi(404, "referentiel.valeur.introuvable");
+      const trouvee = this.valeurDe(catalogue, valeur);
       if (trouvee.effetAu !== null) throw new ErreurApi(422, "referentiel.valeur.retiree");
       this.valeurs[this.valeurs.indexOf(trouvee)] = { ...trouvee, effetAu: date, estEnVigueur: date > AUJOURDHUI };
     });
@@ -111,6 +143,16 @@ export class CataloguesMemoire implements CataloguesGateway {
   private valeursDe(catalogue: string): ValeurCatalogue[] {
     this.trouver(catalogue);
     return this.valeurs.filter((valeur) => valeur.catalogueId === catalogue).sort((a, b) => a.ordre - b.ordre);
+  }
+
+  private valeurDe(catalogue: string, valeur: string): ValeurCatalogue {
+    const trouvee = this.valeursDe(catalogue).find((candidate) => candidate.id === valeur);
+    if (trouvee === undefined) throw new ErreurApi(404, "referentiel.valeur.introuvable");
+    return trouvee;
+  }
+
+  private static libelles(saisis: LibellesSaisis): Record<string, string> {
+    return saisis.anglais.trim() === "" ? { "fr-CA": saisis.francais } : { "fr-CA": saisis.francais, "en-CA": saisis.anglais };
   }
 
   private trouver(id: string): Catalogue {

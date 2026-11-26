@@ -116,6 +116,8 @@
       "referentiel.valeur.code-deja-utilise": "Ce code de valeur est déjà utilisé dans le catalogue.",
       "referentiel.valeur.ordre-invalide": "Saisissez un ordre de 0 à 9999.",
       "referentiel.valeur.retiree": "Cette valeur est déjà retirée.",
+      "referentiel.valeur.deja-suspendue": "Cette valeur est déjà suspendue.",
+      "referentiel.valeur.non-suspendue": "Cette valeur n'est pas suspendue : elle est déjà proposée.",
       "referentiel.valeur.date-requise": "Saisissez la date de retrait.",
       "referentiel.date-effet-invalide": "La date précède l'entrée en vigueur.",
       "referentiel.correspondance.systeme-invalide": "Saisissez un système de 1 à 30 caractères : majuscules, chiffres, trait d'union ou soulignement.",
@@ -481,7 +483,21 @@
       "mortalite.rapport.trop-de-deces": "Trop de décès dans la période : réduisez-la ou choisissez une installation.",
       "evenement.alertes.formulaire-inconnu": "Choisissez des formulaires publiés de votre organisation.",
       "evenement.alertes.trop-de-formulaires": "Désignez au plus 20 formulaires.",
-      "identite.attribution.auto-attribution": "Vous ne pouvez pas vous attribuer un rôle : demandez à une autre personne qui administre les accès"
+      "locataire.fournisseur.adresse-invalide": "Saisissez une adresse HTTPS publique, sans paramètre",
+      "locataire.fournisseur.revendication-invalide": "Choisissez « oid » (Entra ID) ou « sub »",
+      "locataire.fournisseur.client-invalide": "Saisissez l'identifiant du client, sans espace",
+      "locataire.fournisseur.audience-invalide": "Saisissez l'audience des jetons de l'API, sans espace",
+      "locataire.fournisseur.etendue-invalide": "Saisissez l'étendue de l'API à demander, sans espace",
+      "locataire.fournisseur.emetteur-deja-utilise": "Cet émetteur est déjà celui d'une autre organisation",
+      "locataire.organisation-introuvable": "Organisation introuvable : vérifiez le lien reçu",
+      "identite.externe.sujet-invalide": "Saisissez l'identifiant externe de la personne, sans espace",
+      "identite.externe.deja-rattachee": "Cette identité est déjà rattachée à un compte",
+      "identite.externe.introuvable": "Rattachement introuvable",
+      "identite.externe.fournisseur-absent": "Aucun fournisseur d'identité actif pour votre organisation : communiquez avec l'éditeur",
+      "identite.externe.absente": "Connectez-vous avec le compte de votre organisation pour utiliser une invitation",
+      "identite.invitation.invalide": "Invitation invalide, déjà utilisée ou expirée : demandez-en une nouvelle",
+      "identite.attribution.auto-attribution": "Vous ne pouvez pas vous attribuer un rôle : demandez à une autre personne qui administre les accès",
+      "identite.session.inactivite-invalide": "Saisissez un délai d'inactivité de 5 à 480 minutes"
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -578,7 +594,8 @@
     },
     "etat": {
       "enVigueur": "En vigueur",
-      "horsVigueur": "Hors vigueur"
+      "horsVigueur": "Hors vigueur",
+      "suspendue": "Suspendue"
     },
     "champ": {
       "code": "Code",
@@ -597,12 +614,18 @@
       },
       "action": {
         "valeurs": "Valeurs de {{code}}",
-        "correspondances": "Correspondances de {{code}}"
+        "correspondances": "Correspondances de {{code}}",
+        "modifier": "Modifier {{code}}"
       },
       "creation": {
         "titre": "Nouveau catalogue",
         "aideCode": "Minuscules, chiffres et trait d'union (ex. type-precaution).",
         "enregistrer": "Enregistrer le catalogue"
+      },
+      "modification": {
+        "titre": "Modifier le catalogue {{code}}",
+        "explication": "Le code {{code}} ne change pas : seuls les libellés se modifient.",
+        "enregistrer": "Enregistrer les libellés"
       }
     },
     "valeurs": {
@@ -620,7 +643,15 @@
         "actions": "Actions"
       },
       "action": {
-        "retirer": "Retirer {{code}}"
+        "retirer": "Retirer {{code}}",
+        "modifier": "Modifier {{code}}",
+        "suspendre": "Suspendre {{code}}",
+        "reactiver": "Réactiver {{code}}"
+      },
+      "modification": {
+        "titre": "Modifier la valeur {{code}}",
+        "explication": "Le code {{code}} et la période d'effet ne changent pas.",
+        "enregistrer": "Enregistrer la valeur"
       }
     },
     "retrait": {
@@ -644,6 +675,18 @@
         "valeur": "Valeur",
         "periode": "Période d'effet",
         "etat": "État"
+      }
+    },
+    "disponibilite": {
+      "suspension": {
+        "titre": "Suspendre la valeur {{code}}",
+        "explication": "La valeur ne sera plus proposée dans les listes de choix ni comme cible d'une nouvelle correspondance. Les données qui l'emploient déjà restent intactes et les codes reçus continuent d'être traduits. Vous pourrez la réactiver.",
+        "confirmer": "Suspendre {{code}}"
+      },
+      "reactivation": {
+        "titre": "Réactiver la valeur {{code}}",
+        "explication": "La valeur sera de nouveau proposée dans les listes de choix, tant qu'elle est dans sa période d'effet.",
+        "confirmer": "Réactiver {{code}}"
       }
     }
   },
@@ -742,7 +785,8 @@
       "action": {
         "acces": "Accès de {{nom}}",
         "desactiver": "Désactiver {{nom}}",
-        "reactiver": "Réactiver {{nom}}"
+        "reactiver": "Réactiver {{nom}}",
+        "identites": "Identités de {{nom}}"
       },
       "creation": {
         "titre": "Nouvel utilisateur",
@@ -760,6 +804,28 @@
       "choisirRole": "Choisir un rôle",
       "portee": "Portée",
       "attribuer": "Attribuer le rôle"
+    },
+    "identites": {
+      "titre": "Identités de connexion — {{nom}}",
+      "explication": "Une identité est l'identifiant immuable de la personne chez le fournisseur de votre organisation (Entra ID : « oid »). Jamais son courriel.",
+      "aucune": "Aucune identité rattachée : cette personne ne peut pas encore se connecter.",
+      "liste": "Identités rattachées",
+      "detacher": "Détacher {{sujet}}",
+      "sujetExterne": "Identifiant externe",
+      "aideSujet": "Copié du répertoire de l'organisation (Entra ID : identifiant d'objet).",
+      "rattacher": "Rattacher l'identité",
+      "invitation": "Invitation",
+      "aideInvitation": "La personne se connecte avec le compte de son organisation, puis saisit ce code. Une nouvelle invitation remplace la précédente.",
+      "codeEmis": "Code à transmettre : {{code}} (valable jusqu'au {{expiration}}). Il ne sera plus affiché.",
+      "inviter": "Émettre une invitation"
+    },
+    "session": {
+      "titre": "Fin de session",
+      "explication": "Une session sans activité se ferme après ce délai, quel que soit le mode de connexion.",
+      "inactivite": "Délai d'inactivité (minutes)",
+      "aide": "De 5 à 480 minutes ; 30 par défaut.",
+      "enregistrer": "Enregistrer le délai",
+      "enregistre": "Délai enregistré. Il s'applique aux sessions ouvertes."
     }
   },
   "integration": {
@@ -1560,7 +1626,8 @@
         "MEDECIN": "Médecin traitant",
         "PERIODE_FINANCIERE": "Période financière",
         "CHIRURGIEN": "Chirurgien",
-        "TYPE_CHIRURGIE": "Type de chirurgie"
+        "TYPE_CHIRURGIE": "Type de chirurgie",
+        "PATHOGENE": "Pathogène"
       },
       "periode": "Période {{numero}} (du {{debut}} au {{fin}})",
       "medecin": "{{nom}} ({{code}})",
@@ -2139,6 +2206,33 @@
     "facturation": {
       "titre": "Facturation des tenants",
       "explication": "Préparez chaque mois les préfactures des tenants à partir des tarifs des offres et des taxes saisies ; le logiciel comptable émet ensuite les factures officielles."
+    },
+    "fournisseur": {
+      "titre": "Fournisseur d'identité",
+      "explication": "Les utilisateurs de ce tenant se connectent par ce fournisseur ; le tenant est déduit de son émetteur.",
+      "aucun": "Aucun fournisseur : les utilisateurs de ce tenant ne peuvent pas se connecter.",
+      "emetteur": "Émetteur",
+      "adresseCles": "Adresse des clés publiques",
+      "clientId": "Identifiant du client",
+      "audience": "Audience de l'API",
+      "etendue": "Étendue de l'API",
+      "revendicationSujet": "Revendication du sujet",
+      "etat": "État",
+      "actif": "Actif",
+      "inactif": "Inactif",
+      "modifier": "Définir le fournisseur d'identité",
+      "titreModale": "Fournisseur d'identité du tenant",
+      "aideEmetteur": "Adresse HTTPS exacte de l'émetteur des jetons (Entra ID : https://login.microsoftonline.com/<répertoire>/v2.0).",
+      "aideCles": "Adresse HTTPS publique des clés de signature (jwks_uri).",
+      "aideAudience": "Valeur « aud » des jetons destinés à l'API (Entra ID : identifiant du client de l'API).",
+      "aideEtendue": "Étendue demandée à la connexion, ex. api://<API>/acces_application.",
+      "oid": "oid — identifiant d'objet (Entra ID)",
+      "sub": "sub — sujet",
+      "enregistrer": "Enregistrer",
+      "visibleAuChoix": "Proposée dans la liste de la page Connexion (sinon, lien direct seulement)",
+      "liste": "Page Connexion",
+      "visible": "Proposée dans la liste",
+      "masquee": "Lien direct seulement"
     }
   },
   "incident": {
@@ -2254,7 +2348,24 @@
       "bouton": "Se connecter avec le compte de l'organisation",
       "retour": "Ouverture de la session…",
       "refus": "La connexion par le compte de l'organisation a échoué.",
-      "reessayer": "Revenir à la connexion"
+      "reessayer": "Revenir à la connexion",
+      "explicationFournisseur": "Vous serez dirigé vers la page de connexion de votre organisation, puis ramené ici.",
+      "indisponible": "Le fournisseur d'identité de votre organisation ne répond pas. Réessayez dans quelques minutes.",
+      "introuvable": "Organisation introuvable : vérifiez le lien reçu de votre administrateur."
+    },
+    "compte": {
+      "titre": "Aucun compte dans l'application",
+      "explication": "Votre organisation vous a reconnu, mais aucun compte de l'application ne vous est rattaché : vous n'avez accès à rien. Saisissez le code d'invitation reçu de votre administrateur, ou communiquez avec lui.",
+      "code": "Code d'invitation",
+      "aideCode": "43 caractères, valable 72 heures et une seule fois.",
+      "utiliser": "Utiliser l'invitation"
+    },
+    "choix": {
+      "titre": "Votre organisation",
+      "explication": "Choisissez votre organisation pour vous connecter avec son compte. Elle n'est pas dans la liste ? Utilisez le lien reçu de votre administrateur.",
+      "organisation": "Organisation",
+      "vide": "Choisissez une organisation",
+      "continuer": "Continuer"
     }
   },
   "aide": {

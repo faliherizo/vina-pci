@@ -57,6 +57,17 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/acces/utilisateurs/{id}/attributions` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/attributions` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
+| `GET /api/v1/acces/utilisateurs/{id}/identites` | L2 | 300 ms | à mesurer (MT-12 a, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/identites` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/identites/{identiteId}/retrait` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/invitation` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
+| `GET /api/v1/acces/session` | L1 | 150 ms | à mesurer (ST-25, fin de semaine) |
+| `POST /api/v1/acces/session` | E1 | 500 ms | à mesurer (ST-25, fin de semaine) |
+| `GET /api/v1/connexion/session` | L1 | 150 ms | à mesurer (ST-25, fin de semaine) — à chaque ouverture de session |
+| `GET /api/v1/connexion/compte` | L1 | 150 ms | à mesurer (MT-12 a, fin de semaine) — au retour du fournisseur d'identité |
+| `POST /api/v1/connexion/invitation` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
+| `GET /api/v1/connexion/organisations` | L1 | 150 ms | à mesurer (MT-12 b, fin de semaine) — public, débit limité par le client Web |
+| `GET /api/v1/connexion/organisations/{code}` | L1 | 150 ms | à mesurer (MT-12 a, fin de semaine) — public, débit limité par le client Web |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ (MT-03) |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ (MT-03) |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ (MT-03) |
@@ -67,10 +78,13 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/installations/parametres` | E1 | 500 ms | 1 util. : 24 ms ✔ · nominal : 81 ms ✔ (MT-04) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ (MT-04) |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ (MT-04) |
+| `PUT /api/v1/referentiels/catalogues/{id}` | E1 | 500 ms | à mesurer (MT-04 bis, fin de semaine) — libellés d'un catalogue |
 | `GET /api/v1/referentiels/catalogues/{id}/valeurs` | L2 | 300 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ (MT-04) |
 | `POST /api/v1/referentiels/catalogues/{id}/valeurs` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 66 ms ✔ (MT-04) |
 | `PUT /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}` | E1 | 500 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ (MT-04) |
 | `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait` | E1 | 500 ms | 1 util. : 19 ms ✔ · nominal : 65 ms ✔ (MT-04) |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/suspension` | E1 | 500 ms | à mesurer (MT-04 bis, fin de semaine) — suspension d'une valeur |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/reactivation` | E1 | 500 ms | à mesurer (MT-04 bis, fin de semaine) — réactivation d'une valeur |
 | `GET /api/v1/referentiels/catalogues/{id}/correspondances` | L2 | 300 ms | 1 util. : 94 ms ✔ · nominal : 157 ms ✔ (MT-04) |
 | `POST /api/v1/referentiels/catalogues/{id}/correspondances` | E1 | 500 ms | 1 util. : 27 ms ✔ · nominal : 85 ms ✔ (MT-04) |
 | `POST /api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 85 ms ✔ (MT-04) |
@@ -202,6 +216,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/transmissions/designation` | E1 | 500 ms | à mesurer (ST-07 a, fin de semaine) |
 | `GET /api/v1/plateforme/locataires/{id}/modules` | L1 | 150 ms | à mesurer (MT-10 a, fin de semaine) |
 | `POST /api/v1/plateforme/locataires/{id}/modules` | E1 | 500 ms | à mesurer (MT-10 a, fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/fournisseur-identite` | L1 | 150 ms | à mesurer (MT-12 a, fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/fournisseur-identite` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
 | `GET /api/v1/plateforme/offres` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |
 | `POST /api/v1/plateforme/offres` · `POST /api/v1/plateforme/offres/{id}` | E1 | 500 ms | à mesurer (MT-10 b, fin de semaine) |
 | `GET /api/v1/plateforme/modules` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |

@@ -40,6 +40,25 @@ public final class LocataireSql {
     public static final String EST_ADMINISTRATEUR_INITIAL = "SELECT administrateur_initial = :sujet FROM locataire.locataire "
             + "WHERE locataire_id = :id";
 
+    public static final String FOURNISSEUR = "SELECT CAST(fournisseur_identite AS text) FROM locataire.locataire "
+            + "WHERE locataire_id = :id AND fournisseur_identite IS NOT NULL";
+
+    public static final String ENREGISTRER_FOURNISSEUR = "UPDATE locataire.locataire SET fournisseur_identite = "
+            + "CAST(:fournisseur AS jsonb), modifie_le = now() WHERE locataire_id = :id";
+
+    public static final String FOURNISSEUR_PAR_EMETTEUR = "SELECT locataire_id, CAST(fournisseur_identite AS text) AS fournisseur "
+            + "FROM locataire.locataire WHERE fournisseur_identite ->> 'emetteur' = :emetteur "
+            + "AND CAST(fournisseur_identite ->> 'estActif' AS boolean)";
+
+    /** Liste publique (MT-12 b) : organisations actives, à fournisseur actif, rendues visibles par l'éditeur ; code et nom seulement. */
+    public static final String ORGANISATIONS_VISIBLES = "SELECT code, nom FROM locataire.locataire WHERE motif_suspension IS NULL "
+            + "AND CAST(fournisseur_identite ->> 'estActif' AS boolean) "
+            + "AND COALESCE(CAST(fournisseur_identite ->> 'estVisibleAuChoix' AS boolean), false) ORDER BY nom, code LIMIT :limite";
+
+    public static final String ORGANISATION_PAR_CODE = "SELECT code, nom, CAST(fournisseur_identite AS text) AS fournisseur "
+            + "FROM locataire.locataire WHERE code = :code AND motif_suspension IS NULL "
+            + "AND CAST(fournisseur_identite ->> 'estActif' AS boolean)";
+
     private LocataireSql() {
     }
 }

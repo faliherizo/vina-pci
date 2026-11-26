@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -52,6 +53,48 @@ class ValeursCatalogueAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitResoudreEncoreUneCorrespondanceVersUneValeurSuspendue() throws Exception {
+        // Arrange
+        suspendre(sarm);
+
+        // Act
+        Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, catalogue, "SIL-P", "MRSA");
+
+        // Assert
+        assertThat(valeur).get().satisfies(vue -> {
+            assertThat(vue.id().toString()).isEqualTo(sarm);
+            assertThat(vue.estSuspendue()).isTrue();
+        });
+    }
+
+    @Test
+    void doitPublierUneValeurSuspendueCommeNonProposee() throws Exception {
+        // Arrange
+        suspendre(sarm);
+
+        // Act
+        List<ValeurCatalogueVue> publiees = valeurs.valeurs(locataire, catalogue);
+
+        // Assert
+        assertThat(publiees).singleElement().satisfies(vue -> {
+            assertThat(vue.estEnVigueur()).isFalse();
+            assertThat(vue.estSuspendue()).isTrue();
+        });
+    }
+
+    @Test
+    void doitPublierUneValeurActiveCommeProposee() {
+        // Act
+        List<ValeurCatalogueVue> publiees = valeurs.valeurs(locataire, catalogue);
+
+        // Assert
+        assertThat(publiees).singleElement().satisfies(vue -> {
+            assertThat(vue.estEnVigueur()).isTrue();
+            assertThat(vue.estSuspendue()).isFalse();
+        });
+    }
+
+    @Test
     void doitRendreSansCorrespondancePourUnCatalogueInconnu() {
         // Act
         Optional<ValeurCatalogueVue> valeur = valeurs.resoudre(locataire, UUID.randomUUID().toString(), "SIL-P", "MRSA");
@@ -76,6 +119,11 @@ class ValeursCatalogueAdaptateurTest extends IntegrationPostgres {
 
         // Assert
         assertThat(valeur).isEmpty();
+    }
+
+    private void suspendre(String valeur) throws Exception {
+        mvc.perform(post(CATALOGUES + "/" + catalogue + "/valeurs/" + valeur + "/suspension")
+                .header(HttpHeaders.AUTHORIZATION, administrateur)).andExpect(status().isNoContent());
     }
 
     private String creer(String chemin, String corps) throws Exception {

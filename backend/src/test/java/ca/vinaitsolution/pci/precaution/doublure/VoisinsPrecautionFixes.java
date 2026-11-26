@@ -49,7 +49,7 @@ public final class VoisinsPrecautionFixes implements RepertoirePatients, Reperto
 
     public void valeur(UUID catalogue, UUID valeur, boolean enVigueur) {
         valeurs.get(catalogue.toString()).add(new ValeurCatalogueVue(valeur, catalogue, "V-" + valeur, Map.of("fr-CA", "Valeur"),
-                1, LocalDate.parse("2020-01-01"), Optional.empty(), enVigueur));
+                1, LocalDate.parse("2020-01-01"), Optional.empty(), enVigueur, false));
     }
 
     public void limiterA(UUID... installationsAutorisees) {

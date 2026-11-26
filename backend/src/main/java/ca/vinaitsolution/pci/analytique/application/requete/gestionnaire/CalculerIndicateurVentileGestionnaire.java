@@ -69,6 +69,9 @@ public class CalculerIndicateurVentileGestionnaire {
         if (axe == AxeVentilation.PERIODE_FINANCIERE) {
             return parPeriode(base, exercice(base, requete.exercice()));
         }
+        if (axe == AxeVentilation.PATHOGENE) {
+            return calcul.traiter(base).map(global -> parPathogene(base.locataire(), global));
+        }
         if (AXES_INTERVENTION.contains(axe)) {
             return calcul.traiter(base).map(global -> parIntervention(base.locataire(), global, new AxeInterventionVue(axe.name())));
         }
@@ -104,6 +107,13 @@ public class CalculerIndicateurVentileGestionnaire {
         AttributionCasGestionnaire.Ventilation ventilation = attributions.sejours().ventiler(locataire, global.indicateur().formule(), axe,
                 new PeriodePresenceVue(global.installationId(), global.debut(), global.fin()));
         return new ResultatVentileVue(global, axe.code(), ventilation.lignes(), ventilation.nonAttribues());
+    }
+
+    /** ST-24 : chaque organisme sur le dénominateur du taux global (H-3). */
+    private ResultatVentileVue parPathogene(LocataireId locataire, ResultatIndicateurVue global) {
+        AttributionCasGestionnaire.Ventilation ventilation = attributions.pathogenes().ventiler(locataire, global.indicateur().formule(),
+                new PeriodePresenceVue(global.installationId(), global.debut(), global.fin()), global.calcul().denominateur());
+        return new ResultatVentileVue(global, AxeVentilation.PATHOGENE.name(), ventilation.lignes(), ventilation.nonAttribues());
     }
 
     /** ST-21 : seul un indicateur rapporté à un type d'exposition (interventions) se ventile par intervention. */

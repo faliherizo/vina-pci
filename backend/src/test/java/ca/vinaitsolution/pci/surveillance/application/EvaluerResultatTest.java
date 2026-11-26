@@ -50,6 +50,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -335,6 +336,11 @@ class EvaluerResultatTest {
                                                          int limite) {
             debut.set(debutPeriode);
             return Collections.nCopies(limite, modele);
+        }
+
+        @Override
+        public Map<UUID, List<UUID>> organismes(LocataireId locataire, Set<UUID> resultats) {
+            return Map.of();
         }
     }
 

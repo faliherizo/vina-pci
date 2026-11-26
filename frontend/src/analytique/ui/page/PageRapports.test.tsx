@@ -245,6 +245,22 @@ describe("PageRapports — taux ventilés (ST-16 b)", () => {
     expect(within(tableau).getByRole("rowheader", { name: "HANCHE" })).toBeInTheDocument();
   });
 
+  it("ventile par pathogène avec le libellé de l'organisme (ST-24)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lignes = [{ cle: "o-1", code: "SARM", nom: null, libelles: { "fr-CA": "SARM", "en-CA": "MRSA" }, periode: null, numerateur: 2,
+      denominateur: 200, valeur: 10 }];
+    const { container } = rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("PATHOGENE");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Taux par Pathogène" });
+    expect(within(tableau).getByRole("rowheader", { name: "SARM" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("nomme le médecin et sa période financière", async () => {
     // Arrange
     const analytique = memoire();

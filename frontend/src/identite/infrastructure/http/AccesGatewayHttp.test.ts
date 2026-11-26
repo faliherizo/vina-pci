@@ -15,12 +15,44 @@ function gateway() {
     [`${ACCES}/utilisateurs/u%2F1/attributions`]: (corps?: unknown) => (corps === undefined
       ? [{ id: "a", roleId: "r", codeRole: "c" }] : { id: "a-2" }),
     [`${ACCES}/utilisateurs/u%2F1/attributions/a%2F1/retrait`]: () => undefined,
+    [`${ACCES}/utilisateurs/u%2F1/identites`]: (corps?: unknown) => (corps === undefined
+      ? [{ id: "x", emetteur: "https://e", sujetExterne: "oid" }] : { id: "x-2" }),
+    [`${ACCES}/utilisateurs/u%2F1/identites/x%2F1/retrait`]: () => undefined,
+    [`${ACCES}/session`]: (corps?: unknown) => (corps === undefined ? { inactiviteMinutes: 45 } : undefined),
+    [`${ACCES}/utilisateurs/u%2F1/invitation`]: () => ({ code: "c", expireLe: "2026-11-28T00:00:00Z" }),
     "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull" }],
   });
   return { http, acces: new AccesGatewayHttp(http) };
 }
 
 describe("AccesGatewayHttp", () => {
+  it("lit puis définit le délai d'inactivité du tenant (ST-25)", async () => {
+    // Arrange
+    const { acces, http } = gateway();
+
+    // Act
+    const [minutes] = await Promise.all([acces.lireDelaiInactivite(), acces.definirDelaiInactivite(60)]);
+
+    // Assert
+    expect(minutes).toBe(45);
+    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ inactiviteMinutes: 60 });
+  });
+
+  it("lit, rattache et détache des identités, et émet une invitation (MT-12 a)", async () => {
+    // Arrange
+    const { acces, http } = gateway();
+
+    // Act
+    const [identites, id, , invitation] = await Promise.all([acces.listerIdentites("u/1"), acces.rattacherIdentite("u/1", "oid-2"),
+      acces.detacherIdentite("u/1", "x/1"), acces.inviter("u/1")]);
+
+    // Assert
+    expect(identites).toEqual([{ id: "x", emetteur: "https://e", sujetExterne: "oid" }]);
+    expect(id).toBe("x-2");
+    expect(invitation.code).toBe("c");
+    expect(http.appels.map((appel) => appel.chemin)).toContain(`${ACCES}/utilisateurs/u%2F1/identites/x%2F1/retrait`);
+  });
+
   it("lit les permissions, les rôles et les installations", async () => {
     // Arrange
     const { acces } = gateway();

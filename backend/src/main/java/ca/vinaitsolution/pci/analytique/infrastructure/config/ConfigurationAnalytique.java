@@ -14,7 +14,10 @@ import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.Portee
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ReviserIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ValeursAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.port.FormatExport;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionPathogenesGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionVentilationGestionnaire;
+import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
+import ca.vinaitsolution.pci.laboratoire.application.port.HistoriqueResultats;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerCourbeGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ExporterResultatGestionnaire;
@@ -146,8 +149,15 @@ public class ConfigurationAnalytique {
 
     @Bean
     AttributionVentilationGestionnaire attributions(AttributionCasGestionnaire sejours,
-                                                                     AttributionInterventionsGestionnaire interventions) {
-        return new AttributionVentilationGestionnaire(sejours, interventions);
+                                                                     AttributionInterventionsGestionnaire interventions,
+                                                                     AttributionPathogenesGestionnaire pathogenes) {
+        return new AttributionVentilationGestionnaire(sejours, interventions, pathogenes);
+    }
+
+    @Bean
+    AttributionPathogenesGestionnaire attributionPathogenesGestionnaire(StatistiquesCas statistiques, HistoriqueResultats resultats,
+                                                                        CataloguesLaboratoire catalogues, ValeursCatalogue valeurs) {
+        return new AttributionPathogenesGestionnaire(statistiques, resultats, catalogues, valeurs);
     }
 
     @Bean
