@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.identite.application;
 
+import ca.vinaitsolution.pci.identite.application.port.GenerateurInvitation;
 import ca.vinaitsolution.pci.commun.application.port.FournisseursIdentite;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.vue.FournisseurIdentiteVue;
@@ -49,6 +50,18 @@ class RattachementTest {
     private static final Instant MAINTENANT = Instant.parse("2026-11-25T12:00:00Z");
     private static final String EMETTEUR = "https://idp.exemple.ca/a";
     private static final CodeInvitation CODE = new CodeInvitation("B".repeat(43));
+    /** Toujours le même code ; empreinte réduite au code lui-même, préfixé. */
+    private static final GenerateurInvitation CODES = new GenerateurInvitation() {
+        @Override
+        public CodeInvitation nouveau() {
+            return CODE;
+        }
+
+        @Override
+        public String empreinte(CodeInvitation code) {
+            return "empreinte-" + code.reveler();
+        }
+    };
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final IdentiteMemoire comptes = new IdentiteMemoire();
     private final RattachementMemoire memoire = new RattachementMemoire();
@@ -66,13 +79,14 @@ class RattachementTest {
     };
     private final RattacherIdentiteGestionnaire rattachement = new RattacherIdentiteGestionnaire(comptes, memoire, publies, UUID::randomUUID);
     private final DetacherIdentiteGestionnaire detachement = new DetacherIdentiteGestionnaire(memoire);
-    private final InviterUtilisateurGestionnaire invitation = new InviterUtilisateurGestionnaire(comptes, memoire, () -> CODE,
+    private final InviterUtilisateurGestionnaire invitation = new InviterUtilisateurGestionnaire(comptes, memoire, CODES,
             horloge(MAINTENANT));
     private final AccepterInvitationGestionnaire acceptation = acceptation(MAINTENANT);
     private final Utilisateur compte = IdentiteFabrique.utilisateur(locataire, "jtremblay");
 
     private AccepterInvitationGestionnaire acceptation(Instant instant) {
-        return new AccepterInvitationGestionnaire(memoire, memoire, UUID::randomUUID, horloge(instant));
+        return new AccepterInvitationGestionnaire(memoire, memoire, CODES, new AccepterInvitationGestionnaire.Services(UUID::randomUUID,
+                horloge(instant)));
     }
 
     private static Horloge horloge(Instant instant) {
@@ -187,10 +201,10 @@ class RattachementTest {
     @Test
     void doitRefuserUneInvitationConsommeeEntreTemps() {
         // Arrange
-        InvitationRattachement emise = InvitationRattachement.emettre(compte, CODE, MAINTENANT);
+        InvitationRattachement emise = InvitationRattachement.emettre(compte, CODES.empreinte(CODE), MAINTENANT);
         InvitationRepository concurrente = new InvitationConsommee(emise);
-        AccepterInvitationGestionnaire gestionnaire = new AccepterInvitationGestionnaire(concurrente, memoire, UUID::randomUUID,
-                horloge(MAINTENANT));
+        AccepterInvitationGestionnaire gestionnaire = new AccepterInvitationGestionnaire(concurrente, memoire, CODES,
+                new AccepterInvitationGestionnaire.Services(UUID::randomUUID, horloge(MAINTENANT)));
         AccepterInvitationCommande commande = accepter("abc");
 
         // Act & Assert

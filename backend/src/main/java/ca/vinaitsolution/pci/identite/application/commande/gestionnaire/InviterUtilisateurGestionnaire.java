@@ -33,7 +33,7 @@ public class InviterUtilisateurGestionnaire {
         Utilisateur utilisateur = utilisateurs.charger(commande.locataire(), commande.utilisateur())
                 .orElseThrow(UtilisateurIntrouvable::new);
         CodeInvitation code = generateur.nouveau();
-        InvitationRattachement invitation = InvitationRattachement.emettre(utilisateur, code, horloge.maintenant());
+        InvitationRattachement invitation = InvitationRattachement.emettre(utilisateur, generateur.empreinte(code), horloge.maintenant());
         invitations.ajouter(invitation);
         return new InvitationEmiseVue(code.reveler(), invitation.expireLe());
     }

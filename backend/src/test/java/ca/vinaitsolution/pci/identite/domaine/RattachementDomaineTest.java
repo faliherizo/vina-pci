@@ -39,11 +39,11 @@ class RattachementDomaineTest {
         Utilisateur utilisateur = IdentiteFabrique.utilisateur(new LocataireId(UUID.randomUUID()), "jtremblay");
 
         // Act
-        InvitationRattachement invitation = InvitationRattachement.emettre(utilisateur, new CodeInvitation(SECRET), MAINTENANT);
+        InvitationRattachement invitation = InvitationRattachement.emettre(utilisateur, "empreinte-1", MAINTENANT);
 
         // Assert
         assertThat(invitation.expireLe()).isEqualTo(MAINTENANT.plus(Duration.ofHours(72)));
-        assertThat(invitation.empreinte()).hasSize(64).doesNotContain(SECRET);
+        assertThat(invitation.empreinte()).isEqualTo("empreinte-1");
         assertThat(invitation.utilisateur()).isEqualTo(utilisateur.id());
     }
 
@@ -52,7 +52,7 @@ class RattachementDomaineTest {
     void doitExpirerALaSecondePres(long secondes, boolean estExpiree) {
         // Arrange
         InvitationRattachement invitation = InvitationRattachement.emettre(
-                IdentiteFabrique.utilisateur(new LocataireId(UUID.randomUUID()), "jtremblay"), new CodeInvitation(SECRET), MAINTENANT);
+                IdentiteFabrique.utilisateur(new LocataireId(UUID.randomUUID()), "jtremblay"), "empreinte-1", MAINTENANT);
 
         // Act
         boolean resultat = invitation.estExpiree(MAINTENANT.plusSeconds(secondes));

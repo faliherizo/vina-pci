@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.application.annotation.ModificationConfigura
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.identite.application.commande.AccepterInvitationCommande;
+import ca.vinaitsolution.pci.identite.application.port.GenerateurInvitation;
 import ca.vinaitsolution.pci.identite.domaine.entite.IdentiteExterne;
 import ca.vinaitsolution.pci.identite.domaine.entite.InvitationRattachement;
 import ca.vinaitsolution.pci.identite.domaine.exception.InvitationInvalide;
@@ -16,25 +17,29 @@ public class AccepterInvitationGestionnaire {
 
     private final InvitationRepository invitations;
     private final IdentiteExterneRepository identites;
-    private final GenerateurIdentifiant generateur;
-    private final Horloge horloge;
+    private final GenerateurInvitation codes;
+    private final Services services;
 
-    public AccepterInvitationGestionnaire(InvitationRepository invitations, IdentiteExterneRepository identites,
-                                          GenerateurIdentifiant generateur, Horloge horloge) {
+    /** Identifiants et horloge injectés. */
+    public record Services(GenerateurIdentifiant generateur, Horloge horloge) {
+    }
+
+    public AccepterInvitationGestionnaire(InvitationRepository invitations, IdentiteExterneRepository identites, GenerateurInvitation codes,
+                                          Services services) {
         this.invitations = invitations;
         this.identites = identites;
-        this.generateur = generateur;
-        this.horloge = horloge;
+        this.codes = codes;
+        this.services = services;
     }
 
     @ModificationConfiguration(domaine = "identite.invitation.accepter")
     public IdentiteExterneId traiter(AccepterInvitationCommande commande) {
-        InvitationRattachement invitation = invitations.parEmpreinte(commande.locataire(), commande.code().empreinte())
-                .filter(trouvee -> !trouvee.estExpiree(horloge.maintenant())).orElseThrow(InvitationInvalide::new);
+        InvitationRattachement invitation = invitations.parEmpreinte(commande.locataire(), codes.empreinte(commande.code()))
+                .filter(trouvee -> !trouvee.estExpiree(services.horloge().maintenant())).orElseThrow(InvitationInvalide::new);
         if (!invitations.consommer(invitation)) {
             throw new InvitationInvalide();
         }
-        IdentiteExterne identite = new IdentiteExterne(new IdentiteExterneId(generateur.nouveau()), commande.locataire(),
+        IdentiteExterne identite = new IdentiteExterne(new IdentiteExterneId(services.generateur().nouveau()), commande.locataire(),
                 invitation.utilisateur(), commande.reference());
         identites.ajouter(identite);
         return identite.id();

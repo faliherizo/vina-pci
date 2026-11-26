@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.identite.infrastructure.config;
 
+import ca.vinaitsolution.pci.identite.infrastructure.aleatoire.adaptateur.GenerateurInvitationAdaptateur;
 import ca.vinaitsolution.pci.commun.application.port.FournisseursIdentite;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
@@ -24,6 +25,12 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ConfigurationRattachement {
 
+    private final Horloge horloge;
+
+    public ConfigurationRattachement(Horloge horloge) {
+        this.horloge = horloge;
+    }
+
     @Bean
     RattacherIdentiteGestionnaire rattacherIdentiteGestionnaire(UtilisateurRepository utilisateurs, IdentiteExterneRepository identites,
                                                                 FournisseursIdentite fournisseurs, GenerateurIdentifiant generateur) {
@@ -43,8 +50,14 @@ public class ConfigurationRattachement {
 
     @Bean
     AccepterInvitationGestionnaire accepterInvitationGestionnaire(InvitationRepository invitations, IdentiteExterneRepository identites,
-                                                                  GenerateurIdentifiant generateur, Horloge horloge) {
-        return new AccepterInvitationGestionnaire(invitations, identites, generateur, horloge);
+                                                                  GenerateurInvitation codes, GenerateurIdentifiant generateur) {
+        return new AccepterInvitationGestionnaire(invitations, identites, codes, new AccepterInvitationGestionnaire.Services(generateur,
+                horloge));
+    }
+
+    @Bean
+    GenerateurInvitation generateurInvitation() {
+        return new GenerateurInvitationAdaptateur(GenerateurInvitationAdaptateur.SHA_256);
     }
 
     @Bean

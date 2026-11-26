@@ -1,7 +1,6 @@
 package ca.vinaitsolution.pci.identite.domaine.entite;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.pci.identite.domaine.valeur.CodeInvitation;
 import ca.vinaitsolution.pci.identite.domaine.valeur.UtilisateurId;
 
 import java.time.Duration;
@@ -20,8 +19,9 @@ public record InvitationRattachement(LocataireId locataire, UtilisateurId utilis
         Objects.requireNonNull(expireLe, "expireLe");
     }
 
-    public static InvitationRattachement emettre(Utilisateur utilisateur, CodeInvitation code, Instant maintenant) {
-        return new InvitationRattachement(utilisateur.locataire(), utilisateur.id(), code.empreinte(), maintenant.plus(DUREE));
+    /** Invitation du compte, conservée par l'empreinte de son code. */
+    public static InvitationRattachement emettre(Utilisateur utilisateur, String empreinte, Instant maintenant) {
+        return new InvitationRattachement(utilisateur.locataire(), utilisateur.id(), empreinte, maintenant.plus(DUREE));
     }
 
     public boolean estExpiree(Instant maintenant) {
