@@ -27,10 +27,6 @@ public class ParametresSessionJpa {
         this.inactiviteMinutes = inactiviteMinutes;
     }
 
-    public UUID locataireId() {
-        return locataireId;
-    }
-
     public int inactiviteMinutes() {
         return inactiviteMinutes;
     }
