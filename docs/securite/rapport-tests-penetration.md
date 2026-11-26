@@ -12,7 +12,7 @@
 ## 1. Verdict
 
 > Les sections 1 à 7 décrivent le tir du **22 novembre 2026**. Le tir enrichi du **24 novembre 2026** (§ 8) a trouvé **18 écarts ouverts**
-> (E-01 à E-18) et cinq constats de version (V-1 à V-5) : le verdict ci-dessous ne vaut plus pour la version courante tant qu'ils ne sont pas traités.
+> (E-01 à E-18, **tous corrigés au rejeu du 26 novembre 2026**) et cinq constats de version (V-1 à V-5) : le verdict ci-dessous ne vaut plus pour la version courante tant que ces derniers ne sont pas traités.
 > Couverture par catégorie : [matrice](matrice-couverture-tests-penetration.md).
 
 **Chaque route de l'API et chaque page du client a été attaquée ; aucune vulnérabilité exploitable ne subsiste au tir final.**
@@ -236,30 +236,35 @@ lié (`evenements/rapport`, `readmissions`, `parcours/sejours`), que l'inventair
 **Non exécuté** : ZAP et Trivy (cadence de nuit) ; 200 lectures concurrentes ; essais contre Keycloak en marche ; E2E,
 `./mvnw verify`, navigateur réel ; profil de production.
 
-### 8.3 Écarts ouverts
+### 8.3 Écarts constatés — tous corrigés au rejeu du 26 novembre 2026
+
+Rejeu complet sur la pile locale reconstruite depuis develop (`00142b7`), base neuve : 4 567 essais, aucun écart connu restant ; les
+essais qui constataient les écarts sont redevenus bloquants (`pentest/src/ecarts.ts` vide). E-11 est traité selon la décision du
+25 novembre 2026 (archive fidèle, avertissement au manifeste) et son essai vérifie désormais cette décision. Les constats de version
+(V-1 à V-5, § 8.4) restent ouverts.
 
 Aucune fuite de données entre tenants n'a été observée, et aucun accès n'a été obtenu sans jeton valide.
 
 | # | Gravité | Constat et preuve | Correctif proposé |
 |---|---|---|---|
 | E-01 | Corrigé | Un utilisateur qui n'a que `identite.administrer` et `identite.lire` s'attribue un rôle portant `patient.identifiant.demasquer` : `POST /acces/utilisateurs/{soi}/attributions` → **201**. Ni `CreerRoleValidator` ni `AttribuerRoleValidator` ne regardent l'acteur. | **Corrigé** ([ADR 0037](../adr/0037-attribution-par-une-autre-personne.md)) : auto-attribution refusée (422), sauf administrateur initial seul utilisateur actif. Essai devenu bloquant, à rejouer sur la pile. |
-| E-05 | Moyenne | Jeton signé destiné à une autre application (`aud: autre-application`) → **200**. Les validateurs de `ConfigurationJetonOidc` (production) ne vérifient pas non plus l'audience ; un jeton d'un autre client du même royaume, muni de `locataire`, serait accepté (lu dans le code, non joué en production). | `JwtClaimValidator` sur `aud`, audience configurée obligatoire. |
-| E-03 | Moyenne | Jeton forgé sans clé, `iss` du fournisseur, clés injoignables → **500** (et pile d'erreurs au journal) au lieu d'un refus. Tout anonyme peut le répéter tant que Keycloak est arrêté ; le décodeur de production suit le même chemin (lu dans le code). | Traduire `AuthenticationServiceException` (401 ou 503 RFC 9457), cache de clés et délai d'appel bornés. |
-| E-14 | Moyenne | nginx relaie **tout** `/oidc/` : `/oidc/admin/`, royaume `master`, `/oidc/metrics` (502 : relais tenté, Keycloak arrêté). Le gabarit est celui de l'image de production. La console d'administration elle-même n'a pas pu être atteinte. | Liste blanche : `/oidc/realms/<royaume>/` et `/oidc/resources/` ; le reste 404. |
-| E-06 | Faible | Jeton signé sans `exp` → **200** : jamais périmé. Exige un fournisseur mal configuré. | Exiger `exp` et borner la durée. |
-| E-02 | Faible | Jeton JWE fabriqué sans clé → **500** : `DecodeurParEmetteur.emetteur` (NPE, `getJWTClaimsSet()` nul). Profils `local` et `test` seulement. | Traiter la charge nulle comme un jeton illisible. |
-| E-04 | Faible | Jeton signé dont le sujet contient un caractère nul → **500** (PostgreSQL). | Restreindre le sujet au format de `SujetUtilisateur` dans `ValidateurSujet`. |
-| E-07 | Corrigé | `page=2147483647` → **500** sur 21 listes : `Pagination` calcule `(page - 1) * taille` en `int`, le décalage devient négatif. | **Corrigé** : page bornée à 100 000 (400 sur `page`). À rejouer sur la pile. |
-| E-08 | Corrigé | Date `±999999999` bien formée → **500** sur 6 lectures (audit, dénominateurs, mortalité, réadmissions, séjours) et à la déclaration d'un décès. | **Corrigé** : années bornées à [1800, 2200] dans les corps JSON et les paramètres (400). À rejouer sur la pile. |
-| E-09 | Corrigé | `[null]` dans un tableau du corps → **500** sur 5 `POST` (patients, suivis de contacts, laboratoire, versions de définition, règles de workflow). | **Corrigé** : élément nul ignoré dans une liste ou un ensemble du corps ; la validation juge la liste restante (erreur de champ, jamais 500) ; les tables restent admises (champs vides des formulaires). À rejouer sur la pile. |
-| E-17 | Corrigé | Date de naissance `-999999999-01-01` acceptée (**201**) et enregistrée `-infinity`. Intégrité. | **Corrigé** : même borne que E-08 (date de naissance refusée, 400). À rejouer sur la pile. |
-| E-10 | Corrigé | Sous-ressources d'un patient d'un autre tenant (`deces`, `portages`, `expositions`, `resultats`) → **200 vide** au lieu de 404. Aucune donnée. Même défaut que C-5. | **Corrigé** : décès, portages, expositions et résultats d'un patient inconnu du tenant → 404 au code du module. À rejouer sur la pile. |
-| E-11 | Corrigé | Archive de portabilité : `=pentest-formule()` sort sans neutralisation (`identite.utilisateur.csv`), contrairement aux autres exports. Par ailleurs, ceux-ci ne neutralisent pas la tabulation ni le retour en tête (lu dans le code ; un prénom `\t=1+1` est accepté). | **Décision du 25 novembre 2026** : archive fidèle, avertissement au manifeste (`avertissement`) ; les autres exports neutralisent aussi la tabulation et le retour chariot. À rejouer sur la pile. |
-| E-16 | Corrigé | `retourApresConnexion("/\t/attaquant")` rend une adresse qui se résout vers un autre hôte (navigateurs : tabulation ignorée). Règle prouvée, exploitation en navigateur **non vérifiée**. | **Corrigé** (client) : tout caractère de contrôle dans l'adresse de retour ramène à l'accueil. À rejouer sur la pile. |
-| E-18 | Corrigé | Corps `application/yaml` accepté (**201**) et rendu YAML : convertisseur apporté par springdoc. YAML piégé refusé (3 essais). Surface inutile. | **Corrigé** : convertisseurs YAML retirés (415). À rejouer sur la pile. |
-| E-15 | Faible | Erreurs du relais `/oidc/` sans CSP. | Inclure l'extrait d'en-têtes sur les réponses d'erreur propres à nginx. |
-| E-13 | Corrigé | `GET /error` public → 500 (`status: 999`), hors RFC 9457 ; aucune fuite. | **Corrigé** : `/error` n'est plus servie en accès direct (401) ; seule la répartition interne ERROR y accède. À rejouer sur la pile. |
-| E-12 | Corrigé | OpenAPI : deux records `Demande` partagent un schéma ; les paramètres publiés de `evenements/rapport` sont faux. | **Corrigé** : records renommés (`CriteresRapportEvenements`, `CriteresReadmissions`), paramètres publiés un à un. À rejouer sur la pile. |
+| E-05 | Corrigé | Jeton signé destiné à une autre application (`aud: autre-application`) → **200**. Les validateurs de `ConfigurationJetonOidc` (production) ne vérifient pas non plus l'audience ; un jeton d'un autre client du même royaume, muni de `locataire`, serait accepté (lu dans le code, non joué en production). | **Corrigé** (MT-12 a) : audience obligatoire pour les fournisseurs et l'émetteur de l'éditeur ; jamais celle d'une autre application en développement. |
+| E-03 | Corrigé | Jeton forgé sans clé, `iss` du fournisseur, clés injoignables → **500** (et pile d'erreurs au journal) au lieu d'un refus. Tout anonyme peut le répéter tant que Keycloak est arrêté ; le décodeur de production suit le même chemin (lu dans le code). | **Corrigé** (MT-12 a) : clés injoignables → 401 (`DecodeurControle`), jamais 500. |
+| E-14 | Corrigé | nginx relaie **tout** `/oidc/` : `/oidc/admin/`, royaume `master`, `/oidc/metrics` (502 : relais tenté, Keycloak arrêté). Le gabarit est celui de l'image de production. La console d'administration elle-même n'a pas pu être atteinte. | **Corrigé** (MT-12 a) : relais limité au royaume de démonstration et à ses ressources ; le reste de `/oidc/` → 404. |
+| E-06 | Corrigé | Jeton signé sans `exp` → **200** : jamais périmé. Exige un fournisseur mal configuré. | **Corrigé** (MT-12 a) : expiration obligatoire (401 sans `exp`). |
+| E-02 | Corrigé | Jeton JWE fabriqué sans clé → **500** : `DecodeurParEmetteur.emetteur` (NPE, `getJWTClaimsSet()` nul). Profils `local` et `test` seulement. | **Corrigé** (MT-12 a) : charge chiffrée lue comme jeton sans émetteur, puis refusée (401). |
+| E-04 | Corrigé | Jeton signé dont le sujet contient un caractère nul → **500** (PostgreSQL). | **Corrigé** (MT-12 a) : sujet au format d'un sujet inscrit, sinon 401. |
+| E-07 | Corrigé | `page=2147483647` → **500** sur 21 listes : `Pagination` calcule `(page - 1) * taille` en `int`, le décalage devient négatif. | **Corrigé** : page bornée à 100 000 (400 sur `page`). Rejoué le 26 novembre 2026. |
+| E-08 | Corrigé | Date `±999999999` bien formée → **500** sur 6 lectures (audit, dénominateurs, mortalité, réadmissions, séjours) et à la déclaration d'un décès. | **Corrigé** : années bornées à [1800, 2200] dans les corps JSON et les paramètres (400). Rejoué le 26 novembre 2026. |
+| E-09 | Corrigé | `[null]` dans un tableau du corps → **500** sur 5 `POST` (patients, suivis de contacts, laboratoire, versions de définition, règles de workflow). | **Corrigé** : élément nul ignoré dans une liste ou un ensemble du corps ; la validation juge la liste restante (erreur de champ, jamais 500) ; les tables restent admises (champs vides des formulaires). Rejoué le 26 novembre 2026. |
+| E-17 | Corrigé | Date de naissance `-999999999-01-01` acceptée (**201**) et enregistrée `-infinity`. Intégrité. | **Corrigé** : même borne que E-08 (date de naissance refusée, 400). Rejoué le 26 novembre 2026. |
+| E-10 | Corrigé | Sous-ressources d'un patient d'un autre tenant (`deces`, `portages`, `expositions`, `resultats`) → **200 vide** au lieu de 404. Aucune donnée. Même défaut que C-5. | **Corrigé** : décès, portages, expositions et résultats d'un patient inconnu du tenant → 404 au code du module. Rejoué le 26 novembre 2026. |
+| E-11 | Corrigé | Archive de portabilité : `=pentest-formule()` sort sans neutralisation (`identite.utilisateur.csv`), contrairement aux autres exports. Par ailleurs, ceux-ci ne neutralisent pas la tabulation ni le retour en tête (lu dans le code ; un prénom `\t=1+1` est accepté). | **Décision du 25 novembre 2026** : archive fidèle, avertissement au manifeste (`avertissement`) ; les autres exports neutralisent aussi la tabulation et le retour chariot. Rejoué le 26 novembre 2026. |
+| E-16 | Corrigé | `retourApresConnexion("/\t/attaquant")` rend une adresse qui se résout vers un autre hôte (navigateurs : tabulation ignorée). Règle prouvée, exploitation en navigateur **non vérifiée**. | **Corrigé** (client) : tout caractère de contrôle dans l'adresse de retour ramène à l'accueil. Rejoué le 26 novembre 2026. |
+| E-18 | Corrigé | Corps `application/yaml` accepté (**201**) et rendu YAML : convertisseur apporté par springdoc. YAML piégé refusé (3 essais). Surface inutile. | **Corrigé** : convertisseurs YAML retirés (415). Rejoué le 26 novembre 2026. |
+| E-15 | Corrigé | Erreurs du relais `/oidc/` sans CSP. | **Corrigé** (MT-12 a) : erreur du relais servie par nginx avec la CSP du client. |
+| E-13 | Corrigé | `GET /error` public → 500 (`status: 999`), hors RFC 9457 ; aucune fuite. | **Corrigé** : `/error` n'est plus servie en accès direct (401) ; seule la répartition interne ERROR y accède. Rejoué le 26 novembre 2026. |
+| E-12 | Corrigé | OpenAPI : deux records `Demande` partagent un schéma ; les paramètres publiés de `evenements/rapport` sont faux. | **Corrigé** : records renommés (`CriteresRapportEvenements`, `CriteresReadmissions`), paramètres publiés un à un. Rejoué le 26 novembre 2026. |
 
 Constats de version V-1 à V-5 (nginx et Tomcat **élevés**, Keycloak à confirmer) : [matrice § 4](matrice-couverture-tests-penetration.md#4-veille-des-versions-réellement-utilisées).
 
