@@ -43,7 +43,7 @@ class CommandesMortaliteTest {
             new DeclarerDecesGestionnaire.Voisins(voisins, voisins, voisins),
             new DeclarerDecesGestionnaire.Services(UUID::randomUUID, new HorlogeMortalite()));
     private final RetirerDecesGestionnaire retrait = new RetirerDecesGestionnaire(memoire, voisins, new HorlogeMortalite());
-    private final LireDecesGestionnaire lecture = new LireDecesGestionnaire(memoire, voisins);
+    private final LireDecesGestionnaire lecture = new LireDecesGestionnaire(memoire, voisins, voisins);
     private final UUID hull = UUID.randomUUID();
     private UUID patient;
 

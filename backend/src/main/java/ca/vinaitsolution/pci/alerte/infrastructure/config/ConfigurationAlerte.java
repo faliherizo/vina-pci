@@ -91,8 +91,8 @@ public class ConfigurationAlerte {
     }
 
     @Bean
-    ListerPortagesGestionnaire listerPortagesGestionnaire(AlerteLecture lecture) {
-        return new ListerPortagesGestionnaire(lecture);
+    ListerPortagesGestionnaire listerPortagesGestionnaire(AlerteLecture lecture, RepertoirePatients patients) {
+        return new ListerPortagesGestionnaire(lecture, patients);
     }
 
     @Bean

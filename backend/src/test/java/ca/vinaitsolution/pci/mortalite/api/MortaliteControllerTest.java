@@ -116,7 +116,7 @@ class MortaliteControllerTest extends IntegrationPostgres {
         ResultActions reponse = lire(intrus, deces());
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.deces").doesNotExist());
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("mortalite.patient-introuvable"));
         envoyer(intrus, deces() + "/" + deces + "/retrait", "{}").andExpect(status().isNotFound());
         lire(intrus, RAPPORT).andExpect(jsonPath("$.totaux.deces").value(0));
         declarer(Jetons.porteur(locataire, "mortalite.lire")).andExpect(status().isForbidden());

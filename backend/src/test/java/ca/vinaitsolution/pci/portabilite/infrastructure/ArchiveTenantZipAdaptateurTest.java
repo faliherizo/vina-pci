@@ -72,6 +72,7 @@ class ArchiveTenantZipAdaptateurTest extends IntegrationPostgres {
                 .startsWith("locataire_id,id,type,destinataire,statut,tentatives,motif,preparee,traitee\r\n");
         JsonNode manifeste = json.readTree(fichiers.get("manifeste.json"));
         assertThat(manifeste.get("tenant").asString()).isEqualTo(tenant.locataire().toString());
+        assertThat(manifeste.get("avertissement").asString()).contains("aucune valeur n'est neutralisée");
         manifeste.get("fichiers").forEach(fichier -> assertThat(fichier.get("sha256").asString()).isEqualTo(sha256(fichiers.get(
                 fichier.get("fichier").asString()))));
     }

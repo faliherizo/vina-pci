@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.evenement.api.dto.RapportEvenementsReponse;
 import ca.vinaitsolution.pci.evenement.api.mappeur.RapportEvenementsMappeur;
 import ca.vinaitsolution.pci.evenement.application.requete.RapporterEvenementsRequete;
 import ca.vinaitsolution.pci.evenement.application.requete.gestionnaire.RapporterEvenementsGestionnaire;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,12 +30,13 @@ public class RapportEvenementsController {
     }
 
     /** Critères liés aux paramètres de même nom. */
-    public record Demande(UUID formulaireId, String champ, UUID installationId, @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate debut,
-                          @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin, Integer page, Integer taille) {
+    public record CriteresRapportEvenements(UUID formulaireId, String champ, UUID installationId,
+                                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate debut,
+                                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin, Integer page, Integer taille) {
     }
 
     @GetMapping("/api/v1/evenements/rapport")
-    public RapportEvenementsReponse rapporter(Demande demande) {
+    public RapportEvenementsReponse rapporter(@ParameterObject CriteresRapportEvenements demande) {
         Pagination pagination = new Pagination(demande.page() == null ? 1 : demande.page(),
                 demande.taille() == null ? Pagination.TAILLE_PAR_DEFAUT : demande.taille());
         return rapport.traiter(new RapporterEvenementsRequete(contexte.locataireId(), demande.formulaireId(), demande.champ(), demande.installationId(),

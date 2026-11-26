@@ -134,12 +134,22 @@ public class ArchiveTenantZipAdaptateur implements ArchiveTenant {
         return entree.fermer(IDENTIFIANTS);
     }
 
+    /**
+     * L'archive est fidèle (réimport, ADR 0016) : aucune valeur n'est neutralisée. Ouverte dans un tableur, une cellule commençant par
+     * =, +, -, @, une tabulation ou un retour chariot peut être lue comme une formule (décision du 25 novembre 2026, écart E-11).
+     */
+    static final String AVERTISSEMENT = "Archive fidèle aux données : aucune valeur n'est neutralisée. Ne pas ouvrir les CSV directement "
+            + "dans un tableur (une cellule commençant par =, +, -, @, une tabulation ou un retour chariot peut y devenir une formule) ; "
+            + "les importer comme texte. / Faithful archive: no value is neutralized. Do not open the CSV files directly in a spreadsheet "
+            + "(a cell starting with =, +, -, @, a tab or a carriage return may become a formula); import them as text.";
+
     private byte[] manifeste(LocataireId locataire, List<EntreeEmpreinte.Bilan> bilans) {
         Map<String, Object> manifeste = new LinkedHashMap<>();
         manifeste.put("format", 1);
         manifeste.put("tenant", locataire.valeur().toString());
         manifeste.put("genereLe", dependances.horloge().maintenant().toString());
         manifeste.put("encodage", "UTF-8, CSV RFC 4180, binaires en Base64");
+        manifeste.put("avertissement", AVERTISSEMENT);
         manifeste.put("fichiers", bilans.stream().map(bilan -> Map.of("fichier", bilan.table() + ".csv", "table", bilan.table(),
                 "lignes", bilan.lignes(), "sha256", bilan.sha256())).toList());
         return dependances.json().writeValueAsBytes(manifeste);

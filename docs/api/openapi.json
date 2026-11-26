@@ -2058,10 +2058,58 @@
         "operationId" : "rapporter_1",
         "parameters" : [ {
           "in" : "query",
-          "name" : "demande",
-          "required" : true,
+          "name" : "formulaireId",
+          "required" : false,
           "schema" : {
-            "$ref" : "#/components/schemas/Demande"
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "champ",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "installationId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         } ],
         "responses" : {
@@ -2812,10 +2860,43 @@
           }
         }, {
           "in" : "query",
-          "name" : "demande",
-          "required" : true,
+          "name" : "debut",
+          "required" : false,
           "schema" : {
-            "$ref" : "#/components/schemas/Demande"
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "delaiJours",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         } ],
         "responses" : {
@@ -6936,31 +7017,6 @@
             "items" : {
               "$ref" : "#/components/schemas/VersionReponse"
             }
-          }
-        }
-      },
-      "Demande" : {
-        "type" : "object",
-        "properties" : {
-          "debut" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "delaiJours" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "fin" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "page" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "taille" : {
-            "type" : "integer",
-            "format" : "int32"
           }
         }
       },
