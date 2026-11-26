@@ -35,7 +35,7 @@
 | EF-023 Fiche patient et champs configurables | — | Fiche créée (nom, prénom, naissance, identifiants) ; sexe administratif configurable. | BDD `04-parcours-patients` « Fiche patient » ; E2E `st13-identifiants`, `st13bis-sexe` ; refus et limites : `ef023-patient-refus` | ✅ |
 | EF-024 Identifiants typés configurables | — | Types créés par la pilote (portée, sensibilité, masquage). | BDD `04-parcours-patients` « Types d'identifiant » ; refus et limites : `ef023-patient-refus` | ✅ |
 | EF-025 Recherche par valeur exacte d'identifiant (empreinte) | — | Recherche par NAM exact dans l'écran (type et valeur, valeur jamais dans l'URL) · trouvé ; valeur voisine · personne ; saisie incomplète expliquée. | BDD `04-parcours-patients` « Recherche par identifiant » ; E2E `ef025-recherche-identifiant` (écran livré le 22 novembre 2026) ; refus et limites : `ef023-patient-refus` | ✅ |
-| EF-026 Masquage et démasquage motivé, consigné | B.9.1 | Identifiant masqué ; démasquage avec motif · valeur rendue et consultation consignée. | BDD `04-parcours-patients` « Démasquage motivé » ; refus et limites : `ef023-patient-refus` | ✅ (◐ écart D-01 : message du champ « motif » absent de la modale) |
+| EF-026 Masquage et démasquage motivé, consigné | B.9.1 | Identifiant masqué ; démasquage avec motif · valeur rendue et consultation consignée. | BDD `04-parcours-patients` « Démasquage motivé » ; refus et limites : `ef023-patient-refus` | ✅ (écart D-01 corrigé le 26 novembre 2026) |
 | EF-027 Type à sensibilité élevée inactif par défaut | B.14.1 | Activation du NAS sans justification refusée sur le champ. | BDD `04-parcours-patients` « Sensibilité élevée » ; E2E `ef027-sensibilite` ; refus et limites : `ef023-patient-refus` | ✅ |
 
 ## Exigences transverses multi-tenant EFT

@@ -7,124 +7,279 @@
     "gabaritNom": "Parcours",
     "prenom": "Hélène",
     "dateNaissance": "1948-10-30",
-    "identifiants": [ { "codeType": "NAM", "libelle": "Numéro d'assurance maladie", "gabaritValeur": "PARC########", "visibles": 3 } ]
+    "identifiants": [
+      {
+        "codeType": "NAM",
+        "libelle": "Numéro d'assurance maladie",
+        "gabaritValeur": "PARC########",
+        "visibles": 3
+      }
+    ]
   },
   "refus": [
     {
-      "exigence": "EF-004", "action": "précaution déclarée sans installation, type, motif ni début",
-      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients/{patient}/precautions",
+      "exigence": "EF-004",
+      "action": "précaution déclarée sans installation, type, motif ni début",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/precautions",
       "corps": {},
       "statut": 400,
-      "attendu": { "erreurs": [
-        { "champ": "installationId", "code": "precaution.installation-requise" },
-        { "champ": "typeId", "code": "precaution.type-requis" },
-        { "champ": "motifId", "code": "precaution.motif-requis" },
-        { "champ": "debut", "code": "precaution.debut-requis" }
-      ] }
+      "attendu": {
+        "erreurs": [
+          {
+            "champ": "installationId",
+            "code": "precaution.installation-requise"
+          },
+          {
+            "champ": "typeId",
+            "code": "precaution.type-requis"
+          },
+          {
+            "champ": "motifId",
+            "code": "precaution.motif-requis"
+          },
+          {
+            "champ": "debut",
+            "code": "precaution.debut-requis"
+          }
+        ]
+      }
     },
     {
-      "exigence": "EF-004", "action": "précaution déclarée par l'approbateur, sans permission",
-      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST", "chemin": "/api/v1/patients/{patient}/precautions",
+      "exigence": "EF-004",
+      "action": "précaution déclarée par l'approbateur, sans permission",
+      "organisation": "proprietaire",
+      "sujet": "approbateur-surveillance",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/precautions",
       "corps": {},
       "statut": 403,
-      "attendu": { "code": "commun.securite.acces-refuse" }
+      "attendu": {
+        "code": "commun.securite.acces-refuse"
+      }
     },
     {
-      "exigence": "EF-004", "action": "précaution déclarée depuis l'organisation voisine",
-      "organisation": "voisine", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients/{patient}/precautions",
+      "exigence": "EF-004",
+      "action": "précaution déclarée depuis l'organisation voisine",
+      "organisation": "voisine",
+      "sujet": "developpeur-local",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/precautions",
       "corps": {},
       "statut": 404,
-      "attendu": { "code": "precaution.patient-introuvable" }
+      "attendu": {
+        "code": "precaution.patient-introuvable"
+      }
     },
     {
-      "exigence": "EF-004", "action": "précautions lues depuis l'organisation voisine",
-      "organisation": "voisine", "sujet": "developpeur-local", "methode": "GET", "chemin": "/api/v1/patients/{patient}/precautions",
+      "exigence": "EF-004",
+      "action": "précautions lues depuis l'organisation voisine",
+      "organisation": "voisine",
+      "sujet": "developpeur-local",
+      "methode": "GET",
+      "chemin": "/api/v1/patients/{patient}/precautions",
       "statut": 404,
-      "attendu": { "code": "precaution.patient-introuvable" }
+      "attendu": {
+        "code": "precaution.patient-introuvable"
+      }
     },
     {
-      "exigence": "EF-004", "action": "levée d'une précaution inexistante",
-      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST",
+      "exigence": "EF-004",
+      "action": "levée d'une précaution inexistante",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "POST",
       "chemin": "/api/v1/patients/{patient}/precautions/00000000-0000-4000-8000-0000000ef004/levee",
       "corps": {},
       "statut": 404,
-      "attendu": { "code": "precaution.introuvable" }
+      "attendu": {
+        "code": "precaution.introuvable"
+      }
     },
     {
-      "exigence": "EF-004", "action": "séjours lus depuis l'organisation voisine",
-      "organisation": "voisine", "sujet": "developpeur-local", "methode": "GET", "chemin": "/api/v1/patients/{patient}/sejours",
+      "exigence": "EF-004",
+      "action": "séjours lus depuis l'organisation voisine",
+      "organisation": "voisine",
+      "sujet": "developpeur-local",
+      "methode": "GET",
+      "chemin": "/api/v1/patients/{patient}/sejours",
       "statut": 404,
-      "attendu": { "code": "parcours.patient-introuvable" }
+      "attendu": {
+        "code": "parcours.patient-introuvable"
+      }
     },
     {
-      "exigence": "EF-006", "action": "portage déclaré sans agent ni début",
-      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients/{patient}/portages",
+      "exigence": "EF-006",
+      "action": "portage déclaré sans agent ni début",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/portages",
       "corps": {},
       "statut": 400,
-      "attendu": { "erreurs": [
-        { "champ": "agentId", "code": "alerte.portage.agent-requis" },
-        { "champ": "debut", "code": "alerte.portage.debut-requis" }
-      ] }
+      "attendu": {
+        "erreurs": [
+          {
+            "champ": "agentId",
+            "code": "alerte.portage.agent-requis"
+          },
+          {
+            "champ": "debut",
+            "code": "alerte.portage.debut-requis"
+          }
+        ]
+      }
     },
     {
-      "exigence": "EF-006", "action": "portage déclaré par l'approbateur, sans permission",
-      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST", "chemin": "/api/v1/patients/{patient}/portages",
+      "exigence": "EF-006",
+      "action": "portage déclaré par l'approbateur, sans permission",
+      "organisation": "proprietaire",
+      "sujet": "approbateur-surveillance",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/portages",
       "corps": {},
       "statut": 403,
-      "attendu": { "code": "commun.securite.acces-refuse" }
+      "attendu": {
+        "code": "commun.securite.acces-refuse"
+      }
     },
     {
-      "exigence": "EF-006", "action": "portage déclaré depuis l'organisation voisine",
-      "organisation": "voisine", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients/{patient}/portages",
+      "exigence": "EF-006",
+      "action": "portage déclaré depuis l'organisation voisine",
+      "organisation": "voisine",
+      "sujet": "developpeur-local",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/portages",
       "corps": {},
       "statut": 404,
-      "attendu": { "code": "alerte.patient.introuvable" }
+      "attendu": {
+        "code": "alerte.patient.introuvable"
+      }
     },
     {
-      "exigence": "EF-006", "action": "portages lus depuis l'organisation voisine",
-      "organisation": "voisine", "sujet": "developpeur-local", "methode": "GET", "chemin": "/api/v1/patients/{patient}/portages",
+      "exigence": "EF-006",
+      "action": "portages lus depuis l'organisation voisine",
+      "organisation": "voisine",
+      "sujet": "developpeur-local",
+      "methode": "GET",
+      "chemin": "/api/v1/patients/{patient}/portages",
       "statut": 404,
-      "attendu": { "code": "alerte.patient.introuvable" }
+      "attendu": {
+        "code": "alerte.patient.introuvable"
+      }
     },
     {
-      "exigence": "EF-006", "action": "levée d'un portage inexistant",
-      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST",
+      "exigence": "EF-006",
+      "action": "levée d'un portage inexistant",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "POST",
       "chemin": "/api/v1/patients/{patient}/portages/00000000-0000-4000-8000-0000000ef006/levee",
       "corps": {},
       "statut": 404,
-      "attendu": { "code": "alerte.portage.introuvable" }
+      "attendu": {
+        "code": "alerte.portage.introuvable"
+      }
     },
     {
-      "exigence": "EF-003", "action": "exposition déclarée sans type, installation ni début",
-      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/patients/{patient}/expositions",
+      "exigence": "EF-003",
+      "action": "exposition déclarée sans type, installation ni début",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/expositions",
       "corps": {},
       "statut": 400,
-      "attendu": { "erreurs": [
-        { "champ": "typeId", "code": "exposition.type-requis" },
-        { "champ": "installationId", "code": "exposition.installation-requise" },
-        { "champ": "debut", "code": "exposition.debut-requis" }
-      ] }
+      "attendu": {
+        "erreurs": [
+          {
+            "champ": "typeId",
+            "code": "exposition.type-requis"
+          },
+          {
+            "champ": "installationId",
+            "code": "exposition.installation-requise"
+          },
+          {
+            "champ": "debut",
+            "code": "exposition.debut-requis"
+          }
+        ]
+      }
     },
     {
-      "exigence": "EF-003", "action": "exposition déclarée par l'approbateur, sans permission",
-      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST", "chemin": "/api/v1/patients/{patient}/expositions",
+      "exigence": "EF-003",
+      "action": "exposition déclarée par l'approbateur, sans permission",
+      "organisation": "proprietaire",
+      "sujet": "approbateur-surveillance",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/{patient}/expositions",
       "corps": {},
       "statut": 403,
-      "attendu": { "code": "commun.securite.acces-refuse" }
+      "attendu": {
+        "code": "commun.securite.acces-refuse"
+      }
     },
     {
-      "exigence": "EF-003", "action": "expositions lues depuis l'organisation voisine",
-      "organisation": "voisine", "sujet": "developpeur-local", "methode": "GET", "chemin": "/api/v1/patients/{patient}/expositions",
+      "exigence": "EF-003",
+      "action": "expositions lues depuis l'organisation voisine",
+      "organisation": "voisine",
+      "sujet": "developpeur-local",
+      "methode": "GET",
+      "chemin": "/api/v1/patients/{patient}/expositions",
       "statut": 404,
-      "attendu": { "code": "exposition.patient.introuvable" }
+      "attendu": {
+        "code": "exposition.patient.introuvable"
+      }
     },
     {
-      "exigence": "EF-003", "action": "retrait d'une exposition inexistante",
-      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST",
+      "exigence": "EF-003",
+      "action": "retrait d'une exposition inexistante",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "POST",
       "chemin": "/api/v1/patients/{patient}/expositions/00000000-0000-4000-8000-0000000ef003/retrait",
       "corps": {},
       "statut": 404,
-      "attendu": { "code": "exposition.introuvable" }
+      "attendu": {
+        "code": "exposition.introuvable"
+      }
+    },
+    {
+      "exigence": "EF-004",
+      "action": "séjours d'une installation demandés sans installation (D-02 corrigé)",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "GET",
+      "chemin": "/api/v1/parcours/sejours?page=1&taille=20",
+      "statut": 400,
+      "attendu": {
+        "erreurs": [
+          {
+            "champ": "installationId",
+            "code": "commun.validation.requis"
+          }
+        ]
+      }
+    },
+    {
+      "exigence": "EF-004",
+      "action": "réadmissions demandées sans installation (D-02 corrigé)",
+      "organisation": "proprietaire",
+      "sujet": "developpeur-local",
+      "methode": "GET",
+      "chemin": "/api/v1/parcours/readmissions?debut=2026-10-01&fin=2026-11-01",
+      "statut": 400,
+      "attendu": {
+        "erreurs": [
+          {
+            "champ": "installationId",
+            "code": "commun.validation.requis"
+          }
+        ]
+      }
     }
   ]
 }

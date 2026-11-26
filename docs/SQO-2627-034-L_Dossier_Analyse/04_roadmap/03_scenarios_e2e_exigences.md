@@ -57,7 +57,7 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | **EF-004** Isolements et transferts en temps réel | N | Admission, transfert, annulation et sortie ADT dans deux installations · deux séjours, transfert annulé gardé dans l'historique. | `st04-parcours` · `st04-parcours.json` | ✅ |
 | EF-004 | N, R | Précaution déclarée puis levée ; levée sans motif expliquée dans la modale ; seconde levée → 422 `precaution.deja-levee`. | `st04-parcours` | ✅ |
 | EF-004 | R | Précaution sans installation, type, motif ni début → 400 (quatre champs) ; déclarée par l'approbateur → 403 ; précautions déclarées ou lues depuis l'organisation voisine → 404 ; levée d'une précaution inexistante → 404 ; séjours lus depuis l'organisation voisine → 404. | `ef004-parcours-refus` · `ef004-parcours-refus.json` | 🆕 |
-| EF-004 | R | Séjours ou réadmissions demandés sans installation : 400 sans champ nommé (écart D-02). | — | ◐ D-02 |
+| EF-004 | R | Séjours ou réadmissions demandés sans installation : 400 sur le champ `installationId` (`commun.validation.requis`). | `ef004-parcours-refus` | 🆕 (D-02 corrigé) |
 | **EF-006** Porteurs de BMR suivis tout au long du parcours | N | Portage déclaré · transfert rejoué · une seule alerte, accusée dans la file ; nouvel agent ajouté au catalogue · ses alertes. | `st05-portages`, `a77-nouvel-agent` | ✅ |
 | EF-006 | N | Message en exception · notification préparée par adresse désignée. | `mt08-notifications` · `mt08-notifications.json` | ✅ |
 | EF-006 | R | Portage sans agent ni début → 400 (deux champs) ; déclaré par l'approbateur → 403 ; portages déclarés ou lus depuis l'organisation voisine → 404 ; levée d'un portage inexistant → 404. | `ef004-parcours-refus` | 🆕 |
@@ -108,14 +108,14 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | EF-023 | R | Fiche sans nom, prénom ni date de naissance → 400 (trois champs) ; créée ou consultée par l'approbateur → 403 ; consultée depuis l'organisation voisine ou inexistante → 404 `patient.introuvable`. | `ef023-patient-refus` | 🆕 |
 | EF-023 | L | Date de naissance au lendemain → 400 `dateNaissance` (`patient.date-naissance.future`) ; date impossible (13e mois) → 400 `commun.requete.illisible`. | `ef023-patient-refus` | 🆕 |
 | EF-023 | R | Fiche d'un patient de l'organisation voisine ouverte par son adresse · l'écran dit « Ce patient est introuvable. », axe-core à 0. | `ef023-patient-refus` | 🆕 |
-| EF-023 | — | Champs configurables au-delà du sexe et du décès (langue, code postal). | — | ◐ langue et code postal non livrés (Q-13) |
+| EF-023 | — | Champs au-delà du sexe et du décès (langue, code postal) : non requis, Q-13 répondue (A-15 : date de naissance, numéro de dossier, sexe). | — | ➖ hors besoin (A-15) |
 | **EF-024** Identifiants typés configurables | N | NAM et dossier par installation ; types attendus (code, sensibilité, état) dans la console. | `st13-identifiants` | ✅ |
 | EF-024 | R | Identifiant d'un type inconnu → 400 `identifiants[0].codeType` ; NAM non conforme à la validation du type → 400 `identifiants[0].valeur` ; type créé sans paramètre → 400 (six champs) ; types lus par l'approbateur → 403. | `ef023-patient-refus` | 🆕 |
 | EF-024 | R | NAM unique déjà attribué à un autre patient → 409 `patient.identifiant.deja-attribue`. | `ef023-patient-refus` | 🆕 |
 | **EF-026** Masquage, démasquage motivé | N | Identifiant masqué sur la fiche ; démasquage avec motif, valeur affichée dans la modale ; démasquages au-delà du seuil → événement de sécurité. | `st13-identifiants`, `st12a-securite` | ✅ |
 | EF-026 | N | Type qui exige un motif · démasquage avec motif · valeur rendue **et** consultation `DEMASQUAGE_IDENTIFIANT` consignée au journal de preuve avec ce motif. | `ef023-patient-refus` | 🆕 |
 | EF-026 | R | Même type, sans motif → 400 `motif` (`patient.demasquage.motif-requis`) et **rien** au journal ; démasquage par l'approbateur → 403 ; depuis l'organisation voisine ou d'un identifiant que le patient ne porte pas → 404. | `ef023-patient-refus` | 🆕 |
-| EF-026 | L | Motif de quatre caractères (minimum : cinq) → 400 `motif` (`patient.demasquage.motif-invalide`) ; dans la modale : refus annoncé, aucune valeur affichée, axe-core à 0. | `ef023-patient-refus` | 🆕 ◐ D-01 (message générique au lieu du message du champ) |
+| EF-026 | L | Motif de quatre caractères (minimum : cinq) → 400 `motif` (`patient.demasquage.motif-invalide`) ; dans la modale : refus annoncé, champ « motif » marqué invalide avec son message, aucune valeur affichée, axe-core à 0. | `ef023-patient-refus` | 🆕 (D-01 corrigé) |
 | **EF-027** Type de sensibilité élevée | R | NAS inactif · activation sans justification → 400 `justification`, état inchangé. | `ef027-sensibilite` · `ef027-sensibilite.json` | ✅ |
 | EF-027 | R | NAS inactif employé pour un patient → 400 `identifiants[0].codeType` ; activation par l'approbateur → 403. | `ef023-patient-refus` | 🆕 |
 | EF-027 | N | Activation **avec** justification. | BDD `04-parcours-patients` « Sensibilité élevée » | ➖ (l'E2E garde le NAS de démonstration inactif pour les autres scénarios) |
@@ -168,10 +168,10 @@ Les critères A.x de la [grille de conformité](04_scenarios_exigences/01_grille
 
 | Écart | Exigence | Suite proposée |
 |---|---|---|
-| **D-01** La modale de démasquage n'affiche que « Certaines valeurs sont invalides. » quand le motif est refusé ; le message du champ (« Le motif doit compter de 5 à 500 caractères. ») existe dans `fr-CA.json` mais n'est pas affiché, et la zone n'est pas marquée `aria-invalid` (WCAG 3.3.1, 3.3.3). | EF-026 | Corriger `ModaleDemasquage` (erreur par champ comme les autres modales), puis exiger le texte du champ dans `ef023-patient-refus`. |
-| **D-02** `GET /parcours/sejours` et `/parcours/readmissions` sans `installationId` répondent `400 commun.http.400` sans liste `erreurs`. | EF-004, EF-008 | Valider le paramètre requis comme les autres (`erreurs[].champ = installationId`), puis ajouter le cas au jeu `ef008-rapports-refus.json`. |
+| **D-01** La modale de démasquage n'affiche que « Certaines valeurs sont invalides. » quand le motif est refusé ; le message du champ (« Le motif doit compter de 5 à 500 caractères. ») existe dans `fr-CA.json` mais n'est pas affiché, et la zone n'est pas marquée `aria-invalid` (WCAG 3.3.1, 3.3.3). | EF-026 | **Corrigé le 26 novembre 2026** : erreur par champ dans `ModaleDemasquage` ; `ef023-patient-refus` exige le texte du champ. |
+| **D-02** `GET /parcours/sejours` et `/parcours/readmissions` sans `installationId` répondent `400 commun.http.400` sans liste `erreurs`. | EF-004, EF-008 | **Corrigé le 26 novembre 2026** : un paramètre obligatoire absent est refusé sur son champ (`commun.validation.requis`). |
 | Ventilation propre aux milieux de vie (CHSLD) | EF-005 | Jeu d'éclosion CHSLD dédié. |
-| Champs patient configurables (langue, code postal) | EF-023 | Selon Q-13 (sexe et décès sont livrés). |
+| Champs patient configurables (langue, code postal) | EF-023 | Non requis : Q-13 répondue (A-15) ; sexe, date de naissance, dossier et décès livrés. |
 | Interfaces GIC, Renal insight, eClinibase, ERDV, Radimage ; synchronisation vers l'admission | EF-003, EF-006, EF-012 | Q-60. |
 | SI-SPIN / ESV2 | EF-010, EF-011 | Q-51. |
 | Extraction de l'outil maison | EF-013 | Q-05 (volumes et historique à charger). |
