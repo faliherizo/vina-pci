@@ -40,6 +40,8 @@ springdoc:
   api-docs:
     enabled: false
   writer-with-order-by-keys: true
+  # Page d'erreur du conteneur (ErreurConteneurController, répartition ERROR seulement) : pas une opération de l'API.
+  paths-to-exclude: /error
 
 pci:
   # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
