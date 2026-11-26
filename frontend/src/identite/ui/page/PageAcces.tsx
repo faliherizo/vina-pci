@@ -9,6 +9,7 @@ import { useRoles, useUtilisateurs } from "../../application/cas-utilisation/use
 import type { Utilisateur } from "../../domaine/modele/Acces";
 import { TableauUtilisateurs } from "../composant/TableauUtilisateurs";
 import { ModaleIdentites } from "../modale/ModaleIdentites";
+import { SectionSession } from "../composant/SectionSession";
 import { ModaleAttributions } from "../modale/ModaleAttributions";
 import { ModaleNouveauRole } from "../modale/ModaleNouveauRole";
 import { ModaleNouvelUtilisateur } from "../modale/ModaleNouvelUtilisateur";
@@ -84,6 +85,7 @@ export function PageAcces() {
         <ListeUtilisateurs onAcces={(utilisateur) => setModale({ nature: "acces", utilisateur })}
           onIdentites={(utilisateur) => setModale({ nature: "identites", utilisateur })} />
       </section>
+      <SectionSession />
       {modale !== null && <ModaleCourante modale={modale} onFermer={() => setModale(null)} />}
     </main>
   );

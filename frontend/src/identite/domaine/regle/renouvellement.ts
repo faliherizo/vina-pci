@@ -19,6 +19,15 @@ export function decisionRenouvellement(etat: EtatRenouvellement): "fermer" | "re
   return etat.expirationJeton - etat.maintenant <= MARGE_RENOUVELLEMENT ? "renouveler" : "attendre";
 }
 
+/**
+ * Délai d'inactivité applicable (ST-25) : le plus court de celui du fournisseur d'identité et de celui du tenant ; `null` si aucun n'est
+ * connu (rien à contrôler).
+ */
+export function delaiApplicable(fournisseur: number | null, tenant: number | null): number | null {
+  const delais = [fournisseur, tenant].filter((delai): delai is number => delai !== null);
+  return delais.length === 0 ? null : Math.min(...delais);
+}
+
 /** Échéance (ms) d'un jeton JWT d'après sa revendication `exp` ; 0 si elle est illisible (le jeton est alors tenu pour échu). */
 export function expirationJeton(jeton: string): number {
   try {

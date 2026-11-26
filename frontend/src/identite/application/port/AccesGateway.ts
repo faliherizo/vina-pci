@@ -19,6 +19,9 @@ export interface AccesGateway {
   detacherIdentite(utilisateur: string, identite: string): Promise<void>;
   /** Code d'invitation à usage unique, valable 72 heures ; il remplace l'invitation précédente du compte. */
   inviter(utilisateur: string): Promise<Invitation>;
+  /** Délai d'inactivité du tenant, en minutes (ST-25). */
+  lireDelaiInactivite(): Promise<number>;
+  definirDelaiInactivite(minutes: number | null): Promise<void>;
   /** Installations du tenant proposées comme portée. */
   listerInstallations(): Promise<readonly InstallationPortee[]>;
 }

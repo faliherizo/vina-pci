@@ -18,6 +18,8 @@ export class ConnexionMemoire implements ConnexionGateway {
   /** Codes des organisations proposées dans la liste ; les autres ne se joignent que par leur lien direct. */
   visibles: string[] = [];
   estCompteRattache = true;
+  /** Délai d'inactivité du tenant, en minutes (ST-25). */
+  inactiviteMinutes = 30;
   readonly codesInvitation: string[] = [];
 
   profils(): Promise<readonly ProfilConnexion[]> {
@@ -41,6 +43,10 @@ export class ConnexionMemoire implements ConnexionGateway {
   organisation(code: string): Promise<OrganisationConnexion | null> {
     if (code === "panne") return Promise.reject(new ErreurApi(500, "commun.erreur-interne", []));
     return Promise.resolve(this.organisationsConnues.find((organisation) => organisation.code === code) ?? null);
+  }
+
+  delaiInactivite(): Promise<number> {
+    return Promise.resolve(this.inactiviteMinutes);
   }
 
   estRattachee(): Promise<boolean> {

@@ -41,3 +41,9 @@ export function useIdentitesExternes(utilisateur: string): UseQueryResult<readon
   const session = useSession();
   return useQuery({ queryKey: clesIdentite.identites(session.locataire(), utilisateur), queryFn: () => gateway.listerIdentites(utilisateur) });
 }
+
+export function useDelaiInactiviteAdministre(): UseQueryResult<number> {
+  const gateway = useAccesGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesIdentite.sessionTenant(session.locataire()), queryFn: () => gateway.lireDelaiInactivite() });
+}

@@ -494,7 +494,8 @@
       "identite.externe.fournisseur-absent": "No active identity provider for your organization: contact the publisher",
       "identite.externe.absente": "Sign in with your organization account to use an invitation",
       "identite.invitation.invalide": "Invalid, used or expired invitation: ask for a new one",
-      "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator"
+      "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator",
+      "identite.session.inactivite-invalide": "Enter an inactivity timeout from 5 to 480 minutes"
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -788,6 +789,14 @@
       "aideInvitation": "The person signs in with their organization account, then enters this code. A new invitation replaces the previous one.",
       "codeEmis": "Code to send: {{code}} (valid until {{expiration}}). It will not be shown again.",
       "inviter": "Issue an invitation"
+    },
+    "session": {
+      "titre": "Session timeout",
+      "explication": "A session without activity closes after this delay, whatever the sign-in method.",
+      "inactivite": "Inactivity timeout (minutes)",
+      "aide": "From 5 to 480 minutes; 30 by default.",
+      "enregistrer": "Save the timeout",
+      "enregistre": "Timeout saved. It applies to open sessions."
     }
   },
   "integration": {

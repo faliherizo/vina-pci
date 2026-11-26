@@ -65,6 +65,14 @@ export class AccesGatewayHttp implements AccesGateway {
     return this.http.envoyer<Invitation>(`${utilisateur(id)}/invitation`, {});
   }
 
+  async lireDelaiInactivite(): Promise<number> {
+    return (await this.http.lire<{ readonly inactiviteMinutes: number }>(`${ACCES}/session`)).inactiviteMinutes;
+  }
+
+  async definirDelaiInactivite(minutes: number | null): Promise<void> {
+    await this.http.envoyer<unknown>(`${ACCES}/session`, { inactiviteMinutes: minutes });
+  }
+
   async retirerAttribution(id: string, attribution: string): Promise<void> {
     await this.http.envoyer<unknown>(`${utilisateur(id)}/attributions/${encodeURIComponent(attribution)}/retrait`, {});
   }

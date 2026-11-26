@@ -123,6 +123,22 @@ export class AccesMemoire implements AccesGateway {
     return Promise.resolve({ code: `code-${String(this.invitations)}`, expireLe: "2026-11-28T17:00:00Z" });
   }
 
+  inactiviteMinutes = 30;
+
+  lireDelaiInactivite(): Promise<number> {
+    return Promise.resolve(this.inactiviteMinutes);
+  }
+
+  /** Même règle que l'API : de 5 à 480 minutes. */
+  definirDelaiInactivite(minutes: number | null): Promise<void> {
+    return this.executer(() => {
+      if (minutes === null || minutes < 5 || minutes > 480) {
+        throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "inactiviteMinutes", code: "identite.session.inactivite-invalide" }]);
+      }
+      this.inactiviteMinutes = minutes;
+    });
+  }
+
   listerInstallations(): Promise<readonly InstallationPortee[]> {
     return Promise.resolve(this.installations);
   }
