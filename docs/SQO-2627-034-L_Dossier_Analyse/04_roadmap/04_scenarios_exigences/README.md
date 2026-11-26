@@ -44,6 +44,16 @@ PCI_BASE=pci_e2e docker compose --profile e2e run --rm e2e tests/<spécification
 Les scénarios BDD s'exécutent à chaque construction ; la suite E2E complète suit la cadence du dépôt (fin de semaine ou nuit).
 Fonctionnement des scénarios BDD : [`backend/src/bdd/README.md`](../../../../backend/src/bdd/README.md).
 
+## Complément du 26 novembre 2026 — refus et cas limites par exigence
+
+Les cas d'essai E2E de chaque exigence fonctionnelle (nominal, limites, refus) sont listés dans la
+[matrice E2E](../03_scenarios_e2e_exigences.md). Cinq spécifications nouvelles (`ef023-patient-refus`, `ef001-surveillance-refus`,
+`ef004-parcours-refus`, `ef008-rapports-refus`, `ef012-referentiels-refus`, [scénarios](../../../../e2e/scenarios/refus-par-exigence.md))
+ajoutent 81 cas : validation par champ (400), refus de droit (403), donnée de l'organisation voisine ou inexistante (404), unicité (409),
+limites de date, de période et de pagination, et quatre états d'erreur à l'écran contrôlés par axe-core. **81 tests verts** à 1 280 px
+contre la pile conteneurisée (états d'erreur aussi verts à 390 px) ; suite complète à la cadence de nuit. Deux écarts applicatifs
+consignés : D-01 (modale de démasquage, message du champ absent) et D-02 (paramètre `installationId` manquant non nommé).
+
 ## Complément du 22 novembre 2026 — E2E par exigence
 
 Deux fonctionnalités d'écran manquaient encore et sont livrées : la **recherche d'un patient par la valeur exacte d'un identifiant**
