@@ -7,6 +7,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.stereotype.Component;
 
@@ -26,11 +27,16 @@ public class ReglesAccesAnalytique implements ReglesAcces {
     public static final String VENTILER_MEDECIN = PermissionAnalytique.VENTILER_MEDECIN.code();
     static final String RACINE = "/api/v1/analytique";
     static final String VENTILATION = RACINE + "/indicateurs/*/resultat/ventilation";
+    static final String VENTILATION_PAR_PERIODE = VENTILATION + "/periodes";
     static final String EXERCICES = RACINE + "/exercices";
 
-    /** Taux ventilé par médecin (ST-16 b, règle 13) : même route, mais un taux nominatif exige sa propre permission. */
+    /**
+     * Taux ventilé par médecin (ST-16 b, règle 13), seul ou croisé avec les périodes (ST-27) : mêmes routes, mais un taux nominatif
+     * exige sa propre permission.
+     */
     private static final RequestMatcher VENTILATION_PAR_MEDECIN = new AndRequestMatcher(
-            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, VENTILATION),
+            new OrRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, VENTILATION),
+                    PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, VENTILATION_PAR_PERIODE)),
             requete -> "MEDECIN".equals(requete.getParameter("axe")));
 
     @Override
@@ -43,7 +49,8 @@ public class ReglesAccesAnalytique implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(VENTILATION_PAR_MEDECIN).hasAllAuthorities(LIRE, VENTILER_MEDECIN)
                 .requestMatchers(HttpMethod.GET, RACINE + "/indicateurs", RACINE + "/indicateurs/*/resultat",
-                        RACINE + "/indicateurs/*/resultat/export", RACINE + "/courbe", RACINE + "/parametres", VENTILATION, EXERCICES)
+                        RACINE + "/indicateurs/*/resultat/export", RACINE + "/courbe", RACINE + "/parametres", VENTILATION,
+                        VENTILATION_PAR_PERIODE, EXERCICES)
                 .hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.GET, EXERCICES + "/generation").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, EXERCICES).hasAuthority(ADMINISTRER)

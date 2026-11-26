@@ -34,7 +34,7 @@
 | B.2.3 | Gabarits de rapports prêts à l'emploi | Indicateurs d'exemple du tenant de démonstration ; rapports par indicateur. | BDD `02-indicateurs` « Indicateur personnalisé » | ✅ |
 | B.2.4 | Export en fichiers utilisables et modifiables | Exports XLSX, DOCX, PPTX, CSV, PDF/UA. | BDD `02-indicateurs` « Exports par format » | ✅ |
 | B.2.5 | Lien ODBC (souhaitable) | Accès en lecture via exports et API. | 📄 | ◐ |
-| B.2.6 | Autonomie de manipulation, archivage, forage (souhaitable) | Exports personnels ; ventilation (forage) par axe. | BDD `02-indicateurs` | ◐ |
+| B.2.6 | Autonomie de manipulation, archivage, forage (souhaitable) | Exports personnels ; ventilation (forage) par axe, puis par axe et par période (ST-27). | BDD `02-indicateurs` ; E2E `st27-ventilation-par-periode` | ✅ forage axe × période (hypothèse Q-84) |
 
 ## B.3 et B.4 — Formation et documentation
 

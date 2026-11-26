@@ -10,6 +10,8 @@ export const clesAnalytique = {
     ["analytique", locataire, "courbe", demande.programmeId, demande.installationId, demande.debut, demande.fin, demande.granularite] as const,
   ventilation: (locataire: string, demande: DemandeVentilation) => ["analytique", locataire, "ventilation", demande.indicateurId,
     demande.installationId, demande.debut, demande.fin, demande.axe, demande.exerciceId] as const,
+  ventilationParPeriode: (locataire: string, demande: DemandeVentilation | null) => ["analytique", locataire, "ventilation-periodes",
+    demande?.indicateurId, demande?.installationId, demande?.axe, demande?.exerciceId] as const,
   exercices: (locataire: string) => ["analytique", locataire, "exercices"] as const,
   parametres: (locataire: string) => ["analytique", locataire, "parametres"] as const,
   installations: (locataire: string) => ["analytique", locataire, "installations"] as const,

@@ -2,7 +2,7 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
   Courbe, DemandeCourbe, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique, ParametresAnalytique,
-  ResultatIndicateur, ResultatVentile,
+  ResultatIndicateur, ResultatVentile, VentilationParPeriode,
 } from "../../domaine/modele/Analytique";
 import { clesAnalytique } from "../cle/clesAnalytique";
 import { useAnalytiqueGateway } from "./useAnalytiqueGateway";
@@ -51,6 +51,14 @@ export function useVentilation(demande: DemandeVentilation): UseQueryResult<Resu
   const gateway = useAnalytiqueGateway();
   const session = useSession();
   return useQuery({ queryKey: clesAnalytique.ventilation(session.locataire(), demande), queryFn: () => gateway.ventiler(demande) });
+}
+
+/** Taux ventilé croisé avec les périodes (ST-27) ; aucune requête avant la soumission (demande nulle). */
+export function useVentilationParPeriode(demande: DemandeVentilation | null): UseQueryResult<VentilationParPeriode> {
+  const gateway = useAnalytiqueGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesAnalytique.ventilationParPeriode(session.locataire(), demande), enabled: demande !== null,
+    queryFn: () => (demande === null ? Promise.reject(new Error("demande absente")) : gateway.ventilerParPeriode(demande)) });
 }
 
 export function useExercices(): UseQueryResult<readonly Exercice[]> {

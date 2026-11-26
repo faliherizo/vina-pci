@@ -28,7 +28,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * ST-08 de bout en bout sur PostgreSQL réel : taux pour 1 000 patients-jours (CA-1) et sa révision (CA-5), courbe (CA-4), export
  * dé-identifié par défaut (CA-2), export nominatif motivé et consigné (CA-3), portée et autre tenant (CA-T), permissions ; ST-16 b :
- * cas rattachés au séjour en cours, taux ventilés par médecin (CA-5, CA-6) et par période financière (CA-7, CA-8).
+ * cas rattachés au séjour en cours, taux ventilés par médecin (CA-5, CA-6) et par période financière (CA-7, CA-8) ; ST-27 : ventilation
+ * croisée avec les périodes de l'exercice (CA-1, CA-2, CA-4).
  */
 class AnalytiqueControllerTest extends IntegrationPostgres {
 
@@ -285,6 +286,44 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitCroiserLaVentilationParMedecinAvecLesPeriodesDeLExercice() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+        proprietaire().sql("UPDATE parcours.sejour SET medecin_systeme = 'CLINIBASE', medecin_code = 'M1', medecin_nom = 'Tremblay' "
+                + "WHERE locataire_id = ?").param(locataire).update();
+        String exercice = exerciceEnregistre();
+
+        // Act
+        ResultActions reponse = lire(direction, croisement(indicateur, "MEDECIN", exercice));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.exercice.axe").value("MEDECIN"))
+                .andExpect(jsonPath("$.exercice.lignes[0].numerateur").value(2)).andExpect(jsonPath("$.periodes", hasSize(2)))
+                .andExpect(jsonPath("$.periodes[1].periode.numero").value(2))
+                .andExpect(jsonPath("$.periodes[0].ventilation.lignes[0].nom").value("Tremblay"))
+                .andExpect(jsonPath("$.periodes[0].ventilation.global.numerateur").value(1))
+                .andExpect(jsonPath("$.periodes[1].ventilation.global.numerateur").value(1));
+    }
+
+    @Test
+    void doitReserverLeCroisementParMedecinASaPermissionEtRefuserLaPeriodeCroiseeAvecElleMeme() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+        String exercice = exerciceEnregistre();
+
+        // Act
+        ResultActions reponse = lire(analyste, croisement(indicateur, "MEDECIN", exercice));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+        lire(analyste, croisement(indicateur, "SPECIALITE", exercice)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.periodes", hasSize(2))).andExpect(jsonPath("$.exercice.nonAttribues").value(2));
+        lire(analyste, croisement(indicateur, "PERIODE_FINANCIERE", exercice)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].code").value("analytique.ventilation.croisement-identique"));
+        lire(analyste, croisement(indicateur, "SPECIALITE", UUID.randomUUID().toString())).andExpect(status().isNotFound());
+    }
+
+    @Test
     void doitProposerEtControlerLeCalendrierFinancier() throws Exception {
         // Act
         ResultActions reponse = lire(administrateur, EXERCICES + "/generation?strategie=TREIZE_PERIODES&debut=2026-04-01");
@@ -309,6 +348,16 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
 
     private String ventilation(String indicateur, String axe) {
         return INDICATEURS + "/" + indicateur + "/resultat/ventilation?installationId=" + installation + MARS + "&axe=" + axe;
+    }
+
+    private String croisement(String indicateur, String axe, String exercice) {
+        return INDICATEURS + "/" + indicateur + "/resultat/ventilation/periodes?installationId=" + installation + "&axe=" + axe
+                + "&exerciceId=" + exercice;
+    }
+
+    private String exerciceEnregistre() throws Exception {
+        return JsonPath.read(envoyer(administrateur, EXERCICES, exercice("2026-03-16")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(), "$.id");
     }
 
     /** Exercice 2025-2026 en deux périodes, la seconde commençant au jour donné (le 16 mars : contiguës). */

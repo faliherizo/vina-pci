@@ -2,6 +2,7 @@ import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTe
 import type {
   Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
   NouvelIndicateur, ParametresAnalytique, PeriodeFinanciere, ResultatIndicateur, ResultatVentile, SaisieExercice, SaisieFormule,
+  VentilationParPeriode,
 } from "../../domaine/modele/Analytique";
 
 /** Indicateurs, résultats, courbe et exports du tenant (ST-08, UI-11, UI-12). */
@@ -17,6 +18,8 @@ export interface AnalytiqueGateway {
   listerInstallations(): Promise<readonly InstallationAnalytique[]>;
   /** Taux ventilé par spécialité, médecin ou période financière (ST-16 b). */
   ventiler(demande: DemandeVentilation): Promise<ResultatVentile>;
+  /** Taux ventilé par l'axe, croisé avec les périodes de l'exercice demandé (ST-27). */
+  ventilerParPeriode(demande: DemandeVentilation): Promise<VentilationParPeriode>;
   listerExercices(): Promise<readonly Exercice[]>;
   /** Création, ou remplacement des périodes de l'exercice du même nom ; rend son identifiant. */
   definirExercice(saisie: SaisieExercice): Promise<string>;

@@ -157,6 +157,18 @@ export interface ResultatVentile {
   readonly nonAttribues: number;
 }
 
+/** Une période de l'exercice et la ventilation de l'axe recalculée sur ses bornes (ST-27). */
+export interface ColonnePeriode {
+  readonly periode: PeriodeFinanciere;
+  readonly ventilation: ResultatVentile;
+}
+
+/** Taux ventilé croisé avec les périodes financières (ST-27) : ventilation sur l'exercice, puis une colonne par période. */
+export interface VentilationParPeriode {
+  readonly exercice: ResultatVentile;
+  readonly periodes: readonly ColonnePeriode[];
+}
+
 /** Exercice financier du tenant (ST-16 b, règle 11). */
 export interface Exercice {
   readonly id: string;

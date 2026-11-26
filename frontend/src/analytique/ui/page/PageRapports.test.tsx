@@ -332,3 +332,103 @@ describe("PageRapports — taux ventilés (ST-16 b)", () => {
     expect(analytique.ventilations).toEqual([]);
   });
 });
+
+describe("PageRapports — taux ventilé croisé avec les périodes (ST-27)", () => {
+  const EXERCICE = { id: "exe-1", nom: "2026-2027", periodes: [{ numero: 1, debut: "2026-04-01", fin: "2026-04-28" },
+    { numero: 2, debut: "2026-04-29", fin: "2026-05-26" }] };
+  const MEDECINE = { cle: "C|MED", code: "MED", nom: null, libelles: { "fr-CA": "Médecine interne" }, periode: null, numerateur: 2,
+    denominateur: 400, valeur: 5 };
+  const ORL = { cle: "C|ORL", code: "ORL", nom: null, libelles: {}, periode: null, numerateur: 1, denominateur: 0, valeur: null };
+
+  async function croiser(axe: string, exercice: string | null): Promise<void> {
+    const utilisateur = userEvent.setup();
+    const formulaire = await screen.findByRole("form", { name: "Taux d'un indicateur" }, { timeout: 5000 });
+    await within(formulaire).findByRole("option", { name: "sarm-1000 — SARM nosocomial" });
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Indicateur"), "ind-sarm");
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Installation"), "i-hull");
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Ventiler par"), axe);
+    await within(formulaire).findByRole("option", { name: "2026-2027" });
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Exercice financier (ventilation par période)"), exercice ?? "");
+    await utilisateur.click(within(formulaire).getByLabelText("Croiser avec les périodes financières de l'exercice"));
+    await utilisateur.click(within(formulaire).getByRole("button", { name: "Calculer" }));
+  }
+
+  it("croise la spécialité avec chaque période, « aucune donnée » pour une valeur absente d'une période", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.exercices = [EXERCICE];
+    analytique.lignes = [MEDECINE, ORL];
+    analytique.lignesParPeriode = [[MEDECINE]];
+    const { container } = rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await croiser("SPECIALITE", "2026-2027");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: /Taux par Spécialité et par période financière/ });
+    expect(within(tableau).getByRole("columnheader", { name: "Période 2" })).toBeInTheDocument();
+    expect(within(tableau).getByRole("row", { name: "Médecine interne 5 (2 cas) 5 (2 cas) Aucune donnée" })).toBeInTheDocument();
+    expect(within(tableau).getByRole("row", { name: "Non traduit (ORL) Non calculable (1 cas) Aucune donnée Aucune donnée" }))
+      .toBeInTheDocument();
+    expect(within(tableau).getByRole("rowheader", { name: "Taux global" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /Taux par Spécialité/ })).toHaveAttribute("tabindex", "0");
+    expect(analytique.ventilations.at(-1)?.exerciceId).toBe("exe-1");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce un croisement sans valeur", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.exercices = [EXERCICE];
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await croiser("SPECIALITE", "2026-2027");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: /Taux par Spécialité et par période financière/ });
+    expect(within(tableau).getByText("Aucune valeur pour cet axe sur la période.")).toBeInTheDocument();
+  });
+
+  it("refuse de croiser la période financière avec elle-même", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.exercices = [EXERCICE];
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await croiser("PERIODE_FINANCIERE", "2026-2027");
+
+    // Assert
+    expect(await screen.findByText(/La période financière ne se croise pas avec elle-même/)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("exige un exercice pour croiser", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.exercices = [EXERCICE];
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await croiser("SPECIALITE", null);
+
+    // Assert
+    expect(await screen.findByText(/Choisissez un exercice financier/)).toBeInTheDocument();
+  });
+
+  it("signale un exercice disparu", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.exercices = [EXERCICE];
+    rendreRoute("/analytique/rapports", { analytique });
+    await screen.findByRole("form", { name: "Taux d'un indicateur" }, { timeout: 5000 });
+    analytique.exercices = [{ ...EXERCICE, id: "exe-autre" }];
+
+    // Act
+    await croiser("SPECIALITE", "2026-2027");
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+});

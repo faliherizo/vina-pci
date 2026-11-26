@@ -6,7 +6,7 @@ import type { LigneVentilee, ResultatVentile } from "../../domaine/modele/Analyt
  * Libellé d'une ligne : période numérotée, médecin ou chirurgien (nom et code), spécialité traduite, type de chirurgie (code du tenant,
  * sans traduction, ST-21), ou code non traduit.
  */
-function useLibelleLigne(axe: string): (ligne: LigneVentilee) => string {
+export function useLibelleLigne(axe: string): (ligne: LigneVentilee) => string {
   const { t, i18n } = useTranslation();
   return (ligne) => {
     if (ligne.periode !== null) return t("analytique.ventilation.periode", { ...ligne.periode });

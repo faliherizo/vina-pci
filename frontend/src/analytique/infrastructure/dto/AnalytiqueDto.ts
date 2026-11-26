@@ -78,6 +78,11 @@ export interface ResultatVentileDto {
   readonly nonAttribues: number;
 }
 
+export interface VentilationParPeriodeDto {
+  readonly exercice: ResultatVentileDto;
+  readonly periodes: readonly { readonly periode: PeriodeFinanciereDto; readonly ventilation: ResultatVentileDto }[];
+}
+
 export interface ExerciceDto {
   readonly id: string;
   readonly nom: string;

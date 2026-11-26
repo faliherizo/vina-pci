@@ -2,7 +2,7 @@ import type { AnalytiqueGateway } from "../analytique/application/port/Analytiqu
 import type {
   Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
   LigneVentilee, NomDenominateur, NouvelIndicateur, ParametresAnalytique, PeriodeFinanciere, ResultatIndicateur, ResultatVentile,
-  SaisieExercice, SaisieFormule,
+  SaisieExercice, SaisieFormule, VentilationParPeriode,
 } from "../analytique/domaine/modele/Analytique";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
@@ -45,6 +45,8 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
   readonly exports: (DemandeExportCas | { readonly demande: DemandeResultat; readonly format: string })[] = [];
   lignes: LigneVentilee[] = [];
   nonAttribues = 0;
+  /** Lignes de chaque période d'un croisement (ST-27), par rang ; une période absente n'a aucune ligne. */
+  lignesParPeriode: LigneVentilee[][] = [];
   /** Vrai : l'axe médecin est refusé (403), comme pour une personne sans `analytique.ventiler-medecin`. */
   refuserMedecin = false;
   exercices: Exercice[] = [];
@@ -114,6 +116,16 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
     if (demande.axe === "PERIODE_FINANCIERE" && demande.exerciceId === "") return refus("exerciceId", "analytique.ventilation.exercice-requis");
     this.ventilations.push(demande);
     return { global: await this.calculer(demande), axe: demande.axe, lignes: [...this.lignes], nonAttribues: this.nonAttribues };
+  }
+
+  async ventilerParPeriode(demande: DemandeVentilation): Promise<VentilationParPeriode> {
+    if (demande.axe === "PERIODE_FINANCIERE") return refus("axe", "analytique.ventilation.croisement-identique");
+    if (demande.exerciceId === "") return refus("exerciceId", "analytique.ventilation.exercice-requis");
+    const exercice = this.exercices.find((candidat) => candidat.id === demande.exerciceId);
+    if (exercice === undefined) throw new ErreurApi(404, "analytique.exercice.introuvable");
+    const exerciceVentile = await this.ventiler(demande);
+    return { exercice: exerciceVentile, periodes: exercice.periodes.map((periode, rang) => ({ periode,
+      ventilation: { ...exerciceVentile, lignes: [...(this.lignesParPeriode[rang] ?? [])], nonAttribues: 0 } })) };
   }
 
   listerExercices(): Promise<readonly Exercice[]> {
