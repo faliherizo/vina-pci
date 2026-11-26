@@ -82,6 +82,8 @@ describe("PageFichePatient", () => {
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Certaines valeurs sont invalides.");
+    expect(screen.getByLabelText("Motif de la consultation")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Motif de la consultation")).toHaveAccessibleDescription("Indiquez le motif de la consultation.");
     expect(await violations(container)).toEqual([]);
   });
 

@@ -22,6 +22,7 @@ import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -37,6 +38,7 @@ public class TraitementErreursController {
 
     static final String REQUETE_ILLISIBLE = "commun.requete.illisible";
     static final String FORMAT_INVALIDE = "commun.validation.format-invalide";
+    static final String REQUIS = "commun.validation.requis";
     static final String NON_AUTHENTIFIE = "commun.securite.non-authentifie";
     static final String ACCES_REFUSE = "commun.securite.acces-refuse";
     static final String ERREUR_INTERNE = "commun.erreur-interne";
@@ -98,6 +100,13 @@ public class TraitementErreursController {
     @ExceptionHandler({InvalidParameterException.class, RequestRejectedException.class})
     ResponseEntity<ProblemDetail> parametresIllisibles(RuntimeException exception, HttpServletResponse reponse) {
         return traducteur.probleme(HttpStatus.BAD_REQUEST, Erreur.simple(REQUETE_ILLISIBLE), contexte(reponse));
+    }
+
+    /** Paramètre de requête obligatoire absent : refusé sur son champ (défaut D-02), comme toute validation. */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    ResponseEntity<ProblemDetail> parametreAbsent(MissingServletRequestParameterException exception, HttpServletResponse reponse) {
+        Erreur erreur = new Erreur(ValidationEchouee.CODE, ValidationEchouee.surLeChamp(exception.getParameterName(), REQUIS).erreurs());
+        return traducteur.probleme(HttpStatus.BAD_REQUEST, erreur, contexte(reponse));
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
