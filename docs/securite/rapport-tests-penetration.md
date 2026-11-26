@@ -12,7 +12,7 @@
 ## 1. Verdict
 
 > Les sections 1 à 7 décrivent le tir du **22 novembre 2026**. Le tir enrichi du **24 novembre 2026** (§ 8) a trouvé **18 écarts ouverts**
-> (E-01 à E-18, **tous corrigés au rejeu du 26 novembre 2026**) et cinq constats de version (V-1 à V-5) : le verdict ci-dessous ne vaut plus pour la version courante tant que ces derniers ne sont pas traités.
+> (E-01 à E-18, **tous corrigés au rejeu du 26 novembre 2026**) et cinq constats de version (V-1 à V-5) : mis à jour le 26 novembre 2026 (Trivy à rejouer de nuit).
 > Couverture par catégorie : [matrice](matrice-couverture-tests-penetration.md).
 
 **Chaque route de l'API et chaque page du client a été attaquée ; aucune vulnérabilité exploitable ne subsiste au tir final.**
@@ -241,7 +241,7 @@ lié (`evenements/rapport`, `readmissions`, `parcours/sejours`), que l'inventair
 Rejeu complet sur la pile locale reconstruite depuis develop (`00142b7`), base neuve : 4 567 essais, aucun écart connu restant ; les
 essais qui constataient les écarts sont redevenus bloquants (`pentest/src/ecarts.ts` vide). E-11 est traité selon la décision du
 25 novembre 2026 (archive fidèle, avertissement au manifeste) et son essai vérifie désormais cette décision. Les constats de version
-(V-1 à V-5, § 8.4) restent ouverts.
+(V-1 à V-5, § 8.4) sont traités par les mises à jour du même jour ; Trivy reste à rejouer de nuit.
 
 Aucune fuite de données entre tenants n'a été observée, et aucun accès n'a été obtenu sans jeton valide.
 
@@ -266,7 +266,7 @@ Aucune fuite de données entre tenants n'a été observée, et aucun accès n'a 
 | E-13 | Corrigé | `GET /error` public → 500 (`status: 999`), hors RFC 9457 ; aucune fuite. | **Corrigé** : `/error` n'est plus servie en accès direct (401) ; seule la répartition interne ERROR y accède. Rejoué le 26 novembre 2026. |
 | E-12 | Corrigé | OpenAPI : deux records `Demande` partagent un schéma ; les paramètres publiés de `evenements/rapport` sont faux. | **Corrigé** : records renommés (`CriteresRapportEvenements`, `CriteresReadmissions`), paramètres publiés un à un. Rejoué le 26 novembre 2026. |
 
-Constats de version V-1 à V-5 (nginx et Tomcat **élevés**, Keycloak à confirmer) : [matrice § 4](matrice-couverture-tests-penetration.md#4-veille-des-versions-réellement-utilisées).
+Constats de version V-1 à V-5 : **mis à jour le 26 novembre 2026** (nginx 1.30, Tomcat 11.0.29, Spring Security 7.1.3, react-router 8.5.3, Vite 8.3.8, Keycloak 26.8.2 non rejoué) : [matrice § 4](matrice-couverture-tests-penetration.md#4-veille-des-versions-réellement-utilisées).
 
 ### 8.4 Traces laissées dans la base d'essai
 
