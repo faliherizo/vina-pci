@@ -92,6 +92,8 @@
       "commun.securite.acces-refuse": "Vous n'avez pas la permission pour cette action.",
       "commun.securite.non-authentifie": "Votre session a expiré. Reconnectez-vous.",
       "commun.validation.invalide": "Certaines valeurs sont invalides.",
+      "commun.validation.requis": "Ce champ est requis.",
+      "commun.validation.format-invalide": "Le format de cette valeur est invalide.",
       "commun.erreur-interne": "Une erreur inattendue s'est produite. Réessayez plus tard.",
       "patient.introuvable": "Ce patient est introuvable.",
       "patient.demasquage.motif-requis": "Indiquez le motif de la consultation.",

@@ -92,6 +92,8 @@
       "commun.securite.acces-refuse": "You do not have permission for this action.",
       "commun.securite.non-authentifie": "Your session has expired. Please sign in again.",
       "commun.validation.invalide": "Some values are invalid.",
+      "commun.validation.requis": "This field is required.",
+      "commun.validation.format-invalide": "This value has an invalid format.",
       "commun.erreur-interne": "An unexpected error occurred. Please try again later.",
       "patient.introuvable": "This patient cannot be found.",
       "patient.demasquage.motif-requis": "Enter the reason for this access.",

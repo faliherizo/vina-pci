@@ -8,6 +8,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.web.firewall.RequestRejectedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -58,5 +59,20 @@ class TraitementErreursControllerTest {
         // Assert
         assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.requete.illisible");
+    }
+
+    @Test
+    void doitNommerLeParametreObligatoireAbsent() {
+        // Arrange
+        TraitementErreursController controleur = new TraitementErreursController(new StaticMessageSource());
+
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur.parametreAbsent(
+                new MissingServletRequestParameterException("installationId", "UUID"), new MockHttpServletResponse());
+
+        // Assert
+        assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.validation.invalide");
+        assertThat(probleme.getBody().getProperties().get("erreurs")).asString().contains("installationId", "commun.validation.requis");
     }
 }
