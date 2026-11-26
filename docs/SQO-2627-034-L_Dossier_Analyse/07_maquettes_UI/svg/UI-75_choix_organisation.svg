@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="420" y="110" width="600" height="560" rx="8" fill="#ffffff" stroke="#10243a"/>
+<text x="450" y="160" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Connexion</text>
+<text x="450" y="210" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Votre organisation</text>
+<text x="450" y="236" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Choisissez votre organisation pour vous connecter avec son compte. Elle n'est pas dans la liste ?</text>
+<text x="450" y="254" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Utilisez le lien reçu de votre administrateur.</text>
+<text x="450" y="290" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Organisation</text>
+<rect x="450" y="300" width="540" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="462" y="325" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">CISSS de l'Outaouais</text>
+<text x="962" y="325" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">▾</text>
+<rect x="450" y="356" width="140" height="44" rx="6" fill="#24476e" stroke="#24476e"/>
+<text x="482" y="383" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Continuer</text>
+<text x="450" y="450" fill="#10243a" font-size="16" font-family="Arial" font-weight="700">Utilisateurs de démonstration (profil local seulement)</text>
+<rect x="450" y="466" width="380" height="44" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="466" y="493" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Administratrice — Organisation de démonstration</text>
+</svg>

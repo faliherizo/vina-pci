@@ -2189,7 +2189,11 @@
       "aideEtendue": "Étendue demandée à la connexion, ex. api://<API>/acces_application.",
       "oid": "oid — identifiant d'objet (Entra ID)",
       "sub": "sub — sujet",
-      "enregistrer": "Enregistrer"
+      "enregistrer": "Enregistrer",
+      "visibleAuChoix": "Proposée dans la liste de la page Connexion (sinon, lien direct seulement)",
+      "liste": "Page Connexion",
+      "visible": "Proposée dans la liste",
+      "masquee": "Lien direct seulement"
     }
   },
   "incident": {
@@ -2316,6 +2320,13 @@
       "code": "Code d'invitation",
       "aideCode": "43 caractères, valable 72 heures et une seule fois.",
       "utiliser": "Utiliser l'invitation"
+    },
+    "choix": {
+      "titre": "Votre organisation",
+      "explication": "Choisissez votre organisation pour vous connecter avec son compte. Elle n'est pas dans la liste ? Utilisez le lien reçu de votre administrateur.",
+      "organisation": "Organisation",
+      "vide": "Choisissez une organisation",
+      "continuer": "Continuer"
     }
   },
   "aide": {

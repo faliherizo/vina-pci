@@ -43,6 +43,8 @@
     "bouton": "Se connecter avec le compte de l'organisation",
     "accueil": "Tableau de bord",
     "sansCompte": "Aucun compte dans l'application",
-    "introuvable": "Organisation introuvable"
+    "introuvable": "Organisation introuvable",
+    "liste": "Organisation",
+    "continuer": "Continuer"
   }
 }

@@ -1,4 +1,4 @@
-import type { OrganisationConnexion, ProfilConnexion } from "../../domaine/modele/Connexion";
+import type { OrganisationConnexion, OrganisationListee, ProfilConnexion } from "../../domaine/modele/Connexion";
 
 /**
  * Connexion (MT-02 ter) : profils proposés et ouverture d'une session pour l'un d'eux, rendue sous forme de jeton. Servie par
@@ -8,6 +8,8 @@ import type { OrganisationConnexion, ProfilConnexion } from "../../domaine/model
 export interface ConnexionGateway {
   profils(): Promise<readonly ProfilConnexion[]>;
   ouvrir(profil: string): Promise<string>;
+  /** Organisations que l'éditeur a rendues visibles (MT-12 b) ; les autres ne se joignent que par leur lien direct. */
+  organisations(): Promise<readonly OrganisationListee[]>;
   /** Organisation par son code (lien direct) ; inconnue, suspendue ou sans fournisseur : `null`, sans distinction. */
   organisation(code: string): Promise<OrganisationConnexion | null>;
   /** La personne connectée a-t-elle un compte dans l'application (MT-12 a, CA-4) ? */

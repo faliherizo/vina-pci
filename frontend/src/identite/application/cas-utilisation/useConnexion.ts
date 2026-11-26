@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { OrganisationConnexion, ProfilConnexion } from "../../domaine/modele/Connexion";
+import type { OrganisationConnexion, OrganisationListee, ProfilConnexion } from "../../domaine/modele/Connexion";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useConnexionGateway } from "./useConnexionGateway";
 
@@ -45,4 +45,10 @@ export function useAccepterInvitation(): UseMutationResult<void, Error, string> 
   const requetes = useQueryClient();
   return useMutation({ mutationFn: (code: string) => gateway.accepterInvitation(code),
     onSuccess: () => requetes.invalidateQueries({ queryKey: clesIdentite.compte(session.locataire()) }) });
+}
+
+/** Organisations proposées au choix avant la connexion (MT-12 b) ; masquées par défaut. */
+export function useOrganisationsListees(): UseQueryResult<readonly OrganisationListee[]> {
+  const gateway = useConnexionGateway();
+  return useQuery({ queryKey: clesIdentite.organisations(), queryFn: () => gateway.organisations() });
 }

@@ -15,13 +15,15 @@ public final class FournisseurIdentiteApiMappeur {
 
     public static DefinirFournisseurIdentiteCommande.Saisie saisie(FournisseurIdentiteDemande demande) {
         return new DefinirFournisseurIdentiteCommande.Saisie(demande.emetteur(), demande.adresseCles(), demande.clientId(),
-                demande.audience(), demande.etendue(), demande.revendicationSujet(), demande.estActif());
+                demande.audience(), demande.etendue(), demande.revendicationSujet(), demande.estActif(),
+                demande.estVisibleAuChoix());
     }
 
     public static FournisseurIdentiteReponse.Reglage reglage(ReglageFournisseurVue vue) {
         FournisseurIdentiteVue fournisseur = vue.fournisseur();
         return new FournisseurIdentiteReponse.Reglage(fournisseur.emetteur(), fournisseur.adresseCles(), fournisseur.clientId(),
-                fournisseur.audience(), fournisseur.etendue(), fournisseur.revendicationSujet(), vue.estActif());
+                fournisseur.audience(), fournisseur.etendue(), fournisseur.revendicationSujet(), vue.estActif(),
+                vue.estVisibleAuChoix());
     }
 
     public static OrganisationConnexionReponse organisation(OrganisationVue vue) {

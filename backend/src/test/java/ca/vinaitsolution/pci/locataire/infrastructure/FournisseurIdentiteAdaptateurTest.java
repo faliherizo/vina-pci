@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.locataire.infrastructure;
 
+import ca.vinaitsolution.pci.locataire.application.vue.OrganisationListeeVue;
 import ca.vinaitsolution.pci.commun.application.vue.FournisseurIdentiteVue;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.locataire.application.vue.ReglageFournisseurVue;
@@ -13,6 +14,7 @@ import ca.vinaitsolution.pci.support.Jetons;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -49,6 +51,22 @@ class FournisseurIdentiteAdaptateurTest extends IntegrationPostgres implements F
         assertThat(vue).get().extracting(FournisseurIdentiteVue::locataire).isEqualTo(fournisseur.locataire());
         assertThat(adaptateur.actifDuLocataire(fournisseur.locataire())).isEqualTo(vue);
         assertThat(adaptateur.actifParEmetteur("https://inconnu.exemple.ca/")).isEmpty();
+    }
+
+    @Test
+    void doitNeListerQueLesOrganisationsVisiblesActives() {
+        // Arrange
+        FournisseurIdentite visible = FournisseurFabrique.visible(tenant(), "https://idp.exemple.ca/" + UUID.randomUUID());
+        FournisseurIdentite masquee = FournisseurFabrique.actif(tenant(), "https://idp.exemple.ca/" + UUID.randomUUID());
+        adaptateur.enregistrer(visible);
+        adaptateur.enregistrer(masquee);
+
+        // Act
+        List<String> codes = adaptateur.visibles().stream().map(OrganisationListeeVue::code).toList();
+
+        // Assert
+        assertThat(codes).contains("t-" + visible.locataire().valeur().toString().replace("-", ""))
+                .doesNotContain("t-" + masquee.locataire().valeur().toString().replace("-", ""));
     }
 
     @Test

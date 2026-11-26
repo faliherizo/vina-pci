@@ -18,7 +18,7 @@ async function creer(request: APIRequestContext, adresse: string, entetes: Recor
  * Tenant inscrit pour ce seul test, dont le fournisseur d'identité est le répertoire fictif du bac à sable ; un compte doté d'un rôle de
  * lecture y est rattaché à l'« oid » de la conseillère fictive (Arrange par l'API). Rend le code du tenant (lien direct).
  */
-async function tenantAvecFournisseur(request: APIRequestContext): Promise<string> {
+async function tenantAvecFournisseur(request: APIRequestContext, estVisibleAuChoix = false): Promise<string> {
   const code = valeurUnique(MT12A.locataire.gabaritCode);
   const tenant = await creer(request, `${PLATEFORME}/locataires`, operateur(), { code, nom: MT12A.locataire.nom,
     languesActives: MT12A.locataire.languesActives, fuseauHoraire: MT12A.locataire.fuseauHoraire,
@@ -27,7 +27,7 @@ async function tenantAvecFournisseur(request: APIRequestContext): Promise<string
   const definition = await request.post(`${PLATEFORME}/locataires/${tenant}/fournisseur-identite`, { headers: operateur(), data: {
     emetteur: `${MT12A.bacASable.navigateur}/${tid}/v2.0`, adresseCles: `${MT12A.bacASable.api}/${tid}/discovery/v2.0/keys`,
     clientId: MT12A.repertoire.clientId, audience: MT12A.repertoire.audience, etendue: MT12A.repertoire.etendue, revendicationSujet: "oid",
-    estActif: true } });
+    estActif: true, estVisibleAuChoix } });
   expect(definition.status(), await definition.text()).toBe(204);
   const role = await creer(request, `${ACCES}/roles`, administrateur(tenant), { code: valeurUnique(MT12A.role.gabaritCode), nom: MT12A.role.nom,
     permissions: MT12A.role.permissions });
@@ -96,5 +96,24 @@ test.describe("MT-12 a — connexion par le fournisseur d'identité du tenant (b
     // Assert
     await expect(page.getByRole("alert")).toContainText(MT12A.attendus.introuvable);
     await expect(page.getByRole("button", { name: MT12A.attendus.bouton })).toHaveCount(0);
+  });
+
+  test("une organisation rendue visible se choisit dans la liste, une masquée n'y figure pas (MT-12 b, CA-5, CA-6)", async ({ page, request }) => {
+    // Arrange
+    const visible = await tenantAvecFournisseur(request, true);
+    const masquee = await tenantAvecFournisseur(request);
+    await sansSession(page);
+    await page.goto("/connexion");
+    const liste = page.getByLabel(MT12A.attendus.liste, { exact: true });
+    await expect(liste.locator(`option[value="${masquee}"]`)).toHaveCount(0);
+    await verifierConformite(page);
+
+    // Act
+    await liste.selectOption(visible);
+    await page.getByRole("button", { name: MT12A.attendus.continuer }).click();
+
+    // Assert
+    await expect(page).toHaveURL(new RegExp(`organisation=${visible}`, "u"));
+    await expect(page.getByRole("button", { name: MT12A.attendus.bouton })).toBeVisible();
   });
 });

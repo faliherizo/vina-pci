@@ -1,5 +1,11 @@
 package ca.vinaitsolution.pci.locataire.application;
 
+import java.util.List;
+import ca.vinaitsolution.pci.locataire.domaine.valeur.CodeLocataire;
+import ca.vinaitsolution.pci.locataire.application.vue.OrganisationListeeVue;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ListerOrganisationsGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.requete.ListerOrganisationsRequete;
+import ca.vinaitsolution.pci.locataire.application.port.OrganisationLecture;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -33,7 +39,7 @@ class FournisseurIdentiteApplicationTest {
 
         // Act
         definition.traiter(new DefinirFournisseurIdentiteCommande(tenant, new DefinirFournisseurIdentiteCommande.Saisie(
-                "https://idp.exemple.ca/a", "https://idp.exemple.ca/a/cles", "client", "api", "api://x/acces", "oid", true)));
+                "https://idp.exemple.ca/a", "https://idp.exemple.ca/a/cles", "client", "api", "api://x/acces", "oid", true, false)));
 
         // Assert
         assertThat(memoire.charger(tenant)).contains(FournisseurFabrique.actif(tenant, "https://idp.exemple.ca/a"));
@@ -43,7 +49,7 @@ class FournisseurIdentiteApplicationTest {
     void doitRapporterToutesLesErreursEnsemble() {
         // Arrange
         DefinirFournisseurIdentiteCommande commande = new DefinirFournisseurIdentiteCommande(memoire.inscrire(),
-                new DefinirFournisseurIdentiteCommande.Saisie("http://a", null, " ", "api", "e", "email", true));
+                new DefinirFournisseurIdentiteCommande.Saisie("http://a", null, " ", "api", "e", "email", true, false));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definition.traiter(commande))
@@ -54,13 +60,35 @@ class FournisseurIdentiteApplicationTest {
     @Test
     void doitTraiterUnCodeMalFormeCommeIntrouvable() {
         // Arrange
-        LireOrganisationGestionnaire lecture = new LireOrganisationGestionnaire(code -> Optional.of(
-                new OrganisationVue(code.valeur(), "Organisation", "https://idp.exemple.ca/a", "client", "etendue")));
+        LireOrganisationGestionnaire lecture = new LireOrganisationGestionnaire(new OrganisationsFixes());
 
         // Act
         Optional<OrganisationVue> organisation = lecture.traiter(new LireOrganisationRequete("../x"));
 
         // Assert
         assertThat(organisation).isEmpty();
+    }
+
+    @Test
+    void doitListerLesSeulesOrganisationsVisibles() {
+        // Act
+        List<OrganisationListeeVue> visibles = new ListerOrganisationsGestionnaire(new OrganisationsFixes()).traiter(new ListerOrganisationsRequete());
+
+        // Assert
+        assertThat(visibles).containsExactly(new OrganisationListeeVue("cisss", "CISSS"));
+    }
+
+    /** Lecture fixe : toute organisation existe par son code, une seule est visible. */
+    static final class OrganisationsFixes implements OrganisationLecture {
+
+        @Override
+        public Optional<OrganisationVue> parCode(CodeLocataire code) {
+            return Optional.of(new OrganisationVue(code.valeur(), "Organisation", "https://idp.exemple.ca/a", "client", "etendue"));
+        }
+
+        @Override
+        public List<OrganisationListeeVue> visibles() {
+            return List.of(new OrganisationListeeVue("cisss", "CISSS"));
+        }
     }
 }

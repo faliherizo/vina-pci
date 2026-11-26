@@ -24,6 +24,7 @@ export function SectionFournisseurIdentite({ fournisseur, erreur, onModifier }: 
           <div><dt>{t("plateforme.fournisseur.audience")}</dt><dd>{fournisseur.audience}</dd></div>
           <div><dt>{t("plateforme.fournisseur.etendue")}</dt><dd>{fournisseur.etendue}</dd></div>
           <div><dt>{t("plateforme.fournisseur.revendicationSujet")}</dt><dd>{fournisseur.revendicationSujet}</dd></div>
+          <div><dt>{t("plateforme.fournisseur.liste")}</dt><dd>{t(fournisseur.estVisibleAuChoix ? "plateforme.fournisseur.visible" : "plateforme.fournisseur.masquee")}</dd></div>
           <div><dt>{t("plateforme.fournisseur.etat")}</dt><dd>{t(fournisseur.estActif ? "plateforme.fournisseur.actif" : "plateforme.fournisseur.inactif")}</dd></div>
         </dl>
       )}

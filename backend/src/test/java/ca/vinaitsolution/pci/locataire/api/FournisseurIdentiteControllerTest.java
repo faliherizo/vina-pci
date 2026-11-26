@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -31,10 +32,12 @@ class FournisseurIdentiteControllerTest extends IntegrationPostgres {
         return "/api/v1/plateforme/locataires/" + locataire + "/fournisseur-identite";
     }
 
+    private boolean visible;
+
     private ResultActions definir(String jeton, String emetteurSaisi) throws Exception {
         return mvc.perform(post(chemin()).header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"emetteur\": \"" + emetteurSaisi + "\", \"adresseCles\": \"" + emetteurSaisi + "/cles\", \"clientId\": \"client\", "
-                        + "\"audience\": \"api\", \"etendue\": \"api://x/acces\", \"revendicationSujet\": \"oid\", \"estActif\": true}"));
+                        + "\"audience\": \"api\", \"etendue\": \"api://x/acces\", \"revendicationSujet\": \"oid\", \"estActif\": true, \"estVisibleAuChoix\": " + visible + "}"));
     }
 
     private ResultActions lire(String adresse) throws Exception {
@@ -94,6 +97,23 @@ class FournisseurIdentiteControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.nom").value("Tenant de test"))
                 .andExpect(jsonPath("$.emetteur").value(emetteur)).andExpect(jsonPath("$.audience").doesNotExist());
+    }
+
+    @Test
+    void doitProposerDansLaListeLaSeuleOrganisationRendueVisible() throws Exception {
+        // Arrange
+        definir(operateur, emetteur).andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/connexion/organisations")).andExpect(jsonPath("$[?(@.code == '" + code() + "')]").isEmpty());
+        visible = true;
+        definir(operateur, emetteur).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/connexion/organisations"));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$[?(@.code == '" + code() + "')].nom").value(hasItem("Tenant de test")))
+                .andExpect(jsonPath("$[0].emetteur").doesNotExist());
+        lire(chemin()).andExpect(jsonPath("$.fournisseur.estVisibleAuChoix").value(true));
     }
 
     @Test

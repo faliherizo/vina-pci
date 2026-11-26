@@ -124,7 +124,7 @@ class FournisseurIdentiteDomaineTest {
                 () -> new FournisseurIdentite(complet.locataire(), null, complet.client(), complet.reglage()),
                 () -> new FournisseurIdentite(complet.locataire(), complet.adresses(), null, complet.reglage()),
                 () -> new FournisseurIdentite(complet.locataire(), complet.adresses(), complet.client(), null),
-                () -> new FournisseurIdentite.Reglage(null, true), () -> new AdressesFournisseur(null, "x"),
+                () -> new FournisseurIdentite.Reglage(null, true, false), () -> new AdressesFournisseur(null, "x"),
                 () -> new AdressesFournisseur("x", null));
     }
 

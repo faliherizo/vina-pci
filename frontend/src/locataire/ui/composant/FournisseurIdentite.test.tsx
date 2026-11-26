@@ -38,15 +38,35 @@ describe("Fournisseur d'identité d'un tenant (MT-12 a, UI-74)", () => {
 
     // Assert
     expect(await screen.findByText("https://idp.exemple.ca/a")).toBeInTheDocument();
-    expect(memoire.fournisseurs.get("t-1")).toMatchObject({ revendicationSujet: "oid", estActif: true, clientId: "client-a" });
+    expect(memoire.fournisseurs.get("t-1")).toMatchObject({ revendicationSujet: "oid", estActif: true, clientId: "client-a",
+      estVisibleAuChoix: false });
+    expect(screen.getByText("Lien direct seulement")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("rend l'organisation visible dans la liste de la page Connexion (MT-12 b)", async () => {
+    // Arrange
+    const memoire = plateforme();
+    memoire.fournisseurs.set("t-1", { emetteur: "https://idp.exemple.ca/a", adresseCles: "https://idp.exemple.ca/a/cles", clientId: "client-a",
+      audience: "api-a", etendue: "api://a/acces", revendicationSujet: "oid", estActif: true, estVisibleAuChoix: false });
+    const utilisateur = userEvent.setup();
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme: memoire });
+    await utilisateur.click(await screen.findByRole("button", { name: "Définir le fournisseur d'identité" }, { timeout: 5000 }));
+    await utilisateur.click(within(screen.getByRole("dialog")).getByLabelText(/Proposée dans la liste de la page Connexion/u));
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer" }));
+
+    // Assert
+    expect(await screen.findByText("Proposée dans la liste")).toBeInTheDocument();
+    expect(memoire.fournisseurs.get("t-1")?.estVisibleAuChoix).toBe(true);
   });
 
   it("affiche un fournisseur inactif et ses valeurs", async () => {
     // Arrange
     const memoire = plateforme();
     memoire.fournisseurs.set("t-1", { emetteur: "https://idp.exemple.ca/a", adresseCles: "https://idp.exemple.ca/a/cles", clientId: "client-a",
-      audience: "api-a", etendue: "api://a/acces", revendicationSujet: "sub", estActif: false });
+      audience: "api-a", etendue: "api://a/acces", revendicationSujet: "sub", estActif: false, estVisibleAuChoix: true });
 
     // Act
     const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme: memoire });

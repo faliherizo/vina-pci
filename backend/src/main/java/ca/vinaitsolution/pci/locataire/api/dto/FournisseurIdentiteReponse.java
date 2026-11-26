@@ -5,6 +5,7 @@ public record FournisseurIdentiteReponse(Reglage fournisseur) {
 
     /** Valeurs définies par l'éditeur. */
     public record Reglage(String emetteur, String adresseCles, String clientId, String audience, String etendue,
-                          String revendicationSujet, boolean estActif) {
+                          String revendicationSujet, boolean estActif,
+                          boolean estVisibleAuChoix) {
     }
 }

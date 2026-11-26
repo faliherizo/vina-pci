@@ -37,7 +37,7 @@ public class ReglesAccesLocataire implements ReglesAcces {
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/abonnement").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/fournisseur-identite").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/fournisseur-identite").hasAuthority(ADMINISTRER)
-                .requestMatchers(HttpMethod.GET, ORGANISATIONS + "/*").permitAll()
+                .requestMatchers(HttpMethod.GET, ORGANISATIONS, ORGANISATIONS + "/*").permitAll()
                 .requestMatchers(HttpMethod.GET, OFFRES, MODULES).hasAuthority(LIRE_OFFRES)
                 .requestMatchers(HttpMethod.POST, OFFRES).hasAuthority(ADMINISTRER_OFFRES)
                 .requestMatchers(HttpMethod.POST, OFFRES + "/*").hasAuthority(ADMINISTRER_OFFRES)

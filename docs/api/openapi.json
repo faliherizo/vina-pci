@@ -395,7 +395,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_44",
+        "operationId" : "lister_45",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -1028,7 +1028,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_43",
+        "operationId" : "lister_44",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1188,7 +1188,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_42",
+        "operationId" : "lister_43",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1293,7 +1293,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_42",
         "responses" : {
           "200" : {
             "content" : {
@@ -1573,6 +1573,27 @@
           }
         },
         "tags" : [ "compte-controller" ]
+      }
+    },
+    "/api/v1/connexion/organisations" : {
+      "get" : {
+        "operationId" : "lister_41",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrganisationListeeReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "organisations-connexion-controller" ]
       }
     },
     "/api/v1/connexion/organisations/{code}" : {
@@ -7979,6 +8000,9 @@
           "estActif" : {
             "type" : "boolean"
           },
+          "estVisibleAuChoix" : {
+            "type" : "boolean"
+          },
           "etendue" : {
             "type" : "string"
           },
@@ -9053,6 +9077,17 @@
             "type" : "string"
           },
           "etendue" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "OrganisationListeeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
             "type" : "string"
           },
           "nom" : {
@@ -10561,6 +10596,9 @@
             "type" : "string"
           },
           "estActif" : {
+            "type" : "boolean"
+          },
+          "estVisibleAuChoix" : {
             "type" : "boolean"
           },
           "etendue" : {

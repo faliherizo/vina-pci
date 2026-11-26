@@ -18,13 +18,15 @@ public final class FournisseurIdentiteMappeur {
     public static FournisseurIdentiteEnregistrement document(FournisseurIdentite fournisseur) {
         return new FournisseurIdentiteEnregistrement(fournisseur.adresses().emetteur(), fournisseur.adresses().cles(),
                 fournisseur.client().clientId(), fournisseur.client().audience(), fournisseur.client().etendue(),
-                fournisseur.reglage().revendication().valeur(), fournisseur.reglage().estActif());
+                fournisseur.reglage().revendication().valeur(), fournisseur.reglage().estActif(),
+                fournisseur.reglage().estVisibleAuChoix());
     }
 
     public static FournisseurIdentite domaine(LocataireId locataire, FournisseurIdentiteEnregistrement document) {
         return new FournisseurIdentite(locataire, new AdressesFournisseur(document.emetteur(), document.adresseCles()),
                 new ClientOidc(document.clientId(), document.audience(), document.etendue()),
-                new FournisseurIdentite.Reglage(new RevendicationSujet(document.revendicationSujet()), document.estActif()));
+                new FournisseurIdentite.Reglage(new RevendicationSujet(document.revendicationSujet()), document.estActif(),
+                        document.estVisibleAuChoix()));
     }
 
     public static FournisseurIdentiteVue vue(LocataireId locataire, FournisseurIdentiteEnregistrement document) {
