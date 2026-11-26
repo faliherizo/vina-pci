@@ -17,7 +17,10 @@ import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.CreerCatalogueGestionnaire;
 import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.CreerCorrespondanceGestionnaire;
 import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.CreerValeurCatalogueGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.ModifierCatalogueGestionnaire;
 import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.ModifierValeurCatalogueGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.ReactiverValeurCatalogueGestionnaire;
+import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.SuspendreValeurCatalogueGestionnaire;
 import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.RemplacerCorrespondanceGestionnaire;
 import ca.vinaitsolution.pci.referentiel.application.commande.gestionnaire.RetirerValeurCatalogueGestionnaire;
 import ca.vinaitsolution.pci.referentiel.application.port.CatalogueLecture;
@@ -90,6 +93,21 @@ public class ConfigurationReferentiel {
     @Bean
     ModifierValeurCatalogueGestionnaire modifierValeurCatalogueGestionnaire(ValeurCatalogueRepository valeurs) {
         return new ModifierValeurCatalogueGestionnaire(valeurs);
+    }
+
+    @Bean
+    ModifierCatalogueGestionnaire modifierCatalogueGestionnaire(CatalogueRepository catalogues) {
+        return new ModifierCatalogueGestionnaire(catalogues);
+    }
+
+    @Bean
+    SuspendreValeurCatalogueGestionnaire suspendreValeurCatalogueGestionnaire(ValeurCatalogueRepository valeurs) {
+        return new SuspendreValeurCatalogueGestionnaire(valeurs);
+    }
+
+    @Bean
+    ReactiverValeurCatalogueGestionnaire reactiverValeurCatalogueGestionnaire(ValeurCatalogueRepository valeurs) {
+        return new ReactiverValeurCatalogueGestionnaire(valeurs);
     }
 
     @Bean

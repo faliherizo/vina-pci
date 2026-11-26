@@ -144,3 +144,11 @@ CREATE POLICY isolation_locataire ON referentiel.designation_catalogue
     WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
 GRANT SELECT, INSERT, UPDATE, DELETE ON referentiel.designation_catalogue TO ${role_application};
 --rollback DROP TABLE referentiel.designation_catalogue;
+
+--changeset pci:referentiel:008-suspension-valeur-libelles-catalogue
+-- MT-04 bis : une valeur se suspend et se réactive (état courant, non daté, distinct du retrait) ; les libellés d'un catalogue se
+-- modifient, jamais son code (droit UPDATE limité à la colonne libelles).
+ALTER TABLE referentiel.valeur_catalogue ADD COLUMN est_suspendue BOOLEAN NOT NULL DEFAULT false;
+GRANT UPDATE (libelles) ON referentiel.catalogue TO ${role_application};
+--rollback REVOKE UPDATE (libelles) ON referentiel.catalogue FROM ${role_application};
+--rollback ALTER TABLE referentiel.valeur_catalogue DROP COLUMN est_suspendue;

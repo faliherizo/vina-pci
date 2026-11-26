@@ -6,18 +6,18 @@ import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useCreerValeur } from "../../application/cas-utilisation/useCreerValeur";
 import { useValeursCatalogue } from "../../application/cas-utilisation/useValeursCatalogue";
-import type { Catalogue, ValeurCatalogue } from "../../domaine/modele/Catalogue";
+import type { ActionValeur, Catalogue, ValeurCatalogue } from "../../domaine/modele/Catalogue";
 import { normaliserCodeMajuscule } from "../../domaine/regle/normaliserCodes";
 import { TableauValeurs } from "../composant/TableauValeurs";
 
 interface Proprietes {
   readonly catalogue: Catalogue;
-  readonly onRetirer: (valeur: ValeurCatalogue) => void;
+  readonly onAction: (valeur: ValeurCatalogue, action: ActionValeur) => void;
   readonly onFermer: () => void;
 }
 
 /** Liste paginée des valeurs (historique compris) et états de chargement. */
-function ListeValeurs({ catalogue, onRetirer }: Omit<Proprietes, "onFermer">) {
+function ListeValeurs({ catalogue, onAction }: Omit<Proprietes, "onFermer">) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const valeurs = useValeursCatalogue(catalogue.id, page);
@@ -26,14 +26,14 @@ function ListeValeurs({ catalogue, onRetirer }: Omit<Proprietes, "onFermer">) {
   if (valeurs.data.elements.length === 0) return <p>{t("referentiel.valeurs.aucune")}</p>;
   return (
     <>
-      <TableauValeurs valeurs={valeurs.data.elements} onRetirer={onRetirer} />
+      <TableauValeurs valeurs={valeurs.data.elements} onAction={onAction} />
       <Pagination page={valeurs.data.page} totalPages={valeurs.data.totalPages} onChanger={setPage} />
     </>
   );
 }
 
-/** Valeurs d'un catalogue et ajout d'une valeur (MT-04, CA-1 à CA-3). */
-export function ModaleValeurs({ catalogue, onRetirer, onFermer }: Proprietes) {
+/** Valeurs d'un catalogue, ajout d'une valeur (MT-04, CA-1 à CA-3) et accès à ses actions (MT-04 bis). */
+export function ModaleValeurs({ catalogue, onAction, onFermer }: Proprietes) {
   const { t } = useTranslation();
   const creation = useCreerValeur(catalogue.id);
   const soumettre = (evenement: SyntheticEvent<HTMLFormElement>) => {
@@ -49,7 +49,7 @@ export function ModaleValeurs({ catalogue, onRetirer, onFermer }: Proprietes) {
   };
   return (
     <ModaleDialogue titre={t("referentiel.valeurs.titre", { code: catalogue.code })} onFermer={onFermer}>
-      <ListeValeurs catalogue={catalogue} onRetirer={onRetirer} />
+      <ListeValeurs catalogue={catalogue} onAction={onAction} />
       <form onSubmit={soumettre} noValidate>
         {creation.isError && <AlerteErreur erreur={creation.error} />}
         <ChampFormulaire libelle={t("referentiel.champ.code")} aide={t("referentiel.valeurs.aideCode")} nom="code" erreur={creation.error} />

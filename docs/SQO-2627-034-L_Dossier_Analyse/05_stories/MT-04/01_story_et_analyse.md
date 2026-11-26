@@ -85,7 +85,7 @@ et liste « Type d'installation » de `ModaleNouvelleInstallation` ; maquette
 [UI-13](../../07_maquettes_UI/svg/UI-13_13_regles_et_referentiels.svg) et
 [UI-29](../../07_maquettes_UI/svg/UI-29_configuration_d_un_connecteur_et_des_mappings.svg)), entrée dans `e2e/donnees/ecrans.json`.
 La modification des libellés (règle 4) et le **remplacement** d'une correspondance (règle 6) sont livrés par l'API seulement
-(comme l'activation des types d'identifiant de UI-33) ; l'écran viendra avec le cycle de publication de MT-05.
+(comme l'activation des types d'identifiant de UI-33) ; la modification des libellés a son écran depuis [MT-04 bis](../MT-04-bis/01_story_et_analyse.md) (UI-76).
 
 ## Portée tenant
 Exécutée dans le tenant du jeton ; aucun catalogue, aucune valeur ni aucun **nom** de catalogue n'est défini par le logiciel :

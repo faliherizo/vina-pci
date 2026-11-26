@@ -36,6 +36,11 @@ public final class CataloguesMemoire implements CatalogueRepository, ValeurCatal
     }
 
     @Override
+    public void mettreAJour(Catalogue catalogue) {
+        catalogues.replace(List.of(catalogue.locataire(), catalogue.id()), catalogue);
+    }
+
+    @Override
     public Optional<Catalogue> charger(LocataireId locataire, CatalogueId id) {
         return Optional.ofNullable(catalogues.get(List.of(locataire, id)));
     }
@@ -86,7 +91,7 @@ public final class CataloguesMemoire implements CatalogueRepository, ValeurCatal
     }
 
     private static ValeurCatalogue copie(ValeurCatalogue valeur) {
-        return new ValeurCatalogue(valeur.identite(), valeur.presentation(), valeur.periode());
+        return new ValeurCatalogue(valeur.identite(), valeur.presentation(), valeur.periode(), valeur.disponibilite());
     }
 
     private static Correspondance copie(Correspondance correspondance) {

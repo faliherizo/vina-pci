@@ -40,7 +40,7 @@ public final class CataloguesPatientFixes implements ValeursCatalogue, Designati
     public UUID valeur(UUID catalogue, String code, boolean estEnVigueur) {
         UUID id = UUID.randomUUID();
         valeurs.add(new ValeurCatalogueVue(id, catalogue, code, Map.of("fr-CA", code), valeurs.size(), LocalDate.parse("2020-01-01"),
-                Optional.empty(), estEnVigueur));
+                Optional.empty(), estEnVigueur, false));
         return id;
     }
 

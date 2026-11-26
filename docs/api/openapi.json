@@ -4162,6 +4162,36 @@
         "tags" : [ "catalogue-controller" ]
       }
     },
+    "/api/v1/referentiels/catalogues/{id}" : {
+      "put" : {
+        "operationId" : "modifierCatalogue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModificationCatalogueDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "catalogue-controller" ]
+      }
+    },
     "/api/v1/referentiels/catalogues/{id}/correspondances" : {
       "get" : {
         "operationId" : "lister_6",
@@ -4421,6 +4451,34 @@
         "tags" : [ "valeur-catalogue-controller" ]
       }
     },
+    "/api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/reactivation" : {
+      "post" : {
+        "operationId" : "reactiverValeur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "valeurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "suspension-valeur-catalogue-controller" ]
+      }
+    },
     "/api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait" : {
       "post" : {
         "operationId" : "retirer",
@@ -4457,6 +4515,34 @@
           }
         },
         "tags" : [ "retrait-valeur-catalogue-controller" ]
+      }
+    },
+    "/api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/suspension" : {
+      "post" : {
+        "operationId" : "suspendreValeur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "valeurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "suspension-valeur-catalogue-controller" ]
       }
     },
     "/api/v1/referentiels/designations" : {
@@ -8228,6 +8314,17 @@
           }
         }
       },
+      "ModificationCatalogueDemande" : {
+        "type" : "object",
+        "properties" : {
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "ModificationValeurCatalogueDemande" : {
         "type" : "object",
         "properties" : {
@@ -11118,6 +11215,9 @@
             "format" : "date"
           },
           "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "estSuspendue" : {
             "type" : "boolean"
           },
           "id" : {
