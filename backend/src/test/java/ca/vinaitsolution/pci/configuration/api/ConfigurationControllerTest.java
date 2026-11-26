@@ -55,7 +55,7 @@ class ConfigurationControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUneCompositionInvalideOuNonAutorisee() throws Exception {
         // Act
-        ResultActions reponse = envoyer(administrateur, TABLEAU, "{\"indicateurs\": [\"SIGNAUX\", null]}");
+        ResultActions reponse = envoyer(administrateur, TABLEAU, "{\"indicateurs\": [\"SIGNAUX\", \"INCONNU\"]}");
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("indicateurs"));

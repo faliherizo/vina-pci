@@ -205,7 +205,7 @@ class LaboratoireControllerTest extends IntegrationPostgres {
         ResultActions reponse = resultats(autreAdministrateur, patient);
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("laboratoire.patient-introuvable"));
         resultats(administrateur, patient).andExpect(jsonPath("$.total").value(1));
         resultats(autreAdministrateur, patientParDossier(autreAdministrateur)).andExpect(jsonPath("$.total").value(1));
     }

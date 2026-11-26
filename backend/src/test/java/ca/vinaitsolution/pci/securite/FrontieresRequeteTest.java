@@ -75,13 +75,13 @@ class FrontieresRequeteTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserUnElementNulDansUneListe() throws Exception {
+    void doitIgnorerUnElementNulDansUneListe() throws Exception {
         // Act
         ResultActions reponse = envoyer("/api/v1/acces/roles", administrateur, MediaType.APPLICATION_JSON,
                 "{\"code\": \"lecteur\", \"nom\": \"Lecteur\", \"permissions\": [null]}");
 
         // Assert
-        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("commun.requete.illisible"));
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("permissions"));
     }
 
     @Test

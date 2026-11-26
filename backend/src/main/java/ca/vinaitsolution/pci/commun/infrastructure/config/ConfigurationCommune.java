@@ -40,12 +40,13 @@ public class ConfigurationCommune {
     }
 
     /**
-     * Un élément nul dans une liste ou un ensemble du corps est refusé (écart E-09) : 400 au lieu d'une erreur 500. Les tables
+     * Un élément nul dans une liste ou un ensemble du corps est ignoré (écart E-09) : il ne porte aucune valeur, et la validation
+     * ordinaire juge la liste restante (une liste devenue vide reçoit son erreur de champ) au lieu d'une erreur 500. Les tables
      * ({@code Map}) ne sont pas visées : un champ vide d'un formulaire du tenant y est légitimement nul.
      */
     @Bean
-    JsonMapperBuilderCustomizer elementsNulsRefuses() {
-        JsonSetter.Value refus = JsonSetter.Value.forContentNulls(Nulls.FAIL);
+    JsonMapperBuilderCustomizer elementsNulsIgnores() {
+        JsonSetter.Value refus = JsonSetter.Value.forContentNulls(Nulls.SKIP);
         return constructeur -> COLLECTIONS.forEach(type -> constructeur.withConfigOverride(type, regle -> regle.setNullHandling(refus)));
     }
 

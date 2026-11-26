@@ -16,7 +16,7 @@ public final class FournisseurIdentiteApiMappeur {
     public static DefinirFournisseurIdentiteCommande.Saisie saisie(FournisseurIdentiteDemande demande) {
         return new DefinirFournisseurIdentiteCommande.Saisie(demande.emetteur(), demande.adresseCles(), demande.clientId(),
                 demande.audience(), demande.etendue(), demande.revendicationSujet(), demande.estActif(),
-                demande.estVisibleAuChoix());
+                Boolean.TRUE.equals(demande.estVisibleAuChoix()));
     }
 
     public static FournisseurIdentiteReponse.Reglage reglage(ReglageFournisseurVue vue) {
