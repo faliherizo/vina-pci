@@ -4,12 +4,15 @@ import type { AnalytiqueGateway } from "../../application/port/AnalytiqueGateway
 import type {
   Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
   NouvelIndicateur, ParametresAnalytique, PeriodeFinanciere, ResultatIndicateur, ResultatVentile, SaisieExercice, SaisieFormule,
+  VentilationParPeriode,
 } from "../../domaine/modele/Analytique";
 import type {
   CourbeDto, ExerciceDto, IdentifiantCreeDto, IndicateurDto, InstallationDto, ParametresAnalytiqueDto, PeriodeFinanciereDto,
-  ResultatIndicateurDto, ResultatVentileDto,
+  ResultatIndicateurDto, ResultatVentileDto, VentilationParPeriodeDto,
 } from "../dto/AnalytiqueDto";
-import { versCourbe, versFormuleDemande, versIndicateur, versResultat, versResultatVentile } from "../mappeur/mappeurAnalytique";
+import {
+  versCourbe, versFormuleDemande, versIndicateur, versResultat, versResultatVentile, versVentilationParPeriode,
+} from "../mappeur/mappeurAnalytique";
 
 const RACINE = "/api/v1/analytique";
 const INDICATEURS = `${RACINE}/indicateurs`;
@@ -79,6 +82,12 @@ export class AnalytiqueGatewayHttp implements AnalytiqueGateway {
       ? { installationId: demande.installationId, axe: demande.axe, exerciceId: demande.exerciceId }
       : { ...periode(demande), axe: demande.axe };
     return versResultatVentile(await this.http.lire<ResultatVentileDto>(`${resultat(demande)}/ventilation?${requete(parametres)}`));
+  }
+
+  async ventilerParPeriode(demande: DemandeVentilation): Promise<VentilationParPeriode> {
+    const parametres = { installationId: demande.installationId, axe: demande.axe, exerciceId: demande.exerciceId };
+    return versVentilationParPeriode(await this.http.lire<VentilationParPeriodeDto>(
+      `${resultat(demande)}/ventilation/periodes?${requete(parametres)}`));
   }
 
   listerExercices(): Promise<readonly Exercice[]> {

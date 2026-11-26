@@ -16,6 +16,10 @@ function gateway() {
     [`${VENTILATION}?installationId=i&axe=PERIODE_FINANCIERE&exerciceId=x`]: () => ({ global: GLOBAL, axe: "PERIODE_FINANCIERE",
       lignes: [{ cle: "1", code: "1", periode: { numero: 1, debut: "2026-04-01", fin: "2026-04-28" }, numerateur: 1, denominateur: 0 }],
       nonAttribues: 0 }),
+    [`${VENTILATION}/periodes?installationId=i&axe=SPECIALITE&exerciceId=x`]: () => ({ exercice: { global: GLOBAL, axe: "SPECIALITE",
+      lignes: [{ cle: "C|MED", code: "MED", numerateur: 2, denominateur: 400, valeur: 5 }], nonAttribues: 0 },
+    periodes: [{ periode: { numero: 1, debut: "2026-04-01", fin: "2026-04-28" }, ventilation: { global: GLOBAL, axe: "SPECIALITE",
+      lignes: [], nonAttribues: 1 } }] }),
     "/api/v1/analytique/exercices": () => [{ id: "x", nom: "2026-2027", periodes: [{ numero: 1, debut: "2026-04-01", fin: "2027-03-31" }] }],
     "/api/v1/analytique/exercices/generation?strategie=MENSUELLE&debut=2026-04-01": () => [{ numero: 1, debut: "2026-04-01",
       fin: "2026-04-30" }],
@@ -49,6 +53,20 @@ describe("AnalytiqueGatewayHttp — ventilation et calendrier (ST-16 b)", () => 
 
     // Assert
     expect(ventile.lignes[0]?.periode).toEqual({ numero: 1, debut: "2026-04-01", fin: "2026-04-28" });
+  });
+
+  it("croise l'axe avec les périodes de l'exercice sans transmettre la période saisie (ST-27)", async () => {
+    // Arrange
+    const { analytique } = gateway();
+
+    // Act
+    const croisement = await analytique.ventilerParPeriode({ indicateurId: "ind-1", installationId: "i", debut: "2026-03-01",
+      fin: "2026-03-31", axe: "SPECIALITE", exerciceId: "x" });
+
+    // Assert
+    expect(croisement.exercice.lignes[0]).toMatchObject({ cle: "C|MED", nom: null, periode: null, valeur: 5 });
+    expect(croisement.periodes[0]?.periode.numero).toBe(1);
+    expect(croisement.periodes[0]?.ventilation.nonAttribues).toBe(1);
   });
 
   it("lit les exercices et propose des périodes", async () => {

@@ -53,7 +53,7 @@ Fonctionnalité: Indicateurs, taux, courbes, ventilations et exports
     Et les courbes des programmes « SARM » et « ERV » portent sur les mêmes semaines
 ```
 
-## Ventilations par médecin et par période financière (A.1.5, A.1.8)
+## Ventilations par médecin et par période financière, croisement avec les périodes (A.1.5, A.1.8, A.7.5 ; B.2.6)
 
 ```gherkin
   Scénario: Le taux est ventilé par médecin traitant pour la direction
@@ -88,6 +88,12 @@ Fonctionnalité: Indicateurs, taux, courbes, ventilations et exports
     Et l'exercice financier du jeu enregistré par la pilote
     Quand « gestionnaire » ventile le résultat de l'indicateur par période financière de l'exercice
     Alors la ventilation compte 2 lignes dont la première totalise 1 cas
+
+  Scénario: La ventilation par spécialité se croise avec les périodes financières de l'exercice (A.7.5, B.2.6, ST-27)
+    Étant donné l'indicateur du jeu créé par la pilote sur les cas confirmés
+    Et l'exercice financier du jeu enregistré par la pilote
+    Quand « gestionnaire » croise la ventilation de l'indicateur par « SPECIALITE » avec les périodes de l'exercice
+    Alors le croisement compte 2 périodes, 2 cas sur l'exercice dont 1 en première période
 ```
 
 ## Exports utilisables dans la suite Microsoft, dé-identifiés par défaut (A.1.7.1 ; B.1.8, B.2.4, B.12.1 ; EF-009 ; ENF-022)

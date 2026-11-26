@@ -5,17 +5,19 @@ import ca.vinaitsolution.pci.analytique.api.dto.ExerciceReponse;
 import ca.vinaitsolution.pci.analytique.api.dto.LigneVentileeReponse;
 import ca.vinaitsolution.pci.analytique.api.dto.PeriodeFinanciereReponse;
 import ca.vinaitsolution.pci.analytique.api.dto.ResultatVentileReponse;
+import ca.vinaitsolution.pci.analytique.api.dto.VentilationParPeriodeReponse;
 import ca.vinaitsolution.pci.analytique.application.commande.DefinirExerciceCommande;
 import ca.vinaitsolution.pci.analytique.application.vue.ExerciceVue;
 import ca.vinaitsolution.pci.analytique.application.vue.LigneVentileeVue;
 import ca.vinaitsolution.pci.analytique.application.vue.PeriodeFinanciereVue;
 import ca.vinaitsolution.pci.analytique.application.vue.ResultatVentileVue;
+import ca.vinaitsolution.pci.analytique.application.vue.VentilationParPeriodeVue;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 
 import java.util.List;
 import java.util.Optional;
 
-/** Taux ventilés et calendrier financier ⇄ DTO (ST-16 b). */
+/** Taux ventilés, croisés avec les périodes (ST-27), et calendrier financier ⇄ DTO (ST-16 b). */
 public final class VentilationMappeur {
 
     private VentilationMappeur() {
@@ -24,6 +26,12 @@ public final class VentilationMappeur {
     public static ResultatVentileReponse resultat(ResultatVentileVue vue) {
         return new ResultatVentileReponse(AnalytiqueMappeur.resultat(vue.global()), vue.axe(),
                 vue.lignes().stream().map(VentilationMappeur::ligne).toList(), vue.nonAttribues());
+    }
+
+    public static VentilationParPeriodeReponse parPeriode(VentilationParPeriodeVue vue) {
+        return new VentilationParPeriodeReponse(resultat(vue.exercice()), vue.periodes().stream()
+                .map(colonne -> new VentilationParPeriodeReponse.Colonne(periode(colonne.periode()), resultat(colonne.ventilation())))
+                .toList());
     }
 
     private static LigneVentileeReponse ligne(LigneVentileeVue ligne) {

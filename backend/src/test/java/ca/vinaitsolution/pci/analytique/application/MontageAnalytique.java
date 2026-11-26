@@ -17,6 +17,7 @@ import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.Attrib
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerCourbeGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurVentileGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerVentilationParPeriodeGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerExercicesGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ExporterResultatGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.LireParametresAnalytiqueGestionnaire;
@@ -121,6 +122,10 @@ final class MontageAnalytique {
                 new AttributionCasGestionnaire(voisins, sejours), new AttributionInterventionsGestionnaire(voisins,
                 new VentilationInterventionsMemoire(interventions)), new AttributionPathogenesGestionnaire(voisins, catalogues, catalogues,
                 catalogues)), exercices, porteeAnalytique());
+    }
+
+    CalculerVentilationParPeriodeGestionnaire ventilationParPeriode() {
+        return new CalculerVentilationParPeriodeGestionnaire(ventilation(), exercices);
     }
 
     DefinirExerciceGestionnaire definitionExercice() {

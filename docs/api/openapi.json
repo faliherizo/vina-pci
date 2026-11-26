@@ -1015,6 +1015,56 @@
         "tags" : [ "ventilation-controller" ]
       }
     },
+    "/api/v1/analytique/indicateurs/{id}/resultat/ventilation/periodes" : {
+      "get" : {
+        "operationId" : "croiser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "installationId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "axe",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "exerciceId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VentilationParPeriodeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "ventilation-par-periode-controller" ]
+      }
+    },
     "/api/v1/analytique/indicateurs/{id}/revision" : {
       "post" : {
         "operationId" : "reviser",
@@ -6716,6 +6766,17 @@
           }
         }
       },
+      "Colonne" : {
+        "type" : "object",
+        "properties" : {
+          "periode" : {
+            "$ref" : "#/components/schemas/PeriodeFinanciereReponse"
+          },
+          "ventilation" : {
+            "$ref" : "#/components/schemas/ResultatVentileReponse"
+          }
+        }
+      },
       "ComplementAideDemande" : {
         "type" : "object",
         "properties" : {
@@ -11895,6 +11956,20 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ValeurSurveillanceReponse"
+            }
+          }
+        }
+      },
+      "VentilationParPeriodeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "exercice" : {
+            "$ref" : "#/components/schemas/ResultatVentileReponse"
+          },
+          "periodes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Colonne"
             }
           }
         }

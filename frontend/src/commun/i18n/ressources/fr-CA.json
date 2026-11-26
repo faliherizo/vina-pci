@@ -436,6 +436,7 @@
       "analytique.exercice.nom-deja-utilise": "Un exercice de ce nom vient d'être enregistré ; rechargez le calendrier.",
       "analytique.ventilation.axe-inconnu": "Choisissez un axe de ventilation proposé.",
       "analytique.ventilation.exercice-requis": "Choisissez un exercice financier.",
+      "analytique.ventilation.croisement-identique": "La période financière ne se croise pas avec elle-même ; choisissez un autre axe.",
       "analytique.ventilation.denominateur-non-ventilable": "Seul un indicateur rapporté aux patients-jours se ventile par séjour.",
       "analytique.ventilation.trop-de-sejours": "Trop de séjours pour ventiler sur cette période ; réduisez la période.",
       "retention.disposition.non-requise": "Cette catégorie n'exige pas de disposition : ses archives échues sont détruites par la tâche planifiée.",
@@ -1634,7 +1635,16 @@
       "nonTraduit": "Non traduit ({{code}})",
       "aucune": "Aucune valeur pour cet axe sur la période.",
       "nonAttribue": "Non attribué (cas sans séjour ou sans valeur)",
-      "sansTaux": "Sans taux : aucun dénominateur ne s'y rapporte"
+      "sansTaux": "Sans taux : aucun dénominateur ne s'y rapporte",
+      "croiser": "Croiser avec les périodes financières de l'exercice",
+      "titreCroise": "Taux par {{axe}} et par période financière.",
+      "lectureCellule": "Chaque cellule : taux pour {{multiplicateur}}, puis le nombre de cas.",
+      "colonneExercice": "Exercice",
+      "colonnePeriode": "Période {{numero}}",
+      "cellule": "{{valeur}} ({{numerateur}} cas)",
+      "celluleNonCalculable": "Non calculable ({{numerateur}} cas)",
+      "absente": "Aucune donnée",
+      "tauxGlobal": "Taux global"
     },
     "calendrier": {
       "titre": "Calendrier financier",

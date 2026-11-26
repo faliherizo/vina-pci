@@ -436,6 +436,7 @@
       "analytique.exercice.nom-deja-utilise": "A fiscal year with this name was just saved; reload the calendar.",
       "analytique.ventilation.axe-inconnu": "Choose one of the proposed breakdown axes.",
       "analytique.ventilation.exercice-requis": "Choose a fiscal year.",
+      "analytique.ventilation.croisement-identique": "A fiscal period cannot be crossed with itself; choose another axis.",
       "analytique.ventilation.denominateur-non-ventilable": "Only an indicator based on patient-days can be broken down by stay.",
       "analytique.ventilation.trop-de-sejours": "Too many stays to break down over this period; shorten the period.",
       "retention.disposition.non-requise": "This category needs no disposition: its expired archives are destroyed by the scheduled task.",
@@ -1634,7 +1635,16 @@
       "nonTraduit": "Not translated ({{code}})",
       "aucune": "No value for this axis over the period.",
       "nonAttribue": "Unassigned (cases without a stay or without a value)",
-      "sansTaux": "No rate: no denominator applies"
+      "sansTaux": "No rate: no denominator applies",
+      "croiser": "Cross with the fiscal year's financial periods",
+      "titreCroise": "Rate by {{axe}} and by financial period.",
+      "lectureCellule": "Each cell: rate per {{multiplicateur}}, then the number of cases.",
+      "colonneExercice": "Fiscal year",
+      "colonnePeriode": "Period {{numero}}",
+      "cellule": "{{valeur}} ({{numerateur}} cases)",
+      "celluleNonCalculable": "Not computable ({{numerateur}} cases)",
+      "absente": "No data",
+      "tauxGlobal": "Overall rate"
     },
     "calendrier": {
       "titre": "Fiscal calendar",

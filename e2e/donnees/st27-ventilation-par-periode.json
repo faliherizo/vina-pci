@@ -1,0 +1,27 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": {
+    "code": "E2E-CRO",
+    "nom": "Hôpital E2E (croisement par période)"
+  },
+  "exercice": {
+    "gabaritNom": "E2E-X-######",
+    "strategie": "13 périodes de 4 semaines",
+    "premierJour": "2026-04-01"
+  },
+  "indicateur": {
+    "gabaritCode": "e2e-crois-######",
+    "libelle": "Taux croisé (E2E)",
+    "multiplicateur": 1000
+  },
+  "axe": "Spécialité",
+  "attendus": {
+    "tableau": "Taux par Spécialité et par période financière.",
+    "colonneExercice": "Exercice",
+    "colonnePremiere": "Période 1",
+    "colonneDerniere": "Période 13",
+    "aucuneValeur": "Aucune valeur pour cet axe sur la période.",
+    "piedDeTableau": "Taux global",
+    "refusPeriode": "La période financière ne se croise pas avec elle-même"
+  }
+}

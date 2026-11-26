@@ -236,3 +236,7 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
   overflow-wrap: anywhere;
   font-size: 0.875rem;
 }
+
+/* ST-27 : tableau croisé valeurs × périodes, défilable dans sa région (focalisable au clavier) ; la page ne défile jamais. */
+.defilement-horizontal { max-width: 100%; overflow-x: auto; }
+.defilement-horizontal table { min-width: 64rem; }

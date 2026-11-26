@@ -26,6 +26,7 @@ import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerI
 import ca.vinaitsolution.pci.analytique.domaine.port.IndicateurRepository;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.DefinirExerciceGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurVentileGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerVentilationParPeriodeGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.GenererPeriodesGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerExercicesGestionnaire;
 import ca.vinaitsolution.pci.analytique.domaine.port.ExerciceFinancierRepository;
@@ -145,6 +146,12 @@ public class ConfigurationAnalytique {
                                                                                 ExerciceFinancierRepository exercices,
                                                                                 PorteeAnalytiqueGestionnaire portee) {
         return new CalculerIndicateurVentileGestionnaire(calcul, attributions, exercices, portee);
+    }
+
+    @Bean
+    CalculerVentilationParPeriodeGestionnaire calculerVentilationParPeriodeGestionnaire(CalculerIndicateurVentileGestionnaire ventilation,
+                                                                                        ExerciceFinancierRepository exercices) {
+        return new CalculerVentilationParPeriodeGestionnaire(ventilation, exercices);
     }
 
     @Bean

@@ -1,7 +1,10 @@
 import type {
   AxeVentilation, Courbe, Indicateur, LigneVentilee, NomDenominateur, ResultatIndicateur, ResultatVentile, SaisieFormule, Granularite,
+  VentilationParPeriode,
 } from "../../domaine/modele/Analytique";
-import type { CourbeDto, IndicateurDto, LigneVentileeDto, ResultatIndicateurDto, ResultatVentileDto } from "../dto/AnalytiqueDto";
+import type {
+  CourbeDto, IndicateurDto, LigneVentileeDto, ResultatIndicateurDto, ResultatVentileDto, VentilationParPeriodeDto,
+} from "../dto/AnalytiqueDto";
 
 export function versIndicateur(dto: IndicateurDto): Indicateur {
   return { id: dto.id, code: dto.code, libelles: dto.libelles, version: dto.version, formule: { programmeId: dto.programmeId,
@@ -34,4 +37,10 @@ export function versLigneVentilee(dto: LigneVentileeDto): LigneVentilee {
 export function versResultatVentile(dto: ResultatVentileDto): ResultatVentile {
   return { global: versResultat(dto.global), axe: dto.axe as AxeVentilation, lignes: dto.lignes.map(versLigneVentilee),
     nonAttribues: dto.nonAttribues };
+}
+
+/** Ventilation croisée avec les périodes (ST-27). */
+export function versVentilationParPeriode(dto: VentilationParPeriodeDto): VentilationParPeriode {
+  return { exercice: versResultatVentile(dto.exercice), periodes: dto.periodes.map((colonne) => ({ periode: colonne.periode,
+    ventilation: versResultatVentile(colonne.ventilation) })) };
 }

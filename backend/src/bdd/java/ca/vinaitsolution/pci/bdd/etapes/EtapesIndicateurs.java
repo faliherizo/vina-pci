@@ -181,6 +181,21 @@ public class EtapesIndicateurs {
                 + "&axe=PERIODE_FINANCIERE&exerciceId=${exercice}");
     }
 
+    @Quand("{texte} croise la ventilation de l'indicateur par {texte} avec les périodes de l'exercice")
+    public void croiserAvecLesPeriodes(String profil, String axe) {
+        api.lire(profils.jeton(profil), INDICATEURS + "/${indicateur}/resultat/ventilation/periodes?installationId=${installation HULL}"
+                + "&axe=" + axe + "&exerciceId=${exercice}");
+    }
+
+    @Alors("le croisement compte {int} périodes, {int} cas sur l'exercice dont {int} en première période")
+    public void leCroisementCompte(int periodes, int casExercice, int casPremierePeriode) {
+        assertThat(monde.derniere().statut()).as(monde.derniere().corps()).isEqualTo(200);
+        assertThat(JsonPath.<List<Object>>read(monde.derniere().corps(), "$.periodes")).hasSize(periodes);
+        assertThat(JsonPath.<Integer>read(monde.derniere().corps(), "$.exercice.global.numerateur")).isEqualTo(casExercice);
+        assertThat(JsonPath.<Integer>read(monde.derniere().corps(), "$.periodes[0].ventilation.global.numerateur"))
+                .isEqualTo(casPremierePeriode);
+    }
+
     @Quand("{texte} exporte la liste des cas du programme {texte} au format {texte}")
     public void exporter(String profil, String programme, String format) {
         api.envoyer(profils.jeton(profil), "/api/v1/analytique/exports/cas", exportCas(programme, format, false, ""));
