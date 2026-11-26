@@ -46,5 +46,11 @@
     "introuvable": "Organisation introuvable",
     "liste": "Organisation",
     "continuer": "Continuer"
+  },
+  "repertoireVoisin": {
+    "tid": "11111111-bbbb-4bbb-8bbb-000000000002",
+    "clientId": "22222222-bbbb-4bbb-8bbb-000000000002",
+    "audience": "33333333-bbbb-4bbb-8bbb-000000000002",
+    "etendue": "api://33333333-bbbb-4bbb-8bbb-000000000002/acces_application"
   }
 }
