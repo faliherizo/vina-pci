@@ -63,7 +63,7 @@ class ContactsAlerteTest {
     };
     private final DeclarerPortageGestionnaire declaration = new DeclarerPortageGestionnaire(memoire, memoire,
             new DeclarerPortageGestionnaire.Voisins(voisins, (tenant, cas, patient) -> false, new ValeursAlerteGestionnaire(catalogues)),
-            new DeclarerPortageGestionnaire.Services(UUID::randomUUID, horloge()));
+            new DeclarerPortageGestionnaire.Services(UUID::randomUUID, horloge(), evenement -> { }));
     private final RechercherContactsGestionnaire recherche = new RechercherContactsGestionnaire(coPresences, memoire, horloge());
     private final MettreContactsSousSuiviGestionnaire suivi = new MettreContactsSousSuiviGestionnaire(declaration, memoire, horloge());
     private final UUID epc = UUID.randomUUID();

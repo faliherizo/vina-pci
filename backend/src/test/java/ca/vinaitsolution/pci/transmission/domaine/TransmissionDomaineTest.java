@@ -35,7 +35,7 @@ class TransmissionDomaineTest {
     @CsvSource({"true, true, true", "false, true, false", "true, false, false"})
     void doitDeclencherSeulementSurLEtatEtUnProgrammeDesignes(boolean bonEtat, boolean bonProgramme, boolean attendu) {
         // Arrange
-        Designation designation = new Designation(LOCATAIRE, Optional.of(ETAT), Set.of(PROGRAMME));
+        Designation designation = new Designation(LOCATAIRE, Optional.of(ETAT), Set.of(PROGRAMME), false);
         UUID etat = bonEtat ? ETAT : UUID.randomUUID();
         UUID programme = bonProgramme ? PROGRAMME : UUID.randomUUID();
 

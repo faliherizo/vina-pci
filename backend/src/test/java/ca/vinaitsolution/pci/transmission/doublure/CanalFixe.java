@@ -1,7 +1,7 @@
 package ca.vinaitsolution.pci.transmission.doublure;
 
 import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission;
-import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.Charge;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ public final class CanalFixe implements CanalTransmission {
     }
 
     @Override
-    public Resultat envoyer(String destination, ChargeTransmission charge, PatientTransmis patient) {
+    public Resultat envoyer(String destination, Charge charge, PatientTransmis patient) {
         envois.add(patient);
         return resultat;
     }

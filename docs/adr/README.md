@@ -42,6 +42,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0035](0035-alerte-sur-complication.md) | Alerte sur complication : formulaires désignés, événement de domaine et boîte d'envoi (ST-23) | Accepté |
 | [0036](0036-fournisseur-identite-par-tenant.md) | Fournisseur d'identité OIDC par tenant, tenant déduit de l'émetteur (MT-12) | Accepté |
 | [0037](0037-attribution-par-une-autre-personne.md) | Un rôle est attribué par une autre personne, sauf au démarrage du tenant (E-01) | Accepté |
+| [0038](0038-statut-porteur-vers-l-admission.md) | Statut de porteur renvoyé au système d'admission par la boîte d'envoi (A.4.3) | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

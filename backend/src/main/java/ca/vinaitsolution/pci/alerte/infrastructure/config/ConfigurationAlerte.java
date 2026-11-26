@@ -40,8 +40,9 @@ public class ConfigurationAlerte {
     }
 
     @Bean
-    DeclarerPortageGestionnaire.Services servicesPortage(GenerateurIdentifiant generateur, Horloge horloge) {
-        return new DeclarerPortageGestionnaire.Services(generateur, horloge);
+    DeclarerPortageGestionnaire.Services servicesPortage(GenerateurIdentifiant generateur, Horloge horloge,
+                                                         PublicateurEvenements publicateur) {
+        return new DeclarerPortageGestionnaire.Services(generateur, horloge, publicateur);
     }
 
     @Bean
@@ -52,9 +53,14 @@ public class ConfigurationAlerte {
     }
 
     @Bean
+    LeverPortageGestionnaire.Services servicesLevee(Horloge horloge, PublicateurEvenements publicateur) {
+        return new LeverPortageGestionnaire.Services(horloge, publicateur);
+    }
+
+    @Bean
     LeverPortageGestionnaire leverPortageGestionnaire(PortageRepository portages, ParametresAlerteRepository parametres,
-                                                      ValeursAlerteGestionnaire valeurs, Horloge horloge) {
-        return new LeverPortageGestionnaire(portages, parametres, valeurs, horloge);
+                                                      ValeursAlerteGestionnaire valeurs, LeverPortageGestionnaire.Services services) {
+        return new LeverPortageGestionnaire(portages, parametres, valeurs, services);
     }
 
     @Bean

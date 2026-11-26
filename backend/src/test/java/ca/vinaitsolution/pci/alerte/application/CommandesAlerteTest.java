@@ -23,6 +23,7 @@ import ca.vinaitsolution.pci.alerte.application.vue.MouvementVue;
 import ca.vinaitsolution.pci.alerte.application.vue.ParametresAlerteVue;
 import ca.vinaitsolution.pci.alerte.application.vue.PortageVue;
 import ca.vinaitsolution.pci.alerte.application.vue.SaisiePortageVue;
+import ca.vinaitsolution.pci.alerte.domaine.evenement.PortageSignale;
 import ca.vinaitsolution.pci.alerte.domaine.entite.ParametresAlerte;
 import ca.vinaitsolution.pci.alerte.domaine.exception.AlerteDejaAccusee;
 import ca.vinaitsolution.pci.alerte.domaine.exception.AlerteIntrouvable;
@@ -76,10 +77,12 @@ class CommandesAlerteTest {
     private final VoisinsCasFixes voisins = new VoisinsCasFixes();
     private final ValeursAlerteGestionnaire valeurs = new ValeursAlerteGestionnaire(catalogues);
     private final UUID casDuPatient = UUID.randomUUID();
+    private final List<EvenementDomaine> signales = new ArrayList<>();
     private final DeclarerPortageGestionnaire declaration = new DeclarerPortageGestionnaire(memoire, memoire,
             new DeclarerPortageGestionnaire.Voisins(voisins, (tenant, cas, patient) -> cas.equals(casDuPatient.toString()), valeurs),
-            new DeclarerPortageGestionnaire.Services(UUID::randomUUID, horloge()));
-    private final LeverPortageGestionnaire levee = new LeverPortageGestionnaire(memoire, memoire, valeurs, horloge());
+            new DeclarerPortageGestionnaire.Services(UUID::randomUUID, horloge(), signales::add));
+    private final LeverPortageGestionnaire levee = new LeverPortageGestionnaire(memoire, memoire, valeurs,
+            new LeverPortageGestionnaire.Services(horloge(), signales::add));
     private final List<EvenementDomaine> emises = new ArrayList<>();
     private final EmettreAlertesGestionnaire emission = new EmettreAlertesGestionnaire(memoire, memoire,
             new EmettreAlertesGestionnaire.Services(UUID::randomUUID, horloge()), emises::add);
@@ -114,6 +117,11 @@ class CommandesAlerteTest {
             assertThat(portage.id()).isEqualTo(id);
             assertThat(portage.declaration().cas()).isPresent();
             assertThat(portage.declaration().signature().auteur()).isEqualTo(CONSEILLERE);
+        });
+        assertThat(signales).singleElement().isInstanceOfSatisfying(PortageSignale.class, signal -> {
+            assertThat(signal.portage()).isEqualTo(id.valeur());
+            assertThat(signal.mouvement()).isEqualTo(PortageSignale.Mouvement.DEBUT);
+            assertThat(signal.date()).isEqualTo(LocalDate.parse("2026-10-01"));
         });
     }
 
@@ -165,6 +173,11 @@ class CommandesAlerteTest {
         // Assert
         assertThat(memoire.portages()).singleElement().satisfies(portage ->
                 assertThat(portage.levee()).get().satisfies(fin -> assertThat(fin.fin()).isEqualTo(LocalDate.parse("2026-10-20"))));
+        assertThat(signales).last().isInstanceOfSatisfying(PortageSignale.class, signal -> {
+            assertThat(signal.mouvement()).isEqualTo(PortageSignale.Mouvement.FIN);
+            assertThat(signal.date()).isEqualTo(LocalDate.parse("2026-10-20"));
+            assertThat(signal.survenuLe()).isEqualTo(MAINTENANT);
+        });
     }
 
     @Test

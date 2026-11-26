@@ -10,7 +10,7 @@ import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Transmission;
 import ca.vinaitsolution.pci.transmission.domaine.evenement.DonneesPatientTransmises;
 import ca.vinaitsolution.pci.transmission.domaine.port.TransmissionRepository;
-import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.Charge;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 
 import java.time.Instant;
@@ -71,7 +71,7 @@ public class DistribuerTransmissionsGestionnaire {
     }
 
     /** Dossier, date de naissance et sexe, tous connus ; sinon vide (patient absent de la charge, inconnu ou incomplet). */
-    private Optional<PatientTransmis> patient(LocataireId locataire, ChargeTransmission charge) {
+    private Optional<PatientTransmis> patient(LocataireId locataire, Charge charge) {
         return charge.patient().flatMap(patient -> patients.donnees(locataire, patient.toString(),
                         charge.installation().map(UUID::toString)))
                 .flatMap(DistribuerTransmissionsGestionnaire::complet);

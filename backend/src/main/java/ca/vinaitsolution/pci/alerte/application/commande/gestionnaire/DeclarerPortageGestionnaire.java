@@ -13,6 +13,7 @@ import ca.vinaitsolution.pci.alerte.domaine.valeur.Signature;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -45,8 +46,8 @@ public class DeclarerPortageGestionnaire {
     public record Voisins(RepertoirePatients patients, RepertoireCas cas, ValeursAlerteGestionnaire valeurs) {
     }
 
-    /** Services techniques injectés : identifiants et horloge. */
-    public record Services(GenerateurIdentifiant generateur, Horloge horloge) {
+    /** Services techniques injectés : identifiants, horloge et publication du mouvement (ST-28). */
+    public record Services(GenerateurIdentifiant generateur, Horloge horloge, PublicateurEvenements publicateur) {
     }
 
     public DeclarerPortageGestionnaire(PortageRepository portages, ParametresAlerteRepository parametres, Voisins voisins,
@@ -72,6 +73,7 @@ public class DeclarerPortageGestionnaire {
                 new PatientRef(commande.patient()), new ValeurRef(saisie.agent().orElseThrow()), saisie.debut().orElseThrow(),
                 saisie.cas().map(CasRef::new), new Signature(commande.auteur(), services.horloge().maintenant())));
         portages.ajouter(portage);
+        services.publicateur().publier(portage.signal(services.horloge().maintenant()));
         return portage.id();
     }
 

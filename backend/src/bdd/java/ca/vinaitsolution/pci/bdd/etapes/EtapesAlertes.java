@@ -124,6 +124,21 @@ public class EtapesAlertes {
                 .isBetween(200, 204);
     }
 
+    @Étantdonné("la pilote active le renvoi du statut de porteur au système d'admission")
+    public void activerLeRenvoiDesPortages() {
+        assertThat(api.envoyer(profils.jeton("pilote"), "/api/v1/transmissions/designation",
+                "{\"programmes\": [], \"portagesVersAdmission\": true}").statut()).isEqualTo(204);
+    }
+
+    @Alors("{int} transmissions de portage vers le système d'admission sont en attente")
+    public void lesTransmissionsDePortageAttendent(int nombre) {
+        api.lire(profils.jeton("pilote"), "/api/v1/transmissions");
+        String corps = monde.derniere().corps();
+        assertThat(JsonPath.<List<String>>read(corps, "$.elements[?(@.nature == 'PORTAGE')].destination")).hasSize(nombre)
+                .containsOnly("ADMISSION");
+        assertThat(JsonPath.<List<String>>read(corps, "$.elements[?(@.nature == 'PORTAGE')].statut")).containsOnly("EN_ATTENTE");
+    }
+
     @Quand("la pilote ajoute un nouvel agent au catalogue des agents de BMR")
     public void ajouterUnAgent() {
         String agent = JEU.texte("/agentAjoute");

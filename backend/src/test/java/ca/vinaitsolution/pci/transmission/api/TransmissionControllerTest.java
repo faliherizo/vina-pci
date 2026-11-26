@@ -57,10 +57,21 @@ class TransmissionControllerTest extends IntegrationPostgres {
         // Assert
         lire("/api/v1/transmissions").andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.elements[0].statut").value("EN_ATTENTE"))
                 .andExpect(jsonPath("$.elements[0].tentatives").value(0)).andExpect(jsonPath("$.elements[0].motif").value("destination-non-configuree"))
-                .andExpect(jsonPath("$.elements[0].destination").value("SI_SPIN"));
+                .andExpect(jsonPath("$.elements[0].destination").value("SI_SPIN")).andExpect(jsonPath("$.elements[0].nature").value("CAS"));
         lire("/api/v1/transmissions/designation").andExpect(jsonPath("$.etatDeclencheur").value(ETAT.toString()))
-                .andExpect(jsonPath("$.programmes[0]").value(PROGRAMME.toString()));
+                .andExpect(jsonPath("$.programmes[0]").value(PROGRAMME.toString())).andExpect(jsonPath("$.portagesVersAdmission").value(false));
         lire("/api/v1/audit/configuration?famille=transmission.designation").andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test
+    void doitActiverLeRenvoiDesPortagesAuSystemeDAdmission() throws Exception {
+        // Act
+        ResultActions reponse = envoyer("{\"programmes\": [], \"portagesVersAdmission\": true}");
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        lire("/api/v1/transmissions/designation").andExpect(jsonPath("$.portagesVersAdmission").value(true))
+                .andExpect(jsonPath("$.etatDeclencheur").isEmpty());
     }
 
     @Test

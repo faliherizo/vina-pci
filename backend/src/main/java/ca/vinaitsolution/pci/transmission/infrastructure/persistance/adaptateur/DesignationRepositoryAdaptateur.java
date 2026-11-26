@@ -42,7 +42,7 @@ public class DesignationRepositoryAdaptateur implements DesignationRepository {
     public Designation charger(LocataireId locataire) {
         portee.appliquer(locataire);
         return depot.findById(locataire.valeur()).map(jpa -> new Designation(locataire, Optional.ofNullable(jpa.etatDeclencheur()),
-                Set.copyOf(json.readValue(jpa.programmes(), PROGRAMMES)))).orElseGet(() -> Designation.aucune(locataire));
+                Set.copyOf(json.readValue(jpa.programmes(), PROGRAMMES)), jpa.portagesAdmission())).orElseGet(() -> Designation.aucune(locataire));
     }
 
     @Override
@@ -51,6 +51,7 @@ public class DesignationRepositoryAdaptateur implements DesignationRepository {
         portee.appliquer(designation.locataire());
         depot.initialiser(designation.locataire().valeur());
         entites.merge(new DesignationJpa(designation.locataire().valeur(), designation.etatDeclencheur().orElse(null),
-                json.writeValueAsString(designation.programmes().stream().sorted().collect(Collectors.toList()))));
+                json.writeValueAsString(designation.programmes().stream().sorted().collect(Collectors.toList())),
+                designation.portagesVersAdmission()));
     }
 }

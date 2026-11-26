@@ -29,8 +29,12 @@ public class TransmissionsController {
     @GetMapping
     public PageReponse<TransmissionReponse> lister(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int taille) {
         Page<TransmissionVue> lues = liste.traiter(new ListerTransmissionsRequete(contexte.locataireId(), new Pagination(page, taille)));
-        return new PageReponse<>(lues.elements().stream().map(vue -> new TransmissionReponse(vue.id(), vue.destination(), vue.cas(), vue.statut(),
-                vue.tentatives(), vue.prochainEssai(), vue.motif().orElse(null), vue.prepareeLe())).toList(), lues.page(), lues.taille(), lues.total(),
+        return new PageReponse<>(lues.elements().stream().map(TransmissionsController::reponse).toList(), lues.page(), lues.taille(), lues.total(),
                 lues.totalPages());
+    }
+
+    private static TransmissionReponse reponse(TransmissionVue vue) {
+        return new TransmissionReponse(vue.id(), vue.destination(), vue.objet().nature(), vue.objet().id(), vue.etat().statut(),
+                vue.etat().tentatives(), vue.etat().prochainEssai(), vue.etat().motif().orElse(null), vue.prepareeLe());
     }
 }

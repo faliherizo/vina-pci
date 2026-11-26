@@ -4,6 +4,9 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 
 import java.util.List;
 
-/** État déclencheur (vide : aucun) et programmes déclarables, identifiants de valeurs de catalogue. */
-public record DefinirDesignationCommande(LocataireId locataire, String etatDeclencheur, List<String> programmes) {
+/**
+ * État déclencheur (vide : aucun) et programmes déclarables, identifiants de valeurs de catalogue ; renvoi du statut de porteur au
+ * système d'admission (ST-28).
+ */
+public record DefinirDesignationCommande(LocataireId locataire, String etatDeclencheur, List<String> programmes, boolean portagesVersAdmission) {
 }

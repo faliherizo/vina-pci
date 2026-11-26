@@ -8,6 +8,8 @@ import ca.vinaitsolution.pci.transmission.application.port.TransmissionLecture;
 import ca.vinaitsolution.pci.transmission.application.vue.TransmissionVue;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Transmission;
 import ca.vinaitsolution.pci.transmission.domaine.port.TransmissionRepository;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.Charge;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargePortage;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.DestinationTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.StatutTransmission;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.time.Instant;
 import java.util.List;
@@ -27,6 +30,8 @@ import java.util.Optional;
 /** Boîte d'envoi des transmissions sur Spring Data JPA (ADR 0009) : lot échu verrouillé, lecture paginée ; tenant appliqué (RLS). */
 @Repository
 public class TransmissionRepositoryAdaptateur implements TransmissionRepository, TransmissionLecture {
+
+    private static final String NATURE = "nature";
 
     private final TransmissionDepot depot;
     private final EntityManager entites;
@@ -74,7 +79,7 @@ public class TransmissionRepositoryAdaptateur implements TransmissionRepository,
         Transmission.Identite identite = transmission.identite();
         Transmission.Suivi suivi = transmission.suivi();
         return new TransmissionJpa(new TransmissionJpa.Cle(identite.locataire().valeur(), identite.id().valeur()),
-                new TransmissionJpa.Contenu(identite.destination().name(), json.writeValueAsString(identite.charge()), identite.prepareeLe()),
+                new TransmissionJpa.Contenu(identite.destination().name(), ecrire(identite.charge()), identite.prepareeLe()),
                 new TransmissionJpa.Suivi(suivi.statut().name(), suivi.tentatives(), suivi.prochainEssai(), suivi.motif().orElse(null),
                         suivi.transmiseLe().orElse(null)));
     }
@@ -83,15 +88,32 @@ public class TransmissionRepositoryAdaptateur implements TransmissionRepository,
         TransmissionJpa.Contenu contenu = jpa.contenu();
         TransmissionJpa.Suivi suivi = jpa.suivi();
         return new Transmission(new Transmission.Identite(new TransmissionId(jpa.cle().id()), new LocataireId(jpa.cle().locataireId()),
-                DestinationTransmission.valueOf(contenu.destination()), json.readValue(contenu.charge(), ChargeTransmission.class), contenu.prepareeLe()),
+                DestinationTransmission.valueOf(contenu.destination()), lire(contenu.charge()), contenu.prepareeLe()),
                 new Transmission.Suivi(StatutTransmission.valueOf(suivi.statut()), suivi.tentatives(), suivi.prochainEssai(),
                         Optional.ofNullable(suivi.motif()), Optional.ofNullable(suivi.transmiseLe())));
     }
 
     private TransmissionVue vue(TransmissionJpa jpa) {
         TransmissionJpa.Suivi suivi = jpa.suivi();
-        ChargeTransmission charge = json.readValue(jpa.contenu().charge(), ChargeTransmission.class);
-        return new TransmissionVue(jpa.cle().id(), jpa.contenu().destination(), charge.cas(), suivi.statut(), suivi.tentatives(), suivi.prochainEssai(),
-                Optional.ofNullable(suivi.motif()), jpa.contenu().prepareeLe());
+        Charge charge = lire(jpa.contenu().charge());
+        return new TransmissionVue(jpa.cle().id(), jpa.contenu().destination(), new TransmissionVue.Objet(charge.nature().name(), charge.objet()),
+                new TransmissionVue.Etat(suivi.statut(), suivi.tentatives(), suivi.prochainEssai(), Optional.ofNullable(suivi.motif())),
+                jpa.contenu().prepareeLe());
+    }
+
+    /** Charge en JSON, avec sa nature (ST-28) ; une charge de décision de cas garde sa forme d'avant ST-28. */
+    private String ecrire(Charge charge) {
+        ObjectNode noeud = json.valueToTree(charge);
+        noeud.put(NATURE, charge.nature().name());
+        return json.writeValueAsString(noeud);
+    }
+
+    /** Sans nature : décision de cas, préparée avant ST-28. */
+    private Charge lire(String texte) {
+        ObjectNode noeud = (ObjectNode) json.readTree(texte);
+        String nature = noeud.path(NATURE).asString(Charge.Nature.CAS.name());
+        noeud.remove(NATURE);
+        return Charge.Nature.PORTAGE.name().equals(nature) ? json.treeToValue(noeud, ChargePortage.class)
+                : json.treeToValue(noeud, ChargeTransmission.class);
     }
 }

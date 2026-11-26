@@ -7,7 +7,7 @@ const REFUS = new ErreurApi(403, "commun.securite.acces-refuse", []);
 /** Doublure des transmissions : valeurs, désignation et file fixées par le test ; mêmes refus par champ que l'API. */
 export class TransmissionMemoire implements TransmissionGateway {
   referentiel: ReferentielDesignation = { etats: [], programmes: [] };
-  designation: Designation = { etatDeclencheur: null, programmes: [] };
+  designation: Designation = { etatDeclencheur: null, programmes: [], portagesVersAdmission: false };
   file: Transmission[] = [];
   /** Simule un utilisateur sans la permission transmission.administrer. */
   estRefuse = false;

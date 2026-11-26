@@ -69,7 +69,8 @@ class CommandesTransmissionTest {
     }
 
     private void designer() {
-        new DefinirDesignationGestionnaire(memoire).traiter(new DefinirDesignationCommande(locataire, " " + ETAT + " ", List.of(PROGRAMME.toString())));
+        new DefinirDesignationGestionnaire(memoire).traiter(new DefinirDesignationCommande(locataire, " " + ETAT + " ", List.of(PROGRAMME.toString()),
+                true));
     }
 
     @Test
@@ -83,7 +84,7 @@ class CommandesTransmissionTest {
         // Assert
         assertThat(preparee).isPresent();
         assertThat(lister()).singleElement().satisfies(vue -> {
-            assertThat(vue.statut()).isEqualTo("EN_ATTENTE");
+            assertThat(vue.etat().statut()).isEqualTo("EN_ATTENTE");
             assertThat(vue.destination()).isEqualTo("SI_SPIN");
         });
     }
@@ -116,8 +117,8 @@ class CommandesTransmissionTest {
         // Assert
         assertThat(distribuees).isEqualTo(1);
         assertThat(lister()).singleElement().satisfies(vue -> {
-            assertThat(vue.statut()).isEqualTo(statut);
-            assertThat(vue.tentatives()).isEqualTo(tentatives);
+            assertThat(vue.etat().statut()).isEqualTo(statut);
+            assertThat(vue.etat().tentatives()).isEqualTo(tentatives);
         });
         assertThat(distribution.traiter(new DistribuerTransmissionsCommande(locataire))).isZero();
     }
@@ -133,7 +134,7 @@ class CommandesTransmissionTest {
         distribution.traiter(new DistribuerTransmissionsCommande(locataire));
 
         // Assert
-        assertThat(lister()).singleElement().extracting(TransmissionVue::motif).isEqualTo(Optional.of("programme-inconnu"));
+        assertThat(lister()).singleElement().extracting(vue -> vue.etat().motif()).isEqualTo(Optional.of("programme-inconnu"));
     }
 
     /** ST-07 c, CA-8 : dossier, date de naissance et sexe lus au moment de l'envoi, divulgation annoncée avant l'envoi. */
@@ -175,8 +176,8 @@ class CommandesTransmissionTest {
 
         // Assert
         assertThat(lister()).singleElement().satisfies(vue -> {
-            assertThat(vue.statut()).isEqualTo("EXCEPTION");
-            assertThat(vue.motif()).contains(DistribuerTransmissionsGestionnaire.DONNEES_INCOMPLETES);
+            assertThat(vue.etat().statut()).isEqualTo("EXCEPTION");
+            assertThat(vue.etat().motif()).contains(DistribuerTransmissionsGestionnaire.DONNEES_INCOMPLETES);
         });
         assertThat(canal.envois()).isEmpty();
         assertThat(evenements).isEmpty();
@@ -193,7 +194,7 @@ class CommandesTransmissionTest {
         distribution(canal).traiter(new DistribuerTransmissionsCommande(locataire));
 
         // Assert
-        assertThat(lister()).singleElement().extracting(TransmissionVue::statut).isEqualTo("EXCEPTION");
+        assertThat(lister()).singleElement().extracting(vue -> vue.etat().statut()).isEqualTo("EXCEPTION");
         assertThat(canal.envois()).isEmpty();
     }
 
@@ -208,7 +209,7 @@ class CommandesTransmissionTest {
         distribution(canal).traiter(new DistribuerTransmissionsCommande(locataire));
 
         // Assert
-        assertThat(lister()).singleElement().extracting(TransmissionVue::motif)
+        assertThat(lister()).singleElement().extracting(vue -> vue.etat().motif())
                 .isEqualTo(Optional.of(DistribuerTransmissionsGestionnaire.DONNEES_INCOMPLETES));
         assertThat(canal.envois()).isEmpty();
     }
@@ -225,8 +226,8 @@ class CommandesTransmissionTest {
 
         // Assert
         assertThat(lister()).singleElement().satisfies(vue -> {
-            assertThat(vue.statut()).isEqualTo("EN_ATTENTE");
-            assertThat(vue.tentatives()).isZero();
+            assertThat(vue.etat().statut()).isEqualTo("EN_ATTENTE");
+            assertThat(vue.etat().tentatives()).isZero();
         });
         assertThat(canal.envois()).isEmpty();
         assertThat(evenements).isEmpty();
@@ -241,16 +242,16 @@ class CommandesTransmissionTest {
         Optional<DesignationVue> vue = new LireDesignationGestionnaire(memoire).traiter(new LireDesignationRequete(locataire));
 
         // Assert
-        assertThat(vue).contains(new DesignationVue(Optional.of(ETAT.toString()), List.of(PROGRAMME.toString())));
+        assertThat(vue).contains(new DesignationVue(Optional.of(ETAT.toString()), List.of(PROGRAMME.toString()), true));
         assertThat(new LireDesignationGestionnaire(memoire).traiter(new LireDesignationRequete(new LocataireId(UUID.randomUUID()))))
-                .contains(new DesignationVue(Optional.empty(), List.of()));
+                .contains(new DesignationVue(Optional.empty(), List.of(), false));
     }
 
     @Test
     void doitRefuserParChampDesValeursMalFormees() {
         // Arrange
         DefinirDesignationGestionnaire definition = new DefinirDesignationGestionnaire(memoire);
-        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, "pas-un-identifiant", Arrays.asList("x", null));
+        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, "pas-un-identifiant", Arrays.asList("x", null), false);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definition.traiter(commande)).extracting(ValidationEchouee::erreurs)
@@ -263,7 +264,7 @@ class CommandesTransmissionTest {
         // Arrange
         List<String> programmes = IntStream.rangeClosed(0, DefinirDesignationGestionnaire.PROGRAMMES_MAXIMUM).mapToObj(rang -> UUID.randomUUID().toString())
                 .toList();
-        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, null, programmes);
+        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, null, programmes, false);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new DefinirDesignationGestionnaire(memoire).traiter(commande))

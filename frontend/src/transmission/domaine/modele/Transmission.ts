@@ -12,17 +12,25 @@ export interface ReferentielDesignation {
   readonly programmes: readonly ValeurDesignable[];
 }
 
-/** Déclencheur désigné : état (`null` : aucun, rien n'est transmis) et programmes déclarables. */
+/**
+ * Déclencheurs désignés : état (`null` : aucun, rien n'est transmis) et programmes déclarables vers SI-SPIN ; renvoi du statut de
+ * porteur au système d'admission (ST-28, désactivé par défaut).
+ */
 export interface Designation {
   readonly etatDeclencheur: string | null;
   readonly programmes: readonly string[];
+  readonly portagesVersAdmission: boolean;
 }
 
-/** Transmission de la file : destination, statut, tentatives comptées, prochain essai et motif du dernier écart. */
+/** Nature de l'élément transmis : décision de cas (ST-07) ou mouvement de portage (ST-28). */
+export type NatureTransmission = "CAS" | "PORTAGE";
+
+/** Transmission de la file : destination, nature et élément visé, statut, tentatives comptées, prochain essai et motif du dernier écart. */
 export interface Transmission {
   readonly id: string;
   readonly destination: string;
-  readonly cas: string;
+  readonly nature: NatureTransmission;
+  readonly objet: string;
   readonly statut: string;
   readonly tentatives: number;
   readonly prochainEssai: string;

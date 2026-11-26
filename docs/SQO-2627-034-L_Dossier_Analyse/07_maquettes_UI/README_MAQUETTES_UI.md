@@ -391,7 +391,7 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
-| UI-52 Déclencheur de la transmission (état du workflow, programmes déclarables cochés parmi les catalogues du tenant ; une valeur retirée mais désignée reste proposée) ; file paginée des transmissions (destination, statut, tentatives, prochain essai, motif) | `svg/UI-52_transmissions_externes.svg` | EF-010, EF-011 | `PageTransmissions`, `DesignationTransmission`, `SectionFile`, `FileTransmissions` |
+| UI-52 Déclencheur de la transmission (état du workflow, programmes déclarables cochés parmi les catalogues du tenant ; une valeur retirée mais désignée reste proposée) ; file paginée des transmissions (destination, statut, tentatives, prochain essai, motif) ; case « Renvoyer le statut de porteur au système d'admission » avec son aide, colonne « Nature » (décision de cas, statut de porteur) et destination « Système d'admission » (ST-28, 26 novembre 2026) | `svg/UI-52_transmissions_externes.svg` | EF-010, EF-011 | `PageTransmissions`, `DesignationTransmission`, `SectionFile`, `FileTransmissions` |
 
 ## Écran UI-53 — connexion (MT-02 ter, 13 novembre 2026)
 

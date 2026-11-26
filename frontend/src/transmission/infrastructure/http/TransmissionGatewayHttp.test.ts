@@ -16,12 +16,12 @@ describe("TransmissionGatewayHttp", () => {
 
     // Act
     const [referentiel, designation, , file] = await Promise.all([transmission.lireReferentiel(), transmission.lireDesignation(),
-      transmission.definirDesignation({ etatDeclencheur: null, programmes: ["p1"] }), transmission.listerTransmissions(2)]);
+      transmission.definirDesignation({ etatDeclencheur: null, programmes: ["p1"], portagesVersAdmission: true }), transmission.listerTransmissions(2)]);
 
     // Assert
     expect(referentiel).toEqual({ etats: [etat], programmes: [] });
     expect(designation.etatDeclencheur).toBe("e1");
     expect(file.total).toBe(21);
-    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ etatDeclencheur: null, programmes: ["p1"] });
+    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ etatDeclencheur: null, programmes: ["p1"], portagesVersAdmission: true });
   });
 });

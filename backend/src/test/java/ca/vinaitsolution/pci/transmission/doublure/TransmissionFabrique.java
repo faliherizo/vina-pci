@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.transmission.doublure;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Transmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargePortage;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.DestinationTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.TransmissionId;
@@ -32,6 +33,17 @@ public final class TransmissionFabrique {
     public static ChargeTransmission chargeSansPatient(UUID etat, UUID programme) {
         return new ChargeTransmission(UUID.randomUUID(), Optional.empty(), programme, Optional.of(UUID.randomUUID()), LocalDate.of(2026, 11, 1),
                 etat, MAINTENANT);
+    }
+
+    /** Mouvement de portage (ST-28) dans une installation connue, ou hors séjour. */
+    public static ChargePortage portage(ChargePortage.Mouvement mouvement, Optional<UUID> installation) {
+        return new ChargePortage(UUID.randomUUID(), PATIENT, UUID.randomUUID(), installation, mouvement, LocalDate.of(2026, 11, 10), MAINTENANT);
+    }
+
+    /** Transmission d'un mouvement de portage vers le système d'admission (ST-28). */
+    public static Transmission portagePrepare(LocataireId locataire, Instant le) {
+        return Transmission.preparer(new Transmission.Identite(new TransmissionId(UUID.randomUUID()), locataire, DestinationTransmission.ADMISSION,
+                portage(ChargePortage.Mouvement.DEBUT, Optional.of(UUID.randomUUID())), le));
     }
 
     public static Transmission preparee(LocataireId locataire, Instant le) {

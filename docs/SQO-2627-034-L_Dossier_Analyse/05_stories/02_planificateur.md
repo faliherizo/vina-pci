@@ -73,6 +73,7 @@
 | 39 | **ST-23** — alerte sur complication : formulaires désignés et notification courriel (ADR 0035) | **Livrée** (24 novembre 2026 ; UI-72 ; hypothèses à confirmer : Q-73) | A.4.12, A.1.2.7 | [fiche](ST-23/01_story_et_analyse.md) |
 | 40 | **ST-24** — taux ventilé par pathogène : organismes du résultat déclencheur, dénominateur global (hypothèse Q-83) | **Livrée** (25 novembre 2026) | A.4.7, A.7.5, B.2.6 |
 | 41 | **ST-27** — taux ventilé croisé avec les périodes financières : forage axe × période (hypothèses Q-84) | **Livrée** (26 novembre 2026) | A.7.5, B.2.6 | [fiche](ST-27/01_story_et_analyse.md) |
+| 42 | **ST-28** — statut de porteur renvoyé au système d'admission : boîte d'envoi, destination `ADMISSION`, HL7 `ADT^A08` provisoire (ADR 0038, hypothèses Q-81) | **Livrée** (26 novembre 2026) | A.4.3, EF-006 | [fiche](ST-28/01_story_et_analyse.md) |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
 
 ## 3. Validation des analyses restantes au regard du besoin du client (11 novembre 2026)

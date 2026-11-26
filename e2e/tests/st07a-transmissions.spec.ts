@@ -36,18 +36,20 @@ async function preparerWorkflow(api: APIRequestContext): Promise<Workflow> {
 /** Transmissions récentes visant ce cas (les largeurs s'exécutent en parallèle : le total seul ne prouverait rien). */
 async function transmissionsDuCas(api: APIRequestContext, cas: string): Promise<{ statut: string; destination: string }[]> {
   const reponse = await api.get(`${ADRESSE_API}/api/v1/transmissions?page=1&taille=50`, { headers: { Authorization: `Bearer ${jeton(ST07A.tenant)}` } });
-  return ((await reponse.json()) as { elements: { cas: string; statut: string; destination: string }[] }).elements
-    .filter((transmission) => transmission.cas === cas);
+  return ((await reponse.json()) as { elements: { objet: string; nature: string; statut: string; destination: string }[] }).elements
+    .filter((transmission) => transmission.nature === "CAS" && transmission.objet === cas);
 }
 
 test.describe("ST-07 a — transmissions vers SI-SPIN", () => {
-  test("le déclencheur désigné dans l'interface prépare une transmission en attente à la décision d'un cas (règle 1, CA-1, CA-2 bis)",
+  test("le déclencheur désigné dans l'interface prépare une transmission en attente à la décision d'un cas (règle 1, CA-1, CA-2 bis ; "
+    + "ST-28 CA-5)",
     async ({ page, request }) => {
       // Arrange
       const workflow = await preparerWorkflow(request);
       await page.goto("/administration/transmissions");
       await page.getByLabel("État déclencheur").selectOption({ label: libelleValeur(ST02.etats.confirme) });
       await page.getByRole("checkbox", { name: libelleValeur(ST02.programme) }).check();
+      await page.getByRole("checkbox", { name: ST07A.attendus.caseAdmission }).check();
       await verifierConformite(page);
       await page.getByRole("button", { name: "Enregistrer le déclencheur" }).click();
       await expect(page.getByRole("status").filter({ hasText: ST07A.attendus.enregistre })).toBeVisible();
@@ -69,6 +71,8 @@ test.describe("ST-07 a — transmissions vers SI-SPIN", () => {
       const premiere = page.getByRole("table", { name: ST07A.attendus.tableau }).getByRole("row").nth(1);
       await expect(premiere.getByRole("cell", { name: ST07A.attendus.statut })).toBeVisible();
       await expect(premiere.getByRole("cell", { name: ST07A.attendus.destination })).toBeVisible();
+      await expect(premiere.getByRole("cell", { name: ST07A.attendus.nature })).toBeVisible();
+      await expect(page.getByRole("checkbox", { name: ST07A.attendus.caseAdmission })).toBeChecked();
       await expect(page.getByLabel("État déclencheur")).toHaveValue(workflow.confirme);
       await verifierConformite(page);
     });

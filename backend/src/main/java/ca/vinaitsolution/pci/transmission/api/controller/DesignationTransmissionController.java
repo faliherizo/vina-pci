@@ -35,13 +35,13 @@ public class DesignationTransmissionController {
     @GetMapping
     public DesignationReponse lire() {
         return lecture.traiter(new LireDesignationRequete(contexte.locataireId())).map(vue -> new DesignationReponse(vue.etatDeclencheur().orElse(null),
-                vue.programmes())).orElseThrow();
+                vue.programmes(), vue.portagesVersAdmission())).orElseThrow();
     }
 
     @PostMapping
     public ResponseEntity<Void> definir(@RequestBody DesignationDemande demande) {
         definition.traiter(new DefinirDesignationCommande(contexte.locataireId(), demande.etatDeclencheur(),
-                Objects.requireNonNullElse(demande.programmes(), List.of())));
+                Objects.requireNonNullElse(demande.programmes(), List.of()), Boolean.TRUE.equals(demande.portagesVersAdmission())));
         return ResponseEntity.noContent().build();
     }
 }

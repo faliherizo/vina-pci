@@ -14,6 +14,27 @@ function libelleAvecCode(valeur: { code: string; libelles: Readonly<Record<strin
   return `${valeur.code} — ${libelleTraduit(valeur.libelles, langue, valeur.code)}`;
 }
 
+/** Désignation saisie : état (vide : aucun), programmes cochés, renvoi des portages coché. */
+function designationSaisie(formulaire: FormData): Designation {
+  const etat = valeurDuChamp(formulaire, "etatDeclencheur");
+  return { etatDeclencheur: etat === "" ? null : etat, programmes: formulaire.getAll("programmes").filter((valeur) => typeof valeur === "string"),
+    portagesVersAdmission: formulaire.has("portagesVersAdmission") };
+}
+
+/** Renvoi du statut de porteur au système d'admission (ST-28), décrit par son aide. */
+function CaseRenvoiPortages({ estActif }: { readonly estActif: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <label className="case">
+        <input type="checkbox" name="portagesVersAdmission" defaultChecked={estActif} aria-describedby="aide-portages-admission" />
+        {` ${t("transmission.designation.portagesVersAdmission")}`}
+      </label>
+      <p id="aide-portages-admission">{t("transmission.designation.aidePortages")}</p>
+    </>
+  );
+}
+
 interface Proprietes {
   readonly referentiel: ReferentielDesignation;
   readonly designation: Designation;
@@ -21,7 +42,7 @@ interface Proprietes {
 
 /**
  * Déclencheur de la transmission (ST-07 a, règle 1) : l'état du workflow qui transmet un cas et les programmes déclarables,
- * choisis parmi les catalogues du tenant. Sans état désigné, rien n'est transmis.
+ * choisis parmi les catalogues du tenant. Sans état désigné, rien n'est transmis. Case du renvoi des portages à l'admission (ST-28).
  */
 export function DesignationTransmission({ referentiel, designation }: Proprietes) {
   const { t, i18n } = useTranslation();
@@ -33,10 +54,7 @@ export function DesignationTransmission({ referentiel, designation }: Proprietes
   const etats = valeursProposees(referentiel.etats, designation.etatDeclencheur === null ? [] : [designation.etatDeclencheur]);
   const enregistrer = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
-    const formulaire = new FormData(evenement.currentTarget);
-    const etat = valeurDuChamp(formulaire, "etatDeclencheur");
-    definir.mutate({ etatDeclencheur: etat === "" ? null : etat,
-      programmes: formulaire.getAll("programmes").filter((valeur) => typeof valeur === "string") });
+    definir.mutate(designationSaisie(new FormData(evenement.currentTarget)));
   };
   return (
     <section aria-labelledby="titre-designation">
@@ -57,6 +75,7 @@ export function DesignationTransmission({ referentiel, designation }: Proprietes
           ))}
           {codeProgrammes !== undefined && <p id="erreur-programmes" className="erreur-champ">{t(`commun.erreur.${codeProgrammes}`)}</p>}
         </fieldset>
+        <CaseRenvoiPortages estActif={designation.portagesVersAdmission} />
         <button type="submit" className="principal" disabled={definir.isPending}>{t("transmission.designation.enregistrer")}</button>
       </form>
       {definir.isSuccess && <p role="status">{t("transmission.designation.enregistree")}</p>}

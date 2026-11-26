@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.alerte.domaine.valeur.PortageId;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.Signature;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 
@@ -18,7 +19,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** Lève un portage du patient (ST-05, règle 6) : fin et motif de fin en vigueur exigés ; un portage levé l'est définitivement. */
+/**
+ * Lève un portage du patient (ST-05, règle 6) : fin et motif de fin en vigueur exigés ; un portage levé l'est définitivement. La fin
+ * est signalée (ST-28).
+ */
 public class LeverPortageGestionnaire {
 
     static final String FIN_REQUISE = "alerte.portage.fin-requise";
@@ -28,14 +32,18 @@ public class LeverPortageGestionnaire {
     private final PortageRepository portages;
     private final ParametresAlerteRepository parametres;
     private final ValeursAlerteGestionnaire valeurs;
-    private final Horloge horloge;
+    private final Services services;
+
+    /** Horloge et publication du mouvement (ST-28). */
+    public record Services(Horloge horloge, PublicateurEvenements publicateur) {
+    }
 
     public LeverPortageGestionnaire(PortageRepository portages, ParametresAlerteRepository parametres,
-                                    ValeursAlerteGestionnaire valeurs, Horloge horloge) {
+                                    ValeursAlerteGestionnaire valeurs, Services services) {
         this.portages = portages;
         this.parametres = parametres;
         this.valeurs = valeurs;
-        this.horloge = horloge;
+        this.services = services;
     }
 
     public void traiter(LeverPortageCommande commande) {
@@ -49,8 +57,9 @@ public class LeverPortageGestionnaire {
             throw new ValidationEchouee(erreurs);
         }
         portage.lever(new LeveePortage(commande.fin().orElseThrow(), new ValeurRef(commande.motif().orElseThrow()),
-                new Signature(commande.auteur(), horloge.maintenant())));
+                new Signature(commande.auteur(), services.horloge().maintenant())));
         portages.mettreAJour(portage);
+        services.publicateur().publier(portage.signal(services.horloge().maintenant()));
     }
 
     private Optional<ErreurChamp> erreurMotif(LeverPortageCommande commande) {
