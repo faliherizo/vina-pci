@@ -108,8 +108,8 @@ Fonctionnalité: Refus et cas limites des exigences fonctionnelles
 
 | Écart | Exigence | Constat | Effet sur le test |
 |---|---|---|---|
-| D-01 | EF-026, WCAG 3.3.1 / 3.3.3 | La modale de démasquage n'affiche que le message générique « Certaines valeurs sont invalides. » quand le serveur refuse le motif (`patient.demasquage.motif-invalide`, `…motif-requis`) ; le message du champ existe pourtant dans `fr-CA.json` (« Le motif doit compter de 5 à 500 caractères. ») et la zone de saisie n'est pas marquée `aria-invalid`. | Le test exige l'annonce du refus et l'absence de valeur ; il exigera le texte du champ une fois l'écart corrigé. |
-| D-02 | EF-004, RFC 9457 | `GET /api/v1/parcours/sejours` et `/parcours/readmissions` sans `installationId` répondent `400 commun.http.400` sans liste `erreurs` (champ non nommé), contrairement aux autres paramètres de ces routes. | Cas non automatisé (le défaut serait figé dans le jeu). |
+| D-01 | EF-026, WCAG 3.3.1 / 3.3.3 | La modale de démasquage n'affiche que le message générique « Certaines valeurs sont invalides. » quand le serveur refuse le motif (`patient.demasquage.motif-invalide`, `…motif-requis`) ; le message du champ existe pourtant dans `fr-CA.json` (« Le motif doit compter de 5 à 500 caractères. ») et la zone de saisie n'est pas marquée `aria-invalid`. | **Corrigé le 26 novembre 2026.** |
+| D-02 | EF-004, RFC 9457 | `GET /api/v1/parcours/sejours` et `/parcours/readmissions` sans `installationId` répondent `400 commun.http.400` sans liste `erreurs` (champ non nommé), contrairement aux autres paramètres de ces routes. | **Corrigé le 26 novembre 2026.** |
 
 ## Exécution
 

@@ -110,11 +110,8 @@ test.describe("EF-023 à EF-027 — fiche patient : refus et limites", () => {
     await verifierConformite(page);
   });
 
-  /*
-   * Écart D-01 (rapport du 26 novembre 2026) : la modale annonce le refus par le message générique « Certaines valeurs sont
-   * invalides. » au lieu du message du champ « motif » ; le test exige l'annonce et l'absence de valeur, pas encore le texte du champ.
-   */
-  test("EF-026 — un motif trop court est refusé dans la modale, sans valeur affichée", async ({ page, request }) => {
+  /* Écart D-01 corrigé le 26 novembre 2026 : le refus est annoncé et le champ « motif » porte son message (WCAG 3.3.1). */
+  test("EF-026 — un motif trop court est refusé sur son champ dans la modale, sans valeur affichée", async ({ page, request }) => {
     // Arrange
     const patient = await creerPatient(request, proprietaire, EF023.patient);
     const libelle = EF023.patient.identifiants[0]?.libelle ?? "";
@@ -128,6 +125,8 @@ test.describe("EF-023 à EF-027 — fiche patient : refus et limites", () => {
 
     // Assert
     await expect(modale.getByRole("alert")).toBeVisible();
+    await expect(modale.getByLabel("Motif de la consultation")).toHaveAttribute("aria-invalid", "true");
+    await expect(modale.getByLabel("Motif de la consultation")).toHaveAccessibleDescription(EF023.ecran.messageMotif);
     await expect(modale.locator("output")).toHaveCount(0);
     await verifierConformite(page);
   });

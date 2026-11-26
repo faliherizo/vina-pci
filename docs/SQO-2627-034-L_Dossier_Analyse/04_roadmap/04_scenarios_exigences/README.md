@@ -52,7 +52,7 @@ Les cas d'essai E2E de chaque exigence fonctionnelle (nominal, limites, refus) s
 ajoutent 81 cas : validation par champ (400), refus de droit (403), donnée de l'organisation voisine ou inexistante (404), unicité (409),
 limites de date, de période et de pagination, et quatre états d'erreur à l'écran contrôlés par axe-core. **81 tests verts** à 1 280 px
 contre la pile conteneurisée (états d'erreur aussi verts à 390 px) ; suite complète à la cadence de nuit. Deux écarts applicatifs
-consignés : D-01 (modale de démasquage, message du champ absent) et D-02 (paramètre `installationId` manquant non nommé).
+consignés puis corrigés le même jour : D-01 (modale de démasquage, message du champ absent) et D-02 (paramètre `installationId` manquant non nommé).
 
 ## Complément du 22 novembre 2026 — E2E par exigence
 

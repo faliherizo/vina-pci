@@ -181,6 +181,7 @@
   },
   "ecran": {
     "introuvable": "Ce patient est introuvable.",
-    "motifCourt": "abcd"
+    "motifCourt": "abcd",
+    "messageMotif": "Le motif doit compter de 5 à 500 caractères."
   }
 }
