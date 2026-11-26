@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1108" y="8" width="140" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1150" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ADMINISTRATION</text>
+<rect x="12" y="114" width="232" height="30" rx="6" fill="#24476e" stroke="#24476e"/>
+<text x="28" y="134" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Accès et rôles</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Administration › Accès et rôles</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Accès et rôles</text>
+<text x="288" y="180" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Fin de session</text>
+<text x="288" y="204" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Une session sans activité se ferme après ce délai, quel que soit le mode de connexion.</text>
+<text x="288" y="240" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Délai d'inactivité (minutes)</text>
+<text x="288" y="258" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">De 5 à 480 minutes ; 30 par défaut.</text>
+<rect x="288" y="268" width="200" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="300" y="293" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">45</text>
+<rect x="288" y="324" width="200" height="44" rx="6" fill="#ffffff" stroke="#24476e"/>
+<text x="306" y="351" fill="#24476e" font-size="14" font-family="Arial" font-weight="700">Enregistrer le délai</text>
+<rect x="288" y="384" width="520" height="36" rx="6" fill="#e8f1fb" stroke="#24476e"/>
+<text x="300" y="407" fill="#10243a" font-size="13" font-family="Arial" font-weight="400">Délai enregistré. Il s'applique aux sessions ouvertes.</text>
+</svg>

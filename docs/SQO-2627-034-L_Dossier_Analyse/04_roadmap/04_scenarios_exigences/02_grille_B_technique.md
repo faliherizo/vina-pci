@@ -92,7 +92,7 @@
 |---|---|---|---|---|
 | B.8.1 | Single Sign-On (souhaitable) | Authentification OIDC fédérée. | INT ; E2E `st14-authentification` | ✅ |
 | B.8.2 | Restriction des droits selon le profil | Chaque profil n'accède qu'à ce que son rôle permet (403 sinon). | BDD `07-droits-securite` « Droits par profil » ; E2E `ef014-droits` | ✅ |
-| B.8.3 | Fin de session après inactivité paramétrable | Session expirée → reconnexion exigée. | E2E `st14-authentification` ; 📄 fournisseur d'identité | ◐ |
+| B.8.3 | Fin de session après inactivité paramétrable | Délai du tenant (5 à 480 min) et du fournisseur, le plus court appliqué. | INT `ParametresSessionControllerTest` ; client `SectionSession`, `PageRetourOrganisation` ; E2E `st14-authentification` | ✅ ST-25 (hypothèses H-1 à H-4) |
 | B.8.4 | Réseau RITM pour le soutien | Engagement. | 🤝 | 📄 |
 | B.8.5 | LDAP / Active Directory | Annuaire fédéré par le fournisseur d'identité. | INT ; 📄 ADR | ◐ |
 | B.8.6 | Prévenir les essais répétitifs de mots de passe | Démasquages répétés au-delà du seuil → événement de sécurité ; verrouillage côté fournisseur d'identité. | BDD `07-droits-securite` « Événements de sécurité » ; E2E `st12a-securite` | ✅ |

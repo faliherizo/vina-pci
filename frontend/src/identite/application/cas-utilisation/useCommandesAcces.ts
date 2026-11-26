@@ -54,3 +54,9 @@ export function useInviter(utilisateur: string): UseMutationResult<Invitation, E
   const gateway = useAccesGateway();
   return useMutation({ mutationFn: () => gateway.inviter(utilisateur) });
 }
+
+/** Définit le délai d'inactivité du tenant ; les sessions ouvertes l'appliquent à la relecture suivante. */
+export function useDefinirDelaiInactivite(): UseMutationResult<void, Error, number | null> {
+  const gateway = useAccesGateway();
+  return useMutation({ mutationFn: (minutes: number | null) => gateway.definirDelaiInactivite(minutes), onSuccess: useInvalidation() });
+}

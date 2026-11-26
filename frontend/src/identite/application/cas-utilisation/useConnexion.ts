@@ -52,3 +52,13 @@ export function useOrganisationsListees(): UseQueryResult<readonly OrganisationL
   const gateway = useConnexionGateway();
   return useQuery({ queryKey: clesIdentite.organisations(), queryFn: () => gateway.organisations() });
 }
+
+/** Délai d'inactivité du tenant en millisecondes (B.8.3, ST-25) ; lu pour une session de tenant seulement. */
+export function useDelaiInactiviteTenant(): number | null {
+  const gateway = useConnexionGateway();
+  const session = useSession();
+  const estTenant = session.estOuverte() && session.portee() === "locataire";
+  const lecture = useQuery({ queryKey: clesIdentite.delaiInactivite(session.locataire()), enabled: estTenant, retry: false,
+    queryFn: () => gateway.delaiInactivite() });
+  return estTenant && lecture.data !== undefined ? lecture.data * 60_000 : null;
+}

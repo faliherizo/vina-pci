@@ -44,6 +44,10 @@ export class ConnexionGatewayHttp implements ConnexionGateway {
     return (await this.http.lire<{ readonly estRattache: boolean }>(`${CONNEXION}/compte`)).estRattache;
   }
 
+  async delaiInactivite(): Promise<number> {
+    return (await this.http.lire<{ readonly inactiviteMinutes: number }>(`${CONNEXION}/session`)).inactiviteMinutes;
+  }
+
   async accepterInvitation(code: string): Promise<void> {
     await this.http.envoyer<unknown>(`${CONNEXION}/invitation`, { code });
   }

@@ -119,3 +119,19 @@ CREATE POLICY isolation_locataire ON identite.invitation
 GRANT SELECT, INSERT, DELETE ON identite.identite_externe, identite.invitation TO ${role_application};
 --rollback DROP TABLE identite.invitation;
 --rollback DROP TABLE identite.identite_externe;
+
+--changeset pci:identite:004-parametres-session
+-- ST-25 (B.8.3) : délai d'inactivité du tenant, en minutes ; absent = 30 minutes (H-1).
+CREATE TABLE identite.parametres_session (
+    locataire_id       UUID    NOT NULL,
+    inactivite_minutes INTEGER NOT NULL,
+    CONSTRAINT parametres_session_pk PRIMARY KEY (locataire_id),
+    CONSTRAINT parametres_session_inactivite_ck CHECK (inactivite_minutes BETWEEN 5 AND 480)
+);
+ALTER TABLE identite.parametres_session ENABLE ROW LEVEL SECURITY;
+ALTER TABLE identite.parametres_session FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON identite.parametres_session
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE ON identite.parametres_session TO ${role_application};
+--rollback DROP TABLE identite.parametres_session;

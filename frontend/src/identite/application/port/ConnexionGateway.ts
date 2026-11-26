@@ -16,4 +16,6 @@ export interface ConnexionGateway {
   estRattachee(): Promise<boolean>;
   /** Rattache l'identité connectée au compte désigné par ce code d'invitation (CA-8). */
   accepterInvitation(code: string): Promise<void>;
+  /** Délai d'inactivité du tenant de la session, en minutes (B.8.3, ST-25). */
+  delaiInactivite(): Promise<number>;
 }

@@ -505,6 +505,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-75 Choix de l'organisation (`/connexion`, public) : liste déroulante des seules organisations rendues visibles par l'éditeur, « Continuer » mène au lien direct `?organisation=<code>` puis au fournisseur d'identité ; aucune organisation visible : la liste n'apparaît pas | `svg/UI-75_choix_organisation.svg` | EFT-002, EFT-008 | `ChoixOrganisation` |
 
+## Écran UI-77 — fin de session après inactivité (ST-25, 25 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-77 Fin de session (section de `/administration/acces`, `identite.administrer`) : délai d'inactivité du tenant en minutes (5 à 480), enregistrement confirmé, refus expliqué sur le champ | `svg/UI-77_fin_de_session.svg` | B.8.3 | `SectionSession` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
