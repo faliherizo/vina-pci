@@ -30,7 +30,9 @@ export class ConnexionMemoire implements ConnexionGateway {
       ? { sub: profil, portee: "plateforme", permissions: ["plateforme.locataires.lire"] } : { sub: profil, locataire: "tenant-a" }));
   }
 
+  /** Le code « panne » simule une API indisponible. */
   organisation(code: string): Promise<OrganisationConnexion | null> {
+    if (code === "panne") return Promise.reject(new ErreurApi(500, "commun.erreur-interne", []));
     return Promise.resolve(this.organisations.find((organisation) => organisation.code === code) ?? null);
   }
 

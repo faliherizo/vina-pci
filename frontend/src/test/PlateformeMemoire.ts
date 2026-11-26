@@ -101,7 +101,10 @@ export class PlateformeMemoire implements PlateformeGateway {
 
   readonly fournisseurs = new Map<string, FournisseurIdentiteTenant>();
 
+  estFournisseurRefuse = false;
+
   fournisseurIdentite(id: string): Promise<FournisseurIdentiteTenant | null> {
+    if (this.estFournisseurRefuse) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
     return Promise.resolve(this.fournisseurs.get(id) ?? null);
   }
 

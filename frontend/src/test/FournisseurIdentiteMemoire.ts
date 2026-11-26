@@ -12,6 +12,8 @@ export class FournisseurIdentiteMemoire implements FournisseurIdentite {
   readonly demandes: string[] = [];
   readonly cibles: (CibleConnexion | undefined)[] = [];
   oublis = 0;
+  /** Le fournisseur ne répond pas : sa configuration publique est illisible. */
+  estAdresseRefusee = false;
 
   estDisponible(): Promise<boolean> {
     return Promise.resolve(this.disponible);
@@ -20,6 +22,7 @@ export class FournisseurIdentiteMemoire implements FournisseurIdentite {
   adresseConnexion(retour: string, organisation?: CibleConnexion): Promise<string> {
     this.demandes.push(retour);
     this.cibles.push(organisation);
+    if (this.estAdresseRefusee) return Promise.reject(new Error("fournisseur injoignable"));
     return Promise.resolve(`/oidc/connexion?retour=${encodeURIComponent(retour)}`);
   }
 

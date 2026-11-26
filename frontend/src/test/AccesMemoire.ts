@@ -13,6 +13,8 @@ export class AccesMemoire implements AccesGateway {
   readonly attributions = new Map<string, Attribution[]>();
   readonly identites = new Map<string, IdentiteExterne[]>();
   invitations = 0;
+  /** Lecture, détachement et invitation refusés (403), comme sans identite.administrer. */
+  estIdentitesRefusees = false;
   private compteur = 0;
 
   constructor(roles: readonly Role[] = [], utilisateurs: readonly Utilisateur[] = [],
@@ -91,6 +93,7 @@ export class AccesMemoire implements AccesGateway {
   }
 
   listerIdentites(utilisateur: string): Promise<readonly IdentiteExterne[]> {
+    if (this.estIdentitesRefusees) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
     return Promise.resolve([...(this.identites.get(utilisateur) ?? [])]);
   }
 
@@ -109,11 +112,13 @@ export class AccesMemoire implements AccesGateway {
   }
 
   detacherIdentite(utilisateur: string, identite: string): Promise<void> {
+    if (this.estIdentitesRefusees) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
     this.identites.set(utilisateur, (this.identites.get(utilisateur) ?? []).filter((existante) => existante.id !== identite));
     return Promise.resolve();
   }
 
   inviter(): Promise<Invitation> {
+    if (this.estIdentitesRefusees) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
     this.invitations += 1;
     return Promise.resolve({ code: `code-${String(this.invitations)}`, expireLe: "2026-11-28T17:00:00Z" });
   }
