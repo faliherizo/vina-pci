@@ -26,4 +26,4 @@ En tant qu'exploitant de la plateforme, je veux des règles d'alerte prêtes à 
 
 ## Livré
 `docs/exploitation/alertes-prometheus.yml`, `docs/exploitation/surveillance-preventive.md`, `AlertesPrometheusTest` (3 tests).
-Constat en cours de route : écart E-19 (refus de paramètres hors RFC 9457, compté 5xx), consigné et suivi par un essai de pénétration.
+Constat en cours de route : écart E-19 (refus de paramètres hors RFC 9457, compté 5xx), consigné et suivi par un essai de pénétration, puis corrigé le même jour (branche `fix/e19-erreurs-conteneur`).
