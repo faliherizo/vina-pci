@@ -4,11 +4,12 @@ import type { Utilisateur } from "../../domaine/modele/Acces";
 interface Proprietes {
   readonly utilisateurs: readonly Utilisateur[];
   readonly onAcces: (utilisateur: Utilisateur) => void;
+  readonly onIdentites: (utilisateur: Utilisateur) => void;
   readonly onChangerEtat: (utilisateur: Utilisateur) => void;
 }
 
 /** Utilisateurs du tenant ; chaque action nomme l'utilisateur visé. */
-export function TableauUtilisateurs({ utilisateurs, onAcces, onChangerEtat }: Proprietes) {
+export function TableauUtilisateurs({ utilisateurs, onAcces, onIdentites, onChangerEtat }: Proprietes) {
   const { t } = useTranslation();
   return (
     <table>
@@ -28,6 +29,9 @@ export function TableauUtilisateurs({ utilisateurs, onAcces, onChangerEtat }: Pr
               <div className="actions">
                 <button type="button" onClick={() => onAcces(utilisateur)}>
                   {t("identite.utilisateurs.action.acces", { nom: utilisateur.nomAffiche })}
+                </button>
+                <button type="button" onClick={() => onIdentites(utilisateur)}>
+                  {t("identite.utilisateurs.action.identites", { nom: utilisateur.nomAffiche })}
                 </button>
                 <button type="button" onClick={() => onChangerEtat(utilisateur)}>
                   {t(utilisateur.estActif ? "identite.utilisateurs.action.desactiver" : "identite.utilisateurs.action.reactiver",

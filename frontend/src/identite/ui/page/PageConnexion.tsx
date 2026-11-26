@@ -5,11 +5,22 @@ import { useSessionObservee } from "../../../commun/application/cas-utilisation/
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import { retourApresConnexion } from "../../../commun/domaine/regle/cheminConnexion";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { useOuvrirSession, useProfilsConnexion } from "../../application/cas-utilisation/useConnexion";
+import { useOrganisationConnexion, useOuvrirSession, useProfilsConnexion } from "../../application/cas-utilisation/useConnexion";
+
+/** Fournisseur de l'organisation du lien direct (MT-12 a), sinon celui de démonstration. */
+function ChoixOrganisation({ code, retour }: { readonly code: string | null; readonly retour: string }) {
+  const { t } = useTranslation();
+  const organisation = useOrganisationConnexion(code);
+  if (code === null) return <ConnexionOrganisation retour={retour} />;
+  if (organisation.isError) return <AlerteErreur erreur={organisation.error} />;
+  if (organisation.data === null) return <p role="alert">{t("connexion.organisation.introuvable")}</p>;
+  return organisation.data === undefined ? null : <ConnexionOrganisation retour={retour} organisation={organisation.data} />;
+}
 
 /**
- * Connexion (MT-02 ter, UI-53) : motif de la fermeture précédente, puis un bouton par profil de démonstration (ADR 0018). Sans
- * émetteur de démonstration, la connexion passe par le fournisseur d'identité de l'organisation (MT-02). Une fois la session
+ * Connexion (MT-02 ter, UI-53) : motif de la fermeture précédente, puis un bouton par profil de démonstration (ADR 0018). Par le lien
+ * direct d'une organisation (`?organisation=<code>`, MT-12 a), la connexion passe par le fournisseur d'identité que l'éditeur lui a
+ * inscrit ; un code inconnu reçoit la même réponse qu'une organisation suspendue. Une fois la session
  * ouverte, retour à la page demandée.
  */
 export function PageConnexion() {
@@ -18,6 +29,7 @@ export function PageConnexion() {
   const session = useSessionObservee();
   const profils = useProfilsConnexion();
   const ouverture = useOuvrirSession();
+
   if (ouverture.isSuccess && session.estOuverte()) return <Navigate to={retourApresConnexion(parametres.get("retour"))} replace />;
   const motif = parametres.get("motif");
   return (
@@ -27,7 +39,7 @@ export function PageConnexion() {
         <h1>{t("connexion.titre")}</h1>
         {motif === "expiree" && <p role="status" className="avis">{t("connexion.expiree")}</p>}
         {motif === "deconnexion" && <p role="status" className="avis">{t("connexion.deconnectee")}</p>}
-        <ConnexionOrganisation retour={parametres.get("retour") ?? "/"} />
+        <ChoixOrganisation code={parametres.get("organisation")} retour={parametres.get("retour") ?? "/"} />
         {profils.isPending && <p role="status">{t("commun.chargement")}</p>}
         {profils.isError && <p>{t("connexion.fournisseur")}</p>}
         {ouverture.isError && <AlerteErreur erreur={ouverture.error} />}

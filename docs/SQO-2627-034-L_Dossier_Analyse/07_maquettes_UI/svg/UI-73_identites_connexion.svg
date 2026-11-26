@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1108" y="8" width="140" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1150" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ADMINISTRATION</text>
+<rect x="12" y="114" width="232" height="30" rx="6" fill="#24476e" stroke="#24476e"/>
+<rect x="12" y="114" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="134" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Accès et rôles</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Administration › Accès et rôles</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Accès et rôles</text>
+<rect x="256" y="60" width="1184" height="840" fill="#000000" opacity="0.35"/>
+<rect x="380" y="110" width="700" height="720" rx="8" fill="#ffffff" stroke="#10243a"/>
+<text x="404" y="150" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Identités de connexion — Jeanne Tremblay</text>
+<text x="404" y="178" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Une identité est l'identifiant immuable de la personne chez le fournisseur de votre organisation (Entra ID : « oid »).</text>
+<text x="404" y="196" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Jamais son courriel.</text>
+<text x="404" y="232" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Identités rattachées</text>
+<text x="420" y="262" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">• 3f2a9c1e-…-77d0</text>
+<rect x="640" y="242" width="240" height="32" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="656" y="263" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400">Détacher 3f2a9c1e-…-77d0</text>
+<text x="404" y="306" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Identifiant externe</text>
+<text x="404" y="324" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Copié du répertoire de l'organisation (Entra ID : identifiant d'objet).</text>
+<rect x="404" y="332" width="560" height="36" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="414" y="355" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="400"></text>
+<rect x="404" y="380" width="200" height="44" rx="6" fill="#ffffff" stroke="#24476e"/>
+<text x="422" y="407" fill="#24476e" font-size="14" font-family="Arial" font-weight="700">Rattacher l'identité</text>
+<text x="404" y="470" fill="#10243a" font-size="16" font-family="Arial" font-weight="700">Invitation</text>
+<text x="404" y="494" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">La personne se connecte avec le compte de son organisation, puis saisit ce code.</text>
+<rect x="404" y="508" width="620" height="44" rx="6" fill="#e8f1fb" stroke="#24476e"/>
+<text x="416" y="535" fill="#10243a" font-size="12" font-family="Arial" font-weight="700">Code à transmettre : Xk3…9Qa (valable jusqu'au 2026-11-28 17 h). Il ne sera plus affiché.</text>
+<rect x="404" y="568" width="220" height="44" rx="6" fill="#ffffff" stroke="#24476e"/>
+<text x="422" y="595" fill="#24476e" font-size="14" font-family="Arial" font-weight="700">Émettre une invitation</text>
+<rect x="940" y="770" width="120" height="44" rx="6" fill="#ffffff" stroke="#24476e"/>
+<text x="974" y="797" fill="#24476e" font-size="14" font-family="Arial" font-weight="700">Fermer</text>
+</svg>

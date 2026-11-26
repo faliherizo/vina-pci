@@ -1,7 +1,7 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { AccesGateway } from "../../application/port/AccesGateway";
 import type {
-  Attribution, InstallationPortee, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role,
 } from "../../domaine/modele/Acces";
 import type { AttributionDto, IdentifiantCreeDto, PageUtilisateursDto } from "../dto/AccesDto";
 import { versAttribution, versDemandeAttribution } from "../mappeur/mappeurAcces";
@@ -47,6 +47,22 @@ export class AccesGatewayHttp implements AccesGateway {
 
   async attribuer(id: string, nouvelle: NouvelleAttribution): Promise<string> {
     return (await this.http.envoyer<IdentifiantCreeDto>(`${utilisateur(id)}/attributions`, versDemandeAttribution(nouvelle))).id;
+  }
+
+  listerIdentites(id: string): Promise<readonly IdentiteExterne[]> {
+    return this.http.lire<readonly IdentiteExterne[]>(`${utilisateur(id)}/identites`);
+  }
+
+  async rattacherIdentite(id: string, sujetExterne: string): Promise<string> {
+    return (await this.http.envoyer<IdentifiantCreeDto>(`${utilisateur(id)}/identites`, { sujetExterne })).id;
+  }
+
+  async detacherIdentite(id: string, identite: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${utilisateur(id)}/identites/${encodeURIComponent(identite)}/retrait`, {});
+  }
+
+  inviter(id: string): Promise<Invitation> {
+    return this.http.envoyer<Invitation>(`${utilisateur(id)}/invitation`, {});
   }
 
   async retirerAttribution(id: string, attribution: string): Promise<void> {

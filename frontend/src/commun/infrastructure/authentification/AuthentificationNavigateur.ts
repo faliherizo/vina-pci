@@ -4,6 +4,7 @@ import type { Session } from "../../application/port/Session";
 
 interface Revendications {
   readonly locataire?: string;
+  readonly iss?: string;
   readonly portee?: string;
   readonly permissions?: readonly string[];
   readonly exp?: number;
@@ -37,8 +38,13 @@ export class AuthentificationNavigateur implements Session, CycleSession {
     return this.stockage.getItem(CLE_JETON) ?? this.jetonInitial;
   }
 
+  /**
+   * Tenant de la session, préfixe des clés de cache. Le jeton du fournisseur d'une organisation (MT-12 a) n'en porte pas : son émetteur,
+   * propre à l'organisation (ADR 0036), en tient lieu.
+   */
   locataire(): string {
-    return this.revendications().locataire ?? "";
+    const revendications = this.revendications();
+    return revendications.locataire ?? revendications.iss ?? "";
   }
 
   portee(): PorteeSession {

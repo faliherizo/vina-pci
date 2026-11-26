@@ -492,6 +492,13 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-72 Alertes de complication (`/administration/alertes-complication`, `evenement.administrer`) : cases à cocher des formulaires publiés (code — libellé), enregistrées ensemble ; états « aucun formulaire publié », confirmation et refus expliqué. Les destinataires se désignent en UI-46, type « Complication saisie » | `svg/UI-72_alertes_complication.svg` | A.4.12, A.1.2.7 | `PageAlertesComplication`, `FormulairesAlerte` |
 
+## Écrans UI-73 et UI-74 — connexion par le fournisseur de chaque tenant (MT-12 a, 25 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-73 Identités de connexion (modale de `/administration/acces`, `identite.administrer`) : identités rattachées et détachement, rattachement par l'identifiant immuable (jamais le courriel), invitation à usage unique dont le code n'est affiché qu'une fois | `svg/UI-73_identites_connexion.svg` | EFT-002, EFT-006 | `ModaleIdentites` |
+| UI-74 Fournisseur d'identité du tenant (section et modale de `/plateforme/locataires/{id}`, `plateforme.locataires.*`) : émetteur, clés, client public, audience, étendue, revendication du sujet (`oid`, `sub`), actif ; aucun secret. La page Connexion par lien direct (`/connexion?organisation=<code>`) et l'écran « Aucun compte dans l'application » (retour du fournisseur) complètent UI-53 | `svg/UI-74_fournisseur_identite.svg` | EFT-002, EFT-008 | `SectionFournisseurIdentite`, `ModaleFournisseurIdentite`, `CompteNonRattache` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,

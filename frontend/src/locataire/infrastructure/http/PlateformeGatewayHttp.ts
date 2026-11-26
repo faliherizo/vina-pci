@@ -2,7 +2,7 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { PlateformeGateway } from "../../application/port/PlateformeGateway";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
-import type { Abonnement, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
+import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
   NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../../domaine/modele/Locataire";
 
 const LOCATAIRES = "/api/v1/plateforme/locataires";
@@ -60,6 +60,14 @@ export class PlateformeGatewayHttp implements PlateformeGateway {
 
   async definirModules(id: string, inactifs: readonly string[]): Promise<void> {
     await this.http.envoyer<unknown>(`${chemin(id)}/modules`, { inactifs });
+  }
+
+  async fournisseurIdentite(id: string): Promise<FournisseurIdentiteTenant | null> {
+    return (await this.http.lire<{ readonly fournisseur: FournisseurIdentiteTenant | null }>(`${chemin(id)}/fournisseur-identite`)).fournisseur;
+  }
+
+  async definirFournisseurIdentite(id: string, fournisseur: FournisseurIdentiteTenant): Promise<void> {
+    await this.http.envoyer<unknown>(`${chemin(id)}/fournisseur-identite`, fournisseur);
   }
 
   modulesPlateforme(): Promise<readonly ModulePlateforme[]> {

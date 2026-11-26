@@ -1,8 +1,10 @@
 # Se connecter à l'application en local
 
-La connexion par le fournisseur d'identité de chaque organisation (OIDC, MT-02) n'est pas encore branchée. En local, on se connecte
-par la page **Connexion**, en choisissant un **utilisateur de démonstration**
-([ADR 0018](adr/0018-connexion-de-demonstration-en-profil-local.md)). Toutes les données sont fictives.
+En local, on se connecte par la page **Connexion**, en choisissant un **utilisateur de démonstration**
+([ADR 0018](adr/0018-connexion-de-demonstration-en-profil-local.md)). Deux autres voies existent : le royaume Keycloak fédéré à
+l'annuaire de démonstration (ST-14, [ADR 0026](adr/0026-authentification-par-annuaire-ldap.md)) et, depuis MT-12 a, le fournisseur
+d'identité que l'éditeur inscrit pour chaque organisation ([ADR 0036](adr/0036-fournisseur-identite-par-tenant.md)), essayé en local avec
+le [bac à sable Entra ID](../docker/entra-bac-a-sable/README.md) (section ci-dessous). Toutes les données sont fictives.
 
 ## Démarrer et ouvrir l'application
 
@@ -66,3 +68,16 @@ les tests de bout en bout locaux) ; sans cette variable, on passe par la page Co
 
 > **Jamais hors du poste.** En profil `local`, quiconque atteint l'API peut ouvrir une session de démonstration : la pile locale ne
 > doit pas être exposée sur un réseau. Hors des profils `local` et `test`, ces routes n'existent pas (refus par défaut).
+
+## Connexion par le fournisseur d'une organisation (MT-12 a, bac à sable Entra ID)
+
+1. `docker compose --profile entra up -d entra-bac-a-sable` (simulateur sur <http://localhost:8096>).
+2. Console de la plateforme (profil « Opérateur de la plateforme ») → fiche du tenant → **Définir le fournisseur d'identité** :
+   émetteur `http://localhost:8096/11111111-aaaa-4aaa-8aaa-000000000001/v2.0`, clés
+   `http://entra-bac-a-sable:8080/11111111-aaaa-4aaa-8aaa-000000000001/discovery/v2.0/keys`, client, audience et étendue du répertoire
+   (fichier `docker/entra-bac-a-sable/repertoires.json`), revendication `oid`. Le réseau interne n'est admis qu'en profil local.
+3. Accès et rôles du tenant → **Identités** d'un utilisateur → rattacher son `oid`, ou émettre une invitation.
+4. Ouvrir `/connexion?organisation=<code du tenant>` et choisir le compte dans le simulateur.
+
+Une personne authentifiée sans compte rattaché voit « Aucun compte dans l'application » et n'a accès à rien ; elle peut saisir un code
+d'invitation. Le simulateur ne remplace pas une recette dans un vrai répertoire Entra ID.

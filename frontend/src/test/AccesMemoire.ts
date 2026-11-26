@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { AccesGateway } from "../identite/application/port/AccesGateway";
 import type {
-  Attribution, InstallationPortee, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role, Utilisateur,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role, Utilisateur,
 } from "../identite/domaine/modele/Acces";
 
 const PERMISSIONS = ["organisation.lire", "patient.identifiant.demasquer", "patient.lire"];
@@ -11,6 +11,10 @@ export class AccesMemoire implements AccesGateway {
   readonly roles: Role[];
   readonly utilisateurs: Utilisateur[];
   readonly attributions = new Map<string, Attribution[]>();
+  readonly identites = new Map<string, IdentiteExterne[]>();
+  invitations = 0;
+  /** Lecture, détachement et invitation refusés (403), comme sans identite.administrer. */
+  estIdentitesRefusees = false;
   private compteur = 0;
 
   constructor(roles: readonly Role[] = [], utilisateurs: readonly Utilisateur[] = [],
@@ -86,6 +90,37 @@ export class AccesMemoire implements AccesGateway {
   retirerAttribution(utilisateur: string, attribution: string): Promise<void> {
     this.attributions.set(utilisateur, (this.attributions.get(utilisateur) ?? []).filter((existante) => existante.id !== attribution));
     return Promise.resolve();
+  }
+
+  listerIdentites(utilisateur: string): Promise<readonly IdentiteExterne[]> {
+    if (this.estIdentitesRefusees) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    return Promise.resolve([...(this.identites.get(utilisateur) ?? [])]);
+  }
+
+  /** Même règle que l'API : identifiant sans espace, une seule fois par tenant. */
+  rattacherIdentite(utilisateur: string, sujetExterne: string): Promise<string> {
+    return this.executer(() => {
+      const deja = [...this.identites.values()].flat().some((identite) => identite.sujetExterne === sujetExterne);
+      if (!/^[!-~]{1,200}$/.test(sujetExterne)) {
+        throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "sujetExterne", code: "identite.externe.sujet-invalide" }]);
+      }
+      if (deja) throw new ErreurApi(409, "identite.externe.deja-rattachee", []);
+      const id = this.nouvelId();
+      this.identites.set(utilisateur, [...(this.identites.get(utilisateur) ?? []), { id, emetteur: "https://idp.exemple.ca/a", sujetExterne }]);
+      return id;
+    });
+  }
+
+  detacherIdentite(utilisateur: string, identite: string): Promise<void> {
+    if (this.estIdentitesRefusees) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    this.identites.set(utilisateur, (this.identites.get(utilisateur) ?? []).filter((existante) => existante.id !== identite));
+    return Promise.resolve();
+  }
+
+  inviter(): Promise<Invitation> {
+    if (this.estIdentitesRefusees) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    this.invitations += 1;
+    return Promise.resolve({ code: `code-${String(this.invitations)}`, expireLe: "2026-11-28T17:00:00Z" });
   }
 
   listerInstallations(): Promise<readonly InstallationPortee[]> {

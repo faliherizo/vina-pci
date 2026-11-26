@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { base64Url, CLE_DEMANDE, CLE_INACTIVITE, CLE_RENOUVELLEMENT, FournisseurIdentiteHttp } from "./FournisseurIdentiteHttp";
+import { base64Url, CLE_CIBLE, CLE_DEMANDE, nonceDuJeton, CLE_INACTIVITE, CLE_RENOUVELLEMENT, FournisseurIdentiteHttp } from "./FournisseurIdentiteHttp";
 
 const ORIGINE = "http://localhost:5182";
 const ROYAUME = `${ORIGINE}/oidc/realms/pci-demo`;
 const CONFIGURATION = { authorization_endpoint: `${ROYAUME}/protocol/openid-connect/auth`,
   token_endpoint: `${ROYAUME}/protocol/openid-connect/token` };
+
+const ENTRA = { emetteur: "https://login.exemple.test/a/v2.0/", client: "client-a", etendue: "api://a/acces_application" };
+
+function configuration(url: string) {
+  return url.startsWith(ENTRA.emetteur) ? { authorization_endpoint: "https://login.exemple.test/a/authorize",
+    token_endpoint: "https://login.exemple.test/a/token" } : CONFIGURATION;
+}
+
+function idToken(nonce: string): string {
+  return `e.${btoa(JSON.stringify({ nonce })).replace(/=+$/, "")}.s`;
+}
 
 class StockageMemoire {
   readonly valeurs = new Map<string, string>();
@@ -19,7 +30,7 @@ function fournisseur(reponseJeton: { readonly status: number; readonly corps: un
   const appels: { url: string; corps: string }[] = [];
   const transport = (url: string, options?: RequestInit) => {
     appels.push({ url, corps: options?.body instanceof URLSearchParams ? options.body.toString() : "" });
-    const corps = url.endsWith("openid-configuration") ? CONFIGURATION : reponseJeton.corps;
+    const corps = url.endsWith("openid-configuration") ? configuration(url) : reponseJeton.corps;
     const status = url.endsWith("openid-configuration") ? 200 : reponseJeton.status;
     return Promise.resolve(new Response(JSON.stringify(corps), { status }));
   };
@@ -160,4 +171,67 @@ describe("FournisseurIdentiteHttp", () => {
     expect(session.retour).toBe("/");
   });
 
+
+  it("demande l'étendue de l'API et un nonce au fournisseur de l'organisation (MT-12 a)", async () => {
+    // Arrange
+    const { oidc, appels, stockage } = fournisseur();
+
+    // Act
+    const adresse = new URL(await oidc.adresseConnexion("/", ENTRA));
+
+    // Assert
+    expect(appels[0]?.url).toBe("https://login.exemple.test/a/v2.0/.well-known/openid-configuration");
+    expect(adresse.origin + adresse.pathname).toBe("https://login.exemple.test/a/authorize");
+    expect(adresse.searchParams.get("scope")).toBe("openid api://a/acces_application");
+    expect(adresse.searchParams.get("client_id")).toBe("client-a");
+    expect(adresse.searchParams.get("nonce")).toBe((JSON.parse(stockage.getItem(CLE_DEMANDE) ?? "{}") as { nonce?: string }).nonce);
+    expect(JSON.parse(stockage.getItem(CLE_CIBLE) ?? "{}")).toEqual(ENTRA);
+  });
+
+  it("échange et renouvelle auprès du fournisseur de la connexion en cours", async () => {
+    // Arrange
+    const { oidc, appels } = fournisseur();
+    const etat = new URL(await oidc.adresseConnexion("/", ENTRA)).searchParams.get("state") ?? "";
+    await oidc.echanger("code-1", etat);
+
+    // Act
+    await oidc.renouveler();
+
+    // Assert
+    expect(appels.at(-1)?.url).toBe("https://login.exemple.test/a/token");
+    expect(appels.at(-1)?.corps).toContain("client_id=client-a");
+  });
+
+  it("refuse un id_token dont le nonce n'est pas celui de la demande", async () => {
+    // Arrange
+    const { oidc } = fournisseur({ status: 200, corps: { access_token: "jeton", id_token: idToken("autre") } });
+    const etat = new URL(await oidc.adresseConnexion("/", ENTRA)).searchParams.get("state") ?? "";
+
+    // Act
+    const echange = oidc.echanger("code-1", etat);
+
+    // Assert
+    await expect(echange).rejects.toThrow("Nonce de connexion invalide");
+  });
+
+  it("accepte un id_token portant le nonce de la demande", async () => {
+    // Arrange
+    const { oidc, stockage } = fournisseur({ status: 200, corps: { access_token: "jeton", id_token: idToken(base64Url(new Uint8Array(24).fill(7))) } });
+    const etat = new URL(await oidc.adresseConnexion("/", ENTRA)).searchParams.get("state") ?? "";
+
+    // Act
+    const session = await oidc.echanger("code-1", etat);
+
+    // Assert
+    expect(session.jeton).toBe("jeton");
+    expect(stockage.getItem(CLE_DEMANDE)).toBeNull();
+  });
+
+  it("ne lit aucun nonce sans id_token", () => {
+    // Act
+    const nonce = nonceDuJeton(undefined);
+
+    // Assert
+    expect(nonce).toBeUndefined();
+  });
 });

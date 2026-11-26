@@ -75,6 +75,20 @@ services:
       retries: 30
       start_period: 360s
 
+  # MT-12 (ADR 0036) : simulateur local d'Entra ID (répertoires et comptes fictifs, aucun mot de passe) ; démarré à la demande.
+  entra-bac-a-sable:
+    profiles: ["entra"]
+    image: pci-entra-bac-a-sable:local
+    build: ./docker/entra-bac-a-sable
+    container_name: pci-entra-bac-a-sable
+    environment:
+      ENTRA_HOTES: localhost:8096,127.0.0.1:8080,entra-bac-a-sable:8080
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:8096:8080"
+
   api:
     build:
       context: ./backend
@@ -116,6 +130,8 @@ services:
     environment:
       PCI_API_AMONT: http://api:8091
       PCI_OIDC_AMONT: http://identite-oidc:8080
+      # MT-12 a : bac à sable Entra ID local (profil entra), joint directement par le navigateur.
+      PCI_CSP_CONNEXION: http://localhost:8096 http://entra-bac-a-sable:8080
     ports:
       - "5182:8080"
 
@@ -134,6 +150,8 @@ services:
       PCI_E2E_API: http://api:8091
       PCI_E2E_CLIENT: http://web:8080
       PCI_E2E_MLLP: api:2575
+      PCI_E2E_ENTRA: http://entra-bac-a-sable:8080
+      PCI_E2E_ENTRA_API: http://entra-bac-a-sable:8080
     volumes:
       - ./e2e/rapport:/depot/e2e/rapport
 

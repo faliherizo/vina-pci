@@ -41,6 +41,7 @@ import ef020 from "../donnees/ef020-recherche.json" with { type: "json" };
 import ef027 from "../donnees/ef027-sensibilite.json" with { type: "json" };
 import mt10a from "../donnees/mt10a-modules.json" with { type: "json" };
 import mt10b from "../donnees/mt10b-offres.json" with { type: "json" };
+import mt12a from "../donnees/mt12a-fournisseur.json" with { type: "json" };
 import mt10c from "../donnees/mt10c-facturation.json" with { type: "json" };
 import st10 from "../donnees/st10-migration.json" with { type: "json" };
 import st03bis from "../donnees/st03bis-expositions.json" with { type: "json" };
@@ -695,3 +696,13 @@ export const ST22 = { ...st22, tenant: texte(st22.tenant, "tenant"), patient: st
 
 /** ST-23 (A.4.12) — formulaire désigné et notification préparée à la saisie. */
 export const ST23 = { ...st23, tenant: texte(st23.tenant, "tenant") };
+
+valeursAuGabarit(mt12a.locataire.gabaritCode);
+valeursAuGabarit(mt12a.role.gabaritCode);
+exiger(mt12a.operateur.permissions.every((permission) => permission.startsWith("plateforme.")), "MT-12 a : permissions de plateforme");
+exiger(mt12a.rattachee.oid !== mt12a.sansCompte.oid, "MT-12 a : la personne rattachée et celle sans compte sont distinctes");
+exiger(mt12a.repertoire.etendue.startsWith(`api://${mt12a.repertoire.audience}/`), "MT-12 a : l'étendue désigne l'API dont l'audience est attendue");
+
+/** MT-12 a — fournisseur d'identité du tenant joué par le bac à sable Entra ID ; adresses selon le lieu d'exécution. */
+export const MT12A = { ...mt12a, bacASable: { navigateur: process.env["PCI_E2E_ENTRA"] ?? "http://localhost:8096",
+  api: process.env["PCI_E2E_ENTRA_API"] ?? "http://entra-bac-a-sable:8080" } };

@@ -14,6 +14,10 @@ import { ModaleAbonnement } from "../modale/ModaleAbonnement";
 import { ModaleConfirmation } from "../modale/ModaleConfirmation";
 import { ModaleModules } from "../modale/ModaleModules";
 import { ModaleMotif } from "../modale/ModaleMotif";
+import { SectionFournisseurIdentite } from "../composant/SectionFournisseurIdentite";
+import { ModaleFournisseurIdentite } from "../modale/ModaleFournisseurIdentite";
+import { useFournisseurIdentiteTenant } from "../../application/cas-utilisation/useLecturesPlateforme";
+import { useDefinirFournisseurIdentite } from "../../application/cas-utilisation/useCommandesPlateforme";
 
 type Modale = "suspension" | "reactivation" | "demande" | "approbation" | "modules" | null;
 
@@ -79,9 +83,26 @@ function Abonnement({ id }: { readonly id: string }) {
   );
 }
 
+/** Fournisseur d'identité du tenant et sa modification en modale (MT-12 a, UI-74) ; l'erreur est oubliée à la fermeture. */
+function FournisseurIdentite({ id }: { readonly id: string }) {
+  const fournisseur = useFournisseurIdentiteTenant(id);
+  const definir = useDefinirFournisseurIdentite(id);
+  const [ouverte, setOuverte] = useState(false);
+  const fermer = () => { definir.reset(); setOuverte(false); };
+  return (
+    <>
+      <SectionFournisseurIdentite fournisseur={fournisseur.data} erreur={fournisseur.error} onModifier={() => { setOuverte(true); }} />
+      {ouverte && fournisseur.data !== undefined && (
+        <ModaleFournisseurIdentite fournisseur={fournisseur.data} erreur={definir.error} enCours={definir.isPending} onFermer={fermer}
+          onEnregistrer={(saisi) => { definir.mutate(saisi, { onSuccess: fermer }); }} />
+      )}
+    </>
+  );
+}
+
 /**
  * Fiche d'un tenant (MT-01 bis, UI-50, MT-10 a, UI-54, MT-10 b, UI-56) : profil, suspension ou réactivation, destruction attestée,
- * abonnement, modules.
+ * abonnement, modules, fournisseur d'identité (MT-12 a, UI-74).
  */
 export function PageLocataire() {
   const { t } = useTranslation();
@@ -107,6 +128,7 @@ export function PageLocataire() {
               onDemander={() => { setModale("demande"); }} onApprouver={() => { setModale("approbation"); }} />
           )}
           <Abonnement id={id} />
+          <FournisseurIdentite id={id} />
           <SectionModules modules={modules.data} erreur={modules.error} onModifier={() => { setModale("modules"); }} />
           <Modales locataire={locataire.data} modale={modale} onFermer={() => { setModale(null); }} />
           {modale === "modules" && modules.data !== undefined && (

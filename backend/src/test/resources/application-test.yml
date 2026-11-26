@@ -12,6 +12,8 @@ pci:
   securite:
     jeton:
       secret-developpement: secret-de-test-pci-non-confidentiel-de-32-octets
+    fournisseurs:
+      reseau-interne-admis: true
   chiffrement:
     cle-maitresse: dGVzdC1jbGUtbWFpdHJlc3NlLTMyLW9jdGV0cy0wMDA=
     cle-empreinte: dGVzdC1jbGUtZW1wcmVpbnRlLTMyLW9jdGV0cy0wMDA=

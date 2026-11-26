@@ -57,6 +57,13 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/acces/utilisateurs/{id}/attributions` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/attributions` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
+| `GET /api/v1/acces/utilisateurs/{id}/identites` | L2 | 300 ms | à mesurer (MT-12 a, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/identites` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/identites/{identiteId}/retrait` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/invitation` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
+| `GET /api/v1/connexion/compte` | L1 | 150 ms | à mesurer (MT-12 a, fin de semaine) — au retour du fournisseur d'identité |
+| `POST /api/v1/connexion/invitation` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
+| `GET /api/v1/connexion/organisations/{code}` | L1 | 150 ms | à mesurer (MT-12 a, fin de semaine) — public, débit limité par le client Web |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ (MT-03) |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ (MT-03) |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ (MT-03) |
@@ -202,6 +209,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/transmissions/designation` | E1 | 500 ms | à mesurer (ST-07 a, fin de semaine) |
 | `GET /api/v1/plateforme/locataires/{id}/modules` | L1 | 150 ms | à mesurer (MT-10 a, fin de semaine) |
 | `POST /api/v1/plateforme/locataires/{id}/modules` | E1 | 500 ms | à mesurer (MT-10 a, fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/fournisseur-identite` | L1 | 150 ms | à mesurer (MT-12 a, fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/fournisseur-identite` | E1 | 500 ms | à mesurer (MT-12 a, fin de semaine) |
 | `GET /api/v1/plateforme/offres` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |
 | `POST /api/v1/plateforme/offres` · `POST /api/v1/plateforme/offres/{id}` | E1 | 500 ms | à mesurer (MT-10 b, fin de semaine) |
 | `GET /api/v1/plateforme/modules` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |
