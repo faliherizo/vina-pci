@@ -59,6 +59,11 @@ import st20 from "../donnees/st20-sejours-profil.json" with { type: "json" };
 import st21 from "../donnees/st21-interventions.json" with { type: "json" };
 import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
+import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
+import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
+import ef004 from "../donnees/ef004-parcours-refus.json" with { type: "json" };
+import ef008 from "../donnees/ef008-rapports-refus.json" with { type: "json" };
+import ef012r from "../donnees/ef012-referentiels-refus.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -714,3 +719,74 @@ exiger(mt12a.repertoire.etendue.startsWith(`api://${mt12a.repertoire.audience}/`
 /** MT-12 a — fournisseur d'identité du tenant joué par le bac à sable Entra ID ; adresses selon le lieu d'exécution. */
 export const MT12A = { ...mt12a, bacASable: { navigateur: process.env["PCI_E2E_ENTRA"] ?? "http://localhost:8096",
   api: process.env["PCI_E2E_ENTRA_API"] ?? "http://entra-bac-a-sable:8080" } };
+
+/* ---- Refus et cas limites par exigence fonctionnelle (26 novembre 2026, e2e/scenarios/refus-par-exigence.md) ---- */
+
+/** Demande refusée par le serveur : qui l'envoie (organisation, sujet), quoi (méthode, chemin, corps) et la réponse RFC 9457 attendue. */
+export interface Refus {
+  readonly exigence: string; readonly action: string; readonly organisation: "proprietaire" | "voisine"; readonly sujet: string;
+  readonly methode: "GET" | "POST"; readonly chemin: string; readonly corps?: unknown; readonly statut: number;
+  readonly attendu: Readonly<Record<string, unknown>>;
+}
+
+interface RefusBrut {
+  readonly exigence: string; readonly action: string; readonly organisation: string; readonly sujet: string; readonly methode: string;
+  readonly chemin: string; readonly corps?: unknown; readonly statut: number; readonly attendu: { readonly code?: string;
+    readonly erreurs?: readonly { readonly champ: string; readonly code: string }[] };
+}
+
+const STATUTS_REFUS = [400, 403, 404, 409, 422];
+
+/** Un refus 400 nomme ses champs fautifs ; un 403 est le refus de droit ; un 404 dit l'élément introuvable (jamais « interdit »). */
+function attenduCoherent(refus: RefusBrut): boolean {
+  const code = refus.attendu.code ?? "";
+  if (refus.statut === 400) return (refus.attendu.erreurs?.length ?? 0) > 0 || code === "commun.requete.illisible";
+  if (refus.statut === 403) return code === "commun.securite.acces-refuse";
+  if (refus.statut === 404) return code.endsWith("introuvable");
+  return code.length > 0;
+}
+
+function refusValides(liste: readonly RefusBrut[], jeu: string): readonly Refus[] {
+  exiger(liste.length > 0, `${jeu} : au moins un refus`);
+  exiger(new Set(liste.map((refus) => refus.action)).size === liste.length, `${jeu} : actions en double`);
+  return liste.map((refus): Refus => {
+    const champ = `${jeu} « ${refus.action} »`;
+    exiger(/^EF-0\d{2}$/.test(refus.exigence), `${champ} : exigence EF-0nn`);
+    exiger(["proprietaire", "voisine"].includes(refus.organisation), `${champ} : organisation proprietaire ou voisine`);
+    exiger(["GET", "POST"].includes(refus.methode) && refus.chemin.startsWith("/api/v1/"), `${champ} : GET ou POST vers l'API`);
+    exiger(STATUTS_REFUS.includes(refus.statut) && attenduCoherent(refus), `${champ} : statut et réponse attendue cohérents`);
+    return { ...refus, organisation: refus.organisation as Refus["organisation"], methode: refus.methode as Refus["methode"],
+      sujet: texte(refus.sujet, `${champ}.sujet`) };
+  });
+}
+
+/** Organisation propriétaire des données et organisation voisine (isolation) d'un jeu de refus. */
+function organisations(jeu: { readonly tenant: string; readonly tenantVoisin: string }) {
+  exiger(jeu.tenant !== jeu.tenantVoisin, "deux organisations distinctes");
+  return { proprietaire: texte(jeu.tenant, "tenant"), voisine: texte(jeu.tenantVoisin, "tenantVoisin") };
+}
+
+valeursAuGabarit(ef023.patient.identifiants[0]?.gabaritValeur ?? "");
+valeursAuGabarit(ef023.motifObligatoire.patient.identifiants[0]?.gabaritValeur ?? "");
+exiger(ef023.motifObligatoire.type.exigeMotifDemasquage, "EF-026 : le type du motif obligatoire l'exige");
+exiger(ef023.ecran.motifCourt.length < 5, "EF-026 : motif plus court que le minimum de cinq caractères");
+
+/** EF-023 à EF-027 — fiche patient, identifiants typés, recherche, démasquage motivé et type sensible : refus et limites. */
+export const EF023 = { ...ef023, organisations: organisations(ef023), refus: refusValides(ef023.refus, "EF-023"),
+  patient: ef023.patient as PatientGabarit,
+  motifObligatoire: { ...ef023.motifObligatoire, patient: ef023.motifObligatoire.patient as PatientGabarit } };
+
+/** EF-001, EF-002, EF-005, EF-019, EF-021 — cas, définitions et éclosions : refus et limites. */
+export const EF001 = { ...ef001, organisations: organisations(ef001), refus: refusValides(ef001.refus, "EF-001") };
+
+valeursAuGabarit(ef004.patient.identifiants[0]?.gabaritValeur ?? "");
+
+/** EF-003, EF-004, EF-006 — expositions, précautions, séjours et portages du patient : refus et isolement. */
+export const EF004 = { ...ef004, organisations: organisations(ef004), refus: refusValides(ef004.refus, "EF-004"),
+  patient: ef004.patient as PatientGabarit };
+
+/** EF-008, EF-009, EF-018 — rapports, extractions et journal : périodes invalides, droits. */
+export const EF008 = { ...ef008, organisations: organisations(ef008), refus: refusValides(ef008.refus, "EF-008") };
+
+/** EF-007, EF-012, EF-016 — structure, connecteurs et catalogues : refus et isolement. */
+export const EF012R = { ...ef012r, organisations: organisations(ef012r), refus: refusValides(ef012r.refus, "EF-012") };
