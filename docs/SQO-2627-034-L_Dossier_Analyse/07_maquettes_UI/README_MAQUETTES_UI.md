@@ -282,7 +282,7 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 
 | Écran | Maquette | Exigences | Implantation |
 |---|---|---|---|
-| UI-34 Catalogues, valeurs datées, correspondances code source → valeur | `svg/UI-34_catalogues_et_correspondances.svg` | EF-016, EF-019, C-09 | `PageCatalogues`, `ModaleNouveauCatalogue`, `ModaleValeurs`, `ModaleRetraitValeur`, `ModaleCorrespondances` (modification des libellés et remplacement d'une correspondance : API seulement, écran avec MT-05) |
+| UI-34 Catalogues, valeurs datées, correspondances code source → valeur | `svg/UI-34_catalogues_et_correspondances.svg` | EF-016, EF-019, C-09 | `PageCatalogues`, `ModaleNouveauCatalogue`, `ModaleValeurs`, `ModaleRetraitValeur`, `ModaleCorrespondances` (modification des libellés : UI-76, MT-04 bis ; remplacement d'une correspondance : API seulement) |
 
 ## Écran UI-35 — paramètres du laboratoire (ST-01 bis, 11 novembre 2026)
 
@@ -510,6 +510,11 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-77 Fin de session (section de `/administration/acces`, `identite.administrer`) : délai d'inactivité du tenant en minutes (5 à 480), enregistrement confirmé, refus expliqué sur le champ | `svg/UI-77_fin_de_session.svg` | B.8.3 | `SectionSession` |
+## Écran UI-76 — données de référence administrables (MT-04 bis, 24 novembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-76 Données de référence administrables (`/administration/catalogues`, `referentiel.administrer`) : déclinaison de UI-34. Action « Modifier » de chaque catalogue (modale `<dialog>` des libellés français et anglais, le code ne change pas) ; dans les valeurs, actions « Modifier » (libellés, ordre), « Suspendre » ou « Réactiver » et « Retirer », chacune nommant la valeur ; état écrit en toutes lettres (« En vigueur », « Suspendue », « Hors vigueur »), jamais par la seule couleur ; confirmation de suspension qui explique l'effet (listes de choix, données existantes, codes reçus) et refus expliqué (déjà suspendue, retirée) | `svg/UI-76_donnees_de_reference_administrables.svg` | EF-016, EF-019, C-09 | `PageCatalogues`, `TableauCatalogues`, `TableauValeurs`, `ModaleModificationCatalogue`, `ModaleModificationValeur`, `ModaleDisponibiliteValeur` |
 
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
@@ -539,7 +544,7 @@ types d'identifiant, rôles, signaux).
 | UI-10 échanges SI-SPIN | Bloquée | ST-07 (Q-07 : contrat SI-SPIN, ESV2) |
 | UI-11 rapports analytiques | **Intégrée** | `/analytique/rapports` : taux d'un indicateur, courbe épidémique hebdomadaire ou quotidienne, ventilation par installation (UI-42) |
 | UI-12 exports Microsoft | **Intégrée** | `/analytique/exports` (Excel, CSV, Word, PowerPoint ; ADR de ST-08, Apache POI) et exports d'un résultat (UI-42) |
-| UI-13 règles et référentiels | **Intégrée** | `/administration/catalogues`, `/administration/surveillance` (UI-34, UI-37) |
+| UI-13 règles et référentiels | **Intégrée** | `/administration/catalogues`, `/administration/surveillance` (UI-34, UI-37, UI-76) |
 | UI-14 utilisateurs, rôles, accès | **Intégrée** | `/administration/acces` |
 | UI-15 journal d'audit et sécurité | **Partielle** | `/administration/journal` : journal de configuration, versions, intégrité, export (UI-43) ; audit plateforme et accès anormaux : MT-09, ST-12 |
 | UI-16 administration du tenant | À venir | MT-01 bis (console plateforme ; API livrée par MT-01) |

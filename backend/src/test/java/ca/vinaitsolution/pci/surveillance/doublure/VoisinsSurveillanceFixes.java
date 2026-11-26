@@ -42,7 +42,7 @@ public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, Va
 
     public void valeur(UUID catalogue, UUID valeur, boolean enVigueur) {
         valeurs.get(catalogue.toString()).add(new ValeurCatalogueVue(valeur, catalogue, "V", Map.of("fr-CA", "V"), 1,
-                LocalDate.parse("2020-01-01"), Optional.empty(), enVigueur));
+                LocalDate.parse("2020-01-01"), Optional.empty(), enVigueur, false));
     }
 
     public void laboratoire(UUID catalogueOrganismes, UUID catalogueSpecimens) {

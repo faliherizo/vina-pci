@@ -11,19 +11,23 @@ public final class CatalogueSql {
     static final String COLONNES_CATALOGUE = "SELECT locataire_id, id, code, libelles FROM referentiel.catalogue "
             + "WHERE locataire_id = :locataire";
     public static final String CATALOGUE = COLONNES_CATALOGUE + " AND id = :id";
+    /** Le code n'est jamais réécrit : le rôle applicatif n'a le droit de modifier que la colonne {@code libelles}. */
+    public static final String MISE_A_JOUR_CATALOGUE = "UPDATE referentiel.catalogue SET libelles = CAST(:libelles AS jsonb) "
+            + "WHERE locataire_id = :locataire AND id = :id";
     public static final String CATALOGUES = COLONNES_CATALOGUE + " ORDER BY code LIMIT :limite";
 
     public static final String INSERTION_VALEUR = "INSERT INTO referentiel.valeur_catalogue (locataire_id, id, catalogue_id, "
-            + "code, libelles, ordre, effet_du, effet_au) VALUES (:locataire, :id, :catalogue, :code, "
-            + "CAST(:libelles AS jsonb), :ordre, :effetDu, :effetAu)";
+            + "code, libelles, ordre, effet_du, effet_au, est_suspendue) VALUES (:locataire, :id, :catalogue, :code, "
+            + "CAST(:libelles AS jsonb), :ordre, :effetDu, :effetAu, :estSuspendue)";
     public static final String MISE_A_JOUR_VALEUR = "UPDATE referentiel.valeur_catalogue SET libelles = CAST(:libelles AS jsonb), "
-            + "ordre = :ordre, effet_au = :effetAu WHERE locataire_id = :locataire AND id = :id";
-    public static final String VALEUR = "SELECT locataire_id, id, catalogue_id, code, libelles, ordre, effet_du, effet_au "
-            + "FROM referentiel.valeur_catalogue WHERE locataire_id = :locataire AND id = :id";
+            + "ordre = :ordre, effet_au = :effetAu, est_suspendue = :estSuspendue WHERE locataire_id = :locataire AND id = :id";
+    public static final String VALEUR = "SELECT locataire_id, id, catalogue_id, code, libelles, ordre, effet_du, effet_au, "
+            + "est_suspendue FROM referentiel.valeur_catalogue WHERE locataire_id = :locataire AND id = :id";
 
+    /** « En vigueur » = proposée aujourd'hui : dans sa période d'effet et non suspendue (MT-04 bis, règle 5). */
     static final String VUE_VALEUR = "SELECT v.id, v.catalogue_id, v.code, v.libelles, v.ordre, v.effet_du, v.effet_au, "
-            + "(v.effet_du <= :jour AND (v.effet_au IS NULL OR :jour < v.effet_au)) AS est_en_vigueur "
-            + "FROM referentiel.valeur_catalogue v ";
+            + "v.est_suspendue, (v.effet_du <= :jour AND (v.effet_au IS NULL OR :jour < v.effet_au) AND NOT v.est_suspendue) "
+            + "AS est_en_vigueur FROM referentiel.valeur_catalogue v ";
     static final String FILTRE_VALEURS = "WHERE v.locataire_id = :locataire AND v.catalogue_id = :catalogue "
             + "AND (CAST(:date AS date) IS NULL OR (v.effet_du <= :date AND (v.effet_au IS NULL OR :date < v.effet_au)))";
     public static final String VALEURS = VUE_VALEUR + FILTRE_VALEURS

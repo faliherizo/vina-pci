@@ -116,6 +116,8 @@
       "referentiel.valeur.code-deja-utilise": "This value code is already used in the catalogue.",
       "referentiel.valeur.ordre-invalide": "Enter an order from 0 to 9999.",
       "referentiel.valeur.retiree": "This value is already retired.",
+      "referentiel.valeur.deja-suspendue": "This value is already suspended.",
+      "referentiel.valeur.non-suspendue": "This value is not suspended: it is already offered.",
       "referentiel.valeur.date-requise": "Enter the retirement date.",
       "referentiel.date-effet-invalide": "The date precedes the effective date.",
       "referentiel.correspondance.systeme-invalide": "Enter a system of 1 to 30 characters: uppercase letters, digits, hyphen or underscore.",
@@ -592,7 +594,8 @@
     },
     "etat": {
       "enVigueur": "In effect",
-      "horsVigueur": "Not in effect"
+      "horsVigueur": "Not in effect",
+      "suspendue": "Suspended"
     },
     "champ": {
       "code": "Code",
@@ -611,12 +614,18 @@
       },
       "action": {
         "valeurs": "Values of {{code}}",
-        "correspondances": "Mappings of {{code}}"
+        "correspondances": "Mappings of {{code}}",
+        "modifier": "Edit {{code}}"
       },
       "creation": {
         "titre": "New catalogue",
         "aideCode": "Lowercase letters, digits and hyphen (e.g. precaution-type).",
         "enregistrer": "Save the catalogue"
+      },
+      "modification": {
+        "titre": "Edit catalogue {{code}}",
+        "explication": "The code {{code}} does not change: only the labels can be edited.",
+        "enregistrer": "Save the labels"
       }
     },
     "valeurs": {
@@ -634,7 +643,15 @@
         "actions": "Actions"
       },
       "action": {
-        "retirer": "Retire {{code}}"
+        "retirer": "Retire {{code}}",
+        "modifier": "Edit {{code}}",
+        "suspendre": "Suspend {{code}}",
+        "reactiver": "Reactivate {{code}}"
+      },
+      "modification": {
+        "titre": "Edit value {{code}}",
+        "explication": "The code {{code}} and the effective period do not change.",
+        "enregistrer": "Save the value"
       }
     },
     "retrait": {
@@ -658,6 +675,18 @@
         "valeur": "Value",
         "periode": "Effective period",
         "etat": "Status"
+      }
+    },
+    "disponibilite": {
+      "suspension": {
+        "titre": "Suspend value {{code}}",
+        "explication": "The value will no longer be offered in choice lists or as the target of a new mapping. Data that already uses it stays unchanged and received codes are still translated. You can reactivate it.",
+        "confirmer": "Suspend {{code}}"
+      },
+      "reactivation": {
+        "titre": "Reactivate value {{code}}",
+        "explication": "The value will be offered again in choice lists while it is within its effective period.",
+        "confirmer": "Reactivate {{code}}"
       }
     }
   },

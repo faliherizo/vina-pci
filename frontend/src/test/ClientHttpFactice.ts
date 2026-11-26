@@ -1,7 +1,7 @@
 import type { ClientHttp } from "../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 
-/** Client HTTP factice : répond selon le chemin, mémorise les appels (chemin, corps). */
+/** Client HTTP factice : répond selon le chemin, mémorise les appels (chemin, corps) ; un remplacement (PUT) est préfixé « PUT ». */
 export class ClientHttpFactice implements ClientHttp {
   readonly appels: { chemin: string; corps?: unknown }[] = [];
 
@@ -13,6 +13,10 @@ export class ClientHttpFactice implements ClientHttp {
 
   envoyer<T>(chemin: string, corps?: unknown): Promise<T> {
     return this.repondre<T>(chemin, corps);
+  }
+
+  remplacer<T>(chemin: string, corps: unknown): Promise<T> {
+    return this.repondre<T>(`PUT ${chemin}`, corps);
   }
 
   /** La réponse du chemin est le texte du fichier, nommé d'après le dernier segment du chemin. */

@@ -24,7 +24,7 @@ public final class CatalogueMappeur {
 
     public static ValeurCatalogueReponse valeur(ValeurCatalogueVue vue) {
         return new ValeurCatalogueReponse(vue.id(), vue.catalogueId(), vue.code(), vue.libelles(), vue.ordre(),
-                vue.effetDu(), vue.effetAu().orElse(null), vue.estEnVigueur());
+                vue.effetDu(), vue.effetAu().orElse(null), vue.estEnVigueur(), vue.estSuspendue());
     }
 
     public static CorrespondanceReponse correspondance(CorrespondanceVue vue) {

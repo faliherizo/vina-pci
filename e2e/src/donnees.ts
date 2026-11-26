@@ -167,6 +167,7 @@ exiger(SECONDE_VALEUR !== undefined, "au moins deux valeurs MT-04 (cible, puis c
 valeursAuGabarit(mt04.correspondance.gabaritCodeSource);
 valeursAuGabarit(mt04.typeInstallation.gabaritCode);
 exiger(DATE.test(mt04.retrait.date) && DATE.test(mt04.remplacement.date), "dates de retrait et de remplacement au format AAAA-MM-JJ");
+exiger(/^\d{1,4}$/.test(mt04.donneesReference.ordreValeur), "donneesReference.ordreValeur de 0 à 9999");
 
 export const MT04 = {
   tenant: texte(mt04.tenant, "tenant"),
@@ -183,11 +184,18 @@ export const MT04 = {
     nom: texte(mt04.typeInstallation.nom, "typeInstallation.nom"),
     type: texte(mt04.typeInstallation.type, "typeInstallation.type"),
   },
+  donneesReference: {
+    libelleCatalogue: texte(mt04.donneesReference.libelleCatalogue, "donneesReference.libelleCatalogue"),
+    libelleValeur: texte(mt04.donneesReference.libelleValeur, "donneesReference.libelleValeur"),
+    ordreValeur: mt04.donneesReference.ordreValeur,
+  },
   attendus: {
     enVigueur: texte(mt04.attendus.enVigueur, "attendus.enVigueur"),
     horsVigueur: texte(mt04.attendus.horsVigueur, "attendus.horsVigueur"),
     valeurDejaUtilisee: texte(mt04.attendus.valeurDejaUtilisee, "attendus.valeurDejaUtilisee"),
     cibleRequise: texte(mt04.attendus.cibleRequise, "attendus.cibleRequise"),
+    suspendue: texte(mt04.attendus.suspendue, "attendus.suspendue"),
+    dejaSuspendue: texte(mt04.attendus.dejaSuspendue, "attendus.dejaSuspendue"),
   },
 };
 

@@ -37,6 +37,7 @@ ST-04 — parcours et précautions ([fiche](ST-04/01_story_et_analyse.md), impla
 - MT-02 — Résoudre le contexte tenant et appliquer l'isolation sur toutes les opérations.
 - MT-03 — Administrer les installations et unités par tenant — [fiche](MT-03/01_story_et_analyse.md) (terminée, 10 novembre 2026).
 - MT-04 — Administrer les catalogues et les correspondances de codes par tenant — [fiche](MT-04/01_story_et_analyse.md) (implantée le 10 novembre 2026).
+- MT-04 bis — Données de référence administrables par le tenant : modifier un catalogue, suspendre et réactiver une valeur — [fiche](MT-04-bis/01_story_et_analyse.md) (implantée le 24 novembre 2026, hypothèses en attente de Q-82).
 - MT-05 — Créer, tester, approuver, publier et versionner les règles de surveillance.
 - MT-06 — Paramétrer les formulaires, workflows, menus et tableaux de bord par tenant.
 - MT-07 — Gérer utilisateurs, rôles, permissions et affectations multi-tenant — [fiche](MT-07/01_story_et_analyse.md) (implantée le 11 novembre 2026, fusionnée avec ST-09).

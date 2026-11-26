@@ -84,7 +84,7 @@ MT-02 (RLS), MT-07 (permissions, sujet du jeton) ; toutes les stories dont la co
 ## Annexe A — commandes de configuration journalisées
 | Module | Commandes (domaine) |
 |---|---|
-| `referentiel` | types d'identifiant : créer, activer, désactiver ; catalogues : créer ; valeurs : créer, modifier, retirer ; correspondances : créer, remplacer |
+| `referentiel` | types d'identifiant : créer, activer, désactiver ; catalogues : créer, modifier (MT-04 bis) ; valeurs : créer, modifier, retirer, suspendre, réactiver (MT-04 bis) ; correspondances : créer, remplacer |
 | `organisation` | installation : créer, fermer ; unité : créer ; catalogue des types d'installation : désigner |
 | `identite` | rôle : créer ; utilisateur : inscrire, changer d'état ; attribution : attribuer, retirer |
 | `integration` | connecteur : créer, changer d'état |

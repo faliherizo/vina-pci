@@ -43,6 +43,15 @@ public class CatalogueRepositoryAdaptateur implements CatalogueRepository {
     }
 
     @Override
+    @Transactional
+    public void mettreAJour(Catalogue catalogue) {
+        portee.appliquer(catalogue.locataire());
+        jdbc.sql(CatalogueSql.MISE_A_JOUR_CATALOGUE).param("libelles", lignes.libelles(catalogue.libelles()))
+                .param("locataire", catalogue.locataire().valeur()).param("id", catalogue.id().valeur())
+                .update();
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Optional<Catalogue> charger(LocataireId locataire, CatalogueId id) {
         portee.appliquer(locataire);

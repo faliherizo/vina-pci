@@ -117,7 +117,7 @@ erDiagram
     string code "unique par catalogue"
     json libelles "par langue active"
     int ordre
-    boolean est_actif
+    boolean est_suspendue "MT-04 bis : réversible, distinct du retrait"
     date effet_du
     date effet_au
   }

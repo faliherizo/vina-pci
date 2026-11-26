@@ -10,14 +10,15 @@ import type { Catalogue, ValeurCatalogue } from "../../domaine/modele/Catalogue"
 const CHEMIN = "/administration/catalogues";
 const PATHOGENES: Catalogue = { id: "c-path", code: "pathogene", libelles: { "fr-CA": "Pathogènes", "en-CA": "Pathogens" } };
 
-function valeur(code: string, ordre: number, retrait: string | null = null): ValeurCatalogue {
+function valeur(code: string, ordre: number, retrait: string | null = null, estSuspendue = false): ValeurCatalogue {
   return { id: `v-${code}`, catalogueId: PATHOGENES.id, code, libelles: { "fr-CA": `Libellé ${code}` }, ordre, effetDu: "2020-01-01",
-    effetAu: retrait, estEnVigueur: retrait === null };
+    effetAu: retrait, estEnVigueur: retrait === null && !estSuspendue, estSuspendue };
 }
 
 const SARM = valeur("SARM", 1);
 const ERV = valeur("ERV", 2);
 const EPC = valeur("EPC", 3, "2025-01-01");
+const KPC = valeur("KPC", 4, null, true);
 
 function memoire(valeurs: readonly ValeurCatalogue[] = [SARM]): CataloguesMemoire {
   return new CataloguesMemoire([PATHOGENES], valeurs);
@@ -109,8 +110,8 @@ describe("PageCatalogues", () => {
 
     // Assert
     const [, sarm, epc] = within(await within(modale()).findByRole("table")).getAllByRole("row");
-    expect(sarm).toHaveTextContent("SARM — Libellé SARM1Depuis le 2020-01-01En vigueurRetirer SARM");
-    expect(epc).toHaveTextContent("EPC — Libellé EPC3Du 2020-01-01 jusqu'au 2025-01-01 (exclu)Hors vigueur");
+    expect(sarm).toHaveTextContent("SARM — Libellé SARM1Depuis le 2020-01-01En vigueurModifier SARMSuspendre SARMRetirer SARM");
+    expect(epc).toHaveTextContent("EPC — Libellé EPC3Du 2020-01-01 jusqu'au 2025-01-01 (exclu)Hors vigueurModifier EPC");
     expect(within(modale()).queryByRole("button", { name: "Retirer EPC" })).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
@@ -289,5 +290,166 @@ describe("PageCatalogues", () => {
     // Assert
     expect(await screen.findByRole("cell", { name: "pathogene — Pathogens" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mappings of pathogene" })).toBeInTheDocument();
+  });
+
+  it("préremplit les libellés du catalogue à modifier, sans violation", async () => {
+    // Act
+    const { container } = await ouvrir("Modifier pathogene");
+
+    // Assert
+    expect(within(modale()).getByLabelText("Libellé français")).toHaveValue("Pathogènes");
+    expect(within(modale()).getByLabelText("Libellé anglais (facultatif)")).toHaveValue("Pathogens");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("modifie les libellés d'un catalogue sans changer son code (MT-04 bis, CA-1)", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrir("Modifier pathogene");
+    await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Organismes");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: "pathogene — Organismes" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("explique sous le champ un libellé français manquant (MT-04 bis, CA-2)", async () => {
+    // Arrange
+    const { utilisateur, container } = await ouvrir("Modifier pathogene");
+    await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les libellés" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent("Certaines valeurs sont invalides.");
+    expect(within(modale()).getByLabelText("Libellé français")).toHaveAccessibleDescription("Saisissez le libellé français.");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("préremplit l'ordre de la valeur à modifier, sans violation", async () => {
+    // Arrange
+    const { utilisateur, container } = await ouvrir("Valeurs de pathogene");
+
+    // Act
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Modifier SARM" }));
+
+    // Assert
+    expect(within(modale()).getByLabelText("Ordre d'affichage (facultatif)")).toHaveValue("1");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("modifie le libellé et l'ordre d'une valeur puis revient aux valeurs (MT-04 bis, CA-7)", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrir("Valeurs de pathogene");
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Modifier SARM" }));
+    await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
+    await utilisateur.type(within(modale()).getByLabelText("Libellé français"), "Staphylocoque résistant");
+    await utilisateur.clear(within(modale()).getByLabelText("Ordre d'affichage (facultatif)"));
+    await utilisateur.type(within(modale()).getByLabelText("Ordre d'affichage (facultatif)"), "5");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la valeur" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Valeurs de pathogene" })).toBeInTheDocument();
+    const [, sarm] = within(await within(modale()).findByRole("table")).getAllByRole("row");
+    expect(sarm).toHaveTextContent("SARM — Staphylocoque résistant5");
+  });
+
+  it("refuse une valeur modifiée sans libellé français", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrir("Valeurs de pathogene");
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Modifier SARM" }));
+    await utilisateur.clear(within(modale()).getByLabelText("Libellé français"));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la valeur" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Saisissez le libellé français.")).toBeInTheDocument();
+  });
+
+  it("suspend une valeur, affichée « Suspendue » et retirée des cibles proposées (MT-04 bis, CA-3)", async () => {
+    // Arrange
+    const catalogues = memoire([SARM, ERV]);
+    const { utilisateur, container } = await ouvrir("Valeurs de pathogene", catalogues);
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Suspendre SARM" }));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Suspendre SARM" }));
+
+    // Assert
+    const [, sarm] = within(await within(modale()).findByRole("table")).getAllByRole("row");
+    expect(sarm).toHaveTextContent("SuspendueModifier SARMRéactiver SARMRetirer SARM");
+    expect(await catalogues.listerValeursEnVigueur(PATHOGENES.id)).toEqual([ERV]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("explique l'effet d'une suspension avant de la confirmer, sans violation", async () => {
+    // Arrange
+    const { utilisateur, container } = await ouvrir("Valeurs de pathogene");
+
+    // Act
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Suspendre SARM" }));
+
+    // Assert
+    expect(within(modale()).getByRole("heading", { name: "Suspendre la valeur SARM" })).toBeInTheDocument();
+    expect(within(modale()).getByText(/Les données qui l'emploient déjà restent intactes/)).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("réactive une valeur suspendue (MT-04 bis, CA-5)", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrir("Valeurs de pathogene", memoire([KPC]));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Réactiver KPC" }));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Réactiver KPC" }));
+
+    // Assert
+    const [, kpc] = within(await within(modale()).findByRole("table")).getAllByRole("row");
+    expect(kpc).toHaveTextContent("En vigueurModifier KPCSuspendre KPC");
+  });
+
+  it("explique le refus d'une suspension (MT-04 bis, CA-6)", async () => {
+    // Arrange
+    const catalogues = memoire();
+    catalogues.changerDisponibilite = () => Promise.reject(new ErreurApi(422, "referentiel.valeur.deja-suspendue"));
+    const { utilisateur, container } = await ouvrir("Valeurs de pathogene", catalogues);
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Suspendre SARM" }));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Suspendre SARM" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent("Cette valeur est déjà suspendue.");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("ne propose ni suspension ni réactivation d'une valeur retirée", async () => {
+    // Act
+    await ouvrir("Valeurs de pathogene", memoire([EPC]));
+
+    // Assert
+    await within(modale()).findByRole("table");
+    expect(within(modale()).queryByRole("button", { name: "Suspendre EPC" })).not.toBeInTheDocument();
+    expect(within(modale()).queryByRole("button", { name: "Réactiver EPC" })).not.toBeInTheDocument();
+  });
+
+  it("affiche l'état suspendu et ses actions en anglais", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { catalogues: memoire([KPC]), langue: "en-CA" });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Values of pathogene" }));
+
+    // Assert
+    const [, kpc] = within(await within(modale()).findByRole("table")).getAllByRole("row");
+    expect(kpc).toHaveTextContent("SuspendedEdit KPCReactivate KPC");
   });
 });

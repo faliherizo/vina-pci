@@ -116,6 +116,8 @@
       "referentiel.valeur.code-deja-utilise": "Ce code de valeur est déjà utilisé dans le catalogue.",
       "referentiel.valeur.ordre-invalide": "Saisissez un ordre de 0 à 9999.",
       "referentiel.valeur.retiree": "Cette valeur est déjà retirée.",
+      "referentiel.valeur.deja-suspendue": "Cette valeur est déjà suspendue.",
+      "referentiel.valeur.non-suspendue": "Cette valeur n'est pas suspendue : elle est déjà proposée.",
       "referentiel.valeur.date-requise": "Saisissez la date de retrait.",
       "referentiel.date-effet-invalide": "La date précède l'entrée en vigueur.",
       "referentiel.correspondance.systeme-invalide": "Saisissez un système de 1 à 30 caractères : majuscules, chiffres, trait d'union ou soulignement.",
@@ -592,7 +594,8 @@
     },
     "etat": {
       "enVigueur": "En vigueur",
-      "horsVigueur": "Hors vigueur"
+      "horsVigueur": "Hors vigueur",
+      "suspendue": "Suspendue"
     },
     "champ": {
       "code": "Code",
@@ -611,12 +614,18 @@
       },
       "action": {
         "valeurs": "Valeurs de {{code}}",
-        "correspondances": "Correspondances de {{code}}"
+        "correspondances": "Correspondances de {{code}}",
+        "modifier": "Modifier {{code}}"
       },
       "creation": {
         "titre": "Nouveau catalogue",
         "aideCode": "Minuscules, chiffres et trait d'union (ex. type-precaution).",
         "enregistrer": "Enregistrer le catalogue"
+      },
+      "modification": {
+        "titre": "Modifier le catalogue {{code}}",
+        "explication": "Le code {{code}} ne change pas : seuls les libellés se modifient.",
+        "enregistrer": "Enregistrer les libellés"
       }
     },
     "valeurs": {
@@ -634,7 +643,15 @@
         "actions": "Actions"
       },
       "action": {
-        "retirer": "Retirer {{code}}"
+        "retirer": "Retirer {{code}}",
+        "modifier": "Modifier {{code}}",
+        "suspendre": "Suspendre {{code}}",
+        "reactiver": "Réactiver {{code}}"
+      },
+      "modification": {
+        "titre": "Modifier la valeur {{code}}",
+        "explication": "Le code {{code}} et la période d'effet ne changent pas.",
+        "enregistrer": "Enregistrer la valeur"
       }
     },
     "retrait": {
@@ -658,6 +675,18 @@
         "valeur": "Valeur",
         "periode": "Période d'effet",
         "etat": "État"
+      }
+    },
+    "disponibilite": {
+      "suspension": {
+        "titre": "Suspendre la valeur {{code}}",
+        "explication": "La valeur ne sera plus proposée dans les listes de choix ni comme cible d'une nouvelle correspondance. Les données qui l'emploient déjà restent intactes et les codes reçus continuent d'être traduits. Vous pourrez la réactiver.",
+        "confirmer": "Suspendre {{code}}"
+      },
+      "reactivation": {
+        "titre": "Réactiver la valeur {{code}}",
+        "explication": "La valeur sera de nouveau proposée dans les listes de choix, tant qu'elle est dans sa période d'effet.",
+        "confirmer": "Réactiver {{code}}"
       }
     }
   },

@@ -64,6 +64,19 @@ describe("ClientHttpFetch", () => {
     expect(transport).toHaveBeenCalledWith("/api/v1/x", expect.objectContaining({ method: "POST", body: "{\"motif\":\"m\"}" }));
   });
 
+  it("remplace une ressource par un PUT dont le corps est sérialisé", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(204));
+
+    // Act
+    const resultat = await new ClientHttpFetch(SESSION, () => "fr-CA", transport).remplacer("/api/v1/x", { libelles: { "fr-CA": "L" } });
+
+    // Assert
+    expect(resultat).toBeUndefined();
+    expect(transport).toHaveBeenCalledWith("/api/v1/x",
+      expect.objectContaining({ method: "PUT", body: "{\"libelles\":{\"fr-CA\":\"L\"}}" }));
+  });
+
   it("envoie un objet vide quand il n'y a pas de corps", async () => {
     // Arrange
     const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(204));

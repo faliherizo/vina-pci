@@ -42,6 +42,7 @@ public class ValeurCatalogueRepositoryAdaptateur implements ValeurCatalogueRepos
                     .param("ordre", valeur.presentation().ordre().valeur())
                     .param("effetDu", valeur.periode().effetDu())
                     .param("effetAu", valeur.periode().effetAu().orElse(null), Types.DATE)
+                    .param("estSuspendue", valeur.estSuspendue())
                     .update();
         } catch (DuplicateKeyException exception) {
             throw new CodeCatalogueDejaUtilise(CodeCatalogueDejaUtilise.VALEUR);
@@ -56,6 +57,7 @@ public class ValeurCatalogueRepositoryAdaptateur implements ValeurCatalogueRepos
                 .param("libelles", lignes.libelles(valeur.presentation().libelles()))
                 .param("ordre", valeur.presentation().ordre().valeur())
                 .param("effetAu", valeur.periode().effetAu().orElse(null), Types.DATE)
+                .param("estSuspendue", valeur.estSuspendue())
                 .param("locataire", valeur.locataire().valeur()).param("id", valeur.id().valeur())
                 .update();
     }

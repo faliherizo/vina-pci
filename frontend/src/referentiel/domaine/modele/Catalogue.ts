@@ -7,7 +7,10 @@ export interface Catalogue {
   readonly libelles: Libelles;
 }
 
-/** Valeur d'un catalogue, en vigueur de `effetDu` inclus à `effetAu` exclu ; jamais supprimée, seulement retirée. */
+/**
+ * Valeur d'un catalogue, en vigueur de `effetDu` inclus à `effetAu` exclu ; jamais supprimée, seulement retirée. `estEnVigueur` :
+ * proposée aujourd'hui (dans sa période et non suspendue) ; `estSuspendue` : mise de côté, réversible (MT-04 bis).
+ */
 export interface ValeurCatalogue {
   readonly id: string;
   readonly catalogueId: string;
@@ -17,6 +20,7 @@ export interface ValeurCatalogue {
   readonly effetDu: string;
   readonly effetAu: string | null;
   readonly estEnVigueur: boolean;
+  readonly estSuspendue: boolean;
 }
 
 /** Traduction d'un code émis par un système source vers une valeur du catalogue. */
@@ -66,7 +70,34 @@ export interface NouvelleCorrespondance {
   readonly effetDu: string;
 }
 
+/** Libellés et ordre modifiables d'une valeur (son code ne change pas) ; un ordre vide range la valeur en tête. */
+export interface ModificationValeur {
+  readonly libelles: LibellesSaisis;
+  readonly ordre: string;
+}
+
+/** Suspendre une valeur proposée ou réactiver une valeur suspendue. */
+export type ChangementDisponibilite = "suspension" | "reactivation";
+
+/** Action demandée sur une valeur depuis la liste : chacune s'ouvre dans sa propre modale. */
+export type ActionValeur = "modification" | "retrait" | ChangementDisponibilite;
+
+/** État affiché d'une valeur, en texte (jamais par la seule couleur). */
+export type EtatValeur = "enVigueur" | "suspendue" | "horsVigueur";
+
 /** Une valeur se retire une seule fois. */
 export function peutEtreRetiree(valeur: ValeurCatalogue): boolean {
   return valeur.effetAu === null;
+}
+
+/** Une valeur retirée ne se suspend ni ne se réactive ; sinon, l'action proposée dépend de son état. */
+export function changementPossible(valeur: ValeurCatalogue): ChangementDisponibilite | null {
+  if (valeur.effetAu !== null) return null;
+  return valeur.estSuspendue ? "reactivation" : "suspension";
+}
+
+/** Une valeur retirée est « hors vigueur » ; sinon, une valeur suspendue l'est avant d'être hors période. */
+export function etatValeur(valeur: ValeurCatalogue): EtatValeur {
+  if (valeur.estEnVigueur) return "enVigueur";
+  return valeur.estSuspendue && valeur.effetAu === null ? "suspendue" : "horsVigueur";
 }

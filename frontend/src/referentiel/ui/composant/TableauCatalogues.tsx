@@ -6,12 +6,13 @@ import type { Catalogue } from "../../domaine/modele/Catalogue";
 
 interface Proprietes {
   readonly catalogues: readonly Catalogue[];
+  readonly onModifier: (catalogue: Catalogue) => void;
   readonly onValeurs: (catalogue: Catalogue) => void;
   readonly onCorrespondances: (catalogue: Catalogue) => void;
 }
 
 /** Catalogues du tenant ; chaque action nomme le catalogue visé (noms accessibles distincts). */
-export function TableauCatalogues({ catalogues, onValeurs, onCorrespondances }: Proprietes) {
+export function TableauCatalogues({ catalogues, onModifier, onValeurs, onCorrespondances }: Proprietes) {
   const { t, i18n } = useTranslation();
   const liste = useListePaginee(catalogues, (catalogue) => `${catalogue.code} ${libelleTraduit(catalogue.libelles, i18n.language, catalogue.code)}`);
   return (
@@ -29,6 +30,9 @@ export function TableauCatalogues({ catalogues, onValeurs, onCorrespondances }: 
             <td>{`${catalogue.code} — ${libelleTraduit(catalogue.libelles, i18n.language, catalogue.code)}`}</td>
             <td>
               <div className="actions">
+                <button type="button" onClick={() => onModifier(catalogue)}>
+                  {t("referentiel.catalogues.action.modifier", { code: catalogue.code })}
+                </button>
                 <button type="button" onClick={() => onValeurs(catalogue)}>
                   {t("referentiel.catalogues.action.valeurs", { code: catalogue.code })}
                 </button>

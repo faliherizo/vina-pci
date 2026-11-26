@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.referentiel.domaine.valeur.CodeCatalogue;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.CodeSource;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.CodeValeur;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.CorrespondanceId;
+import ca.vinaitsolution.pci.referentiel.domaine.valeur.Disponibilite;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.Libelles;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.OrdreAffichage;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.PeriodeEffet;
@@ -59,13 +60,15 @@ public class CatalogueLigneMappeur {
                 new LocataireId(uuid(ligne, "locataire_id")), new CatalogueId(uuid(ligne, "catalogue_id")),
                 new CodeValeur(ligne.getString("code"))),
                 new ValeurCatalogue.Presentation(new Libelles(libellesDe(ligne)),
-                        new OrdreAffichage(ligne.getInt("ordre"))), periode(ligne));
+                        new OrdreAffichage(ligne.getInt("ordre"))), periode(ligne),
+                ligne.getBoolean("est_suspendue") ? Disponibilite.SUSPENDUE : Disponibilite.PROPOSEE);
     }
 
     public ValeurCatalogueVue valeurVue(ResultSet ligne) throws SQLException {
         return new ValeurCatalogueVue(uuid(ligne, "id"), uuid(ligne, "catalogue_id"), ligne.getString("code"),
                 libellesDe(ligne), ligne.getInt("ordre"), date(ligne, "effet_du"),
-                Optional.ofNullable(date(ligne, "effet_au")), ligne.getBoolean("est_en_vigueur"));
+                Optional.ofNullable(date(ligne, "effet_au")), ligne.getBoolean("est_en_vigueur"),
+                ligne.getBoolean("est_suspendue"));
     }
 
     public Correspondance correspondance(ResultSet ligne) throws SQLException {

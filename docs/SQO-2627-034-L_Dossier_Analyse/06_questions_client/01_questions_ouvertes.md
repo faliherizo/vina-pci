@@ -16,7 +16,7 @@ d'évaluation, bordereau de prix.
 |---|---|
 | **Répondues** | Q-01, Q-02, Q-03 (pièces reçues le 19 novembre), Q-04 (A-7), Q-05 (A-4, A-8), Q-06 (A-9, B.1.15), Q-08 (A-11), Q-09 (A-12, bordereau), Q-10 (A-13), Q-12 (A-14), Q-13 (A-15), Q-16 (A-16), Q-19 (B.1.14, B.1.15), Q-26 (B.10.18 : tests par le soumissionnaire), Q-36 (A-8), Q-40 (B.2.4 : Excel obligatoire, Word, CSV, PDF), Q-42 (B.1.1 : français seul exigé), Q-43 (A-5), Q-55 (bordereau : 20 utilisateurs, nombre de licences fixé par le soumissionnaire), Q-58 (B.1.15 : données fictives ou dénominalisées) |
 | **Partiellement répondues** (relancées) | Q-07 (A-10, B.7.1 → Q-51), Q-11 (A-4 → Q-53), Q-14 (A-1, A-2, A-16, B.5.1, B.12.2 → Q-49, Q-50, Q-59), Q-15 (B.8.4 : RITM, Service F), Q-17 (B.10.2 : ISO 27001, SOC 2 type II, PBMM, CSA 2), Q-21 (B.8.5 et critère 6 : LDAP / Active Directory → Q-65), Q-24 (B.9.3 : 12 mois en ligne, archives 5 ans → Q-53), Q-25 (B.10.10 → Q-71), Q-27, Q-28, Q-30 (B.6.9, B.13.9 : sauvegardes complètes quotidiennes et transactionnelles aux 2 h, B.13.11 : 2 s), Q-29 (A-17 → Q-56), Q-32 (B.7.1, B.7.10, B.7.16 : HL7 2.3+, MLLP privilégié, engin organisationnel, six hôpitaux → Q-69), Q-45 (A-6 → Q-57), Q-47 (A-3), Q-49 (B.5.1, B.6.1), Q-51 (B.7.1 : MLLP privilégié), Q-52 (B.6.10, B.7.5, B.7.7) |
-| **Sans réponse** | nouvelles Q-72 à Q-81 (section 10) ; Q-18, Q-20, Q-22, Q-23, Q-31, Q-33, Q-34, Q-35, Q-37 à Q-39, Q-41, Q-44, Q-46, Q-48, Q-50, Q-53, Q-54, Q-56, Q-57, Q-59, Q-60 ; nouvelles Q-61 à Q-71 |
+| **Sans réponse** | nouvelles Q-72 à Q-82 (section 10) ; Q-18, Q-20, Q-22, Q-23, Q-31, Q-33, Q-34, Q-35, Q-37 à Q-39, Q-41, Q-44, Q-46, Q-48, Q-50, Q-53, Q-54, Q-56, Q-57, Q-59, Q-60 ; nouvelles Q-61 à Q-71 |
 
 ## 1. Pièces manquantes et cadre contractuel
 
@@ -140,9 +140,9 @@ d'évaluation, bordereau de prix.
 
 ## 10. Questions métier issues de la réalisation (24 novembre 2026)
 
-Q-72 à Q-81, posées pendant la réalisation de ST-18, ST-19, EF-025, A.7.4 et des scénarios de bout en bout : définition de la
+Q-72 à Q-82, posées pendant la réalisation de ST-18, ST-19, EF-025, A.7.4, MT-04 bis et des scénarios de bout en bout : définition de la
 réadmission, complications de la DACD et leur alerte, mortalité, comparaison de courbes, groupes de patients, recherche par
-identifiant, éclosions en CHSLD, sites opératoires par chirurgien, convention des durées et patients-jours, statut porteur. Libellés,
+identifiant, éclosions en CHSLD, sites opératoires par chirurgien, convention des durées et patients-jours, statut porteur, suspension des données de référence. Libellés,
 effets sur la solution et hypothèses retenues : [questions à impact fonctionnel](02_questions_impact_fonctionnel.md), qui reprend
 aussi les questions déjà posées dont la réponse changerait une fonctionnalité.
 

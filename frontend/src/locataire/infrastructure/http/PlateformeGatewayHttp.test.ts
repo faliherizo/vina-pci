@@ -57,6 +57,7 @@ describe("PlateformeGatewayHttp", () => {
     const refus: ClientHttp = {
       lire: (chemin: string) => Promise.reject(new ErreurApi(chemin.includes("t-404") ? 404 : 403, "x", [])),
       envoyer: () => Promise.reject(new Error("inattendu")),
+      remplacer: () => Promise.reject(new Error("inattendu")),
       telecharger: () => Promise.reject(new Error("inattendu")),
     };
     const plateforme = new PlateformeGatewayHttp(refus);

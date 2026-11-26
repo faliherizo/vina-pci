@@ -1,5 +1,6 @@
 import type {
-  Correspondance, LibellesSaisis, NouveauCatalogue, NouvelleCorrespondance, NouvelleValeur, PageDe, ValeurCatalogue,
+  Correspondance, LibellesSaisis, ModificationValeur, NouveauCatalogue, NouvelleCorrespondance, NouvelleValeur, PageDe,
+  ValeurCatalogue,
 } from "../../domaine/modele/Catalogue";
 import type { CorrespondanceDto } from "../dto/CorrespondanceDto";
 import type { ReponsePagineeDto } from "../dto/ReponsePagineeDto";
@@ -21,6 +22,14 @@ export function versDemandeValeur(nouvelle: NouvelleValeur): Record<string, unkn
     libelles: versLibelles(nouvelle.libelles),
     ...(nouvelle.ordre.trim() === "" ? {} : { ordre: Number(nouvelle.ordre) }),
     ...(nouvelle.effetDu === "" ? {} : { effetDu: nouvelle.effetDu }),
+  };
+}
+
+/** Un ordre vide n'est pas envoyé : le serveur range alors la valeur en tête (ordre 0). */
+export function versDemandeModificationValeur(modification: ModificationValeur): Record<string, unknown> {
+  return {
+    libelles: versLibelles(modification.libelles),
+    ...(modification.ordre.trim() === "" ? {} : { ordre: Number(modification.ordre) }),
   };
 }
 

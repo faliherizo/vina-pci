@@ -186,4 +186,135 @@ test.describe("MT-04 — catalogues et correspondances", () => {
     await expect(page.getByRole("row", { name: new RegExp(`^${code} — `) })).toContainText(MT04.typeInstallation.type);
     await verifierConformite(page);
   });
+
+  test("MT-04 bis : les libellés d'un catalogue se modifient dans la modale, son code ne change pas (CA-1)", async ({ page, request }) => {
+    // Arrange
+    const code = valeurUnique(MT04.catalogue.gabaritCode);
+    await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
+    await page.goto("/administration/catalogues");
+    await filtrerListe(page, code);
+    await page.getByRole("button", { name: `Modifier ${code}` }).click();
+    const modale = page.getByRole("dialog");
+    await modale.getByLabel("Libellé français").fill(MT04.donneesReference.libelleCatalogue);
+    await verifierConformite(page);
+
+    // Act
+    await modale.getByRole("button", { name: "Enregistrer les libellés" }).click();
+
+    // Assert
+    await expect(page.getByRole("cell", { name: `${code} — ${MT04.donneesReference.libelleCatalogue}` })).toBeVisible();
+    await verifierConformite(page);
+  });
+
+  test(`MT-04 bis : ${SARM.cas} modifiée dans la modale affiche son libellé et son ordre (CA-7)`, async ({ page, request }) => {
+    // Arrange
+    const code = valeurUnique(MT04.catalogue.gabaritCode);
+    const valeur = valeurUnique(SARM.gabaritCode);
+    const catalogue = await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
+    await creerValeur({ api: request, tenant: MT04.tenant, catalogue }, valeur, SARM.libelle);
+    await page.goto("/administration/catalogues");
+    await filtrerListe(page, code);
+    await page.getByRole("button", { name: `Valeurs de ${code}` }).click();
+    const modale = page.getByRole("dialog");
+    await modale.getByRole("button", { name: `Modifier ${valeur}` }).click();
+    await modale.getByLabel("Libellé français").fill(MT04.donneesReference.libelleValeur);
+    await modale.getByLabel("Ordre d'affichage (facultatif)").fill(MT04.donneesReference.ordreValeur);
+    await verifierConformite(page);
+
+    // Act
+    await modale.getByRole("button", { name: "Enregistrer la valeur" }).click();
+
+    // Assert
+    await expect(modale.getByRole("row", { name: new RegExp(`^${valeur} — `) }))
+      .toContainText(`${MT04.donneesReference.libelleValeur}${MT04.donneesReference.ordreValeur}`);
+  });
+
+  test(`MT-04 bis : ${SARM.cas} suspendue dans la modale est affichée « Suspendue » (CA-3)`, async ({ page, request }) => {
+    // Arrange
+    const code = valeurUnique(MT04.catalogue.gabaritCode);
+    const valeur = valeurUnique(SARM.gabaritCode);
+    const catalogue = await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
+    await creerValeur({ api: request, tenant: MT04.tenant, catalogue }, valeur, SARM.libelle);
+    await page.goto("/administration/catalogues");
+    await filtrerListe(page, code);
+    await page.getByRole("button", { name: `Valeurs de ${code}` }).click();
+    const modale = page.getByRole("dialog");
+    await modale.getByRole("button", { name: `Suspendre ${valeur}` }).click();
+    await verifierConformite(page);
+
+    // Act
+    await modale.getByRole("button", { name: `Suspendre ${valeur}` }).click();
+
+    // Assert
+    await expect(modale.getByRole("row", { name: new RegExp(`^${valeur} — `) })).toContainText(ATTENDUS.suspendue);
+    await expect(modale.getByRole("button", { name: `Réactiver ${valeur}` })).toBeVisible();
+    await verifierConformite(page);
+  });
+
+  test(`MT-04 bis : la correspondance vers ${SARM.cas} suspendue résout encore (CA-4)`, async ({ request }) => {
+    // Arrange
+    const code = valeurUnique(MT04.catalogue.gabaritCode);
+    const codeSource = valeurUnique(MT04.gabaritCodeSource);
+    const catalogue = await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
+    const sarm = await creerValeur({ api: request, tenant: MT04.tenant, catalogue }, valeurUnique(SARM.gabaritCode), SARM.libelle);
+    await creerCorrespondance({ api: request, tenant: MT04.tenant, catalogue }, { systemeSource: MT04.systemeSource, codeSource }, sarm);
+    await request.post(`${CATALOGUES}/${catalogue}/valeurs/${sarm}/suspension`, { headers: entetes(MT04.tenant) });
+
+    // Act
+    const resolution = await request.get(`${ADRESSE_API}/api/v1/referentiels/resolutions?systemeSource=${MT04.systemeSource}`
+      + `&catalogue=${code}&codeSource=${codeSource}`, { headers: entetes(MT04.tenant) });
+
+    // Assert
+    expect(await resolution.json()).toMatchObject({ estResolu: true, valeur: { id: sarm, estSuspendue: true } });
+  });
+
+  test(`MT-04 bis : ${SARM.cas} suspendue est réactivée dans la modale (CA-5)`, async ({ page, request }) => {
+    // Arrange
+    const code = valeurUnique(MT04.catalogue.gabaritCode);
+    const valeur = valeurUnique(SARM.gabaritCode);
+    const catalogue = await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
+    const sarm = await creerValeur({ api: request, tenant: MT04.tenant, catalogue }, valeur, SARM.libelle);
+    await request.post(`${CATALOGUES}/${catalogue}/valeurs/${sarm}/suspension`, { headers: entetes(MT04.tenant) });
+    await page.goto("/administration/catalogues");
+    await filtrerListe(page, code);
+    await page.getByRole("button", { name: `Valeurs de ${code}` }).click();
+    const modale = page.getByRole("dialog");
+    await modale.getByRole("button", { name: `Réactiver ${valeur}` }).click();
+
+    // Act
+    await modale.getByRole("button", { name: `Réactiver ${valeur}` }).click();
+
+    // Assert
+    await expect(modale.getByRole("row", { name: new RegExp(`^${valeur} — `) })).toContainText(ATTENDUS.enVigueur);
+    await expect(modale.getByRole("button", { name: `Suspendre ${valeur}` })).toBeVisible();
+  });
+
+  test(`MT-04 bis : ${SARM.cas} déjà suspendue est refusée avec un code stable (CA-6)`, async ({ request }) => {
+    // Arrange
+    const code = valeurUnique(MT04.catalogue.gabaritCode);
+    const catalogue = await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
+    const sarm = await creerValeur({ api: request, tenant: MT04.tenant, catalogue }, valeurUnique(SARM.gabaritCode), SARM.libelle);
+    const suspension = `${CATALOGUES}/${catalogue}/valeurs/${sarm}/suspension`;
+    await request.post(suspension, { headers: entetes(MT04.tenant) });
+
+    // Act
+    const seconde = await request.post(suspension, { headers: entetes(MT04.tenant) });
+
+    // Assert
+    expect(seconde.status()).toBe(422);
+    expect(await seconde.json()).toMatchObject({ code: ATTENDUS.dejaSuspendue });
+  });
+
+  test(`MT-04 bis : ${SARM.cas} d'un autre tenant est introuvable pour la suspension (CA-8)`, async ({ request }) => {
+    // Arrange
+    const code = valeurUnique(MT04.catalogue.gabaritCode);
+    const catalogue = await creerCatalogue(request, MT04.tenant, code, MT04.catalogue.libelle);
+    const sarm = await creerValeur({ api: request, tenant: MT04.tenant, catalogue }, valeurUnique(SARM.gabaritCode), SARM.libelle);
+
+    // Act
+    const voisin = await request.post(`${CATALOGUES}/${catalogue}/valeurs/${sarm}/suspension`, { headers: entetes(MT04.tenantVoisin) });
+
+    // Assert
+    expect(voisin.status()).toBe(404);
+  });
 });

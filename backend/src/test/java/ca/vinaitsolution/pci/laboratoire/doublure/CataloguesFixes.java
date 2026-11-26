@@ -49,6 +49,6 @@ public final class CataloguesFixes implements ValeursCatalogue {
                                                  String codeSource) {
         return Optional.ofNullable(correspondances.get(catalogueId + "/" + systemeSource + "/" + codeSource))
                 .map(valeur -> new ValeurCatalogueVue(valeur, UUID.fromString(catalogueId), codeSource,
-                        Map.of("fr-CA", codeSource), 0, LocalDate.parse("2026-01-01"), Optional.empty(), true));
+                        Map.of("fr-CA", codeSource), 0, LocalDate.parse("2026-01-01"), Optional.empty(), true, false));
     }
 }

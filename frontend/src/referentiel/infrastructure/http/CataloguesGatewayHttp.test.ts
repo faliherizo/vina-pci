@@ -3,7 +3,8 @@ import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { CataloguesGatewayHttp } from "./CataloguesGatewayHttp";
 
 const BASE = "/api/v1/referentiels/catalogues";
-const VALEUR = { id: "v", catalogueId: "c/1", code: "SARM", libelles: { "fr-CA": "SARM" }, ordre: 0, effetDu: "2020-01-01", estEnVigueur: true };
+const VALEUR = { id: "v", catalogueId: "c/1", code: "SARM", libelles: { "fr-CA": "SARM" }, ordre: 0, effetDu: "2020-01-01", estEnVigueur: true,
+  estSuspendue: false };
 const CORRESPONDANCE = { id: "k", catalogueId: "c/1", systemeSource: "SIL-P", codeSource: "MRSA", valeurId: "v", codeValeur: "SARM",
   effetDu: "2020-01-01", estEnVigueur: true };
 
@@ -16,7 +17,12 @@ function gateway() {
     [BASE]: (corps?: unknown) => (corps === undefined ? [{ id: "c/1", code: "pathogene", libelles: { "fr-CA": "Pathogènes" } }]
       : { id: "nouveau" }),
     [`${BASE}/c%2F1/valeurs?page=2&taille=10`]: () => page(VALEUR),
-    [`${BASE}/c%2F1/valeurs?enVigueurLe=2026-11-10&taille=100`]: () => page(VALEUR),
+    [`${BASE}/c%2F1/valeurs?enVigueurLe=2026-11-10&taille=100`]: () => ({ ...page(VALEUR),
+      elements: [VALEUR, { ...VALEUR, id: "s", estEnVigueur: false, estSuspendue: true }] }),
+    [`PUT ${BASE}/c%2F1`]: () => undefined,
+    [`PUT ${BASE}/c%2F1/valeurs/v%2F2`]: () => undefined,
+    [`${BASE}/c%2F1/valeurs/v%2F2/suspension`]: () => undefined,
+    [`${BASE}/c%2F1/valeurs/v%2F2/reactivation`]: () => undefined,
     [`${BASE}/c%2F1/valeurs`]: () => ({ id: "v-2" }),
     [`${BASE}/c%2F1/valeurs/v%2F2/retrait`]: () => undefined,
     [`${BASE}/c%2F1/correspondances?page=1&taille=10`]: () => page(CORRESPONDANCE),
@@ -69,7 +75,40 @@ describe("CataloguesGatewayHttp", () => {
     expect(resultat).toEqual({ elements: [{ ...VALEUR, effetAu: null }], page: 1, totalPages: 1 });
   });
 
-  it("lit les valeurs en vigueur aujourd'hui", async () => {
+  it("modifie les libellés d'un catalogue par un PUT", async () => {
+    // Arrange
+    const { http, catalogues } = gateway();
+
+    // Act
+    await catalogues.modifierCatalogue("c/1", { francais: "Organismes", anglais: "Organisms" });
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `PUT ${BASE}/c%2F1`, corps: { libelles: { "fr-CA": "Organismes", "en-CA": "Organisms" } } }]);
+  });
+
+  it("modifie les libellés et l'ordre d'une valeur par un PUT", async () => {
+    // Arrange
+    const { http, catalogues } = gateway();
+
+    // Act
+    await catalogues.modifierValeur("c/1", "v/2", { libelles: { francais: "SARM", anglais: "" }, ordre: "3" });
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `PUT ${BASE}/c%2F1/valeurs/v%2F2`, corps: { libelles: { "fr-CA": "SARM" }, ordre: 3 } }]);
+  });
+
+  it.each(["suspension", "reactivation"] as const)("demande la %s d'une valeur", async (changement) => {
+    // Arrange
+    const { http, catalogues } = gateway();
+
+    // Act
+    await catalogues.changerDisponibilite("c/1", "v/2", changement);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `${BASE}/c%2F1/valeurs/v%2F2/${changement}`, corps: undefined }]);
+  });
+
+  it("lit les valeurs en vigueur aujourd'hui, suspendues exclues", async () => {
     // Arrange
     const { catalogues } = gateway();
 

@@ -34,9 +34,10 @@ public class ReglesAccesReferentiel implements ReglesAcces {
                 .requestMatchers(HttpMethod.GET, CATALOGUES, CATALOGUES + "/*/valeurs", CATALOGUES + "/*/correspondances",
                         RESOLUTIONS).hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, CATALOGUES, CATALOGUES + "/*/valeurs",
-                        CATALOGUES + "/*/valeurs/*/retrait", CATALOGUES + "/*/correspondances",
+                        CATALOGUES + "/*/valeurs/*/retrait", CATALOGUES + "/*/valeurs/*/suspension",
+                        CATALOGUES + "/*/valeurs/*/reactivation", CATALOGUES + "/*/correspondances",
                         CATALOGUES + "/*/correspondances/*/remplacement").hasAuthority(ADMINISTRER)
-                .requestMatchers(HttpMethod.PUT, CATALOGUES + "/*/valeurs/*").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.PUT, CATALOGUES + "/*", CATALOGUES + "/*/valeurs/*").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, DESIGNATIONS).hasAuthority(ADMINISTRER);
     }
 }
