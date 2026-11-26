@@ -83,3 +83,8 @@ production ; elle est **non exécutée**.
 | Essais | adaptateur PostgreSQL (masquée exclue), contrôleur (liste sans émetteur ni client), client (CA-5, CA-6, axe-core), E2E `mt12a-fournisseur-identite` (choix dans la liste) |
 
 Le choix à l'écran ne désigne jamais le tenant de la session : celui-ci reste déduit de l'émetteur du jeton (ADR 0036).
+
+## Dépendance réseau (Q-20)
+Le navigateur appelle directement le fournisseur d'identité de l'organisation (configuration publique, page de connexion, échange du
+code). Si les postes passent par un mandataire ou une inspection TLS (Q-20), le domaine du fournisseur (Entra ID :
+`login.microsoftonline.com`) doit y être autorisé sans réécriture des certificats, et son origine doit figurer dans `PCI_CSP_CONNEXION`.
