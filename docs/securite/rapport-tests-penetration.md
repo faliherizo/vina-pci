@@ -265,6 +265,7 @@ Aucune fuite de données entre tenants n'a été observée, et aucun accès n'a 
 | E-15 | Corrigé | Erreurs du relais `/oidc/` sans CSP. | **Corrigé** (MT-12 a) : erreur du relais servie par nginx avec la CSP du client. |
 | E-13 | Corrigé | `GET /error` public → 500 (`status: 999`), hors RFC 9457 ; aucune fuite. | **Corrigé** : `/error` n'est plus servie en accès direct (401) ; seule la répartition interne ERROR y accède. Rejoué le 26 novembre 2026. |
 | E-12 | Corrigé | OpenAPI : deux records `Demande` partagent un schéma ; les paramètres publiés de `evenements/rapport` sont faux. | **Corrigé** : records renommés (`CriteresRapportEvenements`, `CriteresReadmissions`), paramètres publiés un à un. Rejoué le 26 novembre 2026. |
+| E-19 | Faible | Requête de plus de 1 000 paramètres → **400** rendu par la page d'erreur HTML de Tomcat, hors RFC 9457 et sans les en-têtes de l'API ; une exception de paramètres levée dans un filtre est par ailleurs comptée 5xx par les métriques HTTP alors que la réponse est 400 (constaté le 26 novembre 2026 en préparant ST-26). Aucune fuite de version. | Rendre ces refus par `TraitementErreursController` (valve d'erreur du conteneur ou limite applicative) ; d'ici là, la règle d'alerte des 5xx exclut `InvalidParameterException`. |
 
 Constats de version V-1 à V-5 : **mis à jour le 26 novembre 2026** (nginx 1.31.7, Tomcat 11.0.29, Spring Security 7.1.3, react-router 8.5.3, Vite 8.3.8, Keycloak 26.8.2 non rejoué) : [matrice § 4](matrice-couverture-tests-penetration.md#4-veille-des-versions-réellement-utilisées).
 

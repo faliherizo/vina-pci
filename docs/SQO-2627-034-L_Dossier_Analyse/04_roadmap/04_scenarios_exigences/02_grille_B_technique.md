@@ -129,7 +129,7 @@
 | B.12.1 | Aucune extraction sans consentement | Export nominatif exige un motif consigné ; export complet exige la permission dédiée. | BDD `07-droits-securite` « Export nominatif motivé » ; E2E `st08-indicateurs` | ✅ |
 | B.12.2 | Sous-traitance autorisée | Engagement. | 🤝 | 📄 |
 | B.12.3 | Essais du plan de relève | Engagement annuel. | 🤝 | 📄 |
-| B.12.4 | Surveillance préventive des anomalies | Métriques (SLI) exposées, sondes de santé. | INT ; 📄 SLO | ◐ |
+| B.12.4 | Surveillance préventive des anomalies | Règles d'alerte (erreurs, latence, pool, mémoire, disque, MLLP, journal) sur les métriques exposées. | INT `AlertesPrometheusTest` ; 📄 `docs/exploitation/surveillance-preventive.md` | ✅ ST-26 (seuils à confirmer, Q-17) |
 | B.13.1 à B.13.17 | Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités | Plan de projet, procédures, SLA ; budgets de temps vérifiés par les tirs JMeter (B.13.11). | 📄 🤝 ; PERF (B.13.11) | 📄 |
 | B.14.1 | Loi 25 : collecte, utilisation, conservation, communication, destruction | Consultations consignées ; conservation par catégorie ; destruction d'un tenant avec attestation. | BDD `04-parcours-patients` (démasquage consigné), BDD `07-droits-securite` (conservation, portabilité) ; E2E `mt09b-destruction` | ✅ |
 | B.15.1 | Développement durable | Engagement. | 🤝 | 📄 |
