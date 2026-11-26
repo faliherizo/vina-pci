@@ -14,7 +14,7 @@ repérer l'agent qui porte la hausse d'un taux sans exporter les cas.
 - Le cas **détecté** garde la référence du résultat de laboratoire qui l'a produit (ST-03) ; ce résultat porte ses **organismes**,
   valeurs du catalogue des organismes que le tenant a désigné (ST-01 bis). Aucun champ nouveau n'est nécessaire.
 
-## Hypothèses (à confirmer : Q-82)
+## Hypothèses (à confirmer : Q-83)
 | ID | Hypothèse |
 |---|---|
 | H-1 | Le pathogène d'un cas est l'**organisme** de la version courante du résultat qui l'a déclenché ; un résultat polymicrobien compte le cas **sous chaque organisme** (la somme des lignes peut dépasser le nombre de cas). |
@@ -45,4 +45,4 @@ repérer l'agent qui porte la hausse d'un taux sans exporter les cas.
 - Client : option « Pathogène » de l'axe de ventilation.
 
 ## Reste après réponse du client
-- Q-82 : règle d'attribution d'un cas polymicrobien (H-1), dénominateur (H-3), regroupement d'organismes (familles, résistances).
+- Q-83 : règle d'attribution d'un cas polymicrobien (H-1), dénominateur (H-3), regroupement d'organismes (familles, résistances).

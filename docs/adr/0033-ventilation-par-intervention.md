@@ -24,4 +24,4 @@ s'applique pas aux cas nés d'un résultat de laboratoire ; l'option 3 laisse de
   un paramètre du type d'exposition (donnée du tenant), sans changer le port.
 - Un cas sans intervention attribuable est compté « non attribué », comme un cas sans séjour dans la ventilation par séjour.
 - Le taux par pathogène n'est pas couvert par cet axe : ST-24 l'ajoute comme axe distinct (`PATHOGENE`), à partir des organismes du
-  résultat qui a déclenché le cas, sur le dénominateur du taux global (hypothèse Q-82).
+  résultat qui a déclenché le cas, sur le dénominateur du taux global (hypothèse Q-83).

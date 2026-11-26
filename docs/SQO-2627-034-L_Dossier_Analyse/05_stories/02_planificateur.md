@@ -71,7 +71,7 @@
 | 37 | **ST-21** — interventions (chirurgien, type de chirurgie) et taux d'ISO ventilés par intervention (ADR 0033) | **Livrée** (24 novembre 2026 ; fiche patient et UI-63 mis à jour ; par pathogène : Q-79) | A.1.7.3, A.4.7, A.1.3 | [fiche](ST-21/01_story_et_analyse.md) |
 | 38 | **ST-22** — décès du patient et rapport de mortalité (cause, imputabilité, statut de porteur, cas des 30 jours ; ADR 0034) | **Livrée** (24 novembre 2026 ; fiche patient, UI-71 ; ADT et nomenclature : Q-74) | A.4.6, A.4.8 | [fiche](ST-22/01_story_et_analyse.md) |
 | 39 | **ST-23** — alerte sur complication : formulaires désignés et notification courriel (ADR 0035) | **Livrée** (24 novembre 2026 ; UI-72 ; hypothèses à confirmer : Q-73) | A.4.12, A.1.2.7 | [fiche](ST-23/01_story_et_analyse.md) |
-| 40 | **ST-24** — taux ventilé par pathogène : organismes du résultat déclencheur, dénominateur global (hypothèse Q-82) | **Livrée** (25 novembre 2026) | A.4.7, A.7.5, B.2.6 |
+| 40 | **ST-24** — taux ventilé par pathogène : organismes du résultat déclencheur, dénominateur global (hypothèse Q-83) | **Livrée** (25 novembre 2026) | A.4.7, A.7.5, B.2.6 |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
 
 ## 3. Validation des analyses restantes au regard du besoin du client (11 novembre 2026)
