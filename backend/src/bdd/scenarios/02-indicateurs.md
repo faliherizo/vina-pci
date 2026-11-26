@@ -61,6 +61,11 @@ Fonctionnalité: Indicateurs, taux, courbes, ventilations et exports
     Quand « gestionnaire » ventile le résultat de l'indicateur par « MEDECIN »
     Alors la ventilation compte 1 ligne dont la première totalise 2 cas
 
+  Scénario: Le taux se ventile par pathogène ; un cas déclaré, sans résultat de laboratoire, n'est attribué à aucun (A.4.7, ST-24)
+    Étant donné l'indicateur du jeu créé par la pilote sur les cas confirmés
+    Quand « gestionnaire » ventile le résultat de l'indicateur par « PATHOGENE »
+    Alors la ventilation ne compte aucune ligne et 2 cas non attribués
+
   Plan du Scénario: Le taux d'ISO se ventile par chirurgien et par type de chirurgie de l'intervention (A.1.7.3, A.4.7, ST-21)
     Étant donné le type d'exposition « intervention » dénombré en interventions, paramétré par la pilote
     Et les interventions du jeu saisies par la conseillère pour le patient à Hull, avec chirurgien et type de chirurgie

@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.surveillance.application.port;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CasResultatVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
@@ -38,6 +39,12 @@ public interface StatistiquesCas {
      * interventions) ; mêmes états retenus que {@link #compter}.
      */
     List<CasListeVue> casRetenus(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats, int borne);
+
+    /**
+     * Cas du filtre aux états retenus (vide : tous) avec leur résultat déclencheur, au plus {@code borne} (ST-24 : ventilation par
+     * pathogène) ; mêmes états retenus que {@link #compter}.
+     */
+    List<CasResultatVue> resultatsDeclencheurs(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats, int borne);
 
     /** Cas du filtre par date de début, au plus {@code borne}. */
     List<CasListeVue> liste(LocataireId locataire, FiltreStatistiquesVue filtre, int borne);

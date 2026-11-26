@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 import java.util.Optional;
@@ -21,6 +22,8 @@ public interface ResultatDepot extends JpaRepository<ResultatJpa, UUID> {
 
     Page<ResultatJpa> findByLocataireIdAndPatientIdOrderByRecuLeDescIdAsc(UUID locataireId, UUID patientId,
                                                                           Pageable pagination);
+
+    List<ResultatJpa> findByLocataireIdAndIdIn(UUID locataireId, Collection<UUID> ids);
 
     /** Résultats ayant au moins une version prélevée dans la période ; la version courante est filtrée par l'appelant. */
     @Query("select distinct r from ResultatJpa r join r.versions v where r.locataireId = :locataire "

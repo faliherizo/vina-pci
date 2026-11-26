@@ -120,7 +120,9 @@ export interface InstallationAnalytique {
 }
 
 /** Axe de ventilation d'un taux (ST-16 b, règle 9) ; l'unité de soins est reportée (ST-16 b'). */
-export type AxeVentilation = "SPECIALITE" | "MEDECIN" | "PERIODE_FINANCIERE" | "CHIRURGIEN" | "TYPE_CHIRURGIE";
+export type AxeVentilation = "SPECIALITE" | "MEDECIN" | "PERIODE_FINANCIERE" | "CHIRURGIEN" | "TYPE_CHIRURGIE"
+  /** ST-24 : organismes du résultat déclencheur, sur le dénominateur du taux global. */
+  | "PATHOGENE";
 
 /** Taux ventilé demandé : installation, période (axes du séjour) ou exercice (axe période financière). */
 export interface DemandeVentilation extends DemandeResultat {

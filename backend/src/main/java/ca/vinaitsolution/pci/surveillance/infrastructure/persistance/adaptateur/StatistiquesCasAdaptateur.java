@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.surveillance.application.port.StatistiquesCas;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CasResultatVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
@@ -93,6 +94,15 @@ public class StatistiquesCasAdaptateur implements StatistiquesCas {
                 .query((ligne, rang) -> new CasListeVue(ligne.getObject("id", UUID.class), ligne.getObject("patient_id", UUID.class),
                         Optional.ofNullable(ligne.getObject("installation_id", UUID.class)), ligne.getObject("debut", LocalDate.class),
                         Optional.ofNullable(ligne.getObject("etat_id", UUID.class)))).list();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CasResultatVue> resultatsDeclencheurs(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats, int borne) {
+        portee.appliquer(locataire);
+        return etats(StatistiquesCasSql.RESULTATS, StatistiquesCasSql.ORDONNER_LISTE, new Demande(locataire, filtre, etats)).param("borne", borne)
+                .query((ligne, rang) -> new CasResultatVue(ligne.getObject("id", UUID.class),
+                        Optional.ofNullable(ligne.getObject("resultat_id", UUID.class)))).list();
     }
 
     @Override

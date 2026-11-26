@@ -1597,7 +1597,8 @@
         "MEDECIN": "Médecin traitant",
         "PERIODE_FINANCIERE": "Période financière",
         "CHIRURGIEN": "Chirurgien",
-        "TYPE_CHIRURGIE": "Type de chirurgie"
+        "TYPE_CHIRURGIE": "Type de chirurgie",
+        "PATHOGENE": "Pathogène"
       },
       "periode": "Période {{numero}} (du {{debut}} au {{fin}})",
       "medecin": "{{nom}} ({{code}})",

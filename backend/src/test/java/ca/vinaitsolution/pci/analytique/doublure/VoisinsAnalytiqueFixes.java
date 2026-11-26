@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.patient.application.port.IdentitesPatients;
 import ca.vinaitsolution.pci.patient.application.vue.IdentiteVue;
 import ca.vinaitsolution.pci.surveillance.application.port.StatistiquesCas;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CasResultatVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
@@ -41,6 +42,7 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
     private Optional<String> etats = Optional.empty();
     private long patientsJours;
     private final Map<UUID, UUID> sejoursDesCas = new HashMap<>();
+    private final Map<UUID, UUID> resultatsDesCas = new HashMap<>();
 
     public void cas(CasListeVue ligne) {
         cas.add(ligne);
@@ -49,6 +51,11 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
     /** Rattache un cas déjà fixé à un séjour (ST-16 b) ; un cas non rattaché est « sans séjour ». */
     public void sejourDuCas(UUID cas, UUID sejour) {
         sejoursDesCas.put(cas, sejour);
+    }
+
+    /** Rattache un cas déjà fixé au résultat qui l'a déclenché (ST-24) ; un cas non rattaché est « déclaré ». */
+    public void resultatDuCas(UUID cas, UUID resultat) {
+        resultatsDesCas.put(cas, resultat);
     }
 
     public void identite(IdentiteVue identite) {
@@ -96,6 +103,12 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
         return retenus(filtre).flatMap(ligne -> ligne.installationId().stream()).collect(Collectors.groupingBy(Function.identity(),
                 Collectors.counting())).entrySet().stream().map(entree -> new CompteInstallationVue(entree.getKey(), entree.getValue()))
                 .toList();
+    }
+
+    @Override
+    public List<CasResultatVue> resultatsDeclencheurs(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etatsRetenus, int borne) {
+        return casRetenus(locataire, filtre, etatsRetenus, borne).stream()
+                .map(ligne -> new CasResultatVue(ligne.casId(), Optional.ofNullable(resultatsDesCas.get(ligne.casId())))).toList();
     }
 
     @Override

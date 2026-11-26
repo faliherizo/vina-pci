@@ -1597,7 +1597,8 @@
         "MEDECIN": "Attending physician",
         "PERIODE_FINANCIERE": "Fiscal period",
         "CHIRURGIEN": "Surgeon",
-        "TYPE_CHIRURGIE": "Surgery type"
+        "TYPE_CHIRURGIE": "Surgery type",
+        "PATHOGENE": "Pathogen"
       },
       "periode": "Period {{numero}} ({{debut}} to {{fin}})",
       "medecin": "{{nom}} ({{code}})",

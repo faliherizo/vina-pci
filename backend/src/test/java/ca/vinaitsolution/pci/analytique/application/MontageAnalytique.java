@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.analytique.application;
 
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionCasGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionInterventionsGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionPathogenesGestionnaire;
 import ca.vinaitsolution.pci.exposition.doublure.ExpositionMemoire;
 import ca.vinaitsolution.pci.exposition.doublure.VentilationInterventionsMemoire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.CatalogueFormatsGestionnaire;
@@ -118,7 +119,8 @@ final class MontageAnalytique {
     CalculerIndicateurVentileGestionnaire ventilation() {
         return new CalculerIndicateurVentileGestionnaire(calcul(), new AttributionVentilationGestionnaire(
                 new AttributionCasGestionnaire(voisins, sejours), new AttributionInterventionsGestionnaire(voisins,
-                new VentilationInterventionsMemoire(interventions))), exercices, porteeAnalytique());
+                new VentilationInterventionsMemoire(interventions)), new AttributionPathogenesGestionnaire(voisins, catalogues, catalogues,
+                catalogues)), exercices, porteeAnalytique());
     }
 
     DefinirExerciceGestionnaire definitionExercice() {

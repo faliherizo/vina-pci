@@ -18,7 +18,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Doublures des ports voisins de la surveillance : catalogues, laboratoire, séjours, historique des résultats. */
 public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, ValeursCatalogue, RepertoireSejours,
@@ -114,5 +116,11 @@ public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, Va
     public List<ResultatHistoriqueVue> prelevesEntre(LocataireId locataire, LocalDateTime debut, LocalDateTime fin, int limite) {
         return historique.stream().filter(resultat -> !resultat.preleveLe().isBefore(debut) && resultat.preleveLe().isBefore(fin))
                 .limit(limite).toList();
+    }
+
+    @Override
+    public Map<UUID, List<UUID>> organismes(LocataireId locataire, Set<UUID> resultats) {
+        return historique.stream().filter(resultat -> resultats.contains(resultat.resultat()))
+                .collect(Collectors.toMap(ResultatHistoriqueVue::resultat, ResultatHistoriqueVue::organismes, (premier, second) -> second));
     }
 }
