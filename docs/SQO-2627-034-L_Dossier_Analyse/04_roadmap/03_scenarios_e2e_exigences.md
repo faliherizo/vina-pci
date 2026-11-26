@@ -108,7 +108,7 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | EF-023 | R | Fiche sans nom, prénom ni date de naissance → 400 (trois champs) ; créée ou consultée par l'approbateur → 403 ; consultée depuis l'organisation voisine ou inexistante → 404 `patient.introuvable`. | `ef023-patient-refus` | 🆕 |
 | EF-023 | L | Date de naissance au lendemain → 400 `dateNaissance` (`patient.date-naissance.future`) ; date impossible (13e mois) → 400 `commun.requete.illisible`. | `ef023-patient-refus` | 🆕 |
 | EF-023 | R | Fiche d'un patient de l'organisation voisine ouverte par son adresse · l'écran dit « Ce patient est introuvable. », axe-core à 0. | `ef023-patient-refus` | 🆕 |
-| EF-023 | — | Champs configurables au-delà du sexe et du décès (langue, code postal). | — | ◐ langue et code postal non livrés (Q-13) |
+| EF-023 | — | Champs au-delà du sexe et du décès (langue, code postal) : non requis, Q-13 répondue (A-15 : date de naissance, numéro de dossier, sexe). | — | ➖ hors besoin (A-15) |
 | **EF-024** Identifiants typés configurables | N | NAM et dossier par installation ; types attendus (code, sensibilité, état) dans la console. | `st13-identifiants` | ✅ |
 | EF-024 | R | Identifiant d'un type inconnu → 400 `identifiants[0].codeType` ; NAM non conforme à la validation du type → 400 `identifiants[0].valeur` ; type créé sans paramètre → 400 (six champs) ; types lus par l'approbateur → 403. | `ef023-patient-refus` | 🆕 |
 | EF-024 | R | NAM unique déjà attribué à un autre patient → 409 `patient.identifiant.deja-attribue`. | `ef023-patient-refus` | 🆕 |
@@ -171,7 +171,7 @@ Les critères A.x de la [grille de conformité](04_scenarios_exigences/01_grille
 | **D-01** La modale de démasquage n'affiche que « Certaines valeurs sont invalides. » quand le motif est refusé ; le message du champ (« Le motif doit compter de 5 à 500 caractères. ») existe dans `fr-CA.json` mais n'est pas affiché, et la zone n'est pas marquée `aria-invalid` (WCAG 3.3.1, 3.3.3). | EF-026 | **Corrigé le 26 novembre 2026** : erreur par champ dans `ModaleDemasquage` ; `ef023-patient-refus` exige le texte du champ. |
 | **D-02** `GET /parcours/sejours` et `/parcours/readmissions` sans `installationId` répondent `400 commun.http.400` sans liste `erreurs`. | EF-004, EF-008 | **Corrigé le 26 novembre 2026** : un paramètre obligatoire absent est refusé sur son champ (`commun.validation.requis`). |
 | Ventilation propre aux milieux de vie (CHSLD) | EF-005 | Jeu d'éclosion CHSLD dédié. |
-| Champs patient configurables (langue, code postal) | EF-023 | Selon Q-13 (sexe et décès sont livrés). |
+| Champs patient configurables (langue, code postal) | EF-023 | Non requis : Q-13 répondue (A-15) ; sexe, date de naissance, dossier et décès livrés. |
 | Interfaces GIC, Renal insight, eClinibase, ERDV, Radimage ; synchronisation vers l'admission | EF-003, EF-006, EF-012 | Q-60. |
 | SI-SPIN / ESV2 | EF-010, EF-011 | Q-51. |
 | Extraction de l'outil maison | EF-013 | Q-05 (volumes et historique à charger). |
