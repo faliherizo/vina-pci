@@ -5,6 +5,7 @@
 | **Se connecter à l'application en local** (utilisateurs de démonstration, session, dépannage) | [connexion-demonstration.md](connexion-demonstration.md) |
 | Ce que demande l'appel d'offres, ce qui est validé, ce qui manque | [Validation de l'appel d'offres](SQO-2627-034-L_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) |
 | Dossier d'analyse complet (sources, exigences, architecture de solution, MCD, stories, maquettes) | [SQO-2627-034-L_Dossier_Analyse/](SQO-2627-034-L_Dossier_Analyse/README.md) |
+| **Décisions en attente** (tirs lourds, lien ODBC B.2.5, hypothèses à faire confirmer) et méthode pour trancher | [decisions-en-attente.md](decisions-en-attente.md) |
 | Questions à poser au client avant le 30 novembre 2026 | [Questions ouvertes](SQO-2627-034-L_Dossier_Analyse/06_questions_client/01_questions_ouvertes.md) · [questions à impact fonctionnel](SQO-2627-034-L_Dossier_Analyse/06_questions_client/02_questions_impact_fonctionnel.md) |
 | Règles multi-tenant et configuration dynamique (source unique) | [Multi-tenant et paramétrage](SQO-2627-034-L_Dossier_Analyse/03_architecture/07_architecture_multitenant_parametrage.md) |
 | Modèle de données validé | [MCD global](SQO-2627-034-L_Dossier_Analyse/03_architecture/03_mcd_global.md) · [modèle physique](SQO-2627-034-L_Dossier_Analyse/03_architecture/08_mcd_multitenant.md) |
