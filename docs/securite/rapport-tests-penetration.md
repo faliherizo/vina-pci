@@ -275,6 +275,12 @@ Tenant voisin : rôles `pt-sauf-*` et `pentest-*`, utilisateurs `pentest-*` et `
 `PENTEST-A/B` (codes fixes, réutilisés) ; quelques patients fictifs par tir, dont certains à la date `-infinity` (E-17). Organisation de
 démonstration : patients fictifs, décès déclaré puis retiré. Plateforme : tenant `pentest-jetable`, laissé **suspendu**.
 
+### Rejeu du 26 novembre 2026 (pile reconstruite avec E-19, ST-27, D-01, D-02 et ST-28, base neuve)
+
+Suite complète contre l'API conteneurisée (8093) : **4 597 tests, 4 597 réussis**, aucun écart connu. Seul ajustement : la route
+`GET /api/v1/analytique/indicateurs/{id}/resultat/ventilation/periodes` (ST-27) est classée dans la matrice des accès
+(`analytique.lire`, plus `analytique.ventiler-medecin` pour l'axe médecin). ZAP et Trivy restent à rejouer de nuit.
+
 ### Rejeu du 25 novembre 2026 (pile reconstruite avec ST-23, base neuve)
 
 4 335 essais (les routes `/api/v1/evenements/alertes` sont classées `evenement.administrer`) : 4 280 réussis, 0 échec bloquant,
