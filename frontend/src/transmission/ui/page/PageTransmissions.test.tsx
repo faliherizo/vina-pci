@@ -10,7 +10,7 @@ const CHEMIN = "/administration/transmissions";
 const ATTENTE = { timeout: 5000 };
 const valeur = (id: string, libelle: string, estEnVigueur = true) => ({ id, code: id.toUpperCase(), libelles: { "fr-CA": libelle }, estEnVigueur });
 
-const transmission = (rang: number): Transmission => ({ id: `t-${String(rang)}`, destination: "SI_SPIN", cas: `c-${String(rang)}`,
+const transmission = (rang: number): Transmission => ({ id: `t-${String(rang)}`, destination: "SI_SPIN", nature: "CAS", objet: `c-${String(rang)}`,
   statut: rang === 1 ? "EXCEPTION" : "EN_ATTENTE", tentatives: rang === 1 ? 3 : 0, prochainEssai: "2026-11-12T21:00:00Z",
   motif: rang === 1 ? "programme-inconnu" : "destination-non-configuree", prepareeLe: "2026-11-12T20:00:00Z" });
 const transmise: Transmission = { ...transmission(3), id: "t-transmise", statut: "TRANSMISE", tentatives: 1, motif: null };
@@ -19,7 +19,7 @@ function memoire(): TransmissionMemoire {
   const transmissions = new TransmissionMemoire();
   transmissions.referentiel = { etats: [valeur("e1", "Confirmé"), valeur("e2", "Retiré", false)],
     programmes: [valeur("p1", "SARM"), valeur("p2", "ERV"), valeur("p3", "Ancien", false)] };
-  transmissions.designation = { etatDeclencheur: "e1", programmes: ["p1"] };
+  transmissions.designation = { etatDeclencheur: "e1", programmes: ["p1"], portagesVersAdmission: false };
   transmissions.file = Array.from({ length: 21 }, (_valeur, indice) => transmission(21 - indice));
   return transmissions;
 }
@@ -70,7 +70,39 @@ describe("PageTransmissions", () => {
 
     // Assert
     expect(await screen.findByText("Déclencheur enregistré.")).toBeInTheDocument();
-    expect(transmissions.designation).toEqual({ etatDeclencheur: "e1", programmes: ["p2"] });
+    expect(transmissions.designation).toEqual({ etatDeclencheur: "e1", programmes: ["p2"], portagesVersAdmission: false });
+  });
+
+  it("active le renvoi du statut de porteur au système d'admission (ST-28)", async () => {
+    // Arrange
+    const transmissions = memoire();
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { transmission: transmissions });
+    const caseAdmission = await screen.findByRole("checkbox", { name: "Renvoyer le statut de porteur au système d'admission" }, ATTENTE);
+    await utilisateur.click(caseAdmission);
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Enregistrer le déclencheur" }));
+
+    // Assert
+    expect(await screen.findByText("Déclencheur enregistré.")).toBeInTheDocument();
+    expect(transmissions.designation.portagesVersAdmission).toBe(true);
+    expect(caseAdmission).toHaveAccessibleDescription(/numéro de dossier/);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("nomme la nature et la destination d'un renvoi de portage (ST-28)", async () => {
+    // Arrange
+    const transmissions = memoire();
+    transmissions.file = [{ ...transmission(1), destination: "ADMISSION", nature: "PORTAGE", objet: "po-1",
+      motif: "transmission.donnees-patient-incompletes" }];
+
+    // Act
+    rendreRoute(CHEMIN, { transmission: transmissions });
+
+    // Assert
+    const ligne = await screen.findByRole("row", { name: /Système d'admission Statut de porteur/ }, ATTENTE);
+    expect(ligne).toHaveTextContent("Données du patient incomplètes");
   });
 
   it("retire le déclencheur quand aucun état n'est choisi", async () => {
@@ -91,7 +123,7 @@ describe("PageTransmissions", () => {
   it("garde proposée une valeur retirée mais encore désignée", async () => {
     // Arrange
     const transmissions = memoire();
-    transmissions.designation = { etatDeclencheur: "e2", programmes: ["p3"] };
+    transmissions.designation = { etatDeclencheur: "e2", programmes: ["p3"], portagesVersAdmission: false };
 
     // Act
     rendreRoute(CHEMIN, { transmission: transmissions });
@@ -105,7 +137,7 @@ describe("PageTransmissions", () => {
     // Arrange
     const transmissions = memoire();
     transmissions.referentiel = { etats: [valeur("e9", "Inconnu du serveur")], programmes: [valeur("p9", "Programme inconnu")] };
-    transmissions.designation = { etatDeclencheur: null, programmes: ["p9"] };
+    transmissions.designation = { etatDeclencheur: null, programmes: ["p9"], portagesVersAdmission: false };
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { transmission: transmissions });
     await utilisateur.selectOptions(await screen.findByLabelText("État déclencheur", {}, ATTENTE), "E9 — Inconnu du serveur");

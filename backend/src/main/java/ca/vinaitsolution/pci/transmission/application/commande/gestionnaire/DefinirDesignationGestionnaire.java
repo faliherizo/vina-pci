@@ -44,6 +44,6 @@ public class DefinirDesignationGestionnaire {
             throw new ValidationEchouee(erreurs);
         }
         designations.enregistrer(new Designation(commande.locataire(), etat.map(UUID::fromString),
-                commande.programmes().stream().map(UUID::fromString).collect(Collectors.toSet())));
+                commande.programmes().stream().map(UUID::fromString).collect(Collectors.toSet()), commande.portagesVersAdmission()));
     }
 }

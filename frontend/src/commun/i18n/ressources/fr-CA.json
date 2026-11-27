@@ -2320,7 +2320,9 @@
       "programmes": "Programmes déclarables",
       "aucunProgramme": "Aucun programme : désignez d'abord le catalogue des programmes en surveillance.",
       "enregistrer": "Enregistrer le déclencheur",
-      "enregistree": "Déclencheur enregistré."
+      "enregistree": "Déclencheur enregistré.",
+      "portagesVersAdmission": "Renvoyer le statut de porteur au système d'admission",
+      "aidePortages": "Chaque marquage et chaque levée de portage est transmis au système d'admission (format provisoire, à confirmer avec l'organisme). Le patient est désigné par son numéro de dossier dans l'installation de son séjour en cours."
     },
     "file": {
       "titre": "File des transmissions",
@@ -2331,10 +2333,12 @@
       "statut": "Statut",
       "tentatives": "Tentatives",
       "prochainEssai": "Prochain essai",
-      "motif": "Motif"
+      "motif": "Motif",
+      "nature": "Nature"
     },
     "destination": {
-      "SI_SPIN": "SI-SPIN (surveillance provinciale)"
+      "SI_SPIN": "SI-SPIN (surveillance provinciale)",
+      "ADMISSION": "Système d'admission"
     },
     "statut": {
       "EN_ATTENTE": "En attente",
@@ -2344,7 +2348,13 @@
     "motif": {
       "destination-non-configuree": "Destination non configurée : en attente de sa configuration",
       "destination-indisponible": "Destination indisponible : reprise automatique",
-      "refus-sans-motif": "Refusée sans motif fourni"
+      "refus-sans-motif": "Refusée sans motif fourni",
+      "transmission.donnees-patient-incompletes": "Données du patient incomplètes (dossier, date de naissance ou sexe) : à reprendre",
+      "transmission.charge-inattendue": "Élément refusé par cette destination"
+    },
+    "nature": {
+      "CAS": "Décision de cas",
+      "PORTAGE": "Statut de porteur"
     }
   },
   "connexion": {

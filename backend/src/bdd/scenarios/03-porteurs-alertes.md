@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| A.2.1, A.4.2, A.7.6, A.7.7 ; EF-006 | [`alertes.json`](../resources/donnees/alertes.json) | `EtapesAlertes`, `EtapesCommunes` |
+| A.2.1, A.4.2, A.4.3, A.7.6, A.7.7 ; EF-006 | [`alertes.json`](../resources/donnees/alertes.json) | `EtapesAlertes`, `EtapesCommunes` |
 
 **Ce que le client attend.** Un porteur de germe multirésistant est marqué (« tag ») et suivi sur tout son parcours dans
 Santé Québec Outaouais : chaque mouvement déclenche une **alerte porteur** à l'unité qui le reçoit, une seule même si le système
@@ -35,6 +35,16 @@ Fonctionnalité: Porteurs de BMR, alertes et recensement des contacts
     Quand la conseillère lève le portage
     Et le patient « index » est transféré en médecine
     Alors aucune alerte n'est en attente
+```
+
+## Synchronisation du statut de porteur avec l'admission (A.4.3 ; ST-28, ADR 0038)
+
+```gherkin
+  Scénario: Le statut de porteur est renvoyé au système d'admission, au marquage comme à la levée
+    Étant donné la pilote active le renvoi du statut de porteur au système d'admission
+    Et la conseillère marque le patient index porteur de « EPC »
+    Quand la conseillère lève le portage
+    Alors 2 transmissions de portage vers le système d'admission sont en attente
 ```
 
 ## Historique et nouvelles alertes (A.7.6, A.7.7)

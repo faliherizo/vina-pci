@@ -2320,7 +2320,9 @@
       "programmes": "Reportable programs",
       "aucunProgramme": "No program: first designate the programs catalogue in surveillance.",
       "enregistrer": "Save the trigger",
-      "enregistree": "Trigger saved."
+      "enregistree": "Trigger saved.",
+      "portagesVersAdmission": "Send carrier status to the admission system",
+      "aidePortages": "Each carrier flag and each removal is sent to the admission system (provisional format, to be confirmed with the organization). The patient is identified by their record number at the facility of their current stay."
     },
     "file": {
       "titre": "Transmission queue",
@@ -2331,10 +2333,12 @@
       "statut": "Status",
       "tentatives": "Attempts",
       "prochainEssai": "Next attempt",
-      "motif": "Reason"
+      "motif": "Reason",
+      "nature": "Type"
     },
     "destination": {
-      "SI_SPIN": "SI-SPIN (provincial surveillance)"
+      "SI_SPIN": "SI-SPIN (provincial surveillance)",
+      "ADMISSION": "Admission system"
     },
     "statut": {
       "EN_ATTENTE": "Pending",
@@ -2344,7 +2348,13 @@
     "motif": {
       "destination-non-configuree": "Destination not configured: waiting for its configuration",
       "destination-indisponible": "Destination unavailable: automatic retry",
-      "refus-sans-motif": "Refused without a reason"
+      "refus-sans-motif": "Refused without a reason",
+      "transmission.donnees-patient-incompletes": "Incomplete patient data (record, date of birth or sex): to be handled",
+      "transmission.charge-inattendue": "Item refused by this destination"
+    },
+    "nature": {
+      "CAS": "Case decision",
+      "PORTAGE": "Carrier status"
     }
   },
   "connexion": {

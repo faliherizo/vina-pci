@@ -46,8 +46,10 @@ public final class TransmissionMemoire implements TransmissionRepository, Transm
     public Page<TransmissionVue> lister(LocataireId locataire, Pagination pagination) {
         List<TransmissionVue> du = transmissions.values().stream().filter(t -> t.identite().locataire().equals(locataire))
                 .sorted(Comparator.comparing((Transmission t) -> t.identite().prepareeLe()).reversed()).map(t -> new TransmissionVue(
-                        t.identite().id().valeur(), t.identite().destination().name(), t.identite().charge().cas(), t.suivi().statut().name(),
-                        t.suivi().tentatives(), t.suivi().prochainEssai(), t.suivi().motif(), t.identite().prepareeLe())).toList();
+                        t.identite().id().valeur(), t.identite().destination().name(),
+                        new TransmissionVue.Objet(t.identite().charge().nature().name(), t.identite().charge().objet()),
+                        new TransmissionVue.Etat(t.suivi().statut().name(), t.suivi().tentatives(), t.suivi().prochainEssai(), t.suivi().motif()),
+                        t.identite().prepareeLe())).toList();
         return new Page<>(du.stream().skip(pagination.decalage()).limit(pagination.taille()).toList(), pagination.page(), pagination.taille(),
                 du.size());
     }

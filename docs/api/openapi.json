@@ -7293,6 +7293,9 @@
           "etatDeclencheur" : {
             "type" : "string"
           },
+          "portagesVersAdmission" : {
+            "type" : "boolean"
+          },
           "programmes" : {
             "type" : "array",
             "items" : {
@@ -7342,6 +7345,9 @@
         "properties" : {
           "etatDeclencheur" : {
             "type" : "string"
+          },
+          "portagesVersAdmission" : {
+            "type" : "boolean"
           },
           "programmes" : {
             "type" : "array",
@@ -11576,10 +11582,6 @@
       "TransmissionReponse" : {
         "type" : "object",
         "properties" : {
-          "cas" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
           "destination" : {
             "type" : "string"
           },
@@ -11589,6 +11591,13 @@
           },
           "motif" : {
             "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "objet" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "prepareeLe" : {
             "type" : "string",

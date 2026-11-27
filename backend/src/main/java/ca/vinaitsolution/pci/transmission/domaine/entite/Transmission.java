@@ -1,7 +1,7 @@
 package ca.vinaitsolution.pci.transmission.domaine.entite;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.Charge;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.DestinationTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.StatutTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.TransmissionId;
@@ -24,7 +24,7 @@ public final class Transmission {
     private Suivi suivi;
 
     /** Identifiant, tenant, destination, charge et moment de la préparation. */
-    public record Identite(TransmissionId id, LocataireId locataire, DestinationTransmission destination, ChargeTransmission charge,
+    public record Identite(TransmissionId id, LocataireId locataire, DestinationTransmission destination, Charge charge,
                            Instant prepareeLe) {
 
         public Identite {

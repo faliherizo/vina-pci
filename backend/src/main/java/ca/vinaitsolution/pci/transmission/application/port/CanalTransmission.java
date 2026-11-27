@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.transmission.application.port;
 
-import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.Charge;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 
 import java.util.Optional;
@@ -24,5 +24,5 @@ public interface CanalTransmission {
     boolean estConfiguree(String destination);
 
     /** Envoie la charge et les données du patient lues au moment de l'envoi (ST-07 c) ; l'adaptateur ne conserve ni ne journalise rien. */
-    Resultat envoyer(String destination, ChargeTransmission charge, PatientTransmis patient);
+    Resultat envoyer(String destination, Charge charge, PatientTransmis patient);
 }

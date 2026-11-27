@@ -52,8 +52,8 @@ public interface TransmissionContrat {
         Page<TransmissionVue> page = lecture().lister(locataire, new Pagination(1, 1));
         assertThat(page.total()).isEqualTo(2);
         assertThat(page.elements()).singleElement().satisfies(vue -> {
-            assertThat(vue.motif()).isEqualTo(Optional.of("destination-non-configuree"));
-            assertThat(vue.prochainEssai()).isEqualTo(MAINTENANT.plus(Transmission.REVUE_NON_CONFIGUREE));
+            assertThat(vue.etat().motif()).isEqualTo(Optional.of("destination-non-configuree"));
+            assertThat(vue.etat().prochainEssai()).isEqualTo(MAINTENANT.plus(Transmission.REVUE_NON_CONFIGUREE));
             assertThat(vue.destination()).isEqualTo("SI_SPIN");
         });
     }
@@ -62,13 +62,31 @@ public interface TransmissionContrat {
     default void doitRemplacerLeDeclencheurDuTenantSeulement() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
-        designations().enregistrer(new Designation(locataire, Optional.of(UUID.randomUUID()), Set.of(UUID.randomUUID())));
+        designations().enregistrer(new Designation(locataire, Optional.of(UUID.randomUUID()), Set.of(UUID.randomUUID()), false));
 
         // Act
-        designations().enregistrer(new Designation(locataire, Optional.of(ETAT), Set.of(PROGRAMME)));
+        designations().enregistrer(new Designation(locataire, Optional.of(ETAT), Set.of(PROGRAMME), true));
 
         // Assert
-        assertThat(designations().charger(locataire)).isEqualTo(new Designation(locataire, Optional.of(ETAT), Set.of(PROGRAMME)));
+        assertThat(designations().charger(locataire)).isEqualTo(new Designation(locataire, Optional.of(ETAT), Set.of(PROGRAMME), true));
         assertThat(designations().charger(new LocataireId(UUID.randomUUID())).programmes()).isEmpty();
+    }
+
+    @Test
+    default void doitConserverLaChargeDUnMouvementDePortage() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Transmission portage = TransmissionFabrique.portagePrepare(locataire, MAINTENANT.minusSeconds(60));
+
+        // Act
+        transmissions().ajouter(portage);
+
+        // Assert
+        assertThat(transmissions().aDistribuer(locataire, MAINTENANT, 10)).singleElement()
+                .satisfies(lue -> assertThat(lue.identite().charge()).isEqualTo(portage.identite().charge()));
+        assertThat(lecture().lister(locataire, new Pagination(1, 10)).elements()).singleElement().satisfies(vue -> {
+            assertThat(vue.objet()).isEqualTo(new TransmissionVue.Objet("PORTAGE", portage.identite().charge().objet()));
+            assertThat(vue.destination()).isEqualTo("ADMISSION");
+        });
     }
 }

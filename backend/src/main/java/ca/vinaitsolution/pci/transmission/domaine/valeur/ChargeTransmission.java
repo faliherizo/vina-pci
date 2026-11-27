@@ -12,7 +12,7 @@ import java.util.UUID;
  * patient (dossier, NAM) : ces données sont lues au moment de l'envoi. Patient absent : transmission préparée avant ST-07 c.
  */
 public record ChargeTransmission(UUID cas, Optional<UUID> patient, UUID programme, Optional<UUID> installation, LocalDate debut, UUID etat,
-                                 Instant decideLe) {
+                                 Instant decideLe) implements Charge {
 
     public ChargeTransmission {
         Objects.requireNonNull(cas, "cas");
@@ -22,5 +22,15 @@ public record ChargeTransmission(UUID cas, Optional<UUID> patient, UUID programm
         Objects.requireNonNull(debut, "debut");
         Objects.requireNonNull(etat, "etat");
         Objects.requireNonNull(decideLe, "decideLe");
+    }
+
+    @Override
+    public Nature nature() {
+        return Nature.CAS;
+    }
+
+    @Override
+    public UUID objet() {
+        return cas;
     }
 }

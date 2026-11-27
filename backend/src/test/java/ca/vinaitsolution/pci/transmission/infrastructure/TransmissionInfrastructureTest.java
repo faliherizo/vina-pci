@@ -7,7 +7,7 @@ import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.Dist
 import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission;
 import ca.vinaitsolution.pci.transmission.doublure.PatientsFixes;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionFabrique;
-import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.Charge;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionMemoire;
 import ca.vinaitsolution.pci.transmission.infrastructure.canal.adaptateur.CanalSiSpinAdaptateur;
@@ -46,8 +46,8 @@ class TransmissionInfrastructureTest {
         }
 
         @Override
-        public Resultat envoyer(String destination, ChargeTransmission charge, PatientTransmis patient) {
-            servis.add(charge.cas().toString());
+        public Resultat envoyer(String destination, Charge charge, PatientTransmis patient) {
+            servis.add(charge.objet().toString());
             return new Resultat(Issue.ACCEPTEE, java.util.Optional.empty());
         }
     }, new PatientsFixes(), new DistribuerTransmissionsGestionnaire.Services(TransmissionFabrique.horloge(), evenement -> { }));

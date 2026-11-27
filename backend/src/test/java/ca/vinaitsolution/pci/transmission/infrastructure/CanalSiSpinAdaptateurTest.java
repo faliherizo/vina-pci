@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.transmission.infrastructure;
 
 import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission;
 import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission.Issue;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargePortage;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargeTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionFabrique;
@@ -275,5 +276,16 @@ class CanalSiSpinAdaptateurTest {
         // Assert
         assertThat(proprietes.version()).isEqualTo("2.5.1");
         assertThat(proprietes.typeMessage()).isEqualTo("ADT^A08");
+    }
+
+    @Test
+    void doitRefuserUneChargeDUneAutreNature() {
+        // Act
+        CanalTransmission.Resultat resultat = canal(Duration.ofSeconds(1)).envoyer("SI_SPIN",
+                TransmissionFabrique.portage(ChargePortage.Mouvement.DEBUT, Optional.empty()), PATIENT);
+
+        // Assert
+        assertThat(resultat).isEqualTo(new CanalTransmission.Resultat(Issue.REFUSEE, Optional.of("transmission.charge-inattendue")));
+        assertThat(recus).isEmpty();
     }
 }

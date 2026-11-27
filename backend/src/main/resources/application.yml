@@ -121,3 +121,10 @@ pci.transmission:
     # ST-07 c : message HL7 v2 provisoire (A-10), version et type à confirmer (Q-51).
     version: ${PCI_SI_SPIN_VERSION_HL7:2.5}
     type-message: ${PCI_SI_SPIN_TYPE_MESSAGE:ORU^R01}
+  # ST-28 (ADR 0038) : système d'admission, statut de porteur ; adresse vide = non configuré (Q-81). Jeton fourni par l'exploitation.
+  admission:
+    adresse: ${PCI_ADMISSION_ADRESSE:}
+    jeton: ${PCI_ADMISSION_JETON:}
+    delai: ${PCI_ADMISSION_DELAI:PT10S}
+    version: ${PCI_ADMISSION_VERSION_HL7:2.5}
+    type-message: ${PCI_ADMISSION_TYPE_MESSAGE:ADT^A08}

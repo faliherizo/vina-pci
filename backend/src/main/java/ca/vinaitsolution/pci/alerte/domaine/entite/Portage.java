@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.alerte.domaine.entite;
 
+import ca.vinaitsolution.pci.alerte.domaine.evenement.PortageSignale;
 import ca.vinaitsolution.pci.alerte.domaine.exception.PortageDejaLeve;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.CasRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.LeveePortage;
@@ -10,6 +11,7 @@ import ca.vinaitsolution.pci.alerte.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
@@ -64,6 +66,16 @@ public final class Portage {
     /** Actif ce jour : commencé, et pas encore terminé (la date de fin est incluse). */
     public boolean estActifLe(LocalDate jour) {
         return !jour.isBefore(declaration.debut()) && levee.map(fin -> !jour.isAfter(fin.fin())).orElse(true);
+    }
+
+    /** Dernier mouvement à signaler (ST-28) : la fin s'il est levé, sinon le début. */
+    public PortageSignale signal(Instant le) {
+        return levee.map(fin -> signal(PortageSignale.Mouvement.FIN, fin.fin(), le))
+                .orElseGet(() -> signal(PortageSignale.Mouvement.DEBUT, declaration.debut(), le));
+    }
+
+    private PortageSignale signal(PortageSignale.Mouvement mouvement, LocalDate date, Instant le) {
+        return new PortageSignale(locataire, id.valeur(), declaration.patient().valeur(), declaration.agent().valeur(), mouvement, date, le);
     }
 
     public PortageId id() {

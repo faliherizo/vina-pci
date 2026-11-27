@@ -39,3 +39,8 @@ GRANT SELECT, INSERT, UPDATE ON transmission.transmission, transmission.designat
 --rollback DROP TABLE transmission.designation;
 --rollback DROP TABLE transmission.transmission;
 --rollback DROP SCHEMA transmission;
+
+--changeset pci:transmission:002-portages-vers-admission
+-- ST-28 (ADR 0038) : renvoi du statut de porteur au système d'admission, désactivé par défaut.
+ALTER TABLE transmission.designation ADD COLUMN portages_admission boolean NOT NULL DEFAULT false;
+--rollback ALTER TABLE transmission.designation DROP COLUMN portages_admission;
