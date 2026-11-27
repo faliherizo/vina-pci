@@ -1,0 +1,154 @@
+# Décisions en attente — 27 novembre 2026
+
+> Ce qui reste à faire sur la plateforme PCI ne dépend plus du code : chaque point attend une **décision**, de notre côté ou de
+> celui de Santé Québec Outaouais. Ce document dit, pour chacun, ce qui est en jeu, les options, la recommandation, et comment
+> trancher puis consigner la décision. Dépôt de l'offre : 7 décembre 2026, 10 h ; questions au client : avant le 30 novembre.
+
+| # | Décision | Qui décide | Échéance | Recommandation |
+|---|---|---|---|---|
+| [D-1](#d-1--lancer-les-tirs-lourds) | Lancer les tirs lourds (E2E complets, mutation, ZAP, Trivy, JMeter) | Responsable du projet | Avant le gel de l'offre (5 décembre) | Les lancer cette nuit, un à la fois |
+| [D-2](#d-2--b25-lien-odbc) | B.2.5 : offrir ou non un lien ODBC direct sur la base | Responsable du projet, avec la sécurité | Avant la rédaction de la réponse B.2.5 | Option A : exports, API et Power Query ; ODBC en option chiffrée |
+| [D-3](#d-3--questions-au-client) | Hypothèses livrées à faire confirmer (Q-81, Q-84, Q-51, Q-60, Q-05/Q-52) | Santé Québec Outaouais | 30 novembre 2026 | Envoyer les questions telles que reformulées ci-dessous |
+
+---
+
+## Comment prendre une décision
+
+La même méthode vaut pour chaque point ; elle tient en une heure pour une décision de ce type.
+
+1. **Énoncer la question en une phrase**, avec ce qui est bloqué tant qu'elle n'est pas tranchée.
+2. **Lister trois ou quatre options réelles**, y compris « ne rien faire » ou « reporter » : une option écartée sans avoir été
+   écrite revient toujours plus tard.
+3. **Fixer les critères avant de noter les options**, et leur poids. Pour ce projet, l'ordre habituel est :
+   conformité à l'appel d'offres (l'exigence est-elle obligatoire ou souhaitable, quand est-elle évaluée) ·
+   sécurité et vie privée (renseignements de santé, isolation des tenants) · coût et délai avant le dépôt · réversibilité.
+4. **Noter chaque option sur chaque critère** (tableau de décision ci-dessous). Une option qui échoue à un critère éliminatoire,
+   par exemple une fuite possible entre tenants, est écartée quel que soit son total.
+5. **Préférer la décision réversible** à score voisin : on peut ajouter une capacité après le dépôt, rarement en retirer une
+   promise.
+6. **Décider, puis consigner au même endroit que le reste** :
+   - décision d'architecture → un ADR au format MADR dans [adr/](adr/README.md) (options écartées et conséquences comprises) ;
+   - réponse du client → la question passe en « répondue » dans le
+     [registre des questions](SQO-2627-034-L_Dossier_Analyse/06_questions_client/01_questions_ouvertes.md), et l'hypothèse de la
+     fiche de story est remplacée par la réponse ;
+   - effet sur la couverture → la ligne de la grille d'exigences
+     ([grille A](SQO-2627-034-L_Dossier_Analyse/04_roadmap/04_scenarios_exigences/01_grille_A_fonctionnelle.md),
+     [grille B](SQO-2627-034-L_Dossier_Analyse/04_roadmap/04_scenarios_exigences/02_grille_B_technique.md)) change de statut.
+7. **Dire ce qui déclencherait une révision** (une réponse du client, un résultat de tir) : la décision n'est pas figée, mais son
+   réexamen a une raison.
+
+Gabarit de tableau de décision :
+
+| Critère (poids) | Option A | Option B | Option C |
+|---|---|---|---|
+| Conformité (×3) | 0 à 3 | | |
+| Sécurité, vie privée (×3, éliminatoire si 0) | | | |
+| Coût et délai (×2) | | | |
+| Réversibilité (×1) | | | |
+| **Total pondéré** | | | |
+
+---
+
+## D-1 — Lancer les tirs lourds
+
+**Question.** Lancer maintenant les vérifications longues que le dépôt réserve à la nuit ou à la fin de semaine.
+
+**Pourquoi c'est bloquant.** Les portes ordinaires sont vertes (serveur : 3 639 tests ; client : 1 034 tests ; E2E ciblés :
+504 tests aux 4 largeurs ; pénétration : 4 597 sur 4 597). Restent **non exécutés depuis les dernières stories** :
+
+| Tir | Commande | Durée indicative | Ce qu'il prouve |
+|---|---|---|---|
+| Suite E2E complète (toutes les spécifications × 4 largeurs) | `PCI_BASE=pci_e2e_st28 docker compose --profile e2e run --rm e2e` | 1 à 2 h | Aucune régression d'interface entre stories |
+| Mutation serveur (PIT) | `cd backend && ./mvnw -Ppitest verify` | 2 à 4 h | MSI ≥ 80 % global, ≥ 90 % domaine : les tests détectent les défauts |
+| Mutation client (Stryker) | `cd frontend && npm run mutation` | 1 à 2 h | Même seuil côté client |
+| ZAP et Trivy | `cd pentest && npm run zap && npm run trivy` | 30 à 60 min | Constats dynamiques et vulnérabilités des images |
+| JMeter | voir `CLAUDE.md` (profil `perf`) | 30 min par scénario | Budgets de temps de réponse (ENF-017, ENF-031, B.11.1) |
+
+**Options.**
+- **A. Les lancer cette nuit, un à la fois**, dans l'ordre du tableau, et lire les résultats au matin.
+- **B. Les reporter à la fin de semaine** (29-30 novembre).
+- **C. Ne lancer que la suite E2E complète**, et garder mutation et JMeter pour après le dépôt.
+
+**Critères.** Les chiffres de mutation et de performance sont cités dans l'offre (B.10.18, ENF-017, ENF-031) : un chiffre non
+mesuré ne peut pas y figurer. Le poste est partagé : deux tirs simultanés ont déjà fait échouer une vérification (machine saturée,
+jetons de test expirés, disque plein le 26 novembre).
+
+**Recommandation : A.** Elle laisse le temps de corriger avant le gel de l'offre si un tir échoue ; un tir à la fois évite les
+faux échecs dus à la charge. B reste acceptable ; C laisse l'offre sans chiffre de mutation ni de performance.
+
+**Comment l'autoriser.** Ces tirs ne sont pas lancés sans accord explicite. Deux façons :
+1. les lancer soi-même avec les commandes ci-dessus ;
+2. ou ajouter une règle de permission à Claude Code pour ces commandes, puis demander « lance les tirs de nuit ».
+
+**À vérifier avant de lancer.** Docker Desktop répond (`docker ps`) ; plus de 30 Go libres (`df -h`) ; la pile tourne sur la base
+`pci_e2e_st28` avec le profil `entra` ; aucun autre projet ne fait de tir lourd en même temps.
+
+---
+
+## D-2 — B.2.5, lien ODBC
+
+**Exigence (souhaitable, évaluée au dépôt).** « La SOLUTION permet de configurer aisément un lien ODBC à partir d'un fichier
+Excel ou autres sur la base de données, et ce afin d'extraire des données directement à partir des tables. »
+
+**Ce qui pose problème.** Un lien ODBC donne un accès **direct aux tables**. Il contourne trois protections de la plateforme :
+- l'**autorisation** est résolue à chaque requête par l'API (permissions du rôle, portée d'installation) ; une connexion SQL ne
+  passe pas par là ;
+- toute consultation de renseignements de santé est inscrite au **journal de consultation** ; une requête SQL ne l'est pas ;
+- les identifiants du patient sont **chiffrés et masqués** ; leur démasquage exige un motif.
+L'isolation entre tenants repose sur la sécurité au niveau des lignes (RLS) avec le tenant de la session : un client ODBC qui
+choisirait lui-même son tenant romprait l'isolation.
+
+**Options.**
+
+| Option | Description | Conformité B.2.5 | Sécurité | Coût avant dépôt |
+|---|---|---|---|---|
+| **A. Exports, API et Power Query** | Excel lit directement l'API (Power Query, « À partir du Web » ou flux JSON) avec le jeton de la personne ; exports XLSX/CSV existants (B.2.4). | Partielle : Excel se connecte « aisément », mais pas par ODBC | Intacte : autorisation, journal, masquage | Nul (documentation seulement) |
+| **B. Vues de rapport dé-identifiées par tenant, rôle ODBC dédié** | Schéma `rapport` de vues en lecture seule, sans identifiant ni nom ; un rôle PostgreSQL par tenant, rattaché à son tenant par une table de correspondance ; politiques RLS dédiées. | Complète | Acceptable si dé-identifié et testé (tests de pénétration et d'architecture à écrire) ; consultation journalisée au niveau base seulement | Élevé : ADR, migration, politiques sur chaque table exposée, tests d'isolation |
+| **C. Entrepôt dé-identifié répliqué** | Copie périodique, dé-identifiée, par tenant, vers une base séparée ouverte en ODBC. | Complète | Bonne (aucun accès à la base de production) | Très élevé (infrastructure, délai de réplication) |
+| **D. Ne rien proposer** | Répondre « non conforme ». | Nulle | — | Nul |
+
+**Tableau de décision** (méthode ci-dessus ; 0 à 3) :
+
+| Critère (poids) | A | B | C | D |
+|---|---|---|---|---|
+| Conformité (×3) | 2 | 3 | 3 | 0 |
+| Sécurité, vie privée (×3) | 3 | 2 | 3 | 3 |
+| Coût et délai (×2) | 3 | 1 | 0 | 3 |
+| Réversibilité (×1) | 3 | 1 | 1 | 3 |
+| **Total** | **24** | 18 | 18 | 18 |
+
+**Recommandation : A pour l'offre, B en option chiffrée.** L'exigence est souhaitable ; A répond à l'intention (extraire dans
+Excel sans programmer) sans affaiblir la protection des renseignements de santé, ce que l'évaluation de la sécurité valorise aussi.
+B se propose comme option à réaliser après adjudication, si l'organisme tient à l'ODBC : elle exige une décision d'architecture
+(ADR) et des tests d'isolation dédiés.
+
+**Ce qu'il faut faire selon la décision.**
+- **A** : rédiger la réponse B.2.5 (Power Query sur l'API, exports) et un court guide « Extraire dans Excel » ; la grille B passe
+  de ◐ à « couvert autrement ». Aucun code.
+- **B** : écrire l'ADR (options ci-dessus, conséquences), puis une story : vues, rôles, politiques RLS, tests d'isolation et de
+  pénétration. Compter plusieurs jours.
+- **Révision** : si le client répond que l'ODBC direct est attendu et valorisé (question à poser, voir D-3).
+
+---
+
+## D-3 — Questions au client
+
+Les stories suivantes sont **livrées sous hypothèses** : une réponse différente change du code, pas l'architecture. Pour chaque
+question, la décision appartient à l'organisme ; la nôtre est de **l'envoyer avant le 30 novembre**, formulée pour obtenir une
+réponse utilisable.
+
+| Question | Story | Hypothèse livrée | Ce qu'une autre réponse changerait |
+|---|---|---|---|
+| **Q-81** Renvoi du statut de porteur au système d'admission | ST-28 (ADR 0038) | HL7 `ADT^A08`, segment `OBX` « PORTEUR », dossier de l'installation du séjour en cours, activé par le tenant | Le format et le transport du canal d'admission ; le traitement des patients sans séjour en cours |
+| **Q-84** Croisements de deux dimensions | ST-27 | Chaque axe croisé avec les périodes financières ; pas de croisement de deux axes cliniques | Un croisement clinique (ex. spécialité × pathogène) exigerait une règle de dénominateur fournie par l'organisme |
+| **Q-51** SI-SPIN et ESV2 | ST-07 c (ADR 0022) | HL7 v2.5 `ORU^R01` par HTTPS, accusé `MSA` | Version, type de message, transport (MLLP ou HTTPS) |
+| **Q-60** Interfaces souhaitables (GIC, Renal insight, Medurge, eClinibase) | — | Expositions saisies à la main | Si elles sont valorisées : connecteurs à chiffrer comme options |
+| **Q-05 / Q-52** Historique de 2 ans | ST-10 (ADR 0023) | Lots HL7 rejoués | Forme et volume de l'extraction : dimensionnement de la migration |
+| **Nouvelle : B.2.5** | — | Accès par Power Query et exports (D-2, option A) | Un ODBC direct attendu et valorisé : option B de D-2 |
+
+**Comment décider de l'envoi.** Regrouper ces questions dans un seul envoi au client, chacune avec l'hypothèse retenue
+(« sans réponse, nous retenons… ») : une question fermée obtient une réponse plus vite qu'une question ouverte, et l'hypothèse
+devient la réponse par défaut si le client ne répond pas avant le dépôt.
+
+**À la réception d'une réponse.** Marquer la question « répondue » dans le registre, remplacer l'hypothèse dans la fiche de la story
+(section « Hypothèses »), ouvrir une story de correction si le code doit changer, et mettre à jour la grille d'exigences.
