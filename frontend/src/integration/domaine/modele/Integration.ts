@@ -7,6 +7,8 @@ export interface Connecteur {
   readonly installationId: string;
   readonly typeDossier: string;
   readonly typeProvincial: string | null;
+  /** ST-30 : installation lue dans chaque message (PV1-3.4), pour un flux consolidé. */
+  readonly estInstallationParMessage: boolean;
   readonly estActif: boolean;
 }
 
@@ -18,6 +20,7 @@ export interface NouveauConnecteur {
   readonly installationId: string;
   readonly typeDossier: string;
   readonly typeProvincial: string;
+  readonly estInstallationParMessage: boolean;
 }
 
 /** Message en exception (UI-23) : en-tête et motif codé, jamais le contenu. */

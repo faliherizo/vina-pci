@@ -28,7 +28,8 @@ export function TableauConnecteurs({ connecteurs, onChangerEtat }: Proprietes) {
         {liste.visibles.map((connecteur) => (
           <tr key={connecteur.id}>
             <td>{`${connecteur.code} — ${connecteur.nom}`}</td>
-            <td>{connecteur.systemeSource}</td>
+            <td>{connecteur.estInstallationParMessage
+              ? t("integration.connecteurs.fluxConsolide", { systeme: connecteur.systemeSource }) : connecteur.systemeSource}</td>
             <td>{[connecteur.typeDossier, connecteur.typeProvincial].filter((type) => type !== null).join(" / ")}</td>
             <td>{t(connecteur.estActif ? "integration.etat.actif" : "integration.etat.desactive")}</td>
             <td>

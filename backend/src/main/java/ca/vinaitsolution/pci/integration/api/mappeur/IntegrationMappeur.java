@@ -32,12 +32,13 @@ public final class IntegrationMappeur {
 
     public static CreerConnecteurCommande.Configuration configuration(NouveauConnecteurDemande demande) {
         return new CreerConnecteurCommande.Configuration(demande.systemeSource(), Optional.ofNullable(demande.installationId()),
-                demande.typeDossier(), Optional.ofNullable(demande.typeProvincial()).filter(type -> !type.isBlank()));
+                demande.typeDossier(), Optional.ofNullable(demande.typeProvincial()).filter(type -> !type.isBlank()),
+                Boolean.TRUE.equals(demande.installationParMessage()));
     }
 
     public static ConnecteurReponse connecteur(ConnecteurVue vue) {
         return new ConnecteurReponse(vue.id(), vue.code(), vue.nom(), vue.systemeSource(), vue.installationId(),
-                vue.typeDossier(), vue.typeProvincial().orElse(null), vue.estActif());
+                vue.typeDossier(), vue.typeProvincial().orElse(null), vue.estInstallationParMessage(), vue.estActif());
     }
 
     public static PageReponse<MessageReponse> exceptions(Page<MessageVue> page) {

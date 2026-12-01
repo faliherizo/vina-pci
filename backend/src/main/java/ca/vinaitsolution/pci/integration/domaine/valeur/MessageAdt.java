@@ -17,16 +17,16 @@ public record MessageAdt(String evenement, String controle, PatientTransmis pati
         Objects.requireNonNull(visite, "visite");
     }
 
-    /** Visite (PV1) : numéro, unité éventuelle (PV1-3.1), moment de l'événement, contexte clinique (ST-16 a). */
-    public record Visite(String numero, Optional<String> unite, LocalDateTime moment, ContexteCliniqueTransmis contexte) {
+    /**
+     * Visite (PV1) : numéro, unité éventuelle (PV1-3.1), moment de l'événement, contexte clinique (ST-16 a), établissement du lieu
+     * assigné (PV1-3.4, ST-30).
+     */
+    public record Visite(String numero, Optional<String> unite, LocalDateTime moment, ContexteCliniqueTransmis contexte,
+                         Optional<String> etablissement) {
 
         public Visite {
             Objects.requireNonNull(contexte, "contexte");
-        }
-
-        /** Visite sans contexte clinique. */
-        public Visite(String numero, Optional<String> unite, LocalDateTime moment) {
-            this(numero, unite, moment, ContexteCliniqueTransmis.VIDE);
+            Objects.requireNonNull(etablissement, "etablissement");
         }
     }
 }

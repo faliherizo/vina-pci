@@ -72,6 +72,11 @@ public final class VoisinsPrecautionFixes implements RepertoirePatients, Reperto
     }
 
     @Override
+    public Optional<InstallationVue> installationDeCode(LocataireId locataire, String code) {
+        return installations.values().stream().filter(installation -> installation.code().equals(code)).findFirst();
+    }
+
+    @Override
     public Optional<InstallationVue> installation(LocataireId locataire, String installationId) {
         return Optional.ofNullable(installations.get(installationId));
     }

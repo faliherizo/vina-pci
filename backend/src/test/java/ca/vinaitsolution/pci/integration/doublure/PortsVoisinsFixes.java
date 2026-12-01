@@ -94,6 +94,12 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
                 Optional.empty(), active, Optional.empty()));
     }
 
+    /** Installation active de ce code (ST-30 : flux consolidé). */
+    public void installation(UUID id, String code) {
+        installations.put(id.toString(), new InstallationVue(id, code, "Installation " + code, LocalDate.parse("2020-01-01"),
+                Optional.empty(), true, Optional.empty()));
+    }
+
     public UUID unite(UUID installation, String code) {
         UUID id = UUID.randomUUID();
         unites.put(installation + "/" + code, new UniteVue(id, installation, code, "Unité " + code));
@@ -106,6 +112,11 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
 
     public void refuserLeParcours(Supplier<RuntimeException> refus) {
         refusParcours = Optional.of(refus);
+    }
+
+    @Override
+    public Optional<InstallationVue> installationDeCode(LocataireId locataire, String code) {
+        return installations.values().stream().filter(installation -> installation.code().equals(code)).findFirst();
     }
 
     @Override

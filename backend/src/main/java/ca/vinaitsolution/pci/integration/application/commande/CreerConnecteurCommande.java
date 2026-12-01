@@ -9,6 +9,6 @@ import java.util.UUID;
 public record CreerConnecteurCommande(LocataireId locataire, String code, String nom, Configuration configuration) {
 
     public record Configuration(String systemeSource, Optional<UUID> installation, String typeDossier,
-                                Optional<String> typeProvincial) {
+                                Optional<String> typeProvincial, boolean estInstallationParMessage) {
     }
 }

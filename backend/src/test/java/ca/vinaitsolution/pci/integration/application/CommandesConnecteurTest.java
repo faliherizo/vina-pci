@@ -86,7 +86,7 @@ class CommandesConnecteurTest {
     void doitRapporterToutesLesErreursEnUneFois() {
         // Arrange
         CreerConnecteurCommande commande = new CreerConnecteurCommande(locataire, "minuscules", "C", new CreerConnecteurCommande
-                .Configuration("CLINIBASE", Optional.empty(), "DOSSIER", Optional.empty()));
+                .Configuration("CLINIBASE", Optional.empty(), "DOSSIER", Optional.empty(), false));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creation.traiter(commande))
@@ -100,7 +100,7 @@ class CommandesConnecteurTest {
         voisins.installation(installation, true);
         CreerConnecteurCommande commande = new CreerConnecteurCommande(locataire, "CLINIBASE-HULL", "Clinibase Hull",
                 new CreerConnecteurCommande.Configuration("clinibase", Optional.of(installation), "DOSSIER",
-                        Optional.empty()));
+                        Optional.empty(), false));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creation.traiter(commande))
@@ -113,7 +113,7 @@ class CommandesConnecteurTest {
         // Arrange
         voisins.installation(installation, true);
         CreerConnecteurCommande commande = new CreerConnecteurCommande(locataire, "CLINIBASE-HULL", "Clinibase Hull",
-                new CreerConnecteurCommande.Configuration("CLINIBASE", Optional.of(installation), "MRN", Optional.of("NAS")));
+                new CreerConnecteurCommande.Configuration("CLINIBASE", Optional.of(installation), "MRN", Optional.of("NAS"), false));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creation.traiter(commande))
@@ -174,7 +174,7 @@ class CommandesConnecteurTest {
     void doitListerLesConnecteursDuTenant() {
         // Arrange
         ConnecteurVue vue = new ConnecteurVue(identifiant, "C1", "Clinibase", "CLINIBASE", installation, "DOSSIER",
-                Optional.empty(), true);
+                Optional.empty(), false, true);
         ListerConnecteursGestionnaire liste = new ListerConnecteursGestionnaire(lecture(List.of(vue)));
 
         // Act
@@ -205,7 +205,7 @@ class CommandesConnecteurTest {
 
     private CreerConnecteurCommande commande(String code, Optional<UUID> installationId, Optional<String> provincial) {
         return new CreerConnecteurCommande(locataire, code, "  Clinibase Hull ", new CreerConnecteurCommande.Configuration(
-                "CLINIBASE", installationId, "DOSSIER", provincial));
+                "CLINIBASE", installationId, "DOSSIER", provincial, false));
     }
 
     private static Lecture lecture(List<ConnecteurVue> connecteurs) {

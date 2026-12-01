@@ -69,7 +69,8 @@ public final class AnalyseurHl7 {
         LocalDateTime moment = moment(entete.evenement(), pv1, segments.premier("EVN"));
         String unite = premiere(pv1, 3);
         return new MessageAdt(entete.evenement(), entete.controle(), patient(pid),
-                new MessageAdt.Visite(numero, unite.isEmpty() ? Optional.empty() : Optional.of(unite), moment, contexte(segments, pv1)));
+                new MessageAdt.Visite(numero, unite.isEmpty() ? Optional.empty() : Optional.of(unite), moment, contexte(segments, pv1),
+                        SegmentsHl7.etablissement(pv1)));
     }
 
     /** ST-16 a : contexte clinique de la visite ; champs ou segments absents laissent la valeur absente (jamais devinée). */

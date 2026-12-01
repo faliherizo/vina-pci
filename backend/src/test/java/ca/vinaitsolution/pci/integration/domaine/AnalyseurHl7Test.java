@@ -45,7 +45,28 @@ class AnalyseurHl7Test {
         assertThat(message.patient().naissance()).contains(LocalDate.parse("1985-04-12"));
         assertThat(message.patient().identifiants()).containsExactly(new PatientTransmis.Identifiant("H-123", "MR"),
                 new PatientTransmis.Identifiant("TREJ85041299", "JHN"));
-        assertThat(message.visite()).isEqualTo(new MessageAdt.Visite("V-1001", Optional.of("URG"), MOMENT));
+        assertThat(message.visite()).isEqualTo(new MessageAdt.Visite("V-1001", Optional.of("URG"), MOMENT, ContexteCliniqueTransmis.VIDE,
+                Optional.of("HULL")));
+    }
+
+    /** ST-30 : l'établissement est la quatrième composante de PV1-3 ; absente ou vide, il est absent. */
+    @ParameterizedTest
+    @CsvSource(value = {"GATINEAU, GATINEAU", "' ', ''"}, emptyValue = "")
+    void doitLireLEtablissementDuLieuAssigne(String pv134, String attendu) {
+        // Act
+        MessageAdt message = (MessageAdt) AnalyseurHl7.analyser(Hl7Fabrique.adt("A01", "MSG-0002").etablissement(pv134).texte());
+
+        // Assert
+        assertThat(message.visite().etablissement().orElse("")).isEqualTo(attendu);
+    }
+
+    @Test
+    void doitLireUnLieuAssigneSansEtablissement() {
+        // Act
+        MessageAdt message = (MessageAdt) AnalyseurHl7.analyser(Hl7Fabrique.adt("A01", "MSG-0003").unite("").texte());
+
+        // Assert
+        assertThat(message.visite().etablissement()).isEmpty();
     }
 
     /** ST-13 bis : PID-8 lu dans sa première composante ; absent ou vide, le sexe est absent. */

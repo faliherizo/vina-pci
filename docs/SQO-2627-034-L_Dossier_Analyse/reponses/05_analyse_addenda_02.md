@@ -47,5 +47,5 @@
 | Story | Exigences | Statut |
 |---|---|---|
 | [ST-29](../05_stories/ST-29/01_story_et_analyse.md) — historique des admissions chargé depuis un CSV décrit par le tenant | EF-013, B.6.10, B.7.11 ; B-27 | **Livrée** (1er décembre 2026, hypothèses Q-86) |
-| [ST-30](../05_stories/ST-30/01_story_et_analyse.md) — installation déterminée par message (flux consolidé) | B.7.2, B.7.5, B.7.14, EF-012 ; B-22 | À traiter (hypothèses Q-87) |
+| [ST-30](../05_stories/ST-30/01_story_et_analyse.md) — installation déterminée par message (flux consolidé) | B.7.2, B.7.5, B.7.14, EF-012 ; B-22 | **Livrée** (1er décembre 2026, hypothèses Q-87) |
 | Reprise du système maison | EF-013 ; B-28 | En attente de Q-85 (colonnes inconnues) |

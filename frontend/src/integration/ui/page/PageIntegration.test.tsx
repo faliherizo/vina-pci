@@ -9,7 +9,8 @@ import type { Connecteur, MessageEnException } from "../../domaine/modele/Integr
 
 const CHEMIN = "/administration/integration";
 const CLINIBASE: Connecteur = { id: "c-hull", code: "CLINIBASE-HULL", nom: "Clinibase Hull", systemeSource: "CLINIBASE",
-  installationId: "i-hull", typeDossier: "DOSSIER", typeProvincial: "NAM", estActif: true };
+  installationId: "i-hull", typeDossier: "DOSSIER", typeProvincial: "NAM", estInstallationParMessage: false,
+  estActif: true };
 const ANCIEN: Connecteur = { ...CLINIBASE, id: "c-old", code: "ANCIEN", nom: "Ancien", typeProvincial: null, estActif: false };
 const HULL = { id: "i-hull", code: "HULL", nom: "Hôpital de Hull" };
 
@@ -106,6 +107,27 @@ describe("PageIntegration", () => {
     expect(await screen.findByRole("cell", { name: "CLINIBASE-HULL — Clinibase Hull" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "DOSSIER / NAM" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("crée un connecteur de flux consolidé, à installation déterminée par message (ST-30)", async () => {
+    // Arrange
+    const { utilisateur, container } = await ouvrirCreation(new IntegrationMemoire([], [], [HULL], ["DOSSIER"]));
+    await utilisateur.type(within(modale()).getByLabelText(/^Code/), "ECLINIBASE");
+    await utilisateur.type(within(modale()).getByLabelText("Nom"), "eClinibase");
+    await utilisateur.type(within(modale()).getByLabelText(/^Système source/), "CLINIBASE");
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Installation émettrice"),
+      await within(modale()).findByRole("option", { name: "HULL — Hôpital de Hull" }));
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Type d'identifiant du dossier (MR)"), "DOSSIER");
+    const consolide = within(modale()).getByRole("checkbox", { name: "Installation déterminée par chaque message (flux consolidé)" });
+    await utilisateur.click(consolide);
+    expect(consolide).toHaveAccessibleDescription(/PV1-3\.4/);
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le connecteur" }));
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: "CLINIBASE (flux consolidé)" })).toBeInTheDocument();
   });
 
   it("crée un connecteur sans type provincial", async () => {

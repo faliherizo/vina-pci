@@ -153,6 +153,7 @@
       "integration.connecteur.deja-actif": "The connector is already active.",
       "integration.message.illisible": "Unreadable HL7 message.",
       "integration.unite-inconnue": "The unit code received matches no unit of the facility: create the unit, then have the message resent.",
+      "integration.installation-inconnue": "The received facility (PV1-3.4) matches no facility code: create the facility with this code, then have the message resent.",
       "integration.identifiant-absent": "The message carries no identifier configured for this connector.",
       "integration.fusion-a-valider": "Record merge to be validated manually.",
       "integration.evenement-non-pris-en-charge": "Unsupported HL7 event.",
@@ -878,8 +879,11 @@
         "aideCode": "Uppercase letters, digits, _ and - (e.g. CLINIBASE-HULL); it appears in the receiving address.",
         "aideSysteme": "Key of the code mappings (e.g. CLINIBASE).",
         "aucunProvincial": "None",
-        "enregistrer": "Save the connector"
-      }
+        "enregistrer": "Save the connector",
+        "installationParMessage": "Facility determined by each message (consolidated feed)",
+        "aideInstallationParMessage": "For a feed that groups several facilities (eClinibase): each admission is attached to the facility whose code appears in the message (PV1-3.4); without this code, the facility chosen above applies."
+      },
+      "fluxConsolide": "{{systeme}} (consolidated feed)"
     },
     "exceptions": {
       "titre": "Messages in exception",

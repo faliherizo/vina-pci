@@ -10,9 +10,12 @@ import java.util.regex.Pattern;
 /**
  * Configuration d'un connecteur, propre au tenant (ST-01) : système source (clé des correspondances, MT-04), installation
  * émettrice (MT-03), types d'identifiant du tenant (ST-13) portés par les identifiants HL7 « MR » (dossier) et « JHN »
- * (provincial). « MR » et « JHN » sont des codes du protocole HL7 (table 0203), pas des valeurs fonctionnelles.
+ * (provincial). « MR » et « JHN » sont des codes du protocole HL7 (table 0203), pas des valeurs fonctionnelles. Installation déterminée
+ * par message (ST-30) : l'établissement reçu en {@code PV1-3.4} désigne l'installation ; l'installation du connecteur s'applique sans
+ * établissement.
  */
-public record ParametresConnecteur(String systemeSource, UUID installation, String typeDossier, Optional<String> typeProvincial) {
+public record ParametresConnecteur(String systemeSource, UUID installation, String typeDossier, Optional<String> typeProvincial,
+                                   boolean estInstallationParMessage) {
 
     public static final String HL7_DOSSIER = "MR";
     public static final String HL7_PROVINCIAL = "JHN";

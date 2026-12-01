@@ -560,7 +560,7 @@ types d'identifiant, rôles, signaux).
 | UI-26 installations et unités | **Intégrée** | `/administration/installations` |
 | UI-27 utilisateur et accès | **Intégrée** | `/administration/acces` |
 | UI-28 formulaires et champs | **Intégrée** | `/administration/formulaires` : champs typés liés aux catalogues, versions, publication par une autre personne (UI-45) ; règles d'affichage conditionnel : hors portée |
-| UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration`, correspondances de `/administration/catalogues` |
+| UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
 | UI-32 à UI-72 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

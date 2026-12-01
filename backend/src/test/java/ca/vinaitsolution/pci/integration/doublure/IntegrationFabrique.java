@@ -25,7 +25,7 @@ public final class IntegrationFabrique {
     public static Connecteur connecteur(LocataireId locataire, String code, UUID installation) {
         return new Connecteur(new ConnecteurId(UUID.randomUUID()), locataire, new Connecteur.Etat(
                 new DefinitionConnecteur(new CodeConnecteur(code), new NomConnecteur("Clinibase Hull")),
-                new ParametresConnecteur("CLINIBASE", installation, "DOSSIER", Optional.of("NAM")), true));
+                new ParametresConnecteur("CLINIBASE", installation, "DOSSIER", Optional.of("NAM"), false), true));
     }
 
     public static MessageEntrant message(Connecteur connecteur, String controle, StatutMessage statut) {

@@ -76,7 +76,7 @@
 | B.7.11 | Historique ADT 2 ans | Lot de migration ADT ; extraction CSV d'eClinibase chargée telle quelle (B-27, ST-29). | BDD `06-interoperabilite` « Lot de migration » ; E2E `st10-migration` (CSV) | ◐ volumes Q-56, colonnes Q-86 |
 | B.7.12 | Historique SIL-P 2 ans | Lot de migration ORU. | BDD `06-interoperabilite` « Lot de migration » | ◐ Q-05 |
 | B.7.13 | Collaboration avec les autres fournisseurs | Engagement. | 🤝 | 📄 |
-| B.7.14 | Interopérer avec tous les systèmes requis | Connecteurs configurables par système source. | BDD `06-interoperabilite` | ◐ Q-04 |
+| B.7.14 | Interopérer avec tous les systèmes requis | Connecteurs configurables par système source ; flux d'admission consolidé (eClinibase) accepté, installation lue dans chaque message (ST-30, B-22). | BDD `06-interoperabilite` | ◐ Q-04 |
 | B.7.15 | Intégrer l'information dans le bon dossier patient | ADT d'un patient connu par son dossier · rattaché au même patient ; identité ambiguë → exception. | BDD `06-interoperabilite` « Rapprochement du patient » | ✅ |
 | B.7.16 | Transit par l'engin organisationnel | Réception HTTPS et MLLP depuis l'engin. | 📄 ADR 0030 | 📄 |
 | B.7.17 | Traitement en temps réel, pas en lot (sauf chargement initial) | Chaque message traité à sa réception ; seuls les lots de migration sont en lot. | BDD `06-interoperabilite` « Réception ADT » | ✅ |

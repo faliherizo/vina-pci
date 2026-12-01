@@ -6,6 +6,7 @@ export interface ConnecteurDto {
   readonly installationId: string;
   readonly typeDossier: string;
   readonly typeProvincial?: string | null;
+  readonly installationParMessage?: boolean;
   readonly actif: boolean;
 }
 

@@ -22,7 +22,8 @@ export function ModaleNouveauConnecteur({ onFermer }: Proprietes) {
     const donnees = new FormData(evenement.currentTarget);
     const champ = (nom: string) => valeurDuChamp(donnees, nom);
     creation.mutate({ code: champ("code"), nom: champ("nom"), systemeSource: champ("systemeSource"),
-      installationId: champ("installationId"), typeDossier: champ("typeDossier"), typeProvincial: champ("typeProvincial") },
+      installationId: champ("installationId"), typeDossier: champ("typeDossier"), typeProvincial: champ("typeProvincial"),
+      estInstallationParMessage: donnees.has("installationParMessage") },
     { onSuccess: onFermer });
   };
   return (
@@ -41,6 +42,11 @@ export function ModaleNouveauConnecteur({ onFermer }: Proprietes) {
           options={types} erreur={creation.error} />
         <ChampSelection libelle={t("integration.champ.typeProvincial")} nom="typeProvincial"
           optionVide={t("integration.connecteurs.creation.aucunProvincial")} options={types} erreur={creation.error} />
+        <label className="case">
+          <input type="checkbox" name="installationParMessage" aria-describedby="aide-installation-par-message" />
+          {` ${t("integration.connecteurs.creation.installationParMessage")}`}
+        </label>
+        <p id="aide-installation-par-message">{t("integration.connecteurs.creation.aideInstallationParMessage")}</p>
         <button type="submit" disabled={creation.isPending}>{t("integration.connecteurs.creation.enregistrer")}</button>
       </form>
     </ModaleDialogue>

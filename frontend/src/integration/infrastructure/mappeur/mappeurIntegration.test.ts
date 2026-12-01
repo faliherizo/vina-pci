@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { versConnecteur, versMessage } from "./mappeurIntegration";
+import { versConnecteur, versDemandeConnecteur, versMessage } from "./mappeurIntegration";
 
 describe("mappeurIntegration", () => {
   it("garde le type provincial transmis", () => {
@@ -26,5 +26,19 @@ describe("mappeurIntegration", () => {
 
     // Assert
     expect(message.motif).toBe("patient.identite.ambigue");
+  });
+
+  it("ne transmet le flux consolidé que s'il est choisi (ST-30)", () => {
+    // Arrange
+    const nouveau = { code: "E", nom: "N", systemeSource: "S", installationId: "i", typeDossier: "D", typeProvincial: "",
+      estInstallationParMessage: true };
+
+    // Act
+    const demande = versDemandeConnecteur(nouveau);
+
+    // Assert
+    expect(demande).toEqual({ code: "E", nom: "N", systemeSource: "S", installationId: "i", typeDossier: "D", installationParMessage: true });
+    expect(versConnecteur({ id: "c", code: "E", nom: "N", systemeSource: "S", installationId: "i", typeDossier: "D",
+      installationParMessage: true, actif: true }).estInstallationParMessage).toBe(true);
   });
 });
