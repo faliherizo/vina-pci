@@ -49,7 +49,7 @@ test.describe("ST-10 — migration des données historiques", () => {
       await creerConnecteur(request, ST01.tenant, { code, nom: ST01.connecteur.nom, systemeSource: ST01.connecteur.systemeSource,
         installationId: installation, typeDossier: ST01.connecteur.typeDossier });
       const ligne = (moment: string) => [ST10.csv.valeurAdmission, moment, valeurUnique(ST01.patient.gabaritDossier),
-        valeurUnique(ST01.visite.gabaritNumero), nomUnique(ST01.patient.nom), ST01.patient.prenom, ST01.patient.naissance, ST01.unite.code]
+        valeurUnique(ST01.visite.gabaritNumero), nomUnique(ST01.patient.nom), ST01.patient.prenom, ST10.csv.naissance, ST01.unite.code]
         .join(";");
       const csv = [ST10.csv.entete, ligne(ST10.csv.momentValide), ligne(ST10.csv.momentIllisible)].join("\r\n");
       const fichier = { name: ST10.csv.fichier, mimeType: "text/csv", buffer: Buffer.from(csv, "utf-8") };
