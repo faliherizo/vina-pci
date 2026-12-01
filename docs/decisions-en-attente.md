@@ -1,14 +1,14 @@
-# Décisions en attente — 27 novembre 2026
+# Décisions en attente — 1er décembre 2026
 
 > Ce qui reste à faire sur la plateforme PCI ne dépend plus du code : chaque point attend une **décision**, de notre côté ou de
 > celui de Santé Québec Outaouais. Ce document dit, pour chacun, ce qui est en jeu, les options, la recommandation, et comment
-> trancher puis consigner la décision. Dépôt de l'offre : 7 décembre 2026, 10 h ; questions au client : avant le 30 novembre.
+> trancher puis consigner la décision. Dépôt de l'offre : **22 décembre 2026, 10 h** (reporté par l'addenda 02) ; questions au client : avant le 14 décembre.
 
 | # | Décision | Qui décide | Échéance | Recommandation |
 |---|---|---|---|---|
-| [D-1](#d-1--lancer-les-tirs-lourds) | Lancer les tirs lourds (E2E complets, mutation, ZAP, Trivy, JMeter) | Responsable du projet | Avant le gel de l'offre (5 décembre) | Les lancer cette nuit, un à la fois |
+| [D-1](#d-1--lancer-les-tirs-lourds) | Lancer les tirs lourds (E2E complets, mutation, ZAP, Trivy, JMeter) | Responsable du projet | Avant le gel de l'offre (18 décembre) | Les lancer cette nuit, un à la fois |
 | [D-2](#d-2--b25-lien-odbc) | B.2.5 : offrir ou non un lien ODBC direct sur la base | Responsable du projet, avec la sécurité | Avant la rédaction de la réponse B.2.5 | Option A : exports, API et Power Query ; ODBC en option chiffrée |
-| [D-3](#d-3--questions-au-client) | Hypothèses livrées à faire confirmer (Q-81, Q-84, Q-51, Q-60, Q-05/Q-52) | Santé Québec Outaouais | 30 novembre 2026 | Envoyer les questions telles que reformulées ci-dessous |
+| [D-3](#d-3--questions-au-client) | Hypothèses livrées à faire confirmer (Q-81, Q-84, Q-51, Q-60, Q-05/Q-52) | Santé Québec Outaouais | 14 décembre 2026 | Envoyer les questions telles que reformulées ci-dessous |
 
 ---
 
@@ -134,7 +134,7 @@ B se propose comme option à réaliser après adjudication, si l'organisme tient
 ## D-3 — Questions au client
 
 Les stories suivantes sont **livrées sous hypothèses** : une réponse différente change du code, pas l'architecture. Pour chaque
-question, la décision appartient à l'organisme ; la nôtre est de **l'envoyer avant le 30 novembre**, formulée pour obtenir une
+question, la décision appartient à l'organisme ; la nôtre est de **l'envoyer avant le 14 décembre**, formulée pour obtenir une
 réponse utilisable.
 
 | Question | Story | Hypothèse livrée | Ce qu'une autre réponse changerait |
@@ -143,7 +143,9 @@ réponse utilisable.
 | **Q-84** Croisements de deux dimensions | ST-27 | Chaque axe croisé avec les périodes financières ; pas de croisement de deux axes cliniques | Un croisement clinique (ex. spécialité × pathogène) exigerait une règle de dénominateur fournie par l'organisme |
 | **Q-51** SI-SPIN et ESV2 | ST-07 c (ADR 0022) | HL7 v2.5 `ORU^R01` par HTTPS, accusé `MSA` | Version, type de message, transport (MLLP ou HTTPS) |
 | **Q-60** Interfaces souhaitables (GIC, Renal insight, Medurge, eClinibase) | — | Expositions saisies à la main | Si elles sont valorisées : connecteurs à chiffrer comme options |
-| **Q-05 / Q-52** Historique de 2 ans | ST-10 (ADR 0023) | Lots HL7 rejoués | Forme et volume de l'extraction : dimensionnement de la migration |
+| **Q-86** CSV des admissions (B-27 : format CSV confirmé) | ST-29 | Une ligne par mouvement, colonnes décrites par le tenant, UTF-8 | Encodage, découpage par séjour : la description des colonnes s'ajuste sans code |
+| **Q-85** Système maison en CSV (B-28) | — | Aucune : colonnes inconnues | Une story de reprise des données PCI |
+| **Q-87** Flux d'admission consolidé (B-22) | ST-30 | Établissement lu en `PV1-3.4`, sinon `MSH-4`, rapproché par correspondance | Le champ lu, configurable par connecteur |
 | **Nouvelle : B.2.5** | — | Accès par Power Query et exports (D-2, option A) | Un ODBC direct attendu et valorisé : option B de D-2 |
 
 **Comment décider de l'envoi.** Regrouper ces questions dans un seul envoi au client, chacune avec l'hypothèse retenue

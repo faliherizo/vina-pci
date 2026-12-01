@@ -5,7 +5,7 @@
 ## 1. Admissibilité et règles de participation
 - Respecter les conditions d'admissibilité de la Régie (section 1.10) et les motifs de rejet (1.11–1.12).
 - Déposer une soumission en français et respecter les formulaires et règles de signature.
-- Déposer avant le **7 décembre 2026 à 10 h** selon le sommaire de la Régie.
+- Déposer avant le **22 décembre 2026 à 10 h** (date initiale : 7 décembre ; reportée par l'[addenda 02](../reponses/ADDENDA_02_REPONSES_AUX_QUESTIONS_SQO-2627-034-L.md)).
 - Soumission électronique selon les modalités de l'appel d'offres.
 - Fournir la grille des exigences de conformité complétée; toute case non répondue est considérée non conforme selon le Devis.
 - Fournir les preuves et informations additionnelles requises pour chaque exigence.
