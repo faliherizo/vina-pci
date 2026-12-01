@@ -67,6 +67,9 @@ export class IntegrationMemoire implements IntegrationGateway {
   chargerLot(connecteur: string, contenu: string, csv: DescriptionCsv | null): Promise<LotMigration> {
     this.derniereDescription = csv;
     this.derniereContenu = contenu;
+    if (csv !== null && csv.colonnes.EVENEMENT === undefined) {
+      return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "description.colonnes", code: "integration.csv.colonne-requise" }]));
+    }
     const lignes = contenu.split(/[\r\n]+/).filter((ligne) => ligne !== "");
     const messages = csv === null ? lignes.filter((ligne) => ligne.startsWith("MSH")) : lignes.slice(1).map((ligne) => `MSH ADT ${ligne}`);
     if (messages.length === 0) return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "contenu", code: "integration.lot.vide" }]));

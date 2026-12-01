@@ -86,4 +86,21 @@ describe("PageMigration", () => {
     expect(integration.derniereDescription?.colonnes.NAM).toBeUndefined();
     expect(integration.derniereContenu).toBe("nom\nGagné");
   });
+
+  it("annonce sous la légende une colonne obligatoire non désignée (ST-29)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { integration: new IntegrationMemoire([CLINIBASE]) });
+    await screen.findByRole("option", { name: "CLINIBASE-HULL — Clinibase Hull" }, { timeout: 5000 });
+    await utilisateur.selectOptions(screen.getByLabelText("Format du fichier"), "CSV");
+    await utilisateur.clear(screen.getByLabelText("Colonne : type de mouvement (obligatoire)"));
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Charger le lot" }));
+
+    // Assert
+    expect(await screen.findByRole("group", { name: "Colonnes du fichier" })).toHaveAccessibleDescription(
+      /Indiquez les colonnes de l'événement, du moment, du dossier et de la visite\./);
+    expect(await violations(container)).toEqual([]);
+  });
 });
