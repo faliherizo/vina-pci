@@ -142,6 +142,15 @@ class CsvAdmissionsTest {
     }
 
     @Test
+    void doitGarderUnGuillemetInterieurEtFermerUnChampEnFinDeTexte() {
+        // Act
+        List<List<String>> lignes = LectureCsv.lire("pouce 12\";\"fin\"", ';');
+
+        // Assert
+        assertThat(lignes).containsExactly(List.of("pouce 12\"", "fin"));
+    }
+
+    @Test
     void doitLireUnTexteVideSansLigne() {
         // Act
         List<List<String>> lignes = LectureCsv.lire("", ',');
