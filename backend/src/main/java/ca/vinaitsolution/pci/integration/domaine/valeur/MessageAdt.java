@@ -28,15 +28,5 @@ public record MessageAdt(String evenement, String controle, PatientTransmis pati
             Objects.requireNonNull(contexte, "contexte");
             Objects.requireNonNull(etablissement, "etablissement");
         }
-
-        /** Visite sans établissement désigné. */
-        public Visite(String numero, Optional<String> unite, LocalDateTime moment, ContexteCliniqueTransmis contexte) {
-            this(numero, unite, moment, contexte, Optional.empty());
-        }
-
-        /** Visite sans contexte clinique. */
-        public Visite(String numero, Optional<String> unite, LocalDateTime moment) {
-            this(numero, unite, moment, ContexteCliniqueTransmis.VIDE);
-        }
     }
 }
