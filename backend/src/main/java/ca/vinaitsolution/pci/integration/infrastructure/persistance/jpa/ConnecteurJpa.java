@@ -41,6 +41,9 @@ public class ConnecteurJpa {
     @Column(nullable = false)
     private boolean actif;
 
+    @Column(name = "installation_par_message", nullable = false, updatable = false)
+    private boolean installationParMessage;
+
     protected ConnecteurJpa() {
     }
 
@@ -55,6 +58,7 @@ public class ConnecteurJpa {
         this.typeDossier = parametres.typeDossier();
         this.typeProvincial = parametres.typeProvincial().orElse(null);
         this.actif = connecteur.estActif();
+        this.installationParMessage = parametres.estInstallationParMessage();
     }
 
     public UUID id() {
@@ -91,5 +95,9 @@ public class ConnecteurJpa {
 
     public boolean estActif() {
         return actif;
+    }
+
+    public boolean estInstallationParMessage() {
+        return installationParMessage;
     }
 }

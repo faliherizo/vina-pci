@@ -6845,6 +6845,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "installationParMessage" : {
+            "type" : "boolean"
+          },
           "nom" : {
             "type" : "string"
           },
@@ -9011,6 +9014,9 @@
           "installationId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "installationParMessage" : {
+            "type" : "boolean"
           },
           "nom" : {
             "type" : "string"

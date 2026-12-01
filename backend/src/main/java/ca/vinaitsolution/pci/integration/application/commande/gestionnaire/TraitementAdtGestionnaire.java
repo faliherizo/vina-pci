@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.ContexteCliniqueTransmis
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageAdt;
 import ca.vinaitsolution.pci.integration.domaine.valeur.StatutMessage;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
 import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
@@ -37,20 +38,21 @@ public class TraitementAdtGestionnaire {
 
     public StatutMessage appliquer(Connecteur connecteur, MessageAdt message) {
         LocataireId locataire = connecteur.locataire();
-        String installation = connecteur.parametres().installation().toString();
         MessageAdt.Visite visite = message.visite();
+        String installation = connecteur.installationDe(visite.etablissement(), code -> installations.installationDeCode(locataire, code)
+                .map(InstallationVue::id)).toString();
         switch (message.evenement()) {
             case "A01" -> {
                 String unite = unite(locataire, installation, visite);
                 parcours.admettre(locataire, new AdmissionVue(rapprochement.rapprocher(connecteur, message.patient()),
                         installation, visite.numero(), unite, visite.moment(), new AdmissionVue.Profil(connecteur.parametres().systemeSource(),
                         message.patient().sexe(), message.patient().naissance())));
-                completer(connecteur, visite);
+                completer(connecteur, installation, visite);
             }
             case "A02" -> {
                 parcours.passer(locataire, new PassageVue(installation, visite.numero(),
                         Optional.of(unite(locataire, installation, visite)), visite.moment()));
-                completer(connecteur, visite);
+                completer(connecteur, installation, visite);
             }
             case "A03" -> parcours.passer(locataire, new PassageVue(installation, visite.numero(), Optional.empty(),
                     visite.moment()));
@@ -59,7 +61,8 @@ public class TraitementAdtGestionnaire {
             case "A13" -> parcours.annuler(locataire, new AnnulationVue(installation, visite.numero(), "SORTIE",
                     visite.moment()));
             case "A08" -> {
-                return !visite.contexte().estVide() && completer(connecteur, visite) ? StatutMessage.TRAITE : StatutMessage.SANS_EFFET;
+                return !visite.contexte().estVide() && completer(connecteur, installation, visite) ? StatutMessage.TRAITE
+                        : StatutMessage.SANS_EFFET;
             }
             case "A40" -> throw new FusionAValider();
             default -> throw new EvenementNonPrisEnCharge();
@@ -68,12 +71,12 @@ public class TraitementAdtGestionnaire {
     }
 
     /** ST-16 a : contexte clinique de la visite, codes du système source du connecteur ; sans contexte, rien n'est transmis. */
-    private boolean completer(Connecteur connecteur, MessageAdt.Visite visite) {
+    private boolean completer(Connecteur connecteur, String installation, MessageAdt.Visite visite) {
         ContexteCliniqueTransmis contexte = visite.contexte();
         if (contexte.estVide()) {
             return false;
         }
-        return parcours.completer(connecteur.locataire(), new CompletionVue(connecteur.parametres().installation().toString(), visite.numero(),
+        return parcours.completer(connecteur.locataire(), new CompletionVue(installation, visite.numero(),
                 connecteur.parametres().systemeSource(), new CompletionVue.Clinique(
                 contexte.medecinTraitant().map(medecin -> new CompletionVue.Medecin(medecin.code(), medecin.nom())), contexte.specialite(),
                 contexte.raisonAdmission(), contexte.diagnostic().map(diagnostic -> new CompletionVue.Diagnostic(diagnostic.code(),

@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.integration.domaine.exception.CodeConnecteurDejaUti
 import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurDejaActif;
 import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurDesactive;
 import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurIntrouvable;
+import ca.vinaitsolution.pci.integration.domaine.exception.EtablissementInconnu;
 import ca.vinaitsolution.pci.integration.domaine.exception.EvenementNonPrisEnCharge;
 import ca.vinaitsolution.pci.integration.domaine.exception.FusionAValider;
 import ca.vinaitsolution.pci.integration.domaine.exception.IdentifiantAbsent;
@@ -33,8 +34,10 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -127,7 +130,7 @@ class ConnecteurDomaineTest {
     @Test
     void doitIgnorerLeProvincialQuandLeTenantNeLeConfigurePas() {
         // Arrange
-        ParametresConnecteur parametres = new ParametresConnecteur("CLINIBASE", INSTALLATION, "DOSSIER", Optional.empty());
+        ParametresConnecteur parametres = new ParametresConnecteur("CLINIBASE", INSTALLATION, "DOSSIER", Optional.empty(), false);
 
         // Act
         Optional<String> type = parametres.typeDe("JHN");
@@ -141,7 +144,7 @@ class ConnecteurDomaineTest {
     void doitRefuserDesParametresInvalides(String systeme, String dossier, Optional<String> provincial, ErreurChamp attendue) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> new ParametresConnecteur(systeme, INSTALLATION, dossier, provincial))
+                .isThrownBy(() -> new ParametresConnecteur(systeme, INSTALLATION, dossier, provincial, false))
                 .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.LIST).containsExactly(attendue);
     }
 
@@ -204,7 +207,7 @@ class ConnecteurDomaineTest {
                 () -> new MessageId(null),
                 () -> new DefinitionConnecteur(null, connecteur.definition().nom()),
                 () -> new DefinitionConnecteur(connecteur.definition().code(), null),
-                () -> new ParametresConnecteur("CLINIBASE", null, "DOSSIER", Optional.empty()),
+                () -> new ParametresConnecteur("CLINIBASE", null, "DOSSIER", Optional.empty(), false),
                 () -> new Connecteur.Etat(null, connecteur.parametres(), true),
                 () -> new Connecteur.Etat(connecteur.definition(), null, true),
                 () -> new Connecteur(null, connecteur.locataire(), etat),
@@ -241,5 +244,26 @@ class ConnecteurDomaineTest {
                 Arguments.of(new IdentifiantAbsent(), "integration.identifiant-absent"),
                 Arguments.of(new IdentiteAmbigue(), "patient.identite.ambigue"),
                 Arguments.of(new UniteInconnue(), "integration.unite-inconnue"));
+    }
+
+    /** ST-30 : installation d'un message selon le mode du connecteur et l'établissement reçu. */
+    @Test
+    void doitDeterminerLInstallationDUnMessageSelonLeModeDuConnecteur() {
+        // Arrange
+        UUID gatineau = UUID.randomUUID();
+        Connecteur consolide = new Connecteur(new ConnecteurId(UUID.randomUUID()), new LocataireId(UUID.randomUUID()), new Connecteur.Etat(
+                new DefinitionConnecteur(new CodeConnecteur("ECLINIBASE"), new NomConnecteur("eClinibase")),
+                new ParametresConnecteur("CLINIBASE", INSTALLATION, "DOSSIER", Optional.empty(), true), true));
+        Map<String, UUID> installations = Map.of("GATINEAU", gatineau);
+        Function<String, Optional<UUID>> codes = code -> Optional.ofNullable(installations.get(code));
+
+        // Act
+        UUID designee = consolide.installationDe(Optional.of("GATINEAU"), codes);
+
+        // Assert
+        assertThat(designee).isEqualTo(gatineau);
+        assertThat(consolide.installationDe(Optional.empty(), codes)).isEqualTo(INSTALLATION);
+        assertThat(connecteur.installationDe(Optional.of("GATINEAU"), codes)).isEqualTo(connecteur.parametres().installation());
+        assertThatExceptionOfType(EtablissementInconnu.class).isThrownBy(() -> consolide.installationDe(Optional.of("INCONNU"), codes));
     }
 }

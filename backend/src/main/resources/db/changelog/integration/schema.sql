@@ -76,3 +76,8 @@ CREATE POLICY isolation_locataire ON integration.lot_migration
     WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
 GRANT SELECT, INSERT ON integration.lot_migration TO ${role_application};
 --rollback DROP TABLE integration.lot_migration;
+
+--changeset pci:integration:004-installation-par-message
+-- ST-30 (addenda 02, réponse 22) : un connecteur peut recevoir un flux consolidé ; l'installation est alors lue dans chaque message.
+ALTER TABLE integration.connecteur ADD COLUMN installation_par_message boolean NOT NULL DEFAULT false;
+--rollback ALTER TABLE integration.connecteur DROP COLUMN installation_par_message;

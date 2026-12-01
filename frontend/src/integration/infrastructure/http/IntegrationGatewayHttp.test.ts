@@ -33,7 +33,7 @@ describe("IntegrationGatewayHttp", () => {
 
     // Assert
     expect(connecteurs).toEqual([{ id: "c", code: "C", nom: "N", systemeSource: "S", installationId: "i", typeDossier: "DOSSIER",
-      typeProvincial: null, estActif: true }]);
+      typeProvincial: null, estInstallationParMessage: false, estActif: true }]);
     expect(installations).toEqual([{ id: "i", code: "HULL", nom: "Hull" }]);
     expect(types).toEqual(["DOSSIER"]);
   });
@@ -44,7 +44,7 @@ describe("IntegrationGatewayHttp", () => {
 
     // Act
     const id = await integration.creerConnecteur({ code: " C ", nom: "N", systemeSource: "S", installationId: "i",
-      typeDossier: "DOSSIER", typeProvincial: "" });
+      typeDossier: "DOSSIER", typeProvincial: "", estInstallationParMessage: false });
 
     // Assert
     expect(id).toBe("c-2");

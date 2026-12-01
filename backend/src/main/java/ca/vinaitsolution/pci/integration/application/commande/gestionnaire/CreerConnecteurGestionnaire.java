@@ -65,7 +65,7 @@ public class CreerConnecteurGestionnaire {
             return Optional.empty();
         }
         Optional<ParametresConnecteur> parametres = erreurs.champ(() -> new ParametresConnecteur(configuration.systemeSource(),
-                installation.get(), configuration.typeDossier(), configuration.typeProvincial()));
+                installation.get(), configuration.typeDossier(), configuration.typeProvincial(), configuration.estInstallationParMessage()));
         parametres.ifPresent(retenus -> verifierTypes(commande.locataire(), retenus, erreurs));
         return parametres;
     }

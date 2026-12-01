@@ -335,6 +335,27 @@ class IntegrationControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$[0].actif").value(true));
     }
 
+    /** ST-30 (addenda 02, B-22) : un connecteur consolidé rattache chaque admission à l'installation de son établissement PV1-3.4. */
+    @Test
+    void doitRattacherLAdmissionDUnFluxConsolideALInstallationDeSonEtablissement() throws Exception {
+        // Arrange
+        String gatineau = idCree(envoyer("/api/v1/installations", "{\"code\": \"GATINEAU\", \"nom\": \"Hôpital de Gatineau\", "
+                + "\"activeDu\": \"2020-01-01\"}"));
+        idCree(envoyer("/api/v1/installations/" + gatineau + "/unites", "{\"code\": \"URG\", \"nom\": \"Urgence\"}"));
+        envoyer(CONNECTEURS, "{\"code\": \"ECLINIBASE\", \"nom\": \"eClinibase\", \"systemeSource\": \"CLINIBASE\", "
+                + "\"installationId\": \"" + installation + "\", \"typeDossier\": \"DOSSIER\", \"typeProvincial\": \"NAM\", "
+                + "\"installationParMessage\": true}").andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = mvc.perform(post(CONNECTEURS + "/ECLINIBASE/messages").header(HttpHeaders.AUTHORIZATION, moteur)
+                .contentType(MediaType.TEXT_PLAIN).content(Hl7Fabrique.adt("A01", "CONSOLIDE-1").etablissement("GATINEAU").texte()));
+
+        // Assert
+        reponse.andExpect(status().isOk());
+        sejours(patientParDossier("H-123")).andExpect(jsonPath("$[0].installationId").value(gatineau));
+        lire(CONNECTEURS).andExpect(jsonPath("$[?(@.code == 'ECLINIBASE')].installationParMessage").value(true));
+    }
+
     @Test
     void doitIndiquerLEmplacementDuConnecteurCree() throws Exception {
         // Act

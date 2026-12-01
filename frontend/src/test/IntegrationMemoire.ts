@@ -32,7 +32,8 @@ export class IntegrationMemoire implements IntegrationGateway {
     const id = `c-${String(this.compteur)}`;
     this.connecteurs.push({ id, code: nouveau.code, nom: nouveau.nom, systemeSource: nouveau.systemeSource,
       installationId: nouveau.installationId, typeDossier: nouveau.typeDossier,
-      typeProvincial: nouveau.typeProvincial === "" ? null : nouveau.typeProvincial, estActif: true });
+      typeProvincial: nouveau.typeProvincial === "" ? null : nouveau.typeProvincial,
+      estInstallationParMessage: nouveau.estInstallationParMessage, estActif: true });
     return Promise.resolve(id);
   }
 

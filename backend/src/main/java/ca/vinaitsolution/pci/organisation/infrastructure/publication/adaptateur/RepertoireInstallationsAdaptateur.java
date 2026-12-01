@@ -31,6 +31,12 @@ public class RepertoireInstallationsAdaptateur implements RepertoireInstallation
     }
 
     @Override
+    public Optional<InstallationVue> installationDeCode(LocataireId locataire, String code) {
+        return installations.lister(locataire, horloge.aujourdhui()).stream().filter(installation -> installation.code().equals(code))
+                .findFirst();
+    }
+
+    @Override
     public Optional<UniteVue> unite(LocataireId locataire, String installationId, String codeUnite) {
         return installations.unites(locataire, new InstallationId(UUID.fromString(installationId))).stream()
                 .filter(unite -> unite.code().equals(codeUnite)).findFirst();

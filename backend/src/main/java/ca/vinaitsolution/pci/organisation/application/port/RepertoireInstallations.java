@@ -12,6 +12,9 @@ public interface RepertoireInstallations {
     /** Vide si l'identifiant (UUID textuel) ne désigne aucune installation du tenant. */
     Optional<InstallationVue> installation(LocataireId locataire, String installationId);
 
+    /** Installation de ce code dans le tenant (ST-30 : établissement reçu dans un message) ; vide si aucune ne le porte. */
+    Optional<InstallationVue> installationDeCode(LocataireId locataire, String code);
+
     /** Unité de ce code dans l'installation (UUID textuel) du tenant ; vide si l'une ou l'autre est inconnue (ST-01). */
     Optional<UniteVue> unite(LocataireId locataire, String installationId, String codeUnite);
 }

@@ -27,12 +27,12 @@ public final class IntegrationPersistanceMappeur {
         return new Connecteur(new ConnecteurId(ligne.id()), new LocataireId(ligne.locataireId()), new Connecteur.Etat(
                 new DefinitionConnecteur(new CodeConnecteur(ligne.code()), new NomConnecteur(ligne.nom())),
                 new ParametresConnecteur(ligne.systemeSource(), ligne.installationId(), ligne.typeDossier(),
-                        Optional.ofNullable(ligne.typeProvincial())), ligne.estActif()));
+                        Optional.ofNullable(ligne.typeProvincial()), ligne.estInstallationParMessage()), ligne.estActif()));
     }
 
     public static ConnecteurVue connecteurVue(ConnecteurJpa ligne) {
         return new ConnecteurVue(ligne.id(), ligne.code(), ligne.nom(), ligne.systemeSource(), ligne.installationId(),
-                ligne.typeDossier(), Optional.ofNullable(ligne.typeProvincial()), ligne.estActif());
+                ligne.typeDossier(), Optional.ofNullable(ligne.typeProvincial()), ligne.estInstallationParMessage(), ligne.estActif());
     }
 
     public static MessageEntrant message(MessageEntrantJpa ligne) {

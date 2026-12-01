@@ -8,7 +8,8 @@ import type { Connecteur } from "../../domaine/modele/Integration";
 
 const CHEMIN = "/administration/migration";
 const CLINIBASE: Connecteur = { id: "c-hull", code: "CLINIBASE-HULL", nom: "Clinibase Hull", systemeSource: "CLINIBASE",
-  installationId: "i-hull", typeDossier: "DOSSIER", typeProvincial: "NAM", estActif: true };
+  installationId: "i-hull", typeDossier: "DOSSIER", typeProvincial: "NAM", estInstallationParMessage: false,
+  estActif: true };
 const ANCIEN: Connecteur = { ...CLINIBASE, id: "c-old", code: "ANCIEN", nom: "Ancien", estActif: false };
 const LOT = "FHS|^~\\\\&|CLINIBASE\nMSH|^~\\\\&|CLINIBASE|HULL|PCI|SQO|2020||ADT^A01|H-1|P|2.5\nMSH|illisible\nFTS|1";
 

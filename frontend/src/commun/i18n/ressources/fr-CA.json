@@ -153,6 +153,7 @@
       "integration.connecteur.deja-actif": "Le connecteur est déjà actif.",
       "integration.message.illisible": "Message HL7 illisible.",
       "integration.unite-inconnue": "Le code d'unité reçu ne correspond à aucune unité de l'installation : créez l'unité, puis faites renvoyer le message.",
+      "integration.installation-inconnue": "L'établissement reçu (PV1-3.4) ne correspond au code d'aucune installation : créez l'installation sous ce code, puis faites renvoyer le message.",
       "integration.identifiant-absent": "Le message ne porte aucun identifiant configuré pour ce connecteur.",
       "integration.fusion-a-valider": "Fusion de dossiers à valider manuellement.",
       "integration.evenement-non-pris-en-charge": "Événement HL7 non pris en charge.",
@@ -878,8 +879,11 @@
         "aideCode": "Majuscules, chiffres, _ et - (ex. CLINIBASE-HULL) ; il figure dans l'adresse de réception.",
         "aideSysteme": "Clé des correspondances de codes (ex. CLINIBASE).",
         "aucunProvincial": "Aucun",
-        "enregistrer": "Enregistrer le connecteur"
-      }
+        "enregistrer": "Enregistrer le connecteur",
+        "installationParMessage": "Installation déterminée par chaque message (flux consolidé)",
+        "aideInstallationParMessage": "Pour un flux qui regroupe plusieurs installations (eClinibase) : chaque admission est rattachée à l'installation dont le code figure dans le message (PV1-3.4) ; sans ce code, l'installation choisie ci-dessus s'applique."
+      },
+      "fluxConsolide": "{{systeme}} (flux consolidé)"
     },
     "exceptions": {
       "titre": "Messages en exception",

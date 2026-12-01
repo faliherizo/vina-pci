@@ -42,6 +42,12 @@ final class SegmentsHl7 {
         return champ.split("\\^", -1);
     }
 
+    /** Établissement du lieu assigné (PV1-3.4, ST-30) ; absent si le champ ou sa composante est vide. */
+    static Optional<String> etablissement(String[] pv1) {
+        String[] lieu = composantes(champ(pv1, 3));
+        return Optional.of(lieu.length > 3 ? lieu[3].strip() : "").filter(code -> !code.isEmpty());
+    }
+
     /** Première composante d'un champ. */
     static String premiere(String[] champs, int indice) {
         return composantes(champ(champs, indice))[0];
