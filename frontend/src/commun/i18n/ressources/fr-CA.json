@@ -415,6 +415,18 @@
       "integration.lot.vide": "Le fichier ne contient aucun message HL7 : choisissez le fichier du lot.",
       "integration.lot.trop-volumineux": "Le lot dépasse 5 000 messages : découpez-le en plusieurs fichiers.",
       "integration.lot.cause-inconnue": "Rejet sans cause précisée.",
+      "integration.lot.format-inconnu": "Choisissez le format HL7 ou CSV.",
+      "integration.csv.separateur-invalide": "Choisissez un séparateur : virgule, point-virgule, tabulation ou barre verticale.",
+      "integration.csv.colonne-requise": "Indiquez les colonnes de l'événement, du moment, du dossier et de la visite.",
+      "integration.csv.champ-inconnu": "La description contient un champ inconnu.",
+      "integration.csv.evenement-invalide": "Décrivez seulement les événements A01, A02, A03, A08, A12 ou A13.",
+      "integration.csv.format-invalide": "Saisissez un format de date valide, par exemple yyyy-MM-dd HH:mm.",
+      "integration.csv.colonne-absente": "Une colonne décrite est absente de la première ligne du fichier : vérifiez les noms de colonnes.",
+      "integration.csv.valeur-manquante": "Ligne sans événement, moment, dossier ou visite.",
+      "integration.csv.caractere-interdit": "Valeur contenant un caractère réservé (| ^ ~ \\ &).",
+      "integration.csv.evenement-inconnu": "Valeur d'événement non décrite dans la description du fichier.",
+      "integration.csv.date-illisible": "Date illisible selon le format décrit.",
+      "integration.csv.controle-trop-long": "Identifiant de contrôle de plus de 50 caractères.",
       "alerte.contacts.periode-invalide": "Indiquez un début et une fin, la fin après le début, sur au plus 90 jours.",
       "alerte.contacts.duree-invalide": "Indiquez une durée minimale positive ou laissez le champ vide.",
       "alerte.contacts.contacts-requis": "Choisissez entre 1 et 200 contacts.",
@@ -907,7 +919,58 @@
       "echantillons": "Identifiants de contrôle (échantillon)",
       "historique": "Lots chargés",
       "chargeLe": "Chargé le",
-      "aucun": "Aucun lot chargé."
+      "aucun": "Aucun lot chargé.",
+      "format": "Format du fichier",
+      "formats": {
+        "HL7": "Messages HL7 v2",
+        "CSV": "CSV d'admissions (une ligne par mouvement)"
+      },
+      "csv": {
+        "aideFichier": "Fichier CSV d'admissions avec une ligne d'en-tête (au plus 5 000 lignes) : chaque ligne devient un message ADT rejoué comme le flux courant.",
+        "encodage": "Encodage du fichier",
+        "encodages": {
+          "utf-8": "UTF-8",
+          "windows-1252": "Windows (ANSI, Windows-1252)"
+        },
+        "separateur": "Séparateur de colonnes",
+        "separateurs": {
+          "virgule": "Virgule (,)",
+          "pointVirgule": "Point-virgule (;)",
+          "tabulation": "Tabulation",
+          "barre": "Barre verticale (|)"
+        },
+        "colonnes": "Colonnes du fichier",
+        "aideColonnes": "Saisissez le nom de la colonne, tel qu'il figure sur la ligne d'en-tête, qui porte chaque donnée. Laissez vide une donnée absente du fichier.",
+        "champ": "Colonne : {{champ}}",
+        "champRequis": "Colonne : {{champ}} (obligatoire)",
+        "champs": {
+          "EVENEMENT": "type de mouvement",
+          "MOMENT": "date et heure du mouvement",
+          "DOSSIER": "numéro de dossier",
+          "VISITE": "numéro de visite",
+          "NAM": "NAM",
+          "NOM": "nom",
+          "PRENOM": "prénom",
+          "NAISSANCE": "date de naissance",
+          "SEXE": "sexe",
+          "UNITE": "code d'unité",
+          "CONTROLE": "identifiant unique de la ligne"
+        },
+        "evenements": "Valeurs du type de mouvement",
+        "aideEvenements": "Saisissez la valeur du fichier qui désigne chaque mouvement (par exemple ADMISSION). Une ligne dont la valeur n'est pas décrite est rejetée.",
+        "valeurEvenement": "Valeur pour : {{evenement}}",
+        "evenementsHl7": {
+          "A01": "admission (A01)",
+          "A02": "transfert (A02)",
+          "A03": "sortie (A03)",
+          "A08": "mise à jour (A08)",
+          "A12": "annulation d'un transfert (A12)",
+          "A13": "annulation d'une sortie (A13)"
+        },
+        "formatMoment": "Format de la date et de l'heure",
+        "formatNaissance": "Format de la date de naissance",
+        "aideFormat": "Lettres du format : yyyy année, MM mois, dd jour, HH heure, mm minutes. Exemple : yyyy-MM-dd HH:mm pour 2025-01-10 08:30."
+      }
     },
     "ecouteurs": {
       "titre": "Écouteurs MLLP",

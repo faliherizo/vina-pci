@@ -29,7 +29,7 @@ l'offre reste exacte quelle que soit la réponse.
 | Q-84 | **Croisements** (A.7.5, B.2.6) : quels croisements de deux dimensions sont attendus (ex. spécialité × pathogène, unité × période) et, pour un taux croisé, quel dénominateur fait foi (patients-jours de la spécialité, interventions, dénominateur global) ? | A.7.5, B.2.6 | Croisement de deux axes cliniques. | Chaque axe croisé avec les **périodes financières**, taux de l'axe recalculé par période ; pas de croisement de deux axes cliniques (ST-27). |
 | Q-85 | **Système maison** (B-28) : données fournies, profondeur, description des colonnes du CSV ; reprise exigée pour l'acceptation de la phase 1 ? | EF-013, B-28 | Reprise des cas, portages et éclosions historiques. | Aucune tant que les colonnes ne sont pas connues ; le chargement CSV de ST-29 sera étendu aux données PCI. |
 | Q-86 | **CSV des admissions** (B-27) : encodage, séparateur, en-tête, une ligne par mouvement ou par séjour, codes d'établissement et d'unité, volume. | EF-013, B.7.11, B-27 | Lecture du fichier et conversion des lignes. | UTF-8, en-tête, une ligne par mouvement ; colonnes décrites par le tenant à chaque chargement (ST-29). |
-| Q-87 | **Flux consolidé** (B-22) : champ de l'établissement et codes des installations. | B.7.2, B.7.14, B-22 | Installation des séjours reçus. | `PV1-3.4`, à défaut `MSH-4` ; correspondance code → installation du tenant ; installation du connecteur par défaut (ST-30). |
+| Q-87 | **Flux consolidé** (B-22) : champ de l'établissement et codes des installations. | B.7.2, B.7.14, B-22 | Installation des séjours reçus. | `PV1-3.4` = code de l'installation du tenant ; absent : installation du connecteur (ST-30). |
 
 ## 2. Questions déjà posées, sans réponse, à impact fonctionnel
 

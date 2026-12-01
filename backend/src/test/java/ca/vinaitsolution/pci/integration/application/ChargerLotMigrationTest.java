@@ -16,6 +16,7 @@ import ca.vinaitsolution.pci.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.pci.integration.application.requete.ListerLotsMigrationRequete;
 import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerLotsMigrationGestionnaire;
 import ca.vinaitsolution.pci.integration.application.vue.LotMigrationVue;
+import ca.vinaitsolution.pci.integration.application.vue.SaisieCsvVue;
 import ca.vinaitsolution.pci.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurDesactive;
 import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurIntrouvable;
@@ -30,6 +31,8 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -63,7 +66,7 @@ class ChargerLotMigrationTest {
     }
 
     private LotMigrationVue charger(String contenu) {
-        return chargement.traiter(new ChargerLotMigrationCommande(locataire, "CLINIBASE-HULL", contenu));
+        return chargement.traiter(new ChargerLotMigrationCommande(locataire, "CLINIBASE-HULL", contenu, Optional.empty()));
     }
 
     @Test
@@ -99,7 +102,7 @@ class ChargerLotMigrationTest {
     @Test
     void doitRefuserUnLotVideAvantToutTraitement() {
         // Arrange
-        ChargerLotMigrationCommande commande = new ChargerLotMigrationCommande(locataire, "CLINIBASE-HULL", "BHS|x\nBTS|0");
+        ChargerLotMigrationCommande commande = new ChargerLotMigrationCommande(locataire, "CLINIBASE-HULL", "BHS|x\nBTS|0", Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> chargement.traiter(commande));
@@ -108,7 +111,7 @@ class ChargerLotMigrationTest {
     @Test
     void doitRefuserUnConnecteurInconnu() {
         // Arrange
-        ChargerLotMigrationCommande commande = new ChargerLotMigrationCommande(locataire, "INCONNU", lot);
+        ChargerLotMigrationCommande commande = new ChargerLotMigrationCommande(locataire, "INCONNU", lot, Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(ConnecteurIntrouvable.class).isThrownBy(() -> chargement.traiter(commande));
@@ -119,7 +122,7 @@ class ChargerLotMigrationTest {
         // Arrange
         connecteur.desactiver();
         memoire.mettreAJour(connecteur);
-        ChargerLotMigrationCommande commande = new ChargerLotMigrationCommande(locataire, "CLINIBASE-HULL", lot);
+        ChargerLotMigrationCommande commande = new ChargerLotMigrationCommande(locataire, "CLINIBASE-HULL", lot, Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(ConnecteurDesactive.class).isThrownBy(() -> chargement.traiter(commande));
@@ -128,10 +131,48 @@ class ChargerLotMigrationTest {
     @Test
     void doitTaireLeContenuDansLaTraceDeLaCommande() {
         // Act
-        String trace = new ChargerLotMigrationCommande(locataire, "CLINIBASE-HULL", lot).toString();
+        String trace = new ChargerLotMigrationCommande(locataire, "CLINIBASE-HULL", lot, Optional.empty()).toString();
 
         // Assert
         assertThat(trace).doesNotContain("Tremblay").contains("***");
+    }
+
+    /** Description du CSV d'essai (ST-29) : colonnes nommées en clair, événements du fichier rapprochés des événements HL7. */
+    private static final SaisieCsvVue DESCRIPTION = new SaisieCsvVue(";", Map.of("EVENEMENT", "mouvement", "MOMENT", "quand",
+            "DOSSIER", "dossier", "VISITE", "visite", "NOM", "nom", "PRENOM", "prenom", "NAISSANCE", "naissance", "UNITE", "unite"),
+            Map.of("A01", "ADMISSION", "A02", "TRANSFERT"), null, null);
+    private static final String CSV = String.join("\r\n", "mouvement;quand;dossier;visite;nom;prenom;naissance;unite",
+            "ADMISSION;2025-01-10 08:30;D-100;V-100;Tremblay;Jeanne;1950-03-02;URG",
+            "TRANSFERT;2025-01-11 09:00;D-100;V-100;Tremblay;Jeanne;1950-03-02;URG",
+            "ADMISSION;10/01/2025;D-101;V-101;Gagnon;Paul;1960-01-01;URG");
+
+    private LotMigrationVue chargerCsv(String contenu) {
+        return chargement.traiter(new ChargerLotMigrationCommande(locataire, "CLINIBASE-HULL", contenu, Optional.of(DESCRIPTION)));
+    }
+
+    @Test
+    void doitConvertirUnCsvDecritEnMouvementsRejouesEtRejeterSeulementLaLigneFautive() {
+        // Act
+        LotMigrationVue rapport = chargerCsv(CSV);
+
+        // Assert
+        assertThat(rapport.volumes()).isEqualTo(new LotMigrationVue.Volumes(3, 2, 0, 0, 1));
+        assertThat(rapport.causes()).containsExactly(new LotMigrationVue.CauseVue("integration.csv.date-illisible", 1, List.of("ligne-4")));
+        assertThat(voisins.admissions()).singleElement().satisfies(admission -> assertThat(admission.numeroVisite()).isEqualTo("V-100"));
+        assertThat(voisins.passages()).hasSize(1);
+    }
+
+    @Test
+    void doitCompterEnDoublonsLesLignesDUnCsvRecharge() {
+        // Arrange
+        chargerCsv(CSV);
+
+        // Act
+        LotMigrationVue rejeu = chargerCsv(CSV);
+
+        // Assert
+        assertThat(rejeu.volumes().doublons()).isEqualTo(2);
+        assertThat(voisins.admissions()).hasSize(1);
     }
 
     private static Horloge horloge() {

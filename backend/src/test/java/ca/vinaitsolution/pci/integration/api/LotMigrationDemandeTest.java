@@ -11,9 +11,9 @@ class LotMigrationDemandeTest {
     @Test
     void doitTaireLeContenuDuLot() {
         // Act
-        String trace = new LotMigrationDemande("MSH|^~\\&|CLINIBASE\rPID|1||H-123||Tremblay^Jeanne").toString();
+        String trace = new LotMigrationDemande("MSH|^~\\&|CLINIBASE\rPID|1||H-123||Tremblay^Jeanne", "HL7", null).toString();
 
         // Assert
-        assertThat(trace).isEqualTo("LotMigrationDemande[contenu=***]");
+        assertThat(trace).isEqualTo("LotMigrationDemande[format=HL7, contenu=***]");
     }
 }

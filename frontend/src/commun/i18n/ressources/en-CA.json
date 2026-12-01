@@ -415,6 +415,18 @@
       "integration.lot.vide": "The file contains no HL7 message: choose the batch file.",
       "integration.lot.trop-volumineux": "The batch exceeds 5,000 messages: split it into several files.",
       "integration.lot.cause-inconnue": "Rejection without a stated cause.",
+      "integration.lot.format-inconnu": "Choose the HL7 or CSV format.",
+      "integration.csv.separateur-invalide": "Choose a separator: comma, semicolon, tab or vertical bar.",
+      "integration.csv.colonne-requise": "Enter the event, time, record and visit columns.",
+      "integration.csv.champ-inconnu": "The description contains an unknown field.",
+      "integration.csv.evenement-invalide": "Describe only the A01, A02, A03, A08, A12 or A13 events.",
+      "integration.csv.format-invalide": "Enter a valid date format, for example yyyy-MM-dd HH:mm.",
+      "integration.csv.colonne-absente": "A described column is missing from the first line of the file: check the column names.",
+      "integration.csv.valeur-manquante": "Line without event, time, record or visit.",
+      "integration.csv.caractere-interdit": "Value containing a reserved character (| ^ ~ \\ &).",
+      "integration.csv.evenement-inconnu": "Event value not described in the file description.",
+      "integration.csv.date-illisible": "Date unreadable with the described format.",
+      "integration.csv.controle-trop-long": "Control identifier longer than 50 characters.",
       "alerte.contacts.periode-invalide": "Enter a start and an end, the end after the start, over at most 90 days.",
       "alerte.contacts.duree-invalide": "Enter a positive minimum duration or leave the field empty.",
       "alerte.contacts.contacts-requis": "Choose between 1 and 200 contacts.",
@@ -907,7 +919,58 @@
       "echantillons": "Control identifiers (sample)",
       "historique": "Loaded batches",
       "chargeLe": "Loaded on",
-      "aucun": "No batch loaded."
+      "aucun": "No batch loaded.",
+      "format": "File format",
+      "formats": {
+        "HL7": "HL7 v2 messages",
+        "CSV": "Admissions CSV (one line per movement)"
+      },
+      "csv": {
+        "aideFichier": "Admissions CSV file with a header line (at most 5,000 lines): each line becomes an ADT message replayed like the live feed.",
+        "encodage": "File encoding",
+        "encodages": {
+          "utf-8": "UTF-8",
+          "windows-1252": "Windows (ANSI, Windows-1252)"
+        },
+        "separateur": "Column separator",
+        "separateurs": {
+          "virgule": "Comma (,)",
+          "pointVirgule": "Semicolon (;)",
+          "tabulation": "Tab",
+          "barre": "Vertical bar (|)"
+        },
+        "colonnes": "File columns",
+        "aideColonnes": "Enter the name of the column, as it appears on the header line, that holds each item. Leave an item absent from the file empty.",
+        "champ": "Column: {{champ}}",
+        "champRequis": "Column: {{champ}} (required)",
+        "champs": {
+          "EVENEMENT": "movement type",
+          "MOMENT": "movement date and time",
+          "DOSSIER": "record number",
+          "VISITE": "visit number",
+          "NAM": "health insurance number",
+          "NOM": "last name",
+          "PRENOM": "first name",
+          "NAISSANCE": "date of birth",
+          "SEXE": "sex",
+          "UNITE": "unit code",
+          "CONTROLE": "unique line identifier"
+        },
+        "evenements": "Movement type values",
+        "aideEvenements": "Enter the file value that designates each movement (for example ADMISSION). A line whose value is not described is rejected.",
+        "valeurEvenement": "Value for: {{evenement}}",
+        "evenementsHl7": {
+          "A01": "admission (A01)",
+          "A02": "transfer (A02)",
+          "A03": "discharge (A03)",
+          "A08": "update (A08)",
+          "A12": "transfer cancellation (A12)",
+          "A13": "discharge cancellation (A13)"
+        },
+        "formatMoment": "Date and time format",
+        "formatNaissance": "Date of birth format",
+        "aideFormat": "Format letters: yyyy year, MM month, dd day, HH hour, mm minutes. Example: yyyy-MM-dd HH:mm for 2025-01-10 08:30."
+      }
     },
     "ecouteurs": {
       "titre": "MLLP listeners",

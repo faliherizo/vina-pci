@@ -73,6 +73,12 @@ Fonctionnalité: Interopérabilité HL7 v2, migration et transmission SI-SPIN
     Alors le rapport de réconciliation compte 2 messages lus, 1 traité, 1 rejeté et 0 doublon
     Quand la pilote charge le lot de migration du jeu par le connecteur « CLINIBASE-HULL »
     Alors le rapport de réconciliation compte 2 messages lus, 0 traité, 1 rejeté et 1 doublon
+
+  Scénario: L'extraction CSV des admissions, décrite par la pilote, est convertie et rejouée ; seule la ligne fautive est rejetée (B-27, ST-29)
+    Quand la pilote charge le CSV d'admissions du jeu par le connecteur « CLINIBASE-HULL »
+    Alors le rapport de réconciliation compte 2 messages lus, 1 traité, 1 rejeté et 0 doublon
+    Quand la pilote charge le CSV d'admissions du jeu par le connecteur « CLINIBASE-HULL »
+    Alors le rapport de réconciliation compte 2 messages lus, 0 traité, 1 rejeté et 1 doublon
 ```
 
 ## Transmission SI-SPIN sans double saisie (A.3.2 ; EF-010)

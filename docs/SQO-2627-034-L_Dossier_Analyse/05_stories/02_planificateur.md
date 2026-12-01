@@ -74,6 +74,7 @@
 | 40 | **ST-24** — taux ventilé par pathogène : organismes du résultat déclencheur, dénominateur global (hypothèse Q-83) | **Livrée** (25 novembre 2026) | A.4.7, A.7.5, B.2.6 |
 | 41 | **ST-27** — taux ventilé croisé avec les périodes financières : forage axe × période (hypothèses Q-84) | **Livrée** (26 novembre 2026) | A.7.5, B.2.6 | [fiche](ST-27/01_story_et_analyse.md) |
 | 42 | **ST-28** — statut de porteur renvoyé au système d'admission : boîte d'envoi, destination `ADMISSION`, HL7 `ADT^A08` provisoire (ADR 0038, hypothèses Q-81) | **Livrée** (26 novembre 2026) | A.4.3, EF-006 | [fiche](ST-28/01_story_et_analyse.md) |
+| 43 | **ST-29** — historique des admissions chargé depuis un CSV décrit par le tenant (addenda 02, B-27 ; ADR 0023 révisé ; hypothèses Q-86) | **Livrée** (1er décembre 2026) | EF-013, B.6.10, B.7.11 | [fiche](ST-29/01_story_et_analyse.md) |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
 
 ## 3. Validation des analyses restantes au regard du besoin du client (11 novembre 2026)

@@ -143,6 +143,14 @@ public class EtapesInteroperabilite {
                 .builder().build().writeValueAsString(Map.of("contenu", lot)));
     }
 
+    @Quand("la pilote charge le CSV d'admissions du jeu par le connecteur {texte}")
+    public void chargerLeCsv(String connecteur) {
+        tools.jackson.databind.json.JsonMapper json = tools.jackson.databind.json.JsonMapper.builder().build();
+        api.envoyer(profils.jeton("pilote"), "/api/v1/integration/connecteurs/" + connecteur + "/lots", json.writeValueAsString(Map.of(
+                "contenu", JEU.texte("/lotCsv/contenu"), "format", "CSV", "description", json.readValue(JEU.json("/lotCsv/description"),
+                        Map.class))));
+    }
+
     @Alors("le rapport de réconciliation compte {int} messages lus, {int} traité(s), {int} rejeté(s) et {int} doublon(s)")
     public void leRapport(int lus, int traites, int rejetes, int doublons) {
         String corps = monde.derniere().corps();

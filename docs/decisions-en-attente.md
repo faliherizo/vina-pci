@@ -145,7 +145,7 @@ réponse utilisable.
 | **Q-60** Interfaces souhaitables (GIC, Renal insight, Medurge, eClinibase) | — | Expositions saisies à la main | Si elles sont valorisées : connecteurs à chiffrer comme options |
 | **Q-86** CSV des admissions (B-27 : format CSV confirmé) | ST-29 | Une ligne par mouvement, colonnes décrites par le tenant, UTF-8 | Encodage, découpage par séjour : la description des colonnes s'ajuste sans code |
 | **Q-85** Système maison en CSV (B-28) | — | Aucune : colonnes inconnues | Une story de reprise des données PCI |
-| **Q-87** Flux d'admission consolidé (B-22) | ST-30 | Établissement lu en `PV1-3.4`, sinon `MSH-4`, rapproché par correspondance | Le champ lu, configurable par connecteur |
+| **Q-87** Flux d'admission consolidé (B-22) | ST-30 | Établissement lu en `PV1-3.4`, rapproché du code de l'installation | Le champ lu, configurable par connecteur |
 | **Nouvelle : B.2.5** | — | Accès par Power Query et exports (D-2, option A) | Un ODBC direct attendu et valorisé : option B de D-2 |
 
 **Comment décider de l'envoi.** Regrouper ces questions dans un seul envoi au client, chacune avec l'hypothèse retenue

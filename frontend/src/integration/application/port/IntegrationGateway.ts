@@ -1,4 +1,6 @@
-import type { Connecteur, Ecouteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots } from "../../domaine/modele/Integration";
+import type {
+  Connecteur, DescriptionCsv, Ecouteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots,
+} from "../../domaine/modele/Integration";
 
 /** Connecteurs du tenant et file des messages en exception (ST-01, UI-29 et UI-23). */
 export interface IntegrationGateway {
@@ -11,7 +13,8 @@ export interface IntegrationGateway {
   /** Codes des types d'identifiant actifs du tenant (ST-13). */
   listerTypesIdentifiant(): Promise<readonly string[]>;
   /** Rejoue un lot de messages HL7 par ce connecteur et rend son rapport de réconciliation (ST-10). */
-  chargerLot(connecteur: string, contenu: string): Promise<LotMigration>;
+  /** Lot HL7 (ST-10) ou, description fournie, CSV d'admissions (ST-29). */
+  chargerLot(connecteur: string, contenu: string, csv: DescriptionCsv | null): Promise<LotMigration>;
   listerLots(page: number): Promise<PageLots>;
   /** Écouteurs MLLP des connecteurs du tenant (ST-15), en nombre borné par l'installation. */
   listerEcouteurs(): Promise<readonly Ecouteur[]>;

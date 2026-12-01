@@ -57,7 +57,7 @@
 | B.6.7 | Épuration ou archivage des journaux | Durée de conservation des traces techniques ; purge consignée. | BDD `07-droits-securite` « Conservation et archivage » ; E2E `mt08b-retention` | ✅ |
 | B.6.8 | Procédure de restauration | Procédure de sauvegarde et restauration. | 📄 | 📄 |
 | B.6.9 | Perte maximale de données et remise en production (RPO/RTO) | Engagements SLA. | 📄 `docs/performance/sli-slo-sla.md` | 📄 |
-| B.6.10 | Chargement initial index patient et ADT | Lot de migration rejoué par la réception courante · rapport de réconciliation. | BDD `06-interoperabilite` « Lot de migration » ; E2E `st10-migration` | ✅ |
+| B.6.10 | Chargement initial index patient et ADT | Lot de migration (HL7, ou CSV décrit par le tenant et converti dans la plateforme, ST-29) rejoué par la réception courante · rapport de réconciliation. | BDD `06-interoperabilite` « Lot de migration » ; E2E `st10-migration` (HL7 et CSV) | ✅ |
 
 ## B.7 — Interfaces
 
@@ -73,7 +73,7 @@
 | B.7.8 | Surveillance des interfaces et alerte à l'arrêt | Message en exception → notification préparée ; métriques MLLP. | BDD `06-interoperabilite` « Exceptions » ; E2E `mt08-notifications` | ✅ |
 | B.7.9 | Architecture des interfaces documentée | ADR 0022, 0023, 0030 ; OpenAPI. | 📄 | 📄 |
 | B.7.10 | Interfaces pour chaque installation listée | Un connecteur par installation (Hull, Gatineau…). | BDD `00-socle` (tenant de référence) ; E2E `ef012-sources` | ✅ |
-| B.7.11 | Historique ADT 2 ans | Lot de migration ADT. | BDD `06-interoperabilite` « Lot de migration » | ◐ volumes Q-05 |
+| B.7.11 | Historique ADT 2 ans | Lot de migration ADT ; extraction CSV d'eClinibase chargée telle quelle (B-27, ST-29). | BDD `06-interoperabilite` « Lot de migration » ; E2E `st10-migration` (CSV) | ◐ volumes Q-56, colonnes Q-86 |
 | B.7.12 | Historique SIL-P 2 ans | Lot de migration ORU. | BDD `06-interoperabilite` « Lot de migration » | ◐ Q-05 |
 | B.7.13 | Collaboration avec les autres fournisseurs | Engagement. | 🤝 | 📄 |
 | B.7.14 | Interopérer avec tous les systèmes requis | Connecteurs configurables par système source. | BDD `06-interoperabilite` | ◐ Q-04 |

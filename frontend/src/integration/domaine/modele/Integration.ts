@@ -52,6 +52,24 @@ export interface CauseRejet {
   readonly echantillons: readonly string[];
 }
 
+/** Champ d'un mouvement d'admission lu dans un CSV (ST-29) ; le tenant nomme la colonne qui le porte. */
+export type ChampCsv = "EVENEMENT" | "MOMENT" | "DOSSIER" | "VISITE" | "NAM" | "NOM" | "PRENOM" | "NAISSANCE" | "SEXE" | "UNITE" | "CONTROLE";
+
+/** Événements ADT que la réception applique (ST-01, ST-16 a). */
+export type EvenementHl7 = "A01" | "A02" | "A03" | "A08" | "A12" | "A13";
+
+/**
+ * Description d'un CSV d'admissions (ST-29) : séparateur, colonne de chaque champ, valeur du fichier pour chaque événement HL7,
+ * formats du moment et de la naissance. Les colonnes et valeurs laissées vides ne sont pas transmises.
+ */
+export interface DescriptionCsv {
+  readonly separateur: string;
+  readonly colonnes: Readonly<Partial<Record<ChampCsv, string>>>;
+  readonly evenements: Readonly<Partial<Record<EvenementHl7, string>>>;
+  readonly formatMoment: string;
+  readonly formatNaissance: string;
+}
+
 /** Rapport de réconciliation d'un lot de migration (ST-10) : aucun contenu de message, seulement des volumes et des causes. */
 export interface LotMigration {
   readonly id: string;
