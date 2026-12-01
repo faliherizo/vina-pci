@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Lots de migration (ST-10, ADR 0023) : chargement d'un fichier de messages HL7 et rapports de réconciliation. */
+/** Lots de migration (ST-10, ADR 0023) : chargement d'un fichier de messages HL7 ou d'un CSV d'admissions (ST-29), rapports de réconciliation. */
 @RestController
 public class LotMigrationController {
 
@@ -36,7 +36,8 @@ public class LotMigrationController {
     @PostMapping("/api/v1/integration/connecteurs/{code}/lots")
     @ResponseStatus(HttpStatus.CREATED)
     public LotMigrationReponse charger(@PathVariable String code, @RequestBody LotMigrationDemande demande) {
-        return IntegrationMappeur.lot(chargement.traiter(new ChargerLotMigrationCommande(contexte.locataireId(), code, demande.contenu())));
+        return IntegrationMappeur.lot(chargement.traiter(new ChargerLotMigrationCommande(contexte.locataireId(), code, demande.contenu(),
+                IntegrationMappeur.csv(demande))));
     }
 
     @GetMapping("/api/v1/integration/lots")

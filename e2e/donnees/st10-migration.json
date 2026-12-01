@@ -1,5 +1,8 @@
 {
-  "enveloppe": { "debut": "FHS|^~\\&|CLINIBASE|HULL|PCI|SQO|20201231", "fin": "FTS|2" },
+  "enveloppe": {
+    "debut": "FHS|^~\\&|CLINIBASE|HULL|PCI|SQO|20201231",
+    "fin": "FTS|2"
+  },
   "fichier": "historique-2020.hl7",
   "attendus": {
     "lus": "2",
@@ -8,5 +11,21 @@
     "tauxRejet": "50 %",
     "causeUniteInconnue": "Le code d'unité reçu ne correspond à aucune unité de l'installation : créez l'unité, puis faites renvoyer le message.",
     "doublons": "1"
+  },
+  "csv": {
+    "_description": "ST-29 : CSV d'admissions décrit dans l'écran ; une ligne admise, une ligne à date illisible.",
+    "fichier": "admissions-2025.csv",
+    "separateur": "Point-virgule (;)",
+    "entete": "mouvement;moment;dossier;visite;nom;prenom;naissance;unite",
+    "valeurAdmission": "ADMISSION",
+    "momentValide": "2025-01-10 08:30",
+    "momentIllisible": "10/01/2025",
+    "attendus": {
+      "lus": "2",
+      "traites": "1",
+      "rejetes": "1",
+      "causeDateIllisible": "Date illisible selon le format décrit.",
+      "doublons": "1"
+    }
   }
 }

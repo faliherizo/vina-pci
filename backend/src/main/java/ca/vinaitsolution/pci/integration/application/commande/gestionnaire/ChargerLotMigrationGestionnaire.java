@@ -12,7 +12,10 @@ import ca.vinaitsolution.pci.integration.domaine.entite.LotMigration;
 import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurIntrouvable;
 import ca.vinaitsolution.pci.integration.domaine.port.ConnecteurRepository;
 import ca.vinaitsolution.pci.integration.domaine.port.LotMigrationRepository;
+import ca.vinaitsolution.pci.integration.application.mappeur.DescriptionCsvMappeur;
+import ca.vinaitsolution.pci.integration.domaine.service.ConversionCsvAdt;
 import ca.vinaitsolution.pci.integration.domaine.service.DecoupageLotHl7;
+import ca.vinaitsolution.pci.integration.domaine.valeur.LigneLot;
 import ca.vinaitsolution.pci.integration.domaine.valeur.BilanLot;
 import ca.vinaitsolution.pci.integration.domaine.valeur.CodeConnecteur;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueMessageLot;
@@ -25,7 +28,8 @@ import java.util.Optional;
 
 /**
  * Rejoue un lot de migration dans la réception courante (ST-10, ADR 0023) : mêmes validations, correspondances et exceptions que le
- * flux, chaque message dans sa propre transaction ; un message déjà traité compte comme doublon. Le rapport est conservé.
+ * flux, chaque message dans sa propre transaction ; un message déjà traité compte comme doublon. Un CSV décrit est d'abord converti
+ * en messages ADT, ses lignes fautives comptées rejetées (ST-29). Le rapport est conservé.
  */
 public class ChargerLotMigrationGestionnaire {
 
@@ -43,17 +47,26 @@ public class ChargerLotMigrationGestionnaire {
     }
 
     public LotMigrationVue traiter(ChargerLotMigrationCommande commande) {
-        List<MessageLot> messages = DecoupageLotHl7.decouper(commande.contenu());
+        List<LigneLot> lignes = lignes(commande);
         CodeConnecteur code = new CodeConnecteur(commande.codeConnecteur());
         connecteurs.parCode(commande.locataire(), code).orElseThrow(ConnecteurIntrouvable::new).exigerActif();
         BilanLot bilan = BilanLot.VIDE;
-        for (MessageLot message : messages) {
-            bilan = compter(bilan, commande, message);
+        for (LigneLot ligne : lignes) {
+            bilan = switch (ligne) {
+                case LigneLot.Convertie convertie -> compter(bilan, commande, convertie.message());
+                case LigneLot.Refusee refusee -> bilan.compter(IssueMessageLot.REJETE, Optional.of(refusee.motif()), refusee.controle());
+            };
         }
         LotMigration lot = new LotMigration(new LotMigrationId(outils.generateur().nouveau()), commande.locataire(),
                 new LotMigration.Chargement(code, outils.horloge().maintenant()), bilan);
         lots.ajouter(lot);
         return LotMigrationMappeur.vue(lot);
+    }
+
+    /** Messages HL7 du fichier (ST-10), ou lignes du CSV converties en messages ADT (ST-29). */
+    private static List<LigneLot> lignes(ChargerLotMigrationCommande commande) {
+        return commande.csv().map(saisie -> ConversionCsvAdt.convertir(commande.contenu(), DescriptionCsvMappeur.description(saisie)))
+                .orElseGet(() -> DecoupageLotHl7.decouper(commande.contenu()).stream().<LigneLot>map(LigneLot.Convertie::new).toList());
     }
 
     private BilanLot compter(BilanLot bilan, ChargerLotMigrationCommande commande, MessageLot message) {

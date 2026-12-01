@@ -97,4 +97,42 @@ class LotMigrationControllerTest extends IntegrationPostgres {
                 .content("{\"contenu\": \"FHS|x\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("integration.lot.vide"));
     }
+
+    private ResultActions chargerCsv(Map<String, Object> demande) throws Exception {
+        return mvc.perform(post(LOTS).header(HttpHeaders.AUTHORIZATION, administrateur).contentType(MediaType.APPLICATION_JSON)
+                .content(JSON.writeValueAsString(demande)));
+    }
+
+    @Test
+    void doitChargerUnCsvDAdmissionsDecritParLeTenant() throws Exception {
+        // Arrange
+        String csv = "mouvement;quand;dossier;visite;nam;nom;prenom;naissance;unite\r\n"
+                + "ADMISSION;2025-01-10 08:30;H-900;V-900;TREJ50030212;Tremblay;Jeanne;1950-03-02;URG\r\n"
+                + "ADMISSION;2025-01-10;H-901;V-901;;Gagnon;Paul;1960-01-01;URG\r\n";
+        Map<String, Object> description = Map.of("separateur", ";", "colonnes", Map.of("EVENEMENT", "mouvement", "MOMENT", "quand",
+                "DOSSIER", "dossier", "VISITE", "visite", "NAM", "nam", "NOM", "nom", "PRENOM", "prenom", "NAISSANCE", "naissance",
+                "UNITE", "unite"), "evenements", Map.of("A01", "ADMISSION"));
+
+        // Act
+        ResultActions reponse = chargerCsv(Map.of("contenu", csv, "format", "CSV", "description", description));
+
+        // Assert
+        reponse.andExpect(status().isCreated()).andExpect(jsonPath("$.lus").value(2)).andExpect(jsonPath("$.traites").value(1))
+                .andExpect(jsonPath("$.causes[0].code").value("integration.csv.date-illisible"))
+                .andExpect(jsonPath("$.causes[0].echantillons[0]").value("ligne-3"));
+        chargerCsv(Map.of("contenu", csv, "format", "CSV", "description", description)).andExpect(jsonPath("$.doublons").value(1));
+    }
+
+    @Test
+    void doitRefuserUnFormatInconnuOuUneDescriptionIncomplete() throws Exception {
+        // Act
+        ResultActions inconnu = chargerCsv(Map.of("contenu", "a", "format", "XML"));
+
+        // Assert
+        inconnu.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("format"));
+        chargerCsv(Map.of("contenu", "a\nb", "format", "CSV")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("description.colonnes"));
+        chargerCsv(Map.of("contenu", "a\nb", "format", "CSV", "description", Map.of("separateur", ";;", "colonnes", Map.of("AUTRE", "x"))))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("integration.csv.champ-inconnu"));
+    }
 }

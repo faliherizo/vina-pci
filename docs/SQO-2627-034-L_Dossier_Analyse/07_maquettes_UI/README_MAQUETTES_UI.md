@@ -423,7 +423,7 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
-| UI-59 Page « Migration des données » : connecteur actif, fichier du lot HL7, rapport de réconciliation (volumes, taux de rejet, rejets par cause avec échantillons MSH-10), historique paginé des lots | `svg/UI-59_migration_des_donnees.svg` | EF-013, C-04 | `PageMigration`, `RapportLot`, `TableauLots` |
+| UI-59 Page « Migration des données » : connecteur actif, fichier du lot HL7, rapport de réconciliation (volumes, taux de rejet, rejets par cause avec échantillons MSH-10), historique paginé des lots ; format du fichier (HL7 ou CSV d'admissions) et, pour un CSV, encodage, séparateur, colonne de chaque donnée, valeur de chaque mouvement et formats de date, avec valeurs proposées (ST-29, 1er décembre 2026) | `svg/UI-59_migration_des_donnees.svg` | EF-013, C-04 | `PageMigration`, `RapportLot`, `TableauLots` |
 
 ## Écran UI-60 — contacts d'un patient et acquisition des cas (ST-17, 19 novembre 2026)
 

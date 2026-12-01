@@ -100,12 +100,25 @@ describe("IntegrationGatewayHttp", () => {
     const integration = new IntegrationGatewayHttp(http);
 
     // Act
-    const [charge, page] = await Promise.all([integration.chargerLot("C/1", "MSH|..."), integration.listerLots(1)]);
+    const [charge, page] = await Promise.all([integration.chargerLot("C/1", "MSH|...", null), integration.listerLots(1)]);
 
     // Assert
     expect(charge).toEqual(rapport);
     expect(page.total).toBe(1);
     expect(http.appels[0]?.corps).toEqual({ contenu: "MSH|..." });
   });
-});
 
+  it("transmet un CSV avec son format et sa description (ST-29)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/integration/connecteurs/C/lots": () => ({}) });
+    const integration = new IntegrationGatewayHttp(http);
+    const description = { separateur: ";", colonnes: { EVENEMENT: "mvt" }, evenements: { A01: "ADM" }, formatMoment: "yyyy",
+      formatNaissance: "yyyy" };
+
+    // Act
+    await integration.chargerLot("C", "mvt\nADM", description);
+
+    // Assert
+    expect(http.appels[0]?.corps).toEqual({ contenu: "mvt\nADM", format: "CSV", description });
+  });
+});

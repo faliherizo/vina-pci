@@ -1,6 +1,8 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { IntegrationGateway } from "../../application/port/IntegrationGateway";
-import type { Connecteur, Ecouteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots } from "../../domaine/modele/Integration";
+import type {
+  Connecteur, DescriptionCsv, Ecouteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots,
+} from "../../domaine/modele/Integration";
 import type { ConnecteurDto, EcouteurDto, IdentifiantCreeDto, PageMessagesDto, TypeIdentifiantDto } from "../dto/IntegrationDto";
 import { versConnecteur, versDemandeConnecteur, versEcouteur, versMessage } from "../mappeur/mappeurIntegration";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
@@ -36,8 +38,9 @@ export class IntegrationGatewayHttp implements IntegrationGateway {
     return types.filter((type) => type.estActif).map((type) => type.code);
   }
 
-  chargerLot(connecteur: string, contenu: string): Promise<LotMigration> {
-    return this.http.envoyer<LotMigration>(`${INTEGRATION}/connecteurs/${encodeURIComponent(connecteur)}/lots`, { contenu });
+  chargerLot(connecteur: string, contenu: string, csv: DescriptionCsv | null): Promise<LotMigration> {
+    return this.http.envoyer<LotMigration>(`${INTEGRATION}/connecteurs/${encodeURIComponent(connecteur)}/lots`,
+      csv === null ? { contenu } : { contenu, format: "CSV", description: csv });
   }
 
   listerLots(page: number): Promise<PageLots> {

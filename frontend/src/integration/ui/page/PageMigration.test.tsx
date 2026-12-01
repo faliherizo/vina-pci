@@ -57,5 +57,33 @@ describe("PageMigration", () => {
     // Assert
     expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toBeInTheDocument();
   });
-});
 
+  it("charge un CSV d'admissions décrit, lu dans l'encodage choisi (ST-29, CA-4)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const integration = new IntegrationMemoire([CLINIBASE]);
+    const { container } = rendreRoute(CHEMIN, { integration });
+    await screen.findByRole("option", { name: "CLINIBASE-HULL — Clinibase Hull" }, { timeout: 5000 });
+    await utilisateur.selectOptions(screen.getByLabelText("Format du fichier"), "CSV");
+    await utilisateur.selectOptions(screen.getByLabelText("Séparateur de colonnes"), "Point-virgule (;)");
+    await utilisateur.selectOptions(screen.getByLabelText("Encodage du fichier"), "Windows (ANSI, Windows-1252)");
+    await utilisateur.clear(screen.getByLabelText("Colonne : type de mouvement (obligatoire)"));
+    await utilisateur.type(screen.getByLabelText("Colonne : type de mouvement (obligatoire)"), "mouvement");
+    await utilisateur.clear(screen.getByLabelText("Colonne : NAM"));
+    await utilisateur.clear(screen.getByLabelText("Valeur pour : admission (A01)"));
+    await utilisateur.type(screen.getByLabelText("Valeur pour : admission (A01)"), "ADMISSION");
+    const ansi = new Uint8Array([0x6e, 0x6f, 0x6d, 0x0a, 0x47, 0x61, 0x67, 0x6e, 0xe9]);
+    await utilisateur.upload(screen.getByLabelText("Fichier du lot"), new File([ansi], "admissions.csv", { type: "text/csv" }));
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Charger le lot" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Rapport de réconciliation — CLINIBASE-HULL" })).toBeInTheDocument();
+    expect(integration.derniereDescription).toMatchObject({ separateur: ";", evenements: { A01: "ADMISSION" },
+      colonnes: { EVENEMENT: "mouvement", MOMENT: "moment" } });
+    expect(integration.derniereDescription?.colonnes.NAM).toBeUndefined();
+    expect(integration.derniereContenu).toBe("nom\nGagné");
+  });
+});

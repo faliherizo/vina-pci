@@ -1,7 +1,8 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { IntegrationGateway } from "../integration/application/port/IntegrationGateway";
 import type {
-  Connecteur, Ecouteur, InstallationEmettrice, LotMigration, MessageEnException, NouveauConnecteur, PageExceptions, PageLots,
+  Connecteur, DescriptionCsv, Ecouteur, InstallationEmettrice, LotMigration, MessageEnException, NouveauConnecteur, PageExceptions,
+  PageLots,
 } from "../integration/domaine/modele/Integration";
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 409) ; exceptions paginées par deux. */
@@ -58,8 +59,16 @@ export class IntegrationMemoire implements IntegrationGateway {
   /** Écouteurs MLLP déclarés (ST-15) ; aucun par défaut, comme une installation sans MLLP. */
   ecouteurs: Ecouteur[] = [];
 
-  chargerLot(connecteur: string, contenu: string): Promise<LotMigration> {
-    const messages = contenu.split(/[\r\n]+/).filter((ligne) => ligne.startsWith("MSH"));
+  /** Dernière description de CSV reçue (ST-29). */
+  derniereDescription: DescriptionCsv | null = null;
+  /** Dernier contenu reçu, tel que décodé par le navigateur. */
+  derniereContenu = "";
+
+  chargerLot(connecteur: string, contenu: string, csv: DescriptionCsv | null): Promise<LotMigration> {
+    this.derniereDescription = csv;
+    this.derniereContenu = contenu;
+    const lignes = contenu.split(/[\r\n]+/).filter((ligne) => ligne !== "");
+    const messages = csv === null ? lignes.filter((ligne) => ligne.startsWith("MSH")) : lignes.slice(1).map((ligne) => `MSH ADT ${ligne}`);
     if (messages.length === 0) return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "contenu", code: "integration.lot.vide" }]));
     const rejetes = messages.filter((message) => !message.includes("ADT"));
     const lot: LotMigration = { id: `l-${String(this.lots.length + 1)}`, connecteur, chargeLe: "2026-11-18T13:00:00Z", lus: messages.length,

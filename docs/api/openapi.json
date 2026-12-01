@@ -7253,6 +7253,32 @@
           }
         }
       },
+      "DescriptionCsvDemande" : {
+        "type" : "object",
+        "properties" : {
+          "colonnes" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "evenements" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "formatMoment" : {
+            "type" : "string"
+          },
+          "formatNaissance" : {
+            "type" : "string"
+          },
+          "separateur" : {
+            "type" : "string"
+          }
+        }
+      },
       "DesignationAlerteDemande" : {
         "type" : "object",
         "properties" : {
@@ -8744,6 +8770,12 @@
         "type" : "object",
         "properties" : {
           "contenu" : {
+            "type" : "string"
+          },
+          "description" : {
+            "$ref" : "#/components/schemas/DescriptionCsvDemande"
+          },
+          "format" : {
             "type" : "string"
           }
         }

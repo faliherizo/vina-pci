@@ -2,7 +2,10 @@ package ca.vinaitsolution.pci.integration.api.mappeur;
 
 import ca.vinaitsolution.pci.commun.api.dto.PageReponse;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.integration.api.dto.ConnecteurReponse;
+import ca.vinaitsolution.pci.integration.api.dto.DescriptionCsvDemande;
+import ca.vinaitsolution.pci.integration.api.dto.LotMigrationDemande;
 import ca.vinaitsolution.pci.integration.api.dto.EcouteurReponse;
 import ca.vinaitsolution.pci.integration.api.dto.LotMigrationReponse;
 import ca.vinaitsolution.pci.integration.api.dto.MessageReponse;
@@ -14,10 +17,15 @@ import ca.vinaitsolution.pci.integration.application.vue.EcouteurVue;
 import ca.vinaitsolution.pci.integration.application.vue.LotMigrationVue;
 import ca.vinaitsolution.pci.integration.application.vue.MessageVue;
 import ca.vinaitsolution.pci.integration.application.vue.ReceptionVue;
+import ca.vinaitsolution.pci.integration.application.vue.SaisieCsvVue;
 
 import java.util.Optional;
 
 public final class IntegrationMappeur {
+
+    static final String FORMAT_HL7 = "HL7";
+    static final String FORMAT_CSV = "CSV";
+    static final String FORMAT_INCONNU = "integration.lot.format-inconnu";
 
     private IntegrationMappeur() {
     }
@@ -57,5 +65,20 @@ public final class IntegrationMappeur {
     public static EcouteurReponse ecouteur(EcouteurVue vue) {
         return new EcouteurReponse(vue.connecteur(), vue.port(), vue.estChiffre(), vue.estMutuel(), vue.estALEcoute(), vue.connexionsActives(),
                 vue.dernierMessage().orElse(null));
+    }
+
+    /** Format du lot (ST-29) : HL7 par défaut, sans description ; CSV avec sa description ; autre format refusé. */
+    public static Optional<SaisieCsvVue> csv(LotMigrationDemande demande) {
+        String format = Optional.ofNullable(demande.format()).orElse(FORMAT_HL7);
+        if (FORMAT_HL7.equals(format)) {
+            return Optional.empty();
+        }
+        if (!FORMAT_CSV.equals(format)) {
+            throw ValidationEchouee.surLeChamp("format", FORMAT_INCONNU);
+        }
+        DescriptionCsvDemande description = Optional.ofNullable(demande.description())
+                .orElse(new DescriptionCsvDemande(null, null, null, null, null));
+        return Optional.of(new SaisieCsvVue(description.separateur(), description.colonnes(), description.evenements(),
+                description.formatMoment(), description.formatNaissance()));
     }
 }
