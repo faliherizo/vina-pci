@@ -1,6 +1,6 @@
 # ADR 0023 — Migration des données historiques par lots de messages HL7 rejoués dans la réception courante
 
-- **Statut :** Accepté (version de base, à réviser avec Q-05) · **Date :** 2026-11-18
+- **Statut :** Accepté (révisé le 1er décembre 2026 : CSV converti dans la plateforme, ST-29) · **Date :** 2026-11-18
 
 ## Contexte
 ST-10 doit migrer l'historique pertinent (EF-013, C-04) ; les extractions Clinibase CI, leurs volumes et leur forme ne sont pas connus
@@ -29,3 +29,11 @@ messages lus, traités, sans effet, doublons et rejetés, groupe les rejets par 
 ## Révision du 19 novembre 2026 (addenda 01)
 Q-05 répondue (A-4, A-8) : 2 ans d'admissions (Clinibase, Clinibase CI, SICHELD) depuis eClinibase ; aucun autre chargement. La
 décision tient si l'extraction est fournie en messages ADT (Q-52) ; le volume se charge par lots successifs sous le plafond de 5 000.
+
+## Révision du 1er décembre 2026 (addenda 02, réponse 27)
+L'extraction sera fournie en **CSV** (B-27), pas en messages ADT. La décision tient : chaque ligne du CSV est **convertie dans la
+plateforme** en message ADT HL7, puis rejouée par la réception courante (ST-29). Le tenant décrit le fichier à chaque chargement
+(colonnes, séparateur, valeurs d'événement, formats de date) : aucune colonne n'est figée dans le code (ADR 0005). La conséquence
+« (−) Les extractions qui ne sont pas en HL7 doivent être converties hors plateforme » est levée. Une ligne fautive est rejetée avec son
+motif et repérée par `ligne-N` ; son identifiant de contrôle est la colonne désignée ou une empreinte stable de la ligne, ce qui
+conserve l'idempotence (CA-2).
