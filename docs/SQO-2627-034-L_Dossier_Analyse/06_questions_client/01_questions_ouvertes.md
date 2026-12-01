@@ -3,10 +3,17 @@
 > À transmettre par courriel à la gestionnaire du dossier en citant le numéro et le titre de l'appel d'offres (Régie 1.03.01).
 > **19 novembre 2026** : addenda 01 et pièces manquantes (grille, critères, bordereau) reçus ; état des questions à la section 0,
 > nouvelles questions aux sections 8 et 9.
-> **Date limite utile : 30 novembre 2026** — une question reçue 5 jours ouvrables ou moins avant le 7 décembre 2026 peut être
+> **Date limite utile : 14 décembre 2026** — le dépôt est reporté au **22 décembre 2026 à 10 h** (addenda 02) ; une question reçue
+> 5 jours ouvrables ou moins avant le dépôt peut être
 > ignorée si elle n'entraîne pas d'addenda. Origine de chaque question : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md).
 
-## 0. État des questions (19 novembre 2026 : addenda 01 et pièces reçues)
+## 0. État des questions (1er décembre 2026 : addenda 01, pièces reçues, addenda 02)
+
+**Addenda 02 (30 novembre 2026)**, analysé dans [05_analyse_addenda_02.md](../reponses/05_analyse_addenda_02.md) :
+Q-49 **répondue** (B-26 : infonuagique conforme aux orientations de Santé Québec, sinon infrastructure interne) ; Q-52 **répondue sur
+le format** (B-27 : CSV ; volumes toujours inconnus, Q-56) ; **Q-36 rouverte** (B-28 : le système maison sera fourni en CSV, ce qui
+contredit A-8) ; Q-11 toujours partielle (B-18 : adresse incomplète) ; Q-32, Q-45, Q-57 partiellement répondues (B-21, B-22, B-29).
+Nouvelles questions Q-85 à Q-87 (section 11).
 
 Réponses analysées dans [l'analyse de l'addenda 01](../reponses/02_analyse_addenda_01.md) (**A-n**) et dans
 [l'analyse des pièces reçues](../reponses/03_analyse_pieces_manquantes.md) — grille de conformité (énoncés **A.x / B.x**), critères
@@ -146,3 +153,10 @@ identifiant, éclosions en CHSLD, sites opératoires par chirurgien, convention 
 effets sur la solution et hypothèses retenues : [questions à impact fonctionnel](02_questions_impact_fonctionnel.md), qui reprend
 aussi les questions déjà posées dont la réponse changerait une fonctionnalité.
 
+## 11. Questions issues de l'addenda 02 (1er décembre 2026)
+
+| ID | Question | Origine | Impact si sans réponse | Priorité |
+|---|---|---|---|---|
+| Q-85 ★ | Pour le **système maison** (B-28) : quelles données seront fournies (cas, portages, éclosions, résultats, notes ?), sur quelle profondeur, et pouvez-vous transmettre la **description des colonnes** (nom, type, valeurs codées) d'un CSV d'essai, même fictif ? La reprise est-elle une condition d'acceptation de la phase 1 ? | B-28, Q-36 | Reprise non chiffrable ; acceptation de la phase 1 incertaine | Haute |
+| Q-86 ★ | Pour le **CSV des admissions** (B-27) : encodage (UTF-8 ou Windows-1252), séparateur, en-tête, **une ligne par mouvement** (admission, transfert, sortie) ou par séjour, codes d'établissement et d'unité utilisés, volume par système ? | B-27, Q-52, ST-29 | Chargement à adapter à l'implantation | Haute |
+| Q-87 | Si le flux d'admission est **consolidé** sous eClinibase (B-22) : quel champ porte l'établissement (`MSH-4`, `PV1-3.4`) et quels codes désignent chaque installation ? | B-22, Q-32, ST-30 | Installation des séjours mal déterminée | Moyenne |

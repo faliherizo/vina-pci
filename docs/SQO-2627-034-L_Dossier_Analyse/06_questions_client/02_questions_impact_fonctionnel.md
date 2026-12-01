@@ -5,7 +5,7 @@
 > de la solution** dans l'offre ; il ajoute les **questions métier nouvelles** (Q-72 à Q-81) apparues pendant la réalisation de ST-18,
 > ST-19, EF-025, A.7.4 et des scénarios de bout en bout.
 > **Date limite utile pour poser une question : 30 novembre 2026** (Régie 1.03.01 : une question reçue 5 jours ouvrables ou moins
-> avant le dépôt du 7 décembre peut être ignorée). Les questions marquées ★ sont à envoyer en priorité.
+> avant le dépôt du 22 décembre (reporté par l'addenda 02) peut être ignorée). Les questions marquées ★ sont à envoyer en priorité.
 
 Pour chaque question : ce qui **change selon la réponse**, et l'**hypothèse retenue** dans la solution livrée en attendant, pour que
 l'offre reste exacte quelle que soit la réponse.
@@ -27,6 +27,9 @@ l'offre reste exacte quelle que soit la réponse.
 | Q-82 | **Données de référence suspendues** (demande du 24 novembre 2026) : la suspension d'une valeur de liste doit-elle être **datée** ou programmée, porter un **motif**, s'appliquer **par installation** ; une valeur suspendue doit-elle rester reconnue dans les **flux entrants** (correspondances) ; faut-il pouvoir **supprimer** un catalogue vide ou une valeur jamais employée ? | EF-016, EF-019, C-09 | Date et motif de suspension, portée par installation, refus des codes reçus vers une valeur suspendue, suppression physique. | Suspension non datée et réversible, pour tout le tenant ; valeur retirée des listes de choix, données existantes et résolution des correspondances inchangées ; aucune suppression (MT-04 bis). |
 | Q-83 | **Taux par pathogène** (A.4.7) : le pathogène d'un cas est-il l'organisme du résultat qui l'a déclenché ? Un cas polymicrobien compte-t-il sous chaque organisme ? Le dénominateur est-il celui du taux global (jours-présence, interventions) ? | A.4.7, A.7.5 | Lignes et totaux de la ventilation par pathogène. | Organismes du résultat déclencheur, cas compté sous chacun, dénominateur global ; cas déclaré « non attribué » (ST-24). |
 | Q-84 | **Croisements** (A.7.5, B.2.6) : quels croisements de deux dimensions sont attendus (ex. spécialité × pathogène, unité × période) et, pour un taux croisé, quel dénominateur fait foi (patients-jours de la spécialité, interventions, dénominateur global) ? | A.7.5, B.2.6 | Croisement de deux axes cliniques. | Chaque axe croisé avec les **périodes financières**, taux de l'axe recalculé par période ; pas de croisement de deux axes cliniques (ST-27). |
+| Q-85 | **Système maison** (B-28) : données fournies, profondeur, description des colonnes du CSV ; reprise exigée pour l'acceptation de la phase 1 ? | EF-013, B-28 | Reprise des cas, portages et éclosions historiques. | Aucune tant que les colonnes ne sont pas connues ; le chargement CSV de ST-29 sera étendu aux données PCI. |
+| Q-86 | **CSV des admissions** (B-27) : encodage, séparateur, en-tête, une ligne par mouvement ou par séjour, codes d'établissement et d'unité, volume. | EF-013, B.7.11, B-27 | Lecture du fichier et conversion des lignes. | UTF-8, en-tête, une ligne par mouvement ; colonnes décrites par le tenant à chaque chargement (ST-29). |
+| Q-87 | **Flux consolidé** (B-22) : champ de l'établissement et codes des installations. | B.7.2, B.7.14, B-22 | Installation des séjours reçus. | `PV1-3.4`, à défaut `MSH-4` ; correspondance code → installation du tenant ; installation du connecteur par défaut (ST-30). |
 
 ## 2. Questions déjà posées, sans réponse, à impact fonctionnel
 

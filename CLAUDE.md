@@ -1,7 +1,7 @@
 # Plateforme PCI — prévention et contrôle des infections (Vina IT Solution inc.)
 
 Plateforme SaaS **multi-tenant et multilingue** de surveillance et de prévention des infections nosocomiales. Premier client
-visé : Santé Québec Outaouais, appel d'offres **SQO-2627-034-L** (dépôt le 7 décembre 2026 à 10 h).
+visé : Santé Québec Outaouais, appel d'offres **SQO-2627-034-L** (dépôt le **22 décembre 2026 à 10 h**, reporté par l'addenda 02).
 Ces règles s'ajoutent aux standards globaux de `~/.claude/CLAUDE.md` et les précisent pour ce dépôt.
 En cas de doute, **l'appel d'offres fait foi sur le besoin** (références `DV-p.N` Devis, `RG-x.y` Régie, `CT-x.y` Contrat,
 `FS` Formulaire, `FR-n` facteurs de rendement — [convention](docs/SQO-2627-034-L_Dossier_Analyse/01_analyse/03_validation_appel_offres.md)),
