@@ -7,7 +7,14 @@
 > 5 jours ouvrables ou moins avant le dépôt peut être
 > ignorée si elle n'entraîne pas d'addenda. Origine de chaque question : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md).
 
-## 0. État des questions (1er décembre 2026 : addenda 01, pièces reçues, addenda 02)
+## 0. État des questions (4 décembre 2026 : addenda 01, pièces reçues, addendas 02 et 03)
+
+**Addenda 03 (3 décembre 2026)**, analysé dans [06_analyse_addenda_03.md](../reponses/06_analyse_addenda_03.md) (réponses **C-n**,
+gabarit SQ-EXI02 transcrit) : 54 de nos questions reçoivent une réponse, complète ou partielle (correspondance détaillée à la
+section 4 de l'analyse). **Ce qui reste sans réponse est listé dans [03_questions_sans_reponse.md](03_questions_sans_reponse.md)**,
+à transmettre avec les nouvelles questions Q-88 à Q-94 (section 12) avant le 14 décembre. Le tableau d'état ci-dessous date de
+l'addenda 02 ; pour l'état courant, l'analyse de l'addenda 03 fait foi.
+
 
 **Addenda 02 (30 novembre 2026)**, analysé dans [05_analyse_addenda_02.md](../reponses/05_analyse_addenda_02.md) :
 Q-49 **répondue** (B-26 : infonuagique conforme aux orientations de Santé Québec, sinon infrastructure interne) ; Q-52 **répondue sur
@@ -160,3 +167,16 @@ aussi les questions déjà posées dont la réponse changerait une fonctionnalit
 | Q-85 ★ | Pour le **système maison** (B-28) : quelles données seront fournies (cas, portages, éclosions, résultats, notes ?), sur quelle profondeur, et pouvez-vous transmettre la **description des colonnes** (nom, type, valeurs codées) d'un CSV d'essai, même fictif ? La reprise est-elle une condition d'acceptation de la phase 1 ? | B-28, Q-36 | Reprise non chiffrable ; acceptation de la phase 1 incertaine | Haute |
 | Q-86 ★ | Pour le **CSV des admissions** (B-27) : encodage (UTF-8 ou Windows-1252), séparateur, en-tête, **une ligne par mouvement** (admission, transfert, sortie) ou par séjour, codes d'établissement et d'unité utilisés, volume par système ? | B-27, Q-52, ST-29 | Chargement à adapter à l'implantation | Haute |
 | Q-87 | Si le flux d'admission est **consolidé** sous eClinibase (B-22) : quel champ porte l'établissement (`MSH-4`, `PV1-3.4`) et quels codes désignent chaque installation ? | B-22, Q-32, ST-30 | Installation des séjours mal déterminée | Moyenne |
+
+## 12. Questions issues de l'addenda 03 et du gabarit SQ-EXI02 (4 décembre 2026)
+
+| ID | Question | Origine | Impact si sans réponse | Priorité |
+|---|---|---|---|---|
+| Q-88 ★ | La réponse 54 **préconise** SQL Server 2022+ ou Oracle 19c+ : une solution sur **PostgreSQL 17** (installée et administrée par le fournisseur, B.6.1) est-elle **conforme** à B.6.3, ou non conforme ou pénalisée ? | C-54, Q-62, B.6.3 | Non-conformité possible ; migration de SGBD (décision D-4) | Bloquante |
+| Q-89 | La réponse 61 cite des flux « **ADT et IndexPatient** » : l'index patient est-il un flux distinct (ex. `ADT^A28` / `A31`) et doit-il alimenter la solution ? | C-61, C-76 | Connecteur manquant | Moyenne |
+| Q-90 ★ | Le gabarit SQ-EXI02 § 3.1 fait de Santé Québec le **propriétaire du code dès le départ** : cette clause s'applique-t-elle à une solution **éditeur existante** (licence d'utilisation ; code des adaptations propres à SQO), et une **mise en dépôt** (entiercement) du code est-elle acceptée en alternative ? | X-3.1 | Offre non signable en l'état | Haute |
+| Q-91 | SQ-EXI02 § 4.5 : le seuil de **500 ms** vise-t-il toutes les API, y compris les **exports** et calculs d'indicateurs sur deux ans, ou seulement les interactions de l'utilisateur ? | X-4.5, Q-30 | Engagement de service intenable sur les traitements lourds | Moyenne |
+| Q-92 | SQ-EXI02 § 5.2 : qu'est-ce que la solution **GIA**, doit-elle provisionner comptes et rôles (SCIM, groupes) et comment se concilie-t-elle avec la **liaison LDAP directe** retenue à la réponse 57 ? | X-5.2, C-57, Q-22 | Intégration d'identité | Moyenne |
+| Q-93 | Pouvez-vous transmettre le **cadre normatif GIU** (annexe à la Circulaire 2024-026), accessible seulement sur l'intranet du RTSS ? | X-5.3 | Conformité de l'identification du patient non démontrable | Moyenne |
+| Q-94 | SQ-EXI02 § 6.1 prévoit une sauvegarde **archivée 5 ans**, alors que CT-10.15.05 exige la **destruction** des données en fin de contrat : l'**effacement cryptographique** (destruction de la clé du tenant) est-il accepté comme destruction des sauvegardes archivées ? | X-6.1, CT-10.15.05, Q-48 | Destruction non démontrable | Haute |
+

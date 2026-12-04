@@ -1,4 +1,4 @@
-# Décisions en attente — 1er décembre 2026
+# Décisions en attente — 4 décembre 2026
 
 > Ce qui reste à faire sur la plateforme PCI ne dépend plus du code : chaque point attend une **décision**, de notre côté ou de
 > celui de Santé Québec Outaouais. Ce document dit, pour chacun, ce qui est en jeu, les options, la recommandation, et comment
@@ -8,7 +8,9 @@
 |---|---|---|---|---|
 | [D-1](#d-1--lancer-les-tirs-lourds) | Lancer les tirs lourds (E2E complets, mutation, ZAP, Trivy, JMeter) | Responsable du projet | Avant le gel de l'offre (18 décembre) | Les lancer cette nuit, un à la fois |
 | [D-2](#d-2--b25-lien-odbc) | B.2.5 : offrir ou non un lien ODBC direct sur la base | Responsable du projet, avec la sécurité | Avant la rédaction de la réponse B.2.5 | Option A : exports, API et Power Query ; ODBC en option chiffrée |
-| [D-3](#d-3--questions-au-client) | Hypothèses livrées à faire confirmer (Q-81, Q-84, Q-51, Q-60, Q-05/Q-52) | Santé Québec Outaouais | 14 décembre 2026 | Envoyer les questions telles que reformulées ci-dessous |
+| [D-3](#d-3--questions-au-client) | Hypothèses livrées à faire confirmer (après l'addenda 03 : Q-81, Q-84, Q-85 à Q-87, Q-88 à Q-94) | Santé Québec Outaouais | 14 décembre 2026 | Envoyer les [questions sans réponse](SQO-2627-034-L_Dossier_Analyse/06_questions_client/03_questions_sans_reponse.md) et Q-88 à Q-94 |
+| [D-4](#d-4--sgbd--postgresql-ou-sql-server) | SGBD : l'addenda 03 (réponse 54) « préconise » SQL Server 2022+ ou Oracle 19c+ | Responsable du projet | Avant la rédaction de la réponse B.6.3 | Option A : PostgreSQL justifié dans l'offre, question Q-88 envoyée ; SQL Server en option chiffrée |
+| [D-5](#d-5--nom-du-patient-illisible-par-les-administrateurs) | B.10.10 : le nom du patient doit être illisible par les administrateurs (addenda 03, réponse 63) | Responsable du projet, avec la sécurité | Avant le gel de l'offre (18 décembre) | Option B : nom chiffré, recherche par empreinte du nom normalisé et de la date de naissance |
 
 ---
 
@@ -139,10 +141,10 @@ réponse utilisable.
 
 | Question | Story | Hypothèse livrée | Ce qu'une autre réponse changerait |
 |---|---|---|---|
-| **Q-81** Renvoi du statut de porteur au système d'admission | ST-28 (ADR 0038) | HL7 `ADT^A08`, segment `OBX` « PORTEUR », dossier de l'installation du séjour en cours, activé par le tenant | Le format et le transport du canal d'admission ; le traitement des patients sans séjour en cours |
+| **Q-81** Renvoi du statut de porteur au système d'admission (addenda 03 : « souhaitable » ; format non précisé) | ST-28 (ADR 0038) | HL7 `ADT^A08`, segment `OBX` « PORTEUR », dossier de l'installation du séjour en cours, activé par le tenant | Le format et le transport du canal d'admission ; le traitement des patients sans séjour en cours |
 | **Q-84** Croisements de deux dimensions | ST-27 | Chaque axe croisé avec les périodes financières ; pas de croisement de deux axes cliniques | Un croisement clinique (ex. spécialité × pathogène) exigerait une règle de dénominateur fournie par l'organisme |
-| **Q-51** SI-SPIN et ESV2 | ST-07 c (ADR 0022) | HL7 v2.5 `ORU^R01` par HTTPS, accusé `MSA` | Version, type de message, transport (MLLP ou HTTPS) |
-| **Q-60** Interfaces souhaitables (GIC, Renal insight, Medurge, eClinibase) | — | Expositions saisies à la main | Si elles sont valorisées : connecteurs à chiffrer comme options |
+| **Q-51** SI-SPIN et ESV2 — **répondue** (addenda 03, réponse 43 : hors ESV2, avec l'INSPQ) | ST-07 c (ADR 0022) | HL7 v2.5 `ORU^R01` par HTTPS, accusé `MSA` | ADR 0022 à réviser ; format et transport à convenir avec l'INSPQ |
+| **Q-60** Interfaces souhaitables — **répondue** (addenda 03, réponse 52 : valorisées, phase 2) | — | Expositions saisies à la main | Connecteurs GIC, Renal insight, Medurge à chiffrer pour la phase 2 |
 | **Q-86** CSV des admissions (B-27 : format CSV confirmé) | ST-29 | Une ligne par mouvement, colonnes décrites par le tenant, UTF-8 | Encodage, découpage par séjour : la description des colonnes s'ajuste sans code |
 | **Q-85** Système maison en CSV (B-28) | — | Aucune : colonnes inconnues | Une story de reprise des données PCI |
 | **Q-87** Flux d'admission consolidé (B-22) | ST-30 | Établissement lu en `PV1-3.4`, rapproché du code de l'installation | Le champ lu, configurable par connecteur |
@@ -154,3 +156,53 @@ devient la réponse par défaut si le client ne répond pas avant le dépôt.
 
 **À la réception d'une réponse.** Marquer la question « répondue » dans le registre, remplacer l'hypothèse dans la fiche de la story
 (section « Hypothèses »), ouvrir une story de correction si le code doit changer, et mettre à jour la grille d'exigences.
+
+---
+
+## D-4 — SGBD : PostgreSQL ou SQL Server
+
+**Ce qui est répondu.** Addenda 03, réponse 54 (notre Q-62) : « Santé Québec **préconise** Microsoft SQL Server 2022 ou ultérieur,
+Oracle Database 19c ou ultérieur ». La grille B.6.3 cite ces mêmes SGBD ; B.6.2 exige un SGBD reconnu de moins de 2 ans, ce que
+PostgreSQL 17 respecte. « Préconise » n'est pas « impose » : la conformité de PostgreSQL reste incertaine.
+
+**Ce qui est en jeu.** La plateforme repose sur PostgreSQL : isolation des tenants par RLS forcée (ADR 0004), Liquibase, JSONB
+(charges de la boîte d'envoi), tests d'intégration Testcontainers sur PostgreSQL 17, rôle applicatif soumis à la RLS.
+
+**Options.**
+
+| Option | Description | Conformité B.6.3 | Coût avant dépôt | Risque |
+|---|---|---|---|---|
+| **A. PostgreSQL justifié** | Répondre B.6.3 en expliquant PostgreSQL (aucune licence, administré par nous, B.6.1), poser Q-88. | Incertaine | Nul | Note réduite ou non-conformité si B.6.3 est lue comme obligatoire |
+| **B. SQL Server 2022 supporté en plus** | Adaptateurs et changelogs compatibles, isolation par **prédicats de sécurité** SQL Server (équivalent RLS), tests de contrat exécutés sur les deux SGBD. | Complète | Très élevé (plusieurs semaines : SQL natif, JSONB, RLS, CI double) | Délai incompatible avec le dépôt du 22 décembre ; à livrer après adjudication |
+| **C. Migration complète vers SQL Server** | Abandon de PostgreSQL. | Complète | Prohibitif | Perte de l'acquis (RLS, tests) |
+
+**Recommandation : A pour le dépôt, B proposée comme engagement post-adjudication chiffré.** Envoyer Q-88 avant le 14 décembre :
+si l'organisme répond que PostgreSQL est non conforme, B devient un engagement de la phase 1, avec ADR.
+
+**Ce qu'il faut faire selon la décision.** A : rédiger la réponse B.6.3, envoyer Q-88. B : ADR (portabilité SGBD), inventaire du SQL
+natif (`JdbcClient`, fonctions JSONB, politiques RLS), estimation, puis story.
+
+---
+
+## D-5 — Nom du patient illisible par les administrateurs
+
+**Ce qui est répondu.** Addenda 03, réponse 63 (notre Q-71) : l'information personnelle illisible par les administrateurs (B.10.10)
+vise le **nom et le NAM**. Le NAM est déjà chiffré (AES-GCM, clé par tenant, ADR 0006) ; le **nom est en clair** pour permettre la
+recherche partielle et le tri.
+
+**Options.**
+
+| Option | Recherche par nom | Tri par nom | Conformité B.10.10 | Coût |
+|---|---|---|---|---|
+| **A. Statu quo** | Partielle (`LIKE`) | Oui | Non conforme | Nul |
+| **B. Nom chiffré, empreinte du nom normalisé** | Égalité exacte sur nom (+ prénom, + date de naissance), sans accents ni casse | Non en base (tri en mémoire sur une page bornée) | Conforme | Moyen : migration de chiffrement, empreintes HMAC, recherche à adapter |
+| **C. Nom chiffré, index aveugle de préfixes** | Préfixes de 3 caractères et plus | Non | Conforme ; fuite statistique faible | Élevé |
+| **D. Chiffrement au niveau du stockage seulement** | Partielle | Oui | Non conforme : l'administrateur de la base lit toujours le nom | Faible |
+
+**Recommandation : B.** Elle reprend le mécanisme déjà éprouvé pour les identifiants (chiffrement par tenant, empreinte HMAC) ; la
+recherche d'un patient en PCI se fait par NAM, dossier ou nom complet, rarement par fragment. La gestion de clé par l'organisme
+(BYOK) reste une question ouverte (Q-25, Q-71).
+
+**Ce qu'il faut faire selon la décision.** B : ADR (révision de l'ADR 0006), puis story ST-39 : migration chiffrant les noms
+existants, recherche par empreinte, exports et portabilité qui déchiffrent, journal inchangé ; mise à jour de la grille B.10.10.
+

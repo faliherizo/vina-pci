@@ -1,5 +1,10 @@
 # Questions qui peuvent changer le besoin ou les fonctionnalités — SQO-2627-034-L
 
+> **Mise à jour du 4 décembre 2026** : l'addenda 03 répond à la plupart des questions ci-dessous ; les effets sur la solution, les
+> stories proposées (ST-31 à ST-41) et les décisions D-4 et D-5 sont dans [06_analyse_addenda_03.md](../reponses/06_analyse_addenda_03.md),
+> ce qui reste sans réponse dans [03_questions_sans_reponse.md](03_questions_sans_reponse.md). Les hypothèses ci-dessous restent
+> celles du code livré tant que les stories proposées ne sont pas réalisées.
+>
 > État au **24 novembre 2026**. Ce document isole, parmi les [questions ouvertes](01_questions_ouvertes.md), celles qui restent
 > **sans réponse ou partiellement répondues** et dont la réponse **modifierait une fonctionnalité, une règle métier ou la description
 > de la solution** dans l'offre ; il ajoute les **questions métier nouvelles** (Q-72 à Q-81) apparues pendant la réalisation de ST-18,
