@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Console de la plateforme</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1290" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PLATEFORME</text>
+<text x="28" y="134" fill="#ffffff" font-size="14" font-family="Arial">Tenants</text>
+<text x="28" y="170" fill="#ffffff" font-size="14" font-family="Arial">Offres de la plateforme</text>
+<text x="28" y="206" fill="#ffffff" font-size="14" font-family="Arial">Facturation des tenants</text>
+<rect x="12" y="222" width="232" height="30" rx="6" fill="#24476e"/>
+<text x="28" y="242" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Arrêts planifiés</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial">Plateforme › Arrêts planifiés</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Arrêts planifiés</text>
+<text x="288" y="158" fill="#3d4f63" font-size="13" font-family="Arial">Annoncez aux utilisateurs des tenants un arrêt planifié de la plateforme. L'avis s'affiche en bandeau dès sa publication et jusqu'à la fin de l'arrêt.</text>
+<rect x="288" y="176" width="220" height="44" rx="6" fill="#24476e"/>
+<text x="306" y="203" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Publier un avis d'arrêt</text>
+<rect x="288" y="240" width="1120" height="44" fill="#e3e9f1"/>
+<g font-family="Arial" font-size="13" font-weight="700" fill="#10243a">
+<text x="300" y="267">Début</text><text x="470" y="267">Fin</text><text x="640" y="267">Message</text><text x="960" y="267">Tenants visés</text>
+<text x="1110" y="267">État</text><text x="1230" y="267">Actions</text></g>
+<g font-family="Arial" font-size="13" fill="#1f2d3d">
+<rect x="288" y="284" width="1120" height="56" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="300" y="317">2026-12-13 02:00</text><text x="470" y="317">2026-12-13 04:00</text><text x="640" y="317">Mise à niveau de la base de données</text>
+<text x="960" y="317">Tous les tenants</text><text x="1110" y="317">À venir</text>
+<rect x="1226" y="290" width="110" height="44" rx="6" fill="#ffffff" stroke="#24476e"/><text x="1252" y="317" fill="#24476e" font-weight="700">Retirer</text>
+<rect x="288" y="340" width="1120" height="56" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="300" y="373">2026-11-29 01:00</text><text x="470" y="373">2026-11-29 03:00</text><text x="640" y="373">Correctif de sécurité</text>
+<text x="960" y="373">2 tenants</text><text x="1110" y="373">Terminé</text>
+<rect x="288" y="396" width="1120" height="56" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="300" y="429">2026-11-22 02:00</text><text x="470" y="429">2026-11-22 05:00</text><text x="640" y="429">Migration annulée</text>
+<text x="960" y="429">1 tenant</text><text x="1110" y="429">Retiré</text></g>
+<rect x="620" y="480" width="560" height="400" rx="8" fill="#ffffff" stroke="#10243a" stroke-width="2"/>
+<text x="644" y="516" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Publier un avis d'arrêt (modale &lt;dialog&gt;)</text>
+<text x="644" y="540" fill="#3d4f63" font-size="12" font-family="Arial">Publiez l'avis au moins 24 heures avant le début de l'arrêt.</text>
+<g font-family="Arial" font-size="13" fill="#10243a" font-weight="700">
+<text x="644" y="572">Début de l'arrêt</text><text x="904" y="572">Fin de l'arrêt</text>
+<text x="644" y="646">Message en français</text><text x="904" y="646">Message en anglais</text>
+<text x="644" y="736">Tenants visés</text></g>
+<rect x="644" y="580" width="236" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<rect x="904" y="580" width="236" height="40" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<rect x="644" y="654" width="236" height="60" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<rect x="904" y="654" width="236" height="60" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<g font-family="Arial" font-size="13" fill="#1f2d3d">
+<circle cx="656" cy="760" r="8" fill="#ffffff" stroke="#24476e" stroke-width="2"/><circle cx="656" cy="760" r="4" fill="#24476e"/><text x="672" y="765">Tous les tenants</text>
+<circle cx="816" cy="760" r="8" fill="#ffffff" stroke="#24476e" stroke-width="2"/><text x="832" y="765">Tenants désignés (cases à cocher paginées)</text></g>
+<rect x="890" y="812" width="120" height="44" rx="6" fill="#ffffff" stroke="#24476e"/><text x="922" y="839" fill="#24476e" font-size="14" font-family="Arial" font-weight="700">Annuler</text>
+<rect x="1020" y="812" width="140" height="44" rx="6" fill="#24476e"/><text x="1040" y="839" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Publier l'avis</text>
+</svg>

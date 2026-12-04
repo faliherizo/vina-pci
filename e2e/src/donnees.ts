@@ -60,6 +60,7 @@ import st20 from "../donnees/st20-sejours-profil.json" with { type: "json" };
 import st21 from "../donnees/st21-interventions.json" with { type: "json" };
 import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
+import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
 import ef004 from "../donnees/ef004-parcours-refus.json" with { type: "json" };
@@ -715,6 +716,14 @@ export const ST22 = { ...st22, tenant: texte(st22.tenant, "tenant"), patient: st
 
 /** ST-23 (A.4.12) — formulaire désigné et notification préparée à la saisie. */
 export const ST23 = { ...st23, tenant: texte(st23.tenant, "tenant") };
+
+valeursAuGabarit(st41.avis.gabaritMessage);
+exiger(st41.operateur.permissions.every((permission) => permission.startsWith("plateforme.")), "ST-41 : permissions de plateforme");
+exiger(st41.delais.annonceJours >= 2 && st41.delais.retraitJours > st41.delais.annonceJours, "ST-41 : préavis d'au moins 24 heures");
+exiger(st41.avis.dureeHeures > 0, "ST-41 : la fin suit le début");
+
+/** ST-41 (X-7.6, B.13) — avis d'arrêt planifié publié par l'éditeur, bandeau des tenants visés, retrait. */
+export const ST41 = { ...st41, tenant: texte(st41.tenant, "tenant") };
 
 valeursAuGabarit(mt12a.locataire.gabaritCode);
 valeursAuGabarit(mt12a.role.gabaritCode);

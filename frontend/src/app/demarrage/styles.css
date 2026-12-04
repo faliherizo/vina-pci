@@ -163,6 +163,12 @@ th, td { text-align: start; padding: 0.5rem; border-bottom: 1px solid var(--bord
 
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); margin-top: var(--espace); }
 .alerte-erreur { border: 2px solid var(--erreur); color: var(--texte); padding: var(--espace); border-radius: 6px; }
+/* Bandeau d'arrêt planifié (ST-41) : dans le flux sous l'en-tête, jamais fixe ; texte courant sur --fond, limite en --primaire (≥ 3:1). */
+.bandeau-arret { margin: var(--espace); padding: var(--espace); background: var(--fond); color: var(--texte);
+  border: 2px solid var(--primaire); border-inline-start-width: 8px; border-radius: 6px; }
+.bandeau-arret ul { margin: 0; padding: 0; list-style: none; }
+.bandeau-arret li + li { margin-top: var(--espace); }
+.bandeau-arret p { margin: 0; overflow-wrap: anywhere; }
 .identifiants div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); padding: 0.5rem 0; }
 .identifiants dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); }
 

@@ -36,6 +36,8 @@ import type { IncidentGateway } from "../incident/application/port/IncidentGatew
 import { IncidentMemoire } from "./IncidentMemoire";
 import type { PlateformeGateway } from "../locataire/application/port/PlateformeGateway";
 import { PlateformeMemoire } from "./PlateformeMemoire";
+import type { ArretsPlanifiesGateway } from "../locataire/application/port/ArretsPlanifiesGateway";
+import { ArretsPlanifiesMemoire } from "./ArretsPlanifiesMemoire";
 import type { PortabiliteGateway } from "../portabilite/application/port/PortabiliteGateway";
 import { PortabiliteMemoire } from "./PortabiliteMemoire";
 import type { RetentionGateway } from "../retention/application/port/RetentionGateway";
@@ -69,7 +71,8 @@ export function sessionLocataire(): SessionFactice {
 export function sessionPlateforme(): SessionFactice {
   return new SessionFactice({ jeton: "jeton-plateforme", locataire: "", portee: "plateforme",
     permissionsPlateforme: ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire",
-      "plateforme.offres.lire", "plateforme.offres.administrer", "plateforme.facturation.lire", "plateforme.facturation.administrer"] });
+      "plateforme.offres.lire", "plateforme.offres.administrer", "plateforme.facturation.lire", "plateforme.facturation.administrer",
+      "plateforme.arrets.lire", "plateforme.arrets.administrer"] });
 }
 
 interface Options {
@@ -99,6 +102,7 @@ interface Options {
   readonly mortalite?: MortaliteGateway;
   readonly portabilite?: PortabiliteGateway;
   readonly plateforme?: PlateformeGateway;
+  readonly arretsPlanifies?: ArretsPlanifiesGateway;
   readonly incident?: IncidentGateway;
   readonly langue?: string;
 }
@@ -120,6 +124,7 @@ function defauts() {
     mortalite: new MortaliteMemoire(),
     portabilite: new PortabiliteMemoire(),
     plateforme: new PlateformeMemoire(),
+    arretsPlanifies: new ArretsPlanifiesMemoire(),
     incident: new IncidentMemoire(),
   };
 }

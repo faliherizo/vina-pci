@@ -116,7 +116,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_23",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -179,7 +179,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_25",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -244,7 +244,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait" : {
       "post" : {
-        "operationId" : "retirer_4",
+        "operationId" : "retirer_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -292,7 +292,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/identites" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_24",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -432,7 +432,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_45",
+        "operationId" : "lister_46",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -674,7 +674,7 @@
     },
     "/api/v1/analytique/exercices" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_22",
         "responses" : {
           "200" : {
             "content" : {
@@ -787,7 +787,7 @@
     },
     "/api/v1/analytique/indicateurs" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_21",
         "responses" : {
           "200" : {
             "content" : {
@@ -1097,7 +1097,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_29",
+        "operationId" : "lire_30",
         "responses" : {
           "200" : {
             "content" : {
@@ -1113,9 +1113,30 @@
         "tags" : [ "parametres-analytique-controller" ]
       }
     },
+    "/api/v1/arrets-planifies" : {
+      "get" : {
+        "operationId" : "lire_29",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ArretEnVigueurReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "arrets-planifies-controller" ]
+      }
+    },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_44",
+        "operationId" : "lister_45",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1275,7 +1296,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_43",
+        "operationId" : "lister_44",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1380,7 +1401,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_42",
+        "operationId" : "lister_43",
         "responses" : {
           "200" : {
             "content" : {
@@ -1454,7 +1475,7 @@
     },
     "/api/v1/configuration/aides/{cle}/retrait" : {
       "post" : {
-        "operationId" : "retirer_3",
+        "operationId" : "retirer_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -1473,7 +1494,7 @@
     },
     "/api/v1/configuration/formulaires" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_20",
         "responses" : {
           "200" : {
             "content" : {
@@ -1550,7 +1571,7 @@
     },
     "/api/v1/configuration/formulaires/{id}/publication" : {
       "post" : {
-        "operationId" : "publier_1",
+        "operationId" : "publier_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1664,7 +1685,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_42",
         "responses" : {
           "200" : {
             "content" : {
@@ -1778,7 +1799,7 @@
     },
     "/api/v1/eclosions" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "ouvertes",
@@ -1909,7 +1930,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_40",
+        "operationId" : "lister_41",
         "responses" : {
           "200" : {
             "content" : {
@@ -2084,7 +2105,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_39",
+        "operationId" : "lister_40",
         "responses" : {
           "200" : {
             "content" : {
@@ -2282,7 +2303,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -2366,7 +2387,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_38",
+        "operationId" : "lister_39",
         "responses" : {
           "200" : {
             "content" : {
@@ -2417,7 +2438,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2482,7 +2503,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_16",
         "responses" : {
           "200" : {
             "content" : {
@@ -2641,7 +2662,7 @@
     },
     "/api/v1/integration/ecouteurs" : {
       "get" : {
-        "operationId" : "lister_37",
+        "operationId" : "lister_38",
         "responses" : {
           "200" : {
             "content" : {
@@ -2662,7 +2683,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_36",
+        "operationId" : "lister_37",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2699,7 +2720,7 @@
     },
     "/api/v1/integration/lots" : {
       "get" : {
-        "operationId" : "lister_35",
+        "operationId" : "lister_36",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2825,7 +2846,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_34",
+        "operationId" : "lister_35",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2966,7 +2987,7 @@
     },
     "/api/v1/parcours/sejours" : {
       "get" : {
-        "operationId" : "lister_33",
+        "operationId" : "lister_34",
         "parameters" : [ {
           "in" : "query",
           "name" : "installationId",
@@ -3226,7 +3247,7 @@
     },
     "/api/v1/patients/{id}/precautions" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3344,7 +3365,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_32",
+        "operationId" : "lister_33",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3389,7 +3410,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_31",
+        "operationId" : "lister_32",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3481,7 +3502,7 @@
     },
     "/api/v1/patients/{patient}/deces/{deces}/retrait" : {
       "post" : {
-        "operationId" : "retirer_2",
+        "operationId" : "retirer_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -3509,7 +3530,7 @@
     },
     "/api/v1/patients/{patient}/evenements" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -3589,7 +3610,7 @@
     },
     "/api/v1/patients/{patient}/expositions" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -3669,7 +3690,7 @@
     },
     "/api/v1/patients/{patient}/expositions/{exposition}/retrait" : {
       "post" : {
-        "operationId" : "retirer_1",
+        "operationId" : "retirer_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -3707,7 +3728,7 @@
     },
     "/api/v1/patients/{patient}/portages" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -3821,6 +3842,89 @@
           }
         },
         "tags" : [ "levee-portage-controller" ]
+      }
+    },
+    "/api/v1/plateforme/arrets" : {
+      "get" : {
+        "operationId" : "lister_11",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseAvisArretReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "avis-arret-controller" ]
+      },
+      "post" : {
+        "operationId" : "publier_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AvisArretDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "avis-arret-controller" ]
+      }
+    },
+    "/api/v1/plateforme/arrets/{id}/retrait" : {
+      "post" : {
+        "operationId" : "retirer_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "avis-arret-controller" ]
       }
     },
     "/api/v1/plateforme/locataires" : {
@@ -4215,7 +4319,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_30",
+        "operationId" : "lister_31",
         "responses" : {
           "200" : {
             "content" : {
@@ -4343,7 +4447,7 @@
     },
     "/api/v1/plateforme/prefactures" : {
       "get" : {
-        "operationId" : "lister_29",
+        "operationId" : "lister_30",
         "parameters" : [ {
           "in" : "query",
           "name" : "periode",
@@ -5235,7 +5339,7 @@
     },
     "/api/v1/retention/archives" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_29",
         "parameters" : [ {
           "in" : "query",
           "name" : "categorie",
@@ -5433,7 +5537,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_28",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -5470,7 +5574,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_27",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -6077,7 +6181,7 @@
     },
     "/api/v1/transmissions" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_26",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -6271,6 +6375,29 @@
           }
         }
       },
+      "ArretEnVigueurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "messageEn" : {
+            "type" : "string"
+          },
+          "messageFr" : {
+            "type" : "string"
+          }
+        }
+      },
       "AttestationReponse" : {
         "type" : "object",
         "properties" : {
@@ -6318,6 +6445,76 @@
           "roleId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "AvisArretDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "locataires" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "messageEn" : {
+            "type" : "string"
+          },
+          "messageFr" : {
+            "type" : "string"
+          },
+          "tousLesLocataires" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AvisArretReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "locataires" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "messageEn" : {
+            "type" : "string"
+          },
+          "messageFr" : {
+            "type" : "string"
+          },
+          "publieLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "retireLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "tousLesLocataires" : {
+            "type" : "boolean"
           }
         }
       },
@@ -9535,6 +9732,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AlerteReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseAvisArretReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AvisArretReponse"
             }
           },
           "page" : {

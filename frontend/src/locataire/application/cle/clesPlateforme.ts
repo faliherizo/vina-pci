@@ -11,4 +11,5 @@ export const clesPlateforme = {
   abonnement: (id: string) => ["plateforme", "abonnement", id] as const,
   taxes: () => ["plateforme", "taxes"] as const,
   prefactures: (periode: string) => ["plateforme", "prefactures", periode] as const,
+  arrets: (page: number) => ["plateforme", "arrets", page] as const,
 };

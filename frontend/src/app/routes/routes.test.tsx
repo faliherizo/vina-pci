@@ -171,7 +171,7 @@ describe("console de la plateforme (MT-01 bis)", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Tenants de la plateforme" }, { timeout: 5000 })).toBeInTheDocument();
     const navigation = screen.getByRole("navigation", { name: "Navigation principale" });
     expect(within(navigation).getAllByRole("link").map((lien) => lien.textContent)).toEqual(["Tenants de la plateforme",
-      "Offres de la plateforme", "Facturation des tenants"]);
+      "Offres de la plateforme", "Facturation des tenants", "Arrêts planifiés"]);
   });
 
   it("n'offre pas la console à un utilisateur de tenant (CA-5)", async () => {

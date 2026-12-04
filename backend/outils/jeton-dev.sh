@@ -8,7 +8,7 @@ set -euo pipefail
 SECRET="secret-de-developpement-pci-local-non-confidentiel-32o"
 if [ "${1:-}" = "--plateforme" ]; then
   PORTEE='"portee":"plateforme"'; LOCATAIRE=""
-  PERMISSIONS="${2:-plateforme.locataires.lire,plateforme.locataires.administrer,plateforme.offres.lire,plateforme.offres.administrer,plateforme.facturation.lire,plateforme.facturation.administrer}"
+  PERMISSIONS="${2:-plateforme.locataires.lire,plateforme.locataires.administrer,plateforme.offres.lire,plateforme.offres.administrer,plateforme.facturation.lire,plateforme.facturation.administrer,plateforme.arrets.lire,plateforme.arrets.administrer}"
 else
   PORTEE=""; LOCATAIRE="${1:-0f3c2b1a-0000-4000-8000-00000000d3a0}"
 fi

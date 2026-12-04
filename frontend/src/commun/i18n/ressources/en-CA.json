@@ -75,7 +75,8 @@
     "readmissions": "Readmissions",
     "rapportEvenements": "Event report",
     "rapportMortalite": "Mortality report",
-    "alertesComplication": "Complication alerts"
+    "alertesComplication": "Complication alerts",
+    "arrets": "Planned outages"
   },
   "commun": {
     "chargement": "Loading…",
@@ -516,7 +517,16 @@
       "identite.externe.absente": "Sign in with your organization account to use an invitation",
       "identite.invitation.invalide": "Invalid, used or expired invitation: ask for a new one",
       "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator",
-      "identite.session.inactivite-invalide": "Enter an inactivity timeout from 5 to 480 minutes"
+      "identite.session.inactivite-invalide": "Enter an inactivity timeout from 5 to 480 minutes",
+      "locataire.arret.date-obligatoire": "Enter the start and end of the outage.",
+      "locataire.arret.fin-avant-debut": "Enter an end later than the start of the outage.",
+      "locataire.arret.message-invalide": "Enter a message of 1 to 500 characters.",
+      "locataire.arret.cible-vide": "Choose all tenants or check at least one tenant.",
+      "locataire.arret.trop-de-locataires": "Check at most 100 tenants, or target all tenants.",
+      "locataire.arret.locataire-inconnu": "A checked tenant is no longer registered: reload the list.",
+      "locataire.arret.preavis-insuffisant": "Publish the notice at least 24 hours before the outage starts: move the start later.",
+      "locataire.arret.deja-retire": "This notice is already withdrawn.",
+      "locataire.arret.introuvable": "This outage notice no longer exists."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2333,6 +2343,45 @@
       "liste": "Sign-in page",
       "visible": "Offered in the list",
       "masquee": "Direct link only"
+    },
+    "arrets": {
+      "titre": "Planned outages",
+      "explication": "Announce a planned platform outage to tenant users. The notice is shown as a banner on every screen of the targeted tenants from its publication until the outage ends.",
+      "publier": "Publish an outage notice",
+      "publierAvis": "Publish the notice",
+      "rappel": "Publish the notice at least 24 hours before the outage starts. Planned outages take place outside 8 a.m. to 5 p.m.",
+      "debut": "Outage start",
+      "fin": "Outage end",
+      "aideDate": "Local date and time of your workstation.",
+      "messageFr": "Message in French",
+      "messageEn": "Message in English",
+      "aideMessage": "At most 500 characters: nature of the outage and affected services.",
+      "cibles": "Targeted tenants",
+      "tous": "All tenants",
+      "designes": "Designated tenants",
+      "nombreTenants_one": "{{count}} tenant",
+      "nombreTenants_other": "{{count}} tenants",
+      "aucun": "No outage notice published.",
+      "tableau": "Planned outage notices",
+      "colonne": {
+        "debut": "Start",
+        "fin": "End",
+        "message": "Message",
+        "cibles": "Targeted tenants",
+        "statut": "Status",
+        "actions": "Actions"
+      },
+      "statut": {
+        "A_VENIR": "Upcoming",
+        "EN_COURS": "In progress",
+        "TERMINE": "Ended",
+        "RETIRE": "Withdrawn"
+      },
+      "retirer": "Withdraw",
+      "retirerNomme": "Withdraw the notice of the outage on {{debut}}",
+      "retirerTitre": "Withdraw the outage notice",
+      "retirerMessage": "The notice of the outage on {{debut}} will immediately disappear from the targeted tenants' banner.",
+      "retirerAction": "Withdraw the notice"
     }
   },
   "incident": {
@@ -3090,6 +3139,18 @@
         "Only a published form can be designated; a new designation replaces the previous one.",
         "The email contains no health information."
       ]
+    },
+    "arrets": {
+      "titre": "Planned outages",
+      "objet": "Announce a planned platform outage to tenant users with a banner shown at least 24 hours in advance.",
+      "etapes": [
+        "Publish the notice: period, message in French and in English, targeted tenants.",
+        "Withdraw the notice if it no longer applies; correct it by withdrawing it and publishing a new notice."
+      ],
+      "notions": [
+        "Notice period: a notice is published at least 24 hours before the outage starts.",
+        "Banner: message shown on every screen of the targeted tenants until the outage ends."
+      ]
     }
   },
   "mortalite": {
@@ -3151,6 +3212,12 @@
       "diagnostic": "{{programme}} — started on {{debut}}",
       "nosocomial": "healthcare-associated",
       "voirFiche": "View the record — death on {{date}}"
+    }
+  },
+  "arrets": {
+    "bandeau": {
+      "libelle": "Planned platform outage",
+      "periode": "Service interruption from {{debut}} to {{fin}}"
     }
   }
 }

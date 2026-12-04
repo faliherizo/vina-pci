@@ -2,6 +2,7 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { PlateformeGateway } from "../../application/port/PlateformeGateway";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
+import type { NouvelAvisArret, PageAvisArret } from "../../domaine/modele/ArretPlanifie";
 import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
   NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../../domaine/modele/Locataire";
 
@@ -9,6 +10,7 @@ const LOCATAIRES = "/api/v1/plateforme/locataires";
 const OFFRES = "/api/v1/plateforme/offres";
 const TAXES = "/api/v1/plateforme/taxes";
 const PREFACTURES = "/api/v1/plateforme/prefactures";
+const ARRETS = "/api/v1/plateforme/arrets";
 const TAILLE = 20;
 
 const chemin = (id: string) => `${LOCATAIRES}/${encodeURIComponent(id)}`;
@@ -124,5 +126,17 @@ export class PlateformeGatewayHttp implements PlateformeGateway {
 
   exporterPrefactures(periode: string, format: FormatPrefactures): Promise<FichierTelecharge> {
     return this.http.telecharger(`${PREFACTURES}/export?periode=${encodeURIComponent(periode)}&format=${format}`);
+  }
+
+  avisArret(page: number): Promise<PageAvisArret> {
+    return this.http.lire<PageAvisArret>(`${ARRETS}?page=${String(page)}&taille=${String(TAILLE)}`);
+  }
+
+  async publierAvisArret(nouvel: NouvelAvisArret): Promise<string> {
+    return (await this.http.envoyer<{ readonly id: string }>(ARRETS, nouvel)).id;
+  }
+
+  async retirerAvisArret(id: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${ARRETS}/${encodeURIComponent(id)}/retrait`, {});
   }
 }
