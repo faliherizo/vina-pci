@@ -529,6 +529,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-76 Données de référence administrables (`/administration/catalogues`, `referentiel.administrer`) : déclinaison de UI-34. Action « Modifier » de chaque catalogue (modale `<dialog>` des libellés français et anglais, le code ne change pas) ; dans les valeurs, actions « Modifier » (libellés, ordre), « Suspendre » ou « Réactiver » et « Retirer », chacune nommant la valeur ; état écrit en toutes lettres (« En vigueur », « Suspendue », « Hors vigueur »), jamais par la seule couleur ; confirmation de suspension qui explique l'effet (listes de choix, données existantes, codes reçus) et refus expliqué (déjà suspendue, retirée) | `svg/UI-76_donnees_de_reference_administrables.svg` | EF-016, EF-019, C-09 | `PageCatalogues`, `TableauCatalogues`, `TableauValeurs`, `ModaleModificationCatalogue`, `ModaleModificationValeur`, `ModaleDisponibiliteValeur` |
 
+## Écran UI-82 — avis dans l'application (ST-32, 4 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-82 Avis dans l'application : lien « Avis » avec compteur de non lus dans l'en-tête (nom accessible, 99+), page « Avis » paginée (type, moment, état, lien vers la vue, « Marquer comme lu », « Tout marquer comme lu ») ; case « Envoyer aussi les notifications par courriel » sur l'écran des notifications (UI-46) | `svg/UI-82_avis_dans_l_application.svg` | Réponses 35, 82 et 65 (addenda 03) | `IndicateurAvis`, `PageAvis`, `ListeAvis`, `CanalCourriel` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -576,4 +582,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-80 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-82 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

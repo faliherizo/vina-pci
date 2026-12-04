@@ -19,4 +19,12 @@ export class NotificationGatewayHttp implements NotificationGateway {
   listerNotifications(page: number): Promise<PageNotifications> {
     return this.http.lire<PageNotifications>(`${RACINE}?page=${String(page)}&taille=${String(TAILLE)}`);
   }
+
+  async lireCourrielActif(): Promise<boolean> {
+    return (await this.http.lire<{ courrielActif: boolean }>(`${RACINE}/parametres`)).courrielActif;
+  }
+
+  async definirCourrielActif(actif: boolean): Promise<void> {
+    await this.http.envoyer<unknown>(`${RACINE}/parametres`, { courrielActif: actif });
+  }
 }

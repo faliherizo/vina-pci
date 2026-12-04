@@ -33,9 +33,10 @@ Bout en bout (e2e/, Playwright ; démarre l'API 8092 et le client 5181 au besoin
 Performance et sécurité
   perf <plan> [fils] [durée]  (lent)  tir JMeter contre l'API de mesure (8091), verdict SLO
   intrusion          (lent)    tests de pénétration de la pile locale, ZAP, Trivy
+  audit              (lent)    dépendances : OWASP dependency-check (clé NVD : propriété nvdApiKey de ~/.m2/settings.xml), npm audit
 Enchaînements
   rapide                       serveur:unitaires, client:verifier, e2e:verifier
-  tout               (lent)    serveur:verify, client:verifier, e2e:verifier, e2e:complet, mutations, perf (PLANS_PERF), intrusion
+  tout               (lent)    serveur:verify, client:verifier, e2e:verifier, e2e:complet, mutations, perf (PLANS_PERF), intrusion, audit
 AIDE
 }
 
@@ -84,6 +85,13 @@ tout() {
   for plan in ${PLANS_PERF:-}; do etape "perf $plan" perf_ "$plan"; done
   [[ -n "${PLANS_PERF:-}" ]] || echo "perf : ignoré (PLANS_PERF non défini, ex. PLANS_PERF='st13 mt04')"
   etape "intrusion" intrusion
+  etape "audit" audit
+}
+
+# Normes §4 : dépendances auditées. La clé NVD n'est jamais versionnée : elle vient de ~/.m2/settings.xml (ou de -DnvdApiKey=…).
+audit() {
+  mvn_ org.owasp:dependency-check-maven:check -DfailBuildOnCVSS=7
+  npm_ "$CLIENT" audit --audit-level=high
 }
 
 commande="${1:-aide}"; (($#)) && shift
@@ -106,6 +114,7 @@ case "$commande" in
   e2e:conteneur)       etape "$commande" bash -c "cd '$RACINE' && docker compose --profile e2e run --rm e2e" ;;
   perf)                etape "$commande $*" perf_ "$@" ;;
   intrusion)           etape "$commande" intrusion ;;
+  audit)               etape "$commande" audit ;;
   rapide)              etape "serveur:unitaires" mvn_ test -DexcludedGroups=integration "${PARTIEL[@]}"
                        etape "client:verifier" npm_ "$CLIENT" run verifier
                        etape "e2e:verifier" npm_ "$E2E" run verifier ;;

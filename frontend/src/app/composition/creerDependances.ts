@@ -6,6 +6,8 @@ import type { IncidentGateway } from "../../incident/application/port/IncidentGa
 import { IncidentGatewayHttp } from "../../incident/infrastructure/http/IncidentGatewayHttp";
 import type { PlateformeGateway } from "../../locataire/application/port/PlateformeGateway";
 import { PlateformeGatewayHttp } from "../../locataire/infrastructure/http/PlateformeGatewayHttp";
+import type { AvisGateway } from "../../notification/application/port/AvisGateway";
+import { AvisGatewayHttp } from "../../notification/infrastructure/http/AvisGatewayHttp";
 import type { ArretsPlanifiesGateway } from "../../locataire/application/port/ArretsPlanifiesGateway";
 import { ArretsPlanifiesGatewayHttp } from "../../locataire/infrastructure/http/ArretsPlanifiesGatewayHttp";
 import type { PortabiliteGateway } from "../../portabilite/application/port/PortabiliteGateway";
@@ -87,6 +89,8 @@ export interface Dependances {
   readonly plateforme: PlateformeGateway;
   /** Bandeau d'arrêt planifié du tenant (ST-41). */
   readonly arretsPlanifies: ArretsPlanifiesGateway;
+  /** Avis dans l'application de l'utilisateur (ST-32). */
+  readonly avis: AvisGateway;
   readonly incident: IncidentGateway;
 }
 
@@ -120,6 +124,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     portabilite: new PortabiliteGatewayHttp(http),
     plateforme: new PlateformeGatewayHttp(http),
     arretsPlanifies: new ArretsPlanifiesGatewayHttp(http),
+    avis: new AvisGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
   };
 }

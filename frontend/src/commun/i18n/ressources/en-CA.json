@@ -76,7 +76,8 @@
     "rapportEvenements": "Event report",
     "rapportMortalite": "Mortality report",
     "alertesComplication": "Complication alerts",
-    "arrets": "Planned outages"
+    "arrets": "Planned outages",
+    "avis": "Notices"
   },
   "commun": {
     "chargement": "Loading…",
@@ -526,7 +527,8 @@
       "locataire.arret.locataire-inconnu": "A checked tenant is no longer registered: reload the list.",
       "locataire.arret.preavis-insuffisant": "Publish the notice at least 24 hours before the outage starts: move the start later.",
       "locataire.arret.deja-retire": "This notice is already withdrawn.",
-      "locataire.arret.introuvable": "This outage notice no longer exists."
+      "locataire.arret.introuvable": "This outage notice no longer exists.",
+      "notification.avis.introuvable": "This notice does not exist or is not addressed to you."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2009,6 +2011,13 @@
       "statut": "Status",
       "tentatives": "Attempts",
       "motif": "Last failure reason"
+    },
+    "canal": {
+      "titre": "Email channel",
+      "explication": "Notices always appear in the application. Uncheck the box to stop sending email to the designated recipients.",
+      "courriel": "Also send notifications by email",
+      "enregistrer": "Save the channel",
+      "enregistre": "Email channel saved."
     }
   },
   "retention": {
@@ -3151,6 +3160,19 @@
         "Notice period: a notice is published at least 24 hours before the outage starts.",
         "Banner: message shown on every screen of the targeted tenants until the outage ends."
       ]
+    },
+    "avis": {
+      "titre": "Notices",
+      "objet": "View the platform notices that concern you: carrier alerts, messages in exception, security events, complications.",
+      "etapes": [
+        "Open a notice to go to the view that handles it.",
+        "Mark it as read, or mark all notices as read."
+      ],
+      "notions": [
+        "Notice: signal of an event to handle; it contains no health information.",
+        "You only receive notices for views your permissions give you access to.",
+        "The read state is yours alone: your colleagues keep their own."
+      ]
     }
   },
   "mortalite": {
@@ -3218,6 +3240,27 @@
     "bandeau": {
       "libelle": "Planned platform outage",
       "periode": "Service interruption from {{debut}} to {{fin}}"
+    }
+  },
+  "avis": {
+    "titre": "Notices",
+    "explication": "Notices of events to handle, according to your permissions. They contain no health information: open the view to learn more.",
+    "indicateur_zero": "Notices: none unread",
+    "indicateur_one": "Notices: {{count}} unread",
+    "indicateur_other": "Notices: {{count}} unread",
+    "aucun": "No notices for you.",
+    "toutLire": "Mark all as read",
+    "consulter": "View: {{type}}",
+    "marquerLu": "Mark as read: {{type}}",
+    "etat": {
+      "lu": "(read)",
+      "nonLu": "(unread)"
+    },
+    "type": {
+      "ALERTE_PORTEUR": "New carrier alert",
+      "MESSAGE_EN_EXCEPTION": "Interface message in exception",
+      "EVENEMENT_SECURITE": "Security event to handle",
+      "COMPLICATION": "Complication entered"
     }
   }
 }

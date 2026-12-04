@@ -36,6 +36,8 @@ import type { IncidentGateway } from "../incident/application/port/IncidentGatew
 import { IncidentMemoire } from "./IncidentMemoire";
 import type { PlateformeGateway } from "../locataire/application/port/PlateformeGateway";
 import { PlateformeMemoire } from "./PlateformeMemoire";
+import type { AvisGateway } from "../notification/application/port/AvisGateway";
+import { AvisMemoire } from "./AvisMemoire";
 import type { ArretsPlanifiesGateway } from "../locataire/application/port/ArretsPlanifiesGateway";
 import { ArretsPlanifiesMemoire } from "./ArretsPlanifiesMemoire";
 import type { PortabiliteGateway } from "../portabilite/application/port/PortabiliteGateway";
@@ -103,6 +105,7 @@ interface Options {
   readonly portabilite?: PortabiliteGateway;
   readonly plateforme?: PlateformeGateway;
   readonly arretsPlanifies?: ArretsPlanifiesGateway;
+  readonly avis?: AvisGateway;
   readonly incident?: IncidentGateway;
   readonly langue?: string;
 }
@@ -125,6 +128,7 @@ function defauts() {
     portabilite: new PortabiliteMemoire(),
     plateforme: new PlateformeMemoire(),
     arretsPlanifies: new ArretsPlanifiesMemoire(),
+    avis: new AvisMemoire(),
     incident: new IncidentMemoire(),
   };
 }

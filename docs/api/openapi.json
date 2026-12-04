@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/session" : {
       "get" : {
-        "operationId" : "lire_18",
+        "operationId" : "lire_20",
         "responses" : {
           "200" : {
             "content" : {
@@ -95,7 +95,7 @@
         "tags" : [ "parametres-session-controller" ]
       },
       "post" : {
-        "operationId" : "definir_14",
+        "operationId" : "definir_15",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -432,7 +432,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_46",
+        "operationId" : "lister_47",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -559,7 +559,7 @@
     },
     "/api/v1/alertes/parametres" : {
       "get" : {
-        "operationId" : "lire_17",
+        "operationId" : "lire_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -693,7 +693,7 @@
         "tags" : [ "exercice-controller" ]
       },
       "post" : {
-        "operationId" : "definir_13",
+        "operationId" : "definir_14",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1097,7 +1097,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_30",
+        "operationId" : "lire_32",
         "responses" : {
           "200" : {
             "content" : {
@@ -1115,7 +1115,7 @@
     },
     "/api/v1/arrets-planifies" : {
       "get" : {
-        "operationId" : "lire_29",
+        "operationId" : "lire_31",
         "responses" : {
           "200" : {
             "content" : {
@@ -1136,7 +1136,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_45",
+        "operationId" : "lister_46",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1296,7 +1296,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_44",
+        "operationId" : "lister_45",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1401,7 +1401,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_43",
+        "operationId" : "lister_44",
         "responses" : {
           "200" : {
             "content" : {
@@ -1422,7 +1422,7 @@
     },
     "/api/v1/configuration/aides/{cle}" : {
       "get" : {
-        "operationId" : "lire_16",
+        "operationId" : "lire_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -1446,7 +1446,7 @@
         "tags" : [ "complement-aide-controller" ]
       },
       "post" : {
-        "operationId" : "definir_12",
+        "operationId" : "definir_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -1591,7 +1591,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_28",
+        "operationId" : "lire_30",
         "responses" : {
           "200" : {
             "content" : {
@@ -1609,7 +1609,7 @@
     },
     "/api/v1/configuration/tableau-de-bord" : {
       "get" : {
-        "operationId" : "lire_15",
+        "operationId" : "lire_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -1625,7 +1625,7 @@
         "tags" : [ "tableau-de-bord-controller" ]
       },
       "post" : {
-        "operationId" : "definir_11",
+        "operationId" : "definir_12",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1685,7 +1685,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_42",
+        "operationId" : "lister_43",
         "responses" : {
           "200" : {
             "content" : {
@@ -1706,7 +1706,7 @@
     },
     "/api/v1/connexion/organisations/{code}" : {
       "get" : {
-        "operationId" : "lire_27",
+        "operationId" : "lire_29",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -1732,7 +1732,7 @@
     },
     "/api/v1/connexion/session" : {
       "get" : {
-        "operationId" : "lire_26",
+        "operationId" : "lire_28",
         "responses" : {
           "200" : {
             "content" : {
@@ -1870,7 +1870,7 @@
     },
     "/api/v1/eclosions/parametres" : {
       "get" : {
-        "operationId" : "lire_25",
+        "operationId" : "lire_27",
         "responses" : {
           "200" : {
             "content" : {
@@ -1909,7 +1909,7 @@
     },
     "/api/v1/eclosions/parametres/signaux" : {
       "post" : {
-        "operationId" : "definir_10",
+        "operationId" : "definir_11",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1930,7 +1930,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_42",
         "responses" : {
           "200" : {
             "content" : {
@@ -1951,7 +1951,7 @@
     },
     "/api/v1/eclosions/{id}" : {
       "get" : {
-        "operationId" : "lire_24",
+        "operationId" : "lire_26",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2068,7 +2068,7 @@
     },
     "/api/v1/evenements/alertes" : {
       "get" : {
-        "operationId" : "lire_14",
+        "operationId" : "lire_16",
         "responses" : {
           "200" : {
             "content" : {
@@ -2105,7 +2105,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_40",
+        "operationId" : "lister_41",
         "responses" : {
           "200" : {
             "content" : {
@@ -2243,7 +2243,7 @@
     },
     "/api/v1/expositions/parametres" : {
       "get" : {
-        "operationId" : "lire_23",
+        "operationId" : "lire_25",
         "responses" : {
           "200" : {
             "content" : {
@@ -2282,7 +2282,7 @@
     },
     "/api/v1/expositions/parametres/denombrements" : {
       "post" : {
-        "operationId" : "definir_9",
+        "operationId" : "definir_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2350,7 +2350,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_13",
+        "operationId" : "lire_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -2387,7 +2387,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_39",
+        "operationId" : "lister_40",
         "responses" : {
           "200" : {
             "content" : {
@@ -2662,7 +2662,7 @@
     },
     "/api/v1/integration/ecouteurs" : {
       "get" : {
-        "operationId" : "lister_38",
+        "operationId" : "lister_39",
         "responses" : {
           "200" : {
             "content" : {
@@ -2683,7 +2683,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_37",
+        "operationId" : "lister_38",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2720,7 +2720,7 @@
     },
     "/api/v1/integration/lots" : {
       "get" : {
-        "operationId" : "lister_36",
+        "operationId" : "lister_37",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2757,7 +2757,7 @@
     },
     "/api/v1/laboratoire/parametres" : {
       "get" : {
-        "operationId" : "lire_12",
+        "operationId" : "lire_14",
         "responses" : {
           "200" : {
             "content" : {
@@ -2881,9 +2881,95 @@
         "tags" : [ "notification-controller" ]
       }
     },
+    "/api/v1/notifications/avis" : {
+      "get" : {
+        "operationId" : "lister_36",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseAvisReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "avis-controller" ]
+      }
+    },
+    "/api/v1/notifications/avis/lecture" : {
+      "post" : {
+        "operationId" : "toutLire",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "lecture-avis-controller" ]
+      }
+    },
+    "/api/v1/notifications/avis/non-lus" : {
+      "get" : {
+        "operationId" : "nonLus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvisNonLusReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "avis-controller" ]
+      }
+    },
+    "/api/v1/notifications/avis/{id}/lecture" : {
+      "post" : {
+        "operationId" : "lire_13",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "lecture-avis-controller" ]
+      }
+    },
     "/api/v1/notifications/destinataires" : {
       "get" : {
-        "operationId" : "lire_11",
+        "operationId" : "lire_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -2899,7 +2985,7 @@
         "tags" : [ "destinataires-controller" ]
       },
       "post" : {
-        "operationId" : "definir_8",
+        "operationId" : "definir_9",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2916,6 +3002,43 @@
           }
         },
         "tags" : [ "destinataires-controller" ]
+      }
+    },
+    "/api/v1/notifications/parametres" : {
+      "get" : {
+        "operationId" : "lire_11",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresNotificationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-notification-controller" ]
+      },
+      "post" : {
+        "operationId" : "definir_8",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresNotificationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-notification-controller" ]
       }
     },
     "/api/v1/parcours/readmissions" : {
@@ -3063,7 +3186,7 @@
     },
     "/api/v1/patients/parametres" : {
       "get" : {
-        "operationId" : "lire_22",
+        "operationId" : "lire_24",
         "responses" : {
           "200" : {
             "content" : {
@@ -3992,7 +4115,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_21",
+        "operationId" : "lire_23",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5611,7 +5734,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_20",
+        "operationId" : "lire_22",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5813,7 +5936,7 @@
     },
     "/api/v1/surveillance/cas/{id}" : {
       "get" : {
-        "operationId" : "lire_19",
+        "operationId" : "lire_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6515,6 +6638,37 @@
           },
           "tousLesLocataires" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "AvisNonLusReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "AvisReponse" : {
+        "type" : "object",
+        "properties" : {
+          "chemin" : {
+            "type" : "string"
+          },
+          "emisLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lu" : {
+            "type" : "boolean"
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },
@@ -9779,6 +9933,33 @@
           }
         }
       },
+      "PageReponseAvisReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AvisReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseCasReponse" : {
         "type" : "object",
         "properties" : {
@@ -10641,6 +10822,22 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "ParametresNotificationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "courrielActif" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ParametresNotificationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "courrielActif" : {
+            "type" : "boolean"
           }
         }
       },

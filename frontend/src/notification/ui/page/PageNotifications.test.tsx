@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { NotificationEnvoi } from "../../domaine/modele/Notification";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { NotificationMemoire } from "../../../test/NotificationMemoire";
 import { rendreRoute } from "../../../test/rendu";
@@ -98,5 +99,76 @@ describe("PageNotifications", () => {
 
     // Assert
     expect(await screen.findAllByText("Vous n'avez pas la permission pour cette action.", {}, { timeout: 5000 })).toHaveLength(2);
+  });
+
+  it("désactive le canal courriel du tenant", async () => {
+    // Arrange
+    const notifications = memoire();
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/notifications", { notification: notifications });
+    const caseCourriel = await screen.findByRole("checkbox", { name: "Envoyer aussi les notifications par courriel" }, { timeout: 5000 });
+    await utilisateur.click(caseCourriel);
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Enregistrer le canal" }));
+
+    // Assert
+    expect(await screen.findByText("Canal courriel enregistré.")).toBeInTheDocument();
+    expect(notifications.estCourrielActif).toBe(false);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("présente le canal courriel désactivé tel qu'enregistré", async () => {
+    // Arrange
+    const notifications = memoire();
+    notifications.estCourrielActif = false;
+
+    // Act
+    rendreRoute("/administration/notifications", { notification: notifications });
+
+    // Assert
+    expect(await screen.findByRole("checkbox", { name: "Envoyer aussi les notifications par courriel" }, { timeout: 5000 }))
+      .not.toBeChecked();
+  });
+
+  it("signale un échec de lecture du canal courriel", async () => {
+    // Arrange
+    const notifications = memoire();
+    notifications.lireCourrielActif = () => Promise.reject(new ErreurApi(503, "commun.indisponible", []));
+
+    // Act
+    rendreRoute("/administration/notifications", { notification: notifications });
+
+    // Assert
+    expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("signale une panne réseau à la lecture du canal courriel", async () => {
+    // Arrange
+    const notifications = memoire();
+    notifications.lireCourrielActif = () => Promise.reject(new Error("réseau"));
+
+    // Act
+    rendreRoute("/administration/notifications", { notification: notifications });
+
+    // Assert
+    expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+
+  it("signale un échec d'enregistrement du canal courriel", async () => {
+    // Arrange
+    const notifications = memoire();
+    notifications.definirCourrielActif = () => Promise.reject(new Error("réseau"));
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/notifications", { notification: notifications });
+    const bouton = await screen.findByRole("button", { name: "Enregistrer le canal" }, { timeout: 5000 });
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText("Canal courriel enregistré.")).not.toBeInTheDocument();
   });
 });
