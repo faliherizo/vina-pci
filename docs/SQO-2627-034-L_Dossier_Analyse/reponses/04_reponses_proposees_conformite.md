@@ -160,7 +160,7 @@
 |---|---|---|---|
 | B.6.1 | Oui | Oui | Base PostgreSQL sur les serveurs de l'organisme, administrée par nous. |
 | B.6.2 | Oui | Oui | PostgreSQL 17 (2024). |
-| B.6.3 | Oui | Oui | Sans objet si PostgreSQL est accepté (Q-62) ; aucune licence SQL Server requise. |
+| B.6.3 | Oui | Oui | PostgreSQL 17 au dépôt (aucune licence) ; persistance portable vers SQL Server 2022+ ou Oracle 19c+, préconisés par Santé Québec (addenda 03, réponse 54) : moteur choisi par configuration, migration réalisée après adjudication si l'organisme l'exige (ADR 0039). Conformité demandée par Q-88. |
 | B.6.4 | Oui | Oui | Procédures fournies (maintenance, restauration, RPO/RTO). |
 | B.6.5 | Oui | Oui | Procédures fournies (maintenance, restauration, RPO/RTO). |
 | B.6.6 | Oui | Engagement au développement dans les délais | Rétention configurable (MT-08 b) ; archivage par famille, historique ≥ 2 ans : MT-08 c. |

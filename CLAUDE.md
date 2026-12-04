@@ -87,6 +87,9 @@ cd pentest && npm test && npm run zap && npm run trivy           # tests de pén
    **Spring Data JPA + Hibernate** (entités `…Jpa` en infrastructure, interfaces `…Depot`, adaptateur transactionnel qui
    appelle `PorteeLocataire`, `ddl-auto: none`) ;
    modules livrés en `JdbcClient` jusqu'à leur migration.
+6 ter. **Portabilité** ([ADR 0039](docs/adr/0039-persistance-portable-entre-sgbd.md)) : PostgreSQL au dépôt, SQL Server ou Oracle
+   après adjudication ; moteur choisi par `pci.sgbd.moteur` ; SQL natif seulement dans `commun.infrastructure.sgbd.<moteur>` ; la dette
+   recensée (`DettePortabiliteSgbd`) ne fait que diminuer (`PortabiliteSgbdTest`).
 7. **Objets valeur** plutôt que primitifs ; records immuables ; exceptions métier à `code` stable ; erreurs RFC 9457.
 8. **Sécurité en refus par défaut** : toute route est déclarée dans `ReglesAcces<Module>` avec sa permission ; le reste est `denyAll`.
    Permissions définies par le code (déclarées par chaque `ReglesAcces#permissions`), rôles définis par le tenant

@@ -5,12 +5,14 @@ spring:
     virtual:
       enabled: true
   # L'API se connecte avec un rôle non propriétaire (RLS appliquée) ; Liquibase migre avec le propriétaire (ADR 0004, 0008).
+  # Le moteur (pci.sgbd.moteur) doit correspondre à cette URL, sinon l'API refuse de démarrer (ADR 0039).
   datasource:
     url: ${PCI_DB_URL:jdbc:postgresql://localhost:55433/pci}
     username: ${PCI_DB_UTILISATEUR:pci_application}
     password: ${PCI_DB_MOT_DE_PASSE:}
   liquibase:
-    change-log: classpath:db/changelog/db.changelog-master.yaml
+    # Changelog du moteur de l'installation (ADR 0039) : celui de PostgreSQL par défaut.
+    change-log: ${PCI_LIQUIBASE_CHANGELOG:classpath:db/changelog/db.changelog-master.yaml}
     user: ${PCI_DB_PROPRIETAIRE:pci_proprietaire}
     password: ${PCI_DB_PROPRIETAIRE_MOT_DE_PASSE:}
     # Le contexte par défaut ne sélectionne aucune donnée d'exemple : seul le schéma s'applique.
@@ -44,6 +46,9 @@ springdoc:
   paths-to-exclude: /error
 
 pci:
+  # Moteur de base de données : postgresql (livré), sqlserver ou oracle (dialecte à réaliser, ADR 0039).
+  sgbd:
+    moteur: ${PCI_SGBD:postgresql}
   # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
   fuseau-horaire: America/Toronto
   securite:

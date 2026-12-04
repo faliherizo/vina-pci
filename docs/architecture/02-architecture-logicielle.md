@@ -110,6 +110,12 @@ Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant
 > **Tranché le 11 novembre 2026 ([ADR 0009](../adr/0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md)) :** les nouvelles
 > stories (depuis MT-07) passent par **Spring Data JPA + Hibernate 7** (entités `…Jpa` en infrastructure, dépôts `…Depot`,
 > `ddl-auto: none`) ; les modules livrés restent en `JdbcClient` jusqu'à leur migration.
+>
+> **Portabilité ([ADR 0039](../adr/0039-persistance-portable-entre-sgbd.md), 4 décembre 2026) :** PostgreSQL au dépôt, SQL Server
+> ou Oracle après adjudication. Moteur choisi par `pci.sgbd.moteur` (contrôlé contre l'URL au démarrage) ; variables de session de
+> l'isolation déclarées par le port `ContexteSession` (une implémentation par moteur) ; SQL natif réservé au paquet
+> `commun.infrastructure.sgbd.<moteur>` ; dette existante recensée dans `DettePortabiliteSgbd` et bornée par le cliquet
+> `PortabiliteSgbdTest`.
 
 ## 6. Configuration dynamique et identifiants patient
 
