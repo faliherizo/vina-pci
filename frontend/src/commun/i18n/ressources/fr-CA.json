@@ -991,6 +991,7 @@
           "NAISSANCE": "date de naissance",
           "SEXE": "sexe",
           "UNITE": "code d'unité",
+          "TYPE_ADMISSION": "type d'admission",
           "CONTROLE": "identifiant unique de la ligne"
         },
         "evenements": "Valeurs du type de mouvement",
@@ -1119,7 +1120,7 @@
     },
     "readmissions": {
       "titre": "Réadmissions",
-      "explication": "Part des séjours suivis d'une réadmission du même patient dans le délai, dans toute installation de l'organisation (A.4.11).",
+      "explication": "Part des séjours suivis d'une réadmission du même patient dans le délai, dans toute installation de l'organisation (A.4.11). Les réadmissions programmées sont exclues.",
       "criteres": "Critères du calcul",
       "debut": "Sortie du",
       "fin": "Sortie au",
@@ -3105,6 +3106,7 @@
       "notions": [
         "Séjour index : séjour de l'installation dont la sortie tombe dans la période.",
         "Réadmission : admission du même patient, dans toute installation de l'organisation, au plus tard au terme du délai.",
+        "Réadmission programmée : admission dont le type reçu du système d'admission correspond, selon les correspondances de l'organisation, à une admission programmée ; elle n'est pas comptée. Une admission sans type est comptée.",
         "Sans séjour sorti dans la période, aucun taux n'est calculé."
       ]
     },

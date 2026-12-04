@@ -6,7 +6,7 @@ import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.ContexteCli
 
 import java.util.Optional;
 
-/** Contexte clinique ⇄ colonnes du séjour (ST-16 a) ; une colonne nulle est une valeur absente. */
+/** Contexte clinique ⇄ colonnes du séjour (ST-16 a, ST-33) ; une colonne nulle est une valeur absente. */
 public final class ParcoursCliniqueMappeur {
 
     private ParcoursCliniqueMappeur() {
@@ -20,7 +20,8 @@ public final class ParcoursCliniqueMappeur {
                 clinique.specialite().map(CodeSource::systeme).orElse(null), clinique.specialite().map(CodeSource::code).orElse(null),
                 clinique.raisonAdmission().map(CodeSource::systeme).orElse(null), clinique.raisonAdmission().map(CodeSource::code).orElse(null),
                 diagnostic.map(ContexteClinique.Diagnostic::code).orElse(null), diagnostic.map(ContexteClinique.Diagnostic::libelle).orElse(null),
-                diagnostic.map(ContexteClinique.Diagnostic::systeme).orElse(null));
+                diagnostic.map(ContexteClinique.Diagnostic::systeme).orElse(null), clinique.typeAdmission().map(CodeSource::systeme).orElse(null),
+                clinique.typeAdmission().map(CodeSource::code).orElse(null));
     }
 
     public static ContexteClinique versDomaine(ContexteCliniqueJpa jpa) {
@@ -31,7 +32,8 @@ public final class ParcoursCliniqueMappeur {
                 .map(code -> new ContexteClinique.Medecin(code, jpa.medecinNom() == null ? "" : jpa.medecinNom())),
                 code(jpa.specialiteSysteme(), jpa.specialiteCode()), code(jpa.raisonSysteme(), jpa.raisonCode()),
                 Optional.ofNullable(jpa.diagnosticCode()).map(valeur -> new ContexteClinique.Diagnostic(valeur,
-                        jpa.diagnosticLibelle() == null ? "" : jpa.diagnosticLibelle(), jpa.diagnosticSysteme() == null ? "" : jpa.diagnosticSysteme())));
+                        jpa.diagnosticLibelle() == null ? "" : jpa.diagnosticLibelle(), jpa.diagnosticSysteme() == null ? "" : jpa.diagnosticSysteme())),
+                code(jpa.typeAdmissionSysteme(), jpa.typeAdmissionCode()));
     }
 
     private static Optional<CodeSource> code(String systeme, String code) {

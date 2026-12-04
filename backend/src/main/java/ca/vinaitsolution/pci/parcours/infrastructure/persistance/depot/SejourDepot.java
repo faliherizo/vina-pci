@@ -1,6 +1,8 @@
 package ca.vinaitsolution.pci.parcours.infrastructure.persistance.depot;
 
+import ca.vinaitsolution.pci.parcours.application.vue.TypeAdmissionVue;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.SejourJpa;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -33,4 +35,10 @@ public interface SejourDepot extends JpaRepository<SejourJpa, UUID> {
             + "AND (s.sorti_le IS NULL OR CAST(s.sorti_le AS date) > :debut)", nativeQuery = true)
     long patientsJours(@Param("locataire") UUID locataire, @Param("installation") UUID installation,
                        @Param("debut") LocalDate debut, @Param("apres") LocalDate apres);
+
+    /** Types d'admission distincts reçus dans le tenant (ST-33), triés par système puis code ; JPQL portable, borné par l'appelant. */
+    @Query("SELECT DISTINCT new ca.vinaitsolution.pci.parcours.application.vue.TypeAdmissionVue(s.clinique.typeAdmissionSysteme, "
+            + "s.clinique.typeAdmissionCode) FROM SejourJpa s WHERE s.locataireId = :locataire AND s.clinique.typeAdmissionSysteme IS NOT NULL "
+            + "AND s.clinique.typeAdmissionCode IS NOT NULL ORDER BY s.clinique.typeAdmissionSysteme, s.clinique.typeAdmissionCode")
+    List<TypeAdmissionVue> typesAdmission(@Param("locataire") UUID locataire, Limit limite);
 }

@@ -541,10 +541,12 @@ exiger(eft006.patient.gabaritNom.includes("Isolement") && /#/.test(eft006.patien
 export const EFT006 = { ...eft006, tenant: texte(eft006.tenant, "tenant") };
 
 exiger(st18.joursAvantReadmission > 0 && st18.joursAvantReadmission < 30, "st18 : une réadmission dans les 30 jours");
+exiger(st18.admissionProgrammee.segments.some((segment) => segment.startsWith("PV1|1|I|URG^^^E2E|E|")), "st18 : PV1-4 programmé (ST-33)");
 
 /** ST-18 — taux de réadmission : un patient fictif sorti puis réadmis, reçu par ADT ; écran Réadmissions. */
 export const ST18 = { ...st18, tenant: texte(st18.tenant, "tenant"), admission: { evenement: "A01", segments: st18.messages.admission } as GabaritHl7,
-  sortie: { evenement: "A03", segments: st18.messages.sortie } as GabaritHl7 };
+  sortie: { evenement: "A03", segments: st18.messages.sortie } as GabaritHl7,
+  admissionProgrammee: { evenement: "A01", segments: st18.admissionProgrammee.segments } as GabaritHl7 };
 
 structureFixe(st19.installation, "installation");
 valeursAuGabarit(st19.patient.gabaritNam);

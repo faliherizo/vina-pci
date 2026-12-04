@@ -39,7 +39,7 @@ class CompleterSejourTest {
         assertThat(sejours.parNumero(locataire, hull, sejour.contexte().numero())).get().extracting(Sejour::clinique)
                 .isEqualTo(new ContexteClinique(Optional.of(new ContexteClinique.Medecin(new CodeSource("CLINIBASE", "M1"), "Dupont")),
                         Optional.of(new CodeSource("CLINIBASE", "MED")), Optional.empty(),
-                        Optional.of(new ContexteClinique.Diagnostic("A41.9", "Sepsis", "I10C"))));
+                        Optional.of(new ContexteClinique.Diagnostic("A41.9", "Sepsis", "I10C")), Optional.of(new CodeSource("CLINIBASE", "E"))));
     }
 
     @Test
@@ -54,6 +54,6 @@ class CompleterSejourTest {
     private CompleterSejourCommande commande(String visite) {
         return new CompleterSejourCommande(locataire, new CompletionVue(hull.valeur().toString(), visite, "CLINIBASE",
                 new CompletionVue.Clinique(Optional.of(new CompletionVue.Medecin("M1", "Dupont")), Optional.of("MED"), Optional.empty(),
-                        Optional.of(new CompletionVue.Diagnostic("A41.9", "Sepsis", "I10C")))));
+                        Optional.of(new CompletionVue.Diagnostic("A41.9", "Sepsis", "I10C")), Optional.of("E"))));
     }
 }

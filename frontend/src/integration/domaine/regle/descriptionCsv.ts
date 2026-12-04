@@ -1,8 +1,8 @@
 import type { ChampCsv, DescriptionCsv, EvenementHl7 } from "../modele/Integration";
 
-/** Champs d'un mouvement, dans l'ordre d'affichage ; les quatre premiers sont obligatoires. */
+/** Champs d'un mouvement, dans l'ordre d'affichage ; les quatre premiers sont obligatoires (type d'admission : ST-33, PV1-4). */
 export const CHAMPS_CSV: readonly ChampCsv[] = ["EVENEMENT", "MOMENT", "DOSSIER", "VISITE", "NAM", "NOM", "PRENOM", "NAISSANCE", "SEXE",
-  "UNITE", "CONTROLE"];
+  "UNITE", "TYPE_ADMISSION", "CONTROLE"];
 
 export const CHAMPS_CSV_REQUIS: readonly ChampCsv[] = ["EVENEMENT", "MOMENT", "DOSSIER", "VISITE"];
 

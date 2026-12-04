@@ -18,26 +18,56 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
-/** Contexte clinique d'un séjour (ST-16 a, règle 1). */
+/** Contexte clinique d'un séjour (ST-16 a, règle 1 ; ST-33, R-2 : type d'admission). */
 class ContexteCliniqueTest {
 
     private static final CodeSource MED = new CodeSource("CLINIBASE", "MED");
     private static final ContexteClinique.Medecin DUPONT = new ContexteClinique.Medecin(new CodeSource("CLINIBASE", "M1"), "Dupont");
+    private static final CodeSource ELECTIVE = new CodeSource("CLINIBASE", "E");
     private static final ContexteClinique.Diagnostic SEPSIS = new ContexteClinique.Diagnostic("A41.9", "Sepsis", "I10C");
 
     @Test
     void doitRemplacerLesValeursRecuesEtGarderLesAutres() {
         // Arrange
-        ContexteClinique connu = new ContexteClinique(Optional.of(DUPONT), Optional.of(MED), Optional.empty(), Optional.of(SEPSIS));
+        ContexteClinique connu = new ContexteClinique(Optional.of(DUPONT), Optional.of(MED), Optional.empty(), Optional.of(SEPSIS),
+                Optional.empty());
         ContexteClinique.Medecin martin = new ContexteClinique.Medecin(new CodeSource("CLINIBASE", "M2"), "Martin");
 
         // Act
         ContexteClinique complete = connu.completer(new ContexteClinique(Optional.of(martin), Optional.empty(),
-                Optional.of(new CodeSource("CLINIBASE", "ORTHO")), Optional.empty()));
+                Optional.of(new CodeSource("CLINIBASE", "ORTHO")), Optional.empty(), Optional.empty()));
 
         // Assert
         assertThat(complete).isEqualTo(new ContexteClinique(Optional.of(martin), Optional.of(MED),
-                Optional.of(new CodeSource("CLINIBASE", "ORTHO")), Optional.of(SEPSIS)));
+                Optional.of(new CodeSource("CLINIBASE", "ORTHO")), Optional.of(SEPSIS), Optional.empty()));
+    }
+
+    @Test
+    void doitRemplacerLeTypeDAdmissionParLaValeurRecue() {
+        // Arrange
+        ContexteClinique connu = ContexteClinique.VIDE.completer(new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.of(new CodeSource("CLINIBASE", "U"))));
+
+        // Act
+        ContexteClinique complete = connu.completer(new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.of(ELECTIVE)));
+
+        // Assert
+        assertThat(complete.typeAdmission()).contains(ELECTIVE);
+    }
+
+    @Test
+    void doitConserverLeTypeDAdmissionSansValeurRecue() {
+        // Arrange
+        ContexteClinique connu = new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.of(ELECTIVE));
+
+        // Act
+        ContexteClinique complete = connu.completer(new ContexteClinique(Optional.of(DUPONT), Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty()));
+
+        // Assert
+        assertThat(complete.typeAdmission()).contains(ELECTIVE);
     }
 
     @Test
@@ -46,7 +76,7 @@ class ContexteCliniqueTest {
         Sejour sejour = ParcoursFabrique.sejour(new LocataireId(UUID.randomUUID()), new InstallationRef(UUID.randomUUID()), "V-1");
 
         // Act
-        sejour.completerContexte(new ContexteClinique(Optional.empty(), Optional.of(MED), Optional.empty(), Optional.empty()));
+        sejour.completerContexte(new ContexteClinique(Optional.empty(), Optional.of(MED), Optional.empty(), Optional.empty(), Optional.empty()));
 
         // Assert
         assertThat(sejour.clinique().specialite()).contains(MED);
@@ -55,7 +85,8 @@ class ContexteCliniqueTest {
     @Test
     void doitTaireLeDiagnosticDansLesTraces() {
         // Act
-        String trace = new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(SEPSIS)) + " " + SEPSIS;
+        String trace = new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(SEPSIS), Optional.empty())
+                + " " + SEPSIS;
 
         // Assert
         assertThat(trace).doesNotContain("A41.9", "Sepsis");
@@ -63,10 +94,11 @@ class ContexteCliniqueTest {
 
     static Stream<ThrowingCallable> valeursIncompletes() {
         return Stream.of(() -> new CodeSource(null, "x"), () -> new CodeSource("s", null),
-                () -> new ContexteClinique(null, Optional.empty(), Optional.empty(), Optional.empty()),
-                () -> new ContexteClinique(Optional.empty(), null, Optional.empty(), Optional.empty()),
-                () -> new ContexteClinique(Optional.empty(), Optional.empty(), null, Optional.empty()),
-                () -> new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(), null),
+                () -> new ContexteClinique(null, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()),
+                () -> new ContexteClinique(Optional.empty(), null, Optional.empty(), Optional.empty(), Optional.empty()),
+                () -> new ContexteClinique(Optional.empty(), Optional.empty(), null, Optional.empty(), Optional.empty()),
+                () -> new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(), null, Optional.empty()),
+                () -> new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), null),
                 () -> new ContexteClinique.Medecin(null, ""), () -> new ContexteClinique.Medecin(MED, null),
                 () -> new ContexteClinique.Diagnostic(null, "", ""), () -> new ContexteClinique.Diagnostic("", null, ""),
                 () -> new ContexteClinique.Diagnostic("", "", null),

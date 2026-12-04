@@ -99,7 +99,7 @@ public interface SejourRepositoryContrat {
                 .get().usingRecursiveComparison().isEqualTo(sejour);
     }
 
-    /** ST-16 a : le contexte clinique complété est relu tel quel. */
+    /** ST-16 a, ST-33 : le contexte clinique complété, type d'admission compris, est relu tel quel. */
     @Test
     default void doitConserverLeContexteClinique() {
         // Arrange
@@ -107,7 +107,7 @@ public interface SejourRepositoryContrat {
         sejours().ajouter(sejour);
         ContexteClinique clinique = new ContexteClinique(Optional.of(new ContexteClinique.Medecin(new CodeSource("CLINIBASE", "M1"),
                 "Marie Tremblay")), Optional.of(new CodeSource("CLINIBASE", "MED")), Optional.of(new CodeSource("CLINIBASE", "ORTHO")),
-                Optional.of(new ContexteClinique.Diagnostic("A41.9", "Sepsis", "I10C")));
+                Optional.of(new ContexteClinique.Diagnostic("A41.9", "Sepsis", "I10C")), Optional.of(new CodeSource("CLINIBASE", "E")));
         sejour.completerContexte(clinique);
 
         // Act

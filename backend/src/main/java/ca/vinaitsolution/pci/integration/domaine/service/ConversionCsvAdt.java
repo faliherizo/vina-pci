@@ -38,6 +38,7 @@ public final class ConversionCsvAdt {
     private static final DateTimeFormatter JOUR = DateTimeFormatter.BASIC_ISO_DATE;
     private static final int CHAMPS_PV1 = 20;
     private static final int PV1_UNITE = 3;
+    private static final int PV1_TYPE_ADMISSION = 4;
     private static final int PV1_VISITE = 19;
 
     private ConversionCsvAdt() {
@@ -126,6 +127,7 @@ public final class ConversionCsvAdt {
         champs[0] = "PV1";
         champs[1] = "1";
         champs[PV1_UNITE] = ligne.valeur(ChampCsv.UNITE).orElse("");
+        champs[PV1_TYPE_ADMISSION] = ligne.valeur(ChampCsv.TYPE_ADMISSION).orElse("");
         champs[PV1_VISITE] = ligne.valeur(ChampCsv.VISITE).orElseThrow();
         return String.join("|", champs);
     }

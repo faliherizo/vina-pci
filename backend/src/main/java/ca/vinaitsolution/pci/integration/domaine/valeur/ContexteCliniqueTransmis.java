@@ -5,24 +5,26 @@ import java.util.Optional;
 
 /**
  * Contexte clinique d'une visite transmis par l'ADT (ST-16 a, hypothèses H-1 à H-4) : médecin traitant (PV1-7), spécialité (PV1-10),
- * raison d'admission (PV2-3), diagnostic d'admission (DG1). Codes du système source, jamais traduits ici. Le diagnostic, renseignement
- * de santé, n'apparaît dans aucune trace.
+ * raison d'admission (PV2-3), diagnostic d'admission (DG1), type d'admission (PV1-4, ST-33). Codes du système source, jamais traduits
+ * ici. Le diagnostic, renseignement de santé, n'apparaît dans aucune trace.
  */
 public record ContexteCliniqueTransmis(Optional<Medecin> medecinTraitant, Optional<String> specialite, Optional<String> raisonAdmission,
-                                       Optional<Diagnostic> diagnostic) {
+                                       Optional<Diagnostic> diagnostic, Optional<String> typeAdmission) {
 
     public static final ContexteCliniqueTransmis VIDE = new ContexteCliniqueTransmis(Optional.empty(), Optional.empty(), Optional.empty(),
-            Optional.empty());
+            Optional.empty(), Optional.empty());
 
     public ContexteCliniqueTransmis {
         Objects.requireNonNull(medecinTraitant, "medecinTraitant");
         Objects.requireNonNull(specialite, "specialite");
         Objects.requireNonNull(raisonAdmission, "raisonAdmission");
         Objects.requireNonNull(diagnostic, "diagnostic");
+        Objects.requireNonNull(typeAdmission, "typeAdmission");
     }
 
     public boolean estVide() {
-        return medecinTraitant.isEmpty() && specialite.isEmpty() && raisonAdmission.isEmpty() && diagnostic.isEmpty();
+        return medecinTraitant.isEmpty() && specialite.isEmpty() && raisonAdmission.isEmpty() && diagnostic.isEmpty()
+                && typeAdmission.isEmpty();
     }
 
     /** Médecin désigné par son code dans le système source, nom affichable éventuellement vide. */

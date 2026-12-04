@@ -11,6 +11,8 @@ import ca.vinaitsolution.pci.parcours.application.requete.CalculerReadmissionsRe
 import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.CalculerReadmissionsGestionnaire;
 import ca.vinaitsolution.pci.parcours.application.vue.ReadmissionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.ReadmissionsVue;
+import ca.vinaitsolution.pci.parcours.application.vue.TypeAdmissionVue;
+import ca.vinaitsolution.pci.patient.doublure.CataloguesPatientFixes;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -25,7 +27,10 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-/** Taux de réadmission (ST-18, règles 1 et 2) sur une lecture fixe : validation, portée, comptes et détail. */
+/**
+ * Taux de réadmission (ST-18, règles 1 et 2) sur une lecture fixe : validation, portée, comptes et détail ; types d'admission
+ * programmés selon la correspondance du tenant (ST-33, R-3 et R-5).
+ */
 class CalculerReadmissionsTest {
 
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
@@ -37,6 +42,10 @@ class CalculerReadmissionsTest {
     private long index = 2;
     private long readmissions = 1;
     private boolean estDansLaPortee = true;
+    private final CataloguesPatientFixes catalogues = new CataloguesPatientFixes();
+    private static final TypeAdmissionVue ELECTIVE = new TypeAdmissionVue("CLINIBASE", "E");
+    private static final TypeAdmissionVue URGENTE = new TypeAdmissionVue("CLINIBASE", "U");
+    private static final TypeAdmissionVue ELECTIVE_SICHELD = new TypeAdmissionVue("SICHELD", "E");
 
     private final MesureReadmissions lecture = new MesureReadmissions() {
         @Override
@@ -56,6 +65,11 @@ class CalculerReadmissionsTest {
             return new Page<>(List.of(new ReadmissionVue(UUID.randomUUID(), "V-1", LocalDateTime.parse("2026-11-05T10:00"), UUID.randomUUID(),
                     Optional.of(UUID.randomUUID()), Optional.of(AILLEURS), LocalDateTime.parse("2026-11-17T08:00"), 12)), 1, 20, 1);
         }
+
+        @Override
+        public List<TypeAdmissionVue> typesAdmission(LocataireId locataire) {
+            return List.of(ELECTIVE, URGENTE, ELECTIVE_SICHELD);
+        }
     };
 
     private final PorteeUtilisateur portee = permission -> estDansLaPortee ? Optional.empty() : Optional.of(Set.of(UUID.randomUUID()));
@@ -65,8 +79,35 @@ class CalculerReadmissionsTest {
     }
 
     private Optional<ReadmissionsVue> calculer(PorteeUtilisateur porteeUtilisee, LocalDate debut, LocalDate fin, Integer delai) {
-        return new CalculerReadmissionsGestionnaire(lecture, porteeUtilisee).traiter(new CalculerReadmissionsRequete(LOCATAIRE, INSTALLATION, debut, fin, delai,
+        return new CalculerReadmissionsGestionnaire(lecture, porteeUtilisee, catalogues, catalogues).traiter(new CalculerReadmissionsRequete(LOCATAIRE, INSTALLATION, debut, fin, delai,
                 new Pagination(1, 20)));
+    }
+
+    @Test
+    void doitExclureLesTypesDAdmissionQuiOntUneCorrespondanceProgrammee() {
+        // Arrange
+        UUID programmees = catalogues.catalogue("admission-programmee");
+        catalogues.correspondance(programmees, "CLINIBASE", "E", catalogues.valeur(programmees, "ELECTIVE", true));
+        catalogues.designer(CalculerReadmissionsGestionnaire.ROLE_ADMISSION_PROGRAMMEE, programmees);
+
+        // Act
+        calculer(DEBUT, DEBUT.plusDays(29), null);
+
+        // Assert
+        assertThat(demandes).singleElement().extracting(CriteresReadmission::programmees).isEqualTo(Set.of(ELECTIVE));
+    }
+
+    @Test
+    void doitNExclureAucuneAdmissionSansCatalogueDesigne() {
+        // Arrange
+        UUID programmees = catalogues.catalogue("admission-programmee");
+        catalogues.correspondance(programmees, "CLINIBASE", "E", catalogues.valeur(programmees, "ELECTIVE", true));
+
+        // Act
+        calculer(DEBUT, DEBUT.plusDays(29), null);
+
+        // Assert
+        assertThat(demandes).singleElement().extracting(CriteresReadmission::programmees).isEqualTo(Set.of());
     }
 
     @Test
