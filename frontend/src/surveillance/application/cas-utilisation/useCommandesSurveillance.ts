@@ -69,3 +69,9 @@ export function useDeciderCas(cas: Cas): UseMutationResult<void, Error, ChoixDec
   const gateway = useSurveillanceGateway();
   return useMutation({ mutationFn: (choix: ChoixDecision) => gateway.deciderCas(cas.id, cas.version, choix), onSuccess: useInvalidation("cas") });
 }
+
+/** Import du jeu de référence (ST-31) : définitions et état du jeu sont relus ensuite (même préfixe de cache). */
+export function useImporterJeuReference(): UseMutationResult<number, Error, void> {
+  const gateway = useSurveillanceGateway();
+  return useMutation({ mutationFn: () => gateway.importerJeuReference(), onSuccess: useInvalidation("definitions") });
+}

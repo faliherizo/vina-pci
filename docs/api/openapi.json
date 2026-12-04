@@ -3232,7 +3232,7 @@
     },
     "/api/v1/patients/{id}" : {
       "get" : {
-        "operationId" : "consulter_1",
+        "operationId" : "consulter_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5506,7 +5506,7 @@
     },
     "/api/v1/retention/archives/{id}" : {
       "get" : {
-        "operationId" : "consulter",
+        "operationId" : "consulter_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6184,6 +6184,42 @@
           }
         },
         "tags" : [ "simulation-controller" ]
+      }
+    },
+    "/api/v1/surveillance/jeu-reference" : {
+      "get" : {
+        "operationId" : "consulter",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JeuReferenceReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "jeu-reference-controller" ]
+      }
+    },
+    "/api/v1/surveillance/jeu-reference/import" : {
+      "post" : {
+        "operationId" : "importer",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportJeuReferenceReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "jeu-reference-controller" ]
       }
     },
     "/api/v1/surveillance/parametres" : {
@@ -7557,6 +7593,29 @@
           "numeroVersion" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "DefinitionReference" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "manquants" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -8970,6 +9029,15 @@
           }
         }
       },
+      "ImportJeuReferenceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "brouillons" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "IndicateurDemande" : {
         "type" : "object",
         "properties" : {
@@ -9091,6 +9159,20 @@
             "items" : {
               "$ref" : "#/components/schemas/TableReponse"
             }
+          }
+        }
+      },
+      "JeuReferenceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "definitions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DefinitionReference"
+            }
+          },
+          "revision" : {
+            "type" : "string"
           }
         }
       },

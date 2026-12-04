@@ -4,7 +4,7 @@ import type { SurveillanceGateway } from "../surveillance/application/port/Surve
 import type {
   AcquisitionCas,
   Cas, ChoixDecision, Critere, DecisionCas, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas,
-  ParametresSurveillance, SaisieCas, Simulation, Transition,
+  JeuReference, ParametresSurveillance, SaisieCas, Simulation, Transition,
 } from "../surveillance/domaine/modele/Surveillance";
 
 export const WORKFLOW_VIDE = { catalogueEtatsId: null, catalogueMotifsId: null, etatInitialId: null, transitions: [] };
@@ -28,6 +28,9 @@ export class SurveillanceMemoire implements SurveillanceGateway {
   decisions = new Map<string, DecisionCas[]>();
   installations: InstallationCas[] = [];
   seuil: number | null = null;
+  /** Jeu de référence livré (ST-31) ; `null` : aucun. */
+  jeuReference: JeuReference | null = null;
+  importations = 0;
   simulation: Simulation = { resultatsEvalues: 0, candidats: 0, estTronquee: false };
   private compteur = 0;
 
@@ -146,6 +149,21 @@ export class SurveillanceMemoire implements SurveillanceGateway {
         arriveeId: choix.etatId, motifId: choix.motifId, auteur: "moi", decideLe: "2026-11-11T15:00:00Z", numeroVersion: null }]);
       return { ...cas, etatId: choix.etatId, version: cas.version + 1 };
     });
+  }
+
+  lireJeuReference(): Promise<JeuReference | null> {
+    return Promise.resolve(this.jeuReference);
+  }
+
+  /** Comme l'API : les définitions nouvelles et modifiées deviennent à jour. */
+  importerJeuReference(): Promise<number> {
+    const jeu = this.jeuReference;
+    if (jeu === null) return Promise.reject(new ErreurApi(404, "surveillance.jeu-reference.absent", []));
+    const importables = jeu.definitions.filter((definition) => definition.etat === "NOUVELLE" || definition.etat === "MODIFIEE");
+    this.jeuReference = { ...jeu, definitions: jeu.definitions.map((definition) => importables.includes(definition)
+      ? { ...definition, etat: "A_JOUR" } : definition) };
+    this.importations += 1;
+    return Promise.resolve(importables.length);
   }
 
   listerInstallations(): Promise<readonly InstallationCas[]> {

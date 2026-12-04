@@ -117,6 +117,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/surveillance/definitions` | E1 | 500 ms | à mesurer (ST-03, fin de semaine) |
 | `POST /api/v1/surveillance/definitions/{id}/versions` | E1 | 500 ms | à mesurer (ST-03, fin de semaine) |
 | `POST /api/v1/surveillance/definitions/{id}/publication` | E1 | 500 ms | à mesurer (ST-03, fin de semaine) |
+| `GET /api/v1/surveillance/jeu-reference` | L2 | 300 ms | à mesurer (ST-31, fin de semaine) |
+| `POST /api/v1/surveillance/jeu-reference/import` | T1 | 2 s | à mesurer (ST-31 : une création et une rédaction par définition importée) |
 | `GET /api/v1/surveillance/definitions/{id}/versions/{numero}/simulation` | T1 | 5 s | à mesurer (ST-03, fin de semaine) — jusqu'à 10 000 résultats |
 | `GET /api/v1/surveillance/parametres` | L2 | 300 ms | à mesurer (ST-03, fin de semaine) |
 | `POST /api/v1/surveillance/parametres` | E1 | 500 ms | à mesurer (ST-03, fin de semaine) |

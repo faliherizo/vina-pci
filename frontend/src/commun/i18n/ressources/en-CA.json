@@ -528,7 +528,8 @@
       "locataire.arret.preavis-insuffisant": "Publish the notice at least 24 hours before the outage starts: move the start later.",
       "locataire.arret.deja-retire": "This notice is already withdrawn.",
       "locataire.arret.introuvable": "This outage notice no longer exists.",
-      "notification.avis.introuvable": "This notice does not exist or is not addressed to you."
+      "notification.avis.introuvable": "This notice does not exist or is not addressed to you.",
+      "surveillance.jeu-reference.absent": "No reference definition set is provided with this installation."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1346,6 +1347,32 @@
       "resume": "A case starting at least {{heures}} h after admission is healthcare-associated.",
       "modifier": "Change the threshold",
       "enregistrer": "Save the threshold"
+    },
+    "jeuReference": {
+      "titre": "Reference definition set (INSPQ)",
+      "explication": "Surveillance definitions maintained by the vendor according to INSPQ publications. Their codes are translated into your catalogues; the import drafts versions that you approve by publishing them.",
+      "aucun": "No reference definition set is provided with this installation.",
+      "revision": "Revision {{revision}}",
+      "tableau": "Reference set definitions and their status in your tenant",
+      "colonne": {
+        "definition": "Definition",
+        "manquants": "Codes not found in your catalogues"
+      },
+      "etat": {
+        "NOUVELLE": "New",
+        "MODIFIEE": "Changed",
+        "A_JOUR": "Up to date",
+        "A_COMPLETER": "To complete",
+        "BROUILLON_EN_COURS": "Draft in progress"
+      },
+      "importer_one": "Import {{count}} definition as a draft",
+      "importer_other": "Import {{count}} definitions as drafts",
+      "confirmation": {
+        "titre": "Import the reference set",
+        "explication_one": "{{count}} definition of revision {{revision}} will become a draft written by the vendor. It must still be approved by publishing it, with its effective date.",
+        "explication_other": "{{count}} definitions of revision {{revision}} will become drafts written by the vendor. They must still be approved by publishing them, with their effective date.",
+        "importer": "Confirm import"
+      }
     }
   },
   "alerte": {

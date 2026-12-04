@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { AcquisitionCas, Definition, DetailCas, InstallationCas, PageCas, ParametresSurveillance } from "../../domaine/modele/Surveillance";
+import type { AcquisitionCas, Definition, JeuReference, DetailCas, InstallationCas, PageCas, ParametresSurveillance } from "../../domaine/modele/Surveillance";
 import { clesSurveillance } from "../cle/clesSurveillance";
 import { useSurveillanceGateway } from "./useSurveillanceGateway";
 
@@ -39,4 +39,10 @@ export function useInstallationsCas(): UseQueryResult<readonly InstallationCas[]
   const gateway = useSurveillanceGateway();
   const session = useSession();
   return useQuery({ queryKey: clesSurveillance.installations(session.locataire()), queryFn: () => gateway.listerInstallations() });
+}
+
+export function useJeuReference(): UseQueryResult<JeuReference | null> {
+  const gateway = useSurveillanceGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesSurveillance.jeuReference(session.locataire()), queryFn: () => gateway.lireJeuReference() });
 }

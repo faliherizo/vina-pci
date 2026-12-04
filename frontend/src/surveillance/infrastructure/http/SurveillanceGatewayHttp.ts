@@ -1,8 +1,9 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { SurveillanceGateway } from "../../application/port/SurveillanceGateway";
 import type {
   AcquisitionCas, ChoixDecision, Critere, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas, ParametresSurveillance,
-  SaisieCas, Simulation, Transition,
+  JeuReference, SaisieCas, Simulation, Transition,
 } from "../../domaine/modele/Surveillance";
 import type {
   DefinitionDto, DetailCasDto, IdentifiantCreeDto, InstallationDto, NumeroVersionDto, PageCasDto, ParametresSurveillanceDto,
@@ -92,6 +93,20 @@ export class SurveillanceGatewayHttp implements SurveillanceGateway {
 
   async deciderCas(id: string, version: number, choix: ChoixDecision): Promise<void> {
     await this.http.envoyer<unknown>(`${CAS}/${encodeURIComponent(id)}/decisions`, versDemandeDecision(version, choix));
+  }
+
+  /** Le jeu est un document de l'éditeur : son absence (404) n'est pas une erreur pour l'écran. */
+  async lireJeuReference(): Promise<JeuReference | null> {
+    try {
+      return await this.http.lire<JeuReference>(`${SURVEILLANCE}/jeu-reference`);
+    } catch (erreur) {
+      if (erreur instanceof ErreurApi && erreur.statut === 404) return null;
+      throw erreur;
+    }
+  }
+
+  async importerJeuReference(): Promise<number> {
+    return (await this.http.envoyer<{ readonly brouillons: number }>(`${SURVEILLANCE}/jeu-reference/import`, {})).brouillons;
   }
 
   async listerInstallations(): Promise<readonly InstallationCas[]> {

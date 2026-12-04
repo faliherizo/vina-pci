@@ -1,6 +1,6 @@
 import type {
   AcquisitionCas, ChoixDecision, Critere, Definition, DetailCas, InstallationCas, NouvelleDefinition, PageCas, ParametresSurveillance, SaisieCas,
-  Simulation, Transition,
+  JeuReference, Simulation, Transition,
 } from "../../domaine/modele/Surveillance";
 
 /** Définitions versionnées et paramètres du tenant (ST-03, UI-37) ; cas, décisions et workflow (ST-02, UI-38). */
@@ -26,4 +26,8 @@ export interface SurveillanceGateway {
   deciderCas(id: string, version: number, choix: ChoixDecision): Promise<void>;
   /** Installations actives du tenant, proposées à la déclaration. */
   listerInstallations(): Promise<readonly InstallationCas[]>;
+  /** Jeu de référence comparé au tenant (ST-31) ; `null` si l'installation n'en livre aucun. */
+  lireJeuReference(): Promise<JeuReference | null>;
+  /** Importe en brouillons de l'éditeur les définitions nouvelles et modifiées ; rend le nombre de brouillons. */
+  importerJeuReference(): Promise<number>;
 }

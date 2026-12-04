@@ -140,3 +140,25 @@ export interface InstallationCas {
   readonly code: string;
   readonly nom: string;
 }
+
+/** État d'une définition du jeu de référence au regard du tenant (ST-31). */
+export type EtatReference = "NOUVELLE" | "MODIFIEE" | "A_JOUR" | "A_COMPLETER" | "BROUILLON_EN_COURS";
+
+export interface DefinitionReference {
+  readonly code: string;
+  readonly libelles: Readonly<Record<string, string>>;
+  readonly etat: EtatReference;
+  /** Codes introuvables dans les catalogues du tenant (ex. « ORGANISME:ERV »). */
+  readonly manquants: readonly string[];
+}
+
+/** Jeu de définitions de référence maintenu par l'éditeur (INSPQ), comparé aux définitions du tenant. */
+export interface JeuReference {
+  readonly revision: string;
+  readonly definitions: readonly DefinitionReference[];
+}
+
+/** Définitions que l'import transformera en brouillons : nouvelles ou modifiées. */
+export function nombreImportables(jeu: JeuReference): number {
+  return jeu.definitions.filter((definition) => definition.etat === "NOUVELLE" || definition.etat === "MODIFIEE").length;
+}

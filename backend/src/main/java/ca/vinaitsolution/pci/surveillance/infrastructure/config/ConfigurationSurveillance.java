@@ -10,6 +10,11 @@ import ca.vinaitsolution.pci.laboratoire.application.port.HistoriqueResultats;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ComparaisonJeuReferenceGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ImporterJeuReferenceGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.TraductionJeuReferenceGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.port.JeuDefinitionsReference;
+import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.ConsulterJeuReferenceGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ContexteCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ControleSaisieCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.CorrigerCasGestionnaire;
@@ -69,6 +74,29 @@ public class ConfigurationSurveillance {
     @Bean
     RedigerVersionGestionnaire redigerVersionGestionnaire(DefinitionRepository definitions, FabriqueCriteresGestionnaire fabrique) {
         return new RedigerVersionGestionnaire(definitions, fabrique);
+    }
+
+    @Bean
+    TraductionJeuReferenceGestionnaire traductionJeuReferenceGestionnaire(ValeursCatalogue catalogues,
+            CataloguesLaboratoire laboratoire, RepertoireExpositions expositions, ParametresSurveillanceRepository parametres) {
+        return new TraductionJeuReferenceGestionnaire(catalogues, laboratoire, expositions, parametres);
+    }
+
+    @Bean
+    ComparaisonJeuReferenceGestionnaire comparaisonJeuReferenceGestionnaire(JeuDefinitionsReference jeu,
+            TraductionJeuReferenceGestionnaire traduction, SurveillanceLecture lecture) {
+        return new ComparaisonJeuReferenceGestionnaire(jeu, traduction, lecture);
+    }
+
+    @Bean
+    ConsulterJeuReferenceGestionnaire consulterJeuReferenceGestionnaire(ComparaisonJeuReferenceGestionnaire comparaison) {
+        return new ConsulterJeuReferenceGestionnaire(comparaison);
+    }
+
+    @Bean
+    ImporterJeuReferenceGestionnaire importerJeuReferenceGestionnaire(ComparaisonJeuReferenceGestionnaire comparaison,
+            CreerDefinitionGestionnaire creation, RedigerVersionGestionnaire redaction) {
+        return new ImporterJeuReferenceGestionnaire(comparaison, creation, redaction);
     }
 
     @Bean
