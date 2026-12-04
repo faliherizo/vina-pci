@@ -1,0 +1,18 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "operateur": {
+    "sujet": "operatrice-arrets-e2e",
+    "permissions": ["plateforme.locataires.lire", "plateforme.arrets.lire", "plateforme.arrets.administrer"]
+  },
+  "avis": {
+    "gabaritMessage": "Arrêt planifié E2E ######",
+    "messageEn": "Planned outage E2E",
+    "dureeHeures": 2
+  },
+  "delais": { "annonceJours": 2, "retraitJours": 400, "preavisInsuffisant": "2020-01-01T02:00" },
+  "attendus": {
+    "bandeau": "Arrêt planifié de la plateforme",
+    "preavis": "Publiez l'avis au moins 24 heures avant le début de l'arrêt : reportez le début.",
+    "retire": "Retiré"
+  }
+}

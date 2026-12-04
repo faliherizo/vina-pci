@@ -230,6 +230,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/plateforme/prefactures/{id}/validation` | E1 | 500 ms | à mesurer (MT-10 c) |
 | `POST /api/v1/plateforme/prefactures/calcul` | Traitement | 30 s pour 200 tenants | à mesurer (MT-10 c : une lecture d'accès, d'offre et de licences par tenant) |
 | `GET /api/v1/plateforme/prefactures/export` | Export | 5 s | à mesurer (MT-10 c) |
+| `GET /api/v1/plateforme/arrets` | L2 | 300 ms | à mesurer (ST-41, fin de semaine) |
+| `POST /api/v1/plateforme/arrets` · `POST /api/v1/plateforme/arrets/{id}/retrait` | E1 | 500 ms | à mesurer (ST-41, fin de semaine) |
+| `GET /api/v1/arrets-planifies` | L1 | 150 ms | à mesurer (ST-41 : lu par chaque écran d'une session de tenant, fin de semaine) |
 | `GET /api/v1/integration/lots` | L1 | 150 ms | à mesurer (ST-10, fin de semaine) |
 | `POST /api/v1/integration/connecteurs/{code}/lots` | Traitement | 5 000 messages en 10 min | à mesurer avec les volumes de Q-05 (ST-10, ADR 0023) |
 | `GET /api/v1/developpement/profils` | L1 | 150 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |

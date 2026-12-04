@@ -2,6 +2,7 @@ import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/r
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { ContenuOffre, FournisseurIdentiteTenant, ContenuTaxe, FormatPrefactures, NouveauLocataire, NouvelleOffre, NouvelleTaxe, TarifSaisi }
   from "../../domaine/modele/Locataire";
+import type { NouvelAvisArret } from "../../domaine/modele/ArretPlanifie";
 import { clesPlateforme } from "../cle/clesPlateforme";
 import { usePlateformeGateway } from "./usePlateformeGateway";
 
@@ -107,4 +108,16 @@ export function useDefinirFournisseurIdentite(id: string): UseMutationResult<voi
   const relire = useRelecture();
   return useMutation({ mutationFn: (fournisseur: FournisseurIdentiteTenant) => gateway.definirFournisseurIdentite(id, fournisseur),
     onSuccess: relire });
+}
+
+export function usePublierAvisArret(): UseMutationResult<string, Error, NouvelAvisArret> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (nouvel: NouvelAvisArret) => gateway.publierAvisArret(nouvel), onSuccess: relire });
+}
+
+export function useRetirerAvisArret(): UseMutationResult<void, Error, string> {
+  const gateway = usePlateformeGateway();
+  const relire = useRelecture();
+  return useMutation({ mutationFn: (id: string) => gateway.retirerAvisArret(id), onSuccess: relire });
 }

@@ -510,6 +510,13 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-77 Fin de session (section de `/administration/acces`, `identite.administrer`) : délai d'inactivité du tenant en minutes (5 à 480), enregistrement confirmé, refus expliqué sur le champ | `svg/UI-77_fin_de_session.svg` | B.8.3 | `SectionSession` |
+
+## Écrans UI-78 et UI-79 — arrêts planifiés (ST-41, 4 décembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-78 Arrêts planifiés (`/plateforme/arrets`, `plateforme.arrets.*`) : avis paginés (début, fin, message, tenants visés, état écrit « À venir », « En cours », « Terminé », « Retiré ») ; modale `<dialog>` de publication (début et fin, message français et anglais, tous les tenants ou tenants désignés) ; refus du préavis de moins de 24 heures expliqué ; retrait confirmé, l'action nommant l'arrêt | `svg/UI-78_arrets_planifies.svg` | X-7.6, B.13 | `PageArrets`, `TableauAvisArret`, `ModaleAvisArret`, `CiblesAvisArret`, `ModaleConfirmation` |
+| UI-79 Bandeau d'arrêt (gabarit de chaque écran d'un tenant visé) : période et message dans la langue de l'interface, région nommée, dans le flux sous l'en-tête | `svg/UI-79_bandeau_arret.svg` | X-7.6, B.13 | `BandeauArret` |
 ## Écran UI-76 — données de référence administrables (MT-04 bis, 24 novembre 2026)
 
 | Écran | Fichier | Exigences | Composants |

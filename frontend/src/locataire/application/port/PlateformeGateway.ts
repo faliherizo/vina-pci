@@ -1,4 +1,5 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
+import type { NouvelAvisArret, PageAvisArret } from "../../domaine/modele/ArretPlanifie";
 import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
   NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../../domaine/modele/Locataire";
 
@@ -40,4 +41,9 @@ export interface PlateformeGateway {
   calculerPrefactures(periode: string): Promise<number>;
   validerPrefacture(id: string): Promise<void>;
   exporterPrefactures(periode: string, format: FormatPrefactures): Promise<FichierTelecharge>;
+  /** Avis d'arrêt planifié de la plateforme, du plus récent début au plus ancien (ST-41). */
+  avisArret(page: number): Promise<PageAvisArret>;
+  /** Rend l'identifiant de l'avis publié. */
+  publierAvisArret(nouvel: NouvelAvisArret): Promise<string>;
+  retirerAvisArret(id: string): Promise<void>;
 }

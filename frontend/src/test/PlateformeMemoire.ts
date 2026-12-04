@@ -3,6 +3,7 @@ import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelechar
 import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
   NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../locataire/domaine/modele/Locataire";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
+import type { AvisArret, NouvelAvisArret, PageAvisArret } from "../locataire/domaine/modele/ArretPlanifie";
 
 const refus = (champ: string, code: string) => new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]);
 const regle = (code: string) => new ErreurApi(422, code, []);
@@ -36,6 +37,8 @@ export class PlateformeMemoire implements PlateformeGateway {
   taxesPlateforme: Taxe[] = [];
   prefacturesPlateforme: Prefacture[] = [];
   exports: string[] = [];
+  /** Avis d'arrêt planifié (ST-41). */
+  avisArretPlateforme: AvisArret[] = [];
 
   lister(page: number): Promise<PageLocataires> {
     if (this.estRefuse) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
@@ -232,6 +235,30 @@ export class PlateformeMemoire implements PlateformeGateway {
   exporterPrefactures(periode: string, format: FormatPrefactures): Promise<FichierTelecharge> {
     this.exports.push(`${periode}.${format}`);
     return Promise.resolve({ nom: `prefactures-${periode}.${format}`, contenu: new Blob(["export"]) });
+  }
+
+  avisArret(page: number): Promise<PageAvisArret> {
+    const tries = [...this.avisArretPlateforme].sort((a, b) => b.debut.localeCompare(a.debut));
+    return Promise.resolve({ elements: tries.slice((page - 1) * 20, page * 20), page, totalPages: Math.ceil(tries.length / 20),
+      total: tries.length });
+  }
+
+  /** Mêmes refus que l'API : date, cible, puis préavis de 24 h à l'heure réelle (ST-41). */
+  publierAvisArret(nouvel: NouvelAvisArret): Promise<string> {
+    if (nouvel.debut === null) return Promise.reject(refus("debut", "locataire.arret.date-obligatoire"));
+    if (!nouvel.tousLesLocataires && nouvel.locataires.length === 0) return Promise.reject(refus("locataires", "locataire.arret.cible-vide"));
+    if (Date.parse(nouvel.debut) < Date.now() + 24 * 3600 * 1000) return Promise.reject(regle("locataire.arret.preavis-insuffisant"));
+    const id = `a-${String(this.avisArretPlateforme.length + 1)}`;
+    this.avisArretPlateforme.push({ id, debut: nouvel.debut, fin: nouvel.fin ?? nouvel.debut, messageFr: nouvel.messageFr,
+      messageEn: nouvel.messageEn, tousLesLocataires: nouvel.tousLesLocataires, locataires: nouvel.locataires,
+      publieLe: new Date().toISOString(), retireLe: null });
+    return Promise.resolve(id);
+  }
+
+  retirerAvisArret(id: string): Promise<void> {
+    if (this.avisArretPlateforme.some((avis) => avis.id === id && avis.retireLe !== null)) return Promise.reject(conflit("locataire.arret.deja-retire"));
+    this.avisArretPlateforme = this.avisArretPlateforme.map((avis) => (avis.id === id ? { ...avis, retireLe: new Date().toISOString() } : avis));
+    return Promise.resolve();
   }
 }
 

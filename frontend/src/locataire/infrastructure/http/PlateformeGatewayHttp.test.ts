@@ -140,5 +140,24 @@ describe("PlateformeGatewayHttp", () => {
     expect(calculees).toBe(3);
     expect(fichier.nom).toBe("export?periode=2026-11&format=csv");
   });
-});
 
+  it("lit les avis d'arrêt, publie un avis et en retire un (ST-41)", async () => {
+    // Arrange
+    const avis = { debut: "2099-12-10T07:00:00.000Z", fin: "2099-12-10T09:00:00.000Z", messageFr: "Arrêt", messageEn: "Outage",
+      tousLesLocataires: true, locataires: [] };
+    const http = new ClientHttpFactice({
+      ["/api/v1/plateforme/arrets?page=2&taille=20"]: () => ({ elements: [], page: 2, totalPages: 1, total: 0 }),
+      ["/api/v1/plateforme/arrets"]: () => ({ id: "a-1" }),
+      ["/api/v1/plateforme/arrets/a%2F1/retrait"]: () => undefined,
+    });
+    const plateforme = new PlateformeGatewayHttp(http);
+
+    // Act
+    const [page, id] = await Promise.all([plateforme.avisArret(2), plateforme.publierAvisArret(avis), plateforme.retirerAvisArret("a/1")]);
+
+    // Assert
+    expect(page.page).toBe(2);
+    expect(id).toBe("a-1");
+    expect(http.appels.map((appel) => appel.corps)).toEqual([undefined, avis, {}]);
+  });
+});

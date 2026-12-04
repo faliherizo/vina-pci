@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1108" y="8" width="140" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1150" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<rect x="0" y="60" width="256" height="840" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">SURVEILLANCE</text>
+<rect x="12" y="114" width="232" height="30" rx="6" fill="#24476e"/>
+<text x="28" y="134" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Tableau de bord</text>
+<rect x="288" y="76" width="1120" height="72" rx="6" fill="#f4f6fa" stroke="#24476e" stroke-width="2"/>
+<text x="304" y="104" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Interruption du service du 2026-12-13 02:00 au 2026-12-13 04:00</text>
+<text x="304" y="130" fill="#1f2d3d" font-size="14" font-family="Arial">Mise à niveau de la base de données : la saisie et les rapports seront indisponibles.</text>
+<text x="1080" y="96" fill="#3d4f63" font-size="11" font-family="Arial">section aria-label « Arrêt planifié de la plateforme »</text>
+<text x="288" y="176" fill="#3d4f63" font-size="13" font-family="Arial">Accueil</text>
+<text x="288" y="212" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Tableau de bord</text>
+<rect x="288" y="236" width="540" height="200" rx="8" fill="#ffffff" stroke="#d3dbe5"/>
+<rect x="852" y="236" width="556" height="200" rx="8" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="288" y="476" fill="#3d4f63" font-size="12" font-family="Arial">Le bandeau est dans le flux, sous l'en-tête et au-dessus du contenu : il ne recouvre rien, à toute largeur (390 à 1680 px).</text>
+<text x="288" y="496" fill="#3d4f63" font-size="12" font-family="Arial">Visible de la publication à la fin de l'arrêt, sur chaque écran du tenant visé ; message dans la langue de l'interface.</text>
+</svg>

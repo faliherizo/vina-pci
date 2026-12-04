@@ -63,6 +63,8 @@ import { PageSecurite } from "../../incident/ui/page/PageSecurite";
 import { PageLocataire } from "../../locataire/ui/page/PageLocataire";
 import { PageLocataires } from "../../locataire/ui/page/PageLocataires";
 import { PageFacturation } from "../../locataire/ui/page/PageFacturation";
+import { PageArrets } from "../../locataire/ui/page/PageArrets";
+import { BandeauArret } from "../../locataire/ui/composant/BandeauArret";
 import { PageOffres } from "../../locataire/ui/page/PageOffres";
 import { PageErreurInattendue } from "../../commun/ui/page/PageErreurInattendue";
 import { PagePreuves } from "../../audit/ui/page/PagePreuves";
@@ -79,7 +81,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
-    { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
+    { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" },
+    { chemin: "/plateforme/arrets", libelle: "arrets", permission: "plateforme.arrets.lire" }] },
   { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas", permission: "surveillance.lire" }, { chemin: "/administration/surveillance", libelle: "surveillance", permission: "surveillance.lire" },
     { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" },
@@ -189,6 +192,7 @@ function Gabarit() {
         <BoutonDeconnexion />
       </header>
       <RenouvellementSession />
+      <BandeauArret />
       <div className={menu.estOuvert ? "cadre" : "cadre cadre-replie"}>
         {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={groupesPermis(permissions, estPlateforme)} onNaviguer={menu.apresNavigation} />}
         <div className="contenu" id="contenu" tabIndex={-1}>
@@ -288,6 +292,7 @@ export const routes: RouteObject[] = [
       { path: "/plateforme/locataires/:id", element: <PageLocataire />, handle: reperes("plateforme", "locataires", "locataire") },
       { path: "/plateforme/offres", element: <PageOffres />, handle: reperes("plateforme", "offres") },
       { path: "/plateforme/facturation", element: <PageFacturation />, handle: reperes("plateforme", "facturation") },
+      { path: "/plateforme/arrets", element: <PageArrets />, handle: reperes("plateforme", "arrets") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },

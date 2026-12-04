@@ -75,7 +75,8 @@
     "readmissions": "Réadmissions",
     "rapportEvenements": "Rapport des événements",
     "rapportMortalite": "Rapport de mortalité",
-    "alertesComplication": "Alertes de complication"
+    "alertesComplication": "Alertes de complication",
+    "arrets": "Arrêts planifiés"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -513,7 +514,16 @@
       "identite.externe.absente": "Connectez-vous avec le compte de votre organisation pour utiliser une invitation",
       "identite.invitation.invalide": "Invitation invalide, déjà utilisée ou expirée : demandez-en une nouvelle",
       "identite.attribution.auto-attribution": "Vous ne pouvez pas vous attribuer un rôle : demandez à une autre personne qui administre les accès",
-      "identite.session.inactivite-invalide": "Saisissez un délai d'inactivité de 5 à 480 minutes"
+      "identite.session.inactivite-invalide": "Saisissez un délai d'inactivité de 5 à 480 minutes",
+      "locataire.arret.date-obligatoire": "Saisissez le début et la fin de l'arrêt.",
+      "locataire.arret.fin-avant-debut": "Saisissez une fin postérieure au début de l'arrêt.",
+      "locataire.arret.message-invalide": "Saisissez un message de 1 à 500 caractères.",
+      "locataire.arret.cible-vide": "Choisissez tous les tenants ou cochez au moins un tenant.",
+      "locataire.arret.trop-de-locataires": "Cochez au plus 100 tenants, ou visez tous les tenants.",
+      "locataire.arret.locataire-inconnu": "Un tenant coché n'est plus inscrit : rechargez la liste.",
+      "locataire.arret.preavis-insuffisant": "Publiez l'avis au moins 24 heures avant le début de l'arrêt : reportez le début.",
+      "locataire.arret.deja-retire": "Cet avis est déjà retiré.",
+      "locataire.arret.introuvable": "Cet avis d'arrêt n'existe plus."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2312,6 +2322,45 @@
       "liste": "Page Connexion",
       "visible": "Proposée dans la liste",
       "masquee": "Lien direct seulement"
+    },
+    "arrets": {
+      "titre": "Arrêts planifiés",
+      "explication": "Annoncez aux utilisateurs des tenants un arrêt planifié de la plateforme. L'avis s'affiche en bandeau sur chaque écran des tenants visés dès sa publication et jusqu'à la fin de l'arrêt.",
+      "publier": "Publier un avis d'arrêt",
+      "publierAvis": "Publier l'avis",
+      "rappel": "Publiez l'avis au moins 24 heures avant le début de l'arrêt. Les arrêts planifiés ont lieu hors de la plage de 8 h à 17 h.",
+      "debut": "Début de l'arrêt",
+      "fin": "Fin de l'arrêt",
+      "aideDate": "Date et heure locales de votre poste.",
+      "messageFr": "Message en français",
+      "messageEn": "Message en anglais",
+      "aideMessage": "Au plus 500 caractères : nature de l'arrêt et services touchés.",
+      "cibles": "Tenants visés",
+      "tous": "Tous les tenants",
+      "designes": "Tenants désignés",
+      "nombreTenants_one": "{{count}} tenant",
+      "nombreTenants_other": "{{count}} tenants",
+      "aucun": "Aucun avis d'arrêt publié.",
+      "tableau": "Avis d'arrêt planifié",
+      "colonne": {
+        "debut": "Début",
+        "fin": "Fin",
+        "message": "Message",
+        "cibles": "Tenants visés",
+        "statut": "État",
+        "actions": "Actions"
+      },
+      "statut": {
+        "A_VENIR": "À venir",
+        "EN_COURS": "En cours",
+        "TERMINE": "Terminé",
+        "RETIRE": "Retiré"
+      },
+      "retirer": "Retirer",
+      "retirerNomme": "Retirer l'avis de l'arrêt du {{debut}}",
+      "retirerTitre": "Retirer l'avis d'arrêt",
+      "retirerMessage": "L'avis de l'arrêt du {{debut}} disparaîtra aussitôt du bandeau des tenants visés.",
+      "retirerAction": "Retirer l'avis"
     }
   },
   "incident": {
@@ -3069,6 +3118,18 @@
         "Seul un formulaire publié peut être désigné ; la nouvelle désignation remplace la précédente.",
         "Le courriel ne contient aucun renseignement de santé."
       ]
+    },
+    "arrets": {
+      "titre": "Arrêts planifiés",
+      "objet": "Annoncer un arrêt planifié de la plateforme aux utilisateurs des tenants, par un bandeau affiché au moins 24 heures avant.",
+      "etapes": [
+        "Publiez l'avis : période, message en français et en anglais, tenants visés.",
+        "Retirez l'avis s'il ne s'applique plus ; corrigez-le en le retirant puis en publiant un nouvel avis."
+      ],
+      "notions": [
+        "Préavis : un avis est publié au moins 24 heures avant le début de l'arrêt.",
+        "Bandeau : message affiché sur chaque écran des tenants visés jusqu'à la fin de l'arrêt."
+      ]
     }
   },
   "mortalite": {
@@ -3130,6 +3191,12 @@
       "diagnostic": "{{programme}} — début le {{debut}}",
       "nosocomial": "nosocomial",
       "voirFiche": "Voir la fiche — décès du {{date}}"
+    }
+  },
+  "arrets": {
+    "bandeau": {
+      "libelle": "Arrêt planifié de la plateforme",
+      "periode": "Interruption du service du {{debut}} au {{fin}}"
     }
   }
 }
