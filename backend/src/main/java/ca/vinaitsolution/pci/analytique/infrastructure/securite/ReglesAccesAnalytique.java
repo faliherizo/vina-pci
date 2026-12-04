@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * Matrice route × permission du module analytique (ST-08) : consulter et exporter (lire), administrer les indicateurs ;
  * l'export nominatif est décidé par le gestionnaire selon {@code analytique.exporter-nominatif} (sinon dé-identifié, CA-2) ; taux ventilés
- * et calendrier financier (ST-16 b), l'axe médecin exigeant {@code analytique.ventiler-medecin}.
+ * et calendrier financier (ST-16 b), l'axe médecin exigeant {@code analytique.ventiler-medecin} ; comparaison de courbes (ST-35) en lecture.
  */
 @Component
 public class ReglesAccesAnalytique implements ReglesAcces {
@@ -49,7 +49,7 @@ public class ReglesAccesAnalytique implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(VENTILATION_PAR_MEDECIN).hasAllAuthorities(LIRE, VENTILER_MEDECIN)
                 .requestMatchers(HttpMethod.GET, RACINE + "/indicateurs", RACINE + "/indicateurs/*/resultat",
-                        RACINE + "/indicateurs/*/resultat/export", RACINE + "/courbe", RACINE + "/parametres", VENTILATION,
+                        RACINE + "/indicateurs/*/resultat/export", RACINE + "/courbe", RACINE + "/courbe/comparaison", RACINE + "/parametres", VENTILATION,
                         VENTILATION_PAR_PERIODE, EXERCICES)
                 .hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.GET, EXERCICES + "/generation").hasAuthority(ADMINISTRER)

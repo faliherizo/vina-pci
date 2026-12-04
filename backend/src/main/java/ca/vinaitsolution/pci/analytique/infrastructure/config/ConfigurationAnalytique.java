@@ -20,6 +20,7 @@ import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.Attrib
 import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
 import ca.vinaitsolution.pci.laboratoire.application.port.HistoriqueResultats;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerCourbeGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ComparerCourbesGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ExporterResultatGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.LireParametresAnalytiqueGestionnaire;
@@ -127,6 +128,11 @@ public class ConfigurationAnalytique {
     @Bean
     CalculerCourbeGestionnaire calculerCourbeGestionnaire(StatistiquesCas statistiques, PorteeAnalytiqueGestionnaire portee) {
         return new CalculerCourbeGestionnaire(statistiques, portee);
+    }
+
+    @Bean
+    ComparerCourbesGestionnaire comparerCourbesGestionnaire(StatistiquesCas statistiques, PorteeAnalytiqueGestionnaire portee) {
+        return new ComparerCourbesGestionnaire(statistiques, portee);
     }
 
     @Bean

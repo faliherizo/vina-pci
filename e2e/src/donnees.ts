@@ -53,6 +53,7 @@ import ef025 from "../donnees/ef025-recherche-identifiant.json" with { type: "js
 import ef017 from "../donnees/ef017-portee-installation.json" with { type: "json" };
 import a51 from "../donnees/a51-surveillance-programmes.json" with { type: "json" };
 import a74 from "../donnees/a74-comparaison-courbes.json" with { type: "json" };
+import st35 from "../donnees/st35-comparaison-courbes.json" with { type: "json" };
 import a15 from "../donnees/a15-ventilation-specialite.json" with { type: "json" };
 import a410 from "../donnees/a410-sejours-duree.json" with { type: "json" };
 import a77 from "../donnees/a77-nouvel-agent.json" with { type: "json" };
@@ -673,6 +674,14 @@ exiger(a74.cas.premierJour.programme !== a74.cas.premierJour.compare, "A.7.4 : d
 
 /** A.7.3 / A.7.4 — deux courbes comparées pas par pas. */
 export const A74 = { ...a74, tenant: texte(a74.tenant, "tenant"), patient: a74.patient as PatientGabarit };
+
+exiger(st35.installations.length === 2, "ST-35 : deux installations comparées");
+exiger(st35.cas.jour.premiere !== st35.cas.jour.seconde, "ST-35 : des comptes qui distinguent les deux installations");
+exiger(st35.cas.jour.premiere !== st35.cas.anneePrecedente.premiere, "ST-35 : des comptes qui distinguent les deux années");
+valeursAuGabarit(st35.patient.identifiants[0]?.gabaritValeur ?? "");
+
+/** ST-35 — courbe superposée à l'année précédente, une courbe par installation sur la même période (réponse C-67). */
+export const ST35 = { ...st35, tenant: texte(st35.tenant, "tenant"), patient: st35.patient as PatientGabarit };
 
 valeursAuGabarit(a15.indicateur.gabaritCode);
 

@@ -1,4 +1,4 @@
-import type { DemandeCourbe, DemandeResultat, DemandeVentilation } from "../../domaine/modele/Analytique";
+import type { DemandeComparaisonCourbes, DemandeCourbe, DemandeResultat, DemandeVentilation } from "../../domaine/modele/Analytique";
 
 /** Clés de cache, toujours préfixées du tenant. */
 export const clesAnalytique = {
@@ -8,6 +8,8 @@ export const clesAnalytique = {
     ["analytique", locataire, "resultat", demande.indicateurId, demande.installationId, demande.debut, demande.fin] as const,
   courbe: (locataire: string, demande: DemandeCourbe) =>
     ["analytique", locataire, "courbe", demande.programmeId, demande.installationId, demande.debut, demande.fin, demande.granularite] as const,
+  comparaison: (locataire: string, demande: DemandeComparaisonCourbes | null) => ["analytique", locataire, "comparaison", demande?.programmeId,
+    demande?.mode, demande?.installations.join(","), demande?.debut, demande?.fin, demande?.granularite] as const,
   ventilation: (locataire: string, demande: DemandeVentilation) => ["analytique", locataire, "ventilation", demande.indicateurId,
     demande.installationId, demande.debut, demande.fin, demande.axe, demande.exerciceId] as const,
   ventilationParPeriode: (locataire: string, demande: DemandeVentilation | null) => ["analytique", locataire, "ventilation-periodes",

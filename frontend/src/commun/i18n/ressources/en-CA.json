@@ -529,7 +529,10 @@
       "locataire.arret.deja-retire": "This notice is already withdrawn.",
       "locataire.arret.introuvable": "This outage notice no longer exists.",
       "notification.avis.introuvable": "This notice does not exist or is not addressed to you.",
-      "surveillance.jeu-reference.absent": "No reference definition set is provided with this installation."
+      "surveillance.jeu-reference.absent": "No reference definition set is provided with this installation.",
+      "analytique.comparaison.mode-inconnu": "Choose \"previous year\" or \"several facilities\".",
+      "analytique.comparaison.installation-unique": "Choose at most one facility to compare with the previous year.",
+      "analytique.comparaison.installations-nombre": "Choose 2 to 6 facilities to compare."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1723,9 +1726,21 @@
       "ventilation": "Cases by facility",
       "aucunCas": "No case over the period.",
       "comparaison": {
-        "programme": "Compared program (optional)",
+        "programme": "Compared program",
         "aucune": "No comparison",
-        "titre": "Curve comparison"
+        "titre": "Curve comparison",
+        "mode": "Compare with",
+        "modes": {
+          "AUCUNE": "No comparison",
+          "PROGRAMME": "Another program",
+          "ANNEE_PRECEDENTE": "The same period last year",
+          "INSTALLATIONS": "Other facilities in my scope"
+        },
+        "installations": "Compared facilities (2 to 6)",
+        "series": "Compared curves, steps aligned by rank",
+        "legende": "Curve legend",
+        "periode": "From {{debut}} to {{fin}}",
+        "rang": "Step of the requested period"
       }
     },
     "exports": {

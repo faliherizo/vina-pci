@@ -30,6 +30,19 @@ export interface CourbeDto {
   readonly ventilation: readonly { readonly installationId: string; readonly cas: number }[];
 }
 
+/** Courbes comparées (ST-35) ; installation absente ou nulle : toute la portée. */
+export interface ComparaisonCourbesDto {
+  readonly programmeId: string;
+  readonly mode: string;
+  readonly granularite: string;
+  readonly series: readonly {
+    readonly installationId?: string | null;
+    readonly debut: string;
+    readonly fin: string;
+    readonly points: readonly { readonly debut: string; readonly cas: number }[];
+  }[];
+}
+
 export interface ValeurAnalytiqueDto {
   readonly id: string;
   readonly code: string;

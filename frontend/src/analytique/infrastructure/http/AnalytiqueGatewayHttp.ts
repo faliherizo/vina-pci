@@ -2,16 +2,16 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { AnalytiqueGateway } from "../../application/port/AnalytiqueGateway";
 import type {
-  Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
+  ComparaisonCourbes, Courbe, DemandeComparaisonCourbes, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
   NouvelIndicateur, ParametresAnalytique, PeriodeFinanciere, ResultatIndicateur, ResultatVentile, SaisieExercice, SaisieFormule,
   VentilationParPeriode,
 } from "../../domaine/modele/Analytique";
 import type {
-  CourbeDto, ExerciceDto, IdentifiantCreeDto, IndicateurDto, InstallationDto, ParametresAnalytiqueDto, PeriodeFinanciereDto,
+  ComparaisonCourbesDto, CourbeDto, ExerciceDto, IdentifiantCreeDto, IndicateurDto, InstallationDto, ParametresAnalytiqueDto, PeriodeFinanciereDto,
   ResultatIndicateurDto, ResultatVentileDto, VentilationParPeriodeDto,
 } from "../dto/AnalytiqueDto";
 import {
-  versCourbe, versFormuleDemande, versIndicateur, versResultat, versResultatVentile, versVentilationParPeriode,
+  versComparaison, versCourbe, versFormuleDemande, versIndicateur, versResultat, versResultatVentile, versVentilationParPeriode,
 } from "../mappeur/mappeurAnalytique";
 
 const RACINE = "/api/v1/analytique";
@@ -59,6 +59,14 @@ export class AnalytiqueGatewayHttp implements AnalytiqueGateway {
 
   async calculerCourbe(demande: DemandeCourbe): Promise<Courbe> {
     return versCourbe(await this.http.lire<CourbeDto>(`${RACINE}/courbe?${requete({ ...demande })}`));
+  }
+
+  /** Installations en paramètre répété (`installationId`) ; un champ vide est omis et refusé par champ par l'API. */
+  async comparerCourbes(demande: DemandeComparaisonCourbes): Promise<ComparaisonCourbes> {
+    const { installations, ...champs } = demande;
+    const parametres = new URLSearchParams(requete({ ...champs }));
+    for (const installation of installations) parametres.append("installationId", installation);
+    return versComparaison(await this.http.lire<ComparaisonCourbesDto>(`${RACINE}/courbe/comparaison?${parametres.toString()}`));
   }
 
   exporterCas(demande: DemandeExportCas): Promise<FichierTelecharge> {

@@ -1,6 +1,6 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
-  Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
+  ComparaisonCourbes, Courbe, DemandeComparaisonCourbes, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
   NouvelIndicateur, ParametresAnalytique, PeriodeFinanciere, ResultatIndicateur, ResultatVentile, SaisieExercice, SaisieFormule,
   VentilationParPeriode,
 } from "../../domaine/modele/Analytique";
@@ -13,6 +13,8 @@ export interface AnalytiqueGateway {
   calculer(demande: DemandeResultat): Promise<ResultatIndicateur>;
   exporterResultat(demande: DemandeResultat, format: string): Promise<FichierTelecharge>;
   calculerCourbe(demande: DemandeCourbe): Promise<Courbe>;
+  /** Courbe et année précédente, ou une courbe par installation de la portée (ST-35). */
+  comparerCourbes(demande: DemandeComparaisonCourbes): Promise<ComparaisonCourbes>;
   exporterCas(demande: DemandeExportCas): Promise<FichierTelecharge>;
   lireParametres(): Promise<ParametresAnalytique>;
   listerInstallations(): Promise<readonly InstallationAnalytique[]>;

@@ -45,6 +45,15 @@ public record Periode(LocalDate debut, LocalDate fin) {
         return new Periode(debut.get(), fin.get());
     }
 
+    /**
+     * Même période un an plus tôt (ST-35, R-1, R-2) : le début recule d'un an (29 février → 28 février) et la période garde son
+     * nombre de jours, pour que les deux courbes comptent le même nombre de pas et s'alignent par rang.
+     */
+    public Periode anneePrecedente() {
+        LocalDate debutPrecedent = debut.minusYears(1);
+        return new Periode(debutPrecedent, debutPrecedent.plusDays(ChronoUnit.DAYS.between(debut, fin)));
+    }
+
     public static boolean estValide(LocalDate debut, LocalDate fin) {
         return !fin.isBefore(debut) && ChronoUnit.DAYS.between(debut, fin) < JOURS_MAXIMUM;
     }

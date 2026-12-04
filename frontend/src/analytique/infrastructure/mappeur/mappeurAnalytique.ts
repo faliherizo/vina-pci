@@ -1,9 +1,9 @@
 import type {
-  AxeVentilation, Courbe, Indicateur, LigneVentilee, NomDenominateur, ResultatIndicateur, ResultatVentile, SaisieFormule, Granularite,
+  AxeVentilation, ComparaisonCourbes, Courbe, ModeComparaisonServeur, Indicateur, LigneVentilee, NomDenominateur, ResultatIndicateur, ResultatVentile, SaisieFormule, Granularite,
   VentilationParPeriode,
 } from "../../domaine/modele/Analytique";
 import type {
-  CourbeDto, IndicateurDto, LigneVentileeDto, ResultatIndicateurDto, ResultatVentileDto, VentilationParPeriodeDto,
+  ComparaisonCourbesDto, CourbeDto, IndicateurDto, LigneVentileeDto, ResultatIndicateurDto, ResultatVentileDto, VentilationParPeriodeDto,
 } from "../dto/AnalytiqueDto";
 
 export function versIndicateur(dto: IndicateurDto): Indicateur {
@@ -19,6 +19,12 @@ export function versResultat(dto: ResultatIndicateurDto): ResultatIndicateur {
 
 export function versCourbe(dto: CourbeDto): Courbe {
   return { programmeId: dto.programmeId, granularite: dto.granularite as Granularite, points: dto.points, ventilation: dto.ventilation };
+}
+
+export function versComparaison(dto: ComparaisonCourbesDto): ComparaisonCourbes {
+  return { programmeId: dto.programmeId, mode: dto.mode as ModeComparaisonServeur, granularite: dto.granularite as Granularite,
+    series: dto.series.map((serie) => ({ installationId: serie.installationId ?? null, debut: serie.debut, fin: serie.fin,
+      points: serie.points })) };
 }
 
 /** Formule envoyée à l'API : un champ vide est omis (refusé par champ), le multiplicateur saisi est converti en nombre. */
