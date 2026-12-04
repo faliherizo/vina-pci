@@ -27,6 +27,10 @@ public final class PatientLectureSql {
      */
     public static final String FILTRE_LOCATAIRE = " FROM patient.patient p WHERE p.locataire_id = :locataire";
 
+    /** Dossiers courants seulement : un dossier absorbé par une fusion active n'est plus proposé à l'écran (ST-38, ADR 0041). */
+    public static final String FILTRE_NON_ABSORBE = " AND NOT EXISTS (SELECT 1 FROM patient.fusion f WHERE f.locataire_id = p.locataire_id"
+            + " AND f.absorbe_id = p.id AND f.defaite_le IS NULL)";
+
     /** Nom complet par empreinte (ADR 0040) : égalité exacte, servie par l'index (locataire_id, empreinte_nom). */
     public static final String FILTRE_NOM = " AND p.empreinte_nom = :empreinteNom";
 

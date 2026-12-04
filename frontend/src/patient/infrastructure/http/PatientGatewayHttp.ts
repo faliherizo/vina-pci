@@ -1,11 +1,11 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { PatientGateway } from "../../application/port/PatientGateway";
 import type {
-  CriteresRecherche, FichePatient, IdentifiantRecherche, LibellesType, PagePatients, ParametresPatient, TypeRecherchable,
+  CriteresRecherche, FichePatient, FusionDossiers, IdentifiantRecherche, LibellesType, PagePatients, ParametresPatient, TypeRecherchable,
 } from "../../domaine/modele/Patient";
-import type { PagePatientsDto, ParametresPatientDto, PatientDto, TypeIdentifiantDto, ValeurDemasqueeDto } from "../dto/PatientDto";
+import type { FusionDto, PagePatientsDto, ParametresPatientDto, PatientDto, TypeIdentifiantDto, ValeurDemasqueeDto } from "../dto/PatientDto";
 import {
-  versDemandeRecherche, versDemandeRechercheParIdentifiant, versFichePatient, versPagePatients, versParametresPatient,
+  versDemandeRecherche, versDemandeRechercheParIdentifiant, versFichePatient, versFusion, versPagePatients, versParametresPatient,
 } from "../mappeur/mappeurPatient";
 
 const PATIENTS = "/api/v1/patients";
@@ -51,5 +51,13 @@ export class PatientGatewayHttp implements PatientGateway {
   async designer(catalogueSexes: string | null): Promise<void> {
     await this.http.envoyer<unknown>("/api/v1/referentiels/designations",
       { role: ROLE_SEXE, ...(catalogueSexes === null ? {} : { catalogueId: catalogueSexes }) });
+  }
+
+  async fusions(patient: string): Promise<readonly FusionDossiers[]> {
+    return (await this.http.lire<readonly FusionDto[]>(`${PATIENTS}/${encodeURIComponent(patient)}/fusions`)).map(versFusion);
+  }
+
+  async defusionner(patient: string, fusion: string, motif: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${PATIENTS}/${encodeURIComponent(patient)}/fusions/${encodeURIComponent(fusion)}/defusion`, { motif });
   }
 }

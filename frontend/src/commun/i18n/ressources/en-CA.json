@@ -98,6 +98,10 @@
       "patient.introuvable": "This patient cannot be found.",
       "patient.demasquage.motif-requis": "Enter the reason for this access.",
       "patient.demasquage.motif-invalide": "The reason must be 5 to 500 characters long.",
+      "patient.fusion.motif-invalide": "The reason for unmerging must be 5 to 500 characters long.",
+      "patient.fusion.introuvable": "This merge does not exist for this record.",
+      "patient.fusion.deja-defaite": "This merge has already been undone.",
+      "patient.fusion.meme-dossier": "A record cannot be merged with itself.",
       "patient.recherche.nom-trop-court": "Enter at least two characters of the name.",
       "organisation.code-invalide": "Enter a code of 1 to 30 characters: letters, digits, hyphen or underscore, without spaces.",
       "organisation.nom-invalide": "Enter a name of 2 to 150 characters.",
@@ -155,7 +159,6 @@
       "integration.unite-inconnue": "The unit code received matches no unit of the facility: create the unit, then have the message resent.",
       "integration.installation-inconnue": "The received facility (PV1-3.4) matches no facility code: create the facility with this code, then have the message resent.",
       "integration.identifiant-absent": "The message carries no identifier configured for this connector.",
-      "integration.fusion-a-valider": "Record merge to be validated manually.",
       "integration.evenement-non-pris-en-charge": "Unsupported HL7 event.",
       "integration.motif-inconnu": "Unspecified reason.",
       "patient.identite.ambigue": "Several patients have this identifier: match them manually.",
@@ -562,6 +565,24 @@
       "afficher": "Show {{type}}",
       "sexe": "Sex",
       "sexeAbsent": "not provided"
+    },
+    "fusion": {
+      "titre": "Record merges",
+      "aucune": "No merge for this record.",
+      "absorbe": "This record was merged into another record by the source system; its data remains available here.",
+      "aAbsorbe": "This record absorbed another record:",
+      "aEteAbsorbe": "This record was absorbed by another record:",
+      "dossierAbsorbe": "view the absorbed record",
+      "dossierSurvivant": "view the surviving record",
+      "appliquee": "Merge applied on {{le}} (source: {{origine}}).",
+      "defaite": "Merge undone on {{le}} by {{par}} — reason: {{motif}}",
+      "defaire": "Undo the merge",
+      "modale": {
+        "titre": "Undo the record merge",
+        "avertissement": "The two records will become separate again. The unmerge is recorded with your name and your reason.",
+        "motif": "Reason for unmerging",
+        "confirmer": "Undo the merge"
+      }
     },
     "demasquage": {
       "titre": "Show identifier {{type}}",

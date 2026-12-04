@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Journ
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
 import ca.vinaitsolution.pci.integration.application.port.IntegrationLecture;
@@ -25,6 +26,7 @@ import ca.vinaitsolution.pci.laboratoire.application.port.ReceptionResultats;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
+import ca.vinaitsolution.pci.patient.application.port.FusionsPatients;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
 import org.springframework.context.annotation.Bean;
@@ -71,9 +73,14 @@ public class ConfigurationIntegration {
     }
 
     @Bean
-    TraitementMessageGestionnaire traitementMessageGestionnaire(TraitementAdtGestionnaire adt,
-                                                                TraitementOruGestionnaire oru) {
-        return new TraitementMessageGestionnaire(adt, oru);
+    TraitementFusionGestionnaire traitementFusionGestionnaire(RapprochementPatientGestionnaire rapprochement, FusionsPatients fusions) {
+        return new TraitementFusionGestionnaire(rapprochement, fusions);
+    }
+
+    @Bean
+    TraitementMessageGestionnaire traitementMessageGestionnaire(TraitementAdtGestionnaire adt, TraitementOruGestionnaire oru,
+                                                                TraitementFusionGestionnaire fusion) {
+        return new TraitementMessageGestionnaire(adt, oru, fusion);
     }
 
     @Bean

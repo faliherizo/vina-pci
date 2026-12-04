@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.integration.domaine.service;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ContexteCliniqueTransmis;
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageAdt;
+import ca.vinaitsolution.pci.integration.domaine.valeur.MessageFusion;
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageHl7;
 import ca.vinaitsolution.pci.integration.domaine.valeur.PatientTransmis;
 
@@ -25,6 +26,7 @@ import static ca.vinaitsolution.pci.integration.domaine.service.SegmentsHl7.prem
 public final class AnalyseurHl7 {
 
     public static final String ILLISIBLE = "integration.message.illisible";
+    static final String FUSION = "A40";
     static final int LONGUEUR_CONTROLE = 50;
     static final int LONGUEUR_EVENEMENT = 10;
     static final int CODE_MAXIMAL = 20;
@@ -43,7 +45,7 @@ public final class AnalyseurHl7 {
         SegmentsHl7 segments = SegmentsHl7.decouper(brut);
         Entete entete = entete(segments.exiger("MSH"));
         return switch (entete.type()) {
-            case "ADT" -> adt(entete, segments);
+            case "ADT" -> FUSION.equals(entete.evenement()) ? fusion(entete, segments) : adt(entete, segments);
             case "ORU" -> AnalyseurOru.analyser(entete, segments);
             default -> throw illisible();
         };
@@ -57,6 +59,15 @@ public final class AnalyseurHl7 {
             throw illisible();
         }
         return new Entete(type[0], type[1], controle);
+    }
+
+    /** ST-38 : A40, PID = survivant, MRG-1 = identifiants du dossier absorbé ; sans identifiant MRG, le message est illisible. */
+    private static MessageFusion fusion(Entete entete, SegmentsHl7 segments) {
+        List<PatientTransmis.Identifiant> absorbe = identifiants(champ(segments.exiger("MRG"), 1));
+        if (absorbe.isEmpty()) {
+            throw illisible();
+        }
+        return new MessageFusion(entete.evenement(), entete.controle(), patient(segments.exiger("PID")), absorbe);
     }
 
     private static MessageAdt adt(Entete entete, SegmentsHl7 segments) {
@@ -105,14 +116,17 @@ public final class AnalyseurHl7 {
 
     static PatientTransmis patient(String[] pid) {
         String[] nom = composantes(champ(pid, 5));
-        List<PatientTransmis.Identifiant> identifiants = Arrays.stream(champ(pid, 3).split("~"))
-                .map(SegmentsHl7::composantes).filter(identifiant -> !identifiant[0].isEmpty())
-                .map(identifiant -> new PatientTransmis.Identifiant(identifiant[0],
-                        identifiant.length > 4 ? identifiant[4] : ""))
-                .toList();
+        List<PatientTransmis.Identifiant> identifiants = identifiants(champ(pid, 3));
         String sexe = premiere(pid, 8);
         return new PatientTransmis(nom[0], nom.length > 1 ? nom[1] : "", naissance(champ(pid, 7)), identifiants,
                 sexe.isEmpty() ? Optional.empty() : Optional.of(sexe));
+    }
+
+    /** Liste CX répétée (PID-3, MRG-1) : valeur et code HL7 du type ; une répétition sans valeur est ignorée. */
+    private static List<PatientTransmis.Identifiant> identifiants(String champ) {
+        return Arrays.stream(champ.split("~")).map(SegmentsHl7::composantes).filter(identifiant -> !identifiant[0].isEmpty())
+                .map(identifiant -> new PatientTransmis.Identifiant(identifiant[0], identifiant.length > 4 ? identifiant[4] : ""))
+                .toList();
     }
 
     /** PID-7 : facultative ; présente mais malformée, le message est illisible (jamais de date devinée). */

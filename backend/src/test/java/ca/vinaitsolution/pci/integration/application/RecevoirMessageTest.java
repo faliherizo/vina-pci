@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Journ
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
 import ca.vinaitsolution.pci.integration.application.port.UniteDeTravail;
@@ -60,7 +61,8 @@ class RecevoirMessageTest {
             new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
             new TraitementMessageGestionnaire(
                     new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins),
-                    new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins)), new ParTransaction());
+                    new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins),
+                    new TraitementFusionGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins)), new ParTransaction());
     private UUID urgence;
 
     @BeforeEach
@@ -189,7 +191,7 @@ class RecevoirMessageTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"A08,SANS_EFFET,", "A40,EXCEPTION,integration.fusion-a-valider",
+    @CsvSource({"A08,SANS_EFFET,",
             "A04,EXCEPTION,integration.evenement-non-pris-en-charge"})
     void doitTraiterChaqueEvenementSelonSaNature(String evenement, String statut, String motif) {
         // Act

@@ -44,3 +44,14 @@ export interface TypeIdentifiantDto {
   readonly libelles: Readonly<Record<string, string>>;
   readonly estActif: boolean;
 }
+
+/** Fusion de dossiers (ST-38) ; `defusion` nulle tant que la fusion est active. */
+export interface FusionDto {
+  readonly id: string;
+  readonly survivantId: string;
+  readonly absorbeId: string;
+  readonly origine: string;
+  readonly appliqueeLe: string;
+  readonly active: boolean;
+  readonly defusion: { readonly par: string; readonly le: string; readonly motif: string } | null;
+}

@@ -7,6 +7,11 @@ export const FICHE_TREMBLAY = {
   identifiants: [{ id: "i-1", typeIdentifiantId: "t-nas", valeurMasquee: "••••••286" }], sexeId: null,
 };
 
+export const FUSION_TREMBLAY = {
+  id: "f-1", survivantId: "p-1", absorbeId: "p-2", origine: "ADT A40 M1", appliqueeLe: "2026-11-02T13:31:00Z", active: true, defusion: null,
+};
+export const MOTIF_DEFUSION = "Fusion erronée signalée par les archives";
+
 /** Contrat observable du port (LSP, normes §2) : exécuté contre la doublure et contre l'adaptateur HTTP. */
 export function contratPatientGateway(nom: string, fabrique: () => PatientGateway): void {
   describe(`contrat PatientGateway — ${nom}`, () => {
@@ -134,6 +139,50 @@ export function contratPatientGateway(nom: string, fabrique: () => PatientGatewa
 
       // Assert
       expect(types).toEqual([{ id: "t-nas", libelles: { "fr-CA": "NAS" } }]);
+    });
+
+    it("liste les fusions du patient (ST-38)", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const fusions = await gateway.fusions("p-1");
+
+      // Assert
+      expect(fusions).toEqual([FUSION_TREMBLAY]);
+    });
+
+    it("défait une fusion active avec un motif (ST-38)", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const defusion = gateway.defusionner("p-1", "f-1", MOTIF_DEFUSION);
+
+      // Assert
+      await expect(defusion).resolves.toBeUndefined();
+    });
+
+    it("refuse une défusion au motif trop court, sur le champ motif (ST-38)", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const defusion = gateway.defusionner("p-1", "f-1", "bref");
+
+      // Assert
+      await expect(defusion).rejects.toMatchObject({ statut: 400, erreurs: [{ champ: "motif", code: "patient.fusion.motif-invalide" }] });
+    });
+
+    it("tait une fusion inconnue (ST-38)", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const defusion = gateway.defusionner("p-1", "inconnue", MOTIF_DEFUSION);
+
+      // Assert
+      await expect(defusion).rejects.toMatchObject({ statut: 404, code: "patient.fusion.introuvable" });
     });
   });
 }

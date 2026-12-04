@@ -39,6 +39,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/patients/{id}` | L1 | 150 ms | 1 util. : 146 ms ✔ · nominal : 552 ms ✘ (poste saturé) |
 | `POST /api/v1/patients/recherches` | L2 | 300 ms | 1 util. : 172 ms ✔ · nominal : 642 ms ✘ (poste saturé) — était 22 s avant correctif |
 | `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | E1 | 500 ms | 1 util. : 265 ms ✔ · nominal : 982 ms ✘ (poste saturé) |
+| `GET /api/v1/patients/{id}/fusions` | L1 | 150 ms | à mesurer (ST-38, fin de semaine) — fusions où le patient est survivant ou absorbé, bornées à 200 |
+| `POST /api/v1/patients/{id}/fusions/{fusionId}/defusion` | E1 | 500 ms | à mesurer (ST-38, fin de semaine) — défusion avec motif consigné |
 | `GET /api/v1/parcours/sejours` | L2 | 300 ms | à mesurer (ST-16 a, fin de semaine) — séjours d'une installation, filtres et tri par durée |
 | `GET /api/v1/patients/parametres` | L2 | 300 ms | à mesurer (ST-13 bis, fin de semaine) — catalogue des sexes et ses valeurs |
 | `POST /api/v1/referentiels/designations` | E1 | 500 ms | à mesurer (ST-13 bis, fin de semaine) — catalogue désigné pour un rôle d'un module |

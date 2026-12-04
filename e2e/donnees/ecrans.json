@@ -26,6 +26,11 @@
       "titre": "Séjours"
     },
     {
+      "nom": "Fiche patient",
+      "chemin": "/patients/00000000-0000-4000-8000-0000000000c0",
+      "titre": "Fiche patient"
+    },
+    {
       "nom": "Contacts du patient",
       "chemin": "/patients/00000000-0000-4000-8000-0000000000c0/contacts",
       "titre": "Contacts du patient"

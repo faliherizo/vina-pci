@@ -235,3 +235,10 @@ INSERT INTO identite.permission_role (locataire_id, role_id, permission)
 SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'evenement.administrer'
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
 --rollback DELETE FROM identite.permission_role WHERE permission = 'evenement.administrer';
+
+--changeset pci:identite:demo-028-fusions-dossiers context:demo
+-- ST-38 : le rôle d'administration fictif (pilote) défait une fusion de dossiers erronée.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'patient.fusion.defaire'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'patient.fusion.defaire';

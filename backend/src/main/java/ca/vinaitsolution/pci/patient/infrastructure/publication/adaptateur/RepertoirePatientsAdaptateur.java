@@ -12,6 +12,8 @@ import ca.vinaitsolution.pci.patient.application.requete.ConsulterPatientRequete
 import ca.vinaitsolution.pci.patient.application.requete.RechercherPatientsRequete;
 import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.ConsulterPatientGestionnaire;
 import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.RechercherPatientsGestionnaire;
+import ca.vinaitsolution.pci.patient.domaine.port.FusionRepository;
+import ca.vinaitsolution.pci.patient.domaine.service.ResolutionSurvivant;
 import ca.vinaitsolution.pci.patient.domaine.valeur.PatientId;
 import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import org.springframework.stereotype.Component;
@@ -20,7 +22,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Implémente le port publié en déléguant aux cas d'utilisation du module (recherche par empreinte, création). */
+/**
+ * Implémente le port publié en déléguant aux cas d'utilisation du module (recherche par empreinte, création). Un identifiant d'un
+ * dossier absorbé se rapproche du survivant final (ST-38, ADR 0041).
+ */
 @Component
 public class RepertoirePatientsAdaptateur implements RepertoirePatients {
 
@@ -30,12 +35,14 @@ public class RepertoirePatientsAdaptateur implements RepertoirePatients {
     private final RechercherPatientsGestionnaire recherche;
     private final CreerPatientGestionnaire creation;
     private final ConsulterPatientGestionnaire consultation;
+    private final ResolutionSurvivant resolution;
 
     public RepertoirePatientsAdaptateur(RechercherPatientsGestionnaire recherche, CreerPatientGestionnaire creation,
-                                        ConsulterPatientGestionnaire consultation) {
+                                        ConsulterPatientGestionnaire consultation, FusionRepository fusions) {
         this.recherche = recherche;
         this.creation = creation;
         this.consultation = consultation;
+        this.resolution = new ResolutionSurvivant(fusions);
     }
 
     @Override
@@ -48,9 +55,10 @@ public class RepertoirePatientsAdaptateur implements RepertoirePatients {
     public List<String> rapprocher(LocataireId locataire, String codeType, String valeur) {
         CriteresRecherchePatients criteres = new CriteresRecherchePatients(Optional.empty(), Optional.empty(),
                 Optional.of(new CriteresRecherchePatients.Identifiant(codeType, valeur)),
-                new CriteresRecherchePatients.Page(new Pagination(1, AMBIGUITE), new Tri<>(ChampTriPatient.CREATION, false)));
+                new CriteresRecherchePatients.Page(new Pagination(1, AMBIGUITE), new Tri<>(ChampTriPatient.CREATION, false),
+                        CriteresRecherchePatients.Perimetre.AVEC_ABSORBES));
         return recherche.traiter(new RechercherPatientsRequete(locataire, criteres)).elements().stream()
-                .map(patient -> patient.id().toString()).toList();
+                .map(patient -> resolution.survivant(locataire, new PatientId(patient.id())).valeur().toString()).distinct().toList();
     }
 
     @Override

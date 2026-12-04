@@ -22,7 +22,24 @@ public record CriteresRecherchePatients(Optional<String> nom, Optional<LocalDate
     public record Identifiant(String codeType, String valeur) {
     }
 
-    /** Pagination et tri demandés. */
-    public record Page(Pagination pagination, Tri<ChampTriPatient> tri) {
+    /**
+     * Dossiers parcourus (ST-38, ADR 0041) : l'écran ne propose que les dossiers courants ; le rapprochement d'un message parcourt
+     * aussi les dossiers absorbés, pour ramener leurs identifiants au survivant.
+     */
+    public enum Perimetre {
+        DOSSIERS_COURANTS,
+        AVEC_ABSORBES
+    }
+
+    /** Pagination et tri demandés, et dossiers parcourus (les dossiers courants par défaut). */
+    public record Page(Pagination pagination, Tri<ChampTriPatient> tri, Perimetre perimetre) {
+
+        public Page {
+            Objects.requireNonNull(perimetre, "perimetre");
+        }
+
+        public Page(Pagination pagination, Tri<ChampTriPatient> tri) {
+            this(pagination, tri, Perimetre.DOSSIERS_COURANTS);
+        }
     }
 }
