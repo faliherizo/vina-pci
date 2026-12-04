@@ -98,10 +98,15 @@ pci:
     retention: ${PCI_SAUVEGARDES_RETENTION:P35D}
 
 # Journal applicatif (MT-02 bis, règle 5) : JSON structuré ECS avec le contexte (correlation, locataire, utilisateur, operation).
+# ST-40 (ADR 0042) : ce flux est acheminé au SIEM par le collecteur de l'hébergement ; le service (spring.application.name) et l'environnement
+# y distinguent les instances (la version vient du manifeste du jar). Les faits de sécurité portent l'étiquette SIEM (JournalSiem).
 logging:
   structured:
     format:
       console: ${PCI_JOURNAL_FORMAT:ecs}
+    ecs:
+      service:
+        environment: ${PCI_ENVIRONNEMENT:local}
 
 # Détection d'accès anormal (ST-12 a) : seuils de la plateforme, remplacés par ceux que fixe le tenant.
 pci.securite.detection:

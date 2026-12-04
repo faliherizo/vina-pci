@@ -129,6 +129,7 @@ Ils s'appliquent aux deux langages. Le tableau dit **comment** chacun se traduit
 | Nouvelle tâche planifiée : ouvrir `ContexteJournal.passage("<module>.<tache>")`, poser `ContexteJournal.locataire(id)` par locataire servi, capturer `DataAccessException` (WARN) puis `RuntimeException` (ERROR avec pile) **par locataire** pour servir les autres. | revue |
 | Erreur HTTP inattendue : ne rien attraper dans le contrôleur ; `TraitementErreursController` répond 500 `commun.erreur-interne` sans détail et journalise une fois ; tout problème RFC 9457 porte `instance = urn:pci:requete:<X-Request-Id>`. | `CorrelationErreursWebTest` |
 | Client React : aucune `console.*` (ESLint `no-console`) ; erreurs attendues par `AlerteErreur` ; erreurs de rendu par la frontière du routeur : `errorElement: <PageErreurInattendue />` sur toute route racine (aucune classe React nécessaire). | ESLint `no-console`, `routes.test.tsx` |
+| **SIEM** (ST-40, ADR 0042) : un fait de sécurité (preuve consignée, refus 401/403, événement de sécurité) s'annonce par `commun.infrastructure.journal.JournalSiem` (étiquette `SIEM`, champs ECS `event.*`, `organization.id`, `user.id`), jamais par une ligne libre ; après la validation de la transaction du fait. | `JournalSiemTest`, `…SiemEcouteurTest` |
 | Tests : une décision de journalisation qui compte (ERROR unique avec pile, absence de PII, contexte) se teste avec l'appender `support/JournalCapture`. | revue |
 
 ## 4. Multi-locataire et multi-langue
