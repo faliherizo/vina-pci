@@ -1,0 +1,23 @@
+{
+  "_description": "ST-35 (réponse C-67, A.7.4) — courbe superposée à celle de l'année précédente, et une courbe par installation sur la même période, dans l'écran Rapports et analyses. Deux installations fixes propres à chaque largeur, un jour propre au tir et le même jour un an plus tôt : les comptes attendus sont exacts.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installations": [
+    { "prefixeCode": "E2E-C35A", "nom": "Hôpital E2E (comparaison A)" },
+    { "prefixeCode": "E2E-C35B", "nom": "Hôpital E2E (comparaison B)" }
+  ],
+  "patient": {
+    "cas": "patient des courbes comparées (ST-35)",
+    "gabaritNom": "Comparaison",
+    "prenom": "Élise",
+    "dateNaissance": "1972-09-14",
+    "identifiants": [ { "codeType": "NAM", "libelle": "Numéro d'assurance maladie", "gabaritValeur": "COMP########", "visibles": 3 } ]
+  },
+  "cas": {
+    "jour": { "premiere": 2, "seconde": 1 },
+    "anneePrecedente": { "premiere": 3 }
+  },
+  "attendus": {
+    "tableau": "Courbes comparées, pas alignés par rang",
+    "erreurNombre": "Choisissez de 2 à 6 installations à comparer."
+  }
+}

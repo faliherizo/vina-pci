@@ -559,6 +559,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-85 Jeu de définitions de référence : section de l'écran des définitions de surveillance (UI-37) ; révision du jeu, tableau paginé (code, libellé, programme, état, codes manquants), bouton « Importer N définitions » ; modale de confirmation | `svg/UI-85_jeu_de_definitions_de_reference.svg` | Réponse 38 (addenda 03), A.3.1, A.3.4, A.3.5 | `SectionJeuReference`, `ModaleImportJeuReference` |
 
+## Écran UI-87 — comparaison de courbes (ST-35, 4 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-87 Déclinaison de la courbe épidémique de UI-42 : liste « Comparer avec » (aucune comparaison, un autre programme, la même période l'année précédente, d'autres installations de ma portée) ; en mode installations, groupe de cases de 44 px « Installations comparées (de 2 à 6) » à la place de l'installation unique, erreur reliée au groupe ; graphique superposé décoratif (une couleur **et** un motif de trait par courbe), légende textuelle, tableau « Courbes comparées, pas alignés par rang » (une colonne par période ou par installation) | `svg/UI-87_comparaison_de_courbes.svg` | C-67 / Q-75 (addenda 03), A.7.3, A.7.4, EF-008 | `FormulaireCourbe`, `ChampsComparaison`, `SectionCourbe`, `CourbesComparees` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -606,4 +612,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-85 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-87 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

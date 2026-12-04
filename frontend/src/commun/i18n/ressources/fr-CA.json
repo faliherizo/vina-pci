@@ -529,7 +529,10 @@
       "locataire.arret.deja-retire": "Cet avis est déjà retiré.",
       "locataire.arret.introuvable": "Cet avis d'arrêt n'existe plus.",
       "notification.avis.introuvable": "Cet avis n'existe pas ou ne vous est pas destiné.",
-      "surveillance.jeu-reference.absent": "Aucun jeu de définitions de référence n'est livré avec cette installation."
+      "surveillance.jeu-reference.absent": "Aucun jeu de définitions de référence n'est livré avec cette installation.",
+      "analytique.comparaison.mode-inconnu": "Choisissez « année précédente » ou « plusieurs installations ».",
+      "analytique.comparaison.installation-unique": "Choisissez au plus une installation pour comparer à l'année précédente.",
+      "analytique.comparaison.installations-nombre": "Choisissez de 2 à 6 installations à comparer."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1723,9 +1726,21 @@
       "ventilation": "Cas par installation",
       "aucunCas": "Aucun cas sur la période.",
       "comparaison": {
-        "programme": "Programme comparé (facultatif)",
+        "programme": "Programme comparé",
         "aucune": "Aucune comparaison",
-        "titre": "Comparaison des courbes"
+        "titre": "Comparaison des courbes",
+        "mode": "Comparer avec",
+        "modes": {
+          "AUCUNE": "Aucune comparaison",
+          "PROGRAMME": "Un autre programme",
+          "ANNEE_PRECEDENTE": "La même période l'année précédente",
+          "INSTALLATIONS": "D'autres installations de ma portée"
+        },
+        "installations": "Installations comparées (de 2 à 6)",
+        "series": "Courbes comparées, pas alignés par rang",
+        "legende": "Légende des courbes",
+        "periode": "Du {{debut}} au {{fin}}",
+        "rang": "Pas de la période demandée"
       }
     },
     "exports": {

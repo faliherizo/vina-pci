@@ -167,6 +167,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/analytique/indicateurs/{id}/resultat` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — agrégats SQL, période ≤ 366 jours |
 | `GET /api/v1/analytique/indicateurs/{id}/resultat/export` | T1 | 2 s | à mesurer (ST-08, fin de semaine) ; PDF compris (ST-08 bis) |
 | `GET /api/v1/analytique/courbe` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — agrégats SQL par jour |
+| `GET /api/v1/analytique/courbe/comparaison` | T1 | 2 s | à mesurer (ST-35, fin de semaine) — agrégats SQL par jour : 2 lectures (année précédente) ou une par installation (au plus 6) |
 | `GET /api/v1/analytique/indicateurs/{id}/resultat/ventilation` | T1 | 2 s | à mesurer (ST-16 b, fin de semaine) — cas par séjour (SQL), attributs d'au plus 20 000 séjours, 14 calculs pour un exercice ; axe `MISSION` (ST-36) : un taux ST-08 par installation de la portée (au plus 199, sinon 422) |
 | `GET /api/v1/analytique/indicateurs/{id}/resultat/ventilation/periodes` | T1 | 5 s | à mesurer (ST-27, fin de semaine) — ventilation de l'axe sur l'exercice puis sur chaque période : au plus 14 ventilations (axe `MISSION` : jusqu'à 14 × 199 taux d'installation) |
 | `GET /api/v1/analytique/exercices` | L2 | 300 ms | à mesurer (ST-16 b, fin de semaine) — au plus 100 exercices |

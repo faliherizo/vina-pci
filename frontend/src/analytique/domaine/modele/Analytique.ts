@@ -89,6 +89,44 @@ export interface Courbe {
   readonly ventilation: readonly VentilationCourbe[];
 }
 
+/** Comparaison de la courbe (A.7.4, ST-35) : aucune, un second programme, l'année précédente ou plusieurs installations. */
+export type ModeComparaisonCourbe = "AUCUNE" | "PROGRAMME" | "ANNEE_PRECEDENTE" | "INSTALLATIONS";
+
+/** Modes calculés par le serveur (ST-35) : séries de même nombre de pas, comparées par rang. */
+export type ModeComparaisonServeur = Extract<ModeComparaisonCourbe, "ANNEE_PRECEDENTE" | "INSTALLATIONS">;
+
+/** Comparaison demandée au serveur (ST-35) : installations choisies (aucune : toute la portée, année précédente seulement). */
+export interface DemandeComparaisonCourbes {
+  readonly programmeId: string;
+  readonly mode: ModeComparaisonServeur;
+  readonly installations: readonly string[];
+  readonly debut: string;
+  readonly fin: string;
+  readonly granularite: string;
+}
+
+/** Une courbe comparée : installation (nulle : toute la portée), bornes de sa période et ses pas. */
+export interface SerieCourbe {
+  readonly installationId: string | null;
+  readonly debut: string;
+  readonly fin: string;
+  readonly points: readonly PointCourbe[];
+}
+
+/** Courbes comparées (ST-35), dans l'ordre d'affichage. */
+export interface ComparaisonCourbes {
+  readonly programmeId: string;
+  readonly mode: ModeComparaisonServeur;
+  readonly granularite: Granularite;
+  readonly series: readonly SerieCourbe[];
+}
+
+/** Un rang de la comparaison : premier jour du pas dans chaque série et cas de chaque série (nul : série plus courte). */
+export interface RangeeComparaison {
+  readonly debuts: readonly (string | null)[];
+  readonly cas: readonly (number | null)[];
+}
+
 /** Extraction de la liste des cas (CA-2, CA-3) : dé-identifiée sauf permission et motif. */
 export interface DemandeExportCas {
   readonly programmeId: string;

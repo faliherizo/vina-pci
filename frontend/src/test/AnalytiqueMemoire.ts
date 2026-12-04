@@ -1,6 +1,6 @@
 import type { AnalytiqueGateway } from "../analytique/application/port/AnalytiqueGateway";
 import type {
-  Courbe, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
+  ComparaisonCourbes, Courbe, DemandeComparaisonCourbes, DemandeCourbe, DemandeExportCas, DemandeResultat, DemandeVentilation, Exercice, Indicateur, InstallationAnalytique,
   LigneVentilee, NomDenominateur, NouvelIndicateur, ParametresAnalytique, PeriodeFinanciere, ResultatIndicateur, ResultatVentile,
   SaisieExercice, SaisieFormule, VentilationParPeriode,
 } from "../analytique/domaine/modele/Analytique";
@@ -42,6 +42,9 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
   courbe: Courbe = { programmeId: "", granularite: "JOUR", points: [], ventilation: [] };
   /** Courbe propre à un programme (comparaison, A.7.4) ; à défaut, la courbe commune. */
   courbesParProgramme: Readonly<Record<string, Courbe>> = {};
+  /** Courbes comparées rendues par le serveur (ST-35) ; le mode est celui de la demande. */
+  comparaison: ComparaisonCourbes = { programmeId: "", mode: "ANNEE_PRECEDENTE", granularite: "JOUR", series: [] };
+  readonly comparaisons: DemandeComparaisonCourbes[] = [];
   readonly exports: (DemandeExportCas | { readonly demande: DemandeResultat; readonly format: string })[] = [];
   lignes: LigneVentilee[] = [];
   nonAttribues = 0;
@@ -95,6 +98,15 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
   calculerCourbe(demande: DemandeCourbe): Promise<Courbe> {
     if (demande.programmeId === "") return refus("programmeId", "analytique.courbe.programme-requis");
     return Promise.resolve(this.courbesParProgramme[demande.programmeId] ?? this.courbe);
+  }
+
+  /** Même refus par champ que l'API pour moins de deux installations à comparer. */
+  comparerCourbes(demande: DemandeComparaisonCourbes): Promise<ComparaisonCourbes> {
+    this.comparaisons.push(demande);
+    if (demande.mode === "INSTALLATIONS" && demande.installations.length < 2) {
+      return refus("installationId", "analytique.comparaison.installations-nombre");
+    }
+    return Promise.resolve({ ...this.comparaison, mode: demande.mode });
   }
 
   exporterCas(demande: DemandeExportCas): Promise<FichierTelecharge> {

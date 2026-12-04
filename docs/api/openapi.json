@@ -672,6 +672,74 @@
         "tags" : [ "courbe-controller" ]
       }
     },
+    "/api/v1/analytique/courbe/comparaison" : {
+      "get" : {
+        "operationId" : "comparer",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "programmeId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "mode",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "installationId",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "granularite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComparaisonCourbesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "comparaison-courbes-controller" ]
+      }
+    },
     "/api/v1/analytique/exercices" : {
       "get" : {
         "operationId" : "lister_22",
@@ -7269,6 +7337,27 @@
           }
         }
       },
+      "ComparaisonCourbesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "granularite" : {
+            "type" : "string"
+          },
+          "mode" : {
+            "type" : "string"
+          },
+          "programmeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "series" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SerieCourbeReponse"
+            }
+          }
+        }
+      },
       "ComplementAideDemande" : {
         "type" : "object",
         "properties" : {
@@ -11960,6 +12049,29 @@
           "uniteCouranteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "SerieCourbeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PointCourbeReponse"
+            }
           }
         }
       },

@@ -1,0 +1,85 @@
+import { useTranslation } from "react-i18next";
+import type { ComparaisonCourbes, InstallationAnalytique, SerieCourbe } from "../../domaine/modele/Analytique";
+import { hauteurRelative, libelleInstallation } from "../../domaine/regle/libelleAnalytique";
+import { maximumComparaison, rangeesComparaison } from "../../domaine/regle/rangeesComparaison";
+
+interface Proprietes {
+  readonly comparaison: ComparaisonCourbes;
+  readonly installations: readonly InstallationAnalytique[];
+}
+
+const HAUTEUR = 100;
+const PAS_HORIZONTAL = 24;
+
+/** Coordonnées d'une ligne brisée : un sommet par pas, à l'échelle commune de toutes les séries. */
+function sommets(serie: SerieCourbe, maximum: number): string {
+  return serie.points.map((point, rang) => `${String(rang * PAS_HORIZONTAL)},${String(HAUTEUR - hauteurRelative(point.cas, maximum))}`)
+    .join(" ");
+}
+
+/** Tracé d'exemple de la légende : même classe, donc même couleur et même motif de trait que la courbe. */
+function Echantillon({ rang }: { readonly rang: number }) {
+  return (
+    <svg viewBox="0 0 32 8" width="32" height="8" aria-hidden="true" focusable="false" className="echantillon-serie">
+      <line x1="0" y1="4" x2="32" y2="4" className={`serie-${String(rang)}`} />
+    </svg>
+  );
+}
+
+interface ProprietesTableau extends Proprietes {
+  readonly libelles: readonly string[];
+}
+
+/** Tableau natif qui double le graphique (WCAG 1.1.1) : une rangée par rang, une colonne de cas par série. */
+function TableauSeries({ comparaison, libelles }: ProprietesTableau) {
+  const { t } = useTranslation();
+  return (
+    <table>
+      <caption>{t("analytique.courbe.comparaison.series")}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t("analytique.courbe.comparaison.rang")}</th>
+          {libelles.map((libelle) => <th key={libelle} scope="col">{libelle}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rangeesComparaison(comparaison).map((rangee, rang) => (
+          <tr key={rang}>
+            <th scope="row">{rangee.debuts[0] ?? ""}</th>
+            {rangee.cas.map((cas, colonne) => <td key={libelles[colonne]}>{cas ?? ""}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/**
+ * Courbes comparées (ST-35) : lignes superposées à l'échelle commune, chacune avec son motif de trait et sa légende textuelle (jamais
+ * la seule couleur, WCAG 1.4.1), doublées d'un tableau aligné par rang. Le graphique est décoratif pour les technologies d'assistance.
+ */
+export function CourbesComparees({ comparaison, installations }: Proprietes) {
+  const { t } = useTranslation();
+  const maximum = maximumComparaison(comparaison);
+  const largeur = Math.max(1, ...comparaison.series.map((serie) => serie.points.length - 1)) * PAS_HORIZONTAL;
+  const libelles = comparaison.series.map((serie) => (comparaison.mode === "INSTALLATIONS" && serie.installationId !== null
+    ? libelleInstallation(installations, serie.installationId)
+    : t("analytique.courbe.comparaison.periode", { debut: serie.debut, fin: serie.fin })));
+  return (
+    <figure className="courbe">
+      <svg viewBox={`0 0 ${String(largeur)} ${String(HAUTEUR)}`} aria-hidden="true" focusable="false" preserveAspectRatio="none"
+        className="courbe-graphique courbes-comparees">
+        {comparaison.series.map((serie, rang) => (
+          <polyline key={libelles[rang]} points={sommets(serie, maximum)} className={`serie-${String(rang)}`} />
+        ))}
+      </svg>
+      <figcaption>
+        <span>{t("analytique.courbe.comparaison.legende")}</span>
+        <ul className="legende-series">
+          {libelles.map((libelle, rang) => <li key={libelle}><Echantillon rang={rang} /> {libelle}</li>)}
+        </ul>
+      </figcaption>
+      <TableauSeries comparaison={comparaison} installations={installations} libelles={libelles} />
+    </figure>
+  );
+}

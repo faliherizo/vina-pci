@@ -255,3 +255,18 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 /* ST-27 : tableau croisé valeurs × périodes, défilable dans sa région (focalisable au clavier) ; la page ne défile jamais. */
 .defilement-horizontal { max-width: 100%; overflow-x: auto; }
 .defilement-horizontal table { min-width: 64rem; }
+
+/*
+ * ST-35 : courbes comparées superposées. Chaque série a sa couleur ET son motif de trait (jamais la seule couleur, 1.4.1), répétés
+ * dans la légende ; couleurs de texte du thème (≥ 3:1 sur --fond, 1.4.11). Le trait garde son épaisseur malgré l'étirement du SVG.
+ */
+.courbes-comparees polyline, .echantillon-serie line { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.serie-0 { stroke: var(--primaire); }
+.serie-1 { stroke: var(--texte); stroke-dasharray: 8 4; }
+.serie-2 { stroke: var(--secondaire); stroke-dasharray: 2 4; }
+.serie-3 { stroke: var(--primaire); stroke-dasharray: 12 4 2 4; }
+.serie-4 { stroke: var(--texte); stroke-dasharray: 2 2; }
+.serie-5 { stroke: var(--secondaire); stroke-dasharray: 16 6; }
+.legende-series { list-style: none; margin: 0.5rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); }
+.legende-series li { display: inline-flex; align-items: center; gap: 0.5rem; overflow-wrap: anywhere; }
+.echantillon-serie { flex-shrink: 0; }

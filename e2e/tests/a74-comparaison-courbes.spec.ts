@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from "../src/session";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "../src/session";
 import {
   catalogueFixe, creerPatient, declarerCas, designerProgrammes, installationFixe, valeurDuCatalogue,
 } from "../src/api";
@@ -45,12 +45,18 @@ async function preparer(request: APIRequestContext, largeur: string, avecCas: bo
   return { installation: ids.libelle, ...jours };
 }
 
+/** Mode « Un autre programme » (ST-35) puis le programme comparé. */
+async function comparerAuProgramme(formulaire: Locator, compare: string): Promise<void> {
+  await formulaire.getByLabel("Comparer avec").selectOption({ label: "Un autre programme" });
+  await formulaire.getByLabel("Programme comparé").selectOption({ label: compare });
+}
+
 /** Courbe journalière du programme de ST-02 sur l'installation et les deux jours du tir, comparée ou non. */
 async function tracer(page: Page, preparation: Preparation, compare: string | null): Promise<void> {
   await page.goto("/analytique/rapports");
   const formulaire = page.getByRole("form", { name: "Courbe épidémique" });
   await formulaire.getByLabel("Programme de surveillance").selectOption({ label: libelleValeur(ST02.programme) });
-  if (compare !== null) await formulaire.getByLabel("Programme comparé (facultatif)").selectOption({ label: compare });
+  if (compare !== null) await comparerAuProgramme(formulaire, compare);
   await formulaire.getByLabel("Installation").selectOption({ label: preparation.installation });
   await formulaire.getByLabel("Premier jour").fill(preparation.premierJour);
   await formulaire.getByLabel("Dernier jour").fill(preparation.secondJour);

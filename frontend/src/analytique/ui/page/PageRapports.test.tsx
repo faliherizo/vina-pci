@@ -124,7 +124,8 @@ describe("PageRapports", () => {
     const { container } = rendreRoute("/analytique/rapports", { analytique });
     const formulaire = await screen.findByRole("form", { name: "Courbe épidémique" }, { timeout: 5000 });
     await utilisateur.selectOptions(within(formulaire).getByLabelText("Programme de surveillance"), "p-sarm");
-    await utilisateur.selectOptions(within(formulaire).getByLabelText("Programme comparé (facultatif)"), "p-ancien");
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Comparer avec"), "PROGRAMME");
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Programme comparé"), "p-ancien");
     await utilisateur.selectOptions(within(formulaire).getByLabelText("Pas"), "SEMAINE");
     await saisirPeriode(utilisateur, formulaire);
 
