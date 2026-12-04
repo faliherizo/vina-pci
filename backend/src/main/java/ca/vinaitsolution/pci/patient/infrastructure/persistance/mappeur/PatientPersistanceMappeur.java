@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.patient.infrastructure.persistance.mappeur;
 import ca.vinaitsolution.pci.patient.domaine.entite.IdentifiantPatient;
 import ca.vinaitsolution.pci.patient.domaine.entite.Patient;
 import ca.vinaitsolution.pci.patient.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.patient.domaine.valeur.NomProtege;
 import ca.vinaitsolution.pci.patient.domaine.valeur.SexeRef;
 import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurProtegee;
 import ca.vinaitsolution.pci.patient.infrastructure.persistance.enregistrement.IdentifiantPatientEnregistrement;
@@ -16,10 +17,12 @@ public final class PatientPersistanceMappeur {
     private PatientPersistanceMappeur() {
     }
 
-    public static PatientEnregistrement patient(Patient patient) {
+    /** Le nom n'est persisté que protégé (ADR 0040). */
+    public static PatientEnregistrement patient(Patient patient, NomProtege nom) {
+        Base64.Decoder base64 = Base64.getDecoder();
         return new PatientEnregistrement(patient.locataire().valeur(), patient.id().valeur(),
-                patient.etatCivil().nom().nom(), patient.etatCivil().nom().prenom(),
-                patient.etatCivil().nom().nomNormalise(), patient.etatCivil().dateNaissance().valeur(),
+                base64.decode(nom.nom().encodee()), base64.decode(nom.prenom().encodee()),
+                base64.decode(nom.empreinteNom().encodee()), patient.etatCivil().dateNaissance().valeur(),
                 patient.etat().name(), patient.etatCivil().sexe().map(SexeRef::valeur).orElse(null));
     }
 

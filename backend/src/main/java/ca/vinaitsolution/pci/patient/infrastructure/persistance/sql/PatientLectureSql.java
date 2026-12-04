@@ -3,12 +3,12 @@ package ca.vinaitsolution.pci.patient.infrastructure.persistance.sql;
 /** Projections du module patient ; le tri n'est jamais tiré du texte reçu (liste blanche dans l'adaptateur). */
 public final class PatientLectureSql {
 
-    public static final String PATIENT = "SELECT id, nom, prenom, date_naissance, etat_identite, sexe_id FROM patient.patient "
+    public static final String PATIENT = "SELECT id, nom, prenom, nom_chiffre, prenom_chiffre, date_naissance, etat_identite, sexe_id FROM patient.patient "
             + "WHERE locataire_id = :locataire AND id = :id";
 
-    /** Identités d'un export nominatif (ST-08), bornées. */
-    public static final String IDENTITES = "SELECT id, nom, prenom, date_naissance FROM patient.patient "
-            + "WHERE locataire_id = :locataire AND id IN (:patients) ORDER BY nom, prenom, id LIMIT :borne";
+    /** Identités d'un export nominatif (ST-08), bornées ; triées par nom après déchiffrement (ADR 0040). */
+    public static final String IDENTITES = "SELECT id, nom, prenom, nom_chiffre, prenom_chiffre, date_naissance FROM patient.patient "
+            + "WHERE locataire_id = :locataire AND id IN (:patients) ORDER BY id LIMIT :borne";
 
     public static final String IDENTIFIANTS = "SELECT id, type_identifiant_id, installation_id, longueur, "
             + "suffixe_visible FROM patient.identifiant_patient WHERE locataire_id = :locataire AND patient_id = :patient "
@@ -27,8 +27,8 @@ public final class PatientLectureSql {
      */
     public static final String FILTRE_LOCATAIRE = " FROM patient.patient p WHERE p.locataire_id = :locataire";
 
-    /** Préfixe en bornes d'octets : servi par l'index text_pattern_ops même en plan générique (contrairement à LIKE :p). */
-    public static final String FILTRE_NOM = " AND p.nom_normalise ~>=~ :debutNom AND p.nom_normalise ~<~ :finNom";
+    /** Nom complet par empreinte (ADR 0040) : égalité exacte, servie par l'index (locataire_id, empreinte_nom). */
+    public static final String FILTRE_NOM = " AND p.empreinte_nom = :empreinteNom";
 
     public static final String FILTRE_NAISSANCE = " AND p.date_naissance = :naissance";
 
@@ -36,7 +36,7 @@ public final class PatientLectureSql {
             + " WHERE i.locataire_id = p.locataire_id AND i.patient_id = p.id"
             + " AND i.type_identifiant_id = :type AND i.empreinte = :empreinte)";
 
-    public static final String RECHERCHE = "SELECT p.id, p.nom, p.prenom, p.date_naissance, p.etat_identite";
+    public static final String RECHERCHE = "SELECT p.id, p.nom, p.prenom, p.nom_chiffre, p.prenom_chiffre, p.date_naissance, p.etat_identite";
 
     public static final String DENOMBREMENT = "SELECT count(*)";
 

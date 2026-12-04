@@ -3,9 +3,10 @@ package ca.vinaitsolution.pci.patient.infrastructure.persistance.sql;
 /** Écritures du module patient ; paramètres nommés seulement. */
 public final class PatientSql {
 
-    public static final String INSERTION_PATIENT = "INSERT INTO patient.patient (locataire_id, id, nom, prenom, "
-            + "nom_normalise, date_naissance, etat_identite, sexe_id) VALUES (:locataire, :id, :nom, :prenom, :nomNormalise, "
-            + ":dateNaissance, :etat, :sexe)";
+    /** Le nom n'est écrit que chiffré, avec son empreinte (ADR 0040) ; les colonnes en clair restent vides. */
+    public static final String INSERTION_PATIENT = "INSERT INTO patient.patient (locataire_id, id, nom_chiffre, prenom_chiffre, "
+            + "empreinte_nom, date_naissance, etat_identite, sexe_id) VALUES (:locataire, :id, :nomChiffre, :prenomChiffre, "
+            + ":empreinteNom, :dateNaissance, :etat, :sexe)";
 
     public static final String INSERTION_IDENTIFIANT = "INSERT INTO patient.identifiant_patient (locataire_id, id, "
             + "patient_id, type_identifiant_id, installation_id, valeur_chiffree, empreinte, longueur, suffixe_visible, "

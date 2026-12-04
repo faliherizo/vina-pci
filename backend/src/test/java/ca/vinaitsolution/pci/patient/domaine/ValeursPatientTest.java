@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.patient.domaine.valeur.DateNaissance;
 import ca.vinaitsolution.pci.patient.domaine.valeur.Empreinte;
 import ca.vinaitsolution.pci.patient.domaine.valeur.MotifConsultation;
 import ca.vinaitsolution.pci.patient.domaine.valeur.NomPatient;
+import ca.vinaitsolution.pci.patient.domaine.valeur.NomProtege;
 import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurChiffree;
 import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurMasquee;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -124,5 +126,32 @@ class ValeursPatientTest {
 
         // Assert
         assertThat(journalise).doesNotContain("c2VjcmV0", "ZW1wcmVpbnRl");
+    }
+
+    @Test
+    void doitTaireLeNomProtegeDansLesTraces() {
+        // Act
+        String trace = new NomProtege(new ValeurChiffree("bm9t"), new ValeurChiffree("cHJlbm9t"), new Empreinte("ZW1w")).toString();
+
+        // Assert
+        assertThat(trace).isEqualTo("NomProtege[***]");
+    }
+
+    @Test
+    void doitExigerLeNomChiffre() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new NomProtege(null, new ValeurChiffree("cHJl"), new Empreinte("ZW1w")));
+    }
+
+    @Test
+    void doitExigerLePrenomChiffre() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new NomProtege(new ValeurChiffree("bm9t"), null, new Empreinte("ZW1w")));
+    }
+
+    @Test
+    void doitExigerLEmpreinteDuNom() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new NomProtege(new ValeurChiffree("bm9t"), new ValeurChiffree("cHJl"), null));
     }
 }

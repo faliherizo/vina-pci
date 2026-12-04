@@ -7,12 +7,12 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Critères résolus pour la projection : nom déjà normalisé, identifiant réduit à son empreinte (jamais la valeur). */
-public record CriteresLecturePatients(Optional<String> prefixeNomNormalise, Optional<LocalDate> dateNaissance,
+/** Critères résolus pour la projection : nom et identifiant réduits à leur empreinte (jamais la valeur). */
+public record CriteresLecturePatients(Optional<Empreinte> empreinteNom, Optional<LocalDate> dateNaissance,
                                       Optional<Empreintes> identifiant, CriteresRecherchePatients.Page page) {
 
     public CriteresLecturePatients {
-        Objects.requireNonNull(prefixeNomNormalise, "prefixeNomNormalise");
+        Objects.requireNonNull(empreinteNom, "empreinteNom");
         Objects.requireNonNull(dateNaissance, "dateNaissance");
         Objects.requireNonNull(identifiant, "identifiant");
         Objects.requireNonNull(page, "page");

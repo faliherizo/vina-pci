@@ -10,7 +10,18 @@ export const FICHE_TREMBLAY = {
 /** Contrat observable du port (LSP, normes §2) : exécuté contre la doublure et contre l'adaptateur HTTP. */
 export function contratPatientGateway(nom: string, fabrique: () => PatientGateway): void {
   describe(`contrat PatientGateway — ${nom}`, () => {
-    it("trouve un patient par le début de son nom", async () => {
+    it("trouve un patient par son nom complet, sans égard aux accents ni à la casse (ADR 0040)", async () => {
+      // Arrange
+      const gateway = fabrique();
+
+      // Act
+      const page = await gateway.rechercher({ nom: "trémblay", dateNaissance: "", page: 1 });
+
+      // Assert
+      expect(page.elements.map((patient) => patient.id)).toEqual(["p-1"]);
+    });
+
+    it("ne trouve pas un patient par un fragment de son nom (ADR 0040)", async () => {
       // Arrange
       const gateway = fabrique();
 
@@ -18,7 +29,7 @@ export function contratPatientGateway(nom: string, fabrique: () => PatientGatewa
       const page = await gateway.rechercher({ nom: "Tre", dateNaissance: "", page: 1 });
 
       // Assert
-      expect(page.elements.map((patient) => patient.id)).toEqual(["p-1"]);
+      expect(page.elements).toEqual([]);
     });
 
     it("trouve un patient par la valeur exacte de son identifiant, sans espaces de bord (EF-025)", async () => {

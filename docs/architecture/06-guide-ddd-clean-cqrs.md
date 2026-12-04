@@ -26,7 +26,7 @@
 | Forme persistée | `infrastructure.persistance.enregistrement` | `…Enregistrement` (record) | `IdentifiantPatientEnregistrement` |
 | Conversion persistance | `infrastructure.persistance.mappeur` | `…Mappeur` | `PatientPersistanceMappeur`, `PatientVueMappeur` |
 | Requêtes SQL | `infrastructure.persistance.sql` | `…Sql` | `PatientLectureSql` |
-| Adaptateur vers un service ou un autre module | `infrastructure.<externe>.adaptateur` | `…Adaptateur` | `chiffrement.adaptateur.ChiffrementIdentifiantsAdaptateur`, `referentiel.adaptateur.TypesIdentifiantReferentielAdaptateur` |
+| Adaptateur vers un service ou un autre module | `infrastructure.<externe>.adaptateur` | `…Adaptateur` | `chiffrement.adaptateur.ChiffrementPatientAdaptateur`, `referentiel.adaptateur.TypesIdentifiantReferentielAdaptateur` |
 | Écouteur d'événement | `infrastructure.evenement` | `…Ecouteur` | `IdentifiantDemasqueEcouteur` (module `audit`) |
 | Règles d'accès (route × permission) | `infrastructure.securite` | `ReglesAcces…` | `ReglesAccesPatient` |
 | Propriétés | `infrastructure.proprietes` | `Proprietes…` (record) | `ProprietesChiffrement` |

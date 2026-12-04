@@ -1,10 +1,13 @@
 package ca.vinaitsolution.pci.patient.infrastructure.config;
 
+import ca.vinaitsolution.pci.patient.application.commande.gestionnaire.ChiffrerNomsEnClairGestionnaire;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.pci.patient.application.commande.gestionnaire.CreerPatientGestionnaire;
 import ca.vinaitsolution.pci.patient.application.port.ChiffrementIdentifiants;
+import ca.vinaitsolution.pci.patient.application.port.ChiffrementNoms;
+import ca.vinaitsolution.pci.patient.application.port.NomsEnClair;
 import ca.vinaitsolution.pci.patient.application.port.IdentifiantProtegeLecture;
 import ca.vinaitsolution.pci.patient.application.port.InstallationsPatient;
 import ca.vinaitsolution.pci.patient.application.port.PatientLecture;
@@ -58,8 +61,8 @@ public class ConfigurationPatient {
     @Bean
     RechercherPatientsGestionnaire rechercherPatientsGestionnaire(PatientLecture patients,
                                                                   TypesIdentifiantPatient types,
-                                                                  ChiffrementIdentifiants chiffrement) {
-        return new RechercherPatientsGestionnaire(patients, types, chiffrement);
+                                                                  ChiffrementIdentifiants chiffrement, ChiffrementNoms noms) {
+        return new RechercherPatientsGestionnaire(patients, types, chiffrement, noms);
     }
 
     @Bean
@@ -73,5 +76,10 @@ public class ConfigurationPatient {
     @Bean
     DonneesDeclarationPatientAdaptateur.Referentiel referentielDeclaration(DesignationsCatalogues designations, ValeursCatalogue valeurs) {
         return new DonneesDeclarationPatientAdaptateur.Referentiel(designations, valeurs);
+    }
+
+    @Bean
+    public ChiffrerNomsEnClairGestionnaire chiffrerNomsEnClairGestionnaire(NomsEnClair enClair, ChiffrementNoms noms) {
+        return new ChiffrerNomsEnClairGestionnaire(enClair, noms);
     }
 }

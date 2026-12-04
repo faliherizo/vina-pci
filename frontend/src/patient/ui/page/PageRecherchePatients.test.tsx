@@ -12,14 +12,14 @@ function fiche(numero: number, nom: string): FichePatient {
 }
 
 const PATIENTS = new PatientMemoire([fiche(1, "Tremblay"), fiche(2, "Gagnon")]);
-const NOMBREUX = new PatientMemoire(Array.from({ length: 15 }, (_, rang) => fiche(rang, `Tremblay${String(rang)}`)));
+const NOMBREUX = new PatientMemoire(Array.from({ length: 15 }, (_, rang) => fiche(rang, "Tremblay")));
 
 describe("PageRecherchePatients", () => {
-  it("affiche les patients dont le nom commence par la saisie, sans violation d'accessibilité", async () => {
+  it("affiche les patients dont le nom complet correspond à la saisie, accents et casse ignorés, sans violation d'accessibilité", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/patients", { patients: PATIENTS });
-    await utilisateur.type(screen.getByLabelText("Nom (début)"), "tre");
+    await utilisateur.type(screen.getByLabelText("Nom de famille (complet)"), "trémblay");
 
     // Act
     await utilisateur.click(screen.getByRole("button", { name: "Rechercher" }));
@@ -51,7 +51,7 @@ describe("PageRecherchePatients", () => {
   it("navigue vers la page suivante en gardant les critères dans l'URL", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendreRoute("/patients?nom=Tre&page=1", { patients: NOMBREUX });
+    rendreRoute("/patients?nom=Tremblay&page=1", { patients: NOMBREUX });
     await screen.findByText("Page 1 sur 2");
 
     // Act
@@ -68,7 +68,7 @@ describe("PageRecherchePatients", () => {
     enPanne.rechercher = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
 
     // Act
-    rendreRoute("/patients?nom=Tre", { patients: enPanne });
+    rendreRoute("/patients?nom=Tremblay", { patients: enPanne });
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Vous n'avez pas la permission pour cette action.");
@@ -77,7 +77,7 @@ describe("PageRecherchePatients", () => {
   it("revient à la page précédente", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendreRoute("/patients?nom=Tre&page=2", { patients: NOMBREUX });
+    rendreRoute("/patients?nom=Tremblay&page=2", { patients: NOMBREUX });
     await screen.findByText("Page 2 sur 2");
 
     // Act

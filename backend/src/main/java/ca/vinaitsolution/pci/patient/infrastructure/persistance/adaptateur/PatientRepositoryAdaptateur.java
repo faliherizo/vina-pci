@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.patient.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.patient.application.port.ChiffrementNoms;
 import ca.vinaitsolution.pci.patient.domaine.entite.IdentifiantPatient;
 import ca.vinaitsolution.pci.patient.domaine.entite.Patient;
 import ca.vinaitsolution.pci.patient.domaine.exception.IdentifiantDejaAttribue;
@@ -22,20 +23,23 @@ public class PatientRepositoryAdaptateur implements PatientRepository {
 
     private final JdbcClient jdbc;
     private final PorteeLocataire portee;
+    private final ChiffrementNoms noms;
 
-    public PatientRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
+    public PatientRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee, ChiffrementNoms noms) {
         this.jdbc = jdbc;
         this.portee = portee;
+        this.noms = noms;
     }
 
     @Override
     @Transactional
     public void ajouter(Patient patient) {
         portee.appliquer(patient.locataire());
-        PatientEnregistrement ligne = PatientPersistanceMappeur.patient(patient);
+        PatientEnregistrement ligne = PatientPersistanceMappeur.patient(patient,
+                noms.proteger(patient.locataire(), patient.id(), patient.etatCivil().nom()));
         jdbc.sql(PatientSql.INSERTION_PATIENT)
-                .param("locataire", ligne.locataireId()).param("id", ligne.id()).param("nom", ligne.nom())
-                .param("prenom", ligne.prenom()).param("nomNormalise", ligne.nomNormalise())
+                .param("locataire", ligne.locataireId()).param("id", ligne.id()).param("nomChiffre", ligne.nomChiffre())
+                .param("prenomChiffre", ligne.prenomChiffre()).param("empreinteNom", ligne.empreinteNom())
                 .param("dateNaissance", ligne.dateNaissance()).param("etat", ligne.etatIdentite())
                 .param("sexe", ligne.sexeId())
                 .update();

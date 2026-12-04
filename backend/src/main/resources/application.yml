@@ -66,6 +66,12 @@ pci:
   chiffrement:
     cle-maitresse: ${PCI_CHIFFREMENT_CLE_MAITRESSE:}
     cle-empreinte: ${PCI_CHIFFREMENT_CLE_EMPREINTE:}
+  # Chiffrement planifié des noms de patient écrits en clair avant l'ADR 0040 (ST-39) : idempotent, par lots, tenant par tenant.
+  patient:
+    chiffrement-noms:
+      actif: ${PCI_CHIFFREMENT_NOMS_ACTIF:true}
+      intervalle: ${PCI_CHIFFREMENT_NOMS_INTERVALLE:PT1H}
+      lot: ${PCI_CHIFFREMENT_NOMS_LOT:500}
   # Notifications courriel (MT-08 a) : adresse publique de l'application (liens des courriels), expéditeur, cadence. Le canal SMTP
   # s'active par spring.mail.host (fourni par l'exploitation, secrets au coffre) ; sans hôte, les notifications échouent motivées.
   notification:

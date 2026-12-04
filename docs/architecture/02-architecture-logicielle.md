@@ -123,7 +123,7 @@ Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant
 |---|---|---|
 | Types d'identifiant (code, libellés, portée, validation, sensibilité, masque, unicité, motif) | `referentiel.type_identifiant` | Oui, API `/api/v1/referentiels/types-identifiant` |
 | Algorithmes de validation | Stratégies `Politique…` du code, registre `PolitiquesValidationIdentifiant` | Choix et paramètre seulement |
-| Chiffrement | `ChiffrementIdentifiantsAdaptateur` : AES-256-GCM, clé par tenant dérivée (HKDF), données associées tenant + type ; empreinte HMAC-SHA-256 | Non (invariant de sécurité) |
+| Chiffrement | `ChiffrementPatientAdaptateur` : AES-256-GCM, clé par tenant dérivée (HKDF), données associées tenant + type ; empreinte HMAC-SHA-256 | Non (invariant de sécurité) |
 | Masque | `ValeurMasquee` : jamais plus de la moitié de la valeur visible | Nombre de caractères visibles (0–4) |
 | Permissions | `ReglesAcces<Module>` (code) | Les rôles qui les regroupent (MT-07) |
 

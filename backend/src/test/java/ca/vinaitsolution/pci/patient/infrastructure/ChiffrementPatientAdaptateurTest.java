@@ -1,26 +1,44 @@
 package ca.vinaitsolution.pci.patient.infrastructure;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.patient.application.port.ChiffrementNoms;
 import ca.vinaitsolution.pci.patient.domaine.valeur.Empreinte;
+import ca.vinaitsolution.pci.patient.domaine.valeur.NomProtege;
+import ca.vinaitsolution.pci.patient.doublure.ChiffrementNomsContrat;
 import ca.vinaitsolution.pci.patient.domaine.valeur.TypeIdentifiantRef;
 import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurChiffree;
-import ca.vinaitsolution.pci.patient.infrastructure.chiffrement.adaptateur.ChiffrementIdentifiantsAdaptateur;
+import ca.vinaitsolution.pci.patient.infrastructure.chiffrement.adaptateur.ChiffrementPatientAdaptateur;
 import ca.vinaitsolution.pci.patient.infrastructure.proprietes.ProprietesChiffrement;
 import org.junit.jupiter.api.Test;
 
+import java.util.Base64;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
-class ChiffrementIdentifiantsAdaptateurTest {
+class ChiffrementPatientAdaptateurTest implements ChiffrementNomsContrat {
 
     private static final ProprietesChiffrement CLES = new ProprietesChiffrement(
             "dGVzdC1jbGUtbWFpdHJlc3NlLTMyLW9jdGV0cy0wMDA=", "dGVzdC1jbGUtZW1wcmVpbnRlLTMyLW9jdGV0cy0wMDA=");
     private static final TypeIdentifiantRef NAS = new TypeIdentifiantRef(UUID.randomUUID());
-    private final ChiffrementIdentifiantsAdaptateur chiffrement = new ChiffrementIdentifiantsAdaptateur(CLES);
+    private final ChiffrementPatientAdaptateur chiffrement = new ChiffrementPatientAdaptateur(CLES);
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
+
+    @Override
+    public ChiffrementNoms chiffrementNoms() {
+        return chiffrement;
+    }
+
+    @Test
+    void doitChiffrerLeNomSansLaisserLireLeTexte() {
+        // Act
+        NomProtege protege = chiffrement.proteger(LOCATAIRE, PATIENT, NOM);
+
+        // Assert
+        assertThat(Base64.getDecoder().decode(protege.nom().encodee())).asString().doesNotContain("Bélanger");
+    }
 
     @Test
     void doitDechiffrerCeQuIlAChiffre() {

@@ -9,6 +9,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 
@@ -167,19 +168,53 @@ class PatientControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRechercherParPrefixeDuNomSansTenirCompteDesAccents() throws Exception {
+    void doitRechercherParLeNomCompletSansTenirCompteDesAccents() throws Exception {
         // Arrange
         creer("Bélanger", nas(NAS_VALIDE)).andExpect(status().isCreated());
         creer("Gagnon", nas("130 692 544")).andExpect(status().isCreated());
 
         // Act
-        ResultActions reponse = rechercher("{\"nom\": \"bel\", \"taille\": 10, \"tri\": \"-nom\"}", conseillere);
+        ResultActions reponse = rechercher("{\"nom\": \" BELANGER \", \"taille\": 10, \"tri\": \"-creation\"}", conseillere);
 
         // Assert
         reponse.andExpect(status().isOk())
                 .andExpect(jsonPath("$.elements", hasSize(1)))
                 .andExpect(jsonPath("$.elements[0].nom").value("Bélanger"))
                 .andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    void doitNePlusTrouverUnPatientParUnFragmentDeSonNom() throws Exception {
+        // Arrange
+        creer("Bélanger", nas(NAS_VALIDE)).andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = rechercher("{\"nom\": \"bel\"}", conseillere);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitRangerLeNomChiffreSansAucuneFormeEnClair() throws Exception {
+        // Act
+        String id = idCree(creer("Bélanger", nas(NAS_VALIDE)));
+
+        // Assert
+        Map<String, Object> ligne = proprietaire().sql("SELECT nom, prenom, nom_normalise, nom_chiffre, empreinte_nom "
+                + "FROM patient.patient WHERE locataire_id = ? AND id = ?").params(locataire, UUID.fromString(id)).query().singleRow();
+        assertThat(ligne).containsEntry("nom", null).containsEntry("prenom", null).containsEntry("nom_normalise", null);
+        assertThat(new String((byte[]) ligne.get("nom_chiffre"), StandardCharsets.UTF_8)).doesNotContain("Bélanger");
+        assertThat(ligne.get("empreinte_nom")).isNotNull();
+    }
+
+    @Test
+    void doitRefuserLeTriParNomDevenuImpossible() throws Exception {
+        // Act
+        ResultActions reponse = rechercher("{\"nom\": \"Bélanger\", \"tri\": \"nom\"}", conseillere);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest());
     }
 
     @Test

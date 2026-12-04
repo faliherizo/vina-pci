@@ -7,8 +7,10 @@ import { PatientGatewayHttp } from "./PatientGatewayHttp";
 function serveur(): ClientHttpFactice {
   return new ClientHttpFactice({
     "/api/v1/patients/recherches": (corps) => {
-      const identifiant = (corps as { identifiant?: { codeType: string; valeur: string } }).identifiant;
-      const trouve = identifiant === undefined || (identifiant.codeType === "NAS" && identifiant.valeur === "046454286");
+      const { nom, identifiant } = corps as { nom?: string; identifiant?: { codeType: string; valeur: string } };
+      // Le serveur compare l'empreinte du nom complet normalisé (ADR 0040) : un fragment ne trouve rien.
+      const nomCorrespond = nom === undefined || nom.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase() === "TREMBLAY";
+      const trouve = nomCorrespond && (identifiant === undefined || (identifiant.codeType === "NAS" && identifiant.valeur === "046454286"));
       return { elements: trouve ? [FICHE_TREMBLAY] : [], page: 1, taille: 20, total: trouve ? 1 : 0, totalPages: trouve ? 1 : 0 };
     },
     "/api/v1/patients/p-1": () => ({ ...FICHE_TREMBLAY, identifiants: [{ ...FICHE_TREMBLAY.identifiants[0], installationId: null }] }),
@@ -36,7 +38,7 @@ describe("PatientGatewayHttp", () => {
     await new PatientGatewayHttp(http).rechercher({ nom: " Tre ", dateNaissance: "1985-04-12", page: 2 });
 
     // Assert
-    expect(http.appels).toEqual([{ chemin: "/api/v1/patients/recherches", corps: { nom: "Tre", dateNaissance: "1985-04-12", page: 2, taille: 10, tri: "nom" } }]);
+    expect(http.appels).toEqual([{ chemin: "/api/v1/patients/recherches", corps: { nom: "Tre", dateNaissance: "1985-04-12", page: 2, taille: 10, tri: "-creation" } }]);
   });
 
   it("transmet la valeur d'identifiant recherchée dans le corps seulement (EF-025)", async () => {
@@ -48,7 +50,7 @@ describe("PatientGatewayHttp", () => {
 
     // Assert
     expect(http.appels).toEqual([{ chemin: "/api/v1/patients/recherches",
-      corps: { identifiant: { codeType: "NAS", valeur: "046454286" }, page: 2, taille: 10, tri: "nom" } }]);
+      corps: { identifiant: { codeType: "NAS", valeur: "046454286" }, page: 2, taille: 10, tri: "-creation" } }]);
   });
 
   it("écarte de la recherche un type inactif (EF-025)", async () => {

@@ -125,7 +125,7 @@ ST13 = plan("ST-13 — identifiants patient", [
            + requete("GET /api/v1/patients/{id}", PATIENTS + "/${patientId}", "200",
                      enfants=extraire("identifiantId", "$.identifiants[0].id"))
            + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
-                     '{"nom": "${prefixe}", "taille": 20, "tri": "nom"}')
+                     '{"nom": "${prefixe}", "taille": 20, "tri": "-creation"}')
            + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
                      '{"identifiant": {"codeType": "NAM", "valeur": "${nam}"}}')
            + requete("POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage",

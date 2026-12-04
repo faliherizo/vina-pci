@@ -38,6 +38,10 @@ Ports locaux (55432, 8090 et 5180 sont pris par un autre projet) : PostgreSQL **
 client **5181** ; pile conteneurisée : API **8093**, client **5182**.
 
 ```bash
+outils/tests.sh aide                                            # chaque famille de tests séparément (voir la liste)
+outils/tests.sh serveur:unitaires | serveur:integration | serveur:cible 'PatientControllerTest' | serveur:verify | serveur:install
+outils/tests.sh client:verifier | e2e:cible tests/ef020-recherche.spec.ts [-- tout] | rapide
+outils/tests.sh e2e:complet | serveur:mutation | client:mutation | perf st13 10 120 | intrusion | tout   # lents : nuit ou fin de semaine
 docker compose up -d postgres                                   # base locale
 cd backend  && ./mvnw verify                                    # Checkstyle + tests + ArchUnit + portes JaCoCo
 cd backend  && ./mvnw verify -Dopenapi.regenerer=true           # régénère docs/api/openapi.json
@@ -103,7 +107,8 @@ cd pentest && npm test && npm run zap && npm run trivy           # tests de pén
    autre tenant → 404.
 10. **Aucune référence fonctionnelle figée** ([ADR 0005](docs/adr/0005-configuration-dynamique-par-catalogues.md)) : listes, règles,
     types d'identifiant, formulaires, rôles sont des données du tenant ; le code ne contient que des stratégies sélectionnables.
-11. **Renseignements de santé** ([ADR 0006](docs/adr/0006-identifiants-patient-configurables.md)) : valeurs d'identifiant chiffrées
+11. **Renseignements de santé** ([ADR 0006](docs/adr/0006-identifiants-patient-configurables.md), [ADR 0040](docs/adr/0040-nom-du-patient-chiffre.md)) :
+    nom et prénom du patient chiffrés (recherche exacte par empreinte du nom complet) ; valeurs d'identifiant chiffrées
     (AES-GCM, clé par tenant), recherche par empreinte HMAC, affichage masqué, démasquage = permission + motif + consignation
     avant divulgation ; **aucune valeur d'identifiant dans une URL, un journal ou un `toString()`**.
 12. **Journalisation** (normes §3.4) : SLF4J ; seul `TraitementErreursController` journalise côté API ; aucun renseignement

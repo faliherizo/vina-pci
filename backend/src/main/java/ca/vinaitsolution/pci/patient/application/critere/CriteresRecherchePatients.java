@@ -7,12 +7,12 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Critères saisis : préfixe du nom, date de naissance, valeur exacte d'un identifiant d'un type donné. */
-public record CriteresRecherchePatients(Optional<String> prefixeNom, Optional<LocalDate> dateNaissance,
+/** Critères saisis : nom complet (ADR 0040 : jamais un fragment), date de naissance, valeur exacte d'un identifiant d'un type donné. */
+public record CriteresRecherchePatients(Optional<String> nom, Optional<LocalDate> dateNaissance,
                                         Optional<Identifiant> identifiant, Page page) {
 
     public CriteresRecherchePatients {
-        Objects.requireNonNull(prefixeNom, "prefixeNom");
+        Objects.requireNonNull(nom, "nom");
         Objects.requireNonNull(dateNaissance, "dateNaissance");
         Objects.requireNonNull(identifiant, "identifiant");
         Objects.requireNonNull(page, "page");
