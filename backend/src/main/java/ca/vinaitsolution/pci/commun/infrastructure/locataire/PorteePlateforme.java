@@ -1,6 +1,5 @@
 package ca.vinaitsolution.pci.commun.infrastructure.locataire;
 
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -11,16 +10,16 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Component
 public class PorteePlateforme {
 
-    private final JdbcClient jdbc;
+    private final ContexteSession session;
 
-    public PorteePlateforme(JdbcClient jdbc) {
-        this.jdbc = jdbc;
+    public PorteePlateforme(ContexteSession session) {
+        this.session = session;
     }
 
     public void appliquer() {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
             throw new IllegalStateException("La portée plateforme exige une transaction");
         }
-        jdbc.sql("SELECT set_config('app.portee', 'plateforme', true)").query().singleRow();
+        session.declarer(VariableSession.PORTEE, "plateforme");
     }
 }

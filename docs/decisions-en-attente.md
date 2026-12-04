@@ -9,8 +9,8 @@
 | [D-1](#d-1--lancer-les-tirs-lourds) | Lancer les tirs lourds (E2E complets, mutation, ZAP, Trivy, JMeter) | Responsable du projet | Avant le gel de l'offre (18 décembre) | Les lancer cette nuit, un à la fois |
 | [D-2](#d-2--b25-lien-odbc) | B.2.5 : offrir ou non un lien ODBC direct sur la base | Responsable du projet, avec la sécurité | Avant la rédaction de la réponse B.2.5 | Option A : exports, API et Power Query ; ODBC en option chiffrée |
 | [D-3](#d-3--questions-au-client) | Hypothèses livrées à faire confirmer (après l'addenda 03 : Q-81, Q-84, Q-85 à Q-87, Q-88 à Q-94) | Santé Québec Outaouais | 14 décembre 2026 | Envoyer les [questions sans réponse](SQO-2627-034-L_Dossier_Analyse/06_questions_client/03_questions_sans_reponse.md) et Q-88 à Q-94 |
-| [D-4](#d-4--sgbd--postgresql-ou-sql-server) | SGBD : l'addenda 03 (réponse 54) « préconise » SQL Server 2022+ ou Oracle 19c+ | Responsable du projet | Avant la rédaction de la réponse B.6.3 | Option A : PostgreSQL justifié dans l'offre, question Q-88 envoyée ; SQL Server en option chiffrée |
-| [D-5](#d-5--nom-du-patient-illisible-par-les-administrateurs) | B.10.10 : le nom du patient doit être illisible par les administrateurs (addenda 03, réponse 63) | Responsable du projet, avec la sécurité | Avant le gel de l'offre (18 décembre) | Option B : nom chiffré, recherche par empreinte du nom normalisé et de la date de naissance |
+| [D-4](#d-4--sgbd--postgresql-ou-sql-server) | SGBD : l'addenda 03 (réponse 54) « préconise » SQL Server 2022+ ou Oracle 19c+ | Responsable du projet | **Décidée le 4 décembre 2026** | PostgreSQL au dépôt, persistance portable, migration si le contrat est gagné ([ADR 0039](adr/0039-persistance-portable-entre-sgbd.md), ST-42) |
+| [D-5](#d-5--nom-du-patient-illisible-par-les-administrateurs) | B.10.10 : le nom du patient doit être illisible par les administrateurs (addenda 03, réponse 63) | Responsable du projet, avec la sécurité | **Décidée le 4 décembre 2026** | Option B retenue : nom chiffré, recherche sur nom complet et date de naissance (ST-39) |
 
 ---
 
@@ -176,6 +176,9 @@ PostgreSQL 17 respecte. « Préconise » n'est pas « impose » : la conformité
 | **B. SQL Server 2022 supporté en plus** | Adaptateurs et changelogs compatibles, isolation par **prédicats de sécurité** SQL Server (équivalent RLS), tests de contrat exécutés sur les deux SGBD. | Complète | Très élevé (plusieurs semaines : SQL natif, JSONB, RLS, CI double) | Délai incompatible avec le dépôt du 22 décembre ; à livrer après adjudication |
 | **C. Migration complète vers SQL Server** | Abandon de PostgreSQL. | Complète | Prohibitif | Perte de l'acquis (RLS, tests) |
 
+> **Décision (4 décembre 2026)** : PostgreSQL au dépôt ; migration vers SQL Server ou Oracle si le contrat est gagné ; Spring Data et
+> Liquibase, moteur configurable ([ADR 0039](adr/0039-persistance-portable-entre-sgbd.md), story ST-42).
+
 **Recommandation : A pour le dépôt, B proposée comme engagement post-adjudication chiffré.** Envoyer Q-88 avant le 14 décembre :
 si l'organisme répond que PostgreSQL est non conforme, B devient un engagement de la phase 1, avec ADR.
 
@@ -198,6 +201,8 @@ recherche partielle et le tri.
 | **B. Nom chiffré, empreinte du nom normalisé** | Égalité exacte sur nom (+ prénom, + date de naissance), sans accents ni casse | Non en base (tri en mémoire sur une page bornée) | Conforme | Moyen : migration de chiffrement, empreintes HMAC, recherche à adapter |
 | **C. Nom chiffré, index aveugle de préfixes** | Préfixes de 3 caractères et plus | Non | Conforme ; fuite statistique faible | Élevé |
 | **D. Chiffrement au niveau du stockage seulement** | Partielle | Oui | Non conforme : l'administrateur de la base lit toujours le nom | Faible |
+
+> **Décision (4 décembre 2026)** : option B, nom et NAM chiffrés (story ST-39).
 
 **Recommandation : B.** Elle reprend le mécanisme déjà éprouvé pour les identifiants (chiffrement par tenant, empreinte HMAC) ; la
 recherche d'un patient en PCI se fait par NAM, dossier ou nom complet, rarement par fragment. La gestion de clé par l'organisme
