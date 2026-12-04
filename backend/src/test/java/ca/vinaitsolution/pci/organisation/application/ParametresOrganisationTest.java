@@ -3,7 +3,9 @@ package ca.vinaitsolution.pci.organisation.application;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.organisation.application.commande.DesignerCatalogueClientelesCommande;
 import ca.vinaitsolution.pci.organisation.application.commande.DesignerCatalogueTypesCommande;
+import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.DesignerCatalogueClientelesGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.DesignerCatalogueTypesGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.port.CataloguesReferentiel;
 import ca.vinaitsolution.pci.organisation.application.requete.LireParametresOrganisationRequete;
@@ -54,6 +56,7 @@ class ParametresOrganisationTest {
             catalogues);
     private final LireParametresOrganisationGestionnaire lecture = new LireParametresOrganisationGestionnaire(memoire,
             catalogues);
+    private final DesignerCatalogueClientelesGestionnaire clienteles = new DesignerCatalogueClientelesGestionnaire(memoire, catalogues);
 
     @Test
     void doitDesignerUnCatalogueQuelconqueDuTenant() {
@@ -119,6 +122,42 @@ class ParametresOrganisationTest {
         ParametresOrganisationVue vue = lecture.traiter(new LireParametresOrganisationRequete(locataire));
 
         // Assert
-        assertThat(vue).isEqualTo(new ParametresOrganisationVue(Optional.of(NATURES.id()), List.of(NATURES)));
+        assertThat(vue).isEqualTo(new ParametresOrganisationVue(Optional.of(NATURES.id()), Optional.empty(), List.of(NATURES)));
+    }
+
+    @Test
+    void doitDesignerLeCatalogueDesClientelesSansToucherAuxTypes() {
+        // Arrange
+        designation.traiter(new DesignerCatalogueTypesCommande(locataire, Optional.of(NATURES.id())));
+
+        // Act
+        clienteles.traiter(new DesignerCatalogueClientelesCommande(locataire, Optional.of(HORS_BORNE.id())));
+
+        // Assert
+        assertThat(lecture.traiter(new LireParametresOrganisationRequete(locataire))).isEqualTo(new ParametresOrganisationVue(
+                Optional.of(NATURES.id()), Optional.of(HORS_BORNE.id()), List.of(NATURES, HORS_BORNE)));
+    }
+
+    @Test
+    void doitRefuserUnCatalogueDesClientelesInconnu() {
+        // Arrange
+        DesignerCatalogueClientelesCommande commande = new DesignerCatalogueClientelesCommande(locataire, Optional.of(UUID.randomUUID()));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> clienteles.traiter(commande))
+                .satisfies(erreur -> assertThat(erreur.erreurs()).containsExactly(
+                        new ErreurChamp("catalogueClientelesId", "organisation.parametres.catalogue-inconnu")));
+    }
+
+    @Test
+    void doitRetirerLaDesignationDuCatalogueDesClienteles() {
+        // Arrange
+        clienteles.traiter(new DesignerCatalogueClientelesCommande(locataire, Optional.of(NATURES.id())));
+
+        // Act
+        clienteles.traiter(new DesignerCatalogueClientelesCommande(locataire, Optional.empty()));
+
+        // Assert
+        assertThat(memoire.charger(locataire).catalogueClienteles()).isEmpty();
     }
 }

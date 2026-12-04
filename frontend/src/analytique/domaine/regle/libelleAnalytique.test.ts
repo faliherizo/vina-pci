@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bornesExercice, hauteurRelative, libelleInstallation, libelleValeur } from "./libelleAnalytique";
+import { bornesExercice, hauteurRelative, libelleInstallation, libelleValeur, lireBornes, trancheAge } from "./libelleAnalytique";
 
 const VALEURS = [{ id: "p", code: "SARM", libelles: { "fr-CA": "SARM nosocomial", "en-CA": "Nosocomial MRSA" }, estEnVigueur: true }];
 
@@ -26,6 +26,22 @@ describe("libelleAnalytique", () => {
 
     // Assert
     expect(hauteurs).toEqual([33, 100, 0]);
+  });
+
+  it("lit une tranche fermée, une tranche ouverte, et refuse un code d'une autre forme (ST-36 b)", () => {
+    // Act
+    const tranches = ["18-64", "65+", "0-0", "65", "a-b", "1000+"].map(trancheAge);
+
+    // Assert
+    expect(tranches).toEqual([{ debut: 18, fin: 64 }, { debut: 65, fin: null }, { debut: 0, fin: 0 }, null, null, null]);
+  });
+
+  it("lit les âges de début séparés par des virgules ou des espaces, et refuse un élément non entier", () => {
+    // Act
+    const lues = [lireBornes("0, 18,65"), lireBornes(" 1 ; 5 "), lireBornes(""), lireBornes("0, 1.5"), lireBornes("-1"), lireBornes("1000")];
+
+    // Assert
+    expect(lues).toEqual([[0, 18, 65], [1, 5], [], null, null, null]);
   });
 
   it("borne un exercice par sa première et sa dernière période, à vide sans période", () => {

@@ -55,4 +55,22 @@ public interface ParametresOrganisationContrat {
         assertThat(parametres().charger(locataire).catalogueTypes()).contains(catalogue);
         assertThat(autreTenant.catalogueTypes()).isEmpty();
     }
+
+    @Test
+    default void doitRelireLeCatalogueDesClientelesSansToucherAuxTypes() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        CatalogueTypesId types = new CatalogueTypesId(UUID.randomUUID());
+        CatalogueTypesId clienteles = new CatalogueTypesId(UUID.randomUUID());
+        ParametresOrganisation parametres = new ParametresOrganisation(locataire, Optional.of(types));
+        parametres.designerCatalogueClienteles(Optional.of(clienteles));
+
+        // Act
+        parametres().enregistrer(parametres);
+
+        // Assert
+        assertThat(parametres().charger(locataire).catalogueClienteles()).contains(clienteles);
+        assertThat(parametres().charger(locataire).catalogueTypes()).contains(types);
+        assertThat(parametres().charger(new LocataireId(UUID.randomUUID())).catalogueClienteles()).isEmpty();
+    }
 }

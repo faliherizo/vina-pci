@@ -14,6 +14,8 @@ public class VentilationImpossible extends RegleMetierViolee {
     public static final String TROP_DE_CAS = "analytique.ventilation.trop-de-cas";
     /** ST-36 : ventilation par mission sur une liste d'installations qui atteint la borne du référentiel (résultat possiblement partiel). */
     public static final String TROP_D_INSTALLATIONS = "analytique.ventilation.trop-d-installations";
+    /** ST-36 b : ventilation par tranche d'âge demandée avant que le tenant n'ait défini ses tranches. */
+    public static final String TRANCHES_AGE_NON_DEFINIES = "analytique.ventilation.tranches-age-non-definies";
 
     public VentilationImpossible(String code) {
         super(code);

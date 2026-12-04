@@ -1,0 +1,12 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "installation": { "code": "E2E-AXE", "nom": "Hôpital E2E (axes du séjour)", "unite": { "code": "PED", "nom": "Pédiatrie E2E" } },
+  "clienteles": { "catalogue": { "code": "e2e-clienteles", "libelle": "Clientèles (E2E)" }, "valeur": { "code": "PED", "libelle": "Pédiatrie" } },
+  "tranches": "0, 18, 65",
+  "attendus": {
+    "tableauUnite": "Taux par Unité de soins",
+    "tableauClientele": "Taux par Clientèle",
+    "tableauTranche": "Taux par Tranche d'âge",
+    "clienteleEnregistree": "Clientèle enregistrée."
+  }
+}

@@ -123,7 +123,7 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
 
     public UUID unite(UUID installation, String code) {
         UUID id = UUID.randomUUID();
-        unites.put(installation + "/" + code, new UniteVue(id, installation, code, "Unité " + code));
+        unites.put(installation + "/" + code, new UniteVue(id, installation, code, "Unité " + code, Optional.empty()));
         return id;
     }
 

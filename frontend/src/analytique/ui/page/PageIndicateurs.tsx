@@ -5,6 +5,7 @@ import { useIndicateurs, useParametresAnalytique } from "../../application/cas-u
 import type { Indicateur, ParametresAnalytique } from "../../domaine/modele/Analytique";
 import { ModaleIndicateur } from "../modale/ModaleIndicateur";
 import { ModaleRevisionIndicateur } from "../modale/ModaleRevisionIndicateur";
+import { ModaleTranchesAge } from "../modale/ModaleTranchesAge";
 import { TableauIndicateurs } from "../composant/TableauIndicateurs";
 
 /** Liste des indicateurs, création et révision, une fois les valeurs proposées aux formules connues. */
@@ -13,10 +14,12 @@ function GestionIndicateurs({ parametres }: { readonly parametres: ParametresAna
   const indicateurs = useIndicateurs();
   const [creation, setCreation] = useState(false);
   const [revise, setRevise] = useState<Indicateur | null>(null);
+  const [tranches, setTranches] = useState(false);
   return (
     <>
       <div className="actions">
         <button type="button" onClick={() => { setCreation(true); }}>{t("analytique.indicateurs.nouveau")}</button>
+        <button type="button" onClick={() => { setTranches(true); }}>{t("analytique.tranchesAge.ouvrir")}</button>
       </div>
       {indicateurs.isPending && <p role="status">{t("commun.chargement")}</p>}
       {indicateurs.isError && <AlerteErreur erreur={indicateurs.error} />}
@@ -24,6 +27,7 @@ function GestionIndicateurs({ parametres }: { readonly parametres: ParametresAna
       {indicateurs.data !== undefined && indicateurs.data.length > 0
         && <TableauIndicateurs indicateurs={indicateurs.data} parametres={parametres} onReviser={setRevise} />}
       {creation && <ModaleIndicateur parametres={parametres} onFermer={() => { setCreation(false); }} />}
+      {tranches && <ModaleTranchesAge onFermer={() => { setTranches(false); }} />}
       {revise !== null && <ModaleRevisionIndicateur indicateur={revise} parametres={parametres} onFermer={() => { setRevise(null); }} />}
     </>
   );

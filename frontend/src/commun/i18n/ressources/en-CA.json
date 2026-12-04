@@ -529,7 +529,11 @@
       "locataire.arret.deja-retire": "This notice is already withdrawn.",
       "locataire.arret.introuvable": "This outage notice no longer exists.",
       "notification.avis.introuvable": "This notice does not exist or is not addressed to you.",
-      "surveillance.jeu-reference.absent": "No reference definition set is provided with this installation."
+      "surveillance.jeu-reference.absent": "No reference definition set is provided with this installation.",
+      "analytique.ventilation.tranches-age-non-definies": "First define your organization's age groups (Indicators page, \"Age groups\" button).",
+      "analytique.tranches-age.bornes-invalides": "Enter 1 to 12 starting ages, from 0 to 150 years, in increasing order without duplicates.",
+      "organisation.unite.clientele-inconnue": "Choose a current clientele from the designated catalogue.",
+      "organisation.unite.introuvable": "This unit does not exist or is no longer accessible."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -786,7 +790,12 @@
       "liste": "Units of the facility",
       "aucune": "No unit is attached to this facility.",
       "ajouter": "Add the unit",
-      "fermee": "This facility is closed: no unit can be added to it."
+      "fermee": "This facility is closed: no unit can be added to it.",
+      "clienteleDe": "Clientele of unit {{code}}",
+      "sansClientele": "No clientele",
+      "attribuer": "Save",
+      "attribuerDe": "Save the clientele of unit {{code}}",
+      "clienteleEnregistree": "Clientele saved."
     },
     "type": {
       "aucun": "No type"
@@ -794,10 +803,13 @@
     "parametres": {
       "ouvrir": "Settings",
       "titre": "Structure settings",
-      "explication": "Choose which of your catalogues provides the facility types. Without a designated catalogue, facilities have no type.",
+      "explication": "Choose which of your catalogues provide installation types and unit clienteles. Without a designated catalogue, installations have no type and units have no clientele.",
       "catalogue": "Facility type catalogue",
       "aucun": "None (facilities without type)",
-      "enregistrer": "Save the settings"
+      "enregistrer": "Save the settings",
+      "catalogueClienteles": "Unit clientele catalogue",
+      "aucuneClientele": "None (units without clientele)",
+      "enregistrerClienteles": "Save the clientele catalogue"
     }
   },
   "identite": {
@@ -1759,7 +1771,10 @@
         "CHIRURGIEN": "Surgeon",
         "TYPE_CHIRURGIE": "Surgery type",
         "PATHOGENE": "Pathogen",
-        "MISSION": "Facility mission"
+        "MISSION": "Facility mission",
+        "UNITE": "Care unit",
+        "CLIENTELE": "Clientele",
+        "TRANCHE_AGE": "Age group"
       },
       "periode": "Period {{numero}} ({{debut}} to {{fin}})",
       "medecin": "{{nom}} ({{code}})",
@@ -1776,7 +1791,9 @@
       "celluleNonCalculable": "Not computable ({{numerateur}} cases)",
       "absente": "No data",
       "tauxGlobal": "Overall rate",
-      "installationOuPortee": "None — my entire scope (Mission axis only)"
+      "installationOuPortee": "None — my entire scope (Mission axis only)",
+      "tranche": "{{debut}} to {{fin}} years",
+      "trancheOuverte": "{{debut}} years and over"
     },
     "calendrier": {
       "titre": "Fiscal calendar",
@@ -1804,6 +1821,15 @@
       "ajouterPeriode": "Add a period",
       "retirerPeriode": "Remove the last period",
       "enregistrer": "Save the fiscal year"
+    },
+    "tranchesAge": {
+      "ouvrir": "Age groups",
+      "titre": "Your organization's age groups",
+      "explication": "Age groups are used to break down rates by age at admission. Enter the starting age of each group: each group ends the day before the next one, and the last one is open-ended. An age below the first group is not assigned.",
+      "bornes": "Starting ages of the groups",
+      "aide": "1 to 12 ages in years, from 0 to 150, in increasing order, separated by commas (for example: 0, 18, 65).",
+      "saisieInvalide": "Enter whole numbers of years only, separated by commas.",
+      "enregistrer": "Save the age groups"
     }
   },
   "audit": {

@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.organisation.application.requete.LireParametresOrga
 import ca.vinaitsolution.pci.organisation.application.vue.CatalogueDisponibleVue;
 import ca.vinaitsolution.pci.organisation.application.vue.ParametresOrganisationVue;
 import ca.vinaitsolution.pci.organisation.domaine.port.ParametresOrganisationRepository;
+import ca.vinaitsolution.pci.organisation.domaine.entite.ParametresOrganisation;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.CatalogueTypesId;
 
 import java.util.List;
@@ -26,12 +27,13 @@ public class LireParametresOrganisationGestionnaire {
 
     @ReferentielBorne
     public ParametresOrganisationVue traiter(LireParametresOrganisationRequete requete) {
-        Optional<CatalogueTypesId> designe = parametres.charger(requete.locataire()).catalogueTypes();
-        List<CatalogueDisponibleVue> proposes = catalogues.catalogues(requete.locataire());
-        return new ParametresOrganisationVue(designe.map(CatalogueTypesId::valeur), avecLeDesigne(requete, designe, proposes));
+        ParametresOrganisation lus = parametres.charger(requete.locataire());
+        List<CatalogueDisponibleVue> proposes = avecLeDesigne(requete, lus.catalogueTypes(), catalogues.catalogues(requete.locataire()));
+        return new ParametresOrganisationVue(lus.catalogueTypes().map(CatalogueTypesId::valeur),
+                lus.catalogueClienteles().map(CatalogueTypesId::valeur), avecLeDesigne(requete, lus.catalogueClienteles(), proposes));
     }
 
-    /** Le catalogue désigné figure toujours parmi les choix, même au-delà de la borne de la liste. */
+    /** Un catalogue désigné figure toujours parmi les choix, même au-delà de la borne de la liste. */
     private List<CatalogueDisponibleVue> avecLeDesigne(LireParametresOrganisationRequete requete,
                                                       Optional<CatalogueTypesId> designe,
                                                       List<CatalogueDisponibleVue> proposes) {

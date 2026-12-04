@@ -1,7 +1,10 @@
-import type { Installation, NouvelleInstallation, ParametresOrganisation, TypeInstallation } from "../../domaine/modele/Installation";
+import type {
+  Installation, NouvelleInstallation, ParametresOrganisation, TypeInstallation, Unite,
+} from "../../domaine/modele/Installation";
 import type { InstallationDto } from "../dto/InstallationDto";
 import type { ParametresOrganisationDto } from "../dto/ParametresOrganisationDto";
 import type { TypeInstallationDto } from "../dto/TypeInstallationDto";
+import type { UniteDto } from "../dto/UniteDto";
 
 /** Un `activeAu` ou un `typeId` absent du JSON devient `null`. */
 export function versInstallation(dto: InstallationDto): Installation {
@@ -25,5 +28,11 @@ export function versTypeInstallation(dto: TypeInstallationDto): TypeInstallation
 
 /** Une désignation absente du JSON devient `null`. */
 export function versParametres(dto: ParametresOrganisationDto): ParametresOrganisation {
-  return { catalogueTypesInstallationId: dto.catalogueTypesInstallationId ?? null, catalogues: dto.catalogues };
+  return { catalogueTypesInstallationId: dto.catalogueTypesInstallationId ?? null, catalogueClientelesId: dto.catalogueClientelesId ?? null,
+    catalogues: dto.catalogues };
+}
+
+/** Une clientèle absente du JSON devient `null`. */
+export function versUnite(dto: UniteDto): Unite {
+  return { id: dto.id, installationId: dto.installationId, code: dto.code, nom: dto.nom, clienteleId: dto.clienteleId ?? null };
 }

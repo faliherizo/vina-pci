@@ -12,12 +12,14 @@ public final class VentilationSejoursSql {
 
     private static final Map<AxeSejourVue, String> COLONNES = Map.of(
             AxeSejourVue.SPECIALITE, "s.specialite_systeme AS systeme, s.specialite_code AS code, CAST(NULL AS VARCHAR) AS nom",
-            AxeSejourVue.MEDECIN, "s.medecin_systeme AS systeme, s.medecin_code AS code, MAX(s.medecin_nom) AS nom");
+            AxeSejourVue.MEDECIN, "s.medecin_systeme AS systeme, s.medecin_code AS code, MAX(s.medecin_nom) AS nom",
+            AxeSejourVue.AGE, "'AGE' AS systeme, s.age_admission AS code, CAST(NULL AS VARCHAR) AS nom");
     private static final Map<AxeSejourVue, String> PRESENTS = Map.of(
-            AxeSejourVue.SPECIALITE, " AND s.specialite_code IS NOT NULL", AxeSejourVue.MEDECIN, " AND s.medecin_code IS NOT NULL");
+            AxeSejourVue.SPECIALITE, " AND s.specialite_code IS NOT NULL", AxeSejourVue.MEDECIN, " AND s.medecin_code IS NOT NULL",
+            AxeSejourVue.AGE, " AND s.age_admission IS NOT NULL");
     private static final Map<AxeSejourVue, String> REGROUPEMENTS = Map.of(
             AxeSejourVue.SPECIALITE, " GROUP BY s.specialite_systeme, s.specialite_code", AxeSejourVue.MEDECIN,
-            " GROUP BY s.medecin_systeme, s.medecin_code");
+            " GROUP BY s.medecin_systeme, s.medecin_code", AxeSejourVue.AGE, " GROUP BY s.age_admission");
     private static final String JOURS = "COALESCE(SUM(GREATEST(0, LEAST(COALESCE(CAST(s.sorti_le AS date), :apres), :apres) "
             + "- GREATEST(CAST(s.admis_le AS date), :debut))), 0) AS jours";
     private static final String PERIODE = " FROM parcours.sejour s WHERE s.locataire_id = :locataire AND s.installation_id = :installation "

@@ -158,7 +158,7 @@ class VentilationAnalytiqueTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> montage.ventilation().traiter(requete(id, "UNITE", Optional.empty())))
+                .isThrownBy(() -> montage.ventilation().traiter(requete(id, "TYPE_SOINS", Optional.empty())))
                 .satisfies(erreur -> assertThat(erreur.erreurs()).containsExactly(
                         new ErreurChamp("axe", "analytique.ventilation.axe-inconnu")));
     }

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.organisation.domaine;
 
+import ca.vinaitsolution.pci.organisation.domaine.valeur.ClienteleId;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
@@ -194,5 +195,33 @@ class OrganisationDomaineTest {
         // Act & Assert
         assertThatExceptionOfType(InstallationFermee.class).isThrownBy(() -> installation.ouvrirUnite(
                 new UniteId(UUID.randomUUID()), OrganisationFabrique.description("4E")));
+    }
+
+    @Test
+    void doitRangerUneUniteDansUneClienteleSansModifierLOriginale() {
+        // Arrange
+        Unite unite = installation.ouvrirUnite(new UniteId(UUID.randomUUID()), OrganisationFabrique.description("PED"));
+        ClienteleId pediatrie = new ClienteleId(UUID.randomUUID());
+
+        // Act
+        Unite rangee = unite.attribuerClientele(Optional.of(pediatrie));
+
+        // Assert
+        assertThat(rangee.clientele()).contains(pediatrie);
+        assertThat(rangee.id()).isEqualTo(unite.id());
+        assertThat(unite.clientele()).isEmpty();
+    }
+
+    @Test
+    void doitDesignerPuisRetirerLeCatalogueDesClienteles() {
+        // Arrange
+        ParametresOrganisation parametres = ParametresOrganisation.initiaux(installation.locataire());
+        parametres.designerCatalogueClienteles(Optional.of(new CatalogueTypesId(UUID.randomUUID())));
+
+        // Act
+        parametres.designerCatalogueClienteles(Optional.empty());
+
+        // Assert
+        assertThat(parametres.catalogueClienteles()).isEmpty();
     }
 }

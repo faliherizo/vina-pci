@@ -56,4 +56,11 @@ public class InstallationLectureAdaptateur implements InstallationLecture {
                 .param("installation", installation.valeur()).param("limite", ReferentielBorne.MAXIMUM)
                 .query((ligne, rang) -> OrganisationLigneMappeur.unite(ligne)).list();
     }
+
+    @Override
+    @ReferentielBorne
+    @Transactional(readOnly = true)
+    public List<UniteVue> unites(LocataireId locataire, InstallationVue installation) {
+        return unites(locataire, new InstallationId(installation.id()));
+    }
 }

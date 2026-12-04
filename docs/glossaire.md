@@ -29,6 +29,9 @@
 | Éclosion | Regroupement de cas liés, avec lieux et mesures | `ECLOSION` (MCD) |
 | Installation | Établissement du tenant (hôpital, CHSLD, MDAA…), type configurable | `INSTALLATION` (MCD) |
 | Mission (de l'installation) | Mission exercée dans une installation (CH, CHSLD, CLSC…) : le type d'installation, valeur du catalogue désigné par le tenant (ST-36) | `AxeVentilation.MISSION`, `TypeInstallationVue` |
+| Clientèle (d'une unité) | Population servie par une unité de soins (pédiatrie, néonatologie…) : valeur du catalogue des clientèles désigné par le tenant (ST-36 b) | `ClienteleId`, `ClienteleVue`, `AxeVentilation.CLIENTELE` |
+| Tranche d'âge | Intervalle d'âge à l'admission défini par l'âge de début que choisit le tenant ; la dernière tranche est ouverte (ST-36 b) | `TranchesAge`, `TrancheAge`, `AxeVentilation.TRANCHE_AGE` |
+| Unité occupée (au jour d'un cas) | Unité du dernier mouvement effectif du séjour commencé au plus tard le jour de début du cas (ST-36 b) | `Occupation`, `OccupationUnites` |
 | Axe de ventilation | Regroupement selon lequel un taux est réparti en lignes (spécialité, médecin, période financière, pathogène, mission…) | `AxeVentilation`, `StrategieVentilation` |
 
 ## Plateforme

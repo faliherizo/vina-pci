@@ -25,4 +25,7 @@ export interface AnalytiqueGateway {
   definirExercice(saisie: SaisieExercice): Promise<string>;
   /** Proposition de périodes, non enregistrée. */
   genererPeriodes(strategie: string, debut: string): Promise<readonly PeriodeFinanciere[]>;
+  /** Âges de début des tranches du tenant (ST-36 b), croissants ; vide si aucune tranche n'est définie. */
+  lireTranchesAge(): Promise<readonly number[]>;
+  definirTranchesAge(bornes: readonly number[]): Promise<void>;
 }

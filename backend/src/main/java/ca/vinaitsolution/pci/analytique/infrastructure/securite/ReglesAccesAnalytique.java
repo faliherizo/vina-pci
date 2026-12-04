@@ -16,7 +16,8 @@ import java.util.Set;
 /**
  * Matrice route × permission du module analytique (ST-08) : consulter et exporter (lire), administrer les indicateurs ;
  * l'export nominatif est décidé par le gestionnaire selon {@code analytique.exporter-nominatif} (sinon dé-identifié, CA-2) ; taux ventilés
- * et calendrier financier (ST-16 b), l'axe médecin exigeant {@code analytique.ventiler-medecin}.
+ * et calendrier financier (ST-16 b), l'axe médecin exigeant {@code analytique.ventiler-medecin} ; tranches d'âge (ST-36 b) : lues avec
+ * {@code analytique.lire}, définies avec {@code analytique.administrer}.
  */
 @Component
 public class ReglesAccesAnalytique implements ReglesAcces {
@@ -29,6 +30,7 @@ public class ReglesAccesAnalytique implements ReglesAcces {
     static final String VENTILATION = RACINE + "/indicateurs/*/resultat/ventilation";
     static final String VENTILATION_PAR_PERIODE = VENTILATION + "/periodes";
     static final String EXERCICES = RACINE + "/exercices";
+    static final String TRANCHES_AGE = RACINE + "/tranches-age";
 
     /**
      * Taux ventilé par médecin (ST-16 b, règle 13), seul ou croisé avec les périodes (ST-27) : mêmes routes, mais un taux nominatif
@@ -50,10 +52,10 @@ public class ReglesAccesAnalytique implements ReglesAcces {
         autorisations.requestMatchers(VENTILATION_PAR_MEDECIN).hasAllAuthorities(LIRE, VENTILER_MEDECIN)
                 .requestMatchers(HttpMethod.GET, RACINE + "/indicateurs", RACINE + "/indicateurs/*/resultat",
                         RACINE + "/indicateurs/*/resultat/export", RACINE + "/courbe", RACINE + "/parametres", VENTILATION,
-                        VENTILATION_PAR_PERIODE, EXERCICES)
+                        VENTILATION_PAR_PERIODE, EXERCICES, TRANCHES_AGE)
                 .hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.GET, EXERCICES + "/generation").hasAuthority(ADMINISTRER)
-                .requestMatchers(HttpMethod.POST, EXERCICES).hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.POST, EXERCICES, TRANCHES_AGE).hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, RACINE + "/exports/cas").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, RACINE + "/indicateurs", RACINE + "/indicateurs/*/revision").hasAuthority(ADMINISTRER);
     }

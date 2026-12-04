@@ -19,6 +19,15 @@ class AxeSejourTest {
     }
 
     @Test
+    void doitReconnaitreLAgeALAdmission() {
+        // Act
+        AxeSejourVue axe = new AxeSejourVue("AGE");
+
+        // Assert
+        assertThat(axe).isEqualTo(AxeSejourVue.AGE);
+    }
+
+    @Test
     void doitRefuserUnAxeInconnu() {
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> new AxeSejourVue("UNITE"));

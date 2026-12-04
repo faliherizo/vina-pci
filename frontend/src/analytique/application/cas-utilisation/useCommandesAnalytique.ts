@@ -44,6 +44,12 @@ export function useDefinirExercice(): UseMutationResult<string, Error, SaisieExe
   return useMutation({ mutationFn: (saisie: SaisieExercice) => gateway.definirExercice(saisie), onSuccess: useInvalidation() });
 }
 
+/** Remplace les tranches d'âge du tenant (ST-36 b) ; les taux ventilés par tranche sont relus. */
+export function useDefinirTranchesAge(): UseMutationResult<void, Error, readonly number[]> {
+  const gateway = useAnalytiqueGateway();
+  return useMutation({ mutationFn: (bornes: readonly number[]) => gateway.definirTranchesAge(bornes), onSuccess: useInvalidation() });
+}
+
 /** Méthode de découpage choisie (contrôlée par le serveur) et premier jour de l'exercice. */
 export interface DemandeGeneration {
   readonly strategie: string;

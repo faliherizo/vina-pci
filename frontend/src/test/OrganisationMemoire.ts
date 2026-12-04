@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
 import type {
-  Installation, NouvelleInstallation, NouvelleStructure, ParametresOrganisation, TypeInstallation, Unite,
+  Clientele, Installation, NouvelleInstallation, NouvelleStructure, ParametresOrganisation, TypeInstallation, Unite,
 } from "../organisation/domaine/modele/Installation";
 
 const CODE = /^[A-Z0-9][A-Z0-9_-]{0,29}$/;
@@ -18,7 +18,35 @@ export class OrganisationMemoire implements OrganisationGateway {
   }
 
   /** Paramètres renvoyés et désignations reçues ; un catalogue absent de la liste est refusé comme par l'API. */
-  parametres: ParametresOrganisation = { catalogueTypesInstallationId: null, catalogues: [] };
+  parametres: ParametresOrganisation = { catalogueTypesInstallationId: null, catalogueClientelesId: null, catalogues: [] };
+
+  /** Clientèles du catalogue désigné (ST-36 b) ; seules celles en vigueur s'attribuent, comme par l'API. */
+  clienteles: Clientele[] = [];
+
+  listerClienteles(): Promise<readonly Clientele[]> {
+    return Promise.resolve([...this.clienteles]);
+  }
+
+  designerCatalogueClienteles(catalogue: string): Promise<void> {
+    return this.executer(() => {
+      if (catalogue !== "" && !this.parametres.catalogues.some((candidat) => candidat.id === catalogue)) {
+        throw new ErreurApi(400, "commun.validation.invalide",
+          [{ champ: "catalogueClientelesId", code: "organisation.parametres.catalogue-inconnu" }]);
+      }
+      this.parametres = { ...this.parametres, catalogueClientelesId: catalogue === "" ? null : catalogue };
+    });
+  }
+
+  attribuerClientele(installation: string, unite: string, clientele: string): Promise<void> {
+    return this.executer(() => {
+      const actuelle = this.unites.find((candidate) => candidate.installationId === installation && candidate.id === unite);
+      if (actuelle === undefined) throw new ErreurApi(404, "organisation.unite.introuvable");
+      if (clientele !== "" && !this.clienteles.some((candidate) => candidate.id === clientele && candidate.estEnVigueur)) {
+        throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "clienteleId", code: "organisation.unite.clientele-inconnue" }]);
+      }
+      this.unites[this.unites.indexOf(actuelle)] = { ...actuelle, clienteleId: clientele === "" ? null : clientele };
+    });
+  }
 
   listerTypes(): Promise<readonly TypeInstallation[]> {
     return Promise.resolve([...this.types]);
@@ -81,7 +109,7 @@ export class OrganisationMemoire implements OrganisationGateway {
         throw new ErreurApi(409, "organisation.unite.code-deja-utilise");
       }
       const id = this.nouvelId();
-      this.unites.push({ id, installationId: installation, code: nouvelle.code, nom: nouvelle.nom });
+      this.unites.push({ id, installationId: installation, code: nouvelle.code, nom: nouvelle.nom, clienteleId: null });
       return id;
     });
   }

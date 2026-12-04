@@ -8,7 +8,7 @@ import type {
 } from "../../domaine/modele/Analytique";
 import type {
   CourbeDto, ExerciceDto, IdentifiantCreeDto, IndicateurDto, InstallationDto, ParametresAnalytiqueDto, PeriodeFinanciereDto,
-  ResultatIndicateurDto, ResultatVentileDto, VentilationParPeriodeDto,
+  ResultatIndicateurDto, ResultatVentileDto, TranchesAgeDto, VentilationParPeriodeDto,
 } from "../dto/AnalytiqueDto";
 import {
   versCourbe, versFormuleDemande, versIndicateur, versResultat, versResultatVentile, versVentilationParPeriode,
@@ -17,6 +17,7 @@ import {
 const RACINE = "/api/v1/analytique";
 const INDICATEURS = `${RACINE}/indicateurs`;
 const EXERCICES = `${RACINE}/exercices`;
+const TRANCHES_AGE = `${RACINE}/tranches-age`;
 
 /** Paramètres de requête saisis seulement : un champ vide est omis et refusé par champ par l'API. */
 function requete(valeurs: Readonly<Record<string, string>>): string {
@@ -101,5 +102,13 @@ export class AnalytiqueGatewayHttp implements AnalytiqueGateway {
 
   genererPeriodes(strategie: string, debut: string): Promise<readonly PeriodeFinanciere[]> {
     return this.http.lire<readonly PeriodeFinanciereDto[]>(`${EXERCICES}/generation?${requete({ strategie, debut })}`);
+  }
+
+  async lireTranchesAge(): Promise<readonly number[]> {
+    return (await this.http.lire<TranchesAgeDto>(TRANCHES_AGE)).bornes;
+  }
+
+  async definirTranchesAge(bornes: readonly number[]): Promise<void> {
+    await this.http.envoyer<unknown>(TRANCHES_AGE, { bornes });
   }
 }

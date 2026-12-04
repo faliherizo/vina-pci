@@ -31,6 +31,16 @@ import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.Calcule
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.GenererPeriodesGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerExercicesGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParMissionGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionUnitesGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.DefinirTranchesAgeGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.LireTranchesAgeGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.TauxGlobalSejourGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParClienteleGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParTrancheAgeGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParUniteGestionnaire;
+import ca.vinaitsolution.pci.analytique.domaine.port.TranchesAgeRepository;
+import ca.vinaitsolution.pci.organisation.application.port.Clienteles;
+import ca.vinaitsolution.pci.parcours.application.port.OccupationUnites;
 import ca.vinaitsolution.pci.analytique.domaine.valeur.AxeVentilation;
 import ca.vinaitsolution.pci.analytique.domaine.port.ExerciceFinancierRepository;
 import ca.vinaitsolution.pci.parcours.application.port.VentilationSejours;
@@ -164,8 +174,62 @@ public class ConfigurationAnalytique {
     AttributionVentilationGestionnaire attributions(AttributionCasGestionnaire sejours,
                                                                      AttributionInterventionsGestionnaire interventions,
                                                                      AttributionPathogenesGestionnaire pathogenes,
-                                                                     VentilationParMissionGestionnaire missions) {
-        return new AttributionVentilationGestionnaire(sejours, interventions, pathogenes, Map.<AxeVentilation, StrategieVentilation>of(AxeVentilation.MISSION, missions));
+                                                                     StrategiesAutonomes autonomes) {
+        return new AttributionVentilationGestionnaire(sejours, interventions, pathogenes, Map.<AxeVentilation, StrategieVentilation>of(
+                AxeVentilation.MISSION, autonomes.missions(), AxeVentilation.UNITE, autonomes.unites(), AxeVentilation.CLIENTELE,
+                autonomes.clienteles(), AxeVentilation.TRANCHE_AGE, autonomes.tranchesAge()));
+    }
+
+    /** Stratégies autonomes par axe (ST-36, ST-36 b) : un axe de plus s'ajoute ici, sans toucher à l'aiguillage du calcul. */
+    record StrategiesAutonomes(VentilationParMissionGestionnaire missions, VentilationParUniteGestionnaire unites,
+                               VentilationParClienteleGestionnaire clienteles, VentilationParTrancheAgeGestionnaire tranchesAge) {
+    }
+
+    @Bean
+    StrategiesAutonomes strategiesAutonomes(VentilationParMissionGestionnaire missions, VentilationParUniteGestionnaire unites,
+                                            VentilationParClienteleGestionnaire clienteles, VentilationParTrancheAgeGestionnaire tranchesAge) {
+        return new StrategiesAutonomes(missions, unites, clienteles, tranchesAge);
+    }
+
+    @Bean
+    TauxGlobalSejourGestionnaire tauxGlobalSejourGestionnaire(CalculerIndicateurGestionnaire calcul) {
+        return new TauxGlobalSejourGestionnaire(calcul);
+    }
+
+    @Bean
+    AttributionUnitesGestionnaire attributionUnitesGestionnaire(StatistiquesCas statistiques, OccupationUnites occupation) {
+        return new AttributionUnitesGestionnaire(statistiques, occupation);
+    }
+
+    /** ST-36 b : ventilation par unité de soins, par clientèle de l'unité et par tranche d'âge. */
+    @Bean
+    VentilationParUniteGestionnaire ventilationParUniteGestionnaire(TauxGlobalSejourGestionnaire taux, AttributionUnitesGestionnaire attribution,
+                                                                    InstallationLecture installations) {
+        return new VentilationParUniteGestionnaire(taux, attribution, installations);
+    }
+
+    @Bean
+    VentilationParClienteleGestionnaire ventilationParClienteleGestionnaire(TauxGlobalSejourGestionnaire taux,
+                                                                            AttributionUnitesGestionnaire attribution,
+                                                                            InstallationLecture installations, Clienteles clienteles) {
+        return new VentilationParClienteleGestionnaire(taux, attribution, installations, clienteles);
+    }
+
+    @Bean
+    VentilationParTrancheAgeGestionnaire ventilationParTrancheAgeGestionnaire(TauxGlobalSejourGestionnaire taux,
+                                                                              AttributionCasGestionnaire attribution,
+                                                                              TranchesAgeRepository tranches) {
+        return new VentilationParTrancheAgeGestionnaire(taux, attribution, tranches);
+    }
+
+    @Bean
+    LireTranchesAgeGestionnaire lireTranchesAgeGestionnaire(TranchesAgeRepository tranches) {
+        return new LireTranchesAgeGestionnaire(tranches);
+    }
+
+    @Bean
+    DefinirTranchesAgeGestionnaire definirTranchesAgeGestionnaire(TranchesAgeRepository tranches) {
+        return new DefinirTranchesAgeGestionnaire(tranches);
     }
 
     /** ST-36 : ventilation par mission (type d'installation désigné), stratégie autonome de l'axe {@code MISSION}. */

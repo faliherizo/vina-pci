@@ -119,12 +119,20 @@ export interface InstallationAnalytique {
   readonly nom: string;
 }
 
-/** Axe de ventilation d'un taux (ST-16 b, règle 9) ; l'unité, la tranche d'âge et la clientèle sont reportées (ST-36 b). */
+/** Axe de ventilation d'un taux (ST-16 b, règle 9). */
 export type AxeVentilation = "SPECIALITE" | "MEDECIN" | "PERIODE_FINANCIERE" | "CHIRURGIEN" | "TYPE_CHIRURGIE"
   /** ST-24 : organismes du résultat déclencheur, sur le dénominateur du taux global. */
   | "PATHOGENE"
   /** ST-36 : mission de l'installation (type d'installation du tenant), sur l'installation choisie ou toute la portée. */
-  | "MISSION";
+  | "MISSION"
+  /** ST-36 b : unité occupée au jour du cas, clientèle de cette unité, tranche d'âge à l'admission (bornes du tenant). */
+  | "UNITE" | "CLIENTELE" | "TRANCHE_AGE";
+
+/** Tranche d'âge d'une ligne ventilée : première et dernière année incluses ; `fin` nulle pour la dernière tranche (ouverte). */
+export interface TrancheAge {
+  readonly debut: number;
+  readonly fin: number | null;
+}
 
 /** Taux ventilé demandé : installation, période (axes du séjour) ou exercice (axe période financière). */
 export interface DemandeVentilation extends DemandeResultat {

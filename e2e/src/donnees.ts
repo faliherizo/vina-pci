@@ -12,6 +12,7 @@ import st14 from "../donnees/st14-authentification.json" with { type: "json" };
 import st16 from "../donnees/st16-sejours.json" with { type: "json" };
 import st16b from "../donnees/st16-taux-ventiles.json" with { type: "json" };
 import st27 from "../donnees/st27-ventilation-par-periode.json" with { type: "json" };
+import st36b from "../donnees/st36b-axes-ventilation.json" with { type: "json" };
 import st17 from "../donnees/st17-contacts.json" with { type: "json" };
 import st06 from "../donnees/st06-eclosions.json" with { type: "json" };
 import st08 from "../donnees/st08-indicateurs.json" with { type: "json" };
@@ -376,6 +377,12 @@ export const ST16B = { ...st16b, tenant: texte(st16b.tenant, "tenant") };
 exiger(/^\d{4}-\d{2}-\d{2}$/.test(st27.exercice.premierJour), "st27-ventilation-par-periode : premier jour ISO");
 exiger(st27.attendus.colonneDerniere.endsWith("13"), "st27-ventilation-par-periode : 13 périodes de 4 semaines");
 export const ST27 = { ...st27, tenant: texte(st27.tenant, "tenant") };
+
+structureFixe(st36b.installation, "installation");
+structureFixe(st36b.installation.unite, "installation.unite");
+exiger(/^\d{1,3}(, \d{1,3})*$/.test(st36b.tranches), "st36b-axes-ventilation : âges de début séparés par des virgules");
+/** ST-36 b — unité, clientèle de l'unité et tranches d'âge du tenant de démonstration. */
+export const ST36B = { ...st36b, tenant: texte(st36b.tenant, "tenant") };
 
 structureFixe(st17.installation, "installation");
 exiger(/^\d{12}$/.test(st17.moments.admissionIndex) && st17.moments.admissionIndex < st17.moments.admissionContact

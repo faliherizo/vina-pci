@@ -58,3 +58,20 @@ CREATE POLICY isolation_locataire ON analytique.exercice_financier
 GRANT SELECT, INSERT, UPDATE ON analytique.exercice_financier TO ${role_application};
 --rollback REVOKE ALL ON analytique.exercice_financier FROM ${role_application};
 --rollback DROP TABLE analytique.exercice_financier;
+
+--changeset pci:analytique:004-tranches-age
+-- ST-36 b (C-68, Q-76) : bornes inférieures des tranches d'âge définies par le tenant (aucune borne figée dans le code), entiers
+-- strictement croissants séparés par des virgules ; une ligne par tenant, remplacée à chaque définition.
+CREATE TABLE analytique.parametre_ventilation (
+    locataire_id UUID        NOT NULL,
+    bornes_age   VARCHAR(80) NOT NULL,
+    CONSTRAINT parametre_ventilation_pk PRIMARY KEY (locataire_id)
+);
+ALTER TABLE analytique.parametre_ventilation ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytique.parametre_ventilation FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON analytique.parametre_ventilation
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE ON analytique.parametre_ventilation TO ${role_application};
+--rollback REVOKE ALL ON analytique.parametre_ventilation FROM ${role_application};
+--rollback DROP TABLE analytique.parametre_ventilation;

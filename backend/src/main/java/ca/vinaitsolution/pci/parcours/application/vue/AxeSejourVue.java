@@ -9,9 +9,11 @@ import java.util.Set;
  */
 public record AxeSejourVue(String code) {
 
-    private static final Set<String> CONNUS = Set.of("SPECIALITE", "MEDECIN");
+    private static final Set<String> CONNUS = Set.of("SPECIALITE", "MEDECIN", "AGE");
     public static final AxeSejourVue SPECIALITE = new AxeSejourVue("SPECIALITE");
     public static final AxeSejourVue MEDECIN = new AxeSejourVue("MEDECIN");
+    /** ST-36 b : âge à l'admission en années révolues (ST-20) ; clé {@code AGE|<années>}, regroupé en tranches par l'appelant. */
+    public static final AxeSejourVue AGE = new AxeSejourVue("AGE");
 
     public AxeSejourVue {
         Objects.requireNonNull(code, "code");

@@ -23,6 +23,15 @@ import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.Exporte
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.LireParametresAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerIndicateursGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParMissionGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionUnitesGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.TauxGlobalSejourGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParClienteleGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParTrancheAgeGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParUniteGestionnaire;
+import ca.vinaitsolution.pci.analytique.doublure.ClientelesFixes;
+import ca.vinaitsolution.pci.analytique.doublure.TranchesAgeMemoire;
+import ca.vinaitsolution.pci.parcours.doublure.OccupationUnitesMemoire;
+import ca.vinaitsolution.pci.parcours.doublure.SejourRepositoryMemoire;
 import ca.vinaitsolution.pci.analytique.domaine.valeur.AxeVentilation;
 import ca.vinaitsolution.pci.analytique.application.port.StrategieVentilation;
 import ca.vinaitsolution.pci.analytique.application.vue.SaisieFormuleVue;
@@ -79,6 +88,9 @@ final class MontageAnalytique {
     final ExpositionMemoire interventions = new ExpositionMemoire();
     final ExerciceMemoire exercices = new ExerciceMemoire();
     final MissionsFixes missions = new MissionsFixes();
+    final SejourRepositoryMemoire sejoursParcours = new SejourRepositoryMemoire();
+    final ClientelesFixes clienteles = new ClientelesFixes();
+    final TranchesAgeMemoire tranches = new TranchesAgeMemoire();
 
     MontageAnalytique() {
         installations.installation(hull, true);
@@ -127,7 +139,19 @@ final class MontageAnalytique {
         return new CalculerIndicateurVentileGestionnaire(calcul(), new AttributionVentilationGestionnaire(
                 new AttributionCasGestionnaire(voisins, sejours), new AttributionInterventionsGestionnaire(voisins,
                 new VentilationInterventionsMemoire(interventions)), new AttributionPathogenesGestionnaire(voisins, catalogues, catalogues,
-                catalogues), Map.<AxeVentilation, StrategieVentilation>of(AxeVentilation.MISSION, mission())), exercices, porteeAnalytique());
+                catalogues), Map.<AxeVentilation, StrategieVentilation>of(AxeVentilation.MISSION, mission(), AxeVentilation.UNITE,
+                new VentilationParUniteGestionnaire(tauxSejour(), attributionUnites(), missions), AxeVentilation.CLIENTELE,
+                new VentilationParClienteleGestionnaire(tauxSejour(), attributionUnites(), missions, clienteles), AxeVentilation.TRANCHE_AGE,
+                new VentilationParTrancheAgeGestionnaire(tauxSejour(), new AttributionCasGestionnaire(voisins, sejours), tranches))),
+                exercices, porteeAnalytique());
+    }
+
+    TauxGlobalSejourGestionnaire tauxSejour() {
+        return new TauxGlobalSejourGestionnaire(calcul());
+    }
+
+    AttributionUnitesGestionnaire attributionUnites() {
+        return new AttributionUnitesGestionnaire(voisins, new OccupationUnitesMemoire(sejoursParcours));
     }
 
     VentilationParMissionGestionnaire mission() {

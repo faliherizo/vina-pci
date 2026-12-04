@@ -61,6 +61,13 @@ export function useVentilationParPeriode(demande: DemandeVentilation | null): Us
     queryFn: demande === null ? skipToken : () => gateway.ventilerParPeriode(demande) });
 }
 
+/** Âges de début des tranches d'âge du tenant (ST-36 b). */
+export function useTranchesAge(): UseQueryResult<readonly number[]> {
+  const gateway = useAnalytiqueGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesAnalytique.tranchesAge(session.locataire()), queryFn: () => gateway.lireTranchesAge() });
+}
+
 export function useExercices(): UseQueryResult<readonly Exercice[]> {
   const gateway = useAnalytiqueGateway();
   const session = useSession();

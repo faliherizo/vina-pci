@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.organisation.domaine.exception.CodeDejaUtilise;
 import ca.vinaitsolution.pci.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.pci.organisation.domaine.port.UniteRepository;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,6 +47,18 @@ public final class InstallationRepositoryMemoire implements InstallationReposito
             throw new CodeDejaUtilise(CodeDejaUtilise.UNITE);
         }
         unites.add(unite);
+    }
+
+    @Override
+    public Optional<Unite> charger(LocataireId locataire, InstallationId installation, UniteId unite) {
+        return unites.stream().filter(existante -> existante.locataire().equals(locataire) && existante.installation().equals(installation)
+                && existante.id().equals(unite)).findFirst();
+    }
+
+    @Override
+    public void mettreAJour(Unite unite) {
+        unites.replaceAll(existante -> existante.id().equals(unite.id()) && existante.locataire().equals(unite.locataire())
+                ? unite : existante);
     }
 
     public List<Unite> unites() {

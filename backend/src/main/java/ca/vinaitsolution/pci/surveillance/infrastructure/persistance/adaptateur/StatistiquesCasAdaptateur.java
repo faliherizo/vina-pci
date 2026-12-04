@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasResultatVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourJourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.FiltreStatistiquesVue;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
@@ -52,6 +53,15 @@ public class StatistiquesCasAdaptateur implements StatistiquesCas {
         return etats(StatistiquesCasSql.PAR_SEJOUR, StatistiquesCasSql.GROUPER_SEJOUR, new Demande(locataire, filtre, etats))
                 .query((ligne, rang) -> new CompteSejourVue(Optional.ofNullable(ligne.getObject("sejour_id", UUID.class)),
                         ligne.getLong("cas"))).list();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CompteSejourJourVue> parSejourEtJour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats) {
+        portee.appliquer(locataire);
+        return etats(StatistiquesCasSql.PAR_SEJOUR_ET_JOUR, StatistiquesCasSql.GROUPER_SEJOUR_ET_JOUR, new Demande(locataire, filtre, etats))
+                .query((ligne, rang) -> new CompteSejourJourVue(Optional.ofNullable(ligne.getObject("sejour_id", UUID.class)),
+                        ligne.getObject("debut", LocalDate.class), ligne.getLong("cas"))).list();
     }
 
     /** Une agrégation filtrée sur les états retenus : tenant, filtre, états (vide : tous). */

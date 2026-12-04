@@ -58,6 +58,9 @@ public final class VentilationSejoursMemoire implements VentilationSejours {
     }
 
     private static Optional<CodeSource> code(Sejour sejour, AxeSejourVue axe) {
+        if (AxeSejourVue.AGE.equals(axe)) {
+            return sejour.profil().age().map(age -> new CodeSource("AGE", String.valueOf(age)));
+        }
         return AxeSejourVue.SPECIALITE.equals(axe) ? sejour.clinique().specialite()
                 : sejour.clinique().medecinTraitant().map(medecin -> medecin.code());
     }

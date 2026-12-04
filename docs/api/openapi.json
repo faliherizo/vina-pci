@@ -79,7 +79,7 @@
     },
     "/api/v1/acces/session" : {
       "get" : {
-        "operationId" : "lire_20",
+        "operationId" : "lire_21",
         "responses" : {
           "200" : {
             "content" : {
@@ -95,7 +95,7 @@
         "tags" : [ "parametres-session-controller" ]
       },
       "post" : {
-        "operationId" : "definir_15",
+        "operationId" : "definir_16",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -432,7 +432,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_47",
+        "operationId" : "lister_48",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -559,7 +559,7 @@
     },
     "/api/v1/alertes/parametres" : {
       "get" : {
-        "operationId" : "lire_19",
+        "operationId" : "lire_20",
         "responses" : {
           "200" : {
             "content" : {
@@ -693,7 +693,7 @@
         "tags" : [ "exercice-controller" ]
       },
       "post" : {
-        "operationId" : "definir_14",
+        "operationId" : "definir_15",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1097,7 +1097,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_32",
+        "operationId" : "lire_33",
         "responses" : {
           "200" : {
             "content" : {
@@ -1113,9 +1113,46 @@
         "tags" : [ "parametres-analytique-controller" ]
       }
     },
+    "/api/v1/analytique/tranches-age" : {
+      "get" : {
+        "operationId" : "lire_19",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TranchesAgeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tranches-age-controller" ]
+      },
+      "post" : {
+        "operationId" : "definir_14",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TranchesAgeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "tranches-age-controller" ]
+      }
+    },
     "/api/v1/arrets-planifies" : {
       "get" : {
-        "operationId" : "lire_31",
+        "operationId" : "lire_32",
         "responses" : {
           "200" : {
             "content" : {
@@ -1136,7 +1173,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_46",
+        "operationId" : "lister_47",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1296,7 +1333,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_45",
+        "operationId" : "lister_46",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1401,7 +1438,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_44",
+        "operationId" : "lister_45",
         "responses" : {
           "200" : {
             "content" : {
@@ -1591,7 +1628,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_30",
+        "operationId" : "lire_31",
         "responses" : {
           "200" : {
             "content" : {
@@ -1685,7 +1722,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_43",
+        "operationId" : "lister_44",
         "responses" : {
           "200" : {
             "content" : {
@@ -1706,7 +1743,7 @@
     },
     "/api/v1/connexion/organisations/{code}" : {
       "get" : {
-        "operationId" : "lire_29",
+        "operationId" : "lire_30",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -1732,7 +1769,7 @@
     },
     "/api/v1/connexion/session" : {
       "get" : {
-        "operationId" : "lire_28",
+        "operationId" : "lire_29",
         "responses" : {
           "200" : {
             "content" : {
@@ -1870,7 +1907,7 @@
     },
     "/api/v1/eclosions/parametres" : {
       "get" : {
-        "operationId" : "lire_27",
+        "operationId" : "lire_28",
         "responses" : {
           "200" : {
             "content" : {
@@ -1930,7 +1967,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_42",
+        "operationId" : "lister_43",
         "responses" : {
           "200" : {
             "content" : {
@@ -1951,7 +1988,7 @@
     },
     "/api/v1/eclosions/{id}" : {
       "get" : {
-        "operationId" : "lire_26",
+        "operationId" : "lire_27",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2105,7 +2142,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_42",
         "responses" : {
           "200" : {
             "content" : {
@@ -2243,7 +2280,7 @@
     },
     "/api/v1/expositions/parametres" : {
       "get" : {
-        "operationId" : "lire_25",
+        "operationId" : "lire_26",
         "responses" : {
           "200" : {
             "content" : {
@@ -2348,6 +2385,27 @@
         "tags" : [ "installation-controller" ]
       }
     },
+    "/api/v1/installations/clienteles" : {
+      "get" : {
+        "operationId" : "lister_41",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClienteleReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "clientele-controller" ]
+      }
+    },
     "/api/v1/installations/parametres" : {
       "get" : {
         "operationId" : "lire_15",
@@ -2372,6 +2430,27 @@
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/DesignationCatalogueTypesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "parametres-organisation-controller" ]
+      }
+    },
+    "/api/v1/installations/parametres/clienteles" : {
+      "post" : {
+        "operationId" : "designerClienteles",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DesignationCatalogueClientelesDemande"
               }
             }
           },
@@ -2495,6 +2574,44 @@
                 }
               }
             },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "unite-controller" ]
+      }
+    },
+    "/api/v1/installations/{id}/unites/{uniteId}/clientele" : {
+      "put" : {
+        "operationId" : "attribuerClientele",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "uniteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClienteleUniteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
             "description" : "OK"
           }
         },
@@ -3186,7 +3303,7 @@
     },
     "/api/v1/patients/parametres" : {
       "get" : {
-        "operationId" : "lire_24",
+        "operationId" : "lire_25",
         "responses" : {
           "200" : {
             "content" : {
@@ -4153,7 +4270,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_23",
+        "operationId" : "lire_24",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5772,7 +5889,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_22",
+        "operationId" : "lire_23",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5974,7 +6091,7 @@
     },
     "/api/v1/surveillance/cas/{id}" : {
       "get" : {
-        "operationId" : "lire_21",
+        "operationId" : "lire_22",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -7218,6 +7335,36 @@
           }
         }
       },
+      "ClienteleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ClienteleUniteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "clienteleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "CliniqueReponse" : {
         "type" : "object",
         "properties" : {
@@ -7842,6 +7989,15 @@
             "format" : "uuid"
           },
           "catalogueMotifsFinId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "DesignationCatalogueClientelesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "catalogueClientelesId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -11000,6 +11156,10 @@
       "ParametresOrganisationReponse" : {
         "type" : "object",
         "properties" : {
+          "catalogueClientelesId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "catalogueTypesInstallationId" : {
             "type" : "string",
             "format" : "uuid"
@@ -12301,6 +12461,30 @@
           }
         }
       },
+      "TranchesAgeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "bornes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        }
+      },
+      "TranchesAgeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "bornes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        }
+      },
       "TransitionDemande" : {
         "type" : "object",
         "properties" : {
@@ -12430,6 +12614,10 @@
       "UniteReponse" : {
         "type" : "object",
         "properties" : {
+          "clienteleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "code" : {
             "type" : "string"
           },

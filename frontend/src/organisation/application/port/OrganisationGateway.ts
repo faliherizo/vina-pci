@@ -1,5 +1,5 @@
 import type {
-  Installation, NouvelleInstallation, NouvelleStructure, ParametresOrganisation, TypeInstallation, Unite,
+  Clientele, Installation, NouvelleInstallation, NouvelleStructure, ParametresOrganisation, TypeInstallation, Unite,
 } from "../../domaine/modele/Installation";
 
 /** Structure du tenant : installations (référentiel borné) et unités par installation. */
@@ -14,4 +14,10 @@ export interface OrganisationGateway {
   fermerInstallation(installation: string, date: string): Promise<void>;
   listerUnites(installation: string): Promise<readonly Unite[]>;
   creerUnite(installation: string, nouvelle: NouvelleStructure): Promise<string>;
+  /** Clientèles du catalogue désigné (ST-36 b), retirées comprises ; aucune sans désignation. */
+  listerClienteles(): Promise<readonly Clientele[]>;
+  /** Désigne le catalogue des clientèles ; `""` retire la désignation. */
+  designerCatalogueClienteles(catalogue: string): Promise<void>;
+  /** Attribue une clientèle à l'unité ; `""` la retire. */
+  attribuerClientele(installation: string, unite: string, clientele: string): Promise<void>;
 }

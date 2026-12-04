@@ -16,7 +16,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Structure du tenant fixée par le test (ST-36) : installations et leur type (mission), types du catalogue désigné. Le jour reçu par
+ * Structure du tenant fixée par le test (ST-36) : installations et leur type (mission), types du catalogue désigné, unités et leur
+ * clientèle (ST-36 b). Le jour reçu par
  * {@link #lister} est consigné pour les assertions.
  */
 public final class MissionsFixes implements InstallationLecture, TypesInstallation {
@@ -24,6 +25,7 @@ public final class MissionsFixes implements InstallationLecture, TypesInstallati
     private final List<InstallationVue> installations = new ArrayList<>();
     private final List<TypeInstallationVue> types = new ArrayList<>();
     private final List<LocalDate> jours = new ArrayList<>();
+    private final List<UniteVue> unites = new ArrayList<>();
 
     /** Une mission du catalogue désigné, libellée en français et en anglais. */
     public UUID mission(String code, String libelleFr, String libelleEn) {
@@ -36,6 +38,13 @@ public final class MissionsFixes implements InstallationLecture, TypesInstallati
     public void installation(UUID id, Optional<UUID> type) {
         installations.add(new InstallationVue(id, "I-" + installations.size(), "Installation", LocalDate.parse("2020-01-01"),
                 Optional.empty(), true, type));
+    }
+
+    /** ST-36 b : une unité de l'installation, rangée dans cette clientèle (vide : sans clientèle). */
+    public UUID unite(UUID installation, String code, Optional<UUID> clientele) {
+        UUID id = UUID.randomUUID();
+        unites.add(new UniteVue(id, installation, code, "Unité " + code, clientele));
+        return id;
     }
 
     public List<LocalDate> jours() {
@@ -55,7 +64,12 @@ public final class MissionsFixes implements InstallationLecture, TypesInstallati
 
     @Override
     public List<UniteVue> unites(LocataireId locataire, InstallationId installation) {
-        return List.of();
+        return unites.stream().filter(unite -> unite.installationId().equals(installation.valeur())).toList();
+    }
+
+    @Override
+    public List<UniteVue> unites(LocataireId locataire, InstallationVue installation) {
+        return unites(locataire, new InstallationId(installation.id()));
     }
 
     @Override
