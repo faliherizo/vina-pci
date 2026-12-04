@@ -3,6 +3,8 @@ package ca.vinaitsolution.pci.integration.doublure;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.laboratoire.application.port.ReceptionResultats;
 import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatRecuVue;
+import ca.vinaitsolution.pci.mortalite.application.port.EnregistrementDeces;
+import ca.vinaitsolution.pci.mortalite.application.vue.DecesSignaleVue;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
@@ -30,9 +32,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire), observables par les tests. */
+/** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire, mortalite), observables par les tests. */
 public final class PortsVoisinsFixes implements RepertoireInstallations, RepertoirePatients, EnregistrementParcours,
-        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, FusionsPatients {
+        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, FusionsPatients, EnregistrementDeces {
 
     public static final String PATIENT_INSCRIT = UUID.randomUUID().toString();
 
@@ -49,6 +51,23 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private Optional<Supplier<RuntimeException>> refusParcours = Optional.empty();
     private final Map<String, SejourRefVue> sejours = new HashMap<>();
     private final List<ResultatRecuVue> resultats = new ArrayList<>();
+    private final List<DecesSignaleVue> decesSignales = new ArrayList<>();
+    private boolean estDecesModifie = true;
+
+    /** ST-34 : réponse du module mortalite aux signalements suivants (vrai : décès créé ou modifié). */
+    public void repondreAuxDeces(boolean estModifie) {
+        estDecesModifie = estModifie;
+    }
+
+    public List<DecesSignaleVue> decesSignales() {
+        return List.copyOf(decesSignales);
+    }
+
+    @Override
+    public boolean signaler(LocataireId locataire, DecesSignaleVue signale) {
+        decesSignales.add(signale);
+        return estDecesModifie;
+    }
     private Optional<Supplier<RuntimeException>> refusLaboratoire = Optional.empty();
 
     public void sejour(UUID installation, String numero, SejourRefVue sejour) {

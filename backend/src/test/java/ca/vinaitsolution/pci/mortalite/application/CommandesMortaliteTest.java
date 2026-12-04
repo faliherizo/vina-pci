@@ -64,7 +64,7 @@ class CommandesMortaliteTest {
         // Assert
         assertThat(lecture.traiter(new LireDecesRequete(locataire, patient))).get()
                 .extracting(DecesVue::id, vue -> vue.constat().installationId(), vue -> vue.constat().cause(), vue -> vue.constat().imputabilite())
-                .containsExactly(cree.valeur(), hull, "Choc septique", "CONTRIBUTIVE");
+                .containsExactly(cree.valeur(), hull, Optional.of("Choc septique"), "CONTRIBUTIVE");
     }
 
     @Test

@@ -3,14 +3,18 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire } from "../../../test/ConfigurationMemoire";
-import { MortaliteMemoire } from "../../../test/MortaliteMemoire";
+import { MortaliteMemoire, ORIGINE_SAISIE } from "../../../test/MortaliteMemoire";
 import { PatientMemoire } from "../../../test/PatientMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
 const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1945-04-12", etatIdentite: "PROVISOIRE" as const,
   identifiants: [], sexeId: null };
 const DECES = { id: "d-1", patientId: "p-1", installationId: "i-hull", date: "2026-10-20", cause: "Choc septique", imputabilite: "ATTRIBUABLE",
-  declarePar: "conseillere", declareLe: "2026-10-21T08:00:00Z", retire: false };
+  declarePar: "conseillere", declareLe: "2026-10-21T08:00:00Z", origine: ORIGINE_SAISIE, retire: false };
+/** ST-34 : décès reçu de l'ADT, sans cause, dont la date a remplacé une date saisie. */
+const RECU = { ...DECES, cause: null, imputabilite: "INDETERMINEE", declarePar: "hl7:CLINIBASE",
+  origine: { date: "INTERFACE", cause: null, dateSaisieRemplacee: "2026-10-19", modifiePar: "hl7:CLINIBASE",
+    modifieLe: "2026-10-22T08:00:00Z" } } as const;
 
 function memoire(): MortaliteMemoire {
   const mortalite = new MortaliteMemoire();
@@ -60,6 +64,68 @@ describe("PageDecesPatient (ST-22, CA-1, CA-6)", () => {
     expect(within(region).getByText("Attribuable à l'infection")).toBeInTheDocument();
     expect(within(region).getByText(/^conseillere, le /)).toBeInTheDocument();
     expect(within(region).queryByRole("button", { name: "Déclarer le décès" })).not.toBeInTheDocument();
+  });
+
+  it("dit la provenance d'un décès reçu de l'ADT : date remplacée, cause à compléter, système d'admission (ST-34), sans violation", async () => {
+    // Arrange
+    const mortalite = memoire();
+    mortalite.deces.set("p-1", { ...RECU, retire: false });
+
+    // Act
+    const { container } = rendre(mortalite);
+
+    // Assert
+    const region = await section();
+    expect(await within(region).findByText("Reçue du système d'admission (ADT)")).toBeInTheDocument();
+    expect(within(region).getByText("2026-10-19")).toBeInTheDocument();
+    expect(within(region).getByText("À compléter")).toBeInTheDocument();
+    expect(within(region).queryByText("Provenance de la cause")).not.toBeInTheDocument();
+    expect(within(region).getAllByText(/^Système d'admission CLINIBASE, le /)).toHaveLength(2);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("complète la cause et l'imputabilité d'un décès reçu, la date reste (ST-34, R-8), sans violation", async () => {
+    // Arrange
+    const mortalite = memoire();
+    mortalite.deces.set("p-1", { ...RECU, retire: false });
+    const utilisateur = userEvent.setup();
+    rendre(mortalite);
+    await utilisateur.click(await within(await section()).findByRole("button", { name: "Compléter la cause et l'imputabilité" }));
+    const modale = screen.getByRole("dialog", { name: "Compléter le décès" });
+    expect(within(modale).getByText(/La date du décès \(2026-10-20\) ne change pas/)).toBeInTheDocument();
+    expect(within(modale).getByLabelText("Imputabilité")).toHaveValue("INDETERMINEE");
+    expect(await violations(modale)).toEqual([]);
+    await utilisateur.type(within(modale).getByLabelText("Cause du décès"), " Pneumonie ");
+    await utilisateur.selectOptions(within(modale).getByLabelText("Imputabilité"), "ATTRIBUABLE");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le complément" }));
+
+    // Assert
+    expect(await within(await section()).findByText("Pneumonie")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(mortalite.deces.get("p-1")).toMatchObject({ cause: "Pneumonie", imputabilite: "ATTRIBUABLE", date: "2026-10-20" });
+    expect(within(await section()).getByText("Saisie dans la fiche")).toBeInTheDocument();
+  });
+
+  it("préremplit la cause saisie et signale un complément refusé sur son champ (ST-34)", async () => {
+    // Arrange
+    const mortalite = memoire();
+    mortalite.deces.set("p-1", DECES);
+    const utilisateur = userEvent.setup();
+    rendre(mortalite);
+    await utilisateur.click(await within(await section()).findByRole("button", { name: "Compléter la cause et l'imputabilité" }));
+    const modale = screen.getByRole("dialog", { name: "Compléter le décès" });
+    expect(within(modale).getByLabelText("Cause du décès")).toHaveValue("Choc septique");
+    await utilisateur.clear(within(modale).getByLabelText("Cause du décès"));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le complément" }));
+
+    // Assert
+    expect(await within(modale).findByText("Saisissez la cause du décès.")).toBeInTheDocument();
+    expect(within(modale).getByLabelText("Cause du décès")).toHaveAttribute("aria-invalid", "true");
+    expect(await violations(modale)).toEqual([]);
   });
 
   it("rend l'identifiant d'une installation et le code d'une imputabilité inconnues", async () => {

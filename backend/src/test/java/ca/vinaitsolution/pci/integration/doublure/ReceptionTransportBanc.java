@@ -8,6 +8,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Rappr
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReceptionTransportGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
@@ -42,7 +43,8 @@ public final class ReceptionTransportBanc {
         RapprochementPatientGestionnaire rapprochement = new RapprochementPatientGestionnaire(voisins);
         RecevoirMessageGestionnaire recevoir = new RecevoirMessageGestionnaire(memoire,
                 new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
-                new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins),
+                new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins,
+                    new TraitementDecesGestionnaire(voisins, voisins)),
                         new TraitementOruGestionnaire(rapprochement, voisins, voisins), new TraitementFusionGestionnaire(rapprochement, voisins)),
                 unite());
         reception = new ReceptionTransportGestionnaire(recevoir, new ReceptionTransportGestionnaire.Controles(registre(),

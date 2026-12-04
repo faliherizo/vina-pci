@@ -541,6 +541,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-82 Avis dans l'application : lien « Avis » avec compteur de non lus dans l'en-tête (nom accessible, 99+), page « Avis » paginée (type, moment, état, lien vers la vue, « Marquer comme lu », « Tout marquer comme lu ») ; case « Envoyer aussi les notifications par courriel » sur l'écran des notifications (UI-46) | `svg/UI-82_avis_dans_l_application.svg` | Réponses 35, 82 et 65 (addenda 03) | `IndicateurAvis`, `PageAvis`, `ListeAvis`, `CanalCourriel` |
 
+## Écran UI-84 — décès reçu de l'ADT (ST-34, 4 décembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-84 Déclinaison de la section « Décès » de la fiche patient (UI-32) et du rapport de mortalité (UI-71) : provenance de la date et de la cause en toutes lettres (« Saisie dans la fiche », « Reçue du système d'admission (ADT) »), date saisie remplacée par l'ADT, cause « À compléter », auteur « Système d'admission CLINIBASE », dernière modification ; bouton « Compléter la cause et l'imputabilité » ouvrant une modale `<dialog>` (cause préremplie, imputabilité, la date ne change pas) ; ligne du rapport marquée « reçu de l'ADT » | `svg/UI-84_deces_recu_de_l_adt.svg` | C-66 / Q-74 (addenda 03), A.4.6, A.4.8, ADR 0044 | `FicheDeces`, `ModaleComplementDeces`, `PageDecesPatient`, `TableauRapportMortalite` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -588,4 +594,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-82 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-84 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

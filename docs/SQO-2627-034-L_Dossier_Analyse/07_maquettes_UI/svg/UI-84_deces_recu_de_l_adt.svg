@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PATIENTS</text>
+<rect x="12" y="110" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="110" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Recherche de patients</text>
+<text x="20" y="186" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ANALYTIQUE</text>
+<text x="28" y="216" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Rapport de mortalité</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial">Patients › Fiche du patient (UI-32) › section « Décès » (ST-22, ST-34 : décès reçu de l'ADT)</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Décès</text>
+<rect x="288" y="148" width="680" height="430" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="182" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Date du décès</text>
+<text x="560" y="182" fill="#1f2d3d" font-size="14" font-family="Arial">2026-11-01</text>
+<text x="312" y="212" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Provenance de la date</text>
+<text x="560" y="212" fill="#1f2d3d" font-size="14" font-family="Arial">Reçue du système d'admission (ADT)</text>
+<text x="312" y="242" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Date saisie remplacée par l'ADT</text>
+<text x="560" y="242" fill="#1f2d3d" font-size="14" font-family="Arial">2026-10-31</text>
+<text x="312" y="272" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Installation</text>
+<text x="560" y="272" fill="#1f2d3d" font-size="14" font-family="Arial">HULL — Hôpital de Hull</text>
+<text x="312" y="302" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Cause du décès</text>
+<text x="560" y="302" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">À compléter</text>
+<text x="312" y="332" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Imputabilité</text>
+<text x="560" y="332" fill="#1f2d3d" font-size="14" font-family="Arial">Indéterminée</text>
+<text x="312" y="362" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Déclaré par</text>
+<text x="560" y="362" fill="#1f2d3d" font-size="14" font-family="Arial">Système d'admission CLINIBASE, le 1 nov. 2026 15 h 00</text>
+<text x="312" y="392" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Dernière modification</text>
+<text x="560" y="392" fill="#1f2d3d" font-size="14" font-family="Arial">Système d'admission CLINIBASE, le 2 nov. 2026 09 h 00</text>
+<rect x="312" y="420" width="300" height="44" rx="6" fill="#1d5fa8"/>
+<text x="330" y="448" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Compléter la cause et l'imputabilité</text>
+<rect x="628" y="420" width="220" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8" stroke-width="2"/>
+<text x="648" y="448" fill="#1d5fa8" font-size="14" font-family="Arial" font-weight="700">Retirer la déclaration</text>
+<text x="312" y="500" fill="#3d4f63" font-size="13" font-family="Arial">Provenance écrite en toutes lettres (jamais par la seule couleur) ; boutons de 44 px ; aucune superposition de 390 à 1680 px.</text>
+<text x="312" y="522" fill="#3d4f63" font-size="13" font-family="Arial">L'ADT fait foi pour la date ; la saisie fait foi pour la cause et l'imputabilité (ADR 0044).</text>
+<rect x="992" y="148" width="416" height="430" rx="6" fill="#ffffff" stroke="#10243a" stroke-width="2"/>
+<text x="1012" y="182" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Compléter le décès</text>
+<text x="1012" y="210" fill="#1f2d3d" font-size="13" font-family="Arial">La date du décès (2026-11-01) ne change pas : celle du</text>
+<text x="1012" y="228" fill="#1f2d3d" font-size="13" font-family="Arial">système d'admission fait foi. Saisissez la cause et</text>
+<text x="1012" y="246" fill="#1f2d3d" font-size="13" font-family="Arial">l'imputabilité issues de la revue de mortalité.</text>
+<text x="1012" y="282" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Cause du décès</text>
+<text x="1012" y="300" fill="#3d4f63" font-size="12" font-family="Arial">250 caractères au plus.</text>
+<rect x="1012" y="308" width="376" height="72" rx="4" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="1024" y="334" fill="#1f2d3d" font-size="14" font-family="Arial">Pneumonie</text>
+<text x="1012" y="410" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Imputabilité</text>
+<rect x="1012" y="420" width="376" height="44" rx="4" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="1024" y="448" fill="#1f2d3d" font-size="14" font-family="Arial">Attribuable à l'infection ▾</text>
+<rect x="1012" y="490" width="240" height="44" rx="6" fill="#1d5fa8"/>
+<text x="1030" y="518" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Enregistrer le complément</text>
+<text x="1012" y="560" fill="#3d4f63" font-size="12" font-family="Arial">Modale &lt;dialog&gt; native ; « Fermer » en haut à droite.</text>
+<text x="288" y="618" fill="#3d4f63" font-size="13" font-family="Arial">Analytique › Rapport de mortalité (UI-71) : ligne d'un décès reçu de l'ADT</text>
+<rect x="288" y="632" width="1120" height="150" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="664" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Date</text>
+<text x="520" y="664" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Installation</text>
+<text x="720" y="664" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Cause</text>
+<text x="880" y="664" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Imputabilité</text>
+<text x="1040" y="664" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Statut de porteur</text>
+<rect x="312" y="676" width="1072" height="1" fill="#c7d1dd"/>
+<text x="312" y="706" fill="#1f2d3d" font-size="14" font-family="Arial">2026-11-01 · reçu de l'ADT</text>
+<text x="520" y="706" fill="#1f2d3d" font-size="14" font-family="Arial">HULL — Hôpital de Hull</text>
+<text x="720" y="706" fill="#1f2d3d" font-size="14" font-family="Arial">À compléter</text>
+<text x="880" y="706" fill="#1f2d3d" font-size="14" font-family="Arial">Indéterminée</text>
+<text x="1040" y="706" fill="#1f2d3d" font-size="14" font-family="Arial">Aucun</text>
+<text x="312" y="750" fill="#3d4f63" font-size="13" font-family="Arial">Configuration : catalogue désigné pour le rôle mortalite.disposition-deces et correspondance du code PV1-36 du système source (ex. CLINIBASE / 20).</text>
+</svg>

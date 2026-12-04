@@ -1,6 +1,8 @@
 package ca.vinaitsolution.pci.mortalite.infrastructure.persistance.jpa;
 
 import ca.vinaitsolution.pci.mortalite.domaine.entite.Deces;
+import ca.vinaitsolution.pci.mortalite.domaine.valeur.Cause;
+import ca.vinaitsolution.pci.mortalite.domaine.valeur.Provenance;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -10,7 +12,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Entité JPA de {@code mortalite.deces} : constat et déclaration figés, retrait renseigné une seule fois (règle 2). */
+/**
+ * Entité JPA de {@code mortalite.deces} : identité et déclaration figées ; constat, provenance et dernière modification recopiés à
+ * chaque mise à jour (ST-34) ; retrait renseigné une seule fois (règle 2 de ST-22).
+ */
 @Entity
 @Table(schema = "mortalite", name = "deces")
 public class DecesJpa {
@@ -27,20 +32,35 @@ public class DecesJpa {
     @Column(name = "installation_id", nullable = false, updatable = false)
     private UUID installationId;
 
-    @Column(name = "date_deces", nullable = false, updatable = false)
+    @Column(name = "date_deces", nullable = false)
     private LocalDate dateDeces;
 
-    @Column(nullable = false, updatable = false)
+    @Column
     private String cause;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private String imputabilite;
+
+    @Column(name = "origine_date", nullable = false)
+    private String origineDate;
+
+    @Column(name = "origine_cause")
+    private String origineCause;
+
+    @Column(name = "date_saisie_remplacee")
+    private LocalDate dateSaisieRemplacee;
 
     @Column(name = "declare_par", nullable = false, updatable = false)
     private String declarePar;
 
     @Column(name = "declare_le", nullable = false, updatable = false)
     private Instant declareLe;
+
+    @Column(name = "modifie_par")
+    private String modifiePar;
+
+    @Column(name = "modifie_le")
+    private Instant modifieLe;
 
     @Column(name = "retire_par")
     private String retirePar;
@@ -56,16 +76,23 @@ public class DecesJpa {
         this.locataireId = deces.locataire().valeur();
         this.patientId = deces.patient().valeur();
         this.installationId = deces.constat().installation().valeur();
-        this.dateDeces = deces.constat().date();
-        this.cause = deces.constat().cause().texte();
-        this.imputabilite = deces.constat().imputabilite().name();
         this.declarePar = deces.declaration().auteur().sujet();
         this.declareLe = deces.declaration().le();
         appliquer(deces);
     }
 
-    /** Recopie le retrait, seule partie modifiable. */
+    /** Recopie le constat, la provenance, la dernière modification et le retrait, seules parties modifiables. */
     public final void appliquer(Deces deces) {
+        this.dateDeces = deces.constat().date();
+        this.cause = deces.constat().cause().map(Cause::texte).orElse(null);
+        this.imputabilite = deces.constat().imputabilite().name();
+        this.origineDate = deces.origine().date().name();
+        this.origineCause = deces.origine().cause().map(Provenance::name).orElse(null);
+        this.dateSaisieRemplacee = deces.origine().dateSaisieRemplacee().orElse(null);
+        deces.modification().ifPresent(modification -> {
+            this.modifiePar = modification.auteur().sujet();
+            this.modifieLe = modification.le();
+        });
         deces.retrait().ifPresent(retrait -> {
             this.retirePar = retrait.auteur().sujet();
             this.retireLe = retrait.le();
@@ -100,12 +127,32 @@ public class DecesJpa {
         return imputabilite;
     }
 
+    public String getOrigineDate() {
+        return origineDate;
+    }
+
+    public String getOrigineCause() {
+        return origineCause;
+    }
+
+    public LocalDate getDateSaisieRemplacee() {
+        return dateSaisieRemplacee;
+    }
+
     public String getDeclarePar() {
         return declarePar;
     }
 
     public Instant getDeclareLe() {
         return declareLe;
+    }
+
+    public String getModifiePar() {
+        return modifiePar;
+    }
+
+    public Instant getModifieLe() {
+        return modifieLe;
     }
 
     public String getRetirePar() {

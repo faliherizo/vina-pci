@@ -57,9 +57,47 @@ public interface DecesContrat {
 
         // Assert
         assertThat(lu).get().extracting(DecesVue::id, vue -> vue.constat().cause(), vue -> vue.constat().imputabilite(),
-                vue -> vue.declaration().auteur()).containsExactly(deces.id().valeur(), "Choc septique", "ATTRIBUABLE", "conseillere-1");
+                vue -> vue.declaration().auteur()).containsExactly(deces.id().valeur(), Optional.of("Choc septique"), "ATTRIBUABLE", "conseillere-1");
         assertThat(depot().actif(locataire, new PatientRef(patient))).get().usingRecursiveComparison().isEqualTo(deces);
         assertThat(registre().decesActif(new LocataireId(UUID.randomUUID()), new PatientRef(patient))).isEmpty();
+    }
+
+    @Test
+    default void doitConserverLaProvenanceDUnDecesSaisiPuisRecuDeLADT() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Deces deces = MortaliteFabrique.deces(locataire, UUID.randomUUID(), UUID.randomUUID(), OCTOBRE);
+        depot().ajouter(deces);
+        deces.recevoirDeNouveau(OCTOBRE.plusDays(1), Optional.empty(), MortaliteFabrique.CLINIBASE);
+
+        // Act
+        depot().mettreAJour(deces);
+
+        // Assert
+        assertThat(depot().charger(locataire, deces.id())).get().usingRecursiveComparison().isEqualTo(deces);
+        assertThat(registre().periode(locataire, new PeriodeDecesVue(OCTOBRE, OCTOBRE.plusDays(1), Optional.empty()), 10))
+                .singleElement().extracting(DecesVue::origine).isEqualTo(new DecesVue.Origine("INTERFACE", Optional.of("SAISIE"),
+                        Optional.of(OCTOBRE), Optional.of(new DecesVue.Declaration("hl7:CLINIBASE", MortaliteFabrique.MAINTENANT))));
+    }
+
+    @Test
+    default void doitRelireUnDecesRecuSansCause() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID patient = UUID.randomUUID();
+        Deces deces = MortaliteFabrique.recu(locataire, patient, UUID.randomUUID(), OCTOBRE);
+
+        // Act
+        depot().ajouter(deces);
+
+        // Assert
+        assertThat(depot().actif(locataire, new PatientRef(patient))).get().usingRecursiveComparison().isEqualTo(deces);
+        assertThat(registre().decesActif(locataire, new PatientRef(patient))).get().satisfies(vue -> {
+            assertThat(vue.constat().cause()).isEmpty();
+            assertThat(vue.origine()).isEqualTo(new DecesVue.Origine("INTERFACE", Optional.empty(), Optional.empty(), Optional.empty()));
+        });
+        assertThat(registre().periode(locataire, new PeriodeDecesVue(OCTOBRE, OCTOBRE, Optional.empty()), 10)).singleElement()
+                .satisfies(vue -> assertThat(vue.constat().cause()).isEmpty());
     }
 
     @Test

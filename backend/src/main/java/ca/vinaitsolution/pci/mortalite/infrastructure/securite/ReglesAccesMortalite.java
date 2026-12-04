@@ -9,7 +9,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
-/** Matrice route × permission du module mortalite (ST-22) : consulter le décès et le rapport, déclarer et retirer un décès. */
+/**
+ * Matrice route × permission du module mortalite (ST-22) : consulter le décès et le rapport, déclarer, retirer et compléter (ST-34)
+ * un décès.
+ */
 @Component
 public class ReglesAccesMortalite implements ReglesAcces {
 
@@ -26,6 +29,6 @@ public class ReglesAccesMortalite implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, DECES_PATIENT, "/api/v1/mortalite/rapport").hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, DECES_PATIENT, DECES_PATIENT + "/*/retrait").hasAuthority(DECLARER);
+                .requestMatchers(HttpMethod.POST, DECES_PATIENT, DECES_PATIENT + "/*/retrait", DECES_PATIENT + "/*/complement").hasAuthority(DECLARER);
     }
 }

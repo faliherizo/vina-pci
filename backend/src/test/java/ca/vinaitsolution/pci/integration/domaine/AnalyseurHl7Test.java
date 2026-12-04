@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.ContexteCliniqueTransmis
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.integration.domaine.service.AnalyseurHl7;
+import ca.vinaitsolution.pci.integration.domaine.valeur.DecesTransmis;
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageAdt;
 import ca.vinaitsolution.pci.integration.domaine.valeur.PatientTransmis;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
@@ -47,6 +48,64 @@ class AnalyseurHl7Test {
                 new PatientTransmis.Identifiant("TREJ85041299", "JHN"));
         assertThat(message.visite()).isEqualTo(new MessageAdt.Visite("V-1001", Optional.of("URG"), MOMENT, ContexteCliniqueTransmis.VIDE,
                 Optional.of("HULL")));
+    }
+
+    /** ST-34, R-1 : PID-29 (8 premiers caractères), PID-30 = Y, PV1-36.1, PDA-1 (libellé de la première répétition). */
+    @Test
+    void doitLireLeDecesTransmis() {
+        // Arrange
+        String brut = Hl7Fabrique.adt("A03", "MSG-0010").deces("202611012315", " Y ", "20^Décédé", "A41.9^Sepsis^I10~R57^Choc").texte();
+
+        // Act
+        MessageAdt message = (MessageAdt) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(message.deces()).isEqualTo(new DecesTransmis(Optional.of(LocalDate.parse("2026-11-01")), true, Optional.of("20"),
+                Optional.of("Sepsis")));
+    }
+
+    @Test
+    void doitLaisserLeDecesVideSansChampsDeDeces() {
+        // Act
+        MessageAdt message = (MessageAdt) AnalyseurHl7.analyser(Hl7Fabrique.adt("A03", "MSG-0011").texte());
+
+        // Assert
+        assertThat(message.deces()).isEqualTo(DecesTransmis.VIDE);
+        assertThat(message.deces().estVide()).isTrue();
+    }
+
+    @Test
+    void doitRefuserUneDateDeDecesMalformee() {
+        // Arrange
+        String brut = Hl7Fabrique.adt("A03", "MSG-0012").deces("2026-11-01", "Y", "", "").texte();
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> AnalyseurHl7.analyser(brut));
+    }
+
+    /** ST-34, R-1 : PID-30 = N n'indique rien ; PDA-1 sans libellé : son code ; disposition bornée à 20 caractères. */
+    @Test
+    void doitRetenirLeCodeDeLaCauseSansLibelleEtBornerLaDisposition() {
+        // Arrange
+        String brut = Hl7Fabrique.adt("A08", "MSG-0013").deces("", "N", "D".repeat(25), "R57").texte();
+
+        // Act
+        DecesTransmis deces = ((MessageAdt) AnalyseurHl7.analyser(brut)).deces();
+
+        // Assert
+        assertThat(deces).isEqualTo(new DecesTransmis(Optional.empty(), false, Optional.of("D".repeat(20)), Optional.of("R57")));
+    }
+
+    @Test
+    void doitIgnorerUnSegmentPdaSansCause() {
+        // Arrange
+        String brut = Hl7Fabrique.adt("A03", "MSG-0014").deces("20261101", "", "", "^").texte();
+
+        // Act
+        DecesTransmis deces = ((MessageAdt) AnalyseurHl7.analyser(brut)).deces();
+
+        // Assert
+        assertThat(deces.cause()).isEmpty();
     }
 
     /** ST-30 : l'établissement est la quatrième composante de PV1-3 ; absente ou vide, il est absent. */

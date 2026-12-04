@@ -3,21 +3,40 @@ export const IMPUTABILITES = ["ATTRIBUABLE", "CONTRIBUTIVE", "NON_LIEE", "INDETE
 
 export const IMPUTABILITE_PAR_DEFAUT = "INDETERMINEE";
 
-/** Décès actif d'un patient (ST-22, H-2) : au plus un par patient. */
+/** Provenance d'un élément du décès (ST-34, ADR 0044) : saisi dans la fiche ou reçu de l'ADT. */
+export type Provenance = "SAISIE" | "INTERFACE";
+
+/** Provenance de la date et de la cause, date saisie que l'ADT a remplacée, dernière modification (ST-34). */
+export interface OrigineDeces {
+  readonly date: Provenance;
+  readonly cause: Provenance | null;
+  readonly dateSaisieRemplacee: string | null;
+  readonly modifiePar: string | null;
+  readonly modifieLe: string | null;
+}
+
+/** Décès actif d'un patient (ST-22, H-2) : au plus un par patient ; cause nulle : reçu de l'ADT, à compléter (ST-34). */
 export interface Deces {
   readonly id: string;
   readonly patientId: string;
   readonly installationId: string;
   readonly date: string;
-  readonly cause: string;
+  readonly cause: string | null;
   readonly imputabilite: string;
   readonly declarePar: string;
   readonly declareLe: string;
+  readonly origine: OrigineDeces;
 }
 
 export interface NouveauDeces {
   readonly installationId: string;
   readonly date: string;
+  readonly cause: string;
+  readonly imputabilite: string;
+}
+
+/** Complément d'un décès (ST-34, R-8) : la date ne change pas. */
+export interface ComplementDeces {
   readonly cause: string;
   readonly imputabilite: string;
 }
