@@ -1758,7 +1758,8 @@
         "PERIODE_FINANCIERE": "Fiscal period",
         "CHIRURGIEN": "Surgeon",
         "TYPE_CHIRURGIE": "Surgery type",
-        "PATHOGENE": "Pathogen"
+        "PATHOGENE": "Pathogen",
+        "MISSION": "Facility mission"
       },
       "periode": "Period {{numero}} ({{debut}} to {{fin}})",
       "medecin": "{{nom}} ({{code}})",
@@ -1774,7 +1775,8 @@
       "cellule": "{{valeur}} ({{numerateur}} cases)",
       "celluleNonCalculable": "Not computable ({{numerateur}} cases)",
       "absente": "No data",
-      "tauxGlobal": "Overall rate"
+      "tauxGlobal": "Overall rate",
+      "installationOuPortee": "None — my entire scope (Mission axis only)"
     },
     "calendrier": {
       "titre": "Fiscal calendar",

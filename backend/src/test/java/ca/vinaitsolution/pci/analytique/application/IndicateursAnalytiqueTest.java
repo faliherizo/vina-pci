@@ -223,7 +223,7 @@ class IndicateursAnalytiqueTest {
         assertThat(resultat).get().satisfies(vue -> {
             assertThat(vue.calcul()).isEqualTo(new ResultatIndicateurVue.Calcul(3, 220, Optional.of(new BigDecimal("13.64"))));
             assertThat(vue.indicateur().version()).isEqualTo(1);
-            assertThat(vue.installationId()).isEqualTo(montage.hull);
+            assertThat(vue.installationId()).contains(montage.hull);
             assertThat(vue.debut()).isEqualTo(DEBUT.orElseThrow());
         });
         assertThat(montage.voisins.filtres()).singleElement().satisfies(filtre -> {

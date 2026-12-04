@@ -14,6 +14,7 @@ import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.Portee
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ReviserIndicateurGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.ValeursAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.port.FormatExport;
+import ca.vinaitsolution.pci.analytique.application.port.StrategieVentilation;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionPathogenesGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionVentilationGestionnaire;
 import ca.vinaitsolution.pci.laboratoire.application.port.CataloguesLaboratoire;
@@ -29,12 +30,16 @@ import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.Calcule
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.CalculerVentilationParPeriodeGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.GenererPeriodesGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerExercicesGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParMissionGestionnaire;
+import ca.vinaitsolution.pci.analytique.domaine.valeur.AxeVentilation;
 import ca.vinaitsolution.pci.analytique.domaine.port.ExerciceFinancierRepository;
 import ca.vinaitsolution.pci.parcours.application.port.VentilationSejours;
 import ca.vinaitsolution.pci.exposition.application.port.VentilationInterventions;
 import ca.vinaitsolution.pci.exposition.application.port.RepertoireDenominateurs;
 import ca.vinaitsolution.pci.exposition.application.port.RepertoireExpositions;
+import ca.vinaitsolution.pci.organisation.application.port.InstallationLecture;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.pci.organisation.application.port.TypesInstallation;
 import ca.vinaitsolution.pci.patient.application.port.IdentitesPatients;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
 import ca.vinaitsolution.pci.surveillance.application.port.StatistiquesCas;
@@ -42,6 +47,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
+import java.util.Map;
 
 @Configuration
 public class ConfigurationAnalytique {
@@ -157,8 +163,17 @@ public class ConfigurationAnalytique {
     @Bean
     AttributionVentilationGestionnaire attributions(AttributionCasGestionnaire sejours,
                                                                      AttributionInterventionsGestionnaire interventions,
-                                                                     AttributionPathogenesGestionnaire pathogenes) {
-        return new AttributionVentilationGestionnaire(sejours, interventions, pathogenes);
+                                                                     AttributionPathogenesGestionnaire pathogenes,
+                                                                     VentilationParMissionGestionnaire missions) {
+        return new AttributionVentilationGestionnaire(sejours, interventions, pathogenes, Map.<AxeVentilation, StrategieVentilation>of(AxeVentilation.MISSION, missions));
+    }
+
+    /** ST-36 : ventilation par mission (type d'installation désigné), stratégie autonome de l'axe {@code MISSION}. */
+    @Bean
+    VentilationParMissionGestionnaire ventilationParMissionGestionnaire(CalculerIndicateurGestionnaire calcul,
+                                                                        PorteeAnalytiqueGestionnaire portee,
+                                                                        InstallationLecture installations, TypesInstallation types) {
+        return new VentilationParMissionGestionnaire(calcul, portee, installations, types);
     }
 
     @Bean

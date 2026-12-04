@@ -54,7 +54,7 @@ function ResultatVentile({ demande, installations }: { readonly demande: Demande
   return (
     <>
       <ResultatIndicateur resultat={global} installations={installations}
-        demande={{ indicateurId: demande.indicateurId, installationId: global.installationId, debut: global.debut, fin: global.fin }} />
+        demande={{ indicateurId: demande.indicateurId, installationId: global.installationId ?? "", debut: global.debut, fin: global.fin }} />
       <TableauTauxVentiles ventile={ventilation.data} />
     </>
   );
@@ -76,6 +76,16 @@ function ChampsVentilation({ erreur }: { readonly erreur: unknown }) {
         {` ${t("analytique.ventilation.croiser")}`}
       </label>
     </>
+  );
+}
+
+/** Installation du taux ; l'option vide (toute la portée) ne vaut que pour l'axe Mission (ST-36). */
+function ChampInstallation({ installations, erreur }: { readonly installations: readonly InstallationAnalytique[]; readonly erreur: unknown }) {
+  const { t } = useTranslation();
+  return (
+    <ChampSelection libelle={t("analytique.champ.installation")} nom="installationId" optionVide={t("analytique.ventilation.installationOuPortee")}
+      options={installations.map((installation) => ({ valeur: installation.id, libelle: `${installation.code} — ${installation.nom}` }))}
+      erreur={erreur} />
   );
 }
 
@@ -103,9 +113,7 @@ export function SectionTaux({ installations }: { readonly installations: readonl
         <ChampSelection libelle={t("analytique.indicateurs.indicateur")} nom="indicateurId" optionVide={t("analytique.choisir")}
           options={(indicateurs.data ?? []).map((indicateur) => ({ valeur: indicateur.id,
             libelle: `${indicateur.code} — ${libelleTraduit(indicateur.libelles, i18n.language, indicateur.code)}` }))} erreur={resultat.error} />
-        <ChampSelection libelle={t("analytique.champ.installation")} nom="installationId" optionVide={t("analytique.choisir")}
-          options={installations.map((installation) => ({ valeur: installation.id, libelle: `${installation.code} — ${installation.nom}` }))}
-          erreur={resultat.error} />
+        <ChampInstallation installations={installations} erreur={resultat.error} />
         <ChampFormulaire libelle={t("analytique.champ.debut")} nom="debut" type="date" erreur={resultat.error} />
         <ChampFormulaire libelle={t("analytique.champ.fin")} nom="fin" type="date" erreur={resultat.error} />
         <ChampsVentilation erreur={croisement.error} />

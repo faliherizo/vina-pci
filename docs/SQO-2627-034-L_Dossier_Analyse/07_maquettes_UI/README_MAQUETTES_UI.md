@@ -541,6 +541,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-82 Avis dans l'application : lien « Avis » avec compteur de non lus dans l'en-tête (nom accessible, 99+), page « Avis » paginée (type, moment, état, lien vers la vue, « Marquer comme lu », « Tout marquer comme lu ») ; case « Envoyer aussi les notifications par courriel » sur l'écran des notifications (UI-46) | `svg/UI-82_avis_dans_l_application.svg` | Réponses 35, 82 et 65 (addenda 03) | `IndicateurAvis`, `PageAvis`, `ListeAvis`, `CanalCourriel` |
 
+## Écran UI-83 — ventilation par mission de l'installation (ST-36, 4 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-83 Déclinaison de UI-42 : axe « Mission de l'installation » dans « Ventiler par » ; champ « Installation » dont l'option vide se lit « Aucune — toute ma portée (axe Mission seulement) » ; taux global au périmètre « Toute ma portée », sans bouton d'export ; tableau « Taux par Mission de l'installation » (libellé du type d'installation du tenant, cas, dénominateur, taux) et ligne « Non attribué » | `svg/UI-83_ventilation_par_mission.svg` | C-68 / C-69 / Q-76 (addenda 03), A.1.5, A.7.2 | `SectionTaux`, `ResultatIndicateur`, `TableauTauxVentiles` |
+
 ## Écran UI-85 — jeu de définitions de référence (ST-31, 4 décembre 2026)
 
 | Écran | Fichier | Exigence | Composants |

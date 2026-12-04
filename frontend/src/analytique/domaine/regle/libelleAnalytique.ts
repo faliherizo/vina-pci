@@ -21,9 +21,9 @@ export function hauteurRelative(cas: number, maximum: number): number {
   return maximum === 0 ? 0 : Math.round((cas / maximum) * 100);
 }
 
-/** Axes de ventilation proposés, dans l'ordre d'affichage (ST-16 b) ; l'unité de soins viendra avec ST-16 b'. */
+/** Axes de ventilation proposés, dans l'ordre d'affichage (ST-16 b, ST-21, ST-24, ST-36) ; unité, âge et clientèle : ST-36 b. */
 export const AXES_VENTILATION: readonly AxeVentilation[] = ["SPECIALITE", "MEDECIN", "PERIODE_FINANCIERE", "CHIRURGIEN", "TYPE_CHIRURGIE",
-  "PATHOGENE"];
+  "PATHOGENE", "MISSION"];
 
 /** Méthodes de découpage d'un exercice proposées par le serveur (ST-16 b, H-6). */
 export const STRATEGIES_PERIODES: readonly StrategiePeriodes[] = ["TREIZE_PERIODES", "MENSUELLE"];

@@ -13,7 +13,7 @@ export function versIndicateur(dto: IndicateurDto): Indicateur {
 }
 
 export function versResultat(dto: ResultatIndicateurDto): ResultatIndicateur {
-  return { indicateur: versIndicateur(dto.indicateur), installationId: dto.installationId, debut: dto.debut, fin: dto.fin,
+  return { indicateur: versIndicateur(dto.indicateur), installationId: dto.installationId ?? null, debut: dto.debut, fin: dto.fin,
     numerateur: dto.numerateur, denominateur: dto.denominateur, valeur: dto.valeur ?? null };
 }
 

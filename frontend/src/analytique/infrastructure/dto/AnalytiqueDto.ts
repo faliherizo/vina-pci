@@ -15,7 +15,7 @@ export interface IndicateurDto {
 
 export interface ResultatIndicateurDto {
   readonly indicateur: IndicateurDto;
-  readonly installationId: string;
+  readonly installationId?: string | null;
   readonly debut: string;
   readonly fin: string;
   readonly numerateur: number;

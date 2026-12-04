@@ -57,7 +57,7 @@ public final class AnalytiqueMappeur {
     }
 
     public static ResultatIndicateurReponse resultat(ResultatIndicateurVue vue) {
-        return new ResultatIndicateurReponse(indicateur(vue.indicateur()), vue.installationId(), vue.debut(), vue.fin(),
+        return new ResultatIndicateurReponse(indicateur(vue.indicateur()), vue.installationId().orElse(null), vue.debut(), vue.fin(),
                 vue.calcul().numerateur(), vue.calcul().denominateur(), vue.calcul().valeur().orElse(null));
     }
 

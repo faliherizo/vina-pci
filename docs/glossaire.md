@@ -28,6 +28,8 @@
 | Portage | Statut de porteur d'un agent (BMR) sur une période | `PORTAGE` (MCD) |
 | Éclosion | Regroupement de cas liés, avec lieux et mesures | `ECLOSION` (MCD) |
 | Installation | Établissement du tenant (hôpital, CHSLD, MDAA…), type configurable | `INSTALLATION` (MCD) |
+| Mission (de l'installation) | Mission exercée dans une installation (CH, CHSLD, CLSC…) : le type d'installation, valeur du catalogue désigné par le tenant (ST-36) | `AxeVentilation.MISSION`, `TypeInstallationVue` |
+| Axe de ventilation | Regroupement selon lequel un taux est réparti en lignes (spécialité, médecin, période financière, pathogène, mission…) | `AxeVentilation`, `StrategieVentilation` |
 
 ## Plateforme
 

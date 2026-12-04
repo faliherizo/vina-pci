@@ -205,6 +205,9 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
         lire(Jetons.porteur(UUID.randomUUID(), "analytique.lire"), resultat(indicateur)).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("analytique.indicateur.introuvable"));
         lire(Jetons.porteur(UUID.randomUUID(), "analytique.lire"), INDICATEURS).andExpect(jsonPath("$", hasSize(0)));
+        lire(ailleurs, INDICATEURS + "/" + indicateur + "/resultat/ventilation?axe=MISSION" + MARS).andExpect(status().isNotFound());
+        lire(Jetons.porteur(UUID.randomUUID(), "analytique.lire"), INDICATEURS + "/" + indicateur + "/resultat/ventilation?axe=MISSION" + MARS)
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -250,6 +253,27 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.lignes", hasSize(1))).andExpect(jsonPath("$.lignes[0].nom").value("Tremblay"))
                 .andExpect(jsonPath("$.lignes[0].numerateur").value(2)).andExpect(jsonPath("$.lignes[0].denominateur").value(22))
                 .andExpect(jsonPath("$.lignes[0].valeur").value(90.91)).andExpect(jsonPath("$.global.numerateur").value(2));
+    }
+
+    @Test
+    void doitVentilerParMissionSurToutesLesInstallationsDeLaPortee() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+        String types = catalogue("type-installation");
+        String ch = valeur(types, "CH");
+        envoyer(administrateur, "/api/v1/installations/parametres", "{\"catalogueTypesInstallationId\": \"" + types + "\"}");
+        proprietaire().sql("UPDATE organisation.installation SET type_installation_id = ? WHERE locataire_id = ?").param(UUID.fromString(ch))
+                .param(locataire).update();
+
+        // Act
+        ResultActions reponse = lire(analyste, INDICATEURS + "/" + indicateur + "/resultat/ventilation?axe=MISSION" + MARS);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.axe").value("MISSION")).andExpect(jsonPath("$.nonAttribues").value(0))
+                .andExpect(jsonPath("$.global.installationId").doesNotExist()).andExpect(jsonPath("$.global.numerateur").value(2))
+                .andExpect(jsonPath("$.lignes", hasSize(1))).andExpect(jsonPath("$.lignes[0].cle").value(ch))
+                .andExpect(jsonPath("$.lignes[0].code").value("CH")).andExpect(jsonPath("$.lignes[0].denominateur").value(22))
+                .andExpect(jsonPath("$.lignes[0].valeur").value(90.91));
     }
 
     @Test

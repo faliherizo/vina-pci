@@ -64,7 +64,7 @@ public class CalculerIndicateurGestionnaire {
             case Denominateur.Exposition exposition -> denominateurs.exposition(locataire, cible, exposition.type().valeur().toString());
         };
         Taux taux = new Taux(numerateur, denominateur, formule.multiplicateur());
-        return new ResultatIndicateurVue(IndicateurVueMappeur.vue(indicateur), installation, periode.debut(), periode.fin(),
+        return new ResultatIndicateurVue(IndicateurVueMappeur.vue(indicateur), Optional.of(installation), periode.debut(), periode.fin(),
                 new ResultatIndicateurVue.Calcul(numerateur, denominateur, taux.valeur()));
     }
 }

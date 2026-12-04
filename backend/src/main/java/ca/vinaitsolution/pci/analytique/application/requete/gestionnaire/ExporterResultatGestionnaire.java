@@ -39,8 +39,8 @@ public class ExporterResultatGestionnaire {
     }
 
     private TableauExportVue tableau(ExporterResultatRequete requete, ResultatIndicateurVue resultat) {
-        String installation = installations.installation(requete.calcul().locataire(), resultat.installationId().toString())
-                .map(InstallationVue::code).orElse(resultat.installationId().toString());
+        String lieu = resultat.installationId().orElseThrow().toString();
+        String installation = installations.installation(requete.calcul().locataire(), lieu).map(InstallationVue::code).orElse(lieu);
         ResultatIndicateurVue.Calcul chiffres = resultat.calcul();
         return new TableauExportVue(TITRE, ENTETES, List.of(List.of(resultat.indicateur().code() + " — "
                 + resultat.indicateur().libelles().getOrDefault("fr-CA", ""), String.valueOf(resultat.indicateur().version()), installation,
