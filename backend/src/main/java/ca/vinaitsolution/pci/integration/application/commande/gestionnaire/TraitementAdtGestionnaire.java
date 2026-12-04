@@ -68,7 +68,7 @@ public class TraitementAdtGestionnaire {
         return StatutMessage.TRAITE;
     }
 
-    /** ST-16 a : contexte clinique de la visite, codes du système source du connecteur ; sans contexte, rien n'est transmis. */
+    /** ST-16 a, ST-33 : contexte clinique et type d'admission, codes du système source du connecteur ; sans contexte, rien n'est transmis. */
     private boolean completer(Connecteur connecteur, String installation, MessageAdt.Visite visite) {
         ContexteCliniqueTransmis contexte = visite.contexte();
         if (contexte.estVide()) {
@@ -78,7 +78,7 @@ public class TraitementAdtGestionnaire {
                 connecteur.parametres().systemeSource(), new CompletionVue.Clinique(
                 contexte.medecinTraitant().map(medecin -> new CompletionVue.Medecin(medecin.code(), medecin.nom())), contexte.specialite(),
                 contexte.raisonAdmission(), contexte.diagnostic().map(diagnostic -> new CompletionVue.Diagnostic(diagnostic.code(),
-                diagnostic.libelle(), diagnostic.systeme())))));
+                diagnostic.libelle(), diagnostic.systeme())), contexte.typeAdmission())));
     }
 
     private String unite(LocataireId locataire, String installation, MessageAdt.Visite visite) {

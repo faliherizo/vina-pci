@@ -13,9 +13,12 @@ public record CompletionVue(String installationId, String numeroVisite, String s
         Objects.requireNonNull(clinique, "clinique");
     }
 
-    /** Médecin traitant (code, nom), spécialité, raison d'admission, diagnostic (code, libellé, système) ; tous facultatifs. */
+    /**
+     * Médecin traitant (code, nom), spécialité, raison d'admission, diagnostic (code, libellé, système), type d'admission (PV1-4,
+     * ST-33) ; tous facultatifs.
+     */
     public record Clinique(Optional<Medecin> medecinTraitant, Optional<String> specialite, Optional<String> raisonAdmission,
-                           Optional<Diagnostic> diagnostic) {
+                           Optional<Diagnostic> diagnostic, Optional<String> typeAdmission) {
     }
 
     public record Medecin(String code, String nom) {

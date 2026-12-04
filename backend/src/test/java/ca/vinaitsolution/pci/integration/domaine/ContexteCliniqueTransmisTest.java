@@ -11,19 +11,21 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Contexte clinique transmis (ST-16 a) : un seul champ renseigné suffit à le rendre non vide. */
+/** Contexte clinique transmis (ST-16 a ; ST-33 : type d'admission) : un seul champ renseigné suffit à le rendre non vide. */
 class ContexteCliniqueTransmisTest {
 
     static Stream<Arguments> contextesPartiels() {
         return Stream.of(
                 Arguments.of("médecin", new ContexteCliniqueTransmis(Optional.of(new ContexteCliniqueTransmis.Medecin("M-1", "Tremblay")),
-                        Optional.empty(), Optional.empty(), Optional.empty())),
+                        Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty())),
                 Arguments.of("spécialité", new ContexteCliniqueTransmis(Optional.empty(), Optional.of("MED"), Optional.empty(),
-                        Optional.empty())),
+                        Optional.empty(), Optional.empty())),
                 Arguments.of("raison", new ContexteCliniqueTransmis(Optional.empty(), Optional.empty(), Optional.of("CHIR"),
-                        Optional.empty())),
+                        Optional.empty(), Optional.empty())),
+                Arguments.of("type d'admission", new ContexteCliniqueTransmis(Optional.empty(), Optional.empty(), Optional.empty(),
+                        Optional.empty(), Optional.of("E"))),
                 Arguments.of("diagnostic", new ContexteCliniqueTransmis(Optional.empty(), Optional.empty(), Optional.empty(),
-                        Optional.of(new ContexteCliniqueTransmis.Diagnostic("A41.9", "Sepsis", "CIM-10-CA")))));
+                        Optional.of(new ContexteCliniqueTransmis.Diagnostic("A41.9", "Sepsis", "CIM-10-CA")), Optional.empty())));
     }
 
     @ParameterizedTest(name = "{0}")

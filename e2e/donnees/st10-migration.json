@@ -13,10 +13,11 @@
     "doublons": "1"
   },
   "csv": {
-    "_description": "ST-29 : CSV d'admissions décrit dans l'écran ; une ligne admise, une ligne à date illisible.",
+    "_description": "ST-29 : CSV d'admissions décrit dans l'écran ; une ligne admise, une ligne à date illisible. ST-33 : colonne du type d'admission (PV1-4).",
     "fichier": "admissions-2025.csv",
     "separateur": "Point-virgule (;)",
-    "entete": "mouvement;moment;dossier;visite;nom;prenom;naissance;unite",
+    "entete": "mouvement;moment;dossier;visite;nom;prenom;naissance;unite;type_admission",
+    "typeAdmission": "U",
     "valeurAdmission": "ADMISSION",
     "momentValide": "2025-01-10 08:30",
     "momentIllisible": "10/01/2025",

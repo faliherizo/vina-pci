@@ -201,7 +201,7 @@ class RecevoirMessageTest {
         assertThat(vue).isEqualTo(new ReceptionVue(statut, Optional.ofNullable(motif), false));
     }
 
-    /** ST-16 a, CA-1 : le contexte clinique de l'A01 est transmis au parcours avec le système source du connecteur. */
+    /** ST-16 a, CA-1 ; ST-33, R-2 : le contexte clinique de l'A01, type d'admission compris, est transmis avec le système source. */
     @Test
     void doitTransmettreLeContexteCliniqueDeLAdmission() {
         // Act
@@ -215,6 +215,7 @@ class RecevoirMessageTest {
             assertThat(completion.clinique().specialite()).contains("MED");
             assertThat(completion.clinique().raisonAdmission()).contains("ORTHO");
             assertThat(completion.clinique().diagnostic()).contains(new CompletionVue.Diagnostic("A41.9", "Sepsis", "I10C"));
+            assertThat(completion.clinique().typeAdmission()).contains("E");
         });
     }
 
@@ -382,7 +383,7 @@ class RecevoirMessageTest {
         }
     }
 
-    /** Message enrichi (ST-16 a) : médecin traitant PV1-7, spécialité PV1-10, raison PV2-3, diagnostic DG1 de type A. */
+    /** Message enrichi (ST-16 a) : médecin traitant PV1-7, spécialité PV1-10, raison PV2-3, diagnostic DG1 de type A ; PV1-4 (ST-33). */
     private static String clinique(String brut) {
         return Arrays.stream(brut.split("\r")).map(segment -> {
             if (!segment.startsWith("PV1|")) {
@@ -391,6 +392,7 @@ class RecevoirMessageTest {
             String[] champs = segment.split("\\|", -1);
             champs[7] = "M123^Tremblay^Marie";
             champs[10] = "MED";
+            champs[4] = "E";
             return String.join("|", champs);
         }).collect(Collectors.joining("\r")) + "\rPV2|||ORTHO^Orthopedie\rDG1|1||A41.9^Sepsis^I10C|||A";
     }

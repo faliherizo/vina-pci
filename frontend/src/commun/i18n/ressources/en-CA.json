@@ -989,6 +989,7 @@
           "NAISSANCE": "date of birth",
           "SEXE": "sex",
           "UNITE": "unit code",
+          "TYPE_ADMISSION": "admission type",
           "CONTROLE": "unique line identifier"
         },
         "evenements": "Movement type values",
@@ -1117,7 +1118,7 @@
     },
     "readmissions": {
       "titre": "Readmissions",
-      "explication": "Share of stays followed by a readmission of the same patient within the delay, in any facility of the organization (A.4.11).",
+      "explication": "Share of stays followed by a readmission of the same patient within the delay, in any facility of the organization (A.4.11). Scheduled readmissions are excluded.",
       "criteres": "Calculation criteria",
       "debut": "Discharged from",
       "fin": "Discharged to",
@@ -3096,6 +3097,7 @@
       "notions": [
         "Index stay: a stay of the facility discharged within the period.",
         "Readmission: an admission of the same patient, in any facility of the organization, no later than the end of the delay.",
+        "Scheduled readmission: an admission whose type, received from the admission system, maps to a scheduled admission under the organization's mappings; it is not counted. An admission without a type is counted.",
         "Without a stay discharged in the period, no rate is computed."
       ]
     },

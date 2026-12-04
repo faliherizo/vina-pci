@@ -12,7 +12,7 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.NumeroVisite;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Complète le contexte clinique d'un séjour (ST-16 a, règles 1 et 2) : A01, A02, A08 ; séjour inconnu : rien, rend faux. */
+/** Complète le contexte clinique d'un séjour (ST-16 a, règles 1 et 2 ; ST-33, type d'admission) : A01, A02, A08 ; séjour inconnu : rien, rend faux. */
 public class CompleterSejourGestionnaire {
 
     private final SejourRepository sejours;
@@ -38,6 +38,7 @@ public class CompleterSejourGestionnaire {
         return new ContexteClinique(recue.medecinTraitant().map(medecin -> new ContexteClinique.Medecin(new CodeSource(systeme, medecin.code()),
                 medecin.nom())), recue.specialite().map(code -> new CodeSource(systeme, code)),
                 recue.raisonAdmission().map(code -> new CodeSource(systeme, code)), recue.diagnostic()
-                .map(diagnostic -> new ContexteClinique.Diagnostic(diagnostic.code(), diagnostic.libelle(), diagnostic.systeme())));
+                .map(diagnostic -> new ContexteClinique.Diagnostic(diagnostic.code(), diagnostic.libelle(), diagnostic.systeme())),
+                recue.typeAdmission().map(code -> new CodeSource(systeme, code)));
     }
 }

@@ -19,7 +19,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * ST-18 de bout en bout sur PostgreSQL réel : séjours reçus par ADT dans deux installations ; un patient réadmis à Gatineau 12 jours après
- * sa sortie de Hull, un autre réadmis à Hull 45 jours plus tard (CA-1, CA-2), période vide (CA-3), refus (CA-4), permission, CA-T.
+ * sa sortie de Hull, un autre réadmis à Hull 45 jours plus tard (CA-1, CA-2), période vide (CA-3), refus (CA-4), permission, CA-T ;
+ * ST-33 : réadmission programmée (PV1-4 traduit par la correspondance du tenant) exclue.
  */
 class ReadmissionsControllerTest extends IntegrationPostgres {
 
@@ -65,6 +66,45 @@ class ReadmissionsControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.taux").value(50.0)).andExpect(jsonPath("$.delaiJours").value(30))
                 .andExpect(jsonPath("$.elements[0].visiteIndex").value("V-1001")).andExpect(jsonPath("$.elements[0].installationReadmission").value(gatineau))
                 .andExpect(jsonPath("$.elements[0].joursEcart").value(12)).andExpect(jsonPath("$.total").value(1));
+    }
+
+    /** ST-33, CA-1 et CA-2 : un A08 dit la réadmission « E » ; exclue une fois « E » rapproché du catalogue désigné. */
+    @Test
+    void doitExclureUneReadmissionProgrammeeSelonLaCorrespondanceDuTenant() throws Exception {
+        // Arrange
+        recevoir("GATINEAU", programmee(Hl7Fabrique.adt("A08", "P1-TYPE").identifiants("G-1^^^GATINEAU^MR~TREJ85041299^^^RAMQ^JHN")
+                .visite("V-G1").texte("202611170900")));
+        String catalogue = JsonPath.read(envoyer("/api/v1/referentiels/catalogues", "{\"code\": \"admission-programmee\", "
+                + "\"libelles\": {\"fr-CA\": \"Admissions programmées\"}}").andReturn().getResponse().getContentAsString(), "$.id");
+        String elective = JsonPath.read(envoyer("/api/v1/referentiels/catalogues/" + catalogue + "/valeurs", "{\"code\": \"ELECTIVE\", "
+                + "\"libelles\": {\"fr-CA\": \"Élective\"}, \"ordre\": 1, \"effetDu\": \"2020-01-01\"}").andReturn().getResponse()
+                .getContentAsString(), "$.id");
+        envoyer("/api/v1/referentiels/catalogues/" + catalogue + "/correspondances", "{\"systemeSource\": \"CLINIBASE\", "
+                + "\"codeSource\": \"E\", \"valeurId\": \"" + elective + "\", \"effetDu\": \"2020-01-01\"}");
+        mvc.perform(post("/api/v1/referentiels/designations").header(HttpHeaders.AUTHORIZATION, administrateur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"role\": \"parcours.admission-programmee\", \"catalogueId\": \""
+                        + catalogue + "\"}")).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = lire(lectrice, READMISSIONS + "?installationId=" + hull + NOVEMBRE);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.sejoursIndex").value(2)).andExpect(jsonPath("$.readmissions").value(0))
+                .andExpect(jsonPath("$.taux").value(0.0)).andExpect(jsonPath("$.total").value(0));
+    }
+
+    /** ST-33, CA-2 : PV1-4 reçu sans correspondance : la réadmission reste comptée. */
+    @Test
+    void doitCompterUneReadmissionDontLeTypeNEstPasTraduit() throws Exception {
+        // Arrange
+        recevoir("GATINEAU", programmee(Hl7Fabrique.adt("A08", "P1-TYPE").identifiants("G-1^^^GATINEAU^MR~TREJ85041299^^^RAMQ^JHN")
+                .visite("V-G1").texte("202611170900")));
+
+        // Act
+        ResultActions reponse = lire(lectrice, READMISSIONS + "?installationId=" + hull + NOVEMBRE);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.readmissions").value(1));
     }
 
     @Test
@@ -134,6 +174,11 @@ class ReadmissionsControllerTest extends IntegrationPostgres {
         envoyer("/api/v1/integration/connecteurs", "{\"code\": \"CLINIBASE-" + code + "\", \"nom\": \"Clinibase\", \"systemeSource\": \"CLINIBASE\", "
                 + "\"installationId\": \"" + id + "\", \"typeDossier\": \"DOSSIER\", \"typeProvincial\": \"NAM\"}");
         return id;
+    }
+
+    /** Message dont PV1-4 (type d'admission, ST-33) vaut « E » dans la nomenclature du système source. */
+    private static String programmee(String message) {
+        return message.replaceFirst("(PV1\\|1\\|I\\|[^|]*)\\|", "$1|E");
     }
 
     private void recevoir(String installation, String message) throws Exception {

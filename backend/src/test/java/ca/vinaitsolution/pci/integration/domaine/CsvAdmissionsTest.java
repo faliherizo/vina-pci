@@ -22,7 +22,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-/** CSV d'admissions décrit par le tenant (ST-29) : description, lecture RFC 4180, conversion en messages ADT et rejets motivés. */
+/** CSV d'admissions décrit par le tenant (ST-29 ; ST-33 : type d'admission) : description, lecture RFC 4180, conversion en messages ADT et rejets motivés. */
 class CsvAdmissionsTest {
 
     private static final DescriptionCsv.Formats FORMATS = new DescriptionCsv.Formats("yyyy-MM-dd HH:mm", "yyyy-MM-dd");
@@ -32,8 +32,8 @@ class CsvAdmissionsTest {
             Map.entry(ChampCsv.MOMENT, "quand"), Map.entry(ChampCsv.DOSSIER, "dossier"), Map.entry(ChampCsv.VISITE, "visite"),
             Map.entry(ChampCsv.NAM, "nam"), Map.entry(ChampCsv.NOM, "nom"), Map.entry(ChampCsv.PRENOM, "prenom"),
             Map.entry(ChampCsv.NAISSANCE, "naissance"), Map.entry(ChampCsv.SEXE, "sexe"), Map.entry(ChampCsv.UNITE, "unite"),
-            Map.entry(ChampCsv.CONTROLE, "ctrl"));
-    private static final String ENTETE = "evt,quand,dossier,visite,nam,nom,prenom,naissance,sexe,unite,ctrl";
+            Map.entry(ChampCsv.TYPE_ADMISSION, "type"), Map.entry(ChampCsv.CONTROLE, "ctrl"));
+    private static final String ENTETE = "evt,quand,dossier,visite,nam,nom,prenom,naissance,sexe,unite,type,ctrl";
 
     private static DescriptionCsv description(Map<ChampCsv, String> colonnes) {
         return new DescriptionCsv(',', colonnes, Map.of("A01", "ADM"), FORMATS);
@@ -46,7 +46,7 @@ class CsvAdmissionsTest {
     @Test
     void doitConvertirUneLigneCompleteEnMessageAdtLisibleParLaReception() {
         // Arrange
-        String csv = ENTETE + "\nADM,2025-01-10 08:30,D-1,V-1,TREJ50030212,Tremblay,Jeanne,1950-03-02,F,URG,C-1\n";
+        String csv = ENTETE + "\nADM,2025-01-10 08:30,D-1,V-1,TREJ50030212,Tremblay,Jeanne,1950-03-02,F,URG,E,C-1\n";
 
         // Act
         List<LigneLot> lignes = ConversionCsvAdt.convertir(csv, description(COMPLETES));
@@ -62,7 +62,22 @@ class CsvAdmissionsTest {
             assertThat(message.patient().naissance()).contains(LocalDate.parse("1950-03-02"));
             assertThat(message.patient().identifiants()).hasSize(2);
             assertThat(message.patient().sexe()).contains("F");
+            assertThat(message.visite().contexte().typeAdmission()).contains("E");
         });
+    }
+
+    /** ST-33, R-8 : sans colonne de type d'admission, PV1-4 reste vide ; l'admission n'est jamais tenue pour programmée. */
+    @Test
+    void doitLaisserLeTypeDAdmissionAbsentSansSaColonne() {
+        // Arrange
+        String csv = "evt,quand,dossier,visite\nA01,2025-01-12 10:00,D-1,V-1";
+
+        // Act
+        List<LigneLot> lignes = ConversionCsvAdt.convertir(csv, description(REQUISES));
+
+        // Assert
+        assertThat(lignes).singleElement().isInstanceOfSatisfying(LigneLot.Convertie.class, ligne ->
+                assertThat(((MessageAdt) AnalyseurHl7.analyser(ligne.message().contenu())).visite().contexte().typeAdmission()).isEmpty());
     }
 
     @Test
@@ -88,7 +103,7 @@ class CsvAdmissionsTest {
         "SORTIE,2025-01-10 08:30,D-1,V-1,,,,,,,# integration.csv.evenement-inconnu",
         "ADM,10/01/2025,D-1,V-1,,,,,,,# integration.csv.date-illisible",
         "ADM,2025-01-10 08:30,D-1,V-1,,,,1950-13-40,,,# integration.csv.date-illisible",
-        "ADM,2025-01-10 08:30,D-1,V-1,,,,,,,CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC# integration.csv.controle-trop-long"})
+        "ADM,2025-01-10 08:30,D-1,V-1,,,,,,,,CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC# integration.csv.controle-trop-long"})
     void doitRejeterUneLigneFautiveAvecSonMotifEtSonNumero(String ligne, String motif) {
         // Act
         List<LigneLot> lignes = ConversionCsvAdt.convertir(ENTETE + "\n" + ligne, description(COMPLETES));

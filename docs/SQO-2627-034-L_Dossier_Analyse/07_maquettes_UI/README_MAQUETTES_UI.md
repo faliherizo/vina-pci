@@ -525,6 +525,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-80 Section « Fusions de dossiers » de la fiche patient (UI-32) : bandeau sur un dossier absorbé avec lien vers le survivant, liste des fusions (autre dossier en lien, date, origine ADT A40), trace de défusion (pilote, date, motif) ; défusion en modale `<dialog>` avec motif obligatoire (5 à 500 caractères), selon `patient.fusion.defaire` | `svg/UI-80_fusions_de_dossiers.svg` | Q-76 (addenda 03), ADR 0041 | `FusionsDossiers`, `ModaleDefusion`, composés dans `PageFichePatient` |
 
+## Écran UI-81 — type d'admission et réadmissions programmées (ST-33, 4 décembre 2026)
+
+| Écran | Maquette | Exigences | Composants |
+|---|---|---|---|
+| UI-81 Déclinaison de UI-59 et UI-68 : colonne facultative « type d'admission » dans les colonnes du CSV d'admissions (proposée sous `type_admission`, reportée en PV1-4) ; explication et aide de l'écran des réadmissions disant que les réadmissions programmées sont exclues et qu'une admission sans type est comptée | `svg/UI-81_type_admission_et_readmissions_programmees.svg` | C-64 / Q-72 (addenda 03), A.4.11 | `DescriptionFichierCsv`, `PageReadmissions` |
+
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-76 Données de référence administrables (`/administration/catalogues`, `referentiel.administrer`) : déclinaison de UI-34. Action « Modifier » de chaque catalogue (modale `<dialog>` des libellés français et anglais, le code ne change pas) ; dans les valeurs, actions « Modifier » (libellés, ordre), « Suspendre » ou « Réactiver » et « Retirer », chacune nommant la valeur ; état écrit en toutes lettres (« En vigueur », « Suspendue », « Hors vigueur »), jamais par la seule couleur ; confirmation de suspension qui explique l'effet (listes de choix, données existantes, codes reçus) et refus expliqué (déjà suspendue, retirée) | `svg/UI-76_donnees_de_reference_administrables.svg` | EF-016, EF-019, C-09 | `PageCatalogues`, `TableauCatalogues`, `TableauValeurs`, `ModaleModificationCatalogue`, `ModaleModificationValeur`, `ModaleDisponibiliteValeur` |

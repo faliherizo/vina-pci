@@ -15,7 +15,8 @@ const plusJours = (date: Date, jours: number): Date => new Date(date.getTime() +
 
 /**
  * ST-18 — taux de réadmission (A.4.11) : un patient fictif admis, sorti, puis réadmis 12 jours plus tard (messages ADT du système
- * d'admission) ; l'écran Réadmissions présente le taux et la réadmission, sans renseignement nominatif.
+ * d'admission) ; l'écran Réadmissions présente le taux et la réadmission, sans renseignement nominatif. ST-33 : une réadmission
+ * programmée (PV1-4) n'est pas comptée.
  */
 test.describe("ST-18 — réadmissions", () => {
   test("une réadmission à 12 jours figure au détail, avec le taux de l'installation", async ({ page, request }) => {
@@ -42,6 +43,33 @@ test.describe("ST-18 — réadmissions", () => {
     // Assert
     await expect(page.getByRole("row", { name: new RegExp(visiteIndex) })).toContainText(ST18.attendus.ecart);
     await expect(page.getByText(/Taux de réadmission : \d+,\d{2} %/)).toBeVisible();
+    await verifierConformite(page);
+  });
+
+  test("une réadmission programmée (PV1-4 élective) n'est pas comptée (ST-33, CA-1)", async ({ page, request }) => {
+    // Arrange
+    await installationFixe(request, ST18.tenant, { ...ST18.installation, connecteur: ST18.connecteur });
+    const sortie = jourDeSortie();
+    const champs = { dossier: valeurUnique(ST18.patient.gabaritDossier), nam: valeurUnique(ST18.patient.gabaritNam), nom: nomUnique(ST18.patient.nom),
+      prenom: ST18.patient.prenom, naissance: ST18.patient.naissance };
+    const visiteIndex = valeurUnique(ST18.gabaritVisite);
+    await envoyerHl7(request, ST18.tenant, ST18.connecteur.code, messageHl7(ST18.admission, { ...champs, visite: visiteIndex,
+      moment: hl7(plusJours(sortie, -ST18.joursAvantSortie)), controle: valeurUnique("PA-######") }));
+    await envoyerHl7(request, ST18.tenant, ST18.connecteur.code, messageHl7(ST18.sortie, { ...champs, visite: visiteIndex, moment: hl7(sortie),
+      controle: valeurUnique("PS-######") }));
+    await envoyerHl7(request, ST18.tenant, ST18.connecteur.code, messageHl7(ST18.admissionProgrammee, { ...champs,
+      visite: valeurUnique(ST18.gabaritVisite), moment: hl7(plusJours(sortie, ST18.joursAvantReadmission)), controle: valeurUnique("PR-######") }));
+    await page.goto("/parcours/readmissions");
+    await page.getByLabel("Installation").selectOption({ label: `${ST18.installation.code} — ${ST18.installation.nom}` });
+    await page.getByLabel("Sortie du").fill(jour(sortie));
+    await page.getByLabel("Sortie au").fill(jour(sortie));
+
+    // Act
+    await page.getByRole("button", { name: "Calculer le taux" }).click();
+
+    // Assert
+    await expect(page.getByText(/Taux de réadmission : \d+,\d{2} %/)).toBeVisible();
+    await expect(page.getByRole("row", { name: new RegExp(visiteIndex) })).toHaveCount(0);
     await verifierConformite(page);
   });
 

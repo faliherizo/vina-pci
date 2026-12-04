@@ -56,7 +56,8 @@ export interface CauseRejet {
 }
 
 /** Champ d'un mouvement d'admission lu dans un CSV (ST-29) ; le tenant nomme la colonne qui le porte. */
-export type ChampCsv = "EVENEMENT" | "MOMENT" | "DOSSIER" | "VISITE" | "NAM" | "NOM" | "PRENOM" | "NAISSANCE" | "SEXE" | "UNITE" | "CONTROLE";
+export type ChampCsv = "EVENEMENT" | "MOMENT" | "DOSSIER" | "VISITE" | "NAM" | "NOM" | "PRENOM" | "NAISSANCE" | "SEXE" | "UNITE"
+  | "TYPE_ADMISSION" | "CONTROLE";
 
 /** Événements ADT que la réception applique (ST-01, ST-16 a). */
 export type EvenementHl7 = "A01" | "A02" | "A03" | "A08" | "A12" | "A13";

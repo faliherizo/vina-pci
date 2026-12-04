@@ -84,10 +84,14 @@ public final class AnalyseurHl7 {
                         SegmentsHl7.etablissement(pv1)));
     }
 
-    /** ST-16 a : contexte clinique de la visite ; champs ou segments absents laissent la valeur absente (jamais devinée). */
+    /**
+     * ST-16 a : contexte clinique de la visite ; ST-33 : type d'admission (PV1-4) ; champs ou segments absents laissent la valeur absente
+     * (jamais devinée).
+     */
     static ContexteCliniqueTransmis contexte(SegmentsHl7 segments, String[] pv1) {
         return new ContexteCliniqueTransmis(medecin(composantes(champ(pv1, 7))), nonVide(premiere(pv1, 10), CODE_MAXIMAL),
-                segments.premier("PV2").flatMap(pv2 -> nonVide(premiere(pv2, 3), CODE_MAXIMAL)), diagnostic(segments));
+                segments.premier("PV2").flatMap(pv2 -> nonVide(premiere(pv2, 3), CODE_MAXIMAL)), diagnostic(segments),
+                nonVide(premiere(pv1, 4), CODE_MAXIMAL));
     }
 
     private static Optional<ContexteCliniqueTransmis.Medecin> medecin(String[] xcn) {

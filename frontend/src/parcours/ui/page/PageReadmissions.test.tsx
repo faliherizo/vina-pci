@@ -42,6 +42,7 @@ describe("PageReadmissions (ST-18, A.4.11, UI-68)", () => {
     // Assert
     expect(await screen.findByText("Taux de réadmission : 50,00 %")).toBeInTheDocument();
     expect(screen.getByText("1 réadmission(s) dans les 30 jours, sur 2 séjour(s) sorti(s).")).toBeInTheDocument();
+    expect(screen.getByText(/Les réadmissions programmées sont exclues\./)).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /V-1001/ })).toHaveTextContent(/GATINEAU.*12 jours/);
     expect(parcours.demandesReadmissions.at(-1)).toMatchObject({ installationId: "i-hull", debut: "2026-11-01", fin: "2026-11-30", delaiJours: "30" });
     expect(await violations(container)).toEqual([]);

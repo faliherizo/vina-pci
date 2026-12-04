@@ -61,12 +61,13 @@ public interface VentilationSejoursContrat {
     }
 
     static ContexteClinique specialite(String code) {
-        return new ContexteClinique(Optional.empty(), Optional.of(new CodeSource("CLINIBASE", code)), Optional.empty(), Optional.empty());
+        return new ContexteClinique(Optional.empty(), Optional.of(new CodeSource("CLINIBASE", code)), Optional.empty(), Optional.empty(),
+                Optional.empty());
     }
 
     static ContexteClinique medecin(String code, String nom) {
         return new ContexteClinique(Optional.of(new ContexteClinique.Medecin(new CodeSource("CLINIBASE", code), nom)), Optional.empty(),
-                Optional.empty(), Optional.empty());
+                Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     @Test

@@ -83,7 +83,7 @@ describe("PageMigration", () => {
     // Assert
     expect(await screen.findByRole("heading", { name: "Rapport de réconciliation — CLINIBASE-HULL" })).toBeInTheDocument();
     expect(integration.derniereDescription).toMatchObject({ separateur: ";", evenements: { A01: "ADMISSION" },
-      colonnes: { EVENEMENT: "mouvement", MOMENT: "moment" } });
+      colonnes: { EVENEMENT: "mouvement", MOMENT: "moment", TYPE_ADMISSION: "type_admission" } });
     expect(integration.derniereDescription?.colonnes.NAM).toBeUndefined();
     expect(integration.derniereContenu).toBe("nom\nGagné");
   });

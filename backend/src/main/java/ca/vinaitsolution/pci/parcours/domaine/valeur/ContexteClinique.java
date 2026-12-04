@@ -4,25 +4,29 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Contexte clinique d'un séjour (ST-16 a, règles 1 à 5) : médecin traitant, spécialité, raison d'admission (codes source) et
- * diagnostic d'admission tel que reçu ; tout est facultatif. Le diagnostic n'apparaît dans aucune trace.
+ * Contexte clinique d'un séjour (ST-16 a, règles 1 à 5) : médecin traitant, spécialité, raison d'admission (codes source),
+ * diagnostic d'admission tel que reçu et type d'admission (PV1-4, ST-33, code source traduit à la lecture) ; tout est facultatif. Le
+ * diagnostic n'apparaît dans aucune trace.
  */
 public record ContexteClinique(Optional<Medecin> medecinTraitant, Optional<CodeSource> specialite, Optional<CodeSource> raisonAdmission,
-                               Optional<Diagnostic> diagnostic) {
+                               Optional<Diagnostic> diagnostic, Optional<CodeSource> typeAdmission) {
 
-    public static final ContexteClinique VIDE = new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+    public static final ContexteClinique VIDE = new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
+            Optional.empty());
 
     public ContexteClinique {
         Objects.requireNonNull(medecinTraitant, "medecinTraitant");
         Objects.requireNonNull(specialite, "specialite");
         Objects.requireNonNull(raisonAdmission, "raisonAdmission");
         Objects.requireNonNull(diagnostic, "diagnostic");
+        Objects.requireNonNull(typeAdmission, "typeAdmission");
     }
 
     /** Règle 1 : une valeur reçue remplace la valeur connue ; une valeur absente la laisse inchangée. */
     public ContexteClinique completer(ContexteClinique recu) {
         return new ContexteClinique(recu.medecinTraitant.or(() -> medecinTraitant), recu.specialite.or(() -> specialite),
-                recu.raisonAdmission.or(() -> raisonAdmission), recu.diagnostic.or(() -> diagnostic));
+                recu.raisonAdmission.or(() -> raisonAdmission), recu.diagnostic.or(() -> diagnostic),
+                recu.typeAdmission.or(() -> typeAdmission));
     }
 
     /** Médecin du système source : code et nom affichable (éventuellement vide). */

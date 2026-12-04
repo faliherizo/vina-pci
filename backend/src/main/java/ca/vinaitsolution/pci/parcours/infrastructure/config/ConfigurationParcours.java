@@ -58,8 +58,9 @@ public class ConfigurationParcours {
     }
 
     @Bean
-    CalculerReadmissionsGestionnaire calculerReadmissionsGestionnaire(MesureReadmissions lecture, PorteeUtilisateur portee) {
-        return new CalculerReadmissionsGestionnaire(lecture, portee);
+    CalculerReadmissionsGestionnaire calculerReadmissionsGestionnaire(MesureReadmissions lecture, PorteeUtilisateur portee,
+                                                                      DesignationsCatalogues designations, ValeursCatalogue catalogues) {
+        return new CalculerReadmissionsGestionnaire(lecture, portee, designations, catalogues);
     }
 
     @Bean
