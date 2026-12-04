@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Journ
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
@@ -40,7 +41,8 @@ class RecevoirFusionTest {
             new JournalMessagesGestionnaire(memoire, UUID::randomUUID, new HorlogeFixePatient(Instant.parse("2026-11-02T13:31:00Z")),
                     evenement -> { }),
             new TraitementMessageGestionnaire(
-                    new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins),
+                    new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins,
+                            new TraitementDecesGestionnaire(voisins, voisins)),
                     new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins),
                     new TraitementFusionGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins)), new ParTransaction());
 

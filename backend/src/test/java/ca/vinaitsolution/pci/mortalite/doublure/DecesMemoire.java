@@ -6,8 +6,10 @@ import ca.vinaitsolution.pci.mortalite.application.vue.DecesVue;
 import ca.vinaitsolution.pci.mortalite.application.vue.PeriodeDecesVue;
 import ca.vinaitsolution.pci.mortalite.domaine.entite.Deces;
 import ca.vinaitsolution.pci.mortalite.domaine.port.DecesRepository;
+import ca.vinaitsolution.pci.mortalite.domaine.valeur.Cause;
 import ca.vinaitsolution.pci.mortalite.domaine.valeur.DecesId;
 import ca.vinaitsolution.pci.mortalite.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.mortalite.domaine.valeur.Provenance;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -54,8 +56,11 @@ public final class DecesMemoire implements DecesRepository, RegistreDeces {
     }
 
     private static DecesVue vue(Deces deces) {
+        Deces.Origine origine = deces.origine();
         return new DecesVue(deces.id().valeur(), deces.patient().valeur(), new DecesVue.Constat(deces.constat().installation().valeur(),
-                deces.constat().date(), deces.constat().cause().texte(), deces.constat().imputabilite().name()),
-                new DecesVue.Declaration(deces.declaration().auteur().sujet(), deces.declaration().le()));
+                deces.constat().date(), deces.constat().cause().map(Cause::texte), deces.constat().imputabilite().name()),
+                new DecesVue.Declaration(deces.declaration().auteur().sujet(), deces.declaration().le()),
+                new DecesVue.Origine(origine.date().name(), origine.cause().map(Provenance::name), origine.dateSaisieRemplacee(),
+                        deces.modification().map(signature -> new DecesVue.Declaration(signature.auteur().sujet(), signature.le()))));
     }
 }

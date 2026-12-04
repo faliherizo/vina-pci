@@ -12,3 +12,11 @@ export function libelleInstallation(installations: readonly InstallationMortalit
   const installation = installations.find((candidate) => candidate.id === id);
   return installation === undefined ? id : `${installation.code} — ${installation.nom}`;
 }
+
+/** Préfixe de l'auteur d'un décès reçu de l'ADT (ST-34) : `hl7:<système source>`. */
+const PREFIXE_INTERFACE = "hl7:";
+
+/** Système source d'un auteur reçu de l'ADT, `null` pour une personne. */
+export function systemeDeLAuteur(auteur: string): string | null {
+  return auteur.startsWith(PREFIXE_INTERFACE) ? auteur.slice(PREFIXE_INTERFACE.length) : null;
+}

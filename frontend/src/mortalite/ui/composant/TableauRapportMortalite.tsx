@@ -58,7 +58,10 @@ interface Proprietes {
   readonly programmes: readonly ValeurLibellee[];
 }
 
-/** Décès de la page (A.4.8) : cause, statut de porteur et diagnostic ; la fiche s'ouvre selon les droits, sans nom affiché (règle 6). */
+/**
+ * Décès de la page (A.4.8) : cause (« à compléter » si l'ADT ne l'a pas transmise, ST-34), statut de porteur et diagnostic ; une date
+ * reçue de l'ADT le dit en toutes lettres ; la fiche s'ouvre selon les droits, sans nom affiché (règle 6).
+ */
 export function TableauRapportMortalite({ lignes, installations, agents, programmes }: Proprietes) {
   const { t } = useTranslation();
   return (
@@ -74,9 +77,12 @@ export function TableauRapportMortalite({ lignes, installations, agents, program
       <tbody>
         {lignes.map(({ deces, portages, diagnostics }) => (
           <tr key={deces.id}>
-            <th scope="row">{deces.date}</th>
+            <th scope="row">
+              {deces.date}
+              {deces.origine.date === "INTERFACE" && <span>{` · ${t("mortalite.rapport.recuAdt")}`}</span>}
+            </th>
             <td>{libelleInstallation(installations, deces.installationId)}</td>
-            <td>{deces.cause}</td>
+            <td>{deces.cause ?? t("mortalite.causeACompleter")}</td>
             <td>{t(`mortalite.imputabilite.${deces.imputabilite}`, { defaultValue: deces.imputabilite })}</td>
             <td><Portages portages={portages} agents={agents} /></td>
             <td><Diagnostics diagnostics={diagnostics} programmes={programmes} /></td>

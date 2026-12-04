@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Journ
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
@@ -26,6 +27,7 @@ import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
 import ca.vinaitsolution.pci.integration.doublure.IntegrationFabrique;
 import ca.vinaitsolution.pci.integration.doublure.IntegrationMemoire;
 import ca.vinaitsolution.pci.integration.doublure.PortsVoisinsFixes;
+import ca.vinaitsolution.pci.mortalite.application.vue.DecesSignaleVue;
 import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
@@ -60,7 +62,8 @@ class RecevoirMessageTest {
     private final RecevoirMessageGestionnaire reception = new RecevoirMessageGestionnaire(memoire,
             new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
             new TraitementMessageGestionnaire(
-                    new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins),
+                    new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins,
+                            new TraitementDecesGestionnaire(voisins, voisins)),
                     new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins),
                     new TraitementFusionGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins)), new ParTransaction());
     private UUID urgence;
@@ -244,6 +247,73 @@ class RecevoirMessageTest {
 
         // Assert
         assertThat(voisins.completions()).singleElement().extracting(completion -> completion.clinique().specialite()).isEqualTo(Optional.of("MED"));
+    }
+
+    /** ST-34, R-2 : le décès est signalé avec le patient et l'installation du séjour, la date de sortie d'un A03. */
+    @Test
+    void doitSignalerLeDecesDuSejourAuModuleMortalite() {
+        // Arrange
+        UUID patient = UUID.randomUUID();
+        voisins.sejour(installation, "V-1001", new SejourRefVue(UUID.randomUUID(), patient, installation, MOMENT));
+
+        // Act
+        recevoir(Hl7Fabrique.adt("A03", "M9").deces("20261101231500", "Y", "20", "A41.9^Sepsis^I10").texte());
+
+        // Assert
+        assertThat(voisins.decesSignales()).containsExactly(new DecesSignaleVue(patient, installation, "CLINIBASE",
+                new DecesSignaleVue.Signalement(Optional.of(LocalDate.parse("2026-11-01")), true, Optional.of("20"), Optional.of("Sepsis"),
+                        Optional.of(LocalDate.parse("2026-11-02")))));
+    }
+
+    /** ST-34, R-2 : hors sortie, aucune date de sortie n'est transmise. */
+    @ParameterizedTest
+    @CsvSource({"A01", "A02"})
+    void doitSignalerLeDecesSansDateDeSortieHorsDUnA03(String evenement) {
+        // Arrange
+        voisins.sejour(installation, "V-1001", new SejourRefVue(UUID.randomUUID(), UUID.randomUUID(), installation, MOMENT));
+
+        // Act
+        recevoir(Hl7Fabrique.adt(evenement, "M9").deces("20261101", "", "", "").texte());
+
+        // Assert
+        assertThat(voisins.decesSignales()).singleElement().extracting(signale -> signale.signalement().sortie()).isEqualTo(Optional.empty());
+    }
+
+    @Test
+    void doitIgnorerLeDecesDUnSejourInconnu() {
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A03", "M9").deces("", "Y", "", "").texte());
+
+        // Assert
+        assertThat(vue.statut()).isEqualTo("TRAITE");
+        assertThat(voisins.decesSignales()).isEmpty();
+    }
+
+    @Test
+    void doitNeRienSignalerSansChampDeDeces() {
+        // Arrange
+        voisins.sejour(installation, "V-1001", new SejourRefVue(UUID.randomUUID(), UUID.randomUUID(), installation, MOMENT));
+
+        // Act
+        recevoir(Hl7Fabrique.adt("A03", "M9").texte());
+
+        // Assert
+        assertThat(voisins.decesSignales()).isEmpty();
+    }
+
+    /** ST-34 : un A08 qui ne porte que le décès est traité si le module mortalite a créé ou modifié un décès. */
+    @ParameterizedTest
+    @CsvSource({"true, TRAITE", "false, SANS_EFFET"})
+    void doitTraiterUnA08QuiNePorteQueLeDeces(boolean estModifie, String statut) {
+        // Arrange
+        voisins.sejour(installation, "V-1001", new SejourRefVue(UUID.randomUUID(), UUID.randomUUID(), installation, MOMENT));
+        voisins.repondreAuxDeces(estModifie);
+
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A08", "M9").deces("20261101", "Y", "", "").texte());
+
+        // Assert
+        assertThat(vue.statut()).isEqualTo(statut);
     }
 
     @Test

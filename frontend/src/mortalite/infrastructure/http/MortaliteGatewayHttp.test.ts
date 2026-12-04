@@ -2,13 +2,18 @@ import { describe, expect, it } from "vitest";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { MortaliteGatewayHttp } from "./MortaliteGatewayHttp";
 
+const ORIGINE = { date: "SAISIE", cause: "SAISIE", dateSaisieRemplacee: null, modifiePar: null, modifieLe: null } as const;
 const DECES = { id: "d/1", patientId: "p/1", installationId: "i", date: "2026-10-20", cause: "Choc septique", imputabilite: "ATTRIBUABLE",
-  declarePar: "moi", declareLe: "2026-10-21T08:00:00Z" };
+  declarePar: "moi", declareLe: "2026-10-21T08:00:00Z", origine: ORIGINE };
+/** ST-34 : décès reçu de l'ADT, sans cause ni champs nuls de provenance dans la réponse. */
+const RECU = { id: "d/1", patientId: "p/1", installationId: "i", date: "2026-10-20", imputabilite: "INDETERMINEE",
+  declarePar: "hl7:CLINIBASE", declareLe: "2026-10-21T08:00:00Z", origine: { date: "INTERFACE" } } as const;
 
 function gateway(decesPatient: unknown = { deces: DECES }) {
   const http = new ClientHttpFactice({
     "/api/v1/patients/p%2F1/deces": (corps) => (corps === undefined ? decesPatient : { id: "d-9" }),
     "/api/v1/patients/p%2F1/deces/d%2F1/retrait": () => undefined,
+    "/api/v1/patients/p%2F1/deces/d%2F1/complement": () => undefined,
     "/api/v1/mortalite/rapport?debut=2026-10-01&fin=2026-10-31&installationId=i&page=2": () => ({
       totaux: { deces: 1, associes: 1, attribuables: 1 },
       lignes: { elements: [{ deces: DECES, portages: [{ agentId: "a", debut: "2026-09-01" }],
@@ -32,6 +37,30 @@ describe("MortaliteGatewayHttp", () => {
 
     // Assert
     expect(deces).toEqual(DECES);
+  });
+
+  it("rend nulles la cause et la provenance absentes d'un décès reçu de l'ADT (ST-34)", async () => {
+    // Arrange
+    const { mortalite } = gateway({ deces: RECU });
+
+    // Act
+    const deces = await mortalite.lireDeces("p/1");
+
+    // Assert
+    expect(deces).toEqual({ ...RECU, cause: null, origine: { date: "INTERFACE", cause: null, dateSaisieRemplacee: null, modifiePar: null,
+      modifieLe: null } });
+  });
+
+  it("complète le décès sans transmettre les champs vides (ST-34)", async () => {
+    // Arrange
+    const { http, mortalite } = gateway();
+
+    // Act
+    await mortalite.completer("p/1", "d/1", { cause: "", imputabilite: "ATTRIBUABLE" });
+
+    // Assert
+    expect(http.appels.map((appel) => [appel.chemin, appel.corps])).toEqual([["/api/v1/patients/p%2F1/deces/d%2F1/complement",
+      { imputabilite: "ATTRIBUABLE" }]]);
   });
 
   it.each([[{ deces: null }], [{}]])("lit l'absence de décès (%j)", async (reponse) => {

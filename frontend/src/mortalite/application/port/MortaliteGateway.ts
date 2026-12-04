@@ -1,5 +1,5 @@
 import type {
-  CriteresRapportMortalite, Deces, InstallationMortalite, NouveauDeces, RapportMortalite, ValeurLibellee,
+  ComplementDeces, CriteresRapportMortalite, Deces, InstallationMortalite, NouveauDeces, RapportMortalite, ValeurLibellee,
 } from "../../domaine/modele/Mortalite";
 
 /** Décès d'un patient et rapport de mortalité (ST-22, A.4.6, A.4.8, UI-71). */
@@ -8,6 +8,8 @@ export interface MortaliteGateway {
   lireDeces(patient: string): Promise<Deces | null>;
   declarer(patient: string, nouveau: NouveauDeces): Promise<string>;
   retirer(patient: string, deces: string): Promise<void>;
+  /** Cause et imputabilité d'un décès actif, reçu ou saisi (ST-34) ; la date ne change pas. */
+  completer(patient: string, deces: string, complement: ComplementDeces): Promise<void>;
   rapporter(criteres: CriteresRapportMortalite): Promise<RapportMortalite>;
   /** Installations actives du tenant, pour la saisie, le filtre et le libellé des lignes. */
   listerInstallations(): Promise<readonly InstallationMortalite[]>;

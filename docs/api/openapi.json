@@ -3623,6 +3623,44 @@
         "tags" : [ "deces-controller" ]
       }
     },
+    "/api/v1/patients/{patient}/deces/{deces}/complement" : {
+      "post" : {
+        "operationId" : "completer_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "patient",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "deces",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComplementDecesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "complement-deces-controller" ]
+      }
+    },
     "/api/v1/patients/{patient}/deces/{deces}/retrait" : {
       "post" : {
         "operationId" : "retirer_3",
@@ -7262,6 +7300,17 @@
           }
         }
       },
+      "ComplementDecesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "cause" : {
+            "type" : "string"
+          },
+          "imputabilite" : {
+            "type" : "string"
+          }
+        }
+      },
       "Compte" : {
         "type" : "object",
         "properties" : {
@@ -7540,6 +7589,9 @@
           "installationId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "origine" : {
+            "$ref" : "#/components/schemas/OrigineReponse"
           },
           "patientId" : {
             "type" : "string",
@@ -9957,6 +10009,28 @@
             "type" : "string"
           },
           "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "OrigineReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cause" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string"
+          },
+          "dateSaisieRemplacee" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "modifieLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "modifiePar" : {
             "type" : "string"
           }
         }

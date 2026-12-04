@@ -1,8 +1,15 @@
-import type { CriteresRapportMortalite, LigneMortalite, RapportMortalite, ValeurLibellee } from "../../domaine/modele/Mortalite";
-import type { LigneMortaliteDto, RapportMortaliteDto, ValeurDto } from "../dto/MortaliteDto";
+import type { CriteresRapportMortalite, Deces, LigneMortalite, RapportMortalite, ValeurLibellee } from "../../domaine/modele/Mortalite";
+import type { DecesDto, LigneMortaliteDto, RapportMortaliteDto, ValeurDto } from "../dto/MortaliteDto";
+
+/** Un champ nul ou absent de la réponse devient `null` (ST-34 : cause à compléter, provenance sans modification). */
+export function versDeces(dto: DecesDto): Deces {
+  const { origine } = dto;
+  return { ...dto, cause: dto.cause ?? null, origine: { date: origine.date, cause: origine.cause ?? null,
+    dateSaisieRemplacee: origine.dateSaisieRemplacee ?? null, modifiePar: origine.modifiePar ?? null, modifieLe: origine.modifieLe ?? null } };
+}
 
 function versLigne(dto: LigneMortaliteDto): LigneMortalite {
-  return { deces: dto.deces, portages: dto.portages, estAssocie: dto.associe,
+  return { deces: versDeces(dto.deces), portages: dto.portages, estAssocie: dto.associe,
     diagnostics: dto.diagnostics.map(({ nosocomial, ...diagnostic }) => ({ ...diagnostic, estNosocomial: nosocomial })) };
 }
 

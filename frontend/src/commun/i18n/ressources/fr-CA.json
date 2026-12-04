@@ -3264,7 +3264,24 @@
       "portage": "{{agent}} (depuis le {{debut}})",
       "diagnostic": "{{programme}} — début le {{debut}}",
       "nosocomial": "nosocomial",
-      "voirFiche": "Voir la fiche — décès du {{date}}"
+      "voirFiche": "Voir la fiche — décès du {{date}}",
+      "recuAdt": "reçu de l'ADT"
+    },
+    "causeACompleter": "À compléter",
+    "completer": "Compléter la cause et l'imputabilité",
+    "origine": {
+      "date": "Provenance de la date",
+      "cause": "Provenance de la cause",
+      "SAISIE": "Saisie dans la fiche",
+      "INTERFACE": "Reçue du système d'admission (ADT)",
+      "dateSaisieRemplacee": "Date saisie remplacée par l'ADT",
+      "modifiePar": "Dernière modification",
+      "auteurInterface": "Système d'admission {{systeme}}"
+    },
+    "complement": {
+      "titre": "Compléter le décès",
+      "explication": "La date du décès ({{date}}) ne change pas : celle du système d'admission fait foi. Saisissez la cause et l'imputabilité issues de la revue de mortalité.",
+      "enregistrer": "Enregistrer le complément"
     }
   },
   "arrets": {

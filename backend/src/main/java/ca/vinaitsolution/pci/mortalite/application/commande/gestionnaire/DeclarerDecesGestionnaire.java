@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.mortalite.application.commande.DeclarerDecesCommande;
+import ca.vinaitsolution.pci.mortalite.application.validator.ConstatDecesValidation;
 import ca.vinaitsolution.pci.mortalite.application.vue.SaisieDecesVue;
 import ca.vinaitsolution.pci.mortalite.domaine.entite.Deces;
 import ca.vinaitsolution.pci.mortalite.domaine.exception.DecesDejaDeclare;
@@ -36,8 +37,6 @@ public class DeclarerDecesGestionnaire {
     static final String INSTALLATION_HORS_PORTEE = "mortalite.installation-hors-portee";
     static final String DATE_REQUISE = "mortalite.date-requise";
     static final String DATE_FUTURE = "mortalite.date-future";
-    static final String IMPUTABILITE_REQUISE = "mortalite.imputabilite-requise";
-    static final String IMPUTABILITE_INCONNUE = "mortalite.imputabilite-inconnue";
 
     private final DecesRepository deces;
     private final Voisins voisins;
@@ -63,8 +62,8 @@ public class DeclarerDecesGestionnaire {
             throw new PatientInconnu();
         }
         SaisieDecesVue saisie = commande.saisie();
-        List<ErreurChamp> erreurs = Stream.of(erreurInstallation(locataire, saisie), erreurDate(saisie), erreurCause(saisie),
-                erreurImputabilite(saisie)).flatMap(Optional::stream).toList();
+        List<ErreurChamp> erreurs = Stream.of(erreurInstallation(locataire, saisie), erreurDate(saisie),
+                ConstatDecesValidation.erreurCause(saisie.cause()), ConstatDecesValidation.erreurImputabilite(saisie.imputabilite())).flatMap(Optional::stream).toList();
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
         }
@@ -74,7 +73,8 @@ public class DeclarerDecesGestionnaire {
         }
         Deces declare = Deces.declarer(new Deces.Identite(new DecesId(services.generateur().nouveau()), locataire, patient),
                 new Deces.Constat(new InstallationRef(saisie.installation().orElseThrow()), saisie.date().orElseThrow(),
-                        new Cause(saisie.cause().orElseThrow()), Imputabilite.parNom(saisie.imputabilite().orElseThrow()).orElseThrow()),
+                        Optional.of(new Cause(saisie.cause().orElseThrow())),
+                        Imputabilite.parNom(saisie.imputabilite().orElseThrow()).orElseThrow()),
                 new Signature(commande.auteur(), services.horloge().maintenant()));
         deces.ajouter(declare);
         return declare.id();
@@ -96,21 +96,5 @@ public class DeclarerDecesGestionnaire {
         }
         return saisie.date().get().isAfter(services.horloge().aujourdhui())
                 ? Optional.of(new ErreurChamp("date", DATE_FUTURE)) : Optional.empty();
-    }
-
-    private static Optional<ErreurChamp> erreurCause(SaisieDecesVue saisie) {
-        Optional<String> texte = saisie.cause().map(String::strip).filter(cause -> !cause.isEmpty());
-        if (texte.isEmpty()) {
-            return Optional.of(new ErreurChamp("cause", Cause.REQUISE));
-        }
-        return texte.get().length() > Cause.LONGUEUR_MAXIMALE ? Optional.of(new ErreurChamp("cause", Cause.TROP_LONGUE)) : Optional.empty();
-    }
-
-    private static Optional<ErreurChamp> erreurImputabilite(SaisieDecesVue saisie) {
-        if (saisie.imputabilite().isEmpty()) {
-            return Optional.of(new ErreurChamp("imputabilite", IMPUTABILITE_REQUISE));
-        }
-        return Imputabilite.parNom(saisie.imputabilite().get()).isPresent()
-                ? Optional.empty() : Optional.of(new ErreurChamp("imputabilite", IMPUTABILITE_INCONNUE));
     }
 }

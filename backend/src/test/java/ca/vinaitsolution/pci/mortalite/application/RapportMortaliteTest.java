@@ -71,7 +71,7 @@ class RapportMortaliteTest {
         // Assert
         assertThat(vue.totaux()).isEqualTo(new RapportMortaliteVue.Totaux(1, 1, 1));
         LigneMortaliteVue ligne = vue.lignes().elements().getFirst();
-        assertThat(ligne.deces().constat().cause()).isEqualTo("Choc septique");
+        assertThat(ligne.deces().constat().cause()).contains("Choc septique");
         assertThat(ligne.portages()).containsExactly(new LigneMortaliteVue.Portage(AlerteFabrique.EPC.valeur(), AlerteFabrique.DEBUT));
         assertThat(ligne.diagnostics()).containsExactly(new LigneMortaliteVue.Diagnostic(nosocomial.id().valeur(),
                 SurveillanceFabrique.PROGRAMME.valeur(), LocalDate.parse("2026-10-05"), true));
@@ -175,7 +175,7 @@ class RapportMortaliteTest {
 
     private Deces declare(UUID patient, UUID installation, LocalDate date, Imputabilite imputabilite) {
         return Deces.declarer(new Deces.Identite(new DecesId(UUID.randomUUID()), locataire, new PatientRef(patient)),
-                new Deces.Constat(new InstallationRef(installation), date, MortaliteFabrique.CAUSE, imputabilite), MortaliteFabrique.CONSEILLERE);
+                new Deces.Constat(new InstallationRef(installation), date, Optional.of(MortaliteFabrique.CAUSE), imputabilite), MortaliteFabrique.CONSEILLERE);
     }
 
     private Cas cas(UUID patient, LocalDate debut, AcquisitionCas acquisition) {

@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { MortaliteGateway } from "../mortalite/application/port/MortaliteGateway";
 import {
-  IMPUTABILITES, type CriteresRapportMortalite, type Deces, type InstallationMortalite, type NouveauDeces, type RapportMortalite,
+  IMPUTABILITES, type ComplementDeces, type CriteresRapportMortalite, type Deces, type InstallationMortalite, type NouveauDeces, type RapportMortalite,
   type ValeurLibellee,
 } from "../mortalite/domaine/modele/Mortalite";
 
@@ -14,6 +14,17 @@ function erreursDeclaration(nouveau: NouveauDeces): readonly { champ: string; co
     nouveau.date === "" ? { champ: "date", code: "mortalite.date-requise" } : null,
     nouveau.cause === "" ? { champ: "cause", code: "mortalite.cause-requise" } : null,
     (IMPUTABILITES as readonly string[]).includes(nouveau.imputabilite) ? null : { champ: "imputabilite", code: "mortalite.imputabilite-inconnue" },
+  ].filter((erreur) => erreur !== null);
+}
+
+/** Provenance d'un décès saisi sans modification (ST-34). */
+export const ORIGINE_SAISIE = { date: "SAISIE", cause: "SAISIE", dateSaisieRemplacee: null, modifiePar: null, modifieLe: null } as const;
+
+/** Erreurs de champ du complément (ST-34, R-8), toutes ensemble comme l'API. */
+function erreursComplement(complement: ComplementDeces): readonly { champ: string; code: string }[] {
+  return [
+    complement.cause === "" ? { champ: "cause", code: "mortalite.cause-requise" } : null,
+    (IMPUTABILITES as readonly string[]).includes(complement.imputabilite) ? null : { champ: "imputabilite", code: "mortalite.imputabilite-inconnue" },
   ].filter((erreur) => erreur !== null);
 }
 
@@ -39,7 +50,8 @@ export class MortaliteMemoire implements MortaliteGateway {
     if (this.deces.get(patient)?.retire === false) return Promise.reject(new ErreurApi(409, "mortalite.deces-deja-declare"));
     this.compteur += 1;
     const id = `d-${String(this.compteur)}`;
-    this.deces.set(patient, { ...nouveau, id, patientId: patient, declarePar: "moi", declareLe: "2026-11-24T10:00:00Z", retire: false });
+    this.deces.set(patient, { ...nouveau, id, patientId: patient, declarePar: "moi", declareLe: "2026-11-24T10:00:00Z", origine: ORIGINE_SAISIE,
+      retire: false });
     return Promise.resolve(id);
   }
 
@@ -48,6 +60,16 @@ export class MortaliteMemoire implements MortaliteGateway {
     if (courant?.id !== deces) return Promise.reject(new ErreurApi(404, "mortalite.deces-introuvable"));
     if (courant.retire) return Promise.reject(new ErreurApi(422, "mortalite.deces-deja-retire"));
     this.deces.set(patient, { ...courant, retire: true });
+    return Promise.resolve();
+  }
+
+  completer(patient: string, deces: string, complement: ComplementDeces): Promise<void> {
+    const courant = this.deces.get(patient);
+    if (courant?.id !== deces) return Promise.reject(new ErreurApi(404, "mortalite.deces-introuvable"));
+    const erreurs = erreursComplement(complement);
+    if (erreurs.length > 0) return Promise.reject(new ErreurApi(400, "commun.validation.invalide", erreurs));
+    this.deces.set(patient, { ...courant, ...complement, origine: { ...courant.origine, cause: "SAISIE", modifiePar: "moi",
+      modifieLe: "2026-11-24T11:00:00Z" } });
     return Promise.resolve();
   }
 

@@ -1,10 +1,13 @@
 package ca.vinaitsolution.pci.mortalite.api;
 
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
+import ca.vinaitsolution.pci.mortalite.api.dto.ComplementDecesDemande;
 import ca.vinaitsolution.pci.mortalite.api.dto.DecesDemande;
 import ca.vinaitsolution.pci.mortalite.api.dto.DecesReponse;
 import ca.vinaitsolution.pci.mortalite.api.dto.RapportMortaliteReponse;
 import ca.vinaitsolution.pci.mortalite.api.mappeur.DecesMappeur;
+import ca.vinaitsolution.pci.mortalite.application.commande.CompleterDecesCommande;
+import ca.vinaitsolution.pci.mortalite.application.vue.DecesSignaleVue;
 import ca.vinaitsolution.pci.mortalite.application.vue.DecesVue;
 import ca.vinaitsolution.pci.mortalite.application.vue.LigneMortaliteVue;
 import ca.vinaitsolution.pci.mortalite.application.vue.RapportMortaliteVue;
@@ -62,12 +65,17 @@ class DecesMappeurTest {
                 Arguments.of(DecesMappeur.deces(vue), "DecesReponse[***]"),
                 Arguments.of(vue.constat(), "Constat[***]"),
                 Arguments.of(new SaisieDecesVue(Optional.empty(), Optional.of(JOUR), Optional.of(CAUSE), Optional.empty()),
-                        "SaisieDecesVue[***]"));
+                        "SaisieDecesVue[***]"),
+                Arguments.of(new ComplementDecesDemande(CAUSE, "ATTRIBUABLE"), "ComplementDecesDemande[***]"),
+                Arguments.of(new CompleterDecesCommande.Saisie(Optional.of(CAUSE), Optional.empty()), "Saisie[***]"),
+                Arguments.of(new DecesSignaleVue.Signalement(Optional.of(JOUR), true, Optional.of("20"), Optional.of(CAUSE), Optional.empty()),
+                        "Signalement[indique=true, disposition=20, cause=***]"));
     }
 
     private static DecesVue deces() {
-        return new DecesVue(UUID.randomUUID(), UUID.randomUUID(), new DecesVue.Constat(UUID.randomUUID(), JOUR, CAUSE, "ATTRIBUABLE"),
-                new DecesVue.Declaration("conseillere-1", Instant.parse("2026-10-21T12:00:00Z")));
+        return new DecesVue(UUID.randomUUID(), UUID.randomUUID(), new DecesVue.Constat(UUID.randomUUID(), JOUR, Optional.of(CAUSE),
+                "ATTRIBUABLE"), new DecesVue.Declaration("conseillere-1", Instant.parse("2026-10-21T12:00:00Z")),
+                new DecesVue.Origine("SAISIE", Optional.of("SAISIE"), Optional.empty(), Optional.empty()));
     }
 
     @Test
@@ -81,5 +89,34 @@ class DecesMappeurTest {
         // Assert
         assertThat(reponse.cause()).isEqualTo(CAUSE);
         assertThat(reponse.declarePar()).isEqualTo("conseillere-1");
+    }
+
+    @Test
+    void doitExposerLaProvenanceDUnDecesRecuSansCause() {
+        // Arrange
+        Instant recu = Instant.parse("2026-11-03T10:00:00Z");
+        DecesVue vue = new DecesVue(UUID.randomUUID(), UUID.randomUUID(), new DecesVue.Constat(UUID.randomUUID(), JOUR, Optional.empty(),
+                "INDETERMINEE"), new DecesVue.Declaration("conseillere-1", Instant.parse("2026-10-21T12:00:00Z")),
+                new DecesVue.Origine("INTERFACE", Optional.empty(), Optional.of(JOUR.minusDays(1)),
+                        Optional.of(new DecesVue.Declaration("hl7:CLINIBASE", recu))));
+
+        // Act
+        DecesReponse reponse = DecesMappeur.deces(vue);
+
+        // Assert
+        assertThat(reponse.cause()).isNull();
+        assertThat(reponse.origine()).isEqualTo(new DecesReponse.OrigineReponse("INTERFACE", null, JOUR.minusDays(1), "hl7:CLINIBASE", recu));
+    }
+
+    @Test
+    void doitLaisserVideLaModificationDUnDecesSaisi() {
+        // Arrange
+        DecesVue vue = deces();
+
+        // Act
+        DecesReponse.OrigineReponse origine = DecesMappeur.deces(vue).origine();
+
+        // Assert
+        assertThat(origine).isEqualTo(new DecesReponse.OrigineReponse("SAISIE", "SAISIE", null, null, null));
     }
 }

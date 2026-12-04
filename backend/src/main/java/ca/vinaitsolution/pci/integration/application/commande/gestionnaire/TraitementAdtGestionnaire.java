@@ -20,19 +20,22 @@ import java.util.Optional;
 /**
  * Applique un événement ADT (ST-01, règles 3, 4, 7 ; ST-04 : annulations A12, A13) par les ports publiés des modules organisation, patient et parcours.
  * L'unité est résolue avant toute écriture (une unité inconnue n'enregistre rien) ; le patient est rapproché par empreinte
- * et créé s'il est inconnu ; une ambiguïté n'est jamais résolue d'office. Les fusions (A40) ont leur traitement (ST-38).
+ * et créé s'il est inconnu ; une ambiguïté n'est jamais résolue d'office. Les fusions (A40) ont leur traitement (ST-38). Le décès
+ * transmis (ST-34) est signalé au module mortalite après A01, A02, A03 et A08 ; une annulation ne le retire pas.
  */
 public class TraitementAdtGestionnaire {
 
     private final RepertoireInstallations installations;
     private final RapprochementPatientGestionnaire rapprochement;
     private final EnregistrementParcours parcours;
+    private final TraitementDecesGestionnaire deces;
 
     public TraitementAdtGestionnaire(RepertoireInstallations installations, RapprochementPatientGestionnaire rapprochement,
-                                     EnregistrementParcours parcours) {
+                                     EnregistrementParcours parcours, TraitementDecesGestionnaire deces) {
         this.installations = installations;
         this.rapprochement = rapprochement;
         this.parcours = parcours;
+        this.deces = deces;
     }
 
     public StatutMessage appliquer(Connecteur connecteur, MessageAdt message) {
@@ -47,21 +50,26 @@ public class TraitementAdtGestionnaire {
                         installation, visite.numero(), unite, visite.moment(), new AdmissionVue.Profil(connecteur.parametres().systemeSource(),
                         message.patient().sexe(), message.patient().naissance())));
                 completer(connecteur, installation, visite);
+                deces.signaler(connecteur, installation, message);
             }
             case "A02" -> {
                 parcours.passer(locataire, new PassageVue(installation, visite.numero(),
                         Optional.of(unite(locataire, installation, visite)), visite.moment()));
                 completer(connecteur, installation, visite);
+                deces.signaler(connecteur, installation, message);
             }
-            case "A03" -> parcours.passer(locataire, new PassageVue(installation, visite.numero(), Optional.empty(),
-                    visite.moment()));
+            case "A03" -> {
+                parcours.passer(locataire, new PassageVue(installation, visite.numero(), Optional.empty(), visite.moment()));
+                deces.signaler(connecteur, installation, message);
+            }
             case "A12" -> parcours.annuler(locataire, new AnnulationVue(installation, visite.numero(), "TRANSFERT",
                     visite.moment()));
             case "A13" -> parcours.annuler(locataire, new AnnulationVue(installation, visite.numero(), "SORTIE",
                     visite.moment()));
             case "A08" -> {
-                return !visite.contexte().estVide() && completer(connecteur, installation, visite) ? StatutMessage.TRAITE
-                        : StatutMessage.SANS_EFFET;
+                boolean estComplete = !visite.contexte().estVide() && completer(connecteur, installation, visite);
+                boolean estDecesModifie = deces.signaler(connecteur, installation, message);
+                return estComplete || estDecesModifie ? StatutMessage.TRAITE : StatutMessage.SANS_EFFET;
             }
             default -> throw new EvenementNonPrisEnCharge();
         }

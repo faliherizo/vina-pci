@@ -14,8 +14,12 @@ public final class DecesMappeur {
     }
 
     public static DecesReponse deces(DecesVue vue) {
-        return new DecesReponse(vue.id(), vue.patientId(), vue.constat().installationId(), vue.constat().date(), vue.constat().cause(),
-                vue.constat().imputabilite(), vue.declaration().auteur(), vue.declaration().le());
+        DecesVue.Origine origine = vue.origine();
+        return new DecesReponse(vue.id(), vue.patientId(), vue.constat().installationId(), vue.constat().date(),
+                vue.constat().cause().orElse(null), vue.constat().imputabilite(), vue.declaration().auteur(), vue.declaration().le(),
+                new DecesReponse.OrigineReponse(origine.date(), origine.cause().orElse(null), origine.dateSaisieRemplacee().orElse(null),
+                        origine.modification().map(DecesVue.Declaration::auteur).orElse(null),
+                        origine.modification().map(DecesVue.Declaration::le).orElse(null)));
     }
 
     public static RapportMortaliteReponse rapport(RapportMortaliteVue vue) {

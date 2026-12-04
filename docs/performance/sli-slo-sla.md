@@ -156,6 +156,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/patients/{patient}/deces` | L2 | 300 ms | à mesurer (ST-22, fin de semaine) |
 | `POST /api/v1/patients/{patient}/deces` | E1 | 500 ms | à mesurer (ST-22, fin de semaine) |
 | `POST /api/v1/patients/{patient}/deces/{deces}/retrait` | E1 | 500 ms | à mesurer (ST-22, fin de semaine) |
+| `POST /api/v1/patients/{patient}/deces/{deces}/complement` | E1 | 500 ms | à mesurer (ST-34, fin de semaine) — cause et imputabilité saisies, la date reçue de l'ADT reste |
 | `GET /api/v1/expositions/denominateurs` | L2 | 500 ms | à mesurer (ST-03 bis, fin de semaine) — agrégats SQL, période ≤ 366 jours |
 | `GET /api/v1/expositions/parametres` | L2 | 300 ms | à mesurer (ST-03 bis, fin de semaine) |
 | `POST /api/v1/expositions/parametres/catalogue` | E1 | 500 ms | à mesurer (ST-03 bis, fin de semaine) |

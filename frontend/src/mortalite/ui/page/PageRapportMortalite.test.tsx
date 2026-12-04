@@ -4,16 +4,17 @@ import { describe, expect, it, vi } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { RapportMortalite } from "../../domaine/modele/Mortalite";
 import { violations } from "../../../test/accessibilite";
-import { MortaliteMemoire, RAPPORT_MORTALITE_VIDE } from "../../../test/MortaliteMemoire";
+import { MortaliteMemoire, ORIGINE_SAISIE, RAPPORT_MORTALITE_VIDE } from "../../../test/MortaliteMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
 const DECES = { id: "d-1", patientId: "p-1", installationId: "i-hull", date: "2026-10-20", cause: "Choc septique", imputabilite: "ATTRIBUABLE",
-  declarePar: "moi", declareLe: "2026-10-21T08:00:00Z" };
+  declarePar: "moi", declareLe: "2026-10-21T08:00:00Z", origine: ORIGINE_SAISIE };
 const RAPPORT: RapportMortalite = { totaux: { deces: 21, associes: 4, attribuables: 2 }, page: 1, totalPages: 2, elements: [
   { deces: DECES, estAssocie: true, portages: [{ agentId: "a-sarm", debut: "2026-09-01" }],
     diagnostics: [{ casId: "c-1", programmeId: "g-bact", debut: "2026-10-05", estNosocomial: true },
       { casId: "c-2", programmeId: "g-inconnu", debut: "2026-10-10", estNosocomial: false }] },
-  { deces: { ...DECES, id: "d-2", patientId: "p-2", installationId: "i-autre", imputabilite: "NON_LIEE", date: "2026-10-12" }, estAssocie: false,
+  { deces: { ...DECES, id: "d-2", patientId: "p-2", installationId: "i-autre", imputabilite: "NON_LIEE", date: "2026-10-12", cause: null,
+    origine: { ...ORIGINE_SAISIE, date: "INTERFACE", cause: null } }, estAssocie: false,
     portages: [], diagnostics: [] }] };
 
 function memoire(rapport: RapportMortalite = RAPPORT): MortaliteMemoire {
@@ -60,6 +61,9 @@ describe("PageRapportMortalite (ST-22, A.4.6, A.4.8, UI-71)", () => {
     expect(premiere).toHaveTextContent("g-inconnu — début le 2026-10-10");
     expect(seconde).toHaveTextContent("i-autre");
     expect(seconde).toHaveTextContent("Non liée à l'infection");
+    expect(seconde).toHaveTextContent("2026-10-12 · reçu de l'ADT");
+    expect(seconde).toHaveTextContent("À compléter");
+    expect(premiere).not.toHaveTextContent("reçu de l'ADT");
     expect(within(seconde).getAllByText("Aucun")).toHaveLength(2);
     expect(within(tableau).getAllByRole("link").map((lien) => lien.getAttribute("href"))).toEqual(["/patients/p-1", "/patients/p-2"]);
     expect(within(tableau).getByRole("link", { name: "Voir la fiche — décès du 2026-10-20" })).toBeInTheDocument();

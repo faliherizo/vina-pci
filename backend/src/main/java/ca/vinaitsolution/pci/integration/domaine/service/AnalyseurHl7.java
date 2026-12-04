@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.integration.domaine.service;
 
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ContexteCliniqueTransmis;
+import ca.vinaitsolution.pci.integration.domaine.valeur.DecesTransmis;
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageAdt;
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageFusion;
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageHl7;
@@ -31,6 +32,9 @@ public final class AnalyseurHl7 {
     static final int LONGUEUR_EVENEMENT = 10;
     static final int CODE_MAXIMAL = 20;
     static final int LIBELLE_MAXIMAL = 250;
+    private static final int PID_DECES = 29;
+    private static final int PID_INDICATEUR_DECES = 30;
+    private static final int PV1_DISPOSITION = 36;
     private static final DateTimeFormatter JOUR = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final DateTimeFormatter MINUTE = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
 
@@ -81,7 +85,21 @@ public final class AnalyseurHl7 {
         String unite = premiere(pv1, 3);
         return new MessageAdt(entete.evenement(), entete.controle(), patient(pid),
                 new MessageAdt.Visite(numero, unite.isEmpty() ? Optional.empty() : Optional.of(unite), moment, contexte(segments, pv1),
-                        SegmentsHl7.etablissement(pv1)));
+                        SegmentsHl7.etablissement(pv1)), deces(segments, pid, pv1));
+    }
+
+    /**
+     * ST-34 : date du décès (PID-29, malformée : illisible), indicateur (PID-30 = Y seulement), disposition de sortie (PV1-36.1) et
+     * cause (PDA-1, première répétition : libellé, à défaut code). Absents : absents, jamais devinés.
+     */
+    static DecesTransmis deces(SegmentsHl7 segments, String[] pid, String[] pv1) {
+        return new DecesTransmis(jour(champ(pid, PID_DECES)), "Y".equals(premiere(pid, PID_INDICATEUR_DECES).trim()),
+                nonVide(premiere(pv1, PV1_DISPOSITION), CODE_MAXIMAL), segments.premier("PDA").flatMap(AnalyseurHl7::cause));
+    }
+
+    private static Optional<String> cause(String[] pda) {
+        String[] ce = composantes(champ(pda, 1).split("~")[0]);
+        return nonVide(ce.length > 1 ? ce[1] : "", LIBELLE_MAXIMAL).or(() -> nonVide(ce[0], LIBELLE_MAXIMAL));
     }
 
     /**
@@ -122,7 +140,7 @@ public final class AnalyseurHl7 {
         String[] nom = composantes(champ(pid, 5));
         List<PatientTransmis.Identifiant> identifiants = identifiants(champ(pid, 3));
         String sexe = premiere(pid, 8);
-        return new PatientTransmis(nom[0], nom.length > 1 ? nom[1] : "", naissance(champ(pid, 7)), identifiants,
+        return new PatientTransmis(nom[0], nom.length > 1 ? nom[1] : "", jour(champ(pid, 7)), identifiants,
                 sexe.isEmpty() ? Optional.empty() : Optional.of(sexe));
     }
 
@@ -133,8 +151,8 @@ public final class AnalyseurHl7 {
                 .toList();
     }
 
-    /** PID-7 : facultative ; présente mais malformée, le message est illisible (jamais de date devinée). */
-    private static Optional<LocalDate> naissance(String champ) {
+    /** PID-7, PID-29 : facultatives ; présentes mais malformées, le message est illisible (jamais de date devinée). */
+    private static Optional<LocalDate> jour(String champ) {
         if (champ.isEmpty()) {
             return Optional.empty();
         }

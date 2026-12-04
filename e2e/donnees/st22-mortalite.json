@@ -1,14 +1,27 @@
 {
   "_description": "ST-22 (A.4.6, A.4.8 ; ADR 0034) — décès déclaré dans la fiche, rapport de mortalité filtré par installation. Programme de ST-02 ; installation fixe pour la fiche, installation unique par tir pour le rapport (totaux isolés) ; cause unique par tir.",
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
-  "installation": { "code": "E2E-MORT", "nom": "Hôpital E2E (mortalité)" },
-  "installationRapport": { "gabaritCode": "MRT######", "nom": "Hôpital E2E (rapport de mortalité)" },
+  "installation": {
+    "code": "E2E-MORT",
+    "nom": "Hôpital E2E (mortalité)"
+  },
+  "installationRapport": {
+    "gabaritCode": "MRT######",
+    "nom": "Hôpital E2E (rapport de mortalité)"
+  },
   "patient": {
     "cas": "patient décédé (ST-22)",
     "gabaritNom": "Defunt",
     "prenom": "Armand",
     "dateNaissance": "1938-04-02",
-    "identifiants": [ { "codeType": "NAM", "libelle": "Numéro d'assurance maladie", "gabaritValeur": "DEFU########", "visibles": 3 } ]
+    "identifiants": [
+      {
+        "codeType": "NAM",
+        "libelle": "Numéro d'assurance maladie",
+        "gabaritValeur": "DEFU########",
+        "visibles": 3
+      }
+    ]
   },
   "deces": {
     "date": "2026-10-20",
@@ -17,6 +30,59 @@
     "libelleImputabilite": "Attribuable à l'infection"
   },
   "debutCas": "2026-10-05",
-  "periode": { "debut": "2026-10-01", "fin": "2026-10-31" },
-  "attendus": { "totaux": { "deces": "1", "associes": "0", "attribuables": "1" } }
+  "periode": {
+    "debut": "2026-10-01",
+    "fin": "2026-10-31"
+  },
+  "attendus": {
+    "totaux": {
+      "deces": "1",
+      "associes": "0",
+      "attribuables": "1"
+    }
+  },
+  "adt": {
+    "_description": "ST-34 (C-66, ADR 0044) : décès reçu de l'ADT (A01 puis A03 portant PID-29 et PID-30 = Y), à compléter dans la fiche. Installation et connecteur fixes ; jour du décès propre au tir dans l'année anneeDeces.",
+    "installation": {
+      "code": "E2E-DECES",
+      "nom": "Hôpital E2E (décès reçus)",
+      "unites": [
+        {
+          "code": "URG",
+          "nom": "Urgence"
+        }
+      ]
+    },
+    "connecteur": {
+      "code": "E2E-DECES",
+      "nom": "Clinibase E2E (décès)",
+      "systemeSource": "CLINIBASE",
+      "typeDossier": "DOSSIER",
+      "typeProvincial": "NAM"
+    },
+    "patient": {
+      "gabaritDossier": "E2E-D-######",
+      "gabaritNam": "DECE########",
+      "nom": "Defunt",
+      "prenom": "Adèle",
+      "naissance": "19400305"
+    },
+    "gabaritVisite": "VD-######",
+    "anneeDeces": 2025,
+    "cause": "Pneumonie",
+    "libelleImputabilite": "Attribuable à l'infection",
+    "messages": {
+      "admission": [
+        "MSH|^~\\&|CLINIBASE|E2E|PCI|SQO|{admission}00||ADT^A01|{controle}|P|2.5",
+        "EVN|A01|{admission}",
+        "PID|1||{dossier}^^^E2E^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|F",
+        "PV1|1|I|URG^^^E2E||||||||||||||||{visite}|||||||||||||||||||||||||{admission}"
+      ],
+      "sortieDecede": [
+        "MSH|^~\\&|CLINIBASE|E2E|PCI|SQO|{moment}00||ADT^A03|{controle}|P|2.5",
+        "PID|1||{dossier}^^^E2E^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|F|||||||||||||||||||||{moment}|Y",
+        "PV1|1|I|URG^^^E2E||||||||||||||||{visite}||||||||||||||||||||||||||{moment}"
+      ]
+    }
+  }
 }

@@ -3264,7 +3264,24 @@
       "portage": "{{agent}} (since {{debut}})",
       "diagnostic": "{{programme}} — started on {{debut}}",
       "nosocomial": "healthcare-associated",
-      "voirFiche": "View the record — death on {{date}}"
+      "voirFiche": "View the record — death on {{date}}",
+      "recuAdt": "received from the ADT"
+    },
+    "causeACompleter": "To be completed",
+    "completer": "Complete the cause and attributability",
+    "origine": {
+      "date": "Source of the date",
+      "cause": "Source of the cause",
+      "SAISIE": "Entered in the record",
+      "INTERFACE": "Received from the admission system (ADT)",
+      "dateSaisieRemplacee": "Entered date replaced by the ADT",
+      "modifiePar": "Last change",
+      "auteurInterface": "Admission system {{systeme}}"
+    },
+    "complement": {
+      "titre": "Complete the death",
+      "explication": "The date of death ({{date}}) does not change: the admission system's date prevails. Enter the cause and attributability from the mortality review.",
+      "enregistrer": "Save the completion"
     }
   },
   "arrets": {

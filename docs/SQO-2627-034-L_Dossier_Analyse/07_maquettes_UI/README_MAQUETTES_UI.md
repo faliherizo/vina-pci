@@ -547,6 +547,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-83 Déclinaison de UI-42 : axe « Mission de l'installation » dans « Ventiler par » ; champ « Installation » dont l'option vide se lit « Aucune — toute ma portée (axe Mission seulement) » ; taux global au périmètre « Toute ma portée », sans bouton d'export ; tableau « Taux par Mission de l'installation » (libellé du type d'installation du tenant, cas, dénominateur, taux) et ligne « Non attribué » | `svg/UI-83_ventilation_par_mission.svg` | C-68 / C-69 / Q-76 (addenda 03), A.1.5, A.7.2 | `SectionTaux`, `ResultatIndicateur`, `TableauTauxVentiles` |
 
+## Écran UI-84 — décès reçu de l'ADT (ST-34, 4 décembre 2026)
+
+| Écran | Fichier | Exigences | Composants |
+|---|---|---|---|
+| UI-84 Déclinaison de la section « Décès » de la fiche patient (UI-32) et du rapport de mortalité (UI-71) : provenance de la date et de la cause en toutes lettres (« Saisie dans la fiche », « Reçue du système d'admission (ADT) »), date saisie remplacée par l'ADT, cause « À compléter », auteur « Système d'admission CLINIBASE », dernière modification ; bouton « Compléter la cause et l'imputabilité » ouvrant une modale `<dialog>` (cause préremplie, imputabilité, la date ne change pas) ; ligne du rapport marquée « reçu de l'ADT » | `svg/UI-84_deces_recu_de_l_adt.svg` | C-66 / Q-74 (addenda 03), A.4.6, A.4.8, ADR 0044 | `FicheDeces`, `ModaleComplementDeces`, `PageDecesPatient`, `TableauRapportMortalite` |
+
 ## Écran UI-85 — jeu de définitions de référence (ST-31, 4 décembre 2026)
 
 | Écran | Fichier | Exigence | Composants |

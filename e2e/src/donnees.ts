@@ -713,8 +713,16 @@ valeursAuGabarit(st22.installationRapport.gabaritCode);
 valeursAuGabarit(st22.deces.gabaritCause);
 exiger(st22.debutCas >= st22.periode.debut && st22.debutCas <= st22.deces.date, "ST-22 : le cas précède le décès dans la période");
 
-/** ST-22 (A.4.6, A.4.8) — décès déclaré dans la fiche ; rapport de mortalité avec cause, statut de porteur et diagnostic. */
-export const ST22 = { ...st22, tenant: texte(st22.tenant, "tenant"), patient: st22.patient as PatientGabarit };
+exiger(st22.adt.messages.sortieDecede[1]?.split("|")[30] === "Y", "ST-34 : PID-30 = Y dans la sortie du patient décédé");
+exiger(st22.adt.messages.sortieDecede[1]?.split("|")[29] === "{moment}", "ST-34 : PID-29 porte le moment du décès");
+
+/**
+ * ST-22 (A.4.6, A.4.8) — décès déclaré dans la fiche ; rapport de mortalité avec cause, statut de porteur et diagnostic. ST-34 : décès
+ * reçu de l'ADT (PID-29, PID-30), complété dans la fiche.
+ */
+export const ST22 = { ...st22, tenant: texte(st22.tenant, "tenant"), patient: st22.patient as PatientGabarit,
+  adt: { ...st22.adt, admission: gabaritHl7({ evenement: "A01", segments: st22.adt.messages.admission }, "admission"),
+    sortieDecede: gabaritHl7({ evenement: "A03", segments: st22.adt.messages.sortieDecede }, "sortieDecede") } };
 
 /** ST-23 (A.4.12) — formulaire désigné et notification préparée à la saisie. */
 export const ST23 = { ...st23, tenant: texte(st23.tenant, "tenant") };

@@ -1,12 +1,22 @@
+/** Provenance (ST-34) ; les champs nuls peuvent être absents de la réponse. */
+export interface OrigineDto {
+  readonly date: "SAISIE" | "INTERFACE";
+  readonly cause?: "SAISIE" | "INTERFACE" | null;
+  readonly dateSaisieRemplacee?: string | null;
+  readonly modifiePar?: string | null;
+  readonly modifieLe?: string | null;
+}
+
 export interface DecesDto {
   readonly id: string;
   readonly patientId: string;
   readonly installationId: string;
   readonly date: string;
-  readonly cause: string;
+  readonly cause?: string | null;
   readonly imputabilite: string;
   readonly declarePar: string;
   readonly declareLe: string;
+  readonly origine: OrigineDto;
 }
 
 /** `deces` nul ou absent : aucun décès actif. */

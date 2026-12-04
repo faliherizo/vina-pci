@@ -11,3 +11,6 @@ databaseChangeLog:
   - include:
       file: demo-002.sql
       relativeToChangelogFile: true
+  - include:
+      file: demo-dispositions-deces.sql
+      relativeToChangelogFile: true

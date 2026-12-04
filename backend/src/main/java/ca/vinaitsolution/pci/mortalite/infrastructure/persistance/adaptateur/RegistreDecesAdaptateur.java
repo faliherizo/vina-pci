@@ -13,6 +13,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -51,10 +54,17 @@ public class RegistreDecesAdaptateur implements RegistreDeces {
         JdbcClient.StatementSpec requete = jdbc.sql(DecesSql.PERIODE + filtre + DecesSql.ORDONNER).param("locataire", locataire.valeur())
                 .param("debut", periode.debut()).param("fin", periode.fin()).param("borne", borne);
         return periode.installations().map(installations -> requete.param("installations", installations)).orElse(requete)
-                .query((ligne, rang) -> new DecesVue(ligne.getObject("id", UUID.class), ligne.getObject("patient_id", UUID.class),
-                        new DecesVue.Constat(ligne.getObject("installation_id", UUID.class), ligne.getObject("date_deces", LocalDate.class),
-                                ligne.getString("cause"), ligne.getString("imputabilite")),
-                        new DecesVue.Declaration(ligne.getString("declare_par"), ligne.getTimestamp("declare_le").toInstant())))
-                .list();
+                .query((ligne, rang) -> vue(ligne)).list();
+    }
+
+    private static DecesVue vue(ResultSet ligne) throws SQLException {
+        Timestamp modifieLe = ligne.getTimestamp("modifie_le");
+        return new DecesVue(ligne.getObject("id", UUID.class), ligne.getObject("patient_id", UUID.class),
+                new DecesVue.Constat(ligne.getObject("installation_id", UUID.class), ligne.getObject("date_deces", LocalDate.class),
+                        Optional.ofNullable(ligne.getString("cause")), ligne.getString("imputabilite")),
+                new DecesVue.Declaration(ligne.getString("declare_par"), ligne.getTimestamp("declare_le").toInstant()),
+                DecesPersistanceMappeur.origine(new DecesPersistanceMappeur.Provenances(ligne.getString("origine_date"),
+                        ligne.getString("origine_cause"), ligne.getObject("date_saisie_remplacee", LocalDate.class)),
+                        ligne.getString("modifie_par"), modifieLe == null ? null : modifieLe.toInstant()));
     }
 }

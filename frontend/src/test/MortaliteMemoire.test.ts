@@ -50,4 +50,29 @@ describe("MortaliteMemoire (doublure, mêmes refus que l'API)", () => {
     await expect(memoire.rapporter({ debut: "2026-10-31", fin: "2026-10-01", installationId: "", page: 1 }))
       .rejects.toMatchObject({ erreurs: [{ champ: "fin", code: "mortalite.rapport.periode-invalide" }] });
   });
+
+  it("complète un décès : cause et imputabilité saisies, provenance de la cause tracée (ST-34)", async () => {
+    // Arrange
+    const memoire = new MortaliteMemoire();
+    const deces = await memoire.declarer("p", DECLARATION);
+
+    // Act
+    await memoire.completer("p", deces, { cause: "Pneumonie", imputabilite: "ATTRIBUABLE" });
+
+    // Assert
+    expect(await memoire.lireDeces("p")).toMatchObject({ cause: "Pneumonie", imputabilite: "ATTRIBUABLE", date: "2026-10-20",
+      origine: { date: "SAISIE", cause: "SAISIE", modifiePar: "moi" } });
+  });
+
+  it("refuse le complément d'un décès inconnu ou invalide (ST-34)", async () => {
+    // Arrange
+    const memoire = new MortaliteMemoire();
+    const deces = await memoire.declarer("p", DECLARATION);
+
+    // Act & Assert
+    await expect(memoire.completer("p", "inconnu", { cause: "x", imputabilite: "ATTRIBUABLE" })).rejects.toMatchObject({ statut: 404 });
+    await expect(memoire.completer("p", deces, { cause: "", imputabilite: "X" })).rejects.toEqual(
+      new ErreurApi(400, "commun.validation.invalide", [{ champ: "cause", code: "mortalite.cause-requise" },
+        { champ: "imputabilite", code: "mortalite.imputabilite-inconnue" }]));
+  });
 });

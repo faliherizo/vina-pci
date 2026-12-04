@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Journ
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
@@ -24,6 +25,7 @@ import ca.vinaitsolution.pci.integration.domaine.port.LotMigrationRepository;
 import ca.vinaitsolution.pci.integration.domaine.port.MessageRepository;
 import ca.vinaitsolution.pci.laboratoire.application.port.ReceptionResultats;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
+import ca.vinaitsolution.pci.mortalite.application.port.EnregistrementDeces;
 import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.pci.patient.application.port.FusionsPatients;
@@ -60,10 +62,15 @@ public class ConfigurationIntegration {
     }
 
     @Bean
+    TraitementDecesGestionnaire traitementDecesGestionnaire(RepertoireSejours sejours, EnregistrementDeces deces) {
+        return new TraitementDecesGestionnaire(sejours, deces);
+    }
+
+    @Bean
     TraitementAdtGestionnaire traitementAdtGestionnaire(RepertoireInstallations installations,
                                                         RapprochementPatientGestionnaire rapprochement,
-                                                        EnregistrementParcours parcours) {
-        return new TraitementAdtGestionnaire(installations, rapprochement, parcours);
+                                                        EnregistrementParcours parcours, TraitementDecesGestionnaire deces) {
+        return new TraitementAdtGestionnaire(installations, rapprochement, parcours, deces);
     }
 
     @Bean

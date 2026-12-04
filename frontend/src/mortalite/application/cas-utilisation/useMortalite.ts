@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  CriteresRapportMortalite, Deces, InstallationMortalite, NouveauDeces, RapportMortalite, ValeurLibellee,
+  ComplementDeces, CriteresRapportMortalite, Deces, InstallationMortalite, NouveauDeces, RapportMortalite, ValeurLibellee,
 } from "../../domaine/modele/Mortalite";
 import { clesMortalite } from "../cle/clesMortalite";
 import { useMortaliteGateway } from "./useMortaliteGateway";
@@ -56,4 +56,9 @@ export function useDeclarerDeces(patient: string): UseMutationResult<string, Err
 export function useRetirerDeces(patient: string, deces: string): UseMutationResult<void, Error, void> {
   const gateway = useMortaliteGateway();
   return useMutation({ mutationFn: () => gateway.retirer(patient, deces), onSuccess: useInvalidation() });
+}
+
+export function useCompleterDeces(patient: string, deces: string): UseMutationResult<void, Error, ComplementDeces> {
+  const gateway = useMortaliteGateway();
+  return useMutation({ mutationFn: (complement: ComplementDeces) => gateway.completer(patient, deces, complement), onSuccess: useInvalidation() });
 }
