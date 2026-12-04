@@ -21,4 +21,17 @@ describe("NotificationGatewayHttp", () => {
     expect(boite.total).toBe(21);
     expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ destinataires: { MESSAGE_EN_EXCEPTION: ["hl7@exemple.ca"] } });
   });
+
+  it("lit et enregistre le canal courriel du tenant (ST-32)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/notifications/parametres": (corps) => (corps === undefined ? { courrielActif: true } : undefined) });
+    const notifications = new NotificationGatewayHttp(http);
+
+    // Act
+    const [actif] = await Promise.all([notifications.lireCourrielActif(), notifications.definirCourrielActif(false)]);
+
+    // Assert
+    expect(actif).toBe(true);
+    expect(http.appels.at(-1)).toEqual({ chemin: "/api/v1/notifications/parametres", corps: { courrielActif: false } });
+  });
 });

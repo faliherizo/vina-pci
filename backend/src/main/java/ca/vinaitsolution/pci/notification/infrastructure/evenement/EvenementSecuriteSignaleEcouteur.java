@@ -2,7 +2,7 @@ package ca.vinaitsolution.pci.notification.infrastructure.evenement;
 
 import ca.vinaitsolution.pci.incident.domaine.evenement.EvenementSecuriteSignale;
 import ca.vinaitsolution.pci.notification.application.commande.PreparerNotificationsCommande;
-import ca.vinaitsolution.pci.notification.application.commande.gestionnaire.PreparerNotificationsGestionnaire;
+import ca.vinaitsolution.pci.notification.application.commande.gestionnaire.SignalerEvenementGestionnaire;
 import ca.vinaitsolution.pci.notification.domaine.valeur.TypeNotification;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -11,9 +11,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class EvenementSecuriteSignaleEcouteur {
 
-    private final PreparerNotificationsGestionnaire preparation;
+    private final SignalerEvenementGestionnaire preparation;
 
-    public EvenementSecuriteSignaleEcouteur(PreparerNotificationsGestionnaire preparation) {
+    public EvenementSecuriteSignaleEcouteur(SignalerEvenementGestionnaire preparation) {
         this.preparation = preparation;
     }
 

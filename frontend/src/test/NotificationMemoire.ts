@@ -11,6 +11,7 @@ export class NotificationMemoire implements NotificationGateway {
   notifications: NotificationEnvoi[] = [];
   /** Simule un utilisateur sans la permission notification.administrer. */
   estRefuse = false;
+  estCourrielActif = true;
 
   lireDestinataires(): Promise<Destinataires> {
     if (this.estRefuse) return Promise.reject(REFUS);
@@ -31,5 +32,15 @@ export class NotificationMemoire implements NotificationGateway {
     if (this.estRefuse) return Promise.reject(REFUS);
     return Promise.resolve({ elements: this.notifications.slice((page - 1) * 20, page * 20), page,
       totalPages: Math.ceil(this.notifications.length / 20), total: this.notifications.length });
+  }
+
+  lireCourrielActif(): Promise<boolean> {
+    if (this.estRefuse) return Promise.reject(REFUS);
+    return Promise.resolve(this.estCourrielActif);
+  }
+
+  definirCourrielActif(actif: boolean): Promise<void> {
+    this.estCourrielActif = actif;
+    return Promise.resolve();
   }
 }

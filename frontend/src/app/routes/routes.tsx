@@ -65,6 +65,8 @@ import { PageLocataires } from "../../locataire/ui/page/PageLocataires";
 import { PageFacturation } from "../../locataire/ui/page/PageFacturation";
 import { PageArrets } from "../../locataire/ui/page/PageArrets";
 import { BandeauArret } from "../../locataire/ui/composant/BandeauArret";
+import { IndicateurAvis } from "../../notification/ui/composant/IndicateurAvis";
+import { PageAvis } from "../../notification/ui/page/PageAvis";
 import { PageOffres } from "../../locataire/ui/page/PageOffres";
 import { PageErreurInattendue } from "../../commun/ui/page/PageErreurInattendue";
 import { PagePreuves } from "../../audit/ui/page/PagePreuves";
@@ -188,6 +190,7 @@ function Gabarit() {
           {t("application.menu")}
         </button>
         <p>{t("application.titre")}</p>
+        <IndicateurAvis />
         <AideEcranCourant />
         <BoutonDeconnexion />
       </header>
@@ -294,6 +297,7 @@ export const routes: RouteObject[] = [
       { path: "/plateforme/facturation", element: <PageFacturation />, handle: reperes("plateforme", "facturation") },
       { path: "/plateforme/arrets", element: <PageArrets />, handle: reperes("plateforme", "arrets") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
+      { path: "/avis", element: <PageAvis />, handle: reperes("ensemble", "avis") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },
     ],

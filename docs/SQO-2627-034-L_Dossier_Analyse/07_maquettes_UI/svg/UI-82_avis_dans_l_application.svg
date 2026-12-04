@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="960" y="8" width="132" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="976" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Avis</text>
+<rect x="1030" y="18" width="44" height="24" rx="12" fill="#ffffff"/>
+<text x="1044" y="36" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">3</text>
+<rect x="1108" y="8" width="140" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1150" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1290" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<text x="900" y="80" fill="#3d4f63" font-size="11" font-family="Arial">lien « Avis : 3 non lus » (nom accessible), pastille 99+ au-delà de 99</text>
+<rect x="0" y="60" width="256" height="840" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ENSEMBLE</text>
+<rect x="12" y="114" width="232" height="30" rx="6" fill="#24476e"/>
+<text x="28" y="134" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Avis</text>
+<text x="288" y="120" fill="#3d4f63" font-size="13" font-family="Arial">Accueil › Avis</text>
+<text x="288" y="160" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Avis</text>
+<text x="288" y="190" fill="#1f2d3d" font-size="14" font-family="Arial">Avis des événements à traiter, selon vos permissions. Aucun renseignement de santé n'y figure : ouvrez la vue pour en savoir plus.</text>
+<rect x="288" y="210" width="220" height="44" rx="6" fill="#24476e"/>
+<text x="306" y="238" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Tout marquer comme lu</text>
+<rect x="288" y="270" width="1120" height="96" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="304" y="298" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">● Nouvelle alerte de porteur — 2026-12-04 09:00  (non lu)</text>
+<rect x="304" y="312" width="300" height="44" rx="6" fill="#ffffff" stroke="#24476e"/>
+<text x="320" y="340" fill="#24476e" font-size="14" font-family="Arial">Consulter : Nouvelle alerte de porteur</text>
+<rect x="620" y="312" width="360" height="44" rx="6" fill="#ffffff" stroke="#24476e"/>
+<text x="636" y="340" fill="#24476e" font-size="14" font-family="Arial">Marquer comme lu : Nouvelle alerte de porteur</text>
+<rect x="288" y="366" width="1120" height="96" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="304" y="394" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">● Message d'interface en exception — 2026-12-04 08:40  (non lu)</text>
+<rect x="304" y="408" width="340" height="44" rx="6" fill="#ffffff" stroke="#24476e"/>
+<text x="320" y="436" fill="#24476e" font-size="14" font-family="Arial">Consulter : Message d'interface en exception</text>
+<rect x="288" y="462" width="1120" height="76" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="304" y="490" fill="#1f2d3d" font-size="15" font-family="Arial">Complication saisie — 2026-12-03 16:10  (lu)</text>
+<text x="304" y="520" fill="#24476e" font-size="14" font-family="Arial">Consulter : Complication saisie</text>
+<text x="288" y="580" fill="#1f2d3d" font-size="14" font-family="Arial">Page 1 sur 1  ·  Précédente  ·  Suivante</text>
+<text x="288" y="630" fill="#3d4f63" font-size="12" font-family="Arial">Seuls les avis des types dont l'utilisateur détient la permission de la vue sont listés ; l'état « lu » est propre à chaque utilisateur.</text>
+<text x="288" y="650" fill="#3d4f63" font-size="12" font-family="Arial">Administration › Notifications courriel : case « Envoyer aussi les notifications par courriel » (canal du tenant, actif par défaut).</text>
+<text x="288" y="670" fill="#3d4f63" font-size="12" font-family="Arial">Cibles de 44 px, liste en flux (aucune superposition de 390 à 1680 px) ; compteur relu toutes les 2 minutes.</text>
+</svg>

@@ -4,9 +4,10 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useBoiteEnvoi, useDestinataires } from "../../application/cas-utilisation/useNotifications";
 import { BoiteEnvoi } from "../composant/BoiteEnvoi";
+import { CanalCourriel } from "../composant/CanalCourriel";
 import { DestinatairesNotification } from "../composant/DestinatairesNotification";
 
-/** Notifications courriel du tenant (MT-08 a, UI-46) : destinataires par type, puis boîte d'envoi paginée. */
+/** Notifications courriel du tenant (MT-08 a, UI-46) : canal courriel (ST-32), destinataires par type, boîte d'envoi paginée. */
 export function PageNotifications() {
   const { t } = useTranslation();
   const destinataires = useDestinataires();
@@ -18,6 +19,7 @@ export function PageNotifications() {
       <p>{t("notification.explication")}</p>
       {destinataires.isPending && <p role="status">{t("commun.chargement")}</p>}
       {destinataires.isError && <AlerteErreur erreur={destinataires.error} />}
+      <CanalCourriel />
       {destinataires.data !== undefined && <DestinatairesNotification designes={destinataires.data} />}
       <section aria-labelledby="titre-boite">
         <h2 id="titre-boite">{t("notification.boite.titre")}</h2>

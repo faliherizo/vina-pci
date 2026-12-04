@@ -192,6 +192,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/notifications` | L2 | 300 ms | à mesurer (MT-08 a, fin de semaine) |
 | `GET /api/v1/notifications/destinataires` | L1 | 150 ms | à mesurer (MT-08 a, fin de semaine) |
 | `POST /api/v1/notifications/destinataires` | E1 | 500 ms | à mesurer (MT-08 a, fin de semaine) |
+| `GET /api/v1/notifications/avis` | L2 | 300 ms | à mesurer (ST-32, fin de semaine) — avis visibles du lecteur, paginés |
+| `GET /api/v1/notifications/avis/non-lus` | L1 | 150 ms | à mesurer (ST-32, fin de semaine) — compteur relu toutes les 2 minutes par chaque session |
+| `POST /api/v1/notifications/avis/{id}/lecture` | E1 | 500 ms | à mesurer (ST-32, fin de semaine) |
+| `POST /api/v1/notifications/avis/lecture` | E1 | 500 ms | à mesurer (ST-32, fin de semaine) — tout marquer comme lu |
+| `GET /api/v1/notifications/parametres` | L1 | 150 ms | à mesurer (ST-32, fin de semaine) |
+| `POST /api/v1/notifications/parametres` | E1 | 500 ms | à mesurer (ST-32, fin de semaine) — canal courriel du tenant |
 | `GET /api/v1/retention/politique` | L1 | 150 ms | à mesurer (MT-08 b, fin de semaine) |
 | `POST /api/v1/retention/politique` | E1 | 500 ms | à mesurer (MT-08 b, fin de semaine) |
 | `GET /api/v1/retention/purges` | L2 | 300 ms | à mesurer (MT-08 b, fin de semaine) |

@@ -215,6 +215,11 @@
       "nom": "Rapport de mortalité",
       "chemin": "/analytique/mortalite",
       "titre": "Rapport de mortalité"
+    },
+    {
+      "nom": "Avis",
+      "chemin": "/avis",
+      "titre": "Avis"
     }
   ]
 }

@@ -169,6 +169,15 @@ th, td { text-align: start; padding: 0.5rem; border-bottom: 1px solid var(--bord
 .bandeau-arret ul { margin: 0; padding: 0; list-style: none; }
 .bandeau-arret li + li { margin-top: var(--espace); }
 .bandeau-arret p { margin: 0; overflow-wrap: anywhere; }
+/* ST-32 : accès aux avis dans l'en-tête (cible de 44 px, compteur en pastille) et liste des avis. */
+.indicateur-avis { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--cible); padding: 0 0.75rem;
+  color: var(--sur-entete); border: 1px solid var(--sur-entete); border-radius: 6px; text-decoration: none; }
+.indicateur-avis .pastille { min-width: 1.5rem; padding: 0 0.4rem; border-radius: 999px; background: var(--sur-entete);
+  color: var(--entete); font-weight: 700; text-align: center; }
+.liste-avis { margin: 0; padding: 0; list-style: none; }
+.liste-avis li { padding: var(--espace) 0; border-bottom: 1px solid var(--bordure); }
+.liste-avis p { margin: 0.25rem 0; overflow-wrap: anywhere; }
+.liste-avis .avis-non-lu strong::before { content: "● "; }
 .identifiants div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); padding: 0.5rem 0; }
 .identifiants dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); }
 

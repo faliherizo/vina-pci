@@ -76,7 +76,8 @@
     "rapportEvenements": "Rapport des événements",
     "rapportMortalite": "Rapport de mortalité",
     "alertesComplication": "Alertes de complication",
-    "arrets": "Arrêts planifiés"
+    "arrets": "Arrêts planifiés",
+    "avis": "Avis"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -526,7 +527,8 @@
       "locataire.arret.locataire-inconnu": "Un tenant coché n'est plus inscrit : rechargez la liste.",
       "locataire.arret.preavis-insuffisant": "Publiez l'avis au moins 24 heures avant le début de l'arrêt : reportez le début.",
       "locataire.arret.deja-retire": "Cet avis est déjà retiré.",
-      "locataire.arret.introuvable": "Cet avis d'arrêt n'existe plus."
+      "locataire.arret.introuvable": "Cet avis d'arrêt n'existe plus.",
+      "notification.avis.introuvable": "Cet avis n'existe pas ou ne vous est pas destiné."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2009,6 +2011,13 @@
       "statut": "Statut",
       "tentatives": "Tentatives",
       "motif": "Motif du dernier échec"
+    },
+    "canal": {
+      "titre": "Canal courriel",
+      "explication": "Les avis s'affichent toujours dans l'application. Décochez la case pour ne plus envoyer de courriel aux destinataires désignés.",
+      "courriel": "Envoyer aussi les notifications par courriel",
+      "enregistrer": "Enregistrer le canal",
+      "enregistre": "Canal courriel enregistré."
     }
   },
   "retention": {
@@ -3151,6 +3160,19 @@
         "Préavis : un avis est publié au moins 24 heures avant le début de l'arrêt.",
         "Bandeau : message affiché sur chaque écran des tenants visés jusqu'à la fin de l'arrêt."
       ]
+    },
+    "avis": {
+      "titre": "Avis",
+      "objet": "Consulter les avis de la plateforme qui vous concernent : alertes porteurs, messages en exception, événements de sécurité, complications.",
+      "etapes": [
+        "Ouvrez un avis pour aller à la vue qui le traite.",
+        "Marquez-le comme lu, ou marquez tous les avis comme lus."
+      ],
+      "notions": [
+        "Avis : signal d'un événement à traiter ; il ne contient aucun renseignement de santé.",
+        "Vous ne recevez que les avis des vues auxquelles vos permissions donnent accès.",
+        "L'état « lu » vous est propre : vos collègues gardent le leur."
+      ]
     }
   },
   "mortalite": {
@@ -3218,6 +3240,27 @@
     "bandeau": {
       "libelle": "Arrêt planifié de la plateforme",
       "periode": "Interruption du service du {{debut}} au {{fin}}"
+    }
+  },
+  "avis": {
+    "titre": "Avis",
+    "explication": "Avis des événements à traiter, selon vos permissions. Aucun renseignement de santé n'y figure : ouvrez la vue pour en savoir plus.",
+    "indicateur_zero": "Avis : aucun non lu",
+    "indicateur_one": "Avis : {{count}} non lu",
+    "indicateur_other": "Avis : {{count}} non lus",
+    "aucun": "Aucun avis pour vous.",
+    "toutLire": "Tout marquer comme lu",
+    "consulter": "Consulter : {{type}}",
+    "marquerLu": "Marquer comme lu : {{type}}",
+    "etat": {
+      "lu": "(lu)",
+      "nonLu": "(non lu)"
+    },
+    "type": {
+      "ALERTE_PORTEUR": "Nouvelle alerte de porteur",
+      "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
+      "EVENEMENT_SECURITE": "Événement de sécurité à traiter",
+      "COMPLICATION": "Complication saisie"
     }
   }
 }

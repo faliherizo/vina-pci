@@ -23,3 +23,18 @@ export function useDefinirDestinataires(): UseMutationResult<void, Error, Readon
   return useMutation({ mutationFn: (destinataires: Readonly<Record<string, readonly string[]>>) => gateway.definirDestinataires(destinataires),
     onSuccess: () => client.invalidateQueries({ queryKey: clesNotification.destinataires(session.locataire()) }) });
 }
+
+/** Canal courriel du tenant (ST-32, R-5). */
+export function useCourrielActif(): UseQueryResult<boolean> {
+  const gateway = useNotificationGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesNotification.parametres(session.locataire()), queryFn: () => gateway.lireCourrielActif() });
+}
+
+export function useDefinirCourrielActif(): UseMutationResult<void, Error, boolean> {
+  const gateway = useNotificationGateway();
+  const client = useQueryClient();
+  const session = useSession();
+  return useMutation({ mutationFn: (actif: boolean) => gateway.definirCourrielActif(actif),
+    onSuccess: () => client.invalidateQueries({ queryKey: clesNotification.parametres(session.locataire()) }) });
+}
