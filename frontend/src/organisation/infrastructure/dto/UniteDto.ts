@@ -3,4 +3,5 @@ export interface UniteDto {
   readonly installationId: string;
   readonly code: string;
   readonly nom: string;
+  readonly clienteleId?: string | null;
 }

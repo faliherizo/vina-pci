@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
-import type { Installation, TypeInstallation } from "../../domaine/modele/Installation";
+import type { Clientele, Installation, TypeInstallation } from "../../domaine/modele/Installation";
 import { violations } from "../../../test/accessibilite";
 import { OrganisationMemoire } from "../../../test/OrganisationMemoire";
 import { rendreRoute } from "../../../test/rendu";
@@ -16,6 +16,19 @@ const TYPES: readonly TypeInstallation[] = [
   { id: "t-ch", code: "CH", libelles: { "fr-CA": "Centre hospitalier", "en-CA": "Hospital" }, estEnVigueur: true },
   { id: "t-clsc", code: "CLSC", libelles: { "fr-CA": "CLSC" }, estEnVigueur: false },
 ];
+
+const CLIENTELES: Clientele[] = [
+  { id: "c-ped", code: "PED", libelles: { "fr-CA": "Pédiatrie", "en-CA": "Pediatrics" }, estEnVigueur: true },
+  { id: "c-neo", code: "NEO", libelles: { "fr-CA": "Néonatologie" }, estEnVigueur: false },
+];
+
+/** Hull ouvert, son unité de pédiatrie et les clientèles du catalogue désigné (ST-36 b). */
+async function organisationAvecUnite(): Promise<OrganisationMemoire> {
+  const organisation = new OrganisationMemoire([HGAT]);
+  organisation.clienteles = [...CLIENTELES];
+  await organisation.creerUnite("i-hgat", { code: "PED", nom: "Pédiatrie 2e" });
+  return organisation;
+}
 
 function modale(): HTMLElement {
   return screen.getByRole("dialog");
@@ -288,7 +301,7 @@ describe("PageInstallations", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const organisation = new OrganisationMemoire();
-    organisation.parametres = { catalogueTypesInstallationId: null,
+    organisation.parametres = { catalogueTypesInstallationId: null, catalogueClientelesId: null,
       catalogues: [{ id: "k-natures", code: "natures-de-site", libelles: { "fr-CA": "Natures de site" } }] };
     const { container } = rendreRoute(CHEMIN, { organisation });
     await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
@@ -309,7 +322,7 @@ describe("PageInstallations", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const organisation = new OrganisationMemoire();
-    organisation.parametres = { catalogueTypesInstallationId: "k-natures",
+    organisation.parametres = { catalogueTypesInstallationId: "k-natures", catalogueClientelesId: null,
       catalogues: [{ id: "k-natures", code: "natures-de-site", libelles: { "fr-CA": "Natures de site" } }] };
     rendreRoute(CHEMIN, { organisation });
 
@@ -334,11 +347,125 @@ describe("PageInstallations", () => {
     expect(await within(modale()).findByRole("alert")).toHaveTextContent("Vous n'avez pas la permission pour cette action.");
   });
 
+  it("désigne le catalogue des clientèles des unités", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = new OrganisationMemoire();
+    organisation.parametres = { catalogueTypesInstallationId: null, catalogueClientelesId: null,
+      catalogues: [{ id: "k-clienteles", code: "clienteles", libelles: { "fr-CA": "Clientèles" } }] };
+    const { container } = rendreRoute(CHEMIN, { organisation });
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+    await utilisateur.selectOptions(await within(modale()).findByLabelText("Catalogue des clientèles des unités"), "clienteles — Clientèles");
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le catalogue des clientèles" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(organisation.parametres.catalogueClientelesId).toBe("k-clienteles");
+    expect(organisation.parametres.catalogueTypesInstallationId).toBeNull();
+  });
+
+  it("explique un catalogue des clientèles refusé par le serveur", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = new OrganisationMemoire();
+    organisation.parametres = { catalogueTypesInstallationId: null, catalogueClientelesId: "k-disparu", catalogues: [] };
+    rendreRoute(CHEMIN, { organisation });
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+    await within(modale()).findByLabelText("Catalogue des clientèles des unités");
+    organisation.designerCatalogueClienteles = () => Promise.reject(new ErreurApi(400, "commun.validation.invalide",
+      [{ champ: "catalogueClientelesId", code: "organisation.parametres.catalogue-inconnu" }]));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le catalogue des clientèles" }));
+
+    // Assert
+    expect(await within(modale()).findByLabelText("Catalogue des clientèles des unités")).toHaveAccessibleDescription(
+      "Choisissez un catalogue de votre organisation.");
+  });
+
+  it("attribue une clientèle en vigueur à une unité", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = await organisationAvecUnite();
+    const { container } = rendreRoute(CHEMIN, { organisation });
+    await utilisateur.click(await screen.findByRole("button", { name: "Unités de HGAT" }));
+    const clientele = await within(modale()).findByLabelText("Clientèle de l'unité PED");
+    expect(within(clientele).getAllByRole("option").map((option) => option.textContent)).toEqual(["Aucune clientèle", "PED — Pédiatrie"]);
+    await utilisateur.selectOptions(clientele, "PED — Pédiatrie");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la clientèle de l'unité PED" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("status")).toHaveTextContent("Clientèle enregistrée.");
+    expect((await organisation.listerUnites("i-hgat"))[0]?.clienteleId).toBe("c-ped");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("garde proposée la clientèle retirée d'une unité et permet de la retirer", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = await organisationAvecUnite();
+    organisation.clienteles = [...CLIENTELES, { id: "c-neo-2", code: "NEO2", libelles: {}, estEnVigueur: true }];
+    await organisation.attribuerClientele("i-hgat", "id-1", "c-neo-2");
+    organisation.clienteles = CLIENTELES.map((clientele) => ({ ...clientele }))
+      .concat({ id: "c-neo-2", code: "NEO2", libelles: {}, estEnVigueur: false });
+    rendreRoute(CHEMIN, { organisation });
+    await utilisateur.click(await screen.findByRole("button", { name: "Unités de HGAT" }));
+    const clientele = await within(modale()).findByLabelText("Clientèle de l'unité PED");
+    expect(clientele).toHaveValue("c-neo-2");
+    await utilisateur.selectOptions(clientele, "Aucune clientèle");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la clientèle de l'unité PED" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("status")).toHaveTextContent("Clientèle enregistrée.");
+    expect((await organisation.listerUnites("i-hgat"))[0]?.clienteleId).toBeNull();
+  });
+
+  it("explique une clientèle refusée par le serveur", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = await organisationAvecUnite();
+    organisation.attribuerClientele = () => Promise.reject(new ErreurApi(400, "commun.validation.invalide",
+      [{ champ: "clienteleId", code: "organisation.unite.clientele-inconnue" }]));
+    const { container } = rendreRoute(CHEMIN, { organisation });
+    await utilisateur.click(await screen.findByRole("button", { name: "Unités de HGAT" }));
+    await within(modale()).findByLabelText("Clientèle de l'unité PED");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la clientèle de l'unité PED" }));
+
+    // Assert
+    expect(await within(modale()).findByLabelText("Clientèle de l'unité PED")).toHaveAccessibleDescription(
+      "Choisissez une clientèle en vigueur du catalogue désigné.");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("ne propose aucune clientèle sans catalogue désigné", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = await organisationAvecUnite();
+    organisation.clienteles = [];
+    rendreRoute(CHEMIN, { organisation });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Unités de HGAT" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("list", { name: "Unités de l'installation" })).toHaveTextContent("PED — Pédiatrie 2e");
+    expect(within(modale()).queryByLabelText("Clientèle de l'unité PED")).not.toBeInTheDocument();
+  });
+
   it("explique un catalogue refusé par le serveur", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const organisation = new OrganisationMemoire();
-    organisation.parametres = { catalogueTypesInstallationId: null,
+    organisation.parametres = { catalogueTypesInstallationId: null, catalogueClientelesId: null,
       catalogues: [{ id: "k-natures", code: "natures-de-site", libelles: { "fr-CA": "Natures de site" } }] };
     organisation.designerCatalogueTypes = () => Promise.reject(new ErreurApi(400, "commun.validation.invalide",
       [{ champ: "catalogueTypesInstallationId", code: "organisation.parametres.catalogue-inconnu" }]));

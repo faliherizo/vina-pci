@@ -75,3 +75,13 @@ CREATE POLICY isolation_locataire ON organisation.parametre_organisation
     WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
 GRANT SELECT, INSERT, UPDATE ON organisation.parametre_organisation TO ${role_application};
 --rollback DROP TABLE organisation.parametre_organisation;
+
+--changeset pci:organisation:006-clientele-unite
+-- ST-36 b (C-68, Q-76) : clientèle d'une unité (pédiatrie, néonatologie…) = valeur du catalogue que le tenant DÉSIGNE dans ses
+-- paramètres, comme le type d'installation (ADR 0005). Références logiques, sans clé étrangère vers le module referentiel.
+ALTER TABLE organisation.parametre_organisation ADD catalogue_clienteles_id UUID;
+ALTER TABLE organisation.unite ADD clientele_id UUID;
+GRANT UPDATE ON organisation.unite TO ${role_application};
+--rollback REVOKE UPDATE ON organisation.unite FROM ${role_application};
+--rollback ALTER TABLE organisation.unite DROP COLUMN clientele_id;
+--rollback ALTER TABLE organisation.parametre_organisation DROP COLUMN catalogue_clienteles_id;

@@ -17,6 +17,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasResultatVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourJourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
@@ -140,6 +141,25 @@ class StatistiquesCasAdaptateurTest extends IntegrationPostgres {
 
         // Assert
         assertThat(parSejour).containsExactly(new CompteSejourVue(Optional.empty(), 2), new CompteSejourVue(Optional.of(sejour), 2));
+    }
+
+    @Test
+    void doitCompterLesCasParSejourEtParJourDeDebut() {
+        // Arrange
+        UUID sejour = UUID.randomUUID();
+        rattacher(LocalDate.parse("2026-03-02"), sejour);
+        rattacher(LocalDate.parse("2026-03-02"), sejour);
+        rattacher(LocalDate.parse("2026-03-03"), sejour);
+
+        // Act
+        List<CompteSejourJourVue> lignes = statistiques.parSejourEtJour(locataire,
+                filtre(Optional.of(Set.of(SurveillanceFabrique.HULL.valeur()))), Set.of());
+
+        // Assert
+        assertThat(lignes).containsExactlyInAnyOrder(new CompteSejourJourVue(Optional.of(sejour), LocalDate.parse("2026-03-02"), 2),
+                new CompteSejourJourVue(Optional.of(sejour), LocalDate.parse("2026-03-03"), 1),
+                new CompteSejourJourVue(Optional.empty(), LocalDate.parse("2026-03-01"), 1),
+                new CompteSejourJourVue(Optional.empty(), LocalDate.parse("2026-03-31"), 1));
     }
 
     @Test

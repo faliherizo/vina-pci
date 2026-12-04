@@ -20,4 +20,11 @@ public interface InstallationLecture {
 
     @ReferentielBorne
     List<UniteVue> unites(LocataireId locataire, InstallationId installation);
+
+    /**
+     * Unités d'une installation publiée (ST-36 b), pour les modules qui ne connaissent pas `InstallationId` ; méthode abstraite et non
+     * par défaut, pour que l'appel traverse la transaction de l'adaptateur (portée du tenant).
+     */
+    @ReferentielBorne
+    List<UniteVue> unites(LocataireId locataire, InstallationVue installation);
 }

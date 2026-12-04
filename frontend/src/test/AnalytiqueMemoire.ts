@@ -58,6 +58,8 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
   calendrierIndisponible = false;
   readonly strategies: string[] = [];
   readonly ventilations: DemandeVentilation[] = [];
+  /** Âges de début des tranches du tenant (ST-36 b). */
+  tranchesAge: number[] = [];
   private compteur = 0;
 
   constructor(public parametres: ParametresAnalytique = PARAMETRES_ANALYTIQUE_VIDES) {}
@@ -163,5 +165,19 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
     if (debut === "") return refus("debut", "analytique.exercice.debut-requis");
     this.strategies.push(strategie);
     return Promise.resolve([...this.proposition]);
+  }
+
+  lireTranchesAge(): Promise<readonly number[]> {
+    return Promise.resolve([...this.tranchesAge]);
+  }
+
+  /** Mêmes refus que l'API : 1 à 12 âges de 0 à 150, strictement croissants. */
+  definirTranchesAge(bornes: readonly number[]): Promise<void> {
+    const croissantes = bornes.every((borne, rang) => rang === 0 || borne > (bornes[rang - 1] ?? 0));
+    if (bornes.length === 0 || bornes.length > 12 || !croissantes || bornes.some((borne) => borne > 150)) {
+      return refus("bornes", "analytique.tranches-age.bornes-invalides");
+    }
+    this.tranchesAge = [...bornes];
+    return Promise.resolve();
   }
 }

@@ -25,9 +25,10 @@ public class ReglesAccesOrganisation implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, INSTALLATIONS, INSTALLATIONS + "/types", INSTALLATIONS + "/parametres",
+        autorisations.requestMatchers(HttpMethod.GET, INSTALLATIONS, INSTALLATIONS + "/types", INSTALLATIONS + "/clienteles", INSTALLATIONS + "/parametres",
                         INSTALLATIONS + "/*/unites").hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, INSTALLATIONS, INSTALLATIONS + "/parametres", INSTALLATIONS + "/*/unites",
-                        INSTALLATIONS + "/*/fermeture").hasAuthority(ADMINISTRER);
+                .requestMatchers(HttpMethod.POST, INSTALLATIONS, INSTALLATIONS + "/parametres", INSTALLATIONS + "/parametres/clienteles",
+                        INSTALLATIONS + "/*/unites", INSTALLATIONS + "/*/fermeture").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.PUT, INSTALLATIONS + "/*/unites/*/clientele").hasAuthority(ADMINISTRER);
     }
 }

@@ -532,7 +532,11 @@
       "surveillance.jeu-reference.absent": "Aucun jeu de définitions de référence n'est livré avec cette installation.",
       "analytique.comparaison.mode-inconnu": "Choisissez « année précédente » ou « plusieurs installations ».",
       "analytique.comparaison.installation-unique": "Choisissez au plus une installation pour comparer à l'année précédente.",
-      "analytique.comparaison.installations-nombre": "Choisissez de 2 à 6 installations à comparer."
+      "analytique.comparaison.installations-nombre": "Choisissez de 2 à 6 installations à comparer.",
+      "analytique.ventilation.tranches-age-non-definies": "Définissez d'abord les tranches d'âge de votre organisation (page Indicateurs, bouton « Tranches d'âge »).",
+      "analytique.tranches-age.bornes-invalides": "Saisissez de 1 à 12 âges de début, de 0 à 150 ans, en ordre croissant et sans doublon.",
+      "organisation.unite.clientele-inconnue": "Choisissez une clientèle en vigueur du catalogue désigné.",
+      "organisation.unite.introuvable": "Cette unité n'existe pas ou n'est plus accessible."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -789,7 +793,12 @@
       "liste": "Unités de l'installation",
       "aucune": "Aucune unité n'est rattachée à cette installation.",
       "ajouter": "Ajouter l'unité",
-      "fermee": "Cette installation est fermée : aucune unité ne peut y être ajoutée."
+      "fermee": "Cette installation est fermée : aucune unité ne peut y être ajoutée.",
+      "clienteleDe": "Clientèle de l'unité {{code}}",
+      "sansClientele": "Aucune clientèle",
+      "attribuer": "Enregistrer",
+      "attribuerDe": "Enregistrer la clientèle de l'unité {{code}}",
+      "clienteleEnregistree": "Clientèle enregistrée."
     },
     "type": {
       "aucun": "Aucun type"
@@ -797,10 +806,13 @@
     "parametres": {
       "ouvrir": "Paramètres",
       "titre": "Paramètres de la structure",
-      "explication": "Choisissez lequel de vos catalogues fournit les types d'installation. Sans catalogue désigné, les installations n'ont pas de type.",
+      "explication": "Choisissez lesquels de vos catalogues fournissent les types d'installation et les clientèles des unités. Sans catalogue désigné, les installations n'ont pas de type et les unités, pas de clientèle.",
       "catalogue": "Catalogue des types d'installation",
       "aucun": "Aucun (installations sans type)",
-      "enregistrer": "Enregistrer les paramètres"
+      "enregistrer": "Enregistrer les paramètres",
+      "catalogueClienteles": "Catalogue des clientèles des unités",
+      "aucuneClientele": "Aucun (unités sans clientèle)",
+      "enregistrerClienteles": "Enregistrer le catalogue des clientèles"
     }
   },
   "identite": {
@@ -1774,7 +1786,10 @@
         "CHIRURGIEN": "Chirurgien",
         "TYPE_CHIRURGIE": "Type de chirurgie",
         "PATHOGENE": "Pathogène",
-        "MISSION": "Mission de l'installation"
+        "MISSION": "Mission de l'installation",
+        "UNITE": "Unité de soins",
+        "CLIENTELE": "Clientèle",
+        "TRANCHE_AGE": "Tranche d'âge"
       },
       "periode": "Période {{numero}} (du {{debut}} au {{fin}})",
       "medecin": "{{nom}} ({{code}})",
@@ -1791,7 +1806,9 @@
       "celluleNonCalculable": "Non calculable ({{numerateur}} cas)",
       "absente": "Aucune donnée",
       "tauxGlobal": "Taux global",
-      "installationOuPortee": "Aucune — toute ma portée (axe Mission seulement)"
+      "installationOuPortee": "Aucune — toute ma portée (axe Mission seulement)",
+      "tranche": "{{debut}} à {{fin}} ans",
+      "trancheOuverte": "{{debut}} ans et plus"
     },
     "calendrier": {
       "titre": "Calendrier financier",
@@ -1819,6 +1836,15 @@
       "ajouterPeriode": "Ajouter une période",
       "retirerPeriode": "Retirer la dernière période",
       "enregistrer": "Enregistrer l'exercice"
+    },
+    "tranchesAge": {
+      "ouvrir": "Tranches d'âge",
+      "titre": "Tranches d'âge de votre organisation",
+      "explication": "Les tranches d'âge servent à ventiler les taux par âge à l'admission. Saisissez l'âge de début de chaque tranche : chaque tranche se termine la veille de la suivante, la dernière est ouverte. Un âge sous la première tranche n'est pas attribué.",
+      "bornes": "Âges de début des tranches",
+      "aide": "De 1 à 12 âges en années, de 0 à 150, en ordre croissant, séparés par des virgules (par exemple : 0, 18, 65).",
+      "saisieInvalide": "Saisissez seulement des nombres entiers d'années, séparés par des virgules.",
+      "enregistrer": "Enregistrer les tranches d'âge"
     }
   },
   "audit": {

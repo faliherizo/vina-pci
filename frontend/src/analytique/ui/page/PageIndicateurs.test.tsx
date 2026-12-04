@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { memoire } from "../../../test/AnalytiqueDonnees";
 import { rendreRoute } from "../../../test/rendu";
@@ -111,5 +112,75 @@ describe("PageIndicateurs", () => {
 
     // Assert
     expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+
+  it("définit les tranches d'âge du tenant dans une modale (ST-36 b)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.tranchesAge = [0, 18];
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/indicateurs", { analytique });
+    await utilisateur.click(await screen.findByRole("button", { name: "Tranches d'âge" }, { timeout: 5000 }));
+    const champ = await within(screen.getByRole("dialog")).findByLabelText("Âges de début des tranches");
+    expect(champ).toHaveValue("0, 18");
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.clear(champ);
+    await utilisateur.type(champ, "0, 18, 65");
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer les tranches d'âge" }));
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Tranches d'âge" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(analytique.tranchesAge).toEqual([0, 18, 65]);
+  });
+
+  it("signale une saisie non numérique sans appeler le serveur", async () => {
+    // Arrange
+    const analytique = memoire();
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/indicateurs", { analytique });
+    await utilisateur.click(await screen.findByRole("button", { name: "Tranches d'âge" }, { timeout: 5000 }));
+    await utilisateur.type(await within(screen.getByRole("dialog")).findByLabelText("Âges de début des tranches"), "0, dix-huit");
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer les tranches d'âge" }));
+
+    // Assert
+    expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent(
+      "Saisissez seulement des nombres entiers d'années, séparés par des virgules.");
+    expect(analytique.tranchesAge).toEqual([]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("explique des tranches refusées par le serveur sur leur champ", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/indicateurs", { analytique: memoire() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Tranches d'âge" }, { timeout: 5000 }));
+    await utilisateur.type(await within(screen.getByRole("dialog")).findByLabelText("Âges de début des tranches"), "65, 18");
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer les tranches d'âge" }));
+
+    // Assert
+    expect(await within(screen.getByRole("dialog")).findByLabelText("Âges de début des tranches")).toHaveAccessibleDescription(
+      /Saisissez de 1 à 12 âges de début, de 0 à 150 ans, en ordre croissant et sans doublon\./u);
+  });
+
+  it("annonce l'échec de lecture des tranches d'âge", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lireTranchesAge = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/indicateurs", { analytique });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Tranches d'âge" }, { timeout: 5000 }));
+
+    // Assert
+    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent(
+      "Vous n'avez pas la permission pour cette action.");
   });
 });

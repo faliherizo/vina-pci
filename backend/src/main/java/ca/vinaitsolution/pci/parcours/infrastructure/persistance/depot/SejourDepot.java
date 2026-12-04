@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.parcours.infrastructure.persistance.depot;
 
 import ca.vinaitsolution.pci.parcours.application.vue.TypeAdmissionVue;
+import ca.vinaitsolution.pci.parcours.infrastructure.persistance.enregistrement.MouvementSejourEnregistrement;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.SejourJpa;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,4 +43,20 @@ public interface SejourDepot extends JpaRepository<SejourJpa, UUID> {
             + "s.clinique.typeAdmissionCode) FROM SejourJpa s WHERE s.locataireId = :locataire AND s.clinique.typeAdmissionSysteme IS NOT NULL "
             + "AND s.clinique.typeAdmissionCode IS NOT NULL ORDER BY s.clinique.typeAdmissionSysteme, s.clinique.typeAdmissionCode")
     List<TypeAdmissionVue> typesAdmission(@Param("locataire") UUID locataire, Limit limite);
+
+    /** Mouvements des séjours demandés (ST-36 b) : JPQL portable ; l'appelant découpe la liste (au plus 1 000 identifiants). */
+    @Query("SELECT new ca.vinaitsolution.pci.parcours.infrastructure.persistance.enregistrement.MouvementSejourEnregistrement(s.id, "
+            + "INDEX(m), m.uniteId, m.debut, m.nature, m.annuleLe) FROM SejourJpa s JOIN s.mouvements m WHERE s.locataireId = :locataire "
+            + "AND s.id IN :sejours")
+    List<MouvementSejourEnregistrement> mouvementsDesSejours(@Param("locataire") UUID locataire, @Param("sejours") Collection<UUID> sejours);
+
+    /**
+     * Mouvements des séjours de l'installation présents sur une période (ST-36 b) : admis avant {@code apres}, pas encore sortis ou
+     * sortis au plus tôt le lendemain du premier jour (mêmes séjours que {@link #patientsJours}) ; JPQL portable.
+     */
+    @Query("SELECT new ca.vinaitsolution.pci.parcours.infrastructure.persistance.enregistrement.MouvementSejourEnregistrement(s.id, "
+            + "INDEX(m), m.uniteId, m.debut, m.nature, m.annuleLe) FROM SejourJpa s JOIN s.mouvements m WHERE s.locataireId = :locataire "
+            + "AND s.installationId = :installation AND s.admisLe < :apres AND (s.sortiLe IS NULL OR s.sortiLe >= :lendemain)")
+    List<MouvementSejourEnregistrement> mouvementsPresents(@Param("locataire") UUID locataire, @Param("installation") UUID installation,
+                                                           @Param("apres") LocalDateTime apres, @Param("lendemain") LocalDateTime lendemain);
 }

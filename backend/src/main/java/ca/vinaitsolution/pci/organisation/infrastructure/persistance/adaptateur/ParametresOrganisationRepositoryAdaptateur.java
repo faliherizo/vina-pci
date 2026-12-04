@@ -32,8 +32,8 @@ public class ParametresOrganisationRepositoryAdaptateur implements ParametresOrg
         portee.appliquer(locataire);
         return jdbc.sql(OrganisationSql.PARAMETRES).param("locataire", locataire.valeur())
                 .query((ligne, rang) -> new ParametresOrganisation(locataire,
-                        Optional.ofNullable(ligne.getObject("catalogue_types_installation_id", UUID.class))
-                                .map(CatalogueTypesId::new)))
+                        Optional.ofNullable(ligne.getObject("catalogue_types_installation_id", UUID.class)).map(CatalogueTypesId::new),
+                        Optional.ofNullable(ligne.getObject("catalogue_clienteles_id", UUID.class)).map(CatalogueTypesId::new)))
                 .optional().orElseGet(() -> ParametresOrganisation.initiaux(locataire));
     }
 
@@ -43,6 +43,7 @@ public class ParametresOrganisationRepositoryAdaptateur implements ParametresOrg
         portee.appliquer(parametres.locataire());
         jdbc.sql(OrganisationSql.ENREGISTREMENT_PARAMETRES).param("locataire", parametres.locataire().valeur())
                 .param("catalogue", parametres.catalogueTypes().map(CatalogueTypesId::valeur).orElse(null), Types.OTHER)
+                .param("clienteles", parametres.catalogueClienteles().map(CatalogueTypesId::valeur).orElse(null), Types.OTHER)
                 .update();
     }
 }

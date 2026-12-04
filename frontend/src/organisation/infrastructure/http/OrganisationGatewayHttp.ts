@@ -1,14 +1,16 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { OrganisationGateway } from "../../application/port/OrganisationGateway";
 import type {
-  Installation, NouvelleInstallation, NouvelleStructure, ParametresOrganisation, TypeInstallation, Unite,
+  Clientele, Installation, NouvelleInstallation, NouvelleStructure, ParametresOrganisation, TypeInstallation, Unite,
 } from "../../domaine/modele/Installation";
 import type { IdentifiantCreeDto } from "../dto/IdentifiantCreeDto";
 import type { InstallationDto } from "../dto/InstallationDto";
 import type { ParametresOrganisationDto } from "../dto/ParametresOrganisationDto";
 import type { TypeInstallationDto } from "../dto/TypeInstallationDto";
 import type { UniteDto } from "../dto/UniteDto";
-import { versDemandeInstallation, versInstallation, versParametres, versTypeInstallation } from "../mappeur/mappeurOrganisation";
+import {
+  versDemandeInstallation, versInstallation, versParametres, versTypeInstallation, versUnite,
+} from "../mappeur/mappeurOrganisation";
 
 const INSTALLATIONS = "/api/v1/installations";
 
@@ -42,12 +44,26 @@ export class OrganisationGatewayHttp implements OrganisationGateway {
     await this.http.envoyer<unknown>(`${INSTALLATIONS}/${encodeURIComponent(installation)}/fermeture`, { date });
   }
 
-  listerUnites(installation: string): Promise<readonly Unite[]> {
-    return this.http.lire<readonly UniteDto[]>(`${INSTALLATIONS}/${encodeURIComponent(installation)}/unites`);
+  async listerUnites(installation: string): Promise<readonly Unite[]> {
+    return (await this.http.lire<readonly UniteDto[]>(`${INSTALLATIONS}/${encodeURIComponent(installation)}/unites`)).map(versUnite);
   }
 
   async creerUnite(installation: string, nouvelle: NouvelleStructure): Promise<string> {
     const chemin = `${INSTALLATIONS}/${encodeURIComponent(installation)}/unites`;
     return (await this.http.envoyer<IdentifiantCreeDto>(chemin, nouvelle)).id;
+  }
+
+  async listerClienteles(): Promise<readonly Clientele[]> {
+    return (await this.http.lire<readonly TypeInstallationDto[]>(`${INSTALLATIONS}/clienteles`)).map(versTypeInstallation);
+  }
+
+  async designerCatalogueClienteles(catalogue: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${INSTALLATIONS}/parametres/clienteles`,
+      { catalogueClientelesId: catalogue === "" ? null : catalogue });
+  }
+
+  async attribuerClientele(installation: string, unite: string, clientele: string): Promise<void> {
+    const chemin = `${INSTALLATIONS}/${encodeURIComponent(installation)}/unites/${encodeURIComponent(unite)}/clientele`;
+    await this.http.remplacer<unknown>(chemin, { clienteleId: clientele === "" ? null : clientele });
   }
 }

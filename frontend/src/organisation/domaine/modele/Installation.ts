@@ -19,9 +19,13 @@ export interface CatalogueDisponible {
   readonly libelles: Libelles;
 }
 
-/** Catalogue désigné par le tenant pour typer ses installations (`null` : aucun) et catalogues proposés au choix. */
+/**
+ * Catalogues désignés par le tenant pour typer ses installations et pour la clientèle de ses unités (ST-36 b) (`null` : aucun), et
+ * catalogues proposés au choix.
+ */
 export interface ParametresOrganisation {
   readonly catalogueTypesInstallationId: string | null;
+  readonly catalogueClientelesId: string | null;
   readonly catalogues: readonly CatalogueDisponible[];
 }
 
@@ -33,13 +37,17 @@ export interface TypeInstallation {
   readonly estEnVigueur: boolean;
 }
 
-/** Unité de soins rattachée à une installation. */
+/** Unité de soins rattachée à une installation ; sa clientèle (ST-36 b) est une valeur du catalogue désigné, ou aucune. */
 export interface Unite {
   readonly id: string;
   readonly installationId: string;
   readonly code: string;
   readonly nom: string;
+  readonly clienteleId: string | null;
 }
+
+/** Clientèle : valeur du catalogue des clientèles désigné par le tenant (ST-36 b) ; seules celles en vigueur s'attribuent. */
+export type Clientele = TypeInstallation;
 
 /** Saisie commune à une installation et à une unité. */
 export interface NouvelleStructure {

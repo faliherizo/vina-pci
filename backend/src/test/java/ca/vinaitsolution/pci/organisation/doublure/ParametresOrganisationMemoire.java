@@ -16,12 +16,12 @@ public final class ParametresOrganisationMemoire implements ParametresOrganisati
     public ParametresOrganisation charger(LocataireId locataire) {
         ParametresOrganisation trouves = parametres.get(locataire);
         return trouves == null ? ParametresOrganisation.initiaux(locataire)
-                : new ParametresOrganisation(locataire, trouves.catalogueTypes());
+                : new ParametresOrganisation(locataire, trouves.catalogueTypes(), trouves.catalogueClienteles());
     }
 
     @Override
     public void enregistrer(ParametresOrganisation enregistres) {
         parametres.put(enregistres.locataire(),
-                new ParametresOrganisation(enregistres.locataire(), enregistres.catalogueTypes()));
+                new ParametresOrganisation(enregistres.locataire(), enregistres.catalogueTypes(), enregistres.catalogueClienteles()));
     }
 }

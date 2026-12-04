@@ -21,6 +21,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,7 +30,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * ST-08 de bout en bout sur PostgreSQL réel : taux pour 1 000 patients-jours (CA-1) et sa révision (CA-5), courbe (CA-4), export
  * dé-identifié par défaut (CA-2), export nominatif motivé et consigné (CA-3), portée et autre tenant (CA-T), permissions ; ST-16 b :
  * cas rattachés au séjour en cours, taux ventilés par médecin (CA-5, CA-6) et par période financière (CA-7, CA-8) ; ST-27 : ventilation
- * croisée avec les périodes de l'exercice (CA-1, CA-2, CA-4).
+ * croisée avec les périodes de l'exercice (CA-1, CA-2, CA-4) ; ST-36 b : ventilation par unité de soins, par clientèle et par tranche
+ * d'âge du tenant.
  */
 class AnalytiqueControllerTest extends IntegrationPostgres {
 
@@ -38,6 +40,7 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
     private static final String EXPORT_CAS = "/api/v1/analytique/exports/cas";
     private static final String EXERCICES = "/api/v1/analytique/exercices";
     private static final String MARS = "&debut=2026-03-01&fin=2026-03-31";
+    private static final String TRANCHES_AGE = "/api/v1/analytique/tranches-age";
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "integration.lire", "integration.administrer",
             "referentiel.lire", "referentiel.administrer", "organisation.lire", "organisation.administrer", "patient.lire",
@@ -277,6 +280,118 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitVentilerParUniteDeSoinsOccupeeAuJourDuCas() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+
+        // Act
+        ResultActions reponse = lire(analyste, ventilation(indicateur, "UNITE"));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.axe").value("UNITE")).andExpect(jsonPath("$.nonAttribues").value(0))
+                .andExpect(jsonPath("$.lignes", hasSize(1))).andExpect(jsonPath("$.lignes[0].cle").value(unite()))
+                .andExpect(jsonPath("$.lignes[0].code").value("URG")).andExpect(jsonPath("$.lignes[0].nom").value("Urgence"))
+                .andExpect(jsonPath("$.lignes[0].numerateur").value(2)).andExpect(jsonPath("$.lignes[0].denominateur").value(22))
+                .andExpect(jsonPath("$.lignes[0].valeur").value(90.91));
+    }
+
+    @Test
+    void doitVentilerParClienteleAttribueeALUnite() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+        String clienteles = catalogue("clientele");
+        String pediatrie = valeur(clienteles, "PED");
+        envoyer(administrateur, "/api/v1/installations/parametres/clienteles", "{\"catalogueClientelesId\": \"" + clienteles + "\"}")
+                .andExpect(status().isNoContent());
+        mvc.perform(put("/api/v1/installations/" + installation + "/unites/" + unite() + "/clientele")
+                .header(HttpHeaders.AUTHORIZATION, administrateur).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"clienteleId\": \"" + pediatrie + "\"}")).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = lire(analyste, ventilation(indicateur, "CLIENTELE"));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.axe").value("CLIENTELE")).andExpect(jsonPath("$.nonAttribues").value(0))
+                .andExpect(jsonPath("$.lignes", hasSize(1))).andExpect(jsonPath("$.lignes[0].cle").value(pediatrie))
+                .andExpect(jsonPath("$.lignes[0].code").value("PED")).andExpect(jsonPath("$.lignes[0].numerateur").value(2))
+                .andExpect(jsonPath("$.lignes[0].denominateur").value(22));
+    }
+
+    @Test
+    void doitLaisserNonAttribuesLesCasDUneUniteSansClientele() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+
+        // Act
+        ResultActions reponse = lire(analyste, ventilation(indicateur, "CLIENTELE"));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.lignes", hasSize(0))).andExpect(jsonPath("$.nonAttribues").value(2))
+                .andExpect(jsonPath("$.global.denominateur").value(22));
+    }
+
+    @Test
+    void doitVentilerParTrancheAgeDefinieParLeTenant() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+        proprietaire().sql("UPDATE parcours.sejour SET age_admission = 70 WHERE locataire_id = ?").param(locataire).update();
+        envoyer(administrateur, TRANCHES_AGE, "{\"bornes\": [0, 18, 65]}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = lire(analyste, ventilation(indicateur, "TRANCHE_AGE"));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.axe").value("TRANCHE_AGE")).andExpect(jsonPath("$.nonAttribues").value(0))
+                .andExpect(jsonPath("$.lignes", hasSize(1))).andExpect(jsonPath("$.lignes[0].code").value("65+"))
+                .andExpect(jsonPath("$.lignes[0].cle").value("065")).andExpect(jsonPath("$.lignes[0].numerateur").value(2))
+                .andExpect(jsonPath("$.lignes[0].denominateur").value(22));
+    }
+
+    @Test
+    void doitRefuserLaVentilationParTrancheAgeAvantLaDefinitionDesTranches() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
+
+        // Act
+        ResultActions reponse = lire(analyste, ventilation(indicateur, "TRANCHE_AGE"));
+
+        // Assert
+        reponse.andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("analytique.ventilation.tranches-age-non-definies"));
+    }
+
+    @Test
+    void doitRelireLesTranchesAgeDefinies() throws Exception {
+        // Arrange
+        envoyer(administrateur, TRANCHES_AGE, "{\"bornes\": [0, 18, 65]}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = lire(analyste, TRANCHES_AGE);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.bornes", hasSize(3))).andExpect(jsonPath("$.bornes[2]").value(65));
+    }
+
+    @Test
+    void doitRefuserDesBornesInvalides() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(administrateur, TRANCHES_AGE, "{\"bornes\": [18, 18]}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("bornes"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("analytique.tranches-age.bornes-invalides"));
+    }
+
+    @Test
+    void doitReserverLaDefinitionDesTranchesAgeAuxAdministrateurs() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(analyste, TRANCHES_AGE, "{\"bornes\": [0, 18, 65]}");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
     void doitReserverLAxeMedecinASaPermission() throws Exception {
         // Arrange
         String indicateur = creer("sarm-1000", "[\"" + confirme + "\"]", 1000);
@@ -288,7 +403,8 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isForbidden());
         lire(analyste, ventilation(indicateur, "SPECIALITE")).andExpect(status().isOk()).andExpect(jsonPath("$.lignes", hasSize(0)))
                 .andExpect(jsonPath("$.nonAttribues").value(2));
-        lire(analyste, ventilation(indicateur, "UNITE")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("axe"));
+        lire(analyste, ventilation(indicateur, "TYPE_SOINS")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("axe"));
     }
 
     @Test
@@ -358,6 +474,11 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.erreurs[0].champ").value("periodes[1].debut"));
         envoyer(analyste, EXERCICES, exercice("2026-03-16")).andExpect(status().isForbidden());
         lire(analyste, EXERCICES + "/generation?strategie=MENSUELLE&debut=2026-04-01").andExpect(status().isForbidden());
+    }
+
+    private String unite() {
+        return proprietaire().sql("SELECT id::text FROM organisation.unite WHERE locataire_id = ?").param(locataire).query(String.class)
+                .single();
     }
 
     private String creer(String code, String etats, int multiplicateur) throws Exception {

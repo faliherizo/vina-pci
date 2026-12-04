@@ -13,7 +13,11 @@ function gateway() {
       ? { catalogues: [{ id: "k", code: "natures", libelles: { "fr-CA": "Natures" } }] } : undefined),
     "/api/v1/installations/types": () => [{ id: "t", code: "CH", libelles: { "fr-CA": "Centre hospitalier" }, estEnVigueur: true }],
     "/api/v1/installations/i%2F1/fermeture": () => undefined,
-    "/api/v1/installations/i%2F1/unites": (corps?: unknown) => (corps === undefined ? [UNITE] : { id: "u-2" }),
+    "/api/v1/installations/i%2F1/unites": (corps?: unknown) => (corps === undefined ? [UNITE, { ...UNITE, id: "u-p", clienteleId: "c" }]
+      : { id: "u-2" }),
+    "/api/v1/installations/clienteles": () => [{ id: "c", code: "PED", libelles: { "fr-CA": "Pédiatrie" }, estEnVigueur: true }],
+    "/api/v1/installations/parametres/clienteles": () => undefined,
+    "PUT /api/v1/installations/i%2F1/unites/u%2F2/clientele": () => undefined,
   });
   return { http, organisation: new OrganisationGatewayHttp(http) };
 }
@@ -62,7 +66,8 @@ describe("OrganisationGatewayHttp", () => {
     const parametres = await organisation.lireParametres();
 
     // Assert
-    expect(parametres).toEqual({ catalogueTypesInstallationId: null, catalogues: [{ id: "k", code: "natures", libelles: { "fr-CA": "Natures" } }] });
+    expect(parametres).toEqual({ catalogueTypesInstallationId: null, catalogueClientelesId: null,
+      catalogues: [{ id: "k", code: "natures", libelles: { "fr-CA": "Natures" } }] });
   });
 
   it("désigne un catalogue puis retire la désignation", async () => {
@@ -99,7 +104,7 @@ describe("OrganisationGatewayHttp", () => {
     const unites = await organisation.listerUnites("i/1");
 
     // Assert
-    expect(unites).toEqual([UNITE]);
+    expect(unites).toEqual([{ ...UNITE, clienteleId: null }, { ...UNITE, id: "u-p", clienteleId: "c" }]);
   });
 
   it("ajoute une unité et renvoie son identifiant", async () => {
@@ -111,5 +116,39 @@ describe("OrganisationGatewayHttp", () => {
 
     // Assert
     expect(id).toBe("u-2");
+  });
+
+  it("lit les clientèles du catalogue désigné (ST-36 b)", async () => {
+    // Arrange
+    const { organisation } = gateway();
+
+    // Act
+    const clienteles = await organisation.listerClienteles();
+
+    // Assert
+    expect(clienteles).toEqual([{ id: "c", code: "PED", libelles: { "fr-CA": "Pédiatrie" }, estEnVigueur: true }]);
+  });
+
+  it("désigne le catalogue des clientèles puis retire la désignation", async () => {
+    // Arrange
+    const { http, organisation } = gateway();
+
+    // Act
+    await Promise.all([organisation.designerCatalogueClienteles("k"), organisation.designerCatalogueClienteles("")]);
+
+    // Assert
+    expect(http.appels.map((appel) => appel.corps)).toEqual([{ catalogueClientelesId: "k" }, { catalogueClientelesId: null }]);
+  });
+
+  it("attribue puis retire la clientèle d'une unité par un remplacement, identifiants encodés", async () => {
+    // Arrange
+    const { http, organisation } = gateway();
+
+    // Act
+    await Promise.all([organisation.attribuerClientele("i/1", "u/2", "c"), organisation.attribuerClientele("i/1", "u/2", "")]);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: "PUT /api/v1/installations/i%2F1/unites/u%2F2/clientele", corps: { clienteleId: "c" } },
+      { chemin: "PUT /api/v1/installations/i%2F1/unites/u%2F2/clientele", corps: { clienteleId: null } }]);
   });
 });

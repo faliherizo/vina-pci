@@ -3,6 +3,9 @@ package ca.vinaitsolution.pci.organisation.infrastructure.persistance.mappeur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
+import ca.vinaitsolution.pci.organisation.domaine.entite.Unite;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.ClienteleId;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
 import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.CodeStructure;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.Description;
@@ -43,6 +46,13 @@ public final class OrganisationLigneMappeur {
 
     public static UniteVue unite(ResultSet ligne) throws SQLException {
         return new UniteVue(ligne.getObject("id", UUID.class), ligne.getObject("installation_id", UUID.class),
-                ligne.getString("code"), ligne.getString("nom"));
+                ligne.getString("code"), ligne.getString("nom"), Optional.ofNullable(ligne.getObject("clientele_id", UUID.class)));
+    }
+
+    /** Unité à modifier (ST-36 b : clientèle). */
+    public static Unite uniteEntite(LocataireId locataire, ResultSet ligne) throws SQLException {
+        return new Unite(new UniteId(ligne.getObject("id", UUID.class)), locataire, new InstallationId(ligne.getObject("installation_id",
+                UUID.class)), new Description(new CodeStructure(ligne.getString("code")), new NomStructure(ligne.getString("nom"))),
+                Optional.ofNullable(ligne.getObject("clientele_id", UUID.class)).map(ClienteleId::new));
     }
 }

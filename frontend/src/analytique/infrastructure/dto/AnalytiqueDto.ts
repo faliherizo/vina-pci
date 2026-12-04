@@ -101,3 +101,8 @@ export interface ExerciceDto {
   readonly nom: string;
   readonly periodes: readonly PeriodeFinanciereDto[];
 }
+
+/** Âges de début des tranches du tenant (ST-36 b). */
+export interface TranchesAgeDto {
+  readonly bornes: readonly number[];
+}

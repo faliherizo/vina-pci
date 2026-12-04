@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasResultatVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourJourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.FiltreStatistiquesVue;
 
@@ -96,6 +97,15 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
         return retenus(filtre).filter(ligne -> etatsRetenus.isEmpty() || ligne.etatId().filter(etatsRetenus::contains).isPresent())
                 .collect(Collectors.groupingBy(ligne -> Optional.ofNullable(sejoursDesCas.get(ligne.casId())), Collectors.counting()))
                 .entrySet().stream().map(entree -> new CompteSejourVue(entree.getKey(), entree.getValue())).toList();
+    }
+
+    @Override
+    public List<CompteSejourJourVue> parSejourEtJour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etatsRetenus) {
+        return retenus(filtre).filter(ligne -> etatsRetenus.isEmpty() || ligne.etatId().filter(etatsRetenus::contains).isPresent())
+                .collect(Collectors.groupingBy(ligne -> Map.entry(Optional.ofNullable(sejoursDesCas.get(ligne.casId())), ligne.debut()),
+                        Collectors.counting()))
+                .entrySet().stream().map(entree -> new CompteSejourJourVue(entree.getKey().getKey(), entree.getKey().getValue(),
+                        entree.getValue())).toList();
     }
 
     @Override

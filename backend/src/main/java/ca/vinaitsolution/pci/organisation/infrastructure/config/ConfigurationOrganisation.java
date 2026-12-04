@@ -12,11 +12,15 @@ import ca.vinaitsolution.pci.organisation.application.port.CataloguesReferentiel
 import ca.vinaitsolution.pci.organisation.application.port.TypesInstallation;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.LireParametresOrganisationGestionnaire;
 import ca.vinaitsolution.pci.organisation.domaine.port.ParametresOrganisationRepository;
+import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerClientelesGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerTypesInstallationGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerInstallationsGestionnaire;
 import ca.vinaitsolution.pci.organisation.application.requete.gestionnaire.ListerUnitesGestionnaire;
 import ca.vinaitsolution.pci.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.pci.organisation.domaine.port.UniteRepository;
+import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.AttribuerClienteleGestionnaire;
+import ca.vinaitsolution.pci.organisation.application.commande.gestionnaire.DesignerCatalogueClientelesGestionnaire;
+import ca.vinaitsolution.pci.organisation.application.port.Clienteles;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -33,6 +37,11 @@ public class ConfigurationOrganisation {
     @Bean
     ListerTypesInstallationGestionnaire listerTypesInstallationGestionnaire(TypesInstallation types) {
         return new ListerTypesInstallationGestionnaire(types);
+    }
+
+    @Bean
+    ListerClientelesGestionnaire listerClientelesGestionnaire(Clienteles clienteles) {
+        return new ListerClientelesGestionnaire(clienteles);
     }
 
     @Bean
@@ -69,5 +78,16 @@ public class ConfigurationOrganisation {
     ListerUnitesGestionnaire listerUnitesGestionnaire(InstallationLecture installations, Horloge horloge,
                                                       PorteeUtilisateur portee) {
         return new ListerUnitesGestionnaire(installations, horloge, portee);
+    }
+
+    @Bean
+    DesignerCatalogueClientelesGestionnaire designerCatalogueClientelesGestionnaire(ParametresOrganisationRepository parametres,
+                                                                                    CataloguesReferentiel catalogues) {
+        return new DesignerCatalogueClientelesGestionnaire(parametres, catalogues);
+    }
+
+    @Bean
+    AttribuerClienteleGestionnaire attribuerClienteleGestionnaire(UniteRepository unites, Clienteles clienteles, PorteeUtilisateur portee) {
+        return new AttribuerClienteleGestionnaire(unites, clienteles, portee);
     }
 }

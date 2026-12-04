@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasResultatVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteInstallationVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteJourVue;
+import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourJourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.CompteSejourVue;
 import ca.vinaitsolution.pci.surveillance.application.vue.FiltreStatistiquesVue;
 
@@ -33,6 +34,13 @@ public interface StatistiquesCas {
      * nombre de lignes égal au nombre de séjours distincts de la période, borné par l'appelant.
      */
     List<CompteSejourVue> parSejour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats);
+
+    /**
+     * Cas du filtre aux états retenus par séjour et par jour de début (ST-36 b : unité occupée au jour du cas) ; une ligne sans séjour
+     * regroupe les cas non rattachés de ce jour. Sans ordre garanti ; au plus un nombre de lignes égal au nombre de séjours distincts
+     * de la période multiplié par le nombre de jours, borné par l'appelant.
+     */
+    List<CompteSejourJourVue> parSejourEtJour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats);
 
     /**
      * Cas du filtre aux états retenus (vide : tous), par date de début, au plus {@code borne} (ST-21 : attribution des cas aux

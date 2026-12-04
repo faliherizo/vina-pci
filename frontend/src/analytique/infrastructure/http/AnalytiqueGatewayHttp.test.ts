@@ -19,6 +19,7 @@ function gateway() {
       granularite: "SEMAINE", points: [{ debut: "2026-03-01", cas: 1 }], ventilation: [] }),
     "/api/v1/analytique/exports/cas": () => "liste",
     "/api/v1/analytique/parametres": () => ({ programmes: [], etats: [], typesExposition: [] }),
+    "/api/v1/analytique/tranches-age": () => ({ bornes: [0, 18, 65] }),
     "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull", estActive: true }, { id: "x", code: "X", nom: "X", estActive: false }],
   });
   return { http, analytique: new AnalytiqueGatewayHttp(http) };
@@ -109,5 +110,19 @@ describe("AnalytiqueGatewayHttp", () => {
     // Assert
     expect(parametres.programmes).toEqual([]);
     expect(installations).toEqual([{ id: "i", code: "HULL", nom: "Hull" }]);
+  });
+
+  it("lit puis remplace les tranches d'âge du tenant (ST-36 b)", async () => {
+    // Arrange
+    const { http, analytique } = gateway();
+    const bornes = await analytique.lireTranchesAge();
+    http.appels.length = 0;
+
+    // Act
+    await analytique.definirTranchesAge([...bornes, 80]);
+
+    // Assert
+    expect(bornes).toEqual([0, 18, 65]);
+    expect(http.appels).toEqual([expect.objectContaining({ chemin: "/api/v1/analytique/tranches-age", corps: { bornes: [0, 18, 65, 80] } })]);
   });
 });

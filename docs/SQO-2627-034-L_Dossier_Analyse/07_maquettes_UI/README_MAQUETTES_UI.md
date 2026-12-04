@@ -559,6 +559,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-85 Jeu de définitions de référence : section de l'écran des définitions de surveillance (UI-37) ; révision du jeu, tableau paginé (code, libellé, programme, état, codes manquants), bouton « Importer N définitions » ; modale de confirmation | `svg/UI-85_jeu_de_definitions_de_reference.svg` | Réponse 38 (addenda 03), A.3.1, A.3.4, A.3.5 | `SectionJeuReference`, `ModaleImportJeuReference` |
 
+## Écran UI-86 — ventilation par unité, clientèle et tranche d'âge (ST-36 b, 4 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-86 (A) modale « Tranches d'âge de votre organisation » ouverte depuis Indicateurs : âges de début saisis, aide, erreur de champ ; (B) modale des unités : clientèle de chaque unité (valeurs en vigueur du catalogue désigné, option « Aucune clientèle »), confirmation ; paramètres de la structure : « Catalogue des clientèles des unités » ; (C) déclinaison de UI-42 : axes « Unité de soins », « Clientèle », « Tranche d'âge » et leurs tableaux, ligne « Non attribué » | `svg/UI-86_ventilation_age_unite_clientele.svg` | C-68 / C-69 / Q-76 (addenda 03), A.1.5, A.7.2 | `ModaleTranchesAge`, `PageIndicateurs`, `ModaleUnites`, `ModaleParametresOrganisation`, `TableauTauxVentiles` |
+
 ## Écran UI-87 — comparaison de courbes (ST-35, 4 décembre 2026)
 
 | Écran | Fichier | Exigence | Composants |

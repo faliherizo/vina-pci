@@ -1,4 +1,4 @@
-# ST-36 — Ventilations : mission de l'installation (tranche d'âge, unité, clientèle : ST-36 b)
+# ST-36 — Ventilations : mission de l'installation (tranche d'âge, unité, clientèle : [ST-36 b](02_story_et_analyse_b.md))
 
 | Épopée | Modules | Exigences |
 |---|---|---|
@@ -89,12 +89,12 @@ plutôt que des installations hétérogènes.
 - Client : `AxeVentilation` += `MISSION` ; champ installation du taux à option vide « Aucune — toute ma portée (axe Mission seulement) » ; `ResultatIndicateur` sans
   installation ; maquette **UI-83**.
 
-## ST-36 b — conception des axes reportés (à mener après la fusion de ST-34)
-- `parcours` : `AxeSejourVue` += `UNITE` (unité du mouvement, patients-jours par unité selon la convention intra-journalière de Q-68)
-  et `AGE` (âge à l'admission, ST-20) ; `VentilationSejours` inchangé dans sa forme, SQL portable (ADR 0039).
-- `organisation` : clientèle de l'unité = valeur d'un catalogue désigné (`organisation.clientele`), comme le type d'installation.
-- `analytique` : stratégies `UNITE`, `CLIENTELE` (regroupement des lignes `UNITE` par clientèle) et `TRANCHE_AGE` (regroupement des
-  lignes `AGE` par **bornes définies par le tenant**, paramètre analytique) ajoutées à la liste des stratégies autonomes.
+## ST-36 b — axes reportés (livrés)
+Fiche : [02_story_et_analyse_b.md](02_story_et_analyse_b.md). La conception esquissée ici a été précisée : l'unité d'un cas est celle
+qu'occupe son séjour **au jour de début du cas** (port publié `parcours.OccupationUnites`, et non une valeur `UNITE` de
+`VentilationSejours`) ; les patients-jours par unité suivent la convention de **ST-03 bis**, présence par présence (la mention de Q-68,
+qui porte sur un autre sujet, était erronée) ; la clientèle est une valeur du catalogue désigné par le tenant ; les tranches d'âge
+regroupent l'axe `AGE` par les bornes du tenant.
 
 ## Sécurité (OWASP API 2023)
 | Risque | Traitement |
@@ -110,12 +110,12 @@ plutôt que des installations hétérogènes.
 | Injection | Aucun SQL nouveau : lectures par les ports publiés et les agrégats existants. |
 
 ## Hors périmètre
-- Axes tranche d'âge, unité, clientèle (ST-36 b, ci-dessus) ; type de soins (non défini par Q-76).
+- Axes tranche d'âge, unité, clientèle (livrés par ST-36 b) ; type de soins (non défini par Q-76).
 - Export du taux ventilé (l'export reste celui du taux global d'une installation, ST-16 b').
 
 ## Statut
-**Partiellement réalisée** le 4 décembre 2026 sur `feature/st36-axes-ventilation` : axe **mission** livré ; axes tranche d'âge, unité
-et clientèle reportés à **ST-36 b** (module `parcours` réservé à ST-34 pendant cette story).
+**Réalisée** le 4 décembre 2026 sur `feature/st36-axes-ventilation` : axe **mission** livré ; axes tranche d'âge, unité et clientèle
+livrés par **ST-36 b** le même jour (`feature/st36b-axes-ventilation`, [fiche](02_story_et_analyse_b.md)).
 
 | Porte | Résultat |
 |---|---|

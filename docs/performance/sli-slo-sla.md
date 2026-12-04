@@ -78,6 +78,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/installations/types` | L2 | 300 ms | 1 util. : 17 ms ✔ · nominal : 58 ms ✔ (MT-04) |
 | `GET /api/v1/installations/parametres` | L2 | 300 ms | 1 util. : 26 ms ✔ · nominal : 76 ms ✔ (MT-04) |
 | `POST /api/v1/installations/parametres` | E1 | 500 ms | 1 util. : 24 ms ✔ · nominal : 81 ms ✔ (MT-04) |
+| `GET /api/v1/installations/clienteles` | L2 | 300 ms | à mesurer (ST-36 b, fin de semaine) — valeurs du catalogue désigné, au plus 200 |
+| `POST /api/v1/installations/parametres/clienteles` | E1 | 500 ms | à mesurer (ST-36 b, fin de semaine) |
+| `PUT /api/v1/installations/{id}/unites/{uniteId}/clientele` | E1 | 500 ms | à mesurer (ST-36 b, fin de semaine) — une lecture du catalogue désigné, une mise à jour |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ (MT-04) |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ (MT-04) |
 | `PUT /api/v1/referentiels/catalogues/{id}` | E1 | 500 ms | à mesurer (MT-04 bis, fin de semaine) — libellés d'un catalogue |
@@ -170,6 +173,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/analytique/courbe/comparaison` | T1 | 2 s | à mesurer (ST-35, fin de semaine) — agrégats SQL par jour : 2 lectures (année précédente) ou une par installation (au plus 6) |
 | `GET /api/v1/analytique/indicateurs/{id}/resultat/ventilation` | T1 | 2 s | à mesurer (ST-16 b, fin de semaine) — cas par séjour (SQL), attributs d'au plus 20 000 séjours, 14 calculs pour un exercice ; axe `MISSION` (ST-36) : un taux ST-08 par installation de la portée (au plus 199, sinon 422) |
 | `GET /api/v1/analytique/indicateurs/{id}/resultat/ventilation/periodes` | T1 | 5 s | à mesurer (ST-27, fin de semaine) — ventilation de l'axe sur l'exercice puis sur chaque période : au plus 14 ventilations (axe `MISSION` : jusqu'à 14 × 199 taux d'installation) |
+| `GET /api/v1/analytique/tranches-age` | L2 | 300 ms | à mesurer (ST-36 b, fin de semaine) — une ligne par tenant |
+| `POST /api/v1/analytique/tranches-age` | E1 | 500 ms | à mesurer (ST-36 b, fin de semaine) — au plus 12 bornes |
 | `GET /api/v1/analytique/exercices` | L2 | 300 ms | à mesurer (ST-16 b, fin de semaine) — au plus 100 exercices |
 | `POST /api/v1/analytique/exercices` | E1 | 500 ms | à mesurer (ST-16 b, fin de semaine) |
 | `GET /api/v1/analytique/exercices/generation` | L2 | 300 ms | à mesurer (ST-16 b, fin de semaine) — calcul pur, sans lecture |

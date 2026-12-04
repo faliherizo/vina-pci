@@ -272,6 +272,59 @@ describe("PageRapports — taux ventilés (ST-16 b)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("ventile par unité de soins, nommée par son nom et son code (ST-36 b)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lignes = [{ cle: "u-urg", code: "URG", nom: "Urgence", libelles: {}, periode: null, numerateur: 2, denominateur: 22,
+      valeur: 90.91 }];
+    analytique.nonAttribues = 1;
+    const { container } = rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("UNITE");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Taux par Unité de soins" });
+    expect(within(tableau).getByRole("rowheader", { name: "Urgence (URG)" })).toBeInTheDocument();
+    expect(analytique.ventilations.at(-1)).toMatchObject({ axe: "UNITE", installationId: "i-hull" });
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("ventile par clientèle avec le libellé du catalogue du tenant (ST-36 b)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lignes = [{ cle: "c-ped", code: "PED", nom: null, libelles: { "fr-CA": "Pédiatrie", "en-CA": "Pediatrics" }, periode: null,
+      numerateur: 2, denominateur: 28, valeur: 71.43 }];
+
+    rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("CLIENTELE");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Taux par Clientèle" });
+    expect(within(tableau).getByRole("rowheader", { name: "Pédiatrie" })).toBeInTheDocument();
+  });
+
+  it("ventile par tranche d'âge, libellée par ses bornes (ST-36 b)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lignes = [
+      { cle: "018", code: "18-64", nom: null, libelles: {}, periode: null, numerateur: 3, denominateur: 200, valeur: 15 },
+      { cle: "065", code: "65+", nom: null, libelles: {}, periode: null, numerateur: 1, denominateur: 400, valeur: 2.5 },
+      { cle: "999", code: "inattendu", nom: null, libelles: {}, periode: null, numerateur: 0, denominateur: 0, valeur: null }];
+    const { container } = rendreRoute("/analytique/rapports", { analytique });
+
+    // Act
+    await calculerVentile("TRANCHE_AGE");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Taux par Tranche d'âge" });
+    expect(within(tableau).getAllByRole("rowheader").map((entete) => entete.textContent)).toEqual(["18 à 64 ans", "65 ans et plus",
+      "inattendu"]);
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("ventile par pathogène avec le libellé de l'organisme (ST-24)", async () => {
     // Arrange
     const analytique = memoire();

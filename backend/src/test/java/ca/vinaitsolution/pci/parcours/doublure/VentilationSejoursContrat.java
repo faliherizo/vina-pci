@@ -16,6 +16,7 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.Mouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NumeroVisite;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ProfilAdmission;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.SejourId;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,16 @@ public interface VentilationSejoursContrat {
         sejours().ajouter(sejour);
         sejour.completerContexte(clinique);
         sejours().mettreAJour(sejour);
+        return sejour;
+    }
+
+    /** Séjour ajouté au dépôt, admis au moment donné à l'âge donné (vide : âge inconnu), sans contexte clinique (ST-36 b). */
+    default Sejour sejourAge(LocataireId locataire, String admission, Optional<Integer> age) {
+        Sejour sejour = Sejour.admettre(new SejourId(UUID.randomUUID()), locataire, new ContexteSejour(new PatientRef(UUID.randomUUID()),
+                HULL, new NumeroVisite(UUID.randomUUID().toString().substring(0, 30))),
+                new Mouvement(new UniteRef(UUID.randomUUID()), LocalDateTime.parse(admission), NatureMouvement.ADMISSION));
+        sejour.fixerProfil(new ProfilAdmission(Optional.empty(), age));
+        sejours().ajouter(sejour);
         return sejour;
     }
 
@@ -146,5 +157,37 @@ public interface VentilationSejoursContrat {
 
         // Assert
         assertThat(presences).containsExactly(new PresenceAxeVue(new ValeurAxeVue("CLINIBASE|M2", "M2", Optional.of("Roy"), Map.of()), 2L));
+    }
+
+    @Test
+    default void doitRendreLAgeALAdmissionCommeValeurDeLAxe() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Sejour enfant = sejourAge(locataire, "2026-03-10T09:00", Optional.of(4));
+        Sejour inconnu = sejourAge(locataire, "2026-03-10T09:00", Optional.empty());
+
+        // Act
+        Map<UUID, ValeurAxeVue> valeurs = ventilation().valeurs(locataire, AxeSejourVue.AGE, Set.of(enfant.id().valeur(),
+                inconnu.id().valeur()));
+
+        // Assert
+        assertThat(valeurs).containsExactly(Map.entry(enfant.id().valeur(), new ValeurAxeVue("AGE|4", "4", Optional.empty(), Map.of())));
+    }
+
+    @Test
+    default void doitCompterLesPatientsJoursParAgeALAdmission() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        sortir(sejourAge(locataire, "2026-03-10T09:00", Optional.of(70)), "2026-03-13T07:00");
+        sejourAge(locataire, "2026-03-30T22:00", Optional.of(70));
+        sejourAge(locataire, "2026-03-20T22:00", Optional.of(0));
+        sejourAge(locataire, "2026-03-20T22:00", Optional.empty());
+
+        // Act
+        List<PresenceAxeVue> presences = ventilation().patientsJours(locataire, AxeSejourVue.AGE, MARS);
+
+        // Assert
+        assertThat(presences).extracting(presence -> presence.valeur().cle(), PresenceAxeVue::patientsJours)
+                .containsExactlyInAnyOrder(tuple("AGE|70", 3L + 2L), tuple("AGE|0", 12L));
     }
 }

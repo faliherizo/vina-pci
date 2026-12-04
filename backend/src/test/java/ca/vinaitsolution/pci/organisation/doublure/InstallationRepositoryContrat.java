@@ -5,6 +5,9 @@ import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.pci.organisation.domaine.exception.CodeDejaUtilise;
 import ca.vinaitsolution.pci.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.pci.organisation.domaine.port.UniteRepository;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.pci.organisation.domaine.valeur.ClienteleId;
+import ca.vinaitsolution.pci.organisation.domaine.entite.Unite;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.UniteId;
 import org.junit.jupiter.api.Test;
@@ -86,5 +89,41 @@ public interface InstallationRepositoryContrat {
 
         // Act & Assert
         assertThatExceptionOfType(CodeDejaUtilise.class).isThrownBy(() -> unites().ajouter(doublon));
+    }
+
+    @Test
+    default void doitRelireLaClienteleAttribueeAUneUnite() {
+        // Arrange
+        Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()), "HGAT");
+        installations().ajouter(installation);
+        Unite unite = installation.ouvrirUnite(new UniteId(UUID.randomUUID()), OrganisationFabrique.description("PED"));
+        unites().ajouter(unite);
+        ClienteleId pediatrie = new ClienteleId(UUID.randomUUID());
+
+        // Act
+        unites().mettreAJour(unite.attribuerClientele(Optional.of(pediatrie)));
+
+        // Assert
+        assertThat(unites().charger(installation.locataire(), installation.id(), unite.id()))
+                .get().extracting(Unite::clientele).isEqualTo(Optional.of(pediatrie));
+        assertThat(unites().charger(new LocataireId(UUID.randomUUID()), installation.id(), unite.id())).isEmpty();
+        assertThat(unites().charger(installation.locataire(), new InstallationId(UUID.randomUUID()), unite.id())).isEmpty();
+    }
+
+    @Test
+    default void doitRetirerLaClienteleDUneUnite() {
+        // Arrange
+        Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()), "HGAT");
+        installations().ajouter(installation);
+        Unite unite = installation.ouvrirUnite(new UniteId(UUID.randomUUID()), OrganisationFabrique.description("NEO"));
+        unites().ajouter(unite);
+        unites().mettreAJour(unite.attribuerClientele(Optional.of(new ClienteleId(UUID.randomUUID()))));
+
+        // Act
+        unites().mettreAJour(unite.attribuerClientele(Optional.empty()));
+
+        // Assert
+        assertThat(unites().charger(installation.locataire(), installation.id(), unite.id())).get()
+                .extracting(Unite::clientele).isEqualTo(Optional.empty());
     }
 }

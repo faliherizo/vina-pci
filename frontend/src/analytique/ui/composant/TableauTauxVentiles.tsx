@@ -1,15 +1,29 @@
 import { useTranslation } from "react-i18next";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import type { LigneVentilee, ResultatVentile } from "../../domaine/modele/Analytique";
+import { trancheAge } from "../../domaine/regle/libelleAnalytique";
+
+/** « 18 à 64 ans », « 65 ans et plus » ; le code brut si sa forme est inconnue. */
+function useLibelleTranche(): (code: string) => string {
+  const { t } = useTranslation();
+  return (code) => {
+    const tranche = trancheAge(code);
+    if (tranche === null) return code;
+    return tranche.fin === null ? t("analytique.ventilation.trancheOuverte", { debut: tranche.debut })
+      : t("analytique.ventilation.tranche", { debut: tranche.debut, fin: tranche.fin });
+  };
+}
 
 /**
- * Libellé d'une ligne : période numérotée, médecin ou chirurgien (nom et code), spécialité traduite, type de chirurgie (code du tenant,
- * sans traduction, ST-21), ou code non traduit.
+ * Libellé d'une ligne : période numérotée, tranche d'âge, médecin, chirurgien ou unité (nom et code), spécialité ou clientèle
+ * traduite, type de chirurgie (code du tenant, sans traduction, ST-21), ou code non traduit.
  */
 export function useLibelleLigne(axe: string): (ligne: LigneVentilee) => string {
   const { t, i18n } = useTranslation();
+  const tranche = useLibelleTranche();
   return (ligne) => {
     if (ligne.periode !== null) return t("analytique.ventilation.periode", { ...ligne.periode });
+    if (axe === "TRANCHE_AGE") return tranche(ligne.code);
     if (ligne.nom !== null) return t("analytique.ventilation.medecin", { nom: ligne.nom, code: ligne.code });
     if (axe === "TYPE_CHIRURGIE" || axe === "CHIRURGIEN") return ligne.code;
     if (Object.keys(ligne.libelles).length === 0) return t("analytique.ventilation.nonTraduit", { code: ligne.code });
