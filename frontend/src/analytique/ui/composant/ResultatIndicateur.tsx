@@ -12,7 +12,10 @@ interface Proprietes {
   readonly installations: readonly InstallationAnalytique[];
 }
 
-/** Résultat d'un indicateur (CA-1) avec sa définition, sa version (CA-5), son périmètre, sa période et ses exports (EF-009). */
+/**
+ * Résultat d'un indicateur (CA-1) avec sa définition, sa version (CA-5), son périmètre, sa période et ses exports (EF-009) ; sur toute la
+ * portée (ST-36, mission), pas d'export : l'export porte sur une installation.
+ */
 export function ResultatIndicateur({ resultat, demande, installations }: Proprietes) {
   const { t, i18n } = useTranslation();
   const exporter = useExporterResultat();
@@ -32,19 +35,21 @@ export function ResultatIndicateur({ resultat, demande, installations }: Proprie
         <dt>{t("analytique.indicateurs.version")}</dt>
         <dd>{indicateur.version}</dd>
         <dt>{t("analytique.resultat.perimetre")}</dt>
-        <dd>{libelleInstallation(installations, resultat.installationId)}</dd>
+        <dd>{resultat.installationId === null ? t("analytique.toutePortee") : libelleInstallation(installations, resultat.installationId)}</dd>
         <dt>{t("analytique.resultat.periode")}</dt>
         <dd>{t("analytique.resultat.duAu", { debut: resultat.debut, fin: resultat.fin })}</dd>
       </dl>
       {exporter.isError && <AlerteErreur erreur={exporter.error} />}
-      <div className="actions">
-        {FORMATS_EXPORT.map((format) => (
-          <button key={format} type="button" disabled={exporter.isPending}
-            onClick={() => { exporter.mutate({ demande, format }, { onSuccess: enregistrer }); }}>
-            {t("analytique.resultat.exporter", { format })}
-          </button>
-        ))}
-      </div>
+      {resultat.installationId !== null && (
+        <div className="actions">
+          {FORMATS_EXPORT.map((format) => (
+            <button key={format} type="button" disabled={exporter.isPending}
+              onClick={() => { exporter.mutate({ demande, format }, { onSuccess: enregistrer }); }}>
+              {t("analytique.resultat.exporter", { format })}
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

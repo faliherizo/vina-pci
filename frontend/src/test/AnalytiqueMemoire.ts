@@ -115,7 +115,10 @@ export class AnalytiqueMemoire implements AnalytiqueGateway {
     if (demande.axe === "MEDECIN" && this.refuserMedecin) throw new ErreurApi(403, "commun.securite.acces-refuse");
     if (demande.axe === "PERIODE_FINANCIERE" && demande.exerciceId === "") return refus("exerciceId", "analytique.ventilation.exercice-requis");
     this.ventilations.push(demande);
-    return { global: await this.calculer(demande), axe: demande.axe, lignes: [...this.lignes], nonAttribues: this.nonAttribues };
+    const portee = demande.axe === "MISSION" && demande.installationId === "";
+    const global = await this.calculer(portee ? { ...demande, installationId: "toute-la-portee" } : demande);
+    return { global: portee ? { ...global, installationId: null } : global, axe: demande.axe, lignes: [...this.lignes],
+      nonAttribues: this.nonAttribues };
   }
 
   async ventilerParPeriode(demande: DemandeVentilation): Promise<VentilationParPeriode> {

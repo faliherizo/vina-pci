@@ -541,6 +541,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-82 Avis dans l'application : lien « Avis » avec compteur de non lus dans l'en-tête (nom accessible, 99+), page « Avis » paginée (type, moment, état, lien vers la vue, « Marquer comme lu », « Tout marquer comme lu ») ; case « Envoyer aussi les notifications par courriel » sur l'écran des notifications (UI-46) | `svg/UI-82_avis_dans_l_application.svg` | Réponses 35, 82 et 65 (addenda 03) | `IndicateurAvis`, `PageAvis`, `ListeAvis`, `CanalCourriel` |
 
+## Écran UI-83 — ventilation par mission de l'installation (ST-36, 4 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-83 Déclinaison de UI-42 : axe « Mission de l'installation » dans « Ventiler par » ; champ « Installation » dont l'option vide se lit « Aucune — toute ma portée (axe Mission seulement) » ; taux global au périmètre « Toute ma portée », sans bouton d'export ; tableau « Taux par Mission de l'installation » (libellé du type d'installation du tenant, cas, dénominateur, taux) et ligne « Non attribué » | `svg/UI-83_ventilation_par_mission.svg` | C-68 / C-69 / Q-76 (addenda 03), A.1.5, A.7.2 | `SectionTaux`, `ResultatIndicateur`, `TableauTauxVentiles` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -588,4 +594,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-82 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-83 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

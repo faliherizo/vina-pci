@@ -1731,7 +1731,8 @@
         "PERIODE_FINANCIERE": "Période financière",
         "CHIRURGIEN": "Chirurgien",
         "TYPE_CHIRURGIE": "Type de chirurgie",
-        "PATHOGENE": "Pathogène"
+        "PATHOGENE": "Pathogène",
+        "MISSION": "Mission de l'installation"
       },
       "periode": "Période {{numero}} (du {{debut}} au {{fin}})",
       "medecin": "{{nom}} ({{code}})",
@@ -1747,7 +1748,8 @@
       "cellule": "{{valeur}} ({{numerateur}} cas)",
       "celluleNonCalculable": "Non calculable ({{numerateur}} cas)",
       "absente": "Aucune donnée",
-      "tauxGlobal": "Taux global"
+      "tauxGlobal": "Taux global",
+      "installationOuPortee": "Aucune — toute ma portée (axe Mission seulement)"
     },
     "calendrier": {
       "titre": "Calendrier financier",

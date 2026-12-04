@@ -33,7 +33,8 @@ import java.util.UUID;
 /**
  * Taux ventilé (ST-16 b, règles 9, 10, 12 et 13 ; ADR 0027) : le taux global de ST-08 (portée, période, indicateur du tenant), puis
  * ses lignes — par spécialité ou par médecin, cas attribués à la valeur de leur séjour sur les patients-jours de cette valeur ; par
- * période financière, le même calcul pour chaque période de l'exercice, le taux global portant sur l'exercice entier.
+ * période financière, le même calcul pour chaque période de l'exercice, le taux global portant sur l'exercice entier. Un axe doté d'une
+ * stratégie autonome (ST-36 : mission) lui est délégué.
  */
 public class CalculerIndicateurVentileGestionnaire {
 
@@ -60,6 +61,11 @@ public class CalculerIndicateurVentileGestionnaire {
     public Optional<ResultatVentileVue> traiter(CalculerIndicateurVentileRequete requete) {
         AxeVentilation axe = requete.axe().flatMap(AxeVentilation::parNom)
                 .orElseThrow(() -> ValidationEchouee.surLeChamp("axe", AXE_INCONNU));
+        return attributions.autonome(axe).map(strategie -> strategie.ventiler(requete)).orElseGet(() -> parAttribution(requete, axe));
+    }
+
+    /** Axes attribués par séjour, intervention, pathogène, ou période financière : une installation est exigée. */
+    private Optional<ResultatVentileVue> parAttribution(CalculerIndicateurVentileRequete requete, AxeVentilation axe) {
         CalculerIndicateurRequete base = requete.calcul();
         UUID installation = base.installation().orElseThrow(() -> ValidationEchouee.surLeChamp("installationId",
                 CalculerIndicateurGestionnaire.INSTALLATION_REQUISE));
@@ -105,14 +111,14 @@ public class CalculerIndicateurVentileGestionnaire {
             throw new VentilationImpossible(VentilationImpossible.DENOMINATEUR);
         }
         AttributionCasGestionnaire.Ventilation ventilation = attributions.sejours().ventiler(locataire, global.indicateur().formule(), axe,
-                new PeriodePresenceVue(global.installationId(), global.debut(), global.fin()));
+                new PeriodePresenceVue(global.installationId().orElseThrow(), global.debut(), global.fin()));
         return new ResultatVentileVue(global, axe.code(), ventilation.lignes(), ventilation.nonAttribues());
     }
 
     /** ST-24 : chaque organisme sur le dénominateur du taux global (H-3). */
     private ResultatVentileVue parPathogene(LocataireId locataire, ResultatIndicateurVue global) {
         AttributionCasGestionnaire.Ventilation ventilation = attributions.pathogenes().ventiler(locataire, global.indicateur().formule(),
-                new PeriodePresenceVue(global.installationId(), global.debut(), global.fin()), global.calcul().denominateur());
+                new PeriodePresenceVue(global.installationId().orElseThrow(), global.debut(), global.fin()), global.calcul().denominateur());
         return new ResultatVentileVue(global, AxeVentilation.PATHOGENE.name(), ventilation.lignes(), ventilation.nonAttribues());
     }
 
@@ -122,7 +128,7 @@ public class CalculerIndicateurVentileGestionnaire {
             throw new VentilationImpossible(VentilationImpossible.DENOMINATEUR_INTERVENTION);
         }
         AttributionCasGestionnaire.Ventilation ventilation = attributions.interventions().ventiler(locataire, global.indicateur().formule(),
-                axe, new PeriodePresenceVue(global.installationId(), global.debut(), global.fin()));
+                axe, new PeriodePresenceVue(global.installationId().orElseThrow(), global.debut(), global.fin()));
         return new ResultatVentileVue(global, axe.code(), ventilation.lignes(), ventilation.nonAttribues());
     }
 }

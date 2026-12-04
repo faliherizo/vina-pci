@@ -245,6 +245,32 @@ describe("PageRapports — taux ventilés (ST-16 b)", () => {
     expect(within(tableau).getByRole("rowheader", { name: "HANCHE" })).toBeInTheDocument();
   });
 
+  it("ventile par mission sur toute la portée, sans export du taux global (ST-36)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lignes = [{ cle: "t-ch", code: "CH", nom: null, libelles: { "fr-CA": "Centre hospitalier", "en-CA": "Hospital centre" },
+      periode: null, numerateur: 3, denominateur: 2000, valeur: 1.5 }];
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/analytique/rapports", { analytique });
+    const formulaire = await screen.findByRole("form", { name: "Taux d'un indicateur" }, { timeout: 5000 });
+    await within(formulaire).findByRole("option", { name: "sarm-1000 — SARM nosocomial" });
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Indicateur"), "ind-sarm");
+    await saisirPeriode(utilisateur, formulaire);
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Ventiler par"), "MISSION");
+
+    // Act
+    await utilisateur.click(within(formulaire).getByRole("button", { name: "Calculer" }));
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Taux par Mission de l'installation" });
+    expect(within(tableau).getByRole("rowheader", { name: "Centre hospitalier" })).toBeInTheDocument();
+    const global = screen.getByRole("region", { name: "sarm-1000 — SARM nosocomial" });
+    expect(within(global).getByText("Toute ma portée")).toBeInTheDocument();
+    expect(within(global).queryByRole("button", { name: /Exporter/u })).not.toBeInTheDocument();
+    expect(analytique.ventilations.at(-1)).toMatchObject({ axe: "MISSION", installationId: "" });
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("ventile par pathogène avec le libellé de l'organisme (ST-24)", async () => {
     // Arrange
     const analytique = memoire();

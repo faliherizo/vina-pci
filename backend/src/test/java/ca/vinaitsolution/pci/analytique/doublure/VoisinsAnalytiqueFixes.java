@@ -41,6 +41,7 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
     private Optional<String> programmes = Optional.empty();
     private Optional<String> etats = Optional.empty();
     private long patientsJours;
+    private final Map<String, Long> patientsJoursParInstallation = new HashMap<>();
     private final Map<UUID, UUID> sejoursDesCas = new HashMap<>();
     private final Map<UUID, UUID> resultatsDesCas = new HashMap<>();
 
@@ -65,6 +66,11 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
     public void denominateurs(long jours, String typeExposition, long exposition) {
         patientsJours = jours;
         expositions.put(typeExposition, exposition);
+    }
+
+    /** ST-36 : patients-jours propres à une installation ; les autres gardent ceux de {@link #denominateurs}. */
+    public void patientsJours(UUID installation, long jours) {
+        patientsJoursParInstallation.put(installation.toString(), jours);
     }
 
     public void catalogues(UUID catalogueProgrammes, UUID catalogueEtats) {
@@ -134,7 +140,7 @@ public final class VoisinsAnalytiqueFixes implements StatistiquesCas, Repertoire
 
     @Override
     public long patientsJours(LocataireId locataire, PeriodeDenominateurVue periode) {
-        return patientsJours;
+        return patientsJoursParInstallation.getOrDefault(periode.installationId(), patientsJours);
     }
 
     @Override

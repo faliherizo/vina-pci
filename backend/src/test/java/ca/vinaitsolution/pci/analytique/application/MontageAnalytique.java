@@ -22,11 +22,15 @@ import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerE
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ExporterResultatGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.LireParametresAnalytiqueGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.ListerIndicateursGestionnaire;
+import ca.vinaitsolution.pci.analytique.application.requete.gestionnaire.VentilationParMissionGestionnaire;
+import ca.vinaitsolution.pci.analytique.domaine.valeur.AxeVentilation;
+import ca.vinaitsolution.pci.analytique.application.port.StrategieVentilation;
 import ca.vinaitsolution.pci.analytique.application.vue.SaisieFormuleVue;
 import ca.vinaitsolution.pci.analytique.doublure.AnalytiqueFabrique;
 import ca.vinaitsolution.pci.analytique.doublure.ExerciceMemoire;
 import ca.vinaitsolution.pci.analytique.doublure.FormatFixe;
 import ca.vinaitsolution.pci.analytique.doublure.IndicateurMemoire;
+import ca.vinaitsolution.pci.analytique.doublure.MissionsFixes;
 import ca.vinaitsolution.pci.analytique.doublure.SejoursVentilesFixes;
 import ca.vinaitsolution.pci.analytique.doublure.VoisinsAnalytiqueFixes;
 import ca.vinaitsolution.pci.analytique.domaine.port.IndicateurRepository;
@@ -41,6 +45,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -73,6 +78,7 @@ final class MontageAnalytique {
     final SejoursVentilesFixes sejours = new SejoursVentilesFixes();
     final ExpositionMemoire interventions = new ExpositionMemoire();
     final ExerciceMemoire exercices = new ExerciceMemoire();
+    final MissionsFixes missions = new MissionsFixes();
 
     MontageAnalytique() {
         installations.installation(hull, true);
@@ -121,7 +127,11 @@ final class MontageAnalytique {
         return new CalculerIndicateurVentileGestionnaire(calcul(), new AttributionVentilationGestionnaire(
                 new AttributionCasGestionnaire(voisins, sejours), new AttributionInterventionsGestionnaire(voisins,
                 new VentilationInterventionsMemoire(interventions)), new AttributionPathogenesGestionnaire(voisins, catalogues, catalogues,
-                catalogues)), exercices, porteeAnalytique());
+                catalogues), Map.<AxeVentilation, StrategieVentilation>of(AxeVentilation.MISSION, mission())), exercices, porteeAnalytique());
+    }
+
+    VentilationParMissionGestionnaire mission() {
+        return new VentilationParMissionGestionnaire(calcul(), porteeAnalytique(), missions, missions);
     }
 
     CalculerVentilationParPeriodeGestionnaire ventilationParPeriode() {

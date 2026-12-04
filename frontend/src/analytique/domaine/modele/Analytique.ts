@@ -45,10 +45,10 @@ export interface DemandeResultat {
   readonly fin: string;
 }
 
-/** Résultat d'un indicateur (CA-1) : valeur nulle si le dénominateur est nul (non calculable). */
+/** Résultat d'un indicateur (CA-1) : valeur nulle si le dénominateur est nul (non calculable) ; installation nulle : toute la portée (ST-36). */
 export interface ResultatIndicateur {
   readonly indicateur: Indicateur;
-  readonly installationId: string;
+  readonly installationId: string | null;
   readonly debut: string;
   readonly fin: string;
   readonly numerateur: number;
@@ -119,10 +119,12 @@ export interface InstallationAnalytique {
   readonly nom: string;
 }
 
-/** Axe de ventilation d'un taux (ST-16 b, règle 9) ; l'unité de soins est reportée (ST-16 b'). */
+/** Axe de ventilation d'un taux (ST-16 b, règle 9) ; l'unité, la tranche d'âge et la clientèle sont reportées (ST-36 b). */
 export type AxeVentilation = "SPECIALITE" | "MEDECIN" | "PERIODE_FINANCIERE" | "CHIRURGIEN" | "TYPE_CHIRURGIE"
   /** ST-24 : organismes du résultat déclencheur, sur le dénominateur du taux global. */
-  | "PATHOGENE";
+  | "PATHOGENE"
+  /** ST-36 : mission de l'installation (type d'installation du tenant), sur l'installation choisie ou toute la portée. */
+  | "MISSION";
 
 /** Taux ventilé demandé : installation, période (axes du séjour) ou exercice (axe période financière). */
 export interface DemandeVentilation extends DemandeResultat {
