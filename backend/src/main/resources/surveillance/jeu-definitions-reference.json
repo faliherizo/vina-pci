@@ -1,0 +1,33 @@
+{
+  "avertissement": "JEU D'EXEMPLE (ST-31, ADR 0045) : structure et codes illustratifs, à remplacer par la transcription des définitions SPIN en vigueur publiées par l'INSPQ, validée par un conseiller PCI, avant toute mise en production.",
+  "revision": "exemple-2026-12",
+  "definitions": [
+    {
+      "code": "bacteriemie-sarm-nosocomiale",
+      "libelles": { "fr-CA": "Bactériémie à SARM d'acquisition nosocomiale (exemple)", "en-CA": "Healthcare-associated MRSA bacteremia (example)" },
+      "programme": "BACTERIEMIES",
+      "criteres": [
+        { "type": "ORGANISME", "codes": ["SARM"] },
+        { "type": "SPECIMEN", "codes": ["HEMOCULTURE"] },
+        { "type": "DELAI_ADMISSION", "heures": 48 }
+      ]
+    },
+    {
+      "code": "dacd-nosocomiale",
+      "libelles": { "fr-CA": "Diarrhée associée au C. difficile d'acquisition nosocomiale (exemple)", "en-CA": "Healthcare-associated C. difficile infection (example)" },
+      "programme": "DACD",
+      "criteres": [
+        { "type": "ORGANISME", "codes": ["CDIFF"] },
+        { "type": "DELAI_ADMISSION", "heures": 72 }
+      ]
+    },
+    {
+      "code": "colonisation-erv",
+      "libelles": { "fr-CA": "Colonisation à ERV (exemple)", "en-CA": "VRE colonization (example)" },
+      "programme": "BMR",
+      "criteres": [
+        { "type": "ORGANISME", "codes": ["ERV"] }
+      ]
+    }
+  ]
+}

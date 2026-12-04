@@ -528,7 +528,8 @@
       "locataire.arret.preavis-insuffisant": "Publiez l'avis au moins 24 heures avant le début de l'arrêt : reportez le début.",
       "locataire.arret.deja-retire": "Cet avis est déjà retiré.",
       "locataire.arret.introuvable": "Cet avis d'arrêt n'existe plus.",
-      "notification.avis.introuvable": "Cet avis n'existe pas ou ne vous est pas destiné."
+      "notification.avis.introuvable": "Cet avis n'existe pas ou ne vous est pas destiné.",
+      "surveillance.jeu-reference.absent": "Aucun jeu de définitions de référence n'est livré avec cette installation."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1346,6 +1347,32 @@
       "resume": "Un cas débutant au moins {{heures}} h après l'admission est nosocomial.",
       "modifier": "Modifier le seuil",
       "enregistrer": "Enregistrer le seuil"
+    },
+    "jeuReference": {
+      "titre": "Jeu de définitions de référence (INSPQ)",
+      "explication": "Définitions de surveillance maintenues par l'éditeur selon les publications de l'INSPQ. Leurs codes sont traduits dans vos catalogues ; l'import rédige des brouillons que vous approuvez par la publication.",
+      "aucun": "Aucun jeu de définitions de référence n'est livré avec cette installation.",
+      "revision": "Révision {{revision}}",
+      "tableau": "Définitions du jeu de référence et leur état dans votre tenant",
+      "colonne": {
+        "definition": "Définition",
+        "manquants": "Codes introuvables dans vos catalogues"
+      },
+      "etat": {
+        "NOUVELLE": "Nouvelle",
+        "MODIFIEE": "Modifiée",
+        "A_JOUR": "À jour",
+        "A_COMPLETER": "À compléter",
+        "BROUILLON_EN_COURS": "Brouillon en cours"
+      },
+      "importer_one": "Importer {{count}} définition en brouillon",
+      "importer_other": "Importer {{count}} définitions en brouillons",
+      "confirmation": {
+        "titre": "Importer le jeu de référence",
+        "explication_one": "{{count}} définition de la révision {{revision}} deviendra un brouillon rédigé par l'éditeur. Il restera à l'approuver par la publication, avec sa date d'effet.",
+        "explication_other": "{{count}} définitions de la révision {{revision}} deviendront des brouillons rédigés par l'éditeur. Il restera à les approuver par la publication, avec leur date d'effet.",
+        "importer": "Confirmer l'import"
+      }
     }
   },
   "alerte": {

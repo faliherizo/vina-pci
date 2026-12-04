@@ -3,9 +3,11 @@ import { useTranslation } from "react-i18next";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useDefinitions, useParametresSurveillance, useSeuilNosocomial } from "../../application/cas-utilisation/useLecturesSurveillance";
-import type { Definition, ParametresSurveillance } from "../../domaine/modele/Surveillance";
+import type { Definition, JeuReference, ParametresSurveillance } from "../../domaine/modele/Surveillance";
 import { brouillon, versionPubliee } from "../../domaine/regle/criteres";
 import { TableauDefinitions, type ActionDefinition } from "../composant/TableauDefinitions";
+import { SectionJeuReference } from "../composant/SectionJeuReference";
+import { ModaleImportJeuReference } from "../modale/ModaleImportJeuReference";
 import { ModaleNouvelleDefinition } from "../modale/ModaleNouvelleDefinition";
 import { ModaleParametresSurveillance } from "../modale/ModaleParametresSurveillance";
 import { ModalePublication } from "../modale/ModalePublication";
@@ -72,6 +74,17 @@ function Definitions({ parametres, onModale }: { readonly parametres: Parametres
     onAction={(definition, nature) => onModale({ nature, definition })} />;
 }
 
+/** Jeu de référence (ST-31) et sa modale d'import : la page compose la section et la modale (frontières des couches UI). */
+function JeuReferenceEtImport() {
+  const [aImporter, setAImporter] = useState<JeuReference | null>(null);
+  return (
+    <>
+      <SectionJeuReference onImporter={setAImporter} />
+      {aImporter !== null && <ModaleImportJeuReference jeu={aImporter} onFermer={() => setAImporter(null)} />}
+    </>
+  );
+}
+
 /**
  * Définitions de surveillance (ST-03, UI-37) : programmes du tenant, workflow des cas (ST-02), définitions versionnées,
  * approbation, simulation.
@@ -108,6 +121,7 @@ export function PageSurveillance() {
             <button type="button" onClick={() => setModale({ nature: "creation" })}>{t("surveillance.definitions.nouvelle")}</button>
             <Definitions parametres={parametres.data} onModale={setModale} />
           </section>
+          <JeuReferenceEtImport />
           {modale !== null && <ModaleOuverte modale={modale} parametres={parametres.data} onFermer={() => setModale(null)} />}
         </>
       )}

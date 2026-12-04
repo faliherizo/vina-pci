@@ -541,6 +541,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-82 Avis dans l'application : lien « Avis » avec compteur de non lus dans l'en-tête (nom accessible, 99+), page « Avis » paginée (type, moment, état, lien vers la vue, « Marquer comme lu », « Tout marquer comme lu ») ; case « Envoyer aussi les notifications par courriel » sur l'écran des notifications (UI-46) | `svg/UI-82_avis_dans_l_application.svg` | Réponses 35, 82 et 65 (addenda 03) | `IndicateurAvis`, `PageAvis`, `ListeAvis`, `CanalCourriel` |
 
+## Écran UI-85 — jeu de définitions de référence (ST-31, 4 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-85 Jeu de définitions de référence : section de l'écran des définitions de surveillance (UI-37) ; révision du jeu, tableau paginé (code, libellé, programme, état, codes manquants), bouton « Importer N définitions » ; modale de confirmation | `svg/UI-85_jeu_de_definitions_de_reference.svg` | Réponse 38 (addenda 03), A.3.1, A.3.4, A.3.5 | `SectionJeuReference`, `ModaleImportJeuReference` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -588,4 +594,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-82 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-85 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

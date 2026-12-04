@@ -1,3 +1,4 @@
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { describe, expect, it } from "vitest";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { SurveillanceGatewayHttp } from "./SurveillanceGatewayHttp";
@@ -325,5 +326,55 @@ describe("SurveillanceGatewayHttp", () => {
     // Assert
     expect(http.appels[0]?.corps).toEqual({ criteres: [{ type: "EXPOSITION", valeurs: ["x"], heures: 48, heuresRetrait: 24 }] });
     expect(definition?.versions[0]?.criteres).toEqual([{ type: "EXPOSITION", valeurs: ["x"], heures: 48, heuresRetrait: 24 }]);
+  });
+});
+
+describe("SurveillanceGatewayHttp — jeu de référence (ST-31)", () => {
+  const JEU = { revision: "r1", definitions: [{ code: "sarm", libelles: { "fr-CA": "SARM" }, etat: "NOUVELLE", manquants: [] }] };
+
+  it("lit le jeu de référence comparé au tenant", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${RACINE}/jeu-reference`]: () => JEU });
+
+    // Act
+    const jeu = await new SurveillanceGatewayHttp(http).lireJeuReference();
+
+    // Assert
+    expect(jeu).toEqual(JEU);
+  });
+
+  it("lit l'absence de jeu (404) en null", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${RACINE}/jeu-reference`]: () => {
+      throw new ErreurApi(404, "surveillance.jeu-reference.absent", []);
+    } });
+
+    // Act
+    const jeu = await new SurveillanceGatewayHttp(http).lireJeuReference();
+
+    // Assert
+    expect(jeu).toBeNull();
+  });
+
+  it("relaie toute autre erreur de lecture", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${RACINE}/jeu-reference`]: () => {
+      throw new ErreurApi(403, "commun.securite.acces-refuse", []);
+    } });
+
+    // Act & Assert
+    await expect(new SurveillanceGatewayHttp(http).lireJeuReference()).rejects.toThrow(ErreurApi);
+  });
+
+  it("importe le jeu et rend le nombre de brouillons", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${RACINE}/jeu-reference/import`]: () => ({ brouillons: 2 }) });
+
+    // Act
+    const brouillons = await new SurveillanceGatewayHttp(http).importerJeuReference();
+
+    // Assert
+    expect(brouillons).toBe(2);
+    expect(http.appels.at(-1)?.corps).toEqual({});
   });
 });
