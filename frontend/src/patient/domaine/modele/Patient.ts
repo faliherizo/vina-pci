@@ -78,3 +78,21 @@ export interface TypeRecherchable {
   readonly code: string;
   readonly libelles: Readonly<Record<string, string>>;
 }
+
+/** Défusion (ST-38) : qui, quand, pourquoi. */
+export interface Defusion {
+  readonly par: string;
+  readonly le: string;
+  readonly motif: string;
+}
+
+/** Fusion de deux dossiers reçue d'un système source (ST-38, ADR 0041) ; aucune donnée n'est déplacée. */
+export interface FusionDossiers {
+  readonly id: string;
+  readonly survivantId: string;
+  readonly absorbeId: string;
+  readonly origine: string;
+  readonly appliqueeLe: string;
+  readonly active: boolean;
+  readonly defusion: Defusion | null;
+}

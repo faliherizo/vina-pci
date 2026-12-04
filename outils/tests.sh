@@ -14,7 +14,7 @@ aide() {
 Serveur (backend/, Maven)
   serveur:unitaires            tests sans base de données (domaine, application, ArchUnit, conventions)
   serveur:integration          tests sur PostgreSQL réel (Testcontainers), étiquette « integration »
-  serveur:cible <Motif>        tests choisis, ex. 'PatientControllerTest,ca.vinaitsolution.pci.patient.**.*Test'
+  serveur:cible <Motif> [-D…]  tests choisis, ex. 'PatientControllerTest' ; options Maven en sus (ex. -Dopenapi.regenerer=true)
   serveur:bdd ['regex']        scénarios BDD (Cucumber), tous ou ceux dont le nom correspond à l'expression
   serveur:test                 mvn test (tous les tests, sans les portes)
   serveur:verify               mvn verify : Checkstyle, tests, ArchUnit, portes JaCoCo
@@ -90,7 +90,7 @@ commande="${1:-aide}"; (($#)) && shift
 case "$commande" in
   serveur:unitaires)   etape "$commande" mvn_ test -DexcludedGroups=integration "${PARTIEL[@]}" ;;
   serveur:integration) etape "$commande" mvn_ test -Dgroups=integration "${PARTIEL[@]}" ;;
-  serveur:cible)       etape "$commande" mvn_ test -Dtest="${1:?motif attendu}" "${PARTIEL[@]}" ;;
+  serveur:cible)       etape "$commande" mvn_ test -Dtest="${1:?motif attendu}" "${PARTIEL[@]}" "${@:2}" ;;
   serveur:bdd)         etape "$commande" mvn_ test -Dtest=ScenariosBddTest ${1:+"-Dcucumber.filter.name=$1"} "${PARTIEL[@]}" ;;
   serveur:test)        etape "$commande" mvn_ test ;;
   serveur:verify)      etape "$commande" mvn_ verify ;;

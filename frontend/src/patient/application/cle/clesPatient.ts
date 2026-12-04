@@ -7,4 +7,5 @@ export const clesPatient = {
   libellesTypes: (locataire: string) => ["patient", locataire, "libelles-types"] as const,
   fiche: (locataire: string, id: string) => ["patient", locataire, "fiche", id] as const,
   parametres: (locataire: string) => ["patient", locataire, "parametres"] as const,
+  fusions: (locataire: string, id: string) => ["patient", locataire, "fusions", id] as const,
 };

@@ -3,7 +3,6 @@ package ca.vinaitsolution.pci.integration.application.commande.gestionnaire;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.integration.domaine.entite.Connecteur;
 import ca.vinaitsolution.pci.integration.domaine.exception.EvenementNonPrisEnCharge;
-import ca.vinaitsolution.pci.integration.domaine.exception.FusionAValider;
 import ca.vinaitsolution.pci.integration.domaine.exception.UniteInconnue;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ContexteCliniqueTransmis;
 import ca.vinaitsolution.pci.integration.domaine.valeur.MessageAdt;
@@ -21,7 +20,7 @@ import java.util.Optional;
 /**
  * Applique un événement ADT (ST-01, règles 3, 4, 7 ; ST-04 : annulations A12, A13) par les ports publiés des modules organisation, patient et parcours.
  * L'unité est résolue avant toute écriture (une unité inconnue n'enregistre rien) ; le patient est rapproché par empreinte
- * et créé s'il est inconnu ; une ambiguïté ou une fusion n'est jamais appliquée.
+ * et créé s'il est inconnu ; une ambiguïté n'est jamais résolue d'office. Les fusions (A40) ont leur traitement (ST-38).
  */
 public class TraitementAdtGestionnaire {
 
@@ -64,7 +63,6 @@ public class TraitementAdtGestionnaire {
                 return !visite.contexte().estVide() && completer(connecteur, installation, visite) ? StatutMessage.TRAITE
                         : StatutMessage.SANS_EFFET;
             }
-            case "A40" -> throw new FusionAValider();
             default -> throw new EvenementNonPrisEnCharge();
         }
         return StatutMessage.TRAITE;

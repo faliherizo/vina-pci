@@ -2,7 +2,7 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import { TAILLE_PAGE } from "../commun/domaine/regle/pagination";
 import type { PatientGateway } from "../patient/application/port/PatientGateway";
 import type {
-  CriteresRecherche, FichePatient, IdentifiantRecherche, LibellesType, PagePatients, ParametresPatient, TypeRecherchable,
+  CriteresRecherche, FichePatient, FusionDossiers, IdentifiantRecherche, LibellesType, PagePatients, ParametresPatient, TypeRecherchable,
 } from "../patient/domaine/modele/Patient";
 
 /** Doublure en mémoire du port ; même contrat observable que l'adaptateur HTTP (contratPatientGateway). */
@@ -16,6 +16,8 @@ export class PatientMemoire implements PatientGateway {
   /** Code de chaque type d'identifiant (par identifiant de type) et types actifs proposés à la recherche (EF-025). */
   codesTypes: Readonly<Record<string, string>> = {};
   recherchables: readonly TypeRecherchable[] = [];
+  /** Fusions du tenant (ST-38) ; une défusion réussie la rend inactive et trace le motif. */
+  fusionsDossiers: FusionDossiers[] = [];
 
   constructor(
     private readonly fiches: readonly FichePatient[],
@@ -67,6 +69,24 @@ export class PatientMemoire implements PatientGateway {
       return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "catalogueId", code: "referentiel.designation.catalogue-inconnu" }]));
     }
     this.parametres = { ...this.parametres, catalogueSexesId: catalogueSexes };
+    return Promise.resolve();
+  }
+
+  fusions(patient: string): Promise<readonly FusionDossiers[]> {
+    return Promise.resolve(this.fusionsDossiers.filter((fusion) => fusion.survivantId === patient || fusion.absorbeId === patient));
+  }
+
+  defusionner(patient: string, fusion: string, motif: string): Promise<void> {
+    const longueur = motif.trim().length;
+    if (longueur < 5 || longueur > 500) {
+      return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "patient.fusion.motif-invalide" }]));
+    }
+    const rang = this.fusionsDossiers.findIndex((candidate) => candidate.id === fusion
+      && (candidate.survivantId === patient || candidate.absorbeId === patient));
+    const cible = this.fusionsDossiers[rang];
+    if (cible === undefined) return Promise.reject(new ErreurApi(404, "patient.fusion.introuvable"));
+    if (!cible.active) return Promise.reject(new ErreurApi(409, "patient.fusion.deja-defaite"));
+    this.fusionsDossiers[rang] = { ...cible, active: false, defusion: { par: "pilote", le: "2026-11-03T09:00:00Z", motif: motif.trim() } };
     return Promise.resolve();
   }
 }

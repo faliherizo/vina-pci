@@ -512,6 +512,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 | UI-77 Fin de session (section de `/administration/acces`, `identite.administrer`) : délai d'inactivité du tenant en minutes (5 à 480), enregistrement confirmé, refus expliqué sur le champ | `svg/UI-77_fin_de_session.svg` | B.8.3 | `SectionSession` |
 ## Écran UI-76 — données de référence administrables (MT-04 bis, 24 novembre 2026)
 
+## Écran UI-80 — fusions de dossiers dans la fiche patient (ST-38, 4 décembre 2026)
+
+| Écran | Maquette | Exigences | Composants |
+|---|---|---|---|
+| UI-80 Section « Fusions de dossiers » de la fiche patient (UI-32) : bandeau sur un dossier absorbé avec lien vers le survivant, liste des fusions (autre dossier en lien, date, origine ADT A40), trace de défusion (pilote, date, motif) ; défusion en modale `<dialog>` avec motif obligatoire (5 à 500 caractères), selon `patient.fusion.defaire` | `svg/UI-80_fusions_de_dossiers.svg` | Q-76 (addenda 03), ADR 0041 | `FusionsDossiers`, `ModaleDefusion`, composés dans `PageFichePatient` |
+
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
 | UI-76 Données de référence administrables (`/administration/catalogues`, `referentiel.administrer`) : déclinaison de UI-34. Action « Modifier » de chaque catalogue (modale `<dialog>` des libellés français et anglais, le code ne change pas) ; dans les valeurs, actions « Modifier » (libellés, ordre), « Suspendre » ou « Réactiver » et « Retirer », chacune nommant la valeur ; état écrit en toutes lettres (« En vigueur », « Suspendue », « Hors vigueur »), jamais par la seule couleur ; confirmation de suspension qui explique l'effet (listes de choix, données existantes, codes reçus) et refus expliqué (déjà suspendue, retirée) | `svg/UI-76_donnees_de_reference_administrables.svg` | EF-016, EF-019, C-09 | `PageCatalogues`, `TableauCatalogues`, `TableauValeurs`, `ModaleModificationCatalogue`, `ModaleModificationValeur`, `ModaleDisponibiliteValeur` |
@@ -563,4 +569,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-72 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-80 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

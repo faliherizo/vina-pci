@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.patient.application.critere.ChampTriPatient;
 import ca.vinaitsolution.pci.patient.application.critere.CriteresLecturePatients;
+import ca.vinaitsolution.pci.patient.application.critere.CriteresRecherchePatients;
 import ca.vinaitsolution.pci.patient.application.port.ChiffrementNoms;
 import ca.vinaitsolution.pci.patient.application.port.PatientLecture;
 import ca.vinaitsolution.pci.patient.application.vue.PatientResumeVue;
@@ -66,6 +67,7 @@ public class PatientLectureAdaptateur implements PatientLecture {
     /** Seuls des fragments constants sont assemblés ; les valeurs restent des paramètres nommés. */
     static String filtres(CriteresLecturePatients criteres) {
         return PatientLectureSql.FILTRE_LOCATAIRE
+                + (criteres.page().perimetre() == CriteresRecherchePatients.Perimetre.DOSSIERS_COURANTS ? PatientLectureSql.FILTRE_NON_ABSORBE : "")
                 + (criteres.empreinteNom().isPresent() ? PatientLectureSql.FILTRE_NOM : "")
                 + (criteres.dateNaissance().isPresent() ? PatientLectureSql.FILTRE_NAISSANCE : "")
                 + (criteres.identifiant().isPresent() ? PatientLectureSql.FILTRE_IDENTIFIANT : "");

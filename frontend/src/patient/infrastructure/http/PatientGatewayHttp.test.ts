@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
-import { contratPatientGateway, FICHE_TREMBLAY } from "../../../test/contratPatientGateway";
+import { contratPatientGateway, FICHE_TREMBLAY, FUSION_TREMBLAY } from "../../../test/contratPatientGateway";
 import { PatientGatewayHttp } from "./PatientGatewayHttp";
 
 function serveur(): ClientHttpFactice {
@@ -23,6 +23,16 @@ function serveur(): ClientHttpFactice {
     },
     "/api/v1/patients/parametres": () => ({ catalogues: [], sexes: [] }),
     "/api/v1/referentiels/designations": () => undefined,
+    "/api/v1/patients/p-1/fusions": () => [FUSION_TREMBLAY],
+    "/api/v1/patients/p-1/fusions/f-1/defusion": (corps) => {
+      if ((corps as { motif: string }).motif.trim().length < 5) {
+        throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "patient.fusion.motif-invalide" }]);
+      }
+      return undefined;
+    },
+    "/api/v1/patients/p-1/fusions/inconnue/defusion": () => {
+      throw new ErreurApi(404, "patient.fusion.introuvable");
+    },
     "/api/v1/referentiels/types-identifiant": () => [{ id: "t-nas", code: "NAS", libelles: { "fr-CA": "NAS" }, sensibilite: "ELEVEE", estActif: true }],
   });
 }
@@ -112,5 +122,28 @@ describe("PatientGatewayHttp", () => {
 
     // Assert
     expect(fiche.sexeId).toBe("s-f");
+  });
+
+  it("encode le patient et la fusion dans le chemin de la défusion", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/patients/a%2Fb/fusions/f%2F1/defusion": () => undefined });
+
+    // Act
+    await new PatientGatewayHttp(http).defusionner("a/b", "f/1", "Erreur de rapprochement");
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: "/api/v1/patients/a%2Fb/fusions/f%2F1/defusion", corps: { motif: "Erreur de rapprochement" } }]);
+  });
+
+  it("garde la trace d'une défusion lue du serveur", async () => {
+    // Arrange
+    const defusion = { par: "pilote", le: "2026-11-03T09:00:00Z", motif: "Erreur de rapprochement" };
+    const http = new ClientHttpFactice({ "/api/v1/patients/p-2/fusions": () => [{ ...FUSION_TREMBLAY, active: false, defusion }] });
+
+    // Act
+    const fusions = await new PatientGatewayHttp(http).fusions("p-2");
+
+    // Assert
+    expect(fusions[0]?.defusion).toEqual(defusion);
   });
 });

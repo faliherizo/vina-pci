@@ -15,17 +15,20 @@ public class ReglesAccesPatient implements ReglesAcces {
     public static final String LIRE = "patient.lire";
     public static final String CREER = "patient.creer";
     public static final String DEMASQUER = "patient.identifiant.demasquer";
+    public static final String DEFAIRE_FUSION = "patient.fusion.defaire";
     static final String PATIENTS = "/api/v1/patients";
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, CREER, DEMASQUER);
+        return Set.of(LIRE, CREER, DEMASQUER, DEFAIRE_FUSION);
     }
 
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, PATIENTS + "/*").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, PATIENTS + "/*/fusions").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, PATIENTS + "/*/fusions/*/defusion").hasAuthority(DEFAIRE_FUSION)
                 .requestMatchers(HttpMethod.POST, PATIENTS + "/recherches").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, PATIENTS).hasAuthority(CREER)
                 .requestMatchers(HttpMethod.POST, PATIENTS + "/*/identifiants/*/demasquage").hasAuthority(DEMASQUER);

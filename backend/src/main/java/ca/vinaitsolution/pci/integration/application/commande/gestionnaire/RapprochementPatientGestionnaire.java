@@ -26,7 +26,21 @@ public class RapprochementPatientGestionnaire {
     /** Identifiant du patient rapproché ou inscrit. */
     public String rapprocher(Connecteur connecteur, PatientTransmis transmis) {
         ParametresConnecteur parametres = connecteur.parametres();
-        List<PatientSourceVue.Identifiant> identifiants = transmis.identifiants().stream()
+        List<PatientSourceVue.Identifiant> identifiants = identifiants(parametres, transmis.identifiants());
+        return trouver(connecteur, identifiants).orElseGet(() -> patients.inscrire(connecteur.locataire(),
+                new PatientSourceVue(transmis.nom(), transmis.prenom(), transmis.naissance().orElse(null), identifiants,
+                        transmis.sexe().map(code -> new PatientSourceVue.Sexe(parametres.systemeSource(), code)))));
+    }
+
+    /** Patient connu sous l'un de ces identifiants transmis, sans jamais en inscrire un (ST-38 : dossier absorbé d'un A40). */
+    public Optional<String> retrouver(Connecteur connecteur, List<PatientTransmis.Identifiant> transmis) {
+        return trouver(connecteur, identifiants(connecteur.parametres(), transmis));
+    }
+
+    /** Identifiants dont le type HL7 est connu du connecteur ; aucun : le message ne désigne personne. */
+    private static List<PatientSourceVue.Identifiant> identifiants(ParametresConnecteur parametres,
+                                                                  List<PatientTransmis.Identifiant> transmis) {
+        List<PatientSourceVue.Identifiant> identifiants = transmis.stream()
                 .flatMap(identifiant -> parametres.typeDe(identifiant.codeHl7()).stream()
                         .map(type -> new PatientSourceVue.Identifiant(type, Optional.of(parametres.installation().toString())
                                 .filter(installation -> type.equals(parametres.typeDossier())), identifiant.valeur())))
@@ -34,17 +48,19 @@ public class RapprochementPatientGestionnaire {
         if (identifiants.isEmpty()) {
             throw new IdentifiantAbsent();
         }
+        return identifiants;
+    }
+
+    private Optional<String> trouver(Connecteur connecteur, List<PatientSourceVue.Identifiant> identifiants) {
         for (PatientSourceVue.Identifiant identifiant : identifiants) {
             List<String> trouves = patients.rapprocher(connecteur.locataire(), identifiant.codeType(), identifiant.valeur());
             if (trouves.size() > 1) {
                 throw new IdentiteAmbigue();
             }
             if (trouves.size() == 1) {
-                return trouves.getFirst();
+                return Optional.of(trouves.getFirst());
             }
         }
-        return patients.inscrire(connecteur.locataire(), new PatientSourceVue(transmis.nom(), transmis.prenom(),
-                transmis.naissance().orElse(null), identifiants,
-                transmis.sexe().map(code -> new PatientSourceVue.Sexe(parametres.systemeSource(), code))));
+        return Optional.empty();
     }
 }

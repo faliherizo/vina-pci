@@ -3113,6 +3113,73 @@
         "tags" : [ "patient-controller" ]
       }
     },
+    "/api/v1/patients/{id}/fusions" : {
+      "get" : {
+        "operationId" : "fusions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FusionReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "fusion-patients-controller" ]
+      }
+    },
+    "/api/v1/patients/{id}/fusions/{fusionId}/defusion" : {
+      "post" : {
+        "operationId" : "defusionner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "fusionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DefusionDemande"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "fusion-patients-controller" ]
+      }
+    },
     "/api/v1/patients/{id}/identifiants/{identifiantId}/demasquage" : {
       "post" : {
         "operationId" : "demasquer",
@@ -7170,6 +7237,29 @@
           }
         }
       },
+      "DefusionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DefusionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
       "DemasquageDemande" : {
         "type" : "object",
         "properties" : {
@@ -8309,6 +8399,36 @@
         "properties" : {
           "fournisseur" : {
             "$ref" : "#/components/schemas/Reglage"
+          }
+        }
+      },
+      "FusionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "absorbeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "appliqueeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "defusion" : {
+            "$ref" : "#/components/schemas/DefusionReponse"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "origine" : {
+            "type" : "string"
+          },
+          "survivantId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },

@@ -13,6 +13,7 @@ import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
 import ca.vinaitsolution.pci.parcours.application.vue.CompletionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
+import ca.vinaitsolution.pci.patient.application.port.FusionsPatients;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
@@ -31,7 +32,7 @@ import java.util.function.Supplier;
 
 /** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire), observables par les tests. */
 public final class PortsVoisinsFixes implements RepertoireInstallations, RepertoirePatients, EnregistrementParcours,
-        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats {
+        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, FusionsPatients {
 
     public static final String PATIENT_INSCRIT = UUID.randomUUID().toString();
 
@@ -39,6 +40,7 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private final Map<String, UniteVue> unites = new HashMap<>();
     private final Map<String, List<String>> patients = new HashMap<>();
     private final List<PatientSourceVue> inscrits = new ArrayList<>();
+    private final List<FusionRecue> fusions = new ArrayList<>();
     private final List<AdmissionVue> admissions = new ArrayList<>();
     private final List<PassageVue> passages = new ArrayList<>();
     private final List<AnnulationVue> annulations = new ArrayList<>();
@@ -137,6 +139,21 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     @Override
     public boolean existe(LocataireId locataire, String patientId) {
         return patients.values().stream().anyMatch(identifiants -> identifiants.contains(patientId));
+    }
+
+    /** Fusion transmise au module patient (ST-38). */
+    public record FusionRecue(String survivant, String absorbe, String origine) {
+    }
+
+    /** Comme le module patient : deux dossiers déjà réunis (même survivant) laissent la fusion sans effet. */
+    @Override
+    public boolean fusionner(LocataireId locataire, String survivant, String absorbe, String origine) {
+        fusions.add(new FusionRecue(survivant, absorbe, origine));
+        return !survivant.equals(absorbe);
+    }
+
+    public List<FusionRecue> fusions() {
+        return List.copyOf(fusions);
     }
 
     @Override

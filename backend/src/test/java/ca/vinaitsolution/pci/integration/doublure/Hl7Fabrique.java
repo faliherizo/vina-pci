@@ -49,6 +49,12 @@ public record Hl7Fabrique(String evenement, String controle, String unite, Strin
         return texte(MOMENT);
     }
 
+    /** ST-38 : fusion A40 ; PID = survivant (identifiants de la fabrique), MRG-1 = identifiants du dossier absorbé, sans PV1. */
+    public String fusion(String mrg1) {
+        return String.join("\r", entete(), "EVN|" + evenement + "|" + MOMENT,
+                "PID|1||" + identifiants + "||Tremblay^Jeanne||" + naissance + "|F", "MRG|" + mrg1);
+    }
+
     public String entete() {
         return "MSH|^~\\&|CLINIBASE|HULL|PCI|SQO|20261102083000||ADT^" + evenement + "|" + controle + "|P|2.5";
     }

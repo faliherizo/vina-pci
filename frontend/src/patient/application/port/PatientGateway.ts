@@ -1,5 +1,5 @@
 import type {
-  CriteresRecherche, FichePatient, IdentifiantRecherche, LibellesType, PagePatients, ParametresPatient, TypeRecherchable,
+  CriteresRecherche, FichePatient, FusionDossiers, IdentifiantRecherche, LibellesType, PagePatients, ParametresPatient, TypeRecherchable,
 } from "../../domaine/modele/Patient";
 
 /** Accès aux patients du tenant. La recherche transmet ses critères dans le corps, jamais dans l'URL. */
@@ -17,4 +17,8 @@ export interface PatientGateway {
   lireParametres(): Promise<ParametresPatient>;
   /** `null` retire la désignation. */
   designer(catalogueSexes: string | null): Promise<void>;
+  /** Fusions où le patient est survivant ou absorbé (ST-38), les plus récentes d'abord. */
+  fusions(patient: string): Promise<readonly FusionDossiers[]>;
+  /** Défait une fusion active ; le motif est consigné avec le pilote (ST-38, R-6). */
+  defusionner(patient: string, fusion: string, motif: string): Promise<void>;
 }

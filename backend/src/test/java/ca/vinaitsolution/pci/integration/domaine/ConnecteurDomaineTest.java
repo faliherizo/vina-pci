@@ -12,7 +12,6 @@ import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurDesactive;
 import ca.vinaitsolution.pci.integration.domaine.exception.ConnecteurIntrouvable;
 import ca.vinaitsolution.pci.integration.domaine.exception.EtablissementInconnu;
 import ca.vinaitsolution.pci.integration.domaine.exception.EvenementNonPrisEnCharge;
-import ca.vinaitsolution.pci.integration.domaine.exception.FusionAValider;
 import ca.vinaitsolution.pci.integration.domaine.exception.IdentifiantAbsent;
 import ca.vinaitsolution.pci.integration.domaine.exception.IdentiteAmbigue;
 import ca.vinaitsolution.pci.integration.domaine.exception.UniteInconnue;
@@ -240,7 +239,6 @@ class ConnecteurDomaineTest {
                 Arguments.of(new ConnecteurDesactive(), "integration.connecteur.desactive"),
                 Arguments.of(new ConnecteurIntrouvable(), "integration.connecteur.introuvable"),
                 Arguments.of(new EvenementNonPrisEnCharge(), "integration.evenement-non-pris-en-charge"),
-                Arguments.of(new FusionAValider(), "integration.fusion-a-valider"),
                 Arguments.of(new IdentifiantAbsent(), "integration.identifiant-absent"),
                 Arguments.of(new IdentiteAmbigue(), "patient.identite.ambigue"),
                 Arguments.of(new UniteInconnue(), "integration.unite-inconnue"));

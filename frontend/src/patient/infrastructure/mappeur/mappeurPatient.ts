@@ -1,7 +1,7 @@
 import type {
-  CriteresRecherche, EtatIdentite, FichePatient, IdentifiantRecherche, PagePatients, ParametresPatient, PatientResume,
+  CriteresRecherche, EtatIdentite, FichePatient, FusionDossiers, IdentifiantRecherche, PagePatients, ParametresPatient, PatientResume,
 } from "../../domaine/modele/Patient";
-import type { PagePatientsDto, ParametresPatientDto, PatientDto, PatientResumeDto } from "../dto/PatientDto";
+import type { FusionDto, PagePatientsDto, ParametresPatientDto, PatientDto, PatientResumeDto } from "../dto/PatientDto";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const ETATS: readonly EtatIdentite[] = ["PROVISOIRE", "CONFIRMEE", "FUSIONNEE"];
@@ -48,4 +48,9 @@ export function versDemandeRecherche(criteres: CriteresRecherche): Record<string
 /** Corps de la recherche par identifiant (EF-025) : seule la valeur exacte, sans espaces de bord ; le serveur la normalise et l'empreinte. */
 export function versDemandeRechercheParIdentifiant(identifiant: IdentifiantRecherche, page: number): Record<string, unknown> {
   return { identifiant: { codeType: identifiant.codeType, valeur: identifiant.valeur.trim() }, page, taille: TAILLE_PAGE, tri: "-creation" };
+}
+
+export function versFusion(dto: FusionDto): FusionDossiers {
+  return { id: dto.id, survivantId: dto.survivantId, absorbeId: dto.absorbeId, origine: dto.origine, appliqueeLe: dto.appliqueeLe,
+    active: dto.active, defusion: dto.defusion ?? null };
 }
