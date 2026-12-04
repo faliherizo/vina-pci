@@ -4,6 +4,8 @@ import ca.vinaitsolution.pci.commun.application.port.ResolutionPermissions;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ConvertisseurJeton;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.FiltreModules;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ReglesAcces;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.TraitementRefusAcces;
+import ca.vinaitsolution.pci.commun.infrastructure.journal.JournalSiem;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -57,13 +59,16 @@ public class ConfigurationSecurite {
     }
 
     @Bean
+    TraitementRefusAcces traitementRefusAcces(JournalSiem siem,
+                                              @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolveur) {
+        return new TraitementRefusAcces(siem, resolveur);
+    }
+
+    @Bean
     SecurityFilterChain chaineSecurite(HttpSecurity http, List<ReglesAcces> regles, ConvertisseurJeton convertisseur,
-                                       @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolveur)
-            throws Exception {
-        AuthenticationEntryPoint nonAuthentifie = (requete, reponse, exception) ->
-                resolveur.resolveException(requete, reponse, null, exception);
-        AccessDeniedHandler refuse = (requete, reponse, exception) ->
-                resolveur.resolveException(requete, reponse, null, exception);
+                                       TraitementRefusAcces refus) throws Exception {
+        AuthenticationEntryPoint nonAuthentifie = refus;
+        AccessDeniedHandler refuse = refus;
         http.csrf(AbstractHttpConfigurer::disable)
                 .headers(entetes -> entetes
                         .crossOriginOpenerPolicy(politique -> politique.policy(CrossOriginOpenerPolicy.SAME_ORIGIN))
