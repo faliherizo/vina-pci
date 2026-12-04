@@ -9,6 +9,13 @@ import java.time.LocalDate;
 public record RecherchePatientsDemande(String nom, LocalDate dateNaissance, IdentifiantRecherche identifiant,
                                        Integer page, Integer taille, String tri) {
 
+    /** Le nom recherché est un renseignement personnel : jamais dans une trace (normes §3.4). */
+    @Override
+    public String toString() {
+        return "RecherchePatientsDemande[nom=***, dateNaissance=***, identifiant=" + identifiant + ", page=" + page + ", taille="
+                + taille + ", tri=" + tri + "]";
+    }
+
     /** Identifiant recherché par valeur exacte. */
     public record IdentifiantRecherche(String codeType, String valeur) {
 

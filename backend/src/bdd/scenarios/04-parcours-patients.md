@@ -33,14 +33,19 @@ Fonctionnalité: Fiche patient, identifiants, recherche et parcours régional
 ## Recherche d'un patient (EF-020, EF-025)
 
 ```gherkin
-  Scénario: Un patient est trouvé par le début de son nom et sa date de naissance
+  Scénario: Un patient est trouvé par son nom complet et sa date de naissance
     Étant donné la conseillère crée la fiche du patient du jeu avec son NAM
-    Quand « conseillère PCI » recherche un patient par le début du nom et la date de naissance du jeu
+    Quand « conseillère PCI » recherche un patient par le nom complet et la date de naissance du jeu
     Alors la recherche trouve le patient
+
+  Scénario: Un fragment du nom ne trouve plus le patient, dont le nom est chiffré (ADR 0040)
+    Étant donné la conseillère crée la fiche du patient du jeu avec son NAM
+    Quand « conseillère PCI » recherche un patient par un fragment de son nom
+    Alors la recherche ne trouve personne
 
   Scénario: Une autre date de naissance exclut le patient
     Étant donné la conseillère crée la fiche du patient du jeu avec son NAM
-    Quand « conseillère PCI » recherche un patient par le début du nom et une autre date de naissance
+    Quand « conseillère PCI » recherche un patient par le nom complet et une autre date de naissance
     Alors la recherche ne trouve personne
 
   Scénario: Un patient est trouvé par la valeur exacte de son NAM, transmise dans le corps de la requête

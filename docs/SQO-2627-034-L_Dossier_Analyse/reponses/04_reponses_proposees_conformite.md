@@ -235,7 +235,7 @@
 | B.10.7 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
 | B.10.8 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
 | B.10.9 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
-| B.10.10 | Oui | Engagement au développement dans les délais | Identifiants chiffrés, clé hors base (ADR 0006) ; autres données nominatives : portée à confirmer (Q-71). |
+| B.10.10 | Oui | Engagement au développement dans les délais | Nom, prénom et identifiants (NAM, dossier) chiffrés AES-GCM, clé par tenant hors base (ADR 0006, ADR 0040, ST-39) ; recherche par empreinte HMAC, illisibles par les administrateurs (réponse 63). |
 | B.10.11 | Oui | Oui | TLS de bout en bout. |
 | B.10.12 | Oui | Oui | IPS/IDS de l'infrastructure ; événements applicatifs (ST-12 a). |
 | B.10.13 | Oui | Oui | Registre et signalement des événements de sécurité (ST-12 a). |

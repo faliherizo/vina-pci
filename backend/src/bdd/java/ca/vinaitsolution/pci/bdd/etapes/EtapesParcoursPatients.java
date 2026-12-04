@@ -70,16 +70,21 @@ public class EtapesParcoursPatients {
                 .doesNotContain(JEU.texte("/patient/nam")));
     }
 
-    @Quand("{texte} recherche un patient par le début du nom et la date de naissance du jeu")
+    @Quand("{texte} recherche un patient par le nom complet et la date de naissance du jeu")
     public void rechercherParNom(String profil) {
-        rechercher(profil, "{\"nom\": \"" + JEU.texte("/patient/prefixeNom") + "\", \"dateNaissance\": \"" + JEU.texte("/patient/dateNaissance")
+        rechercher(profil, "{\"nom\": \"" + JEU.texte("/patient/nom") + "\", \"dateNaissance\": \"" + JEU.texte("/patient/dateNaissance")
                 + "\"}");
     }
 
-    @Quand("{texte} recherche un patient par le début du nom et une autre date de naissance")
+    @Quand("{texte} recherche un patient par le nom complet et une autre date de naissance")
     public void rechercherParNomAutreDate(String profil) {
-        rechercher(profil, "{\"nom\": \"" + JEU.texte("/patient/prefixeNom") + "\", \"dateNaissance\": \""
+        rechercher(profil, "{\"nom\": \"" + JEU.texte("/patient/nom") + "\", \"dateNaissance\": \""
                 + JEU.texte("/patient/autreDateNaissance") + "\"}");
+    }
+
+    @Quand("{texte} recherche un patient par un fragment de son nom")
+    public void rechercherParFragment(String profil) {
+        rechercher(profil, "{\"nom\": \"" + JEU.texte("/patient/fragmentNom") + "\"}");
     }
 
     @Quand("{texte} recherche un patient par la valeur exacte de son NAM")

@@ -11,12 +11,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Demande de recherche → critères ; le tri n'accepte que la liste blanche ({@code nom}, {@code -nom}, …). */
+/** Demande de recherche → critères ; le tri n'accepte que la liste blanche ({@code creation}, {@code -dateNaissance}, …). */
 public final class RecherchePatientsMappeur {
 
     static final String TRI_INVALIDE = "commun.pagination.tri-invalide";
-    static final String TRI_PAR_DEFAUT = "nom";
-    private static final Map<String, ChampTriPatient> TRIS = Map.of("nom", ChampTriPatient.NOM,
+    static final String TRI_PAR_DEFAUT = "-creation";
+    private static final Map<String, ChampTriPatient> TRIS = Map.of("creation", ChampTriPatient.CREATION,
             "dateNaissance", ChampTriPatient.DATE_NAISSANCE);
 
     private RecherchePatientsMappeur() {

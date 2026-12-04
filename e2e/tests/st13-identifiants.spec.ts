@@ -14,7 +14,7 @@ test.describe("ST-13 — identifiants patient", () => {
       const patient = await creerPatient(request, ST13.tenant, gabarit);
       const valeur = patient.valeurs[0] ?? "";
       await page.goto("/patients");
-      await page.getByLabel("Nom (début)").fill(patient.nom);
+      await page.getByLabel("Nom de famille (complet)").fill(patient.nom);
       await page.getByRole("button", { name: "Rechercher", exact: true }).click();
 
       // Act

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,10 +24,10 @@ class RecherchePatientsMappeurTest {
                 null, null, null, null));
 
         // Assert
-        assertThat(criteres.prefixeNom()).isEmpty();
+        assertThat(criteres.nom()).isEmpty();
         assertThat(criteres.page().pagination().page()).isEqualTo(1);
         assertThat(criteres.page().pagination().taille()).isEqualTo(20);
-        assertThat(criteres.page().tri()).isEqualTo(new Tri<>(ChampTriPatient.NOM, false));
+        assertThat(criteres.page().tri()).isEqualTo(new Tri<>(ChampTriPatient.CREATION, true));
     }
 
     @Test
@@ -42,7 +43,7 @@ class RecherchePatientsMappeurTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"prenom", "-", "nom;DROP TABLE"})
+    @ValueSource(strings = {"nom", "prenom", "-", "creation;DROP TABLE"})
     void doitRefuserUnTriHorsListeBlanche(String tri) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> RecherchePatientsMappeur.tri(tri));
@@ -55,5 +56,15 @@ class RecherchePatientsMappeurTest {
 
         // Assert
         assertThat(trace).doesNotContain("046454286");
+    }
+
+    @Test
+    void doitMasquerLeNomEtLaNaissanceRecherchesDansLesTraces() {
+        // Act
+        String trace = new RecherchePatientsDemande("Bélanger", LocalDate.of(1985, 4, 12), null, 1, 20, null)
+                .toString();
+
+        // Assert
+        assertThat(trace).doesNotContain("Bélanger", "1985");
     }
 }

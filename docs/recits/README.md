@@ -25,5 +25,5 @@ Chaque récit (story) est traité seul, de bout en bout. Les fiches vivent dans
 | API8 Configuration | Applicable | Erreurs RFC 9457 sans détail, `no-store`, corrélation | `TraitementErreursControllerTest`, `SecuriteTest` |
 | API9 Inventaire | Applicable | OpenAPI versionné, une ligne SLO par opération | `ContratApiDocumentationTest` |
 | Injection (Top 10 A03) | Applicable | SQL paramétré, tri en liste blanche, `LIKE` échappé | `doitRefuserUnTriHorsListeBlanche`, `PatientLectureAdaptateurTriTest` |
-| Données sensibles en clair (A02) | Applicable | AES-GCM, HMAC, masque, traces masquées, aucune valeur dans l'URL | `ChiffrementIdentifiantsAdaptateurTest`, `MasquageDesTracesTest` |
+| Données sensibles en clair (A02) | Applicable | AES-GCM, HMAC, masque, traces masquées, aucune valeur dans l'URL | `ChiffrementPatientAdaptateurTest`, `MasquageDesTracesTest` |
 | API7 SSRF, API10 consommation d'API tierces | Non applicable | Aucun appel sortant dans ce récit | — |

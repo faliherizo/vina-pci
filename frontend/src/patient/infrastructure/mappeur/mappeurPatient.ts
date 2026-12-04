@@ -41,11 +41,11 @@ export function versDemandeRecherche(criteres: CriteresRecherche): Record<string
     ...(criteres.dateNaissance.length > 0 ? { dateNaissance: criteres.dateNaissance } : {}),
     page: criteres.page,
     taille: TAILLE_PAGE,
-    tri: "nom",
+    tri: "-creation",
   };
 }
 
 /** Corps de la recherche par identifiant (EF-025) : seule la valeur exacte, sans espaces de bord ; le serveur la normalise et l'empreinte. */
 export function versDemandeRechercheParIdentifiant(identifiant: IdentifiantRecherche, page: number): Record<string, unknown> {
-  return { identifiant: { codeType: identifiant.codeType, valeur: identifiant.valeur.trim() }, page, taille: TAILLE_PAGE, tri: "nom" };
+  return { identifiant: { codeType: identifiant.codeType, valeur: identifiant.valeur.trim() }, page, taille: TAILLE_PAGE, tri: "-creation" };
 }

@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.support;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -20,10 +21,15 @@ import java.nio.file.Path;
  * un seul contexte. Comme en production, Liquibase migre avec le propriétaire et l'API se connecte avec
  * {@code pci_application}, soumis à la RLS. Chaque test crée ses données dans un tenant qui lui est propre.
  */
+@Tag(IntegrationPostgres.ETIQUETTE)
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 public abstract class IntegrationPostgres {
+
+    /** Étiquette JUnit (héritée) : sépare les tests d'intégration des tests unitaires ({@code outils/tests.sh}). */
+    public static final String ETIQUETTE = "integration";
+
 
     public static final String ROLE_APPLICATION = "pci_application";
     private static final Path ROLES = Path.of("..", "docker", "postgres", "initdb", "01-roles-applicatifs.sql");

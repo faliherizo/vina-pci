@@ -15,7 +15,7 @@ async function connecterEtChercher(page: Page, profil: string, nom: string): Pro
   await page.goto("/patients");
   await page.getByRole("button", { name: profil }).click();
   await expect(page.getByRole("heading", { level: 1, name: EFT006.attendus.titrePatients })).toBeVisible();
-  await page.getByLabel("Nom (début)").fill(nom);
+  await page.getByLabel("Nom de famille (complet)").fill(nom);
   await page.getByLabel("Date de naissance").fill(EFT006.patient.dateNaissance);
 }
 

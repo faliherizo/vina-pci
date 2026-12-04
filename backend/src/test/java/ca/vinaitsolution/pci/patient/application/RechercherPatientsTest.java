@@ -19,6 +19,7 @@ import ca.vinaitsolution.pci.patient.application.vue.TypeIdentifiantPatientVue;
 import ca.vinaitsolution.pci.patient.domaine.valeur.PatientId;
 import ca.vinaitsolution.pci.patient.domaine.valeur.TypeIdentifiantRef;
 import ca.vinaitsolution.pci.patient.doublure.ChiffrementIdentifiantsFactice;
+import ca.vinaitsolution.pci.patient.doublure.ChiffrementNomsFactice;
 import ca.vinaitsolution.pci.patient.doublure.TypesIdentifiantPatientMemoire;
 import org.junit.jupiter.api.Test;
 
@@ -34,26 +35,27 @@ class RechercherPatientsTest {
 
     private static final TypeIdentifiantRef NAS = new TypeIdentifiantRef(UUID.randomUUID());
     private static final CriteresRecherchePatients.Page PAGE = new CriteresRecherchePatients.Page(
-            new Pagination(1, 20), new Tri<>(ChampTriPatient.NOM, false));
+            new Pagination(1, 20), new Tri<>(ChampTriPatient.CREATION, false));
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final LectureEspion lecture = new LectureEspion();
     private final ChiffrementIdentifiantsFactice chiffrement = new ChiffrementIdentifiantsFactice();
+    private final ChiffrementNomsFactice noms = new ChiffrementNomsFactice();
     private final RechercherPatientsGestionnaire recherche = new RechercherPatientsGestionnaire(lecture,
             new TypesIdentifiantPatientMemoire().avec("NAS", new TypeIdentifiantPatientVue(NAS, false, 3, true, true),
-                    valeur -> !valeur.endsWith("7")), chiffrement);
+                    valeur -> !valeur.endsWith("7")), chiffrement, noms);
 
     @Test
-    void doitRechercherParPrefixeDeNomNormalise() {
+    void doitRechercherLeNomCompletParSonEmpreinteSeulement() {
         // Arrange
-        CriteresRecherchePatients criteres = new CriteresRecherchePatients(Optional.of("bél"), Optional.empty(),
+        CriteresRecherchePatients criteres = new CriteresRecherchePatients(Optional.of("bélanger"), Optional.empty(),
                 Optional.empty(), PAGE);
 
         // Act
         recherche.traiter(new RechercherPatientsRequete(locataire, criteres));
 
         // Assert
-        assertThat(lecture.recus).singleElement().extracting(CriteresLecturePatients::prefixeNomNormalise)
-                .isEqualTo(Optional.of("BEL"));
+        assertThat(lecture.recus).singleElement().extracting(CriteresLecturePatients::empreinteNom)
+                .isEqualTo(Optional.of(noms.empreinteNom(locataire, "BELANGER")));
     }
 
     @Test

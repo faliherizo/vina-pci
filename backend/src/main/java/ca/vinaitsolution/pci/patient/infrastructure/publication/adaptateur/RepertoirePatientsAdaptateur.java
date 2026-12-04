@@ -48,7 +48,7 @@ public class RepertoirePatientsAdaptateur implements RepertoirePatients {
     public List<String> rapprocher(LocataireId locataire, String codeType, String valeur) {
         CriteresRecherchePatients criteres = new CriteresRecherchePatients(Optional.empty(), Optional.empty(),
                 Optional.of(new CriteresRecherchePatients.Identifiant(codeType, valeur)),
-                new CriteresRecherchePatients.Page(new Pagination(1, AMBIGUITE), new Tri<>(ChampTriPatient.NOM, false)));
+                new CriteresRecherchePatients.Page(new Pagination(1, AMBIGUITE), new Tri<>(ChampTriPatient.CREATION, false)));
         return recherche.traiter(new RechercherPatientsRequete(locataire, criteres)).elements().stream()
                 .map(patient -> patient.id().toString()).toList();
     }

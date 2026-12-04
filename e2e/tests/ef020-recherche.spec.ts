@@ -4,7 +4,7 @@ import { verifierConformite } from "../src/conformite";
 import { EF020 } from "../src/donnees";
 
 /**
- * EF-020 — recherche d'un patient par nom (préfixe) et date de naissance dans l'écran ; la recherche par valeur exacte d'identifiant
+ * EF-020 — recherche d'un patient par nom complet (ADR 0040 : jamais un fragment) et date de naissance dans l'écran ; la recherche par valeur exacte d'identifiant
  * (EF-025) a sa spécification, ef025-recherche-identifiant.
  */
 test.describe("EF-020 — recherche de patients", () => {
@@ -12,7 +12,7 @@ test.describe("EF-020 — recherche de patients", () => {
     // Arrange
     const patient = await creerPatient(request, EF020.tenant, EF020.patient);
     await page.goto("/patients");
-    await page.getByLabel("Nom (début)").fill(patient.nom);
+    await page.getByLabel("Nom de famille (complet)").fill(patient.nom);
     await page.getByLabel("Date de naissance").fill(EF020.patient.dateNaissance);
 
     // Act
@@ -27,7 +27,7 @@ test.describe("EF-020 — recherche de patients", () => {
     // Arrange
     const patient = await creerPatient(request, EF020.tenant, EF020.patient);
     await page.goto("/patients");
-    await page.getByLabel("Nom (début)").fill(patient.nom);
+    await page.getByLabel("Nom de famille (complet)").fill(patient.nom);
     await page.getByLabel("Date de naissance").fill(EF020.autreDateNaissance);
 
     // Act

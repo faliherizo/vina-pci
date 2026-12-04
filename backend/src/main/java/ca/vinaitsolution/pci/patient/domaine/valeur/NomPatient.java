@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** Nom et prénom du patient ; la forme normalisée (sans accents, majuscules) sert à la recherche par préfixe. */
+/** Nom et prénom du patient ; la forme normalisée (sans accents, majuscules) fonde l'empreinte de la recherche exacte (ADR 0040). */
 public record NomPatient(String nom, String prenom) {
 
     static final int LONGUEUR_MAXIMALE = 100;

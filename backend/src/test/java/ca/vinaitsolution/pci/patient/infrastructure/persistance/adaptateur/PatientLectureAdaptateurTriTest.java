@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.commun.application.pagination.Tri;
 import ca.vinaitsolution.pci.patient.application.critere.ChampTriPatient;
 import ca.vinaitsolution.pci.patient.application.critere.CriteresLecturePatients;
 import ca.vinaitsolution.pci.patient.application.critere.CriteresRecherchePatients;
+import ca.vinaitsolution.pci.patient.domaine.valeur.Empreinte;
 import ca.vinaitsolution.pci.patient.infrastructure.persistance.sql.PatientLectureSql;
 import org.junit.jupiter.api.Test;
 
@@ -15,12 +16,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PatientLectureAdaptateurTriTest {
 
     @Test
-    void doitTraduireLeTriParNomEnColonnesStables() {
+    void doitTraduireLeTriParCreationEnColonnesStables() {
         // Act
-        String ordre = PatientLectureAdaptateur.ordre(new Tri<>(ChampTriPatient.NOM, true));
+        String ordre = PatientLectureAdaptateur.ordre(new Tri<>(ChampTriPatient.CREATION, true));
 
         // Assert
-        assertThat(ordre).isEqualTo("p.nom_normalise USING ~>~, p.prenom DESC, p.id DESC");
+        assertThat(ordre).isEqualTo("p.cree_le DESC, p.id DESC");
     }
 
     @Test
@@ -33,20 +34,11 @@ class PatientLectureAdaptateurTriTest {
     }
 
     @Test
-    void doitBornerLePrefixeParSonSuccesseurImmediat() {
-        // Act
-        String borne = PatientLectureAdaptateur.borneSuperieure("TRE");
-
-        // Assert
-        assertThat(borne).isEqualTo("TRF");
-    }
-
-    @Test
     void doitNAssemblerQueLesFiltresDesCriteresPresents() {
         // Arrange
-        CriteresLecturePatients criteres = new CriteresLecturePatients(Optional.of("TRE"), Optional.empty(),
+        CriteresLecturePatients criteres = new CriteresLecturePatients(Optional.of(new Empreinte("ZW1wcmVpbnRl")), Optional.empty(),
                 Optional.empty(), new CriteresRecherchePatients.Page(new Pagination(1, 20),
-                new Tri<>(ChampTriPatient.NOM, false)));
+                new Tri<>(ChampTriPatient.CREATION, false)));
 
         // Act
         String filtres = PatientLectureAdaptateur.filtres(criteres);

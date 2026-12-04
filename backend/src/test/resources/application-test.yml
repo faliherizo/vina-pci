@@ -24,6 +24,9 @@ pci:
   # Purge planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 b).
   retention:
     purge-active: false
+  patient:
+    chiffrement-noms:
+      actif: false
   # Distribution planifiée coupée : les tests la déclenchent eux-mêmes (ST-07 a).
   transmission:
     distribution-active: false

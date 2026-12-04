@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.patient.application.critere.ChampTriPatient;
 import ca.vinaitsolution.pci.patient.application.critere.CriteresLecturePatients;
+import ca.vinaitsolution.pci.patient.application.port.ChiffrementNoms;
 import ca.vinaitsolution.pci.patient.application.port.PatientLecture;
 import ca.vinaitsolution.pci.patient.application.vue.PatientResumeVue;
 import ca.vinaitsolution.pci.patient.application.vue.PatientVue;
@@ -20,16 +21,18 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Base64;
 import java.util.Optional;
 
-/** Projections des patients, toujours restreintes au tenant ; tri par correspondance codée champ → colonne. */
+/** Projections des patients, toujours restreintes au tenant, noms déchiffrés ; tri par correspondance codée champ → colonne. */
 @Repository
 public class PatientLectureAdaptateur implements PatientLecture {
 
     private final JdbcClient jdbc;
     private final PorteeLocataire portee;
+    private final ChiffrementNoms noms;
 
-    public PatientLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
+    public PatientLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee, ChiffrementNoms noms) {
         this.jdbc = jdbc;
         this.portee = portee;
+        this.noms = noms;
     }
 
     @Override
@@ -38,7 +41,7 @@ public class PatientLectureAdaptateur implements PatientLecture {
         portee.appliquer(locataire);
         return jdbc.sql(PatientLectureSql.PATIENT)
                 .param("locataire", locataire.valeur()).param("id", patient.valeur())
-                .query((ligne, rang) -> PatientVueMappeur.fiche(ligne)).optional()
+                .query((ligne, rang) -> PatientVueMappeur.fiche(ligne, locataire, noms)).optional()
                 .map(fiche -> PatientVueMappeur.avecIdentifiants(fiche, jdbc.sql(PatientLectureSql.IDENTIFIANTS)
                         .param("locataire", locataire.valeur()).param("patient", patient.valeur())
                         .query((ligne, rang) -> PatientVueMappeur.identifiant(ligne)).list()));
@@ -54,7 +57,7 @@ public class PatientLectureAdaptateur implements PatientLecture {
                 + PatientLectureSql.PAGINATION;
         var elements = parametrer(selection, locataire, criteres)
                 .param("taille", pagination.taille()).param("decalage", pagination.decalage())
-                .query((ligne, rang) -> PatientVueMappeur.resume(ligne)).list();
+                .query((ligne, rang) -> PatientVueMappeur.resume(ligne, locataire, noms)).list();
         long total = parametrer(PatientLectureSql.DENOMBREMENT + filtres, locataire, criteres).query(Long.class)
                 .single();
         return new Page<>(elements, pagination.page(), pagination.taille(), total);
@@ -63,15 +66,15 @@ public class PatientLectureAdaptateur implements PatientLecture {
     /** Seuls des fragments constants sont assemblés ; les valeurs restent des paramètres nommés. */
     static String filtres(CriteresLecturePatients criteres) {
         return PatientLectureSql.FILTRE_LOCATAIRE
-                + (criteres.prefixeNomNormalise().isPresent() ? PatientLectureSql.FILTRE_NOM : "")
+                + (criteres.empreinteNom().isPresent() ? PatientLectureSql.FILTRE_NOM : "")
                 + (criteres.dateNaissance().isPresent() ? PatientLectureSql.FILTRE_NAISSANCE : "")
                 + (criteres.identifiant().isPresent() ? PatientLectureSql.FILTRE_IDENTIFIANT : "");
     }
 
     private JdbcClient.StatementSpec parametrer(String sql, LocataireId locataire, CriteresLecturePatients criteres) {
         JdbcClient.StatementSpec requete = jdbc.sql(sql).param("locataire", locataire.valeur());
-        criteres.prefixeNomNormalise().ifPresent(prefixe -> requete.param("debutNom", prefixe)
-                .param("finNom", borneSuperieure(prefixe)));
+        criteres.empreinteNom().ifPresent(nom -> requete.param("empreinteNom",
+                Base64.getDecoder().decode(nom.encodee())));
         criteres.dateNaissance().ifPresent(naissance -> requete.param("naissance", naissance));
         criteres.identifiant().ifPresent(identifiant -> requete.param("type", identifiant.type().valeur())
                 .param("empreinte", Base64.getDecoder().decode(identifiant.empreinte().encodee())));
@@ -79,21 +82,15 @@ public class PatientLectureAdaptateur implements PatientLecture {
     }
 
     /**
-     * Correspondance codée en dur champ → colonnes, identifiant en dernier pour un ordre stable entre les pages. Le nom se
-     * trie avec l'opérateur de l'index (text_pattern_ops) : l'index fournit l'ordre et la lecture s'arrête à la page.
+     * Correspondance codée en dur champ → colonnes, identifiant en dernier pour un ordre stable entre les pages. Le nom, chiffré
+     * (ADR 0040), ne se trie pas en base ; la création est servie par l'index (locataire_id, cree_le, id).
      */
     static String ordre(Tri<ChampTriPatient> tri) {
         String sens = tri.estDecroissant() ? " DESC" : " ASC";
         String colonnes = switch (tri.champ()) {
-            case NOM -> "p.nom_normalise USING " + (tri.estDecroissant() ? "~>~" : "~<~") + ", p.prenom" + sens;
+            case CREATION -> "p.cree_le" + sens;
             case DATE_NAISSANCE -> "p.date_naissance" + sens;
         };
         return colonnes + ", p.id" + sens;
-    }
-
-    /** Plus petite chaîne supérieure à toutes celles qui commencent par le préfixe : dernier caractère incrémenté. */
-    static String borneSuperieure(String prefixe) {
-        int dernier = prefixe.length() - 1;
-        return prefixe.substring(0, dernier) + (char) (prefixe.charAt(dernier) + 1);
     }
 }

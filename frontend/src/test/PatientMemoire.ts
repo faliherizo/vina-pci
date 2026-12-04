@@ -6,6 +6,10 @@ import type {
 } from "../patient/domaine/modele/Patient";
 
 /** Doublure en mémoire du port ; même contrat observable que l'adaptateur HTTP (contratPatientGateway). */
+function normaliser(texte: string): string {
+  return texte.trim().normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+}
+
 export class PatientMemoire implements PatientGateway {
   readonly demasquages: { patient: string; identifiant: string; motif: string }[] = [];
   parametres: ParametresPatient = { catalogueSexesId: null, catalogues: [], sexes: [] };
@@ -20,8 +24,9 @@ export class PatientMemoire implements PatientGateway {
   ) {}
 
   rechercher(criteres: CriteresRecherche): Promise<PagePatients> {
-    const prefixe = criteres.nom.trim().toUpperCase();
-    const trouves = this.fiches.filter((fiche) => fiche.nom.toUpperCase().startsWith(prefixe));
+    // Comme le serveur (ADR 0040) : nom complet, sans égard aux accents ni à la casse ; jamais un fragment.
+    const nom = normaliser(criteres.nom);
+    const trouves = this.fiches.filter((fiche) => normaliser(fiche.nom) === nom);
     return Promise.resolve({ elements: trouves, page: criteres.page, totalPages: Math.ceil(trouves.length / TAILLE_PAGE) });
   }
 

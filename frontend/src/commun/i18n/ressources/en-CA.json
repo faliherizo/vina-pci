@@ -527,7 +527,7 @@
   "patient": {
     "recherche": {
       "titre": "Patient search",
-      "nom": "Name (starts with)",
+      "nom": "Last name (full)",
       "dateNaissance": "Date of birth",
       "lancer": "Search",
       "aucun": "No patient matches these criteria.",
