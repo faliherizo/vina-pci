@@ -12,7 +12,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Interventions chirurgicales et taux d'ISO ventilés (ST-21 ; grille A.1.7.3, A.4.7, A.1.3 ; ADR 0033) : type d'exposition des
- * interventions, interventions saisies avec chirurgien et type de chirurgie, indicateur rapporté aux interventions. Jeu : {@code interventions.json}.
+ * interventions, interventions saisies avec chirurgien (valeur du catalogue désigné, ST-37) et type de chirurgie, indicateur rapporté
+ * aux interventions. Jeu : {@code interventions.json}.
  */
 public class EtapesInterventions {
 
@@ -46,13 +47,26 @@ public class EtapesInterventions {
     public void lesInterventionsSaisies() {
         String patient = ContexteBdd.base().sql("SELECT id::text FROM patient.patient WHERE locataire_id = :locataire")
                 .param("locataire", monde.locataire()).query(String.class).single();
+        String chirurgiens = catalogueDesChirurgiens();
         for (JsonNode intervention : JEU.noeud("/interventions")) {
+            String chirurgien = communes.creer(profils.jeton("pilote"), CATALOGUES + "/" + chirurgiens + "/valeurs", "{\"code\": \""
+                    + intervention.get("chirurgien").asString() + "\", \"libelles\": {\"fr-CA\": \"" + intervention.get("nom").asString()
+                    + "\"}, \"ordre\": 1, \"effetDu\": \"2020-01-01\"}");
             communes.creer(profils.jeton("conseillère PCI"), "/api/v1/patients/" + patient + "/expositions", "{\"typeId\": \""
                     + monde.identifiant("type intervention") + "\", \"installationId\": \"" + monde.identifiant("installation HULL")
-                    + "\", \"debut\": \"" + intervention.get("debut").asString() + "\", \"chirurgienCode\": \"" + intervention.get("chirurgien").asString()
-                    + "\", \"chirurgienNom\": \"" + intervention.get("nom").asString() + "\", \"typeChirurgie\": \""
-                    + intervention.get("typeChirurgie").asString() + "\"}");
+                    + "\", \"debut\": \"" + intervention.get("debut").asString() + "\", \"chirurgienId\": \"" + chirurgien
+                    + "\", \"typeChirurgie\": \"" + intervention.get("typeChirurgie").asString() + "\"}");
         }
+    }
+
+    /** ST-37 (ADR 0046) : les chirurgiens sont les valeurs d'un catalogue que la pilote désigne dans le référentiel. */
+    private String catalogueDesChirurgiens() {
+        String pilote = profils.jeton("pilote");
+        String catalogue = communes.creer(pilote, CATALOGUES, "{\"code\": \"" + JEU.texte("/catalogueChirurgiens")
+                + "\", \"libelles\": {\"fr-CA\": \"Chirurgiens\"}}");
+        verifier(api.envoyer(pilote, "/api/v1/referentiels/designations", "{\"role\": \"exposition.chirurgien\", \"catalogueId\": \""
+                + catalogue + "\"}"));
+        return catalogue;
     }
 
     @Étantdonné("l'indicateur d'ISO du jeu créé par la pilote sur les cas confirmés, rapporté aux interventions")

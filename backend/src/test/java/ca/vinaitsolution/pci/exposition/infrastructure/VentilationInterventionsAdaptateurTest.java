@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.exposition.infrastructure;
 import ca.vinaitsolution.pci.exposition.application.port.VentilationInterventions;
 import ca.vinaitsolution.pci.exposition.domaine.port.ExpositionRepository;
 import ca.vinaitsolution.pci.exposition.doublure.VentilationInterventionsContrat;
+import ca.vinaitsolution.pci.exposition.infrastructure.persistance.adaptateur.VentilationInterventionsAdaptateur;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -13,7 +14,7 @@ class VentilationInterventionsAdaptateurTest extends IntegrationPostgres impleme
     private ExpositionRepository expositions;
 
     @Autowired
-    private VentilationInterventions ventilation;
+    private VentilationInterventionsAdaptateur ventilation;
 
     @Override
     public ExpositionRepository expositions() {

@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.analytique.domaine.exception.VentilationImpossible;
 import ca.vinaitsolution.pci.analytique.domaine.valeur.IndicateurId;
 import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.ChirurgiensGestionnaire;
 import ca.vinaitsolution.pci.exposition.domaine.entite.Exposition;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ExpositionId;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.InstallationRef;
@@ -35,7 +36,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.tuple;
 
-/** Taux d'ISO ventilés par intervention (ST-21, ADR 0033) : chirurgien (CA-2), fenêtre de 30 jours (CA-3), dénominateur exigé (CA-4). */
+/**
+ * Taux d'ISO ventilés par intervention (ST-21, ADR 0033) : chirurgien (CA-2) nommé par le catalogue du tenant, code seul s'il en est
+ * absent (ST-37), fenêtre de 30 jours (CA-3), dénominateur exigé (CA-4).
+ */
 class VentilationInterventionsAnalytiqueTest {
 
     private static final Acteur CONSEILLERE = new Acteur("conseillere-1");
@@ -49,6 +53,9 @@ class VentilationInterventionsAnalytiqueTest {
     void doitVentilerLeTauxDISOParChirurgienSurSesInterventions() {
         // Arrange
         IndicateurId id = creer(parIntervention());
+        UUID catalogue = montage.chirurgiens.catalogue("chirurgiens");
+        montage.chirurgiens.designer(ChirurgiensGestionnaire.ROLE, catalogue);
+        montage.chirurgiens.valeur(catalogue, "C200", "Dr Lavoie", true);
         intervention(UUID.randomUUID(), "2026-03-02", "C100");
         intervention(UUID.randomUUID(), "2026-03-04", "C100");
         UUID opere = UUID.randomUUID();
@@ -65,7 +72,7 @@ class VentilationInterventionsAnalytiqueTest {
             assertThat(vue.lignes()).extracting(ligne -> ligne.valeur().cle(), LigneVentileeVue::calcul).containsExactly(
                     tuple("C100", new ResultatIndicateurVue.Calcul(0, 2, Optional.of(new BigDecimal("0.00")))),
                     tuple("C200", new ResultatIndicateurVue.Calcul(1, 1, Optional.of(new BigDecimal("100.00")))));
-            assertThat(vue.lignes().getLast().valeur().nom()).contains("Dr C200");
+            assertThat(vue.lignes()).extracting(ligne -> ligne.valeur().nom()).containsExactly(Optional.empty(), Optional.of("Dr Lavoie"));
         });
     }
 
@@ -131,7 +138,7 @@ class VentilationInterventionsAnalytiqueTest {
                 new Exposition.Declaration(new PatientRef(patient), new ValeurRef(montage.ventilateur), new InstallationRef(montage.hull),
                         LocalDate.parse(jour).atTime(8, 0), new Exposition.Origine(Provenance.SAISIE,
                         new Signature(CONSEILLERE, Instant.parse("2026-03-01T12:00:00Z")))));
-        exposition.preciser(new PrecisionsIntervention(Optional.of(new PrecisionsIntervention.Chirurgien(chirurgien, "Dr " + chirurgien)),
+        exposition.preciser(new PrecisionsIntervention(Optional.of(new PrecisionsIntervention.Chirurgien(chirurgien)),
                 Optional.of("HANCHE")));
         montage.interventions.ajouter(exposition);
     }

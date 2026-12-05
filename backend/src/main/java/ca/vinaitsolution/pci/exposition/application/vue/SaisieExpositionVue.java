@@ -17,9 +17,12 @@ public record SaisieExpositionVue(Optional<UUID> type, Optional<UUID> installati
         this(type, installation, debut, PrecisionsSaisies.AUCUNE);
     }
 
-    /** Chirurgien (code, nom) et type de chirurgie saisis ; un texte vide vaut absence. */
-    public record PrecisionsSaisies(Optional<String> chirurgienCode, Optional<String> chirurgienNom, Optional<String> typeChirurgie) {
+    /**
+     * Chirurgien choisi parmi les valeurs du catalogue désigné (ST-37 : identifiant de la valeur, jamais un nom saisi) et type de
+     * chirurgie saisi ; un texte vide vaut absence.
+     */
+    public record PrecisionsSaisies(Optional<UUID> chirurgien, Optional<String> typeChirurgie) {
 
-        public static final PrecisionsSaisies AUCUNE = new PrecisionsSaisies(Optional.empty(), Optional.empty(), Optional.empty());
+        public static final PrecisionsSaisies AUCUNE = new PrecisionsSaisies(Optional.empty(), Optional.empty());
     }
 }

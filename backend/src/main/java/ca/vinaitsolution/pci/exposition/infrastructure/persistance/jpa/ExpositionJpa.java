@@ -54,9 +54,6 @@ public class ExpositionJpa {
     @Column(name = "chirurgien_code", updatable = false)
     private String chirurgienCode;
 
-    @Column(name = "chirurgien_nom", updatable = false)
-    private String chirurgienNom;
-
     @Column(name = "type_chirurgie_code", updatable = false)
     private String typeChirurgieCode;
 
@@ -75,7 +72,6 @@ public class ExpositionJpa {
         this.declarePar = declaration.origine().signature().auteur().sujet();
         this.declareLe = declaration.origine().signature().le();
         this.chirurgienCode = exposition.precisions().chirurgien().map(PrecisionsIntervention.Chirurgien::code).orElse(null);
-        this.chirurgienNom = exposition.precisions().chirurgien().map(PrecisionsIntervention.Chirurgien::nom).orElse(null);
         this.typeChirurgieCode = exposition.precisions().typeChirurgie().orElse(null);
         appliquer(exposition);
     }
@@ -135,10 +131,6 @@ public class ExpositionJpa {
 
     public String chirurgienCode() {
         return chirurgienCode;
-    }
-
-    public String chirurgienNom() {
-        return chirurgienNom;
     }
 
     public String typeChirurgieCode() {

@@ -1,6 +1,9 @@
 # ADR 0033 — Ventilation des taux par intervention : précisions saisies et attribution par fenêtre
 
 - **Statut :** Accepté (24 novembre 2026, hypothèse en attente de Q-79, Q-37, Q-60) · **Story :** [ST-21](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-21/01_story_et_analyse.md)
+- **Précisé par :** [ADR 0046](0046-chirurgien-designe-par-le-referentiel.md) (ST-37, réponse C-71) : le chirurgien n'est plus saisi en
+  texte libre ; c'est une valeur du catalogue désigné par le tenant, et seul son code est conservé. L'attribution par fenêtre reste
+  inchangée.
 
 ## Contexte
 A.1.7.3 et A.4.7 (obligatoires) demandent les numérateurs, dénominateurs et taux d'infections de sites opératoires par type de

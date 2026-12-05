@@ -4,13 +4,14 @@ import type {
 } from "../exposition/domaine/modele/Exposition";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
-export const PARAMETRES_EXPOSITION_VIDES: ParametresExposition = { catalogueTypesId: null, catalogues: [], types: [], denombrements: [] };
+export const PARAMETRES_EXPOSITION_VIDES: ParametresExposition = { catalogueTypesId: null, catalogues: [], types: [], denombrements: [],
+  catalogueChirurgiensId: null, chirurgiens: [] };
 
 function refus(champ: string, code: string): Promise<never> {
   return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]));
 }
 
-/** Doublure en mémoire : mêmes refus que l'API (400 par champ vide, 422 déjà retirée). */
+/** Doublure en mémoire : mêmes refus que l'API (400 par champ vide ou chirurgien hors du catalogue, 422 déjà retirée). */
 export class ExpositionMemoire implements ExpositionGateway {
   expositions: Exposition[] = [];
   installations: InstallationExposition[] = [];
@@ -25,11 +26,13 @@ export class ExpositionMemoire implements ExpositionGateway {
 
   declarer(_patient: string, nouvelle: NouvelleExposition): Promise<string> {
     if (nouvelle.typeId === "") return refus("typeId", "exposition.type-requis");
+    const chirurgien = this.parametres.chirurgiens.find((valeur) => valeur.id === nouvelle.chirurgienId && valeur.estEnVigueur);
+    if (nouvelle.chirurgienId !== "" && chirurgien === undefined) return refus("chirurgienId", "exposition.chirurgien-inconnu");
     this.compteur += 1;
     const id = `x-${String(this.compteur)}`;
     this.expositions = [...this.expositions, { id, typeId: nouvelle.typeId, installationId: nouvelle.installationId, debut: nouvelle.debut,
-      fin: null, provenance: "SAISIE", declarePar: "moi", precisions: { chirurgienCode: nouvelle.chirurgienCode || null,
-        chirurgienNom: nouvelle.chirurgienNom || null, typeChirurgie: nouvelle.typeChirurgie || null } }];
+      fin: null, provenance: "SAISIE", declarePar: "moi", precisions: { chirurgienCode: chirurgien?.code ?? null,
+        chirurgienNom: chirurgien?.libelles["fr-CA"] ?? null, typeChirurgie: nouvelle.typeChirurgie || null } }];
     return Promise.resolve(id);
   }
 
@@ -54,6 +57,11 @@ export class ExpositionMemoire implements ExpositionGateway {
   designer(catalogueTypesId: string | null): Promise<void> {
     this.parametres = { ...this.parametres, catalogueTypesId, denombrements: catalogueTypesId === this.parametres.catalogueTypesId
       ? this.parametres.denombrements : [] };
+    return Promise.resolve();
+  }
+
+  designerChirurgiens(catalogueChirurgiensId: string | null): Promise<void> {
+    this.parametres = { ...this.parametres, catalogueChirurgiensId };
     return Promise.resolve();
   }
 

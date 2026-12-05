@@ -481,7 +481,7 @@
       "evenement.rapport.periode-invalide": "Indiquez une période de 366 jours au plus, le début avant la fin.",
       "parcours.patient-introuvable": "Patient introuvable.",
       "parcours.sejours.age-invalide": "Indiquez des âges de 0 à 150 ans, l'âge minimal au plus égal à l'âge maximal.",
-      "exposition.precision-invalide": "Saisissez un code de 20 caractères au plus et un nom de 250 caractères au plus.",
+      "exposition.precision-invalide": "Saisissez un code de type de chirurgie de 20 caractères au plus.",
       "analytique.ventilation.denominateur-non-intervention": "Seul un indicateur rapporté à un type d'exposition (interventions) se ventile par chirurgien ou par type de chirurgie.",
       "analytique.ventilation.trop-de-cas": "Trop de cas pour ventiler sur cette période ; réduisez la période.",
       "mortalite.deces-deja-declare": "Ce patient a déjà un décès déclaré ; retirez la déclaration erronée avant d'en saisir une autre.",
@@ -536,7 +536,8 @@
       "analytique.ventilation.tranches-age-non-definies": "Définissez d'abord les tranches d'âge de votre organisation (page Indicateurs, bouton « Tranches d'âge »).",
       "analytique.tranches-age.bornes-invalides": "Saisissez de 1 à 12 âges de début, de 0 à 150 ans, en ordre croissant et sans doublon.",
       "organisation.unite.clientele-inconnue": "Choisissez une clientèle en vigueur du catalogue désigné.",
-      "organisation.unite.introuvable": "Cette unité n'existe pas ou n'est plus accessible."
+      "organisation.unite.introuvable": "Cette unité n'existe pas ou n'est plus accessible.",
+      "exposition.chirurgien-inconnu": "Choisissez un chirurgien en vigueur dans le catalogue des chirurgiens."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1654,12 +1655,16 @@
       "modes": "Modes de dénombrement",
       "aucunType": "Désignez d'abord un catalogue de types en vigueur.",
       "enregistrer": "Enregistrer le catalogue",
-      "enregistrerModes": "Enregistrer les modes"
+      "enregistrerModes": "Enregistrer les modes",
+      "catalogueChirurgiens": "Catalogue des chirurgiens",
+      "explicationChirurgiens": "Les chirurgiens proposés à la déclaration d'une intervention sont les valeurs en vigueur de ce catalogue du référentiel : le code identifie le chirurgien, le libellé français donne son nom.",
+      "modifierChirurgiens": "Modifier le catalogue des chirurgiens",
+      "enregistrerChirurgiens": "Enregistrer le catalogue des chirurgiens"
     },
     "intervention": {
       "titre": "Intervention (facultatif)",
-      "chirurgienCode": "Code du chirurgien",
-      "chirurgienNom": "Nom du chirurgien",
+      "chirurgien": "Chirurgien",
+      "aucunCatalogue": "Aucun catalogue des chirurgiens n'est désigné : l'administrateur le désigne dans les paramètres des expositions.",
       "typeChirurgie": "Type de chirurgie (code)"
     }
   },

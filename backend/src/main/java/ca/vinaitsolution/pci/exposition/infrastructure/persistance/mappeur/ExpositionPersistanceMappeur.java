@@ -47,17 +47,17 @@ public class ExpositionPersistanceMappeur {
                         Provenance.valueOf(jpa.provenance()), new Signature(new Acteur(jpa.declarePar()), jpa.declareLe()))),
                 Optional.ofNullable(jpa.fin()).map(fin -> new Exposition.Retrait(fin, new Signature(new Acteur(jpa.retirePar()),
                         jpa.retireLe()))));
-        exposition.preciser(new PrecisionsIntervention(Optional.ofNullable(jpa.chirurgienCode()).map(code -> new PrecisionsIntervention.Chirurgien(
-                code, jpa.chirurgienNom() == null ? "" : jpa.chirurgienNom())), Optional.ofNullable(jpa.typeChirurgieCode())));
+        exposition.preciser(new PrecisionsIntervention(Optional.ofNullable(jpa.chirurgienCode()).map(PrecisionsIntervention.Chirurgien::new),
+                Optional.ofNullable(jpa.typeChirurgieCode())));
         return exposition;
     }
 
+    /** Le nom du chirurgien n'est pas conservé dans l'exposition : la lecture le prend dans le catalogue du tenant (ST-37). */
     public static ExpositionVue vue(ExpositionJpa jpa) {
         return new ExpositionVue(jpa.id(), jpa.patientId(), new ExpositionVue.Lieu(jpa.typeId(), jpa.installationId()),
                 new ExpositionVue.Periode(jpa.debut(), Optional.ofNullable(jpa.fin())),
                 new ExpositionVue.Trace(jpa.provenance(), jpa.declarePar(), jpa.declareLe()), new ExpositionVue.Precisions(
-                Optional.ofNullable(jpa.chirurgienCode()), Optional.ofNullable(jpa.chirurgienNom()).filter(nom -> !nom.isEmpty()),
-                Optional.ofNullable(jpa.typeChirurgieCode())));
+                Optional.ofNullable(jpa.chirurgienCode()), Optional.empty(), Optional.ofNullable(jpa.typeChirurgieCode())));
     }
 
     public ParametresExposition parametres(LocataireId locataire, ParametresExpositionJpa jpa) {

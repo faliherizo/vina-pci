@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { violations } from "../../../test/accessibilite";
-import { memoire } from "../../../test/ExpositionDonnees";
+import { memoire, PARAMETRES_AVEC_CHIRURGIENS } from "../../../test/ExpositionDonnees";
 import { PatientMemoire } from "../../../test/PatientMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
@@ -40,9 +40,10 @@ describe("PageExpositionsPatient", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("déclare une exposition dans une modale", async () => {
+  it("déclare une exposition dans une modale, chirurgien choisi dans le catalogue désigné (ST-37)", async () => {
     // Arrange
     const exposition = memoire();
+    exposition.parametres = PARAMETRES_AVEC_CHIRURGIENS;
     const utilisateur = userEvent.setup();
     rendreRoute("/patients/p-1", { patients: new PatientMemoire([PATIENT]), exposition });
     await utilisateur.click(await within(await section()).findByRole("button", { name: "Déclarer une exposition" }));
@@ -51,8 +52,9 @@ describe("PageExpositionsPatient", () => {
     await utilisateur.selectOptions(within(modale).getByLabelText("Type d'exposition"), "x-vent");
     await utilisateur.selectOptions(within(modale).getByLabelText("Installation"), "i-hull");
     await utilisateur.type(within(modale).getByLabelText("Début"), "2026-03-10T09:00");
-    await utilisateur.type(within(modale).getByLabelText("Code du chirurgien"), "C100");
-    await utilisateur.type(within(modale).getByLabelText("Nom du chirurgien"), "Dre Roy");
+    expect(within(modale).queryByRole("option", { name: "Dr Parti (C900)" })).not.toBeInTheDocument();
+    expect(within(modale).queryByRole("textbox", { name: /chirurgien/i })).not.toBeInTheDocument();
+    await utilisateur.selectOptions(within(modale).getByLabelText("Chirurgien"), "Dre Roy (C100)");
     await utilisateur.type(within(modale).getByLabelText("Type de chirurgie (code)"), "HANCHE");
 
     // Act
@@ -62,6 +64,42 @@ describe("PageExpositionsPatient", () => {
     expect(await within(await section()).findByRole("cell", { name: "VENTILATEUR — VENTILATEUR" })).toBeInTheDocument();
     expect(within(await section()).getByRole("cell", { name: "Dre Roy (C100) · HANCHE" })).toBeInTheDocument();
     expect(exposition.expositions[0]?.installationId).toBe("i-hull");
+  });
+
+  it("n'offre aucun chirurgien sans catalogue désigné et le dit", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/patients/p-1", { patients: new PatientMemoire([PATIENT]), exposition: memoire() });
+
+    // Act
+    await utilisateur.click(await within(await section()).findByRole("button", { name: "Déclarer une exposition" }));
+
+    // Assert
+    const modale = screen.getByRole("dialog", { name: "Déclarer une exposition" });
+    expect(within(modale).queryByLabelText("Chirurgien")).not.toBeInTheDocument();
+    expect(within(modale).getByText(/Aucun catalogue des chirurgiens n'est désigné/)).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("signale sur son champ un chirurgien qui n'est plus en vigueur", async () => {
+    // Arrange
+    const exposition = memoire();
+    exposition.parametres = PARAMETRES_AVEC_CHIRURGIENS;
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/patients/p-1", { patients: new PatientMemoire([PATIENT]), exposition });
+    await utilisateur.click(await within(await section()).findByRole("button", { name: "Déclarer une exposition" }));
+    const modale = screen.getByRole("dialog", { name: "Déclarer une exposition" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'exposition"), "x-int");
+    await utilisateur.selectOptions(within(modale).getByLabelText("Chirurgien"), "c-roy");
+    exposition.parametres = { ...PARAMETRES_AVEC_CHIRURGIENS, chirurgiens: [] };
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'exposition" }));
+
+    // Assert
+    expect(await within(modale).findByText("Choisissez un chirurgien en vigueur dans le catalogue des chirurgiens.")).toBeInTheDocument();
+    expect(within(modale).getByLabelText("Chirurgien")).toHaveAttribute("aria-invalid", "true");
+    expect(await violations(container)).toEqual([]);
   });
 
   it("signale un type manquant sur son champ", async () => {

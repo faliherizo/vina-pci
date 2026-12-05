@@ -31,7 +31,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Ventilation par intervention sur PostgreSQL (ST-21, Spring Data JPA, ADR 0009 et 0033), dans la portée du tenant (RLS). */
+/**
+ * Ventilation par intervention sur PostgreSQL (ST-21, Spring Data JPA, ADR 0009 et 0033), dans la portée du tenant (RLS) : codes
+ * seulement, nommés par {@code NommageChirurgiensGestionnaire} (ST-37).
+ */
 @Repository
 public class VentilationInterventionsAdaptateur implements VentilationInterventions {
 
@@ -73,6 +76,6 @@ public class VentilationInterventionsAdaptateur implements VentilationInterventi
         return jdbc.sql(requete).param("locataire", locataire.valeur()).param("type", periode.typeId())
                 .param("installation", periode.installationId()).param("debut", periode.debut()).param("fin", periode.fin())
                 .query((ligne, rang) -> new CompteInterventionsVue(ValeurInterventionMappeur.valeur(ligne.getString("code"),
-                        Optional.ofNullable(ligne.getString("nom"))), ligne.getLong("nombre"))).list();
+                        Optional.empty()), ligne.getLong("nombre"))).list();
     }
 }

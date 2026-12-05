@@ -61,3 +61,12 @@ ALTER TABLE exposition.exposition
 CREATE INDEX exposition_attribution_ix ON exposition.exposition (locataire_id, type_id, patient_id, debut);
 --rollback DROP INDEX exposition.exposition_attribution_ix;
 --rollback ALTER TABLE exposition.exposition DROP COLUMN chirurgien_code, DROP COLUMN chirurgien_nom, DROP COLUMN type_chirurgie_code;
+
+--changeset pci:exposition:004-chirurgien-du-referentiel
+-- ST-37 (ADR 0046) : le chirurgien est une valeur du catalogue désigné par le tenant (code de 40 caractères au plus, comme le
+-- référentiel) ; son nom n'est plus conservé dans l'exposition, il est lu dans le catalogue. Les noms saisis librement (ST-21)
+-- disparaissent avec la colonne.
+ALTER TABLE exposition.exposition ALTER COLUMN chirurgien_code TYPE VARCHAR(40);
+ALTER TABLE exposition.exposition DROP COLUMN chirurgien_nom;
+--rollback ALTER TABLE exposition.exposition ADD COLUMN chirurgien_nom VARCHAR(250);
+--rollback ALTER TABLE exposition.exposition ALTER COLUMN chirurgien_code TYPE VARCHAR(20);

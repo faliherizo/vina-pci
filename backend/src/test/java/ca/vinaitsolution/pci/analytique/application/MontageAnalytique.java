@@ -46,7 +46,10 @@ import ca.vinaitsolution.pci.analytique.domaine.port.IndicateurRepository;
 import ca.vinaitsolution.pci.analytique.domaine.valeur.FormatFichier;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.ChirurgiensGestionnaire;
+import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.NommageChirurgiensGestionnaire;
 import ca.vinaitsolution.pci.exposition.doublure.ExpositionsFixes;
+import ca.vinaitsolution.pci.patient.doublure.CataloguesPatientFixes;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsCasFixes;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
 
@@ -71,6 +74,8 @@ final class MontageAnalytique {
     final IndicateurMemoire memoire = new IndicateurMemoire();
     final VoisinsAnalytiqueFixes voisins = new VoisinsAnalytiqueFixes();
     final VoisinsSurveillanceFixes catalogues = new VoisinsSurveillanceFixes();
+    /** Référentiel des chirurgiens (ST-37) : catalogue désigné pour le rôle {@code exposition.chirurgien}. */
+    final CataloguesPatientFixes chirurgiens = new CataloguesPatientFixes();
     final VoisinsCasFixes installations = new VoisinsCasFixes();
     final ExpositionsFixes expositions = new ExpositionsFixes();
     final FormatFixe csv = new FormatFixe(FormatFichier.CSV);
@@ -138,7 +143,8 @@ final class MontageAnalytique {
     CalculerIndicateurVentileGestionnaire ventilation() {
         return new CalculerIndicateurVentileGestionnaire(calcul(), new AttributionVentilationGestionnaire(
                 new AttributionCasGestionnaire(voisins, sejours), new AttributionInterventionsGestionnaire(voisins,
-                new VentilationInterventionsMemoire(interventions)), new AttributionPathogenesGestionnaire(voisins, catalogues, catalogues,
+                new NommageChirurgiensGestionnaire(new VentilationInterventionsMemoire(interventions),
+                        new ChirurgiensGestionnaire(chirurgiens, chirurgiens))), new AttributionPathogenesGestionnaire(voisins, catalogues, catalogues,
                 catalogues), Map.<AxeVentilation, StrategieVentilation>of(AxeVentilation.MISSION, mission(), AxeVentilation.UNITE,
                 new VentilationParUniteGestionnaire(tauxSejour(), attributionUnites(), missions), AxeVentilation.CLIENTELE,
                 new VentilationParClienteleGestionnaire(tauxSejour(), attributionUnites(), missions, clienteles), AxeVentilation.TRANCHE_AGE,

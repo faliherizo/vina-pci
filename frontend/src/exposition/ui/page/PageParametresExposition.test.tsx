@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { violations } from "../../../test/accessibilite";
-import { memoire, PARAMETRES } from "../../../test/ExpositionDonnees";
+import { memoire, PARAMETRES, PARAMETRES_AVEC_CHIRURGIENS } from "../../../test/ExpositionDonnees";
 import { PARAMETRES_EXPOSITION_VIDES } from "../../../test/ExpositionMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
@@ -92,6 +92,49 @@ describe("PageParametresExposition", () => {
     premier.unmount();
     rendreRoute("/administration/expositions", { exposition: enPanne });
     expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("présente et désigne le catalogue des chirurgiens dans une modale (ST-37)", async () => {
+    // Arrange
+    const exposition = memoire();
+    exposition.parametres = PARAMETRES_AVEC_CHIRURGIENS;
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/expositions", { exposition });
+    expect(await screen.findByText("CHIRURGIENS — Chirurgiens")).toBeInTheDocument();
+    await utilisateur.click(screen.getByRole("button", { name: "Modifier le catalogue des chirurgiens" }));
+    const modale = screen.getByRole("dialog", { name: "Catalogue des chirurgiens" });
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.selectOptions(within(modale).getByLabelText("Catalogue des chirurgiens"), "k-t");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le catalogue des chirurgiens" }));
+
+    // Assert
+    await waitFor(() => expect(exposition.parametres.catalogueChirurgiensId).toBe("k-t"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("retire la désignation des chirurgiens et annonce un refus", async () => {
+    // Arrange
+    const exposition = memoire();
+    exposition.parametres = PARAMETRES_AVEC_CHIRURGIENS;
+    const refuse = memoire();
+    refuse.designerChirurgiens = () => Promise.reject(new Error("refus"));
+    const utilisateur = userEvent.setup();
+    const premier = rendreRoute("/administration/expositions", { exposition });
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier le catalogue des chirurgiens" }));
+    await utilisateur.selectOptions(within(screen.getByRole("dialog")).getByLabelText("Catalogue des chirurgiens"), "");
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer le catalogue des chirurgiens" }));
+
+    // Assert
+    await waitFor(() => expect(exposition.parametres.catalogueChirurgiensId).toBeNull());
+    premier.unmount();
+    rendreRoute("/administration/expositions", { exposition: refuse });
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier le catalogue des chirurgiens" }));
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer le catalogue des chirurgiens" }));
+    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toBeInTheDocument();
   });
 
   it("enregistre l'absence de catalogue quand aucun n'est choisi", async () => {

@@ -60,6 +60,7 @@ import a410 from "../donnees/a410-sejours-duree.json" with { type: "json" };
 import a77 from "../donnees/a77-nouvel-agent.json" with { type: "json" };
 import st20 from "../donnees/st20-sejours-profil.json" with { type: "json" };
 import st21 from "../donnees/st21-interventions.json" with { type: "json" };
+import st37 from "../donnees/st37-chirurgien.json" with { type: "json" };
 import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
 import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
@@ -716,13 +717,22 @@ export const ST20 = { ...st20, tenant: texte(st20.tenant, "tenant"), admission: 
   moment: st20.admission };
 
 structureFixe(st21.installation, "installation");
-valeursAuGabarit(st21.chirurgiens.frequent.gabaritCode);
-valeursAuGabarit(st21.chirurgiens.rare.gabaritCode);
-valeursAuGabarit(st21.indicateur.gabaritCode);
-exiger(st21.debutCas > st21.interventions.rare.slice(0, 10), "ST-21 : le cas suit l'intervention");
 
-/** ST-21 (A.1.7.3, A.4.7) — interventions avec chirurgien et type de chirurgie ; taux d'ISO ventilé par chirurgien. */
+/** ST-21 (A.1.7.3, A.4.7) — intervention avec son type de chirurgie (le chirurgien et sa ventilation : ST-37). */
 export const ST21 = { ...st21, tenant: texte(st21.tenant, "tenant"), patient: st21.patient as PatientGabarit };
+
+structureFixe(st37.installation, "installation");
+valeursAuGabarit(st37.chirurgiens.frequent.gabaritCode);
+valeursAuGabarit(st37.chirurgiens.rare.gabaritCode);
+valeursAuGabarit(st37.indicateur.gabaritCode);
+exiger(st37.chirurgiens.frequent.nom !== st37.chirurgiens.rare.nom, "ST-37 : deux chirurgiens de noms distincts");
+exiger(st37.debutCas > st37.interventions.rare.slice(0, 10), "ST-37 : le cas suit l'intervention");
+
+/**
+ * ST-37 (C-71 ; A.1.7.3, A.4.7 ; ADR 0046) — chirurgien choisi dans le catalogue désigné par le tenant, nommé par sa valeur ; taux d'ISO
+ * ventilé par chirurgien.
+ */
+export const ST37 = { ...st37, tenant: texte(st37.tenant, "tenant"), patient: st37.patient as PatientGabarit };
 
 structureFixe(st22.installation, "installation");
 valeursAuGabarit(st22.installationRapport.gabaritCode);

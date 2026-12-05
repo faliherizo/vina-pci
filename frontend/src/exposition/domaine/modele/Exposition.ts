@@ -19,12 +19,17 @@ export interface Denombrement {
   readonly mode: ModeDenombrement;
 }
 
-/** Catalogue des types désigné (`null` : aucun), catalogues à désigner, types proposés et modes (ST-03 bis). */
+/**
+ * Catalogue des types désigné (`null` : aucun), catalogues à désigner, types proposés et modes (ST-03 bis) ; catalogue des chirurgiens
+ * désigné dans le référentiel et ses valeurs, retirées comprises (ST-37, ADR 0046).
+ */
 export interface ParametresExposition {
   readonly catalogueTypesId: string | null;
   readonly catalogues: readonly CatalogueDisponible[];
   readonly types: readonly ValeurCatalogue[];
   readonly denombrements: readonly Denombrement[];
+  readonly catalogueChirurgiensId: string | null;
+  readonly chirurgiens: readonly ValeurCatalogue[];
 }
 
 /** Exposition d'un patient ; `fin` nulle : en place. */
@@ -39,19 +44,19 @@ export interface Exposition {
   readonly precisions: PrecisionsIntervention;
 }
 
-/** Précisions d'une intervention (ST-21, ADR 0033) : chirurgien et type de chirurgie, chacun facultatif. */
+/** Précisions d'une intervention (ST-21, ADR 0033) : chirurgien (code et nom lu dans le catalogue, ST-37) et type de chirurgie. */
 export interface PrecisionsIntervention {
   readonly chirurgienCode: string | null;
   readonly chirurgienNom: string | null;
   readonly typeChirurgie: string | null;
 }
 
+/** Saisie d'une exposition ; le chirurgien est l'identifiant d'une valeur du catalogue des chirurgiens, jamais un nom (ST-37). */
 export interface NouvelleExposition {
   readonly typeId: string;
   readonly installationId: string;
   readonly debut: string;
-  readonly chirurgienCode: string;
-  readonly chirurgienNom: string;
+  readonly chirurgienId: string;
   readonly typeChirurgie: string;
 }
 

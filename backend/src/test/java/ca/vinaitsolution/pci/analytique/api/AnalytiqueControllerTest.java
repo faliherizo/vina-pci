@@ -401,6 +401,7 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isForbidden());
+        lire(analyste, ventilation(indicateur, "CHIRURGIEN")).andExpect(status().isForbidden());
         lire(analyste, ventilation(indicateur, "SPECIALITE")).andExpect(status().isOk()).andExpect(jsonPath("$.lignes", hasSize(0)))
                 .andExpect(jsonPath("$.nonAttribues").value(2));
         lire(analyste, ventilation(indicateur, "TYPE_SOINS")).andExpect(status().isBadRequest())

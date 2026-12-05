@@ -2,7 +2,8 @@ import type { Exposition, NouvelleExposition, ParametresExposition } from "../..
 import type { ExpositionDto, ParametresExpositionDto } from "../dto/ExpositionDto";
 
 export function versParametres(dto: ParametresExpositionDto): ParametresExposition {
-  return { ...dto, catalogueTypesId: dto.catalogueTypesId ?? null };
+  return { ...dto, catalogueTypesId: dto.catalogueTypesId ?? null, catalogueChirurgiensId: dto.catalogueChirurgiensId ?? null,
+    chirurgiens: dto.chirurgiens ?? [] };
 }
 
 export function versExposition(dto: ExpositionDto): Exposition {

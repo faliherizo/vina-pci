@@ -8876,11 +8876,9 @@
       "ExpositionDemande" : {
         "type" : "object",
         "properties" : {
-          "chirurgienCode" : {
-            "type" : "string"
-          },
-          "chirurgienNom" : {
-            "type" : "string"
+          "chirurgienId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "debut" : {
             "type" : "string",
@@ -11177,6 +11175,10 @@
       "ParametresExpositionReponse" : {
         "type" : "object",
         "properties" : {
+          "catalogueChirurgiensId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "catalogueTypesId" : {
             "type" : "string",
             "format" : "uuid"
@@ -11185,6 +11187,12 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/CatalogueExpositionReponse"
+            }
+          },
+          "chirurgiens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurExpositionReponse"
             }
           },
           "denombrements" : {

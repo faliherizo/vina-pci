@@ -3,23 +3,29 @@ package ca.vinaitsolution.pci.exposition.infrastructure.config;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.ChirurgiensGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.DeclarerExpositionGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.DefinirDenombrementsGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.DesignerTypesExpositionGestionnaire;
+import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.NommageChirurgiensGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.RetirerExpositionGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.ValeursExpositionGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.port.ExpositionLecture;
+import ca.vinaitsolution.pci.exposition.application.port.VentilationInterventions;
 import ca.vinaitsolution.pci.exposition.application.requete.gestionnaire.CalculerDenominateursGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.requete.gestionnaire.LireParametresExpositionGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.requete.gestionnaire.ListerExpositionsGestionnaire;
 import ca.vinaitsolution.pci.exposition.domaine.port.ExpositionRepository;
 import ca.vinaitsolution.pci.exposition.domaine.port.ParametresExpositionRepository;
+import ca.vinaitsolution.pci.exposition.infrastructure.persistance.adaptateur.VentilationInterventionsAdaptateur;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.parcours.application.port.PresenceSejours;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.referentiel.application.port.DesignationsCatalogues;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 @Configuration
 public class ConfigurationExposition {
@@ -30,9 +36,29 @@ public class ConfigurationExposition {
     }
 
     @Bean
+    ChirurgiensGestionnaire chirurgiensGestionnaire(DesignationsCatalogues designations, ValeursCatalogue catalogues) {
+        return new ChirurgiensGestionnaire(designations, catalogues);
+    }
+
+    /**
+     * Port publié aux autres modules (ST-37, ADR 0046) : la ventilation de la persistance, qui ne connaît que des codes, dont les
+     * chirurgiens sont nommés par le catalogue du tenant. Prioritaire sur l'adaptateur, qu'elle enveloppe.
+     */
+    @Bean
+    @Primary
+    VentilationInterventions ventilationInterventions(VentilationInterventionsAdaptateur codes, ChirurgiensGestionnaire chirurgiens) {
+        return new NommageChirurgiensGestionnaire(codes, chirurgiens);
+    }
+
+    @Bean
+    DeclarerExpositionGestionnaire.Catalogues cataloguesExposition(ValeursExpositionGestionnaire valeurs, ChirurgiensGestionnaire chirurgiens) {
+        return new DeclarerExpositionGestionnaire.Catalogues(valeurs, chirurgiens);
+    }
+
+    @Bean
     DeclarerExpositionGestionnaire.Voisins voisinsExposition(RepertoirePatients patients, RepertoireInstallations installations,
-                                                             ValeursExpositionGestionnaire valeurs, PorteeUtilisateur portee) {
-        return new DeclarerExpositionGestionnaire.Voisins(patients, installations, valeurs, portee);
+                                                             DeclarerExpositionGestionnaire.Catalogues catalogues, PorteeUtilisateur portee) {
+        return new DeclarerExpositionGestionnaire.Voisins(patients, installations, catalogues, portee);
     }
 
     @Bean
@@ -67,15 +93,17 @@ public class ConfigurationExposition {
     }
 
     @Bean
-    ListerExpositionsGestionnaire listerExpositionsGestionnaire(ExpositionLecture lecture, RepertoirePatients patients) {
-        return new ListerExpositionsGestionnaire(lecture, patients);
+    ListerExpositionsGestionnaire listerExpositionsGestionnaire(ExpositionLecture lecture, RepertoirePatients patients,
+                                                                ChirurgiensGestionnaire chirurgiens) {
+        return new ListerExpositionsGestionnaire(lecture, patients, chirurgiens);
     }
 
     @Bean
     LireParametresExpositionGestionnaire lireParametresExpositionGestionnaire(ParametresExpositionRepository parametres,
                                                                               ValeursCatalogue catalogues,
-                                                                              ValeursExpositionGestionnaire valeurs) {
-        return new LireParametresExpositionGestionnaire(parametres, catalogues, valeurs);
+                                                                              ValeursExpositionGestionnaire valeurs,
+                                                                              ChirurgiensGestionnaire chirurgiens) {
+        return new LireParametresExpositionGestionnaire(parametres, catalogues, valeurs, chirurgiens);
     }
 
     @Bean

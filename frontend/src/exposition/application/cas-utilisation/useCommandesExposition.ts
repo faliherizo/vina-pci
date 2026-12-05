@@ -26,6 +26,11 @@ export function useDesignerTypes(): UseMutationResult<void, Error, string | null
   return useMutation({ mutationFn: (catalogue: string | null) => gateway.designer(catalogue), onSuccess: useInvalidation() });
 }
 
+export function useDesignerChirurgiens(): UseMutationResult<void, Error, string | null> {
+  const gateway = useExpositionGateway();
+  return useMutation({ mutationFn: (catalogue: string | null) => gateway.designerChirurgiens(catalogue), onSuccess: useInvalidation() });
+}
+
 export function useDefinirDenombrements(): UseMutationResult<void, Error, readonly Denombrement[]> {
   const gateway = useExpositionGateway();
   return useMutation({ mutationFn: (denombrements: readonly Denombrement[]) => gateway.definirDenombrements(denombrements),
