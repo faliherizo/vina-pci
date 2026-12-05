@@ -47,4 +47,5 @@ avec motif obligatoire) ; bandeau « Dossier fusionné dans … » sur la fiche 
 - **Non exécutés** (fin de série) : `mvn verify` complet avec portes JaCoCo, suite E2E complète, PIT, Stryker, JMeter, intrusion.
 
 ## Statut
-Livrée le 4 décembre 2026 (ST-38 a) ; ST-38 b à planifier.
+Livrée le 4 décembre 2026 (ST-38 a) ; ST-38 b livrée le 4 décembre 2026 : [vue consolidée](02_story_et_analyse_b.md)
+([ADR 0047](../../../adr/0047-vue-consolidee-par-port-d-equivalences.md)).

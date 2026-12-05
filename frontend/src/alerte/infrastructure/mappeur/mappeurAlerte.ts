@@ -7,7 +7,7 @@ export function versParametres(dto: ParametresAlerteDto): ParametresAlerte {
 
 /** Une levée n'est affichée que complète (fin et motif) : la base interdit l'une sans l'autre. */
 export function versPortage(dto: PortageDto): Portage {
-  return { id: dto.id, agentId: dto.agentId, debut: dto.debut, casId: dto.casId ?? null, declarePar: dto.declarePar,
+  return { id: dto.id, patientId: dto.patientId, agentId: dto.agentId, debut: dto.debut, casId: dto.casId ?? null, declarePar: dto.declarePar,
     levee: dto.fin != null && dto.motifFinId != null ? { fin: dto.fin, motifFinId: dto.motifFinId } : null };
 }
 

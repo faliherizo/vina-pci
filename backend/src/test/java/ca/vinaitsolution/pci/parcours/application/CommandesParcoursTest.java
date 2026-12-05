@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.parcours.application.critere.CriteresSejours;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.parcours.application.port.SejourLecture;
 import ca.vinaitsolution.pci.patient.doublure.CataloguesPatientFixes;
+import ca.vinaitsolution.pci.patient.doublure.EquivalencesPatientsFixes;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import ca.vinaitsolution.pci.parcours.application.vue.CliniqueVue;
@@ -54,6 +55,7 @@ class CommandesParcoursTest {
             new CataloguesPatientFixes());
 
     private static final LocalDateTime ADMIS = LocalDateTime.parse("2026-11-02T08:30");
+    private static final EquivalencesPatientsFixes SANS_FUSION = new EquivalencesPatientsFixes();
     private static final UUID HULL = UUID.randomUUID();
     private static final UUID GATINEAU = UUID.randomUUID();
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -168,7 +170,7 @@ class CommandesParcoursTest {
     void doitListerTousLesSejoursPourUnePorteeSurToutLeTenant() {
         // Arrange
         ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire(lecture(List.of(vue(HULL), vue(GATINEAU))),
-                permission -> Optional.empty(), TRADUCTION, patientsConnus(patient));
+                permission -> Optional.empty(), TRADUCTION, new ListerSejoursGestionnaire.Patients(patientsConnus(patient), SANS_FUSION));
 
         // Act
         List<SejourVue> visibles = liste.traiter(new ListerSejoursRequete(locataire, new PatientRef(UUID.fromString(patient))));
@@ -181,7 +183,7 @@ class CommandesParcoursTest {
     void doitNeListerQueLesSejoursDesInstallationsDeLaPortee() {
         // Arrange
         ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire(lecture(List.of(vue(HULL), vue(GATINEAU))),
-                permission -> Optional.of(Set.of(GATINEAU)), TRADUCTION, patientsConnus(patient));
+                permission -> Optional.of(Set.of(GATINEAU)), TRADUCTION, new ListerSejoursGestionnaire.Patients(patientsConnus(patient), SANS_FUSION));
 
         // Act
         List<SejourVue> visibles = liste.traiter(new ListerSejoursRequete(locataire, new PatientRef(UUID.fromString(patient))));
@@ -194,11 +196,26 @@ class CommandesParcoursTest {
     void doitRefuserLesSejoursDUnPatientInconnuDuTenant() {
         // Arrange
         ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire(lecture(List.of(vue(HULL))), permission -> Optional.empty(),
-                TRADUCTION, patientsConnus(patient));
+                TRADUCTION, new ListerSejoursGestionnaire.Patients(patientsConnus(patient), SANS_FUSION));
         ListerSejoursRequete requete = new ListerSejoursRequete(locataire, new PatientRef(UUID.randomUUID()));
 
         // Act & Assert
         assertThatExceptionOfType(PatientInconnu.class).isThrownBy(() -> liste.traiter(requete));
+    }
+
+    @Test
+    void doitListerLesSejoursDesDossiersReunisAvecLeurDossierDOrigine() {
+        // Arrange
+        String absorbe = UUID.randomUUID().toString();
+        ListerSejoursGestionnaire liste = new ListerSejoursGestionnaire(lecture(List.of(vue(HULL), vue(GATINEAU, absorbe),
+                vue(GATINEAU, UUID.randomUUID().toString()))), permission -> Optional.empty(), TRADUCTION, new ListerSejoursGestionnaire.Patients(patientsConnus(patient),
+                new EquivalencesPatientsFixes().fusionner(locataire, patient, absorbe)));
+
+        // Act
+        List<SejourVue> visibles = liste.traiter(new ListerSejoursRequete(locataire, new PatientRef(UUID.fromString(patient))));
+
+        // Assert
+        assertThat(visibles).extracting(SejourVue::patientId).containsExactly(UUID.fromString(patient), UUID.fromString(absorbe));
     }
 
     /** Répertoire des patients réduit à l'existence : seuls les patients donnés sont connus du tenant. */
@@ -225,8 +242,8 @@ class CommandesParcoursTest {
     private static SejourLecture lecture(List<SejourVue> sejours) {
         return new SejourLecture() {
             @Override
-            public List<SejourVue> sejoursDe(LocataireId tenant, PatientRef patient) {
-                return sejours;
+            public List<SejourVue> sejoursDe(LocataireId tenant, List<PatientRef> dossiers) {
+                return sejours.stream().filter(sejour -> dossiers.contains(new PatientRef(sejour.patientId()))).toList();
             }
 
             @Override
@@ -236,8 +253,12 @@ class CommandesParcoursTest {
         };
     }
 
-    private static SejourVue vue(UUID installationId) {
-        return new SejourVue(UUID.randomUUID(), installationId, "V-1", ADMIS, new SejourVue.Etat(Optional.empty(),
+    private SejourVue vue(UUID installationId) {
+        return vue(installationId, patient);
+    }
+
+    private static SejourVue vue(UUID installationId, String dossier) {
+        return new SejourVue(UUID.randomUUID(), UUID.fromString(dossier), installationId, "V-1", ADMIS, new SejourVue.Etat(Optional.empty(),
                 Optional.empty()), List.of(), CliniqueVue.VIDE);
     }
 

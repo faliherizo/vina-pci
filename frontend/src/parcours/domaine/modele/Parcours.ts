@@ -24,9 +24,13 @@ export interface Clinique {
 
 export const CLINIQUE_VIDE: Clinique = { medecin: null, specialite: null, raison: null, diagnostic: null };
 
-/** Séjour d'un patient, provenance comprise (installation, numéro de visite) ; état calculé par le serveur. */
+/**
+ * Séjour d'un patient, provenance comprise (installation, numéro de visite) ; état calculé par le serveur ; `patientId` : dossier
+ * d'origine (vue consolidée, ST-38 b).
+ */
 export interface Sejour {
   readonly id: string;
+  readonly patientId: string;
   readonly installation: string;
   readonly numeroVisite: string;
   readonly admisLe: string;

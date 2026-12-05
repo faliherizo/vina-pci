@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { ParcoursGatewayHttp } from "./ParcoursGatewayHttp";
 
-const SEJOUR = { id: "s-1", installationId: "i-hull", numeroVisite: "V-1", admisLe: "2026-11-02T08:30:00", uniteCouranteId: "u-med",
+const SEJOUR = { id: "s-1", patientId: "p-1", installationId: "i-hull", numeroVisite: "V-1", admisLe: "2026-11-02T08:30:00", uniteCouranteId: "u-med",
   mouvements: [{ uniteId: "u-urg", debut: "2026-11-02T08:30:00", nature: "ADMISSION" },
     { uniteId: "u-med", debut: "2026-11-03T10:00:00", nature: "TRANSFERT", annuleLe: null },
     { uniteId: "u-retiree", debut: "2026-11-04T10:00:00", nature: "TRANSFERT", annuleLe: "2026-11-04T11:00:00" }] };
@@ -26,7 +26,7 @@ describe("ParcoursGatewayHttp", () => {
     const sejours = await parcours.listerSejours("p/1");
 
     // Assert
-    expect(sejours).toEqual([{ id: "s-1", installation: "HULL — Hull", numeroVisite: "V-1", admisLe: "2026-11-02T08:30:00",
+    expect(sejours).toEqual([{ id: "s-1", patientId: "p-1", installation: "HULL — Hull", numeroVisite: "V-1", admisLe: "2026-11-02T08:30:00",
       sortiLe: null, uniteCourante: "MED — Médecine", mouvements: [
         { unite: "URG — Urgence", debut: "2026-11-02T08:30:00", nature: "ADMISSION", annuleLe: null },
         { unite: "MED — Médecine", debut: "2026-11-03T10:00:00", nature: "TRANSFERT", annuleLe: null },

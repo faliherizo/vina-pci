@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.laboratoire.infrastructure.persistance.adaptateur;
 
+import java.util.List;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -27,10 +28,10 @@ public class LaboratoireLectureAdaptateur implements LaboratoireLecture {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<ResultatVue> resultats(LocataireId locataire, PatientRef patient, Pagination pagination) {
+    public Page<ResultatVue> resultats(LocataireId locataire, List<PatientRef> dossiers, Pagination pagination) {
         portee.appliquer(locataire);
-        org.springframework.data.domain.Page<ResultatVue> page = depot.findByLocataireIdAndPatientIdOrderByRecuLeDescIdAsc(
-                locataire.valeur(), patient.valeur(), PageRequest.of(pagination.page() - 1, pagination.taille()))
+        org.springframework.data.domain.Page<ResultatVue> page = depot.findByLocataireIdAndPatientIdInOrderByRecuLeDescIdAsc(
+                locataire.valeur(), dossiers.stream().map(PatientRef::valeur).toList(), PageRequest.of(pagination.page() - 1, pagination.taille()))
                 .map(LaboratoirePersistanceMappeur::resultatVue);
         return new Page<>(page.getContent(), pagination.page(), pagination.taille(), page.getTotalElements());
     }

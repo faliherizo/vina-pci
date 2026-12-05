@@ -37,9 +37,10 @@ public class SejourLectureAdaptateur implements SejourLecture {
     @Override
     @ReferentielBorne
     @Transactional(readOnly = true)
-    public List<SejourVue> sejoursDe(LocataireId locataire, PatientRef patient) {
+    public List<SejourVue> sejoursDe(LocataireId locataire, List<PatientRef> dossiers) {
         portee.appliquer(locataire);
-        return depot.findFirst200ByLocataireIdAndPatientIdOrderByAdmisLeDesc(locataire.valeur(), patient.valeur()).stream()
+        return depot.findFirst200ByLocataireIdAndPatientIdInOrderByAdmisLeDesc(locataire.valeur(),
+                        dossiers.stream().map(PatientRef::valeur).toList()).stream()
                 .map(ParcoursPersistanceMappeur::vue).toList();
     }
 

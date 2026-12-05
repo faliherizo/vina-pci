@@ -16,7 +16,7 @@ const PARAMETRES: ParametresPrecaution = { catalogueTypesId: "k-t", catalogueMot
   catalogues: [], types: [valeur("v-contact", "CONTACT", "Contact"), valeur("v-goutte", "GOUTTE", "Gouttelettes", false)],
   motifs: [valeur("v-colo", "COLO", "Colonisation")], motifsLevee: [valeur("v-nega", "NEGA", "Négativation")] };
 const HULL = { id: "i-hull", code: "HULL", nom: "Hôpital de Hull" };
-const ACTIVE: Precaution = { id: "pr-1", installationId: "i-hull", typeId: "v-contact", motifId: "v-colo",
+const ACTIVE: Precaution = { id: "pr-1", patientId: "p-1", installationId: "i-hull", typeId: "v-contact", motifId: "v-colo",
   debut: "2026-11-02T09:00:00", levee: null };
 
 function memoire(...precautions: Precaution[]): PrecautionMemoire {
@@ -75,7 +75,7 @@ describe("PagePrecautionsPatient", () => {
 
     // Assert
     await waitFor(() => { expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); });
-    expect(precaution.precautions).toEqual([{ id: "p-1", installationId: "i-hull", typeId: "v-contact", motifId: "v-colo",
+    expect(precaution.precautions).toEqual([{ id: "p-1", patientId: "p-1", installationId: "i-hull", typeId: "v-contact", motifId: "v-colo",
       debut: "2026-11-02T09:00", levee: null }]);
     expect(await screen.findByRole("button", { name: "Lever CONTACT — Contact" })).toBeInTheDocument();
   });
@@ -180,5 +180,20 @@ describe("PagePrecautionsPatient", () => {
 
     // Assert
     expect(await within(modale()).findByRole("alert")).toHaveTextContent("Patient introuvable.");
+  });
+});
+
+describe("PagePrecautionsPatient — vue consolidée (ST-38 b)", () => {
+  it("mentionne le dossier d'origine d'une précaution venue d'un dossier absorbé et ne propose pas sa levée", async () => {
+    // Act
+    const { container } = rendre(memoire(ACTIVE, { ...ACTIVE, id: "pr-2", patientId: "p-2" }));
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Précautions" });
+    expect(within(tableau).getByText(/Dossier d'origine : P-2 \(dossier absorbé\)\./)).toBeInTheDocument();
+    expect(within(tableau).getByRole("link", { name: "Ouvrir le dossier d'origine P-2" })).toHaveAttribute("href", "/patients/p-2");
+    expect(within(tableau).getAllByRole("button", { name: "Lever CONTACT — Contact" })).toHaveLength(1);
+    expect(within(tableau).getByText("Se modifie depuis le dossier d'origine")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
   });
 });

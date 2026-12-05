@@ -24,13 +24,13 @@ export class ExpositionMemoire implements ExpositionGateway {
     return Promise.resolve({ elements: [...this.expositions], page, totalPages: 1 });
   }
 
-  declarer(_patient: string, nouvelle: NouvelleExposition): Promise<string> {
+  declarer(patient: string, nouvelle: NouvelleExposition): Promise<string> {
     if (nouvelle.typeId === "") return refus("typeId", "exposition.type-requis");
     const chirurgien = this.parametres.chirurgiens.find((valeur) => valeur.id === nouvelle.chirurgienId && valeur.estEnVigueur);
     if (nouvelle.chirurgienId !== "" && chirurgien === undefined) return refus("chirurgienId", "exposition.chirurgien-inconnu");
     this.compteur += 1;
     const id = `x-${String(this.compteur)}`;
-    this.expositions = [...this.expositions, { id, typeId: nouvelle.typeId, installationId: nouvelle.installationId, debut: nouvelle.debut,
+    this.expositions = [...this.expositions, { id, patientId: patient, typeId: nouvelle.typeId, installationId: nouvelle.installationId, debut: nouvelle.debut,
       fin: null, provenance: "SAISIE", declarePar: "moi", precisions: { chirurgienCode: chirurgien?.code ?? null,
         chirurgienNom: chirurgien?.libelles["fr-CA"] ?? null, typeChirurgie: nouvelle.typeChirurgie || null } }];
     return Promise.resolve(id);

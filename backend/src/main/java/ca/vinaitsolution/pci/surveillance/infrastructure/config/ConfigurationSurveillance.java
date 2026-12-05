@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.infrastructure.config;
 
+import ca.vinaitsolution.pci.patient.application.port.EquivalencesPatients;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
@@ -221,8 +222,9 @@ public class ConfigurationSurveillance {
     }
 
     @Bean
-    ListerCasGestionnaire listerCasGestionnaire(SurveillanceLecture lecture, PorteeUtilisateur portee) {
-        return new ListerCasGestionnaire(lecture, portee);
+    ListerCasGestionnaire listerCasGestionnaire(SurveillanceLecture lecture, PorteeUtilisateur portee,
+                                                EquivalencesPatients equivalences) {
+        return new ListerCasGestionnaire(lecture, portee, equivalences);
     }
 
     @Bean

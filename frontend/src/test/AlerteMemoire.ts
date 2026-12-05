@@ -41,13 +41,13 @@ export class AlerteMemoire implements AlerteGateway {
     return Promise.resolve({ elements: [...this.portages], page, totalPages: 1, total: this.portages.length });
   }
 
-  declarerPortage(_patient: string, nouveau: NouveauPortage): Promise<string> {
+  declarerPortage(patient: string, nouveau: NouveauPortage): Promise<string> {
     const erreurs = [...(nouveau.agentId === "" ? [{ champ: "agentId", code: "alerte.portage.agent-requis" }] : []),
       ...(nouveau.debut === "" ? [{ champ: "debut", code: "alerte.portage.debut-requis" }] : [])];
     if (erreurs.length > 0) return refus(erreurs);
     this.compteur += 1;
     const id = `po-${String(this.compteur)}`;
-    this.portages.push({ id, ...nouveau, casId: null, declarePar: "moi", levee: null });
+    this.portages.push({ id, patientId: patient, ...nouveau, casId: null, declarePar: "moi", levee: null });
     return Promise.resolve(id);
   }
 

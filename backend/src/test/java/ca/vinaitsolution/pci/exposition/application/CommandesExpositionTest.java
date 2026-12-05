@@ -1,5 +1,9 @@
 package ca.vinaitsolution.pci.exposition.application;
 
+import ca.vinaitsolution.pci.patient.doublure.EquivalencesPatientsFixes;
+import ca.vinaitsolution.pci.exposition.doublure.ExpositionFabrique;
+import ca.vinaitsolution.pci.exposition.application.vue.ExpositionVue;
+import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
@@ -348,8 +352,24 @@ class CommandesExpositionTest {
         assertThat(vue.types()).hasSize(2);
         assertThat(vue.denombrements()).singleElement().extracting(ParametresExpositionVue.Denombrement::mode).isEqualTo("JOURS");
         assertThat(vue.chirurgiens()).isEqualTo(new ParametresExpositionVue.Chirurgiens(Optional.empty(), List.of()));
-        assertThat(new ListerExpositionsGestionnaire(memoire, voisins, chirurgiens).traiter(new ListerExpositionsRequete(locataire, patient,
+        assertThat(new ListerExpositionsGestionnaire(memoire, voisins, chirurgiens, new EquivalencesPatientsFixes()).traiter(new ListerExpositionsRequete(locataire, patient,
                 new Pagination(1, 10))).total()).isEqualTo(1);
+    }
+
+    @Test
+    void doitListerLesExpositionsDesDossiersReunis() {
+        // Arrange
+        declarer(LocalDateTime.parse("2026-03-10T08:00"));
+        Exposition absorbee = ExpositionFabrique.exposition(locataire, ExpositionFabrique.VENTILATEUR, LocalDateTime.parse("2026-03-01T08:00"));
+        memoire.ajouter(absorbee);
+        ListerExpositionsGestionnaire liste = new ListerExpositionsGestionnaire(memoire, voisins, chirurgiens,
+                new EquivalencesPatientsFixes().fusionner(locataire, patient.toString(), absorbee.declaration().patient().valeur().toString()));
+
+        // Act
+        Page<ExpositionVue> page = liste.traiter(new ListerExpositionsRequete(locataire, patient, new Pagination(1, 10)));
+
+        // Assert
+        assertThat(page.elements()).extracting(ExpositionVue::patientId).containsExactly(patient, absorbee.declaration().patient().valeur());
     }
 
     private ExpositionId declarer(LocalDateTime debut) {

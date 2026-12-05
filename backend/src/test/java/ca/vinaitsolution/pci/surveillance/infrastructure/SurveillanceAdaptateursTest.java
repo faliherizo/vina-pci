@@ -125,7 +125,7 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
         Cas second = SurveillanceFabrique.declare(locataire);
         cas().ajouter(premier);
         cas().ajouter(second);
-        PatientRef patient = premier.identite().patient();
+        List<PatientRef> patient = List.of(premier.identite().patient());
         Set<InstallationRef> hull = Set.of(SurveillanceFabrique.HULL);
 
         // Act
@@ -140,6 +140,25 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
     }
 
     @Test
+    void doitFiltrerLeRegistreParLesDossiersReunis() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Cas survivant = SurveillanceFabrique.declare(locataire);
+        Cas absorbe = SurveillanceFabrique.declare(locataire);
+        cas().ajouter(survivant);
+        cas().ajouter(absorbe);
+        cas().ajouter(SurveillanceFabrique.declare(locataire));
+        List<PatientRef> dossiers = List.of(survivant.identite().patient(), absorbe.identite().patient());
+
+        // Act
+        Page<CasVue> page = lecture.cas(locataire, new SurveillanceLecture.FiltreCas(Optional.empty(), Optional.of(dossiers)), PREMIERE);
+
+        // Assert
+        assertThat(page.elements()).extracting(CasVue::patientId)
+                .containsExactlyInAnyOrder(survivant.identite().patient().valeur(), absorbe.identite().patient().valeur());
+    }
+
+    @Test
     void doitFiltrerLeRegistreParAcquisition() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -150,7 +169,7 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
         Optional<AcquisitionCas> nosocomiale = Optional.of(AcquisitionCas.NOSOCOMIALE);
         Optional<Set<InstallationRef>> hull = Optional.of(Set.of(SurveillanceFabrique.HULL));
         Optional<Set<InstallationRef>> ailleurs = Optional.of(Set.of(new InstallationRef(UUID.randomUUID())));
-        Optional<PatientRef> patient = Optional.of(nosocomial.identite().patient());
+        Optional<List<PatientRef>> patient = Optional.of(List.of(nosocomial.identite().patient()));
 
         // Act
         List<Long> totaux = List.of(

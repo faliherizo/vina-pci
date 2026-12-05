@@ -1,5 +1,6 @@
 export interface PrecautionDto {
   readonly id: string;
+  readonly patientId: string;
   readonly installationId: string;
   readonly typeId: string;
   readonly motifId: string;

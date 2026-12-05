@@ -48,10 +48,10 @@ public class AlerteLectureAdaptateur implements AlerteLecture {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<PortageVue> portages(LocataireId locataire, PatientRef patient, Pagination pagination) {
+    public Page<PortageVue> portages(LocataireId locataire, List<PatientRef> dossiers, Pagination pagination) {
         portee.appliquer(locataire);
-        org.springframework.data.domain.Page<PortageVue> page = portages.findByLocataireIdAndPatientIdOrderByDebutDescIdAsc(
-                locataire.valeur(), patient.valeur(), PageRequest.of(pagination.page() - 1, pagination.taille()))
+        org.springframework.data.domain.Page<PortageVue> page = portages.findByLocataireIdAndPatientIdInOrderByDebutDescIdAsc(
+                locataire.valeur(), dossiers.stream().map(PatientRef::valeur).toList(), PageRequest.of(pagination.page() - 1, pagination.taille()))
                 .map(AlertePersistanceMappeur::vue);
         return new Page<>(page.getContent(), pagination.page(), pagination.taille(), page.getTotalElements());
     }

@@ -6,7 +6,7 @@ import { memoire, PARAMETRES_AVEC_CHIRURGIENS } from "../../../test/ExpositionDo
 import { PatientMemoire } from "../../../test/PatientMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
-const EN_PLACE = { id: "x-1", typeId: "x-vent", installationId: "i-hull", debut: "2026-03-10T09:00", fin: null, provenance: "SAISIE",
+const EN_PLACE = { id: "x-1", patientId: "p-1", typeId: "x-vent", installationId: "i-hull", debut: "2026-03-10T09:00", fin: null, provenance: "SAISIE",
   declarePar: "moi", precisions: { chirurgienCode: null, chirurgienNom: null, typeChirurgie: null } };
 
 const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const,
@@ -173,5 +173,23 @@ describe("PageExpositionsPatient", () => {
     second.unmount();
     rendreRoute("/patients/p-1", { patients: new PatientMemoire([PATIENT]), exposition: sansListe });
     expect(await within(await section()).findByRole("alert")).toBeInTheDocument();
+  });
+});
+
+describe("PageExpositionsPatient — vue consolidée (ST-38 b)", () => {
+  it("mentionne le dossier d'origine d'une exposition venue d'un dossier absorbé et ne propose pas son retrait", async () => {
+    // Arrange
+    const exposition = memoire();
+    exposition.expositions = [EN_PLACE, { ...EN_PLACE, id: "x-2", patientId: "p-2" }];
+
+    // Act
+    const { container } = rendreRoute("/patients/p-1", { patients: new PatientMemoire([PATIENT]), exposition });
+
+    // Assert
+    const tableau = await within(await section()).findByRole("table", { name: "Expositions" });
+    expect(within(tableau).getByRole("link", { name: "Ouvrir le dossier d'origine P-2" })).toHaveAttribute("href", "/patients/p-2");
+    expect(within(tableau).getAllByRole("button", { name: "Retirer l'exposition VENTILATEUR — VENTILATEUR" })).toHaveLength(1);
+    expect(within(tableau).getByText("Se modifie depuis le dossier d'origine")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
   });
 });

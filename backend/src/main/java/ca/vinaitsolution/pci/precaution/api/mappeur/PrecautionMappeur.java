@@ -18,7 +18,7 @@ public final class PrecautionMappeur {
     }
 
     public static PageReponse<PrecautionReponse> precautions(Page<PrecautionVue> page) {
-        return new PageReponse<>(page.elements().stream().map(vue -> new PrecautionReponse(vue.id(), vue.installationId(),
+        return new PageReponse<>(page.elements().stream().map(vue -> new PrecautionReponse(vue.id(), vue.patientId(), vue.installationId(),
                 vue.typeId(), vue.motifId(), vue.debut(), vue.levee().map(PrecautionVue.LeveeVue::fin).orElse(null),
                 vue.levee().map(PrecautionVue.LeveeVue::motifLeveeId).orElse(null))).toList(), page.page(), page.taille(),
                 page.total(), page.totalPages());

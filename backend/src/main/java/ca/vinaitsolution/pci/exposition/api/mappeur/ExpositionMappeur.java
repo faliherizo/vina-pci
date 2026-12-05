@@ -27,7 +27,7 @@ public final class ExpositionMappeur {
     }
 
     public static PageReponse<ExpositionReponse> expositions(Page<ExpositionVue> page) {
-        return new PageReponse<>(page.elements().stream().map(vue -> new ExpositionReponse(vue.id(), vue.lieu().typeId(),
+        return new PageReponse<>(page.elements().stream().map(vue -> new ExpositionReponse(vue.id(), vue.patientId(), vue.lieu().typeId(),
                 vue.lieu().installationId(), vue.periode().debut(), vue.periode().fin().orElse(null), vue.trace().provenance(),
                 vue.trace().declarePar(), vue.trace().declareLe(), new ExpositionReponse.PrecisionsReponse(vue.precisions().chirurgienCode().orElse(null),
                 vue.precisions().chirurgienNom().orElse(null), vue.precisions().typeChirurgie().orElse(null)))).toList(), page.page(), page.taille(),

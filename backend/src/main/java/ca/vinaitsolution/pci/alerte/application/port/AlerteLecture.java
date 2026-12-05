@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.alerte.application.port;
 
+import java.util.List;
 import ca.vinaitsolution.pci.alerte.application.vue.AlerteVue;
 import ca.vinaitsolution.pci.alerte.application.vue.PortageVue;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.InstallationRef;
@@ -20,6 +21,6 @@ public interface AlerteLecture {
     /** Alertes, les plus récentes d'abord. */
     Page<AlerteVue> alertes(LocataireId locataire, FiltreAlertes filtre, Pagination pagination);
 
-    /** Portages du patient, les plus récents d'abord. */
-    Page<PortageVue> portages(LocataireId locataire, PatientRef patient, Pagination pagination);
+    /** Portages des dossiers donnés (vue consolidée, ST-38 b), les plus récents d'abord. */
+    Page<PortageVue> portages(LocataireId locataire, List<PatientRef> dossiers, Pagination pagination);
 }

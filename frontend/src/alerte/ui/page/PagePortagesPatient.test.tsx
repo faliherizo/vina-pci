@@ -12,7 +12,7 @@ const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "
 const valeur = (id: string, code: string, estEnVigueur = true) => ({ id, code, libelles: { "fr-CA": code }, estEnVigueur });
 const PARAMETRES: ParametresAlerte = { catalogueAgentsId: "k-a", catalogueMotifsFinId: "k-m", catalogues: [],
   agents: [valeur("g-epc", "EPC"), valeur("g-vieux", "VIEUX", false)], motifsFin: [valeur("m-neg", "NEGATIVATION")] };
-const ACTIF: Portage = { id: "po-1", agentId: "g-epc", debut: "2026-10-01", casId: null, declarePar: "conseillere-1", levee: null };
+const ACTIF: Portage = { id: "po-1", patientId: "p-1", agentId: "g-epc", debut: "2026-10-01", casId: null, declarePar: "conseillere-1", levee: null };
 
 function memoire(...portages: Portage[]): AlerteMemoire {
   const alerte = new AlerteMemoire(PARAMETRES);
@@ -124,5 +124,19 @@ describe("PagePortagesPatient", () => {
     premier.unmount();
     rendre(sansParametres);
     expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+});
+
+describe("PagePortagesPatient — vue consolidée (ST-38 b)", () => {
+  it("mentionne le dossier d'origine d'un portage venu d'un dossier absorbé et ne propose pas sa levée", async () => {
+    // Act
+    const { container } = rendre(memoire(ACTIF, { ...ACTIF, id: "po-2", patientId: "p-2" }));
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Statut porteur" });
+    expect(within(tableau).getByRole("link", { name: "Ouvrir le dossier d'origine P-2" })).toHaveAttribute("href", "/patients/p-2");
+    expect(within(tableau).getAllByRole("button", { name: "Lever le portage EPC — EPC" })).toHaveLength(1);
+    expect(within(tableau).getByText("Se modifie depuis le dossier d'origine")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
   });
 });

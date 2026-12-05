@@ -7,6 +7,7 @@ export interface MouvementDto {
 
 export interface SejourDto {
   readonly id: string;
+  readonly patientId: string;
   readonly installationId: string;
   readonly numeroVisite: string;
   readonly admisLe: string;

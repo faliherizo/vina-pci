@@ -17,6 +17,7 @@ import ca.vinaitsolution.pci.parcours.application.commande.gestionnaire.PasserGe
 import ca.vinaitsolution.pci.parcours.application.port.SejourLecture;
 import ca.vinaitsolution.pci.parcours.application.requete.gestionnaire.ListerSejoursGestionnaire;
 import ca.vinaitsolution.pci.parcours.domaine.port.SejourRepository;
+import ca.vinaitsolution.pci.patient.application.port.EquivalencesPatients;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -46,8 +47,13 @@ public class ConfigurationParcours {
     }
 
     @Bean
+    ListerSejoursGestionnaire.Patients patientsDesSejours(RepertoirePatients patients, EquivalencesPatients equivalences) {
+        return new ListerSejoursGestionnaire.Patients(patients, equivalences);
+    }
+
+    @Bean
     ListerSejoursGestionnaire listerSejoursGestionnaire(SejourLecture lecture, PorteeUtilisateur portee,
-                                                        TraductionCliniqueGestionnaire traduction, RepertoirePatients patients) {
+                                                        TraductionCliniqueGestionnaire traduction, ListerSejoursGestionnaire.Patients patients) {
         return new ListerSejoursGestionnaire(lecture, portee, traduction, patients);
     }
 

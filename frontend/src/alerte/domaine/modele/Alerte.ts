@@ -22,9 +22,10 @@ export interface ParametresAlerte {
 
 export type DesignationAlerte = Pick<ParametresAlerte, "catalogueAgentsId" | "catalogueMotifsFinId">;
 
-/** Portage d'un patient ; `levee` nulle : actif. */
+/** Portage d'un patient ; `levee` nulle : actif ; `patientId` : dossier d'origine (ST-38 b). */
 export interface Portage {
   readonly id: string;
+  readonly patientId: string;
   readonly agentId: string;
   readonly debut: string;
   readonly casId: string | null;

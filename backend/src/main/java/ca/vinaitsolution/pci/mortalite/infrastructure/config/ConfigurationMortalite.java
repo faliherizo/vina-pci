@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.mortalite.infrastructure.config;
 
+import ca.vinaitsolution.pci.patient.application.port.EquivalencesPatients;
 import ca.vinaitsolution.pci.alerte.application.port.StatutPorteur;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
@@ -57,8 +58,9 @@ public class ConfigurationMortalite {
     }
 
     @Bean
-    LireDecesGestionnaire lireDecesGestionnaire(RegistreDeces registre, PorteeUtilisateur portee, RepertoirePatients patients) {
-        return new LireDecesGestionnaire(registre, portee, patients);
+    LireDecesGestionnaire lireDecesGestionnaire(RegistreDeces registre, PorteeUtilisateur portee, RepertoirePatients patients,
+                                                EquivalencesPatients equivalences) {
+        return new LireDecesGestionnaire(registre, portee, patients, equivalences);
     }
 
     @Bean

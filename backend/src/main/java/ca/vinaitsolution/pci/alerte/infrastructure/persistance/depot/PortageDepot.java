@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.alerte.infrastructure.persistance.depot;
 
+import java.util.Collection;
 import ca.vinaitsolution.pci.alerte.infrastructure.persistance.jpa.PortageJpa;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,7 +18,8 @@ public interface PortageDepot extends JpaRepository<PortageJpa, UUID> {
 
     Optional<PortageJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
 
-    Page<PortageJpa> findByLocataireIdAndPatientIdOrderByDebutDescIdAsc(UUID locataireId, UUID patientId, Pageable pagination);
+    Page<PortageJpa> findByLocataireIdAndPatientIdInOrderByDebutDescIdAsc(UUID locataireId, Collection<UUID> patientIds,
+                                                                      Pageable pagination);
 
     /** Portages actifs ce jour : commencés, et non levés ou levés à une date qui ne précède pas ce jour (fin incluse). */
     @Query("SELECT p FROM PortageJpa p WHERE p.locataireId = :locataire AND p.patientId = :patient AND p.debut <= :jour "

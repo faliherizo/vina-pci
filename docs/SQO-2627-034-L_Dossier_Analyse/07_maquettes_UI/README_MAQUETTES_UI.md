@@ -577,6 +577,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-88 (A) modale « Déclarer une exposition », groupe « Intervention » : liste « Chirurgien » (valeurs en vigueur du catalogue désigné, « Nom (code) », aucune saisie libre) à côté du type de chirurgie ; sans catalogue, message renvoyant aux paramètres ; erreur de champ « chirurgien-inconnu » ; cellule « Dre Roy (C100) · HANCHE » de la liste des expositions ; (B) paramètres des expositions : « Catalogue des chirurgiens » et modale de désignation (option « Aucun ») ; (C) déclinaison de UI-42 : tableau « Taux par Chirurgien » nommé | `svg/UI-88_chirurgien_intervention.svg` | C-71 / Q-79 (addenda 03), A.1.7.3, A.4.7 ; ADR 0046 | `ModaleDeclarationExposition`, `ModaleCatalogueChirurgiens`, `PageParametresExposition`, `TableauTauxVentiles` |
 
+## Écran UI-89 — vue consolidée de la fiche du dossier survivant (ST-38 b, 4 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-89 (A) fiche du dossier survivant d'une fusion `A40` : chaque section (parcours, précautions, statut porteur, expositions, cas, décès) liste aussi les données des dossiers absorbés, chacune avec la mention textuelle « Dossier d'origine : <référence courte> (dossier absorbé). » et le lien « Ouvrir le dossier d'origine » (cible de 44 px) ; ces lignes sont en lecture seule (« Se modifie depuis le dossier d'origine » à la place de lever, corriger, retirer) ; (B) fiche du dossier absorbé consultée directement : bandeau de ST-38 a inchangé, seulement ses propres données | `svg/UI-89_vue_consolidee_fusion.svg` | Réponse 76 (addenda 03, Q-33), EF-020, EF-024 ; ADR 0047 | `MentionDossierOrigine`, `LectureSeuleDossierOrigine`, `SectionParcours`, `TableauPrecautions`, `TableauPortages`, `TableauExpositions`, `TableauCas`, `PageDecesPatient` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -624,4 +630,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-88 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-89 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

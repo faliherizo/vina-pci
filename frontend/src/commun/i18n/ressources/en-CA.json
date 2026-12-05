@@ -546,6 +546,11 @@
     "indicateur": {
       "chargement": "…",
       "indisponible": "Not available"
+    },
+    "dossierOrigine": {
+      "mention": "Source record: {{reference}} (merged record).",
+      "lien": "Open source record {{reference}}",
+      "lectureSeule": "Edited from the source record"
     }
   },
   "patient": {

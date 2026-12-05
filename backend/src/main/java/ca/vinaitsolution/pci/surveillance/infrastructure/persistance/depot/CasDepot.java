@@ -37,12 +37,14 @@ public interface CasDepot extends JpaRepository<CasJpa, UUID>, JpaSpecificationE
 
     Page<CasJpa> findByLocataireIdOrderBySignaleLeDescIdAsc(UUID locataireId, Pageable pagination);
 
-    Page<CasJpa> findByLocataireIdAndPatientIdOrderBySignaleLeDescIdAsc(UUID locataireId, UUID patientId, Pageable pagination);
+    Page<CasJpa> findByLocataireIdAndPatientIdInOrderBySignaleLeDescIdAsc(UUID locataireId, Collection<UUID> patientIds,
+                                                                     Pageable pagination);
 
     Page<CasJpa> findByLocataireIdAndInstallationIdInOrderBySignaleLeDescIdAsc(UUID locataireId, Collection<UUID> installations,
                                                                                Pageable pagination);
 
-    Page<CasJpa> findByLocataireIdAndPatientIdAndInstallationIdInOrderBySignaleLeDescIdAsc(UUID locataireId, UUID patientId,
+    Page<CasJpa> findByLocataireIdAndPatientIdInAndInstallationIdInOrderBySignaleLeDescIdAsc(UUID locataireId,
+                                                                                             Collection<UUID> patientIds,
                                                                                            Collection<UUID> installations,
                                                                                            Pageable pagination);
 }

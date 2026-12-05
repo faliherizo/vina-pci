@@ -45,7 +45,7 @@ class ListerSejoursInstallationTest {
     private final AtomicReference<CriteresSejours> transmis = new AtomicReference<>();
     private final SejourLecture lecture = new SejourLecture() {
         @Override
-        public List<SejourVue> sejoursDe(LocataireId tenant, PatientRef patient) {
+        public List<SejourVue> sejoursDe(LocataireId tenant, List<PatientRef> dossiers) {
             return List.of();
         }
 

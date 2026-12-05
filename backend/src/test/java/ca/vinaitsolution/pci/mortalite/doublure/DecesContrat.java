@@ -41,7 +41,7 @@ public interface DecesContrat {
         assertThat(depot().charger(locataire, deces.id())).get().usingRecursiveComparison().isEqualTo(deces);
         assertThat(depot().charger(new LocataireId(UUID.randomUUID()), deces.id())).isEmpty();
         assertThat(depot().actif(locataire, deces.patient())).isEmpty();
-        assertThat(registre().decesActif(locataire, deces.patient())).isEmpty();
+        assertThat(registre().decesActif(locataire, List.of(deces.patient()))).isEmpty();
     }
 
     @Test
@@ -53,13 +53,13 @@ public interface DecesContrat {
         depot().ajouter(deces);
 
         // Act
-        Optional<DecesVue> lu = registre().decesActif(locataire, new PatientRef(patient));
+        Optional<DecesVue> lu = registre().decesActif(locataire, List.of(new PatientRef(patient)));
 
         // Assert
         assertThat(lu).get().extracting(DecesVue::id, vue -> vue.constat().cause(), vue -> vue.constat().imputabilite(),
                 vue -> vue.declaration().auteur()).containsExactly(deces.id().valeur(), Optional.of("Choc septique"), "ATTRIBUABLE", "conseillere-1");
         assertThat(depot().actif(locataire, new PatientRef(patient))).get().usingRecursiveComparison().isEqualTo(deces);
-        assertThat(registre().decesActif(new LocataireId(UUID.randomUUID()), new PatientRef(patient))).isEmpty();
+        assertThat(registre().decesActif(new LocataireId(UUID.randomUUID()), List.of(new PatientRef(patient)))).isEmpty();
     }
 
     @Test
@@ -92,7 +92,7 @@ public interface DecesContrat {
 
         // Assert
         assertThat(depot().actif(locataire, new PatientRef(patient))).get().usingRecursiveComparison().isEqualTo(deces);
-        assertThat(registre().decesActif(locataire, new PatientRef(patient))).get().satisfies(vue -> {
+        assertThat(registre().decesActif(locataire, List.of(new PatientRef(patient)))).get().satisfies(vue -> {
             assertThat(vue.constat().cause()).isEmpty();
             assertThat(vue.origine()).isEqualTo(new DecesVue.Origine("INTERFACE", Optional.empty(), Optional.empty(), Optional.empty()));
         });
@@ -123,5 +123,24 @@ public interface DecesContrat {
                 .extracting(DecesVue::id).containsExactly(dernier.id().valeur());
         assertThat(registre().periode(locataire, new PeriodeDecesVue(OCTOBRE, LocalDate.parse("2026-10-31"), Optional.of(Set.of())), 10))
                 .isEmpty();
+    }
+
+    @Test
+    default void doitRendreLeDecesDuPremierDossierQuiEnAUn() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID survivant = UUID.randomUUID();
+        UUID absorbe = UUID.randomUUID();
+        UUID ancien = UUID.randomUUID();
+        Deces decesAbsorbe = MortaliteFabrique.deces(locataire, absorbe, UUID.randomUUID(), OCTOBRE);
+        depot().ajouter(decesAbsorbe);
+        depot().ajouter(MortaliteFabrique.deces(locataire, ancien, UUID.randomUUID(), OCTOBRE.plusDays(1)));
+
+        // Act
+        Optional<DecesVue> lu = registre().decesActif(locataire, List.of(new PatientRef(survivant), new PatientRef(absorbe),
+                new PatientRef(ancien)));
+
+        // Assert
+        assertThat(lu).get().extracting(DecesVue::id, DecesVue::patientId).containsExactly(decesAbsorbe.id().valeur(), absorbe);
     }
 }

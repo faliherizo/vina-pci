@@ -1,5 +1,9 @@
 package ca.vinaitsolution.pci.precaution.application;
 
+import ca.vinaitsolution.pci.patient.doublure.EquivalencesPatientsFixes;
+import ca.vinaitsolution.pci.precaution.doublure.PrecautionFabrique;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
@@ -237,7 +241,7 @@ class CommandesPrecautionTest {
         DeclarerPrecautionGestionnaire seconde = new DeclarerPrecautionGestionnaire(memoire, valeurs, contexte, UUID::randomUUID);
         seconde.traiter(declarer(gatineau, contact));
         voisins.limiterA(gatineau);
-        ListerPrecautionsGestionnaire liste = new ListerPrecautionsGestionnaire(memoire, contexte);
+        ListerPrecautionsGestionnaire liste = new ListerPrecautionsGestionnaire(memoire, contexte, new EquivalencesPatientsFixes());
 
         // Act
         Page<PrecautionVue> page = liste.traiter(new ListerPrecautionsRequete(locataire, patient, new Pagination(1, 20)));
@@ -247,9 +251,25 @@ class CommandesPrecautionTest {
     }
 
     @Test
+    void doitListerLesPrecautionsDesDossiersReunis() {
+        // Arrange
+        UUID absorbe = UUID.randomUUID();
+        declaration.traiter(declarer(hull, contact));
+        memoire.ajouter(PrecautionFabrique.precaution(locataire, new PatientRef(absorbe), new InstallationRef(hull)));
+        ListerPrecautionsGestionnaire liste = new ListerPrecautionsGestionnaire(memoire, contexte,
+                new EquivalencesPatientsFixes().fusionner(locataire, patient.toString(), absorbe.toString()));
+
+        // Act
+        Page<PrecautionVue> page = liste.traiter(new ListerPrecautionsRequete(locataire, patient, new Pagination(1, 20)));
+
+        // Assert
+        assertThat(page.elements()).extracting(PrecautionVue::patientId).containsExactlyInAnyOrder(patient, absorbe);
+    }
+
+    @Test
     void doitRefuserLesPrecautionsDUnPatientInconnuDuTenant() {
         // Arrange
-        ListerPrecautionsGestionnaire liste = new ListerPrecautionsGestionnaire(memoire, contexte);
+        ListerPrecautionsGestionnaire liste = new ListerPrecautionsGestionnaire(memoire, contexte, new EquivalencesPatientsFixes());
         ListerPrecautionsRequete requete = new ListerPrecautionsRequete(locataire, UUID.randomUUID(), new Pagination(1, 20));
 
         // Act & Assert

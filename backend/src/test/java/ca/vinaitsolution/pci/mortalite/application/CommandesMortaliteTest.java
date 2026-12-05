@@ -1,5 +1,7 @@
 package ca.vinaitsolution.pci.mortalite.application;
 
+import ca.vinaitsolution.pci.patient.doublure.EquivalencesPatientsFixes;
+import ca.vinaitsolution.pci.mortalite.doublure.MortaliteFabrique;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
@@ -43,7 +45,8 @@ class CommandesMortaliteTest {
             new DeclarerDecesGestionnaire.Voisins(voisins, voisins, voisins),
             new DeclarerDecesGestionnaire.Services(UUID::randomUUID, new HorlogeMortalite()));
     private final RetirerDecesGestionnaire retrait = new RetirerDecesGestionnaire(memoire, voisins, new HorlogeMortalite());
-    private final LireDecesGestionnaire lecture = new LireDecesGestionnaire(memoire, voisins, voisins);
+    private final EquivalencesPatientsFixes equivalences = new EquivalencesPatientsFixes();
+    private final LireDecesGestionnaire lecture = new LireDecesGestionnaire(memoire, voisins, voisins, equivalences);
     private final UUID hull = UUID.randomUUID();
     private UUID patient;
 
@@ -181,5 +184,34 @@ class CommandesMortaliteTest {
 
     private static SaisieDecesVue saisie(Optional<UUID> installation, LocalDate date, String cause, String imputabilite) {
         return new SaisieDecesVue(installation, Optional.of(date), Optional.of(cause), Optional.of(imputabilite));
+    }
+
+    @Test
+    void doitMontrerLeDecesDUnDossierAbsorbe() {
+        // Arrange
+        UUID absorbe = UUID.randomUUID();
+        memoire.ajouter(MortaliteFabrique.deces(locataire, absorbe, hull, LocalDate.parse("2026-10-01")));
+        equivalences.fusionner(locataire, patient.toString(), absorbe.toString());
+
+        // Act
+        Optional<DecesVue> lu = lecture.traiter(new LireDecesRequete(locataire, patient));
+
+        // Assert
+        assertThat(lu).get().extracting(DecesVue::patientId).isEqualTo(absorbe);
+    }
+
+    @Test
+    void doitPreferLeDecesDuSurvivant() {
+        // Arrange
+        UUID absorbe = UUID.randomUUID();
+        memoire.ajouter(MortaliteFabrique.deces(locataire, absorbe, hull, LocalDate.parse("2026-10-01")));
+        memoire.ajouter(MortaliteFabrique.deces(locataire, patient, hull, LocalDate.parse("2026-10-02")));
+        equivalences.fusionner(locataire, patient.toString(), absorbe.toString());
+
+        // Act
+        Optional<DecesVue> lu = lecture.traiter(new LireDecesRequete(locataire, patient));
+
+        // Assert
+        assertThat(lu).get().extracting(DecesVue::patientId).isEqualTo(patient);
     }
 }

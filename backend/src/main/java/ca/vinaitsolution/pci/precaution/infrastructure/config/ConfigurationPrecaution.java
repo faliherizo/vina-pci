@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.precaution.infrastructure.config;
 
+import ca.vinaitsolution.pci.patient.application.port.EquivalencesPatients;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.precaution.application.commande.gestionnaire.ContextePrecautionGestionnaire;
@@ -64,7 +65,8 @@ public class ConfigurationPrecaution {
 
     @Bean
     ListerPrecautionsGestionnaire listerPrecautionsGestionnaire(PrecautionLecture lecture,
-                                                                ContextePrecautionGestionnaire contexte) {
-        return new ListerPrecautionsGestionnaire(lecture, contexte);
+                                                                ContextePrecautionGestionnaire contexte,
+                                                                EquivalencesPatients equivalences) {
+        return new ListerPrecautionsGestionnaire(lecture, contexte, equivalences);
     }
 }

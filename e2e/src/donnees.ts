@@ -61,6 +61,7 @@ import a77 from "../donnees/a77-nouvel-agent.json" with { type: "json" };
 import st20 from "../donnees/st20-sejours-profil.json" with { type: "json" };
 import st21 from "../donnees/st21-interventions.json" with { type: "json" };
 import st37 from "../donnees/st37-chirurgien.json" with { type: "json" };
+import st38b from "../donnees/st38b-vue-consolidee.json" with { type: "json" };
 import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
 import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
@@ -733,6 +734,28 @@ exiger(st37.debutCas > st37.interventions.rare.slice(0, 10), "ST-37 : le cas sui
  * ventilé par chirurgien.
  */
 export const ST37 = { ...st37, tenant: texte(st37.tenant, "tenant"), patient: st37.patient as PatientGabarit };
+
+structureFixe(st38b.installation, "installation");
+structureFixe(st38b.connecteur, "connecteur");
+valeursAuGabarit(st38b.patient.gabaritDossier);
+valeursAuGabarit(st38b.patient.gabaritNam);
+valeursAuGabarit(st38b.visite.gabaritNumero);
+exiger(Object.values(st38b.moments).every((moment) => /^\d{12}$/.test(moment)), "ST-38 b : moments au format HL7 AAAAMMJJHHMM");
+exiger(st38b.moments.admissionAbsorbe < st38b.moments.fusion && st38b.moments.admissionSurvivant < st38b.moments.fusion,
+  "ST-38 b : la fusion suit les deux admissions");
+exiger(st38b.messages.fusion.evenement === "A40" && st38b.messages.fusion.segments.some((segment) => segment.startsWith("MRG|{dossierAbsorbe}")),
+  "ST-38 b : fusion A40, dossier absorbé en MRG-1");
+
+/**
+ * ST-38 b (réponse 76 ; ADR 0047) — vue consolidée : deux dossiers admis par l'ADT, réunis par une fusion A40 ; la fiche du survivant
+ * présente le séjour du dossier absorbé avec la mention de son dossier d'origine.
+ */
+export const ST38B = {
+  ...st38b,
+  tenant: texte(st38b.tenant, "tenant"),
+  admission: gabaritHl7(st38b.messages.admission, "admission"),
+  fusion: st38b.messages.fusion satisfies GabaritHl7,
+};
 
 structureFixe(st22.installation, "installation");
 valeursAuGabarit(st22.installationRapport.gabaritCode);

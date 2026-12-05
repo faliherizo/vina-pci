@@ -1,6 +1,10 @@
-/** Précaution d'un patient (ST-04) ; `levee` nulle : active. Valeurs du tenant désignées par leur identifiant. */
+/**
+ * Précaution d'un patient (ST-04) ; `levee` nulle : active. Valeurs du tenant désignées par leur identifiant ; `patientId` : dossier
+ * d'origine (vue consolidée, ST-38 b).
+ */
 export interface Precaution {
   readonly id: string;
+  readonly patientId: string;
   readonly installationId: string;
   readonly typeId: string;
   readonly motifId: string;

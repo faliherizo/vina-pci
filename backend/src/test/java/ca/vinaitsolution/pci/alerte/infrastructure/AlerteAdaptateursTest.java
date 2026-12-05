@@ -92,7 +92,7 @@ class AlerteAdaptateursTest extends IntegrationPostgres implements AlerteReposit
         portages.ajouter(AlerteFabrique.portage(locataire, new PatientRef(UUID.randomUUID())));
 
         // Act
-        Page<PortageVue> page = lecture.portages(locataire, patient, PREMIERE);
+        Page<PortageVue> page = lecture.portages(locataire, List.of(patient), PREMIERE);
 
         // Assert
         assertThat(page.elements()).singleElement().satisfies(vue -> {
@@ -100,6 +100,24 @@ class AlerteAdaptateursTest extends IntegrationPostgres implements AlerteReposit
             assertThat(vue.casId()).isPresent();
             assertThat(vue.declaration().auteur()).isEqualTo("conseillere-1");
         });
+    }
+
+    @Test
+    void doitListerLesPortagesDeTousLesDossiersDonnes() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef survivant = new PatientRef(UUID.randomUUID());
+        PatientRef absorbe = new PatientRef(UUID.randomUUID());
+        portages.ajouter(AlerteFabrique.portage(locataire, survivant));
+        portages.ajouter(AlerteFabrique.portage(locataire, absorbe));
+        portages.ajouter(AlerteFabrique.portage(locataire, new PatientRef(UUID.randomUUID())));
+
+        // Act
+        Page<PortageVue> page = lecture.portages(locataire, List.of(survivant, absorbe), PREMIERE);
+
+        // Assert
+        assertThat(page.elements()).extracting(PortageVue::patientId)
+                .containsExactlyInAnyOrder(survivant.valeur(), absorbe.valeur());
     }
 
     @Test

@@ -27,7 +27,7 @@ public final class LaboratoireMappeur {
     }
 
     private static ResultatReponse resultat(ResultatVue vue) {
-        return new ResultatReponse(vue.id(), vue.systemeSource(), vue.identifiantSource(), vue.versions().stream()
+        return new ResultatReponse(vue.id(), vue.patientId(), vue.systemeSource(), vue.identifiantSource(), vue.versions().stream()
                 .map(version -> new VersionResultatReponse(version.numero(), version.statut(),
                         version.sejourId().orElse(null), version.typeSpecimenId(), version.organismeIds(),
                         version.preleveLe(), version.recuLe())).toList());

@@ -150,3 +150,21 @@ describe("PageCasPatient", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
 });
+
+describe("PageCasPatient — vue consolidée (ST-38 b)", () => {
+  it("mentionne le dossier d'origine d'un cas venu d'un dossier absorbé et ne propose pas sa correction", async () => {
+    // Arrange
+    const surveillance = memoire(DECLARE, { ...DECLARE, id: "c-2", patientId: "p-2" });
+    surveillance.dossiersReunis = { "p-1": ["p-2"] };
+
+    // Act
+    const { container } = rendre(surveillance);
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Cas de surveillance" });
+    expect(within(tableau).getByRole("link", { name: "Ouvrir le dossier d'origine P-2" })).toHaveAttribute("href", "/patients/p-2");
+    expect(within(tableau).getAllByRole("button", { name: /Corriger le cas/ })).toHaveLength(1);
+    expect(within(tableau).getByText("Se modifie depuis le dossier d'origine")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+});

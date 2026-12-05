@@ -25,6 +25,8 @@ function champsManquants(saisie: Readonly<Record<string, string>>, codes: Readon
 export class SurveillanceMemoire implements SurveillanceGateway {
   definitions: Definition[] = [];
   cas: Cas[] = [];
+  /** Dossiers absorbés réunis à un survivant (vue consolidée, ST-38 b). */
+  dossiersReunis: Readonly<Record<string, readonly string[]>> = {};
   decisions = new Map<string, DecisionCas[]>();
   installations: InstallationCas[] = [];
   seuil: number | null = null;
@@ -113,7 +115,8 @@ export class SurveillanceMemoire implements SurveillanceGateway {
   }
 
   listerCas(page: number, patient: string | null, acquisition: AcquisitionCas | null = null): Promise<PageCas> {
-    const retenus = this.cas.filter((cas) => (patient === null || cas.patientId === patient)
+    const dossiers = patient === null ? [] : [patient, ...(this.dossiersReunis[patient] ?? [])];
+    const retenus = this.cas.filter((cas) => (patient === null || dossiers.includes(cas.patientId))
       && (acquisition === null || cas.acquisition === acquisition));
     return Promise.resolve({ elements: retenus.slice((page - 1) * TAILLE_PAGE, page * TAILLE_PAGE), page,
       totalPages: Math.ceil(retenus.length / TAILLE_PAGE), total: retenus.length });

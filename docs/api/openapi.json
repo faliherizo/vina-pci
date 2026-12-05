@@ -8923,6 +8923,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "precisions" : {
             "$ref" : "#/components/schemas/PrecisionsReponse"
           },
@@ -11545,6 +11549,10 @@
           "motifFinId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -11572,6 +11580,10 @@
             "format" : "uuid"
           },
           "motifLeveeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "patientId" : {
             "type" : "string",
             "format" : "uuid"
           },
@@ -12019,6 +12031,10 @@
           "identifiantSource" : {
             "type" : "string"
           },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "systemeSource" : {
             "type" : "string"
           },
@@ -12209,6 +12225,10 @@
           },
           "numeroVisite" : {
             "type" : "string"
+          },
+          "patientId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "sortiLe" : {
             "type" : "string",

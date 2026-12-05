@@ -27,7 +27,7 @@ function ListeExpositions({ patient, ...autres }: Proprietes) {
   if (expositions.data.elements.length === 0) return <p>{t("exposition.aucune")}</p>;
   return (
     <>
-      <TableauExpositions expositions={expositions.data.elements} {...autres} />
+      <TableauExpositions expositions={expositions.data.elements} patient={patient} {...autres} />
       <Pagination page={expositions.data.page} totalPages={expositions.data.totalPages} onChanger={setPage} />
     </>
   );

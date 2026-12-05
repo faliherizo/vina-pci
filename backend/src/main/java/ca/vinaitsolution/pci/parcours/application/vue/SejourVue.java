@@ -5,8 +5,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Séjour avec sa chronologie complète (ST-04) : annulations comprises, état calculé sur les mouvements effectifs. */
-public record SejourVue(UUID id, UUID installationId, String numeroVisite, LocalDateTime admisLe, Etat etat,
+/**
+ * Séjour avec sa chronologie complète (ST-04) : annulations comprises, état calculé sur les mouvements effectifs ; {@code patientId} est
+ * son dossier d'origine, qui diffère du dossier consulté pour un dossier absorbé (vue consolidée, ST-38 b).
+ */
+public record SejourVue(UUID id, UUID patientId, UUID installationId, String numeroVisite, LocalDateTime admisLe, Etat etat,
                         List<MouvementVue> mouvements, CliniqueVue clinique) {
 
     public SejourVue {
@@ -22,6 +25,6 @@ public record SejourVue(UUID id, UUID installationId, String numeroVisite, Local
 
     /** Séjour dont le contexte clinique porte désormais ces libellés (ST-16 a, traduction à la lecture). */
     public SejourVue avecClinique(CliniqueVue traduite) {
-        return new SejourVue(id, installationId, numeroVisite, admisLe, etat, mouvements, traduite);
+        return new SejourVue(id, patientId, installationId, numeroVisite, admisLe, etat, mouvements, traduite);
     }
 }

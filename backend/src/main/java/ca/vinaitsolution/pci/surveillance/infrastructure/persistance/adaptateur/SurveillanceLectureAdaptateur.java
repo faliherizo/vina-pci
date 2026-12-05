@@ -83,28 +83,28 @@ public class SurveillanceLectureAdaptateur implements SurveillanceLecture {
     private org.springframework.data.domain.Page<CasJpa> page(UUID locataire, FiltreCas filtre, PageRequest demande) {
         Optional<List<UUID>> installations = filtre.visibles()
                 .map(visibles -> visibles.stream().map(InstallationRef::valeur).toList());
-        Optional<UUID> patient = filtre.patient().map(PatientRef::valeur);
+        Optional<List<UUID>> patient = filtre.dossiers().map(dossiers -> dossiers.stream().map(PatientRef::valeur).toList());
         if (filtre.acquisition().isPresent()) {
             return cas.findAll(parAcquisition(locataire, patient, installations, filtre.acquisition().get().name()),
                     demande.withSort(Sort.by(Sort.Order.desc("signaleLe"), Sort.Order.asc("id"))));
         }
         if (installations.isEmpty()) {
-            return patient.map(choisi -> cas.findByLocataireIdAndPatientIdOrderBySignaleLeDescIdAsc(locataire, choisi, demande))
+            return patient.map(choisi -> cas.findByLocataireIdAndPatientIdInOrderBySignaleLeDescIdAsc(locataire, choisi, demande))
                     .orElseGet(() -> cas.findByLocataireIdOrderBySignaleLeDescIdAsc(locataire, demande));
         }
-        return patient.map(choisi -> cas.findByLocataireIdAndPatientIdAndInstallationIdInOrderBySignaleLeDescIdAsc(locataire,
+        return patient.map(choisi -> cas.findByLocataireIdAndPatientIdInAndInstallationIdInOrderBySignaleLeDescIdAsc(locataire,
                         choisi, installations.get(), demande))
                 .orElseGet(() -> cas.findByLocataireIdAndInstallationIdInOrderBySignaleLeDescIdAsc(locataire, installations.get(),
                         demande));
     }
 
-    /** Registre filtré par acquisition (ST-17) : tenant, patient et installations visibles facultatifs, acquisition demandée. */
-    private static Specification<CasJpa> parAcquisition(UUID locataire, Optional<UUID> patient, Optional<List<UUID>> installations,
+    /** Registre filtré par acquisition (ST-17) : tenant, dossiers du patient et installations visibles facultatifs, acquisition demandée. */
+    private static Specification<CasJpa> parAcquisition(UUID locataire, Optional<List<UUID>> patient, Optional<List<UUID>> installations,
                                                         String acquisition) {
         Specification<CasJpa> filtre = (cas, requete, criteres) -> criteres.and(criteres.equal(cas.get("locataireId"), locataire),
                 criteres.equal(cas.get("acquisition"), acquisition));
         Specification<CasJpa> avecPatient = patient.<Specification<CasJpa>>map(choisi -> filtre.and((cas, requete, criteres) ->
-                criteres.equal(cas.get("patientId"), choisi))).orElse(filtre);
+                cas.get("patientId").in(choisi))).orElse(filtre);
         return installations.<Specification<CasJpa>>map(visibles -> avecPatient.and((cas, requete, criteres) ->
                 cas.get("installationId").in(visibles))).orElse(avecPatient);
     }

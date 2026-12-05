@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.exposition.infrastructure.config;
 
+import ca.vinaitsolution.pci.patient.application.port.EquivalencesPatients;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
@@ -94,8 +95,9 @@ public class ConfigurationExposition {
 
     @Bean
     ListerExpositionsGestionnaire listerExpositionsGestionnaire(ExpositionLecture lecture, RepertoirePatients patients,
-                                                                ChirurgiensGestionnaire chirurgiens) {
-        return new ListerExpositionsGestionnaire(lecture, patients, chirurgiens);
+                                                                ChirurgiensGestionnaire chirurgiens,
+                                                                EquivalencesPatients equivalences) {
+        return new ListerExpositionsGestionnaire(lecture, patients, chirurgiens, equivalences);
     }
 
     @Bean

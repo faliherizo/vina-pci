@@ -267,3 +267,21 @@ describe("PageDecesPatient (ST-22, CA-1, CA-6)", () => {
     expect(await within(await section()).findByRole("alert")).toBeInTheDocument();
   });
 });
+
+describe("PageDecesPatient — vue consolidée (ST-38 b)", () => {
+  it("présente le décès d'un dossier absorbé avec sa mention, sans action de complément ni de retrait", async () => {
+    // Arrange
+    const mortalite = memoire();
+    mortalite.deces.set("p-1", { ...DECES, patientId: "p-2" });
+
+    // Act
+    const { container } = rendre(mortalite);
+
+    // Assert
+    const region = await section();
+    expect(await within(region).findByRole("link", { name: "Ouvrir le dossier d'origine P-2" })).toHaveAttribute("href", "/patients/p-2");
+    expect(within(region).getByText("Se modifie depuis le dossier d'origine")).toBeInTheDocument();
+    expect(within(region).queryByRole("button")).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+});

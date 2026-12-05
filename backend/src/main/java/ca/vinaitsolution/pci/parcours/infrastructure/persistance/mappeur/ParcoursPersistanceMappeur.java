@@ -42,7 +42,7 @@ public final class ParcoursPersistanceMappeur {
     /** Vue calculée par l'agrégat : sortie et localisation ne tiennent compte que des mouvements effectifs. */
     public static SejourVue vue(SejourJpa ligne) {
         Sejour sejour = sejour(ligne);
-        return new SejourVue(ligne.id(), ligne.installationId(), ligne.numeroVisite(), ligne.admisLe(),
+        return new SejourVue(ligne.id(), ligne.patientId(), ligne.installationId(), ligne.numeroVisite(), ligne.admisLe(),
                 new SejourVue.Etat(sejour.sortie(), sejour.localisation().map(UniteRef::valeur)),
                 sejour.historique().mouvements().stream().map(mouvement -> new SejourVue.MouvementVue(
                         mouvement.unite().valeur(), mouvement.debut(), mouvement.nature().name(), mouvement.annuleLe()))
