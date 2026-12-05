@@ -22,6 +22,7 @@ import java.util.UUID;
  *   est jointe aux détails de l'authentification ({@link PermissionsEffectivesVue}).</li>
  *   <li>Les permissions des modules désactivés pour le tenant sont retirées (MT-10 a, ADR 0019).</li>
  *   <li>Jeton de plateforme : seules ses permissions {@code plateforme.*} (ADR 0011).</li>
+ *   <li>Clé d'extraction (ST-45, ADR 0049) : permissions résolues de la personne, réduites à celles de {@link PorteeExtraction}.</li>
  * </ul>
  */
 public class ConvertisseurJeton implements Converter<Jwt, AbstractAuthenticationToken> {
@@ -53,7 +54,9 @@ public class ConvertisseurJeton implements Converter<Jwt, AbstractAuthentication
 
     private AbstractAuthenticationToken tenant(Jwt jeton) {
         LocataireId locataire = new LocataireId(UUID.fromString(jeton.getClaimAsString(RevendicationsJeton.LOCATAIRE)));
-        PermissionsEffectivesVue effectives = filtre.restreindre(locataire, resolution.permissions(locataire, jeton.getSubject()));
+        PermissionsEffectivesVue resolues = filtre.restreindre(locataire, resolution.permissions(locataire, jeton.getSubject()));
+        PermissionsEffectivesVue effectives = PorteeExtraction.estExtraction(jeton)
+                ? resolues.sans(permission -> !PorteeExtraction.PERMISSIONS.contains(permission)) : resolues;
         List<SimpleGrantedAuthority> permissions = effectives.toutesPortees().stream()
                 .filter(permission -> !permission.startsWith(RevendicationsJeton.PREFIXE_PLATEFORME))
                 .sorted().map(SimpleGrantedAuthority::new).toList();

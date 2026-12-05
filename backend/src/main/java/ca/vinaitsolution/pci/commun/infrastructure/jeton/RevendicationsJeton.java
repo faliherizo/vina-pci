@@ -14,6 +14,14 @@ public final class RevendicationsJeton {
     /** Préfixe des permissions de la console plateforme, jamais accordées à un jeton de tenant (et réciproquement). */
     public static final String PREFIXE_PLATEFORME = "plateforme.";
 
+    /**
+     * Portée d'une clé d'extraction personnelle (ST-45, ADR 0049) : lecture des seuls flux d'extraction, avec au plus les permissions
+     * de {@code PorteeExtraction}.
+     */
+    public static final String PORTEE_EXTRACTION = "extraction";
+    /** Identifiant de la clé d'extraction qui a ouvert la session (ST-45). */
+    public static final String CLE_EXTRACTION = "pci_cle_extraction";
+
     /** Émetteur du jeton, vérifié. */
     public static final String EMETTEUR = "iss";
 

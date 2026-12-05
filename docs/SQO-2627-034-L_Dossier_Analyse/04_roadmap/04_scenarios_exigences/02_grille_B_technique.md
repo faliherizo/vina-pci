@@ -33,7 +33,7 @@
 | B.2.2 | Comparer des courbes de tendances (souhaitable) | Deux courbes de programmes sur une même période. | BDD `02-indicateurs` « Comparaison de courbes » | ✅ |
 | B.2.3 | Gabarits de rapports prêts à l'emploi | Indicateurs d'exemple du tenant de démonstration ; rapports par indicateur. | BDD `02-indicateurs` « Indicateur personnalisé » | ✅ |
 | B.2.4 | Export en fichiers utilisables et modifiables | Exports XLSX, DOCX, PPTX, CSV, PDF/UA. | BDD `02-indicateurs` « Exports par format » | ✅ |
-| B.2.5 | Lien ODBC (souhaitable) | Pas d'ODBC direct (B.10.10, B.9.1) : flux d'extraction pour Excel et Power BI, clé personnelle journalisée ([ADR 0049](../../../adr/0049-extraction-excel-par-api-plutot-qu-odbc.md), ST-45) ; Q-95. | 📄 | ◐ Q-95 |
+| B.2.5 | Lien ODBC (souhaitable) | Pas d'ODBC direct (B.10.10, B.9.1) : flux d'extraction pour Excel et Power BI, clé personnelle journalisée ([ADR 0049](../../../adr/0049-extraction-excel-par-api-plutot-qu-odbc.md)), livré par ST-45 (`/analytique/extraction`, flux CSV dé-identifiés) ; Q-95. | `ExtractionControllerTest`, E2E `st45-extraction` | ◐ Q-95 |
 | B.2.6 | Autonomie de manipulation, archivage, forage (souhaitable) | Exports personnels ; ventilation (forage) par axe, puis par axe et par période (ST-27). | BDD `02-indicateurs` ; E2E `st27-ventilation-par-periode` | ✅ forage axe × période (hypothèse Q-84) |
 
 ## B.3 et B.4 — Formation et documentation

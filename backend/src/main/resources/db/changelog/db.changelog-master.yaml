@@ -71,3 +71,6 @@ databaseChangeLog:
   - include:
       file: mortalite/mortalite.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: extraction/extraction.changelog.yaml
+      relativeToChangelogFile: true

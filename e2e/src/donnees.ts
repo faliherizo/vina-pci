@@ -65,6 +65,7 @@ import st38b from "../donnees/st38b-vue-consolidee.json" with { type: "json" };
 import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
 import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
+import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
 import ef004 from "../donnees/ef004-parcours-refus.json" with { type: "json" };
@@ -865,3 +866,12 @@ export const EF008 = { ...ef008, organisations: organisations(ef008), refus: ref
 
 /** EF-007, EF-012, EF-016 — structure, connecteurs et catalogues : refus et isolement. */
 export const EF012R = { ...ef012r, organisations: organisations(ef012r), refus: refusValides(ef012r.refus, "EF-012") };
+
+valeursAuGabarit(st45.cle.gabaritLibelle);
+exiger(Number(st45.cle.joursValidite) >= 1 && Number(st45.cle.joursValidite) <= 90, "ST-45 : durée de 1 à 90 jours");
+exiger(st45.flux.chemin.startsWith("/api/v1/analytique/flux/"), "ST-45 : le flux lu par la clé est un flux d'extraction");
+exiger(!st45.flux.routeFermee.startsWith("/api/v1/analytique/flux/"), "ST-45 : la route fermée n'est pas un flux");
+exiger(st45.flux.debut < st45.flux.fin, "ST-45 : la période du flux est ordonnée");
+
+/** ST-45 (B.2.5, ADR 0049) : clé d'extraction, flux des cas lu en en-tête Bearer, route fermée à la clé. */
+export const ST45 = { ...st45, tenant: texte(st45.tenant, "tenant") };

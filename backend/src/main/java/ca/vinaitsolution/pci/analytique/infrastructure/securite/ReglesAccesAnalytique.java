@@ -18,7 +18,8 @@ import java.util.Set;
  * Matrice route × permission du module analytique (ST-08) : consulter et exporter (lire), administrer les indicateurs ;
  * l'export nominatif est décidé par le gestionnaire selon {@code analytique.exporter-nominatif} (sinon dé-identifié, CA-2) ; taux ventilés
  * et calendrier financier (ST-16 b), l'axe médecin exigeant {@code analytique.ventiler-medecin} ; tranches d'âge (ST-36 b) : lues avec
- * {@code analytique.lire}, définies avec {@code analytique.administrer} ; comparaison de courbes (ST-35) en lecture.
+ * {@code analytique.lire}, définies avec {@code analytique.administrer} ; comparaison de courbes (ST-35) en lecture ; flux d'extraction
+ * dé-identifiés pour Excel et Power BI (ST-45) en lecture.
  */
 @Component
 public class ReglesAccesAnalytique implements ReglesAcces {
@@ -32,6 +33,8 @@ public class ReglesAccesAnalytique implements ReglesAcces {
     static final String VENTILATION_PAR_PERIODE = VENTILATION + "/periodes";
     static final String EXERCICES = RACINE + "/exercices";
     static final String TRANCHES_AGE = RACINE + "/tranches-age";
+    /** Flux d'extraction (ST-45, ADR 0049) : seules routes ouvertes à une clé d'extraction ({@code PorteeExtraction}). */
+    static final String FLUX = RACINE + "/flux";
 
     /** Axes nommant une personne : médecin du séjour (ST-16 b) et chirurgien de l'intervention (ST-37, ADR 0046). */
     private static final Set<String> AXES_NOMINATIFS = Set.of("MEDECIN", "CHIRURGIEN");
@@ -56,7 +59,7 @@ public class ReglesAccesAnalytique implements ReglesAcces {
         autorisations.requestMatchers(VENTILATION_PAR_MEDECIN).hasAllAuthorities(LIRE, VENTILER_MEDECIN)
                 .requestMatchers(HttpMethod.GET, RACINE + "/indicateurs", RACINE + "/indicateurs/*/resultat",
                         RACINE + "/indicateurs/*/resultat/export", RACINE + "/courbe", RACINE + "/courbe/comparaison", RACINE + "/parametres", VENTILATION,
-                        VENTILATION_PAR_PERIODE, EXERCICES, TRANCHES_AGE)
+                        VENTILATION_PAR_PERIODE, EXERCICES, TRANCHES_AGE, FLUX + "/cas", FLUX + "/indicateurs/*")
                 .hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.GET, EXERCICES + "/generation").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, EXERCICES, TRANCHES_AGE).hasAuthority(ADMINISTRER)
