@@ -4,7 +4,7 @@
 # Usage : outils/tests.sh <commande> [arguments]      outils/tests.sh aide
 set -euo pipefail
 RACINE="$(cd "$(dirname "$0")/.." && pwd)"
-SERVEUR="$RACINE/backend"; CLIENT="$RACINE/frontend"; E2E="$RACINE/e2e"; PERF="$RACINE/perf"; INTRUSION="$RACINE/pentest"
+SERVEUR="$RACINE/backend"; CLIENT="$RACINE/frontend"; E2E="$RACINE/e2e"; PERF="$RACINE/perf"; INTRUSION="$RACINE/pentest"; SIMULATEURS="$RACINE/simulateurs"
 LARGEURS=(largeur-390 largeur-768 largeur-1280 largeur-1680)
 # Un sous-ensemble ne peut pas tenir les portes de couverture agrégées : elles ne s'appliquent qu'aux exécutions complètes.
 PARTIEL=(-Djacoco.skip=true -Dsurefire.failIfNoSpecifiedTests=false)
@@ -30,13 +30,16 @@ Bout en bout (e2e/, Playwright ; démarre l'API 8092 et le client 5181 au besoin
   e2e:verifier                 ESLint et tsc du projet E2E
   e2e:complet        (lent)    toutes les spécifications, 4 largeurs
   e2e:conteneur      (lent)    toutes les spécifications contre la pile conteneurisée
+Simulateurs des systèmes externes (simulateurs/, ST-44)
+  simulateurs:test             tests et couverture des simulateurs (SI-SPIN, admission, émetteur MLLP)
+  simulateurs:emettre <scénario> [options]   envoie un scénario HL7 fictif à l'écouteur MLLP (sans scénario : la liste)
 Performance et sécurité
   perf <plan> [fils] [durée]  (lent)  tir JMeter contre l'API de mesure (8091), verdict SLO
   intrusion          (lent)    tests de pénétration de la pile locale, ZAP, Trivy
   audit              (lent)    dépendances : OWASP dependency-check (clé NVD : propriété nvdApiKey de ~/.m2/settings.xml), npm audit
 Enchaînements
-  rapide                       serveur:unitaires, client:verifier, e2e:verifier
-  tout               (lent)    serveur:verify, client:verifier, e2e:verifier, e2e:complet, mutations, perf (PLANS_PERF), intrusion, audit
+  rapide                       serveur:unitaires, client:verifier, e2e:verifier, simulateurs:test
+  tout               (lent)    serveur:verify, client:verifier, e2e:verifier, simulateurs:test, e2e:complet, mutations, perf (PLANS_PERF), intrusion, audit
 AIDE
 }
 
@@ -77,6 +80,7 @@ tout() {
   etape "serveur:verify" mvn_ verify
   etape "client:verifier" npm_ "$CLIENT" run verifier
   etape "e2e:verifier" npm_ "$E2E" run verifier
+  etape "simulateurs:test" npm_ "$SIMULATEURS" test
   echo "--- Familles lentes ---"
   etape "e2e:complet" npm_ "$E2E" test
   etape "serveur:mutation" mvn_ -Ppitest verify
@@ -112,12 +116,15 @@ case "$commande" in
   e2e:verifier)        etape "$commande" npm_ "$E2E" run verifier ;;
   e2e:complet)         etape "$commande" npm_ "$E2E" test ;;
   e2e:conteneur)       etape "$commande" bash -c "cd '$RACINE' && docker compose --profile e2e run --rm e2e" ;;
+  simulateurs:test)    etape "$commande" npm_ "$SIMULATEURS" test ;;
+  simulateurs:emettre) etape "$commande" npm_ "$SIMULATEURS" run emettre -- "$@" ;;
   perf)                etape "$commande $*" perf_ "$@" ;;
   intrusion)           etape "$commande" intrusion ;;
   audit)               etape "$commande" audit ;;
   rapide)              etape "serveur:unitaires" mvn_ test -DexcludedGroups=integration "${PARTIEL[@]}"
                        etape "client:verifier" npm_ "$CLIENT" run verifier
-                       etape "e2e:verifier" npm_ "$E2E" run verifier ;;
+                       etape "e2e:verifier" npm_ "$E2E" run verifier
+                       etape "simulateurs:test" npm_ "$SIMULATEURS" test ;;
   tout)                tout ;;
   aide|-h|--help)      aide ;;
   *)                   echo "commande inconnue : $commande" >&2; aide; exit 2 ;;

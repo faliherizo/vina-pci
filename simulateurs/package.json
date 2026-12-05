@@ -1,0 +1,12 @@
+{
+  "name": "pci-simulateurs",
+  "private": true,
+  "type": "module",
+  "description": "Simulateurs des systèmes externes de la plateforme PCI (ST-44) : SI-SPIN et système d'admission destinataires, systèmes sources HL7 émetteurs. Données fictives seulement ; jamais en production.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/serveur.js",
+    "emettre": "node src/emettre.js",
+    "test": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='src/serveur.js' --test-coverage-exclude='src/emettre.js' --test-coverage-lines=96 --test-coverage-branches=92 --test-coverage-functions=96 tests/*.test.js"
+  }
+}

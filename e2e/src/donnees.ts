@@ -62,6 +62,7 @@ import st20 from "../donnees/st20-sejours-profil.json" with { type: "json" };
 import st21 from "../donnees/st21-interventions.json" with { type: "json" };
 import st37 from "../donnees/st37-chirurgien.json" with { type: "json" };
 import st38b from "../donnees/st38b-vue-consolidee.json" with { type: "json" };
+import st44 from "../donnees/st44-simulateurs.json" with { type: "json" };
 import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
 import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
@@ -865,3 +866,19 @@ export const EF008 = { ...ef008, organisations: organisations(ef008), refus: ref
 
 /** EF-007, EF-012, EF-016 — structure, connecteurs et catalogues : refus et isolement. */
 export const EF012R = { ...ef012r, organisations: organisations(ef012r), refus: refusValides(ef012r.refus, "EF-012") };
+
+structureFixe(st44.installation, "installation");
+structureFixe(st44.connecteur, "connecteur");
+valeursAuGabarit(st44.patient.gabaritDossier);
+valeursAuGabarit(st44.patient.gabaritNam);
+valeursAuGabarit(st44.visite.gabaritNumero);
+exiger(st44.admission.segments.some((segment) => segment.startsWith("PID|1||{dossier}")), "ST-44 : l'admission porte le dossier (PID-3)");
+exiger(st44.refus.trim().length > 0 && st44.delaiDistributionMs >= 60_000, "ST-44 : motif de refus et délai d'au moins une distribution");
+
+/**
+ * ST-44 — décision de cas transmise au simulateur SI-SPIN (pile lancée avec le profil « simulateurs » et PCI_SI_SPIN_ADRESSE) ; le
+ * simulateur se pilote par PCI_E2E_SIMULATEURS (absent : spécification ignorée, motif affiché).
+ */
+export const ST44 = { ...st44, tenant: texte(st44.tenant, "tenant"), admission: st44.admission as GabaritHl7,
+  simulateurs: process.env["PCI_E2E_SIMULATEURS"] };
+
