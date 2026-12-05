@@ -780,6 +780,7 @@ valeursAuGabarit(st41.avis.gabaritMessage);
 exiger(st41.operateur.permissions.every((permission) => permission.startsWith("plateforme.")), "ST-41 : permissions de plateforme");
 exiger(st41.delais.annonceJours >= 2 && st41.delais.retraitJours > st41.delais.annonceJours, "ST-41 : préavis d'au moins 24 heures");
 exiger(st41.avis.dureeHeures > 0, "ST-41 : la fin suit le début");
+exiger(st41.delais.finPreavisInsuffisant > st41.delais.preavisInsuffisant, "ST-41 : la fin suit le début (préavis insuffisant)");
 
 /** ST-41 (X-7.6, B.13) — avis d'arrêt planifié publié par l'éditeur, bandeau des tenants visés, retrait. */
 export const ST41 = { ...st41, tenant: texte(st41.tenant, "tenant") };

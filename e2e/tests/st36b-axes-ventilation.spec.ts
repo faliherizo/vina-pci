@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "../src/session";
 import { catalogueFixe, creerIndicateur, designerProgrammes, installationFixe, valeurDuCatalogue, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
+import { filtrerListe } from "../src/listes";
 import { ST02, ST03, ST16B, ST36B } from "../src/donnees";
 
 /** Programme de ST-02 désigné, puis un indicateur rapporté aux patients-jours (Arrange par l'API) ; rend son code. */
@@ -63,6 +64,7 @@ test.describe("ST-36 b — ventilation par unité, clientèle et tranche d'âge"
       .selectOption({ label: `${ST36B.clienteles.catalogue.code} — ${ST36B.clienteles.catalogue.libelle}` });
     await parametres.getByRole("button", { name: "Enregistrer le catalogue des clientèles" }).click();
     await expect(parametres).toBeHidden();
+    await filtrerListe(page, ST36B.installation.code);
     await page.getByRole("button", { name: `Unités de ${ST36B.installation.code}` }).click();
     const unites = page.getByRole("dialog");
     const unite = ST36B.installation.unite.code;

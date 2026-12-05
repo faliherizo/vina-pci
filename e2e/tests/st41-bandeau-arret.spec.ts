@@ -38,6 +38,9 @@ test.describe("ST-41 — bandeau d'arrêt planifié", () => {
     await page.getByRole("button", { name: "Publier un avis d'arrêt" }).click();
     const modale = page.getByRole("dialog");
     await modale.getByLabel("Début de l'arrêt").fill(ST41.delais.preavisInsuffisant);
+    await modale.getByLabel("Fin de l'arrêt").fill(ST41.delais.finPreavisInsuffisant);
+    await modale.getByLabel("Message en français").fill(valeurUnique(ST41.avis.gabaritMessage));
+    await modale.getByLabel("Message en anglais").fill(ST41.avis.messageEn);
 
     // Act
     await modale.getByRole("button", { name: "Publier l'avis" }).click();
