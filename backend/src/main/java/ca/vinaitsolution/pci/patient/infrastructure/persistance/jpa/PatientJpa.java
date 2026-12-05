@@ -52,14 +52,6 @@ public class PatientJpa {
     protected PatientJpa() {
     }
 
-    /** Ligne d'essai ou de reprise portant un nom en clair. */
-    public PatientJpa(Cle cle, String nom, String prenom) {
-        this.locataireId = cle.locataireId();
-        this.id = cle.id();
-        this.nom = nom;
-        this.prenom = prenom;
-    }
-
     public UUID id() {
         return id;
     }

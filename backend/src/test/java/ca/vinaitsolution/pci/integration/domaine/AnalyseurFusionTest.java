@@ -62,4 +62,17 @@ class AnalyseurFusionTest {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> AnalyseurHl7.analyser(brut));
     }
+
+    @Test
+    void doitTaireLesValeursDIdentifiantDansLaRepresentationTextuelle() {
+        // Arrange
+        String brut = Hl7Fabrique.adt("A40", "MSG-F3").identifiants("H-123^^^HULL^MR").fusion("H-999^^^HULL^MR~TREJ0000^^^RAMQ^JHN");
+        MessageFusion message = (MessageFusion) AnalyseurHl7.analyser(brut);
+
+        // Act
+        String texte = message.toString();
+
+        // Assert
+        assertThat(texte).contains("A40", "MSG-F3", "codeHl7=JHN").doesNotContain("H-123", "H-999", "TREJ0000", "Tremblay");
+    }
 }

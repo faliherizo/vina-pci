@@ -134,4 +134,19 @@ public interface AvisContrat {
         assertThat(lecture().avis(locataire, ALERTES, new Pagination(1, 10)).elements()).filteredOn(vue -> !vue.estLu())
                 .extracting(AvisVue::id).containsExactly(apres.id().valeur());
     }
+
+    @Test
+    default void doitAvancerLeRepereAUneLectureUlterieure() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        emettre(locataire, TypeNotification.ALERTE_PORTEUR, 0);
+        emettre(locataire, TypeNotification.ALERTE_PORTEUR, 10);
+        lectures().toutMarquerLu(locataire, CONSEILLERE, T0.plusSeconds(300));
+
+        // Act
+        lectures().toutMarquerLu(locataire, CONSEILLERE, T0.plusSeconds(1200));
+
+        // Assert
+        assertThat(lecture().nonLus(locataire, ALERTES)).contains(0L);
+    }
 }
