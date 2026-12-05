@@ -52,6 +52,10 @@ du tenant (ST-13 bis) offre déjà tout le nécessaire :
   ventilation, stable si le tenant renomme la valeur ; c'est aussi le code que transmettra GIC en phase 2.
   Le **nom n'est plus conservé** : la colonne `chirurgien_nom` est supprimée par un changeset nouveau
   (`exposition:004-chirurgien-du-referentiel`), avec les noms libres saisis sous ST-21.
+  Cette perte est acceptée, car aucune installation ne tient de données réelles avant la mise en service : les seuls noms
+  supprimés sont ceux de la démonstration et des essais. Le `--rollback` recrée la colonne vide, sans les noms. La revue
+  d'architecture du 5 décembre 2026 a relevé cette limite. Une suppression de colonne sur une base en exploitation exigera
+  d'abord une migration des valeurs vers le référentiel, par un changeset de données distinct.
 - **Lecture.** Le nom est lu dans le catalogue à chaque lecture :
   - fiche du patient : `ListerExpositionsGestionnaire` ;
   - port publié `VentilationInterventions` : décoré par `NommageChirurgiensGestionnaire`, l'adaptateur SQL ne rendant que des codes.

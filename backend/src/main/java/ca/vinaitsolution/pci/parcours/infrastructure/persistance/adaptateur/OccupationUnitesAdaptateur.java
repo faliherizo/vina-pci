@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.depot.SejourDepot;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.enregistrement.MouvementSejourEnregistrement;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,12 +30,15 @@ import java.util.stream.Collectors;
 /**
  * Occupation des unités en base (ST-36 b) : mouvements lus en JPQL portable (ADR 0039), présences calculées par le domaine
  * ({@link Occupation}) ; filtrées par tenant, la RLS reste le second rideau. Les identifiants de séjours sont envoyés par lots de
- * 1 000, plafond d'une liste {@code IN} sous Oracle.
+ * 1 000, plafond d'une liste {@code IN} sous Oracle ; les séjours présents sur une période sont lus par pages de même taille.
  */
 @Repository
 public class OccupationUnitesAdaptateur implements OccupationUnites {
 
     static final int LOT = 1_000;
+
+    /** Curseur initial de la lecture par pages : l'identifiant nul précède tout identifiant de séjour. */
+    private static final UUID DEBUT = new UUID(0L, 0L);
 
     private final SejourDepot depot;
     private final PorteeLocataire portee;
@@ -69,12 +73,25 @@ public class OccupationUnitesAdaptateur implements OccupationUnites {
     public List<PresenceUniteVue> patientsJours(LocataireId locataire, PeriodePresenceVue periode) {
         portee.appliquer(locataire);
         LocalDate apres = periode.fin().plusDays(1);
-        List<MouvementSejourEnregistrement> lus = depot.mouvementsPresents(locataire.valeur(), periode.installationId(),
-                apres.atStartOfDay(), periode.debut().plusDays(1).atStartOfDay());
         Map<UniteRef, Long> jours = new HashMap<>();
-        historiques(lus).values().forEach(mouvements -> Occupation.joursParUnite(mouvements, periode.debut(), apres)
-                .forEach((unite, compte) -> jours.merge(unite, compte, Long::sum)));
+        SejourDepot.Presence presence = new SejourDepot.Presence(periode.installationId(), apres.atStartOfDay(),
+                periode.debut().plusDays(1).atStartOfDay());
+        UUID curseur = DEBUT;
+        List<UUID> lot;
+        do {
+            lot = depot.sejoursPresents(locataire.valeur(), presence, curseur, Limit.of(LOT));
+            if (!lot.isEmpty()) {
+                cumuler(depot.mouvementsDesSejours(locataire.valeur(), lot), periode.debut(), apres, jours);
+                curseur = lot.getLast();
+            }
+        } while (lot.size() == LOT);
         return jours.entrySet().stream().map(entree -> new PresenceUniteVue(entree.getKey().valeur(), entree.getValue())).toList();
+    }
+
+    /** Ajoute les jours de présence par unité des séjours lus, du premier jour inclus à {@code apres} exclu. */
+    private static void cumuler(List<MouvementSejourEnregistrement> lus, LocalDate debut, LocalDate apres, Map<UniteRef, Long> jours) {
+        historiques(lus).values().forEach(mouvements -> Occupation.joursParUnite(mouvements, debut, apres)
+                .forEach((unite, compte) -> jours.merge(unite, compte, Long::sum)));
     }
 
     /** Historique de chaque séjour, mouvements dans l'ordre de leur rang. */

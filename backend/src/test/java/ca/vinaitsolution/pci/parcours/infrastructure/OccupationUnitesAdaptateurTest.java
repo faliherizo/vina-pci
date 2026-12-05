@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.parcours.infrastructure;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.parcours.application.port.OccupationUnites;
+import ca.vinaitsolution.pci.parcours.application.vue.PresenceUniteVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourJourVue;
 import ca.vinaitsolution.pci.parcours.domaine.entite.Sejour;
 import ca.vinaitsolution.pci.parcours.domaine.port.SejourRepository;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -53,5 +55,18 @@ class OccupationUnitesAdaptateurTest extends IntegrationPostgres implements Occu
 
         // Assert
         assertThat(unites).containsExactly(Map.entry(connue, URGENCE.valeur()));
+    }
+
+    @Test
+    void doitLireLesSejoursPresentsParPagesSansEnPerdreAuPassage() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        IntStream.range(0, 1_001).forEach(rang -> sejour(locataire, HULL, URGENCE, "2026-03-30T09:00"));
+
+        // Act
+        List<PresenceUniteVue> presences = occupation.patientsJours(locataire, MARS);
+
+        // Assert
+        assertThat(presences).containsExactly(new PresenceUniteVue(URGENCE.valeur(), 2_002));
     }
 }

@@ -51,12 +51,17 @@ public interface SejourDepot extends JpaRepository<SejourJpa, UUID> {
     List<MouvementSejourEnregistrement> mouvementsDesSejours(@Param("locataire") UUID locataire, @Param("sejours") Collection<UUID> sejours);
 
     /**
-     * Mouvements des séjours de l'installation présents sur une période (ST-36 b) : admis avant {@code apres}, pas encore sortis ou
-     * sortis au plus tôt le lendemain du premier jour (mêmes séjours que {@link #patientsJours}) ; JPQL portable.
+     * Séjours de l'installation présents sur une période (ST-36 b), par page ordonnée sur l'identifiant (curseur : le dernier lu) :
+     * admis avant {@code apres}, pas encore sortis ou sortis au plus tôt le lendemain du premier jour (mêmes séjours que
+     * {@link #patientsJours}) ; JPQL portable. La page bornée garde la mémoire constante quel que soit le volume (OWASP API4).
      */
-    @Query("SELECT new ca.vinaitsolution.pci.parcours.infrastructure.persistance.enregistrement.MouvementSejourEnregistrement(s.id, "
-            + "INDEX(m), m.uniteId, m.debut, m.nature, m.annuleLe) FROM SejourJpa s JOIN s.mouvements m WHERE s.locataireId = :locataire "
-            + "AND s.installationId = :installation AND s.admisLe < :apres AND (s.sortiLe IS NULL OR s.sortiLe >= :lendemain)")
-    List<MouvementSejourEnregistrement> mouvementsPresents(@Param("locataire") UUID locataire, @Param("installation") UUID installation,
-                                                           @Param("apres") LocalDateTime apres, @Param("lendemain") LocalDateTime lendemain);
+    @Query("SELECT s.id FROM SejourJpa s WHERE s.locataireId = :locataire AND s.installationId = :#{#presence.installation()} "
+            + "AND s.admisLe < :#{#presence.apres()} AND (s.sortiLe IS NULL OR s.sortiLe >= :#{#presence.lendemain()}) "
+            + "AND s.id > :curseur ORDER BY s.id")
+    List<UUID> sejoursPresents(@Param("locataire") UUID locataire, @Param("presence") Presence presence, @Param("curseur") UUID curseur,
+                               Limit limite);
+
+    /** Installation et fenêtre d'une lecture des présences : admis avant {@code apres}, sortis au plus tôt le {@code lendemain}. */
+    record Presence(UUID installation, LocalDateTime apres, LocalDateTime lendemain) {
+    }
 }

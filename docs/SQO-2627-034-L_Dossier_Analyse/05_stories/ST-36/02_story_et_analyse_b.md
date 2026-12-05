@@ -139,3 +139,18 @@ Revue d'architecture : `parametre_ventilation.bornes_age` n'était pas en premi�
 | E2E `st36b-axes-ventilation` à 1 280 px | 3 / 3 réussis, pile isolée (API 8096, client 5186, base `pci_fix_bornes` supprimée ensuite) |
 | OpenAPI | Inchangée (aucune route ni DTO touché) |
 | Suite E2E complète, autres largeurs, `mvn verify` complet, PIT | **Non exécutés** (poste partagé, cadence des tests lourds) |
+
+### Correctif « lecture des présences bornée » (5 décembre 2026, `fix/anomalies-revue`)
+La revue d'architecture a relevé une lecture non bornée (OWASP API4) : `SejourDepot.mouvementsPresents` chargeait en une fois les
+mouvements de **tous** les séjours présents sur la période. **Corrigé.**
+- `SejourDepot.sejoursPresents` lit les identifiants des séjours présents par pages de 1 000. La pagination se fait par curseur :
+  identifiant croissant, et chaque page reprend après le dernier identifiant lu (JPQL portable, `Limit`).
+- Les mouvements de chaque page sont lus par `mouvementsDesSejours`, la requête déjà utilisée par `unites`.
+- Les patients-jours sont cumulés page après page : la mémoire reste constante quel que soit le volume, et le résultat est
+  inchangé.
+
+| Porte | Résultat |
+|---|---|
+| `OccupationUnitesAdaptateurTest` (dont 1 001 séjours présents, lus sur deux pages, sans perte), `OccupationUnitesMemoireTest`, `PresenceSejoursAdaptateurTest`, `VentilationSejoursAdaptateurTest`, `ArchitectureTest`, `ResidenceTest`, `ConventionsTestsTest` | 58 tests, 0 échec ; Checkstyle 0 |
+| JaCoCo | `OccupationUnitesAdaptateur` 37 / 37 lignes, 0 branche manquée |
+| Tir JMeter de la ventilation par unité, suite E2E complète, PIT | **Non exécutés** (tirs de nuit) |
