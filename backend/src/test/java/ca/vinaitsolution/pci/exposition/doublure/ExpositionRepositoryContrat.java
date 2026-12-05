@@ -16,6 +16,7 @@ import ca.vinaitsolution.pci.exposition.domaine.valeur.Denombrements;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ExpositionId;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ModeDenombrement;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Periode;
 import org.junit.jupiter.api.Test;
 
@@ -54,6 +55,26 @@ public interface ExpositionRepositoryContrat {
         // Assert
         assertThat(expositions().charger(exposition.locataire(), exposition.id())).get().usingRecursiveComparison().isEqualTo(exposition);
         assertThat(expositions().charger(new LocataireId(UUID.randomUUID()), exposition.id())).isEmpty();
+    }
+
+    /** Actes reçus deux fois (ST-46) : même patient, même type, même début, dans le même tenant seulement. */
+    @Test
+    default void doitDireSiUneExpositionDuMemePatientTypeEtDebutExisteDansSonTenant() {
+        // Arrange
+        LocalDateTime debut = LocalDateTime.parse("2026-03-02T09:30");
+        Exposition exposition = ExpositionFabrique.exposition(new LocataireId(UUID.randomUUID()), INTERVENTION, debut);
+        expositions().ajouter(exposition);
+        Exposition.Declaration declaration = exposition.declaration();
+
+        // Act
+        boolean existe = expositions().existe(exposition.locataire(), declaration.patient(), INTERVENTION, debut);
+
+        // Assert
+        assertThat(existe).isTrue();
+        assertThat(expositions().existe(exposition.locataire(), declaration.patient(), VENTILATEUR, debut)).isFalse();
+        assertThat(expositions().existe(exposition.locataire(), declaration.patient(), INTERVENTION, debut.plusMinutes(1))).isFalse();
+        assertThat(expositions().existe(exposition.locataire(), new PatientRef(UUID.randomUUID()), INTERVENTION, debut)).isFalse();
+        assertThat(expositions().existe(new LocataireId(UUID.randomUUID()), declaration.patient(), INTERVENTION, debut)).isFalse();
     }
 
     @Test

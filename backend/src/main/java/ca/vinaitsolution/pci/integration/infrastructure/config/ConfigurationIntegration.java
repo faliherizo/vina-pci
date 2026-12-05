@@ -3,12 +3,14 @@ package ca.vinaitsolution.pci.integration.infrastructure.config;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
+import ca.vinaitsolution.pci.exposition.application.port.EnregistrementActes;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ChangerEtatConnecteurGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ChargerLotMigrationGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CreerConnecteurGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementActesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
@@ -85,9 +87,15 @@ public class ConfigurationIntegration {
     }
 
     @Bean
+    TraitementActesGestionnaire traitementActesGestionnaire(RepertoireInstallations installations,
+                                                            RapprochementPatientGestionnaire rapprochement, EnregistrementActes actes) {
+        return new TraitementActesGestionnaire(installations, rapprochement, actes);
+    }
+
+    @Bean
     TraitementMessageGestionnaire traitementMessageGestionnaire(TraitementAdtGestionnaire adt, TraitementOruGestionnaire oru,
-                                                                TraitementFusionGestionnaire fusion) {
-        return new TraitementMessageGestionnaire(adt, oru, fusion);
+                                                                TraitementFusionGestionnaire fusion, TraitementActesGestionnaire actes) {
+        return new TraitementMessageGestionnaire(adt, oru, fusion, actes);
     }
 
     @Bean

@@ -1,6 +1,8 @@
 package ca.vinaitsolution.pci.integration.doublure;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.exposition.application.port.EnregistrementActes;
+import ca.vinaitsolution.pci.exposition.application.vue.ActesRecusVue;
 import ca.vinaitsolution.pci.laboratoire.application.port.ReceptionResultats;
 import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatRecuVue;
 import ca.vinaitsolution.pci.mortalite.application.port.EnregistrementDeces;
@@ -34,7 +36,8 @@ import java.util.function.Supplier;
 
 /** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire, mortalite), observables par les tests. */
 public final class PortsVoisinsFixes implements RepertoireInstallations, RepertoirePatients, EnregistrementParcours,
-        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, FusionsPatients, EnregistrementDeces {
+        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, FusionsPatients, EnregistrementDeces,
+        EnregistrementActes {
 
     public static final String PATIENT_INSCRIT = UUID.randomUUID().toString();
 
@@ -53,6 +56,8 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private final List<ResultatRecuVue> resultats = new ArrayList<>();
     private final List<DecesSignaleVue> decesSignales = new ArrayList<>();
     private boolean estDecesModifie = true;
+    private final List<ActesRecusVue> actesRecus = new ArrayList<>();
+    private int expositionsCreees = 1;
 
     /** ST-34 : réponse du module mortalite aux signalements suivants (vrai : décès créé ou modifié). */
     public void repondreAuxDeces(boolean estModifie) {
@@ -243,5 +248,20 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
 
     public List<PassageVue> passages() {
         return List.copyOf(passages);
+    }
+
+    /** ST-46 : nombre d'expositions que le module exposition dira avoir créées pour les actes suivants. */
+    public void repondreAuxActes(int creees) {
+        expositionsCreees = creees;
+    }
+
+    public List<ActesRecusVue> actesRecus() {
+        return List.copyOf(actesRecus);
+    }
+
+    @Override
+    public int enregistrer(LocataireId locataire, ActesRecusVue actes) {
+        actesRecus.add(actes);
+        return expositionsCreees;
     }
 }

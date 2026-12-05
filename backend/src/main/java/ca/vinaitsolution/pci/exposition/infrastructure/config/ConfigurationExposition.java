@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.Declar
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.DefinirDenombrementsGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.DesignerTypesExpositionGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.NommageChirurgiensGestionnaire;
+import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.RecevoirActesGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.RetirerExpositionGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.ValeursExpositionGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.port.ExpositionLecture;
@@ -73,6 +74,18 @@ public class ConfigurationExposition {
                                                                   DeclarerExpositionGestionnaire.Voisins voisins,
                                                                   DeclarerExpositionGestionnaire.Services services) {
         return new DeclarerExpositionGestionnaire(expositions, parametres, voisins, services);
+    }
+
+    @Bean
+    RecevoirActesGestionnaire.Correspondances correspondancesActes(ValeursCatalogue catalogues, ChirurgiensGestionnaire chirurgiens) {
+        return new RecevoirActesGestionnaire.Correspondances(catalogues, chirurgiens);
+    }
+
+    @Bean
+    RecevoirActesGestionnaire recevoirActesGestionnaire(ExpositionRepository expositions, ParametresExpositionRepository parametres,
+                                                        RecevoirActesGestionnaire.Correspondances correspondances,
+                                                        DeclarerExpositionGestionnaire.Services services) {
+        return new RecevoirActesGestionnaire(expositions, parametres, correspondances, services);
     }
 
     @Bean
