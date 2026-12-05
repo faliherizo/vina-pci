@@ -25,8 +25,11 @@ expositions saisies (ST-03 bis), dont les dénominateurs (jours-dispositif, inte
   (vue `ActesRecusVue`, types neutres) ; le message est « traité » si au moins une exposition est créée, « sans effet » sinon.
 - Le module `exposition` traduit chaque code par la **correspondance** du tenant (système source du connecteur → valeur en vigueur du
   catalogue des types d'exposition désigné) : aucun code d'acte n'est figé dans le code. Le chirurgien est traduit de même vers le
-  catalogue désigné des chirurgiens (ADR 0046) ; inconnu, il n'est pas précisé (jamais deviné). Le code de l'acte devient le type de
-  chirurgie.
+  catalogue désigné des chirurgiens (ADR 0046) ; inconnu, il n'est pas précisé (jamais deviné). Le **type de chirurgie** (ST-21) n'est
+  pas renseigné : le code de l'acte est celui de la source, pas un code de la nomenclature du tenant qu'exige l'ADR 0033, et une
+  séance de dialyse n'en a pas. Une correspondance vers cette nomenclature s'ajoutera si la réponse à Q-101 la rend utile.
+- Les valeurs traduites (type, chirurgien) doivent être **en vigueur à la réception**, comme pour une déclaration saisie : une
+  valeur retirée depuis l'acte ne sert plus à déclarer.
 - L'exposition est de provenance `INTERFACE`, signée `hl7:<système source>` ; un acte futur, sans correspondance en vigueur ou déjà
   reçu (même patient, type et début) est ignoré : rejouer un message est sans effet.
 
@@ -36,4 +39,12 @@ expositions saisies (ST-03 bis), dont les dénominateurs (jours-dispositif, inte
 - Négatives : une séance de dialyse est un acte ponctuel (début seulement) ; une exposition « durée » (cathéter) exigera une fin, non
   portée par `PR1` — à revoir avec Q-102. Le contrôle des doublons ne voit pas un acte corrigé à la source (moment modifié) : il crée
   une seconde exposition, retirable par la conseillère.
+- Le contrôle des doublons est une lecture suivie d'une écriture, sans contrainte d'unicité : deux messages différents portant le
+  même acte, reçus **au même instant** par deux connexions (MLLP et HTTPS), peuvent créer deux expositions. Cas jugé improbable
+  (un engin d'interface émet un message à la fois par destination) ; l'exposition en trop se retire dans la fiche. Un index unique
+  partiel sur les expositions de provenance `INTERFACE` fermerait ce cas si l'essai d'intégration le montre.
+- Un acte ancien dont la valeur a été retirée depuis est ignoré (« sans effet ») : la reprise d'un historique passe par la reprise
+  (ST-47), pas par l'interface.
+- PR1-11 (chirurgien) est conservé par HL7 v2.5 pour compatibilité ; le segment `ROL` le remplace. Si l'engin d'interface ne remplit
+  que `ROL` (Q-101), l'analyseur lira `ROL` (rôle « chirurgien ») sans autre changement.
 - À la réponse à Q-101 ou Q-102 : si un autre format est imposé, seul l'analyseur change ; le port `EnregistrementActes` reste.

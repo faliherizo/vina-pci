@@ -1,4 +1,4 @@
-package ca.vinaitsolution.pci.exposition.api;
+package ca.vinaitsolution.pci.integration.api;
 
 import ca.vinaitsolution.pci.integration.doublure.ActesFabrique;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * ST-46 de bout en bout sur PostgreSQL réel : un {@code BAR^P12} du bloc opératoire (GIC) reçu par le connecteur devient une exposition
- * « intervention » du patient, de provenance « interface », avec chirurgien et type de chirurgie (CA-1, CA-2) ; le même acte reçu de
+ * « intervention » du patient, de provenance « interface », avec son chirurgien (CA-1, CA-2) ; le même acte reçu de
  * nouveau reste sans effet (CA-3) ; un code sans correspondance ne crée rien (CA-4).
  */
 class ReceptionActesControllerTest extends IntegrationPostgres {
@@ -66,7 +66,7 @@ class ReceptionActesControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[0].debut").value("2026-11-02T08:30:00"))
                 .andExpect(jsonPath("$.elements[0].declarePar").value("hl7:GIC"))
                 .andExpect(jsonPath("$.elements[0].precisions.chirurgienCode").value("C100"))
-                .andExpect(jsonPath("$.elements[0].precisions.typeChirurgie").value("1VA53LA"));
+                .andExpect(jsonPath("$.elements[0].precisions.typeChirurgie").doesNotExist());
     }
 
     @Test

@@ -63,6 +63,7 @@ class RecevoirActesTest {
         // Arrange
         String connu = UUID.randomUUID().toString();
         voisins.patient("DOSSIER", "H-123", connu);
+        voisins.correspondanceActe(locataire, SOURCE, "1VA53LA");
         memoire.ajouter(connecteur("GIC-HULL", false));
 
         // Act
@@ -103,10 +104,9 @@ class RecevoirActesTest {
     }
 
     @Test
-    void doitLaisserSansEffetDesActesQuiNeCreentAucuneExposition() {
+    void doitLaisserSansEffetDesActesSansCorrespondance() {
         // Arrange
         memoire.ajouter(connecteur("GIC-HULL", false));
-        voisins.repondreAuxActes(0);
 
         // Act
         ReceptionVue vue = recevoir("GIC-HULL", ActesFabrique.message("P12", "M1", ActesFabrique.pr1("1VA53LA", MOMENT, "")));

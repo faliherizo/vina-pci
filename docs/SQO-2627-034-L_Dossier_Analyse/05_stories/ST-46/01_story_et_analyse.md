@@ -22,7 +22,7 @@ d'infections du site opératoire et de bactériémies en dialyse sans ressaisir 
 | ID | Critère | Test |
 |---|---|---|
 | CA-1 | Un `BAR^P12` reçu par un connecteur crée, pour chaque `PR1` dont le code a une correspondance en vigueur vers une valeur en vigueur du catalogue des types d'exposition désigné, une exposition du patient rapproché (inscrit s'il est inconnu), dans l'installation du connecteur ou de l'établissement PV1-3.4 (flux consolidé), débutant au moment PR1-5, de provenance « interface », signée `hl7:<système source>`. | `ReceptionActesTest`, `RecevoirActesTest`, `ReceptionActesControllerTest` |
-| CA-2 | Le chirurgien PR1-11.1 est traduit vers le catalogue désigné des chirurgiens (ST-37) ; sans catalogue, sans correspondance ou valeur retirée, il n'est pas précisé. Le code de l'acte devient le type de chirurgie. | `ReceptionActesTest`, `ReceptionActesControllerTest` |
+| CA-2 | Le chirurgien PR1-11.1 est traduit vers le catalogue désigné des chirurgiens (ST-37) ; sans catalogue, sans correspondance ou valeur retirée, il n'est pas précisé. Le type de chirurgie n'est jamais déduit du code de la source (ADR 0033, ADR 0051). | `ReceptionActesTest`, `ReceptionActesControllerTest` |
 | CA-3 | Le même acte reçu de nouveau (même patient, type et début) ne crée rien : le message est « sans effet ». | `ReceptionActesTest`, `ReceptionActesControllerTest`, `ExpositionRepositoryContrat` |
 | CA-4 | Un code sans correspondance, un acte daté d'après aujourd'hui ou un tenant sans catalogue des types désigné ne crée rien (« sans effet »), sans erreur. | `ReceptionActesTest`, `RecevoirActesTest`, `ReceptionActesControllerTest` |
 | CA-5 | Un message sans `PR1`, de plus de 50 actes, au code vide ou de plus de 20 caractères, au chirurgien de plus de 40 caractères ou au moment illisible est refusé comme illisible ; un autre événement `BAR` (ex. `P01`) est mis en exception « événement non pris en charge ». | `AnalyseurActesTest`, `RecevoirActesTest` |
@@ -33,6 +33,7 @@ d'infections du site opératoire et de bactériémies en dialyse sans ressaisir 
 | R-1 | L'analyse ne conserve ni nom ni identifiant du patient dans un `toString()`. | `AnalyseurActesTest` (`doitTaireLesValeursDIdentifiant…`) |
 | R-2 | Le module `integration` ne connaît du module `exposition` que le port publié `EnregistrementActes` et la vue `ActesRecusVue` (types neutres). | `ArchitectureTest`, `ResidenceTest` |
 | R-3 | `ExpositionRepository.existe` a le même contrat dans la doublure et dans l'adaptateur JPA, tenant compris. | `ExpositionRepositoryContrat` × 2 |
+| R-5 | Le port publié `EnregistrementActes` a le même contrat dans la doublure du module integration et dans l'adaptateur réel : 0 sans correspondance du tenant, 0 pour un acte déjà reçu, une exposition par acte sinon. | `EnregistrementActesContrat` × 2 (`PortsVoisinsFixesActesTest`, `EnregistrementActesAdaptateurTest`) |
 | R-4 | Aucun code d'acte ni de chirurgien n'est figé dans le code : tout passe par les correspondances du tenant. | revue, `ReceptionActesTest` |
 
 ## Conception
@@ -81,9 +82,11 @@ Inchangé. Le corps du message HL7 accepté par la route de réception s'étend 
 | API2, API3, API7 à API10 | Non applicable | Aucune route, aucun DTO, aucun appel sortant nouveaux | — |
 
 ## Statut
-Réalisée le 5 décembre 2026 sur `feature/st46-actes-pr1`.
+Réalisée le 5 décembre 2026 sur `feature/st46-actes-pr1`. Revue `gardien-architecture` : conforme avec réserves (contrat du port
+publié absent, code de la source pris pour un type de chirurgie), corrigées le même jour ; les mineurs retenus sont traités ou
+documentés dans l'ADR 0051 (doublons concurrents, vigueur à la réception, segment `ROL`).
 - Tests ciblés verts : `AnalyseurActesTest` (14), `AnalyseurHl7Test`, `RecevoirActesTest` (5), `ReceptionActesTest` (7),
-  `ReceptionActesControllerTest` (3, PostgreSQL), `ExpositionAdaptateursTest` et `ExpositionMemoireTest` (contrat), tests de réception
+  `ReceptionActesControllerTest` (3, PostgreSQL), `EnregistrementActesContrat` × 2, `ExpositionAdaptateursTest` et `ExpositionMemoireTest` (contrat), tests de réception
   existants, `ArchitectureTest`, `ResidenceTest`, `ConventionsTestsTest` ; Checkstyle sans écart.
 - Couverture : 100 % des lignes et des branches sur chaque classe ajoutée ou touchée.
 - **Non exécutés** : scénario du simulateur (attend la fusion de ST-44), suite E2E complète, PIT, Stryker.

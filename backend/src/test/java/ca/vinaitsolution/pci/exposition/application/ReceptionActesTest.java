@@ -52,11 +52,10 @@ class ReceptionActesTest {
             new DeclarerExpositionGestionnaire.Services(UUID::randomUUID, horloge()));
 
     @Test
-    void doitCreerUneExpositionSigneeParLInterfaceAvecLeChirurgienEtLeTypeDeChirurgie() {
+    void doitCreerUneExpositionSigneeParLInterfaceAvecLeChirurgienSansTypeDeChirurgie() {
         // Arrange
         UUID intervention = typeEnCorrespondance("1VA53LA", true);
-        UUID chirurgiens = referentiel.catalogue("chirurgiens");
-        referentiel.designer(ChirurgiensGestionnaire.ROLE, chirurgiens);
+        UUID chirurgiens = designerLesChirurgiens();
         referentiel.correspondance(chirurgiens, SOURCE, "CH-12", referentiel.valeur(chirurgiens, "C100", "Dre Roy", true));
 
         // Act
@@ -70,7 +69,7 @@ class ReceptionActesTest {
                     new InstallationRef(installation), MATIN, new Exposition.Origine(Provenance.INTERFACE,
                     new Signature(new Acteur("hl7:GIC"), MAINTENANT))));
             assertThat(exposition.precisions()).isEqualTo(new PrecisionsIntervention(
-                    Optional.of(new PrecisionsIntervention.Chirurgien("C100")), Optional.of("1VA53LA")));
+                    Optional.of(new PrecisionsIntervention.Chirurgien("C100")), Optional.empty()));
         });
     }
 
@@ -85,13 +84,25 @@ class ReceptionActesTest {
     }
 
     @Test
-    void doitIgnorerUnActeSansCorrespondanceOuDontLaValeurNEstPlusEnVigueur() {
+    void doitIgnorerUnActeSansCorrespondance() {
+        // Arrange
+        typeEnCorrespondance("1VA53LA", true);
+
+        // Act
+        int creees = reception.traiter(commande(new ActesRecusVue.Acte("INCONNU", MATIN, Optional.empty())));
+
+        // Assert
+        assertThat(creees).isZero();
+        assertThat(memoire.toutes()).isEmpty();
+    }
+
+    @Test
+    void doitIgnorerUnActeDontLaValeurNEstPlusEnVigueur() {
         // Arrange
         typeEnCorrespondance("RETIRE", false);
 
         // Act
-        int creees = reception.traiter(commande(new ActesRecusVue.Acte("INCONNU", MATIN, Optional.empty()),
-                new ActesRecusVue.Acte("RETIRE", MATIN, Optional.empty())));
+        int creees = reception.traiter(commande(new ActesRecusVue.Acte("RETIRE", MATIN, Optional.empty())));
 
         // Assert
         assertThat(creees).isZero();
@@ -128,25 +139,34 @@ class ReceptionActesTest {
     }
 
     @Test
-    void doitLaisserLeChirurgienNonPreciseSansCatalogueOuSansCorrespondanceEnVigueur() {
+    void doitLaisserNonPreciseUnChirurgienDontLaValeurEstRetiree() {
         // Arrange
         typeEnCorrespondance("1VA53LA", true);
-        UUID chirurgiens = referentiel.catalogue("chirurgiens");
-        referentiel.designer(ChirurgiensGestionnaire.ROLE, chirurgiens);
+        UUID chirurgiens = designerLesChirurgiens();
         referentiel.correspondance(chirurgiens, SOURCE, "CH-PARTI", referentiel.valeur(chirurgiens, "C900", "Dr Parti", false));
 
         // Act
-        reception.traiter(commande(new ActesRecusVue.Acte("1VA53LA", MATIN, Optional.of("CH-PARTI")),
-                new ActesRecusVue.Acte("1VA53LA", MATIN.plusHours(1), Optional.of("CH-INCONNU"))));
+        reception.traiter(commande(new ActesRecusVue.Acte("1VA53LA", MATIN, Optional.of("CH-PARTI"))));
 
         // Assert
-        assertThat(memoire.toutes()).extracting(Exposition::precisions).containsExactly(
-                new PrecisionsIntervention(Optional.empty(), Optional.of("1VA53LA")),
-                new PrecisionsIntervention(Optional.empty(), Optional.of("1VA53LA")));
+        assertThat(memoire.toutes()).extracting(Exposition::precisions).containsExactly(PrecisionsIntervention.AUCUNE);
     }
 
     @Test
-    void doitLaisserLeChirurgienNonPreciseQuandAucunCatalogueNEstDesigne() {
+    void doitLaisserNonPreciseUnChirurgienSansCorrespondance() {
+        // Arrange
+        typeEnCorrespondance("1VA53LA", true);
+        designerLesChirurgiens();
+
+        // Act
+        reception.traiter(commande(new ActesRecusVue.Acte("1VA53LA", MATIN, Optional.of("CH-INCONNU"))));
+
+        // Assert
+        assertThat(memoire.toutes()).extracting(Exposition::precisions).containsExactly(PrecisionsIntervention.AUCUNE);
+    }
+
+    @Test
+    void doitLaisserLeChirurgienNonPreciseSansCatalogueDesChirurgiensDesigne() {
         // Arrange
         typeEnCorrespondance("1VA53LA", true);
 
@@ -155,7 +175,13 @@ class ReceptionActesTest {
 
         // Assert
         assertThat(memoire.toutes()).extracting(Exposition::precisions).containsExactly(
-                new PrecisionsIntervention(Optional.empty(), Optional.of("1VA53LA")));
+                PrecisionsIntervention.AUCUNE);
+    }
+
+    private UUID designerLesChirurgiens() {
+        UUID chirurgiens = referentiel.catalogue("chirurgiens");
+        referentiel.designer(ChirurgiensGestionnaire.ROLE, chirurgiens);
+        return chirurgiens;
     }
 
     private UUID typeEnCorrespondance(String code, boolean estEnVigueur) {

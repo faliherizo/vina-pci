@@ -24,7 +24,8 @@ import java.util.UUID;
 /**
  * Reçoit les actes d'un système source (ST-46, réponses C-52 et C-79, ADR 0051) : chaque code d'acte est traduit par la correspondance
  * en vigueur du tenant vers une valeur en vigueur de son catalogue des types d'exposition (MT-04) — aucun code figé. Le chirurgien est
- * traduit de même vers le catalogue des chirurgiens (ST-37) ; le code de l'acte devient le type de chirurgie (ST-21). Est sans effet :
+ * traduit de même vers le catalogue des chirurgiens (ST-37). Le type de chirurgie (ST-21) n'est pas précisé : le code de l'acte est
+ * celui de la source, pas un code de la nomenclature du tenant (ADR 0033), et une séance de dialyse n'en a pas. Est sans effet :
  * un tenant sans catalogue désigné, un acte futur, sans correspondance, ou déjà reçu (même patient, type et début). Signée
  * {@code hl7:<système source>}, de provenance « interface ».
  */
@@ -41,8 +42,9 @@ public class RecevoirActesGestionnaire {
     public record Correspondances(ValeursCatalogue catalogues, ChirurgiensGestionnaire chirurgiens) {
     }
 
-    /** Ce qui vaut pour tous les actes d'un message. */
-    private record Contexte(LocataireId locataire, CatalogueRef types, ActesRecusVue recus, Signature signature) {
+    /** Ce qui vaut pour tous les actes d'un message : catalogues désignés lus une seule fois. */
+    private record Contexte(LocataireId locataire, CatalogueRef types, Optional<UUID> chirurgiens, ActesRecusVue recus,
+                            Signature signature) {
     }
 
     public RecevoirActesGestionnaire(ExpositionRepository expositions, ParametresExpositionRepository parametres,
@@ -61,7 +63,7 @@ public class RecevoirActesGestionnaire {
         if (types.isEmpty()) {
             return 0;
         }
-        Contexte contexte = new Contexte(locataire, types.get(), recus,
+        Contexte contexte = new Contexte(locataire, types.get(), correspondances.chirurgiens().catalogue(locataire), recus,
                 new Signature(new Acteur(AUTEUR_INTERFACE + recus.systemeSource()), services.horloge().maintenant()));
         return (int) recus.actes().stream().filter(acte -> recevoir(contexte, acte)).count();
     }
@@ -79,14 +81,14 @@ public class RecevoirActesGestionnaire {
                         contexte.locataire()), new Exposition.Declaration(patient, type.get(),
                 new InstallationRef(contexte.recus().installationId()), acte.moment(),
                 new Exposition.Origine(Provenance.INTERFACE, contexte.signature())));
-        exposition.preciser(new PrecisionsIntervention(chirurgien(contexte, acte), Optional.of(acte.code())));
+        exposition.preciser(new PrecisionsIntervention(chirurgien(contexte, acte), Optional.empty()));
         expositions.ajouter(exposition);
         return true;
     }
 
     /** Un chirurgien inconnu du tenant n'empêche pas l'exposition : il n'est simplement pas précisé (jamais deviné). */
     private Optional<PrecisionsIntervention.Chirurgien> chirurgien(Contexte contexte, ActesRecusVue.Acte acte) {
-        return acte.chirurgien().flatMap(code -> correspondances.chirurgiens().catalogue(contexte.locataire())
+        return acte.chirurgien().flatMap(code -> contexte.chirurgiens()
                         .flatMap(catalogue -> traduireCode(contexte, catalogue.toString(), code)))
                 .map(PrecisionsIntervention.Chirurgien::new);
     }
@@ -99,6 +101,10 @@ public class RecevoirActesGestionnaire {
         return valeur(contexte, catalogue, code).map(ValeurCatalogueVue::code);
     }
 
+    /**
+     * Valeur en vigueur aujourd'hui, comme pour une déclaration saisie : une valeur retirée depuis l'acte ne sert plus à déclarer
+     * (ADR 0051, conséquences).
+     */
     private Optional<ValeurCatalogueVue> valeur(Contexte contexte, String catalogue, String code) {
         return correspondances.catalogues().resoudre(contexte.locataire(), catalogue, contexte.recus().systemeSource(), code)
                 .filter(ValeurCatalogueVue::estEnVigueur);
