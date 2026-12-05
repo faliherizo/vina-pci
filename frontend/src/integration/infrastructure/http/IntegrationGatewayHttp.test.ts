@@ -121,4 +121,50 @@ describe("IntegrationGatewayHttp", () => {
     // Assert
     expect(http.appels[0]?.corps).toEqual({ contenu: "mvt\nADM", format: "CSV", description });
   });
+
+  it("reprend des portages au gabarit sans transmettre de description (ST-47, CA-2)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${INTEGRATION}/reprises/portages`]: () => ({ id: "r-1" }) });
+    const integration = new IntegrationGatewayHttp(http);
+
+    // Act
+    await integration.reprendrePortages({ contenu: "identifiant", typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null });
+
+    // Assert
+    expect(http.appels[0]?.corps).toEqual({ contenu: "identifiant", typeIdentifiant: "DOSSIER", systemeSource: "SPI" });
+  });
+
+  it("reprend des portages décrits avec leur description (ST-47, CA-3)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${INTEGRATION}/reprises/portages`]: () => ({ id: "r-1" }) });
+    const integration = new IntegrationGatewayHttp(http);
+    const demande = { contenu: "dossier", typeIdentifiant: "DOSSIER", systemeSource: "SPI",
+      description: { separateur: ";", colonnes: { IDENTIFIANT: "dossier" }, formatDate: "dd/MM/yyyy" } };
+
+    // Act
+    await integration.reprendrePortages(demande);
+
+    // Assert
+    expect(http.appels[0]?.corps).toEqual(demande);
+  });
+
+  it("lit le gabarit, l'historique des reprises et les lignes rejetées d'une reprise (ST-47)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      [`${INTEGRATION}/reprises/gabarit`]: () => "identifiant,agent,debut,fin,motif_fin",
+      [`${INTEGRATION}/reprises?page=2&taille=10`]: () => ({ elements: [], page: 2, totalPages: 2, total: 11 }),
+      [`${INTEGRATION}/reprises/r%2F1/rejets?page=1&taille=10`]: () => ({ elements: [{ ligne: 3, code: "c" }], page: 1, totalPages: 1,
+        total: 1 }),
+    });
+    const integration = new IntegrationGatewayHttp(http);
+
+    // Act
+    const [gabarit, reprises, rejets] = await Promise.all([integration.telechargerGabaritReprise(), integration.listerReprises(2),
+      integration.listerRejetsReprise("r/1", 1)]);
+
+    // Assert
+    expect(gabarit.nom).toBe("gabarit");
+    expect(reprises.total).toBe(11);
+    expect(rejets.elements).toEqual([{ ligne: 3, code: "c" }]);
+  });
 });

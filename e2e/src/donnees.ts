@@ -66,6 +66,7 @@ import st38b from "../donnees/st38b-vue-consolidee.json" with { type: "json" };
 import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
 import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
+import st47 from "../donnees/st47-reprise.json" with { type: "json" };
 import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
@@ -787,6 +788,16 @@ exiger(st41.delais.finPreavisInsuffisant > st41.delais.preavisInsuffisant, "ST-4
 
 /** ST-41 (X-7.6, B.13) — avis d'arrêt planifié publié par l'éditeur, bandeau des tenants visés, retrait. */
 export const ST41 = { ...st41, tenant: texte(st41.tenant, "tenant") };
+
+const DATE_ISO = /^\d{4}-\d{2}-\d{2}$/;
+exiger([st47.portages.actif.debut, st47.portages.anciennementLeve.debut, st47.portages.anciennementLeve.fin].every((date) =>
+  DATE_ISO.test(date)), "ST-47 : dates au format AAAA-MM-JJ du gabarit");
+exiger(st47.portages.anciennementLeve.fin < "2024-12-01", "ST-47 : la levée ancienne dépasse la profondeur de deux ans");
+exiger(st47.dossierInconnu.startsWith("FICTIF-"), "ST-47 : identifiant inconnu manifestement fictif");
+exiger(st47.entete === "identifiant,agent,debut,fin,motif_fin", "ST-47 : en-tête du gabarit publié");
+
+/** ST-47 (B.7.18) — reprise des portages du système maison au gabarit : rapport sans valeur d'identifiant, relance sans doublon. */
+export const ST47 = { ...st47, tenant: texte(st47.tenant, "tenant"), systemeSource: texte(st47.systemeSource, "systemeSource") };
 
 valeursAuGabarit(mt12a.locataire.gabaritCode);
 valeursAuGabarit(mt12a.role.gabaritCode);

@@ -186,6 +186,11 @@
       "titre": "Migration des données"
     },
     {
+      "nom": "Reprise du système maison",
+      "chemin": "/administration/reprise",
+      "titre": "Reprise du système maison"
+    },
+    {
       "nom": "Connexion",
       "chemin": "/connexion",
       "titre": "Connexion",

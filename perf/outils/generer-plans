@@ -964,7 +964,30 @@ ST45 = plan("ST-45 — extraction vers Excel et Power BI (B.2.5, ADR 0049) : flu
            + requete("POST /api/v1/extraction/cles/{cle}/revocation", EXTRACTION + "/${cleEmise}/revocation", "204")),
 ])
 
+REPRISES = "/api/v1/integration/reprises"
+# Fichier au gabarit de 3 lignes, toutes rejetées (dossiers inconnus du tenant mesuré) : mesure la lecture, le rapprochement et la
+# consignation du rapport sans créer de portage ni d'alerte dans la base de mesure.
+FICHIER_ST47 = ("identifiant,agent,debut,fin,motif_fin\\r\\nPERF-INCONNU-1,SARM,2025-03-14,,\\r\\n"
+                "PERF-INCONNU-2,SARM,2025-03-14,,\\r\\nPERF-INCONNU-3,SARM,2025-03-14,,\\r\\n")
+CORPS_ST47 = ('{"contenu": "' + FICHIER_ST47 + '", "typeIdentifiant": "${__P(typeDossier,DOSSIER)}", "systemeSource": "PERF"}')
+
+ST47 = plan("ST-47 — reprise du système maison (ADR 0050) : gabarit, historique et lignes rejetées lus par le pilote (L1, L2), petites "
+            "reprises au gabarit dont chaque ligne est rapprochée puis rejetée (traitement)", [
+    preparation("Reprise du tir (rapport à relire)",
+                requete("POST /api/v1/integration/reprises/portages", REPRISES + "/portages", "201", CORPS_ST47,
+                        extraire("repriseSt47", "$.id"))
+                + echantillon_script("Partage de la reprise du tir", "props.put('repriseSt47', vars.get('repriseSt47'))")),
+    groupe("Pilote de la reprise (gabarit, historique, rapport)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/reprises/gabarit", REPRISES + "/gabarit", "200")
+           + requete("GET /api/v1/integration/reprises", REPRISES + "?page=1&taille=20", "200")
+           + requete("GET /api/v1/integration/reprises/{reprise}/rejets", REPRISES + "/${__P(repriseSt47)}/rejets?page=1&taille=20",
+                     "200")),
+    groupe("Pilote qui relance une petite reprise", "${__P(pilotes,1)}", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/reprises/portages", REPRISES + "/portages", "201", CORPS_ST47)),
+])
+
 if __name__ == "__main__":
+    (PLANS / "st47.jmx").write_text(ST47, encoding="utf-8")
     (PLANS / "st45.jmx").write_text(ST45, encoding="utf-8")
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
     (PLANS / "mt10c.jmx").write_text(MT10C, encoding="utf-8")

@@ -1,5 +1,11 @@
 package ca.vinaitsolution.pci.integration.infrastructure.config;
 
+import ca.vinaitsolution.pci.alerte.application.port.RepriseDePortages;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePortagesGestionnaire;
+import ca.vinaitsolution.pci.integration.application.port.RepriseLecture;
+import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerRejetsRepriseGestionnaire;
+import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerReprisesGestionnaire;
+import ca.vinaitsolution.pci.integration.domaine.port.RepriseRepository;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
@@ -115,6 +121,27 @@ public class ConfigurationIntegration {
     @Bean
     ChargerLotMigrationGestionnaire.Outils outilsLotMigration(Horloge horloge, GenerateurIdentifiant generateur) {
         return new ChargerLotMigrationGestionnaire.Outils(horloge, generateur);
+    }
+
+    @Bean
+    ReprendrePortagesGestionnaire.Voisins voisinsReprise(TypeIdentifiantLecture types, RepertoirePatients patients, RepriseDePortages portages) {
+        return new ReprendrePortagesGestionnaire.Voisins(types, patients, portages);
+    }
+
+    @Bean
+    ReprendrePortagesGestionnaire reprendrePortagesGestionnaire(ReprendrePortagesGestionnaire.Voisins voisins, RepriseRepository reprises,
+                                                                ChargerLotMigrationGestionnaire.Outils outils) {
+        return new ReprendrePortagesGestionnaire(voisins, reprises, outils);
+    }
+
+    @Bean
+    ListerReprisesGestionnaire listerReprisesGestionnaire(RepriseLecture lecture) {
+        return new ListerReprisesGestionnaire(lecture);
+    }
+
+    @Bean
+    ListerRejetsRepriseGestionnaire listerRejetsRepriseGestionnaire(RepriseLecture lecture) {
+        return new ListerRejetsRepriseGestionnaire(lecture);
     }
 
     @Bean

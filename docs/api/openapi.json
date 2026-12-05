@@ -432,7 +432,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_49",
+        "operationId" : "lister_51",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -1345,7 +1345,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_48",
+        "operationId" : "lister_50",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1505,7 +1505,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_47",
+        "operationId" : "lister_49",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1610,7 +1610,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_46",
+        "operationId" : "lister_48",
         "responses" : {
           "200" : {
             "content" : {
@@ -1894,7 +1894,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_45",
+        "operationId" : "lister_47",
         "responses" : {
           "200" : {
             "content" : {
@@ -2139,7 +2139,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_44",
+        "operationId" : "lister_46",
         "responses" : {
           "200" : {
             "content" : {
@@ -2314,7 +2314,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_43",
+        "operationId" : "lister_45",
         "responses" : {
           "200" : {
             "content" : {
@@ -2642,7 +2642,7 @@
     },
     "/api/v1/installations/clienteles" : {
       "get" : {
-        "operationId" : "lister_42",
+        "operationId" : "lister_44",
         "responses" : {
           "200" : {
             "content" : {
@@ -2721,7 +2721,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_43",
         "responses" : {
           "200" : {
             "content" : {
@@ -3034,7 +3034,7 @@
     },
     "/api/v1/integration/ecouteurs" : {
       "get" : {
-        "operationId" : "lister_40",
+        "operationId" : "lister_42",
         "responses" : {
           "200" : {
             "content" : {
@@ -3055,7 +3055,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_39",
+        "operationId" : "lister_41",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3092,7 +3092,7 @@
     },
     "/api/v1/integration/lots" : {
       "get" : {
-        "operationId" : "lister_38",
+        "operationId" : "lister_40",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3125,6 +3125,135 @@
           }
         },
         "tags" : [ "lot-migration-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises" : {
+      "get" : {
+        "operationId" : "lister_38",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseRepriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/gabarit" : {
+      "get" : {
+        "operationId" : "gabarit",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/portages" : {
+      "post" : {
+        "operationId" : "reprendre",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RepriseDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RepriseReponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/{reprise}/rejets" : {
+      "get" : {
+        "operationId" : "lister_39",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reprise",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLigneRejeteeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rejets-reprise-controller" ]
       }
     },
     "/api/v1/laboratoire/parametres" : {
@@ -8316,6 +8445,23 @@
           }
         }
       },
+      "DescriptionRepriseDemande" : {
+        "type" : "object",
+        "properties" : {
+          "colonnes" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "formatDate" : {
+            "type" : "string"
+          },
+          "separateur" : {
+            "type" : "string"
+          }
+        }
+      },
       "DesignationAlerteDemande" : {
         "type" : "object",
         "properties" : {
@@ -9768,6 +9914,18 @@
           }
         }
       },
+      "LigneRejeteeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "ligne" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "LigneReponse" : {
         "type" : "object",
         "properties" : {
@@ -10933,6 +11091,33 @@
           }
         }
       },
+      "PageReponseLigneRejeteeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneRejeteeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseLigneReponse" : {
         "type" : "object",
         "properties" : {
@@ -11156,6 +11341,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PurgeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RepriseReponse"
             }
           },
           "page" : {
@@ -12249,6 +12461,62 @@
           "valeurId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "RepriseDemande" : {
+        "type" : "object",
+        "properties" : {
+          "contenu" : {
+            "type" : "string"
+          },
+          "description" : {
+            "$ref" : "#/components/schemas/DescriptionRepriseDemande"
+          },
+          "systemeSource" : {
+            "type" : "string"
+          },
+          "typeIdentifiant" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "chargeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "doublons" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "horsProfondeur" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lues" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "rejetees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reprises" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tauxRejet" : {
+            "type" : "number"
           }
         }
       },
