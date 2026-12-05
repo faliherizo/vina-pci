@@ -21,8 +21,8 @@ import static ca.vinaitsolution.pci.integration.domaine.service.SegmentsHl7.comp
 import static ca.vinaitsolution.pci.integration.domaine.service.SegmentsHl7.premiere;
 
 /**
- * Analyse des sous-ensembles ADT (ST-01) et ORU (ST-01 bis) de HL7 v2, sans bibliothèque tierce (ADR de ST-01 et ST-01 bis).
- * Un message sans MSH-9 ADT ou ORU, sans MSH-10 ou sans PID est illisible ; un ADT exige aussi PV1-19.
+ * Analyse des sous-ensembles ADT (ST-01), ORU (ST-01 bis) et BAR (actes, ST-46) de HL7 v2, sans bibliothèque tierce (ADR de ST-01 et
+ * ST-01 bis). Un message sans MSH-9 ADT, ORU ou BAR, sans MSH-10 ou sans PID est illisible ; un ADT exige aussi PV1-19.
  */
 public final class AnalyseurHl7 {
 
@@ -51,6 +51,7 @@ public final class AnalyseurHl7 {
         return switch (entete.type()) {
             case "ADT" -> FUSION.equals(entete.evenement()) ? fusion(entete, segments) : adt(entete, segments);
             case "ORU" -> AnalyseurOru.analyser(entete, segments);
+            case "BAR" -> AnalyseurActes.analyser(entete, segments);
             default -> throw illisible();
         };
     }

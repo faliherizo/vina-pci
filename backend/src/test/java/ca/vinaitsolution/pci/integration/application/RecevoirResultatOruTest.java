@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.integration.application.commande.RecevoirMessageCom
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementActesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
@@ -53,7 +54,8 @@ class RecevoirResultatOruTest {
             new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
             new TraitementMessageGestionnaire(new TraitementAdtGestionnaire(voisins, rapprochement, voisins,
                     new TraitementDecesGestionnaire(voisins, voisins)),
-                    new TraitementOruGestionnaire(rapprochement, voisins, voisins), new TraitementFusionGestionnaire(rapprochement, voisins)),
+                    new TraitementOruGestionnaire(rapprochement, voisins, voisins), new TraitementFusionGestionnaire(rapprochement, voisins),
+                    new TraitementActesGestionnaire(voisins, rapprochement, voisins)),
             new ParTransaction());
 
     @BeforeEach

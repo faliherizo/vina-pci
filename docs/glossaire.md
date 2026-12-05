@@ -59,6 +59,7 @@
 | Masque | Affichage partiel d'une valeur (`••••••286`) | `ValeurMasquee` |
 | Gabarit d'amorçage | Valeurs de départ appliquées à la création d'un tenant, modifiables | contexte Liquibase `demo` en local |
 | Portée du tenant | Déclaration `app.locataire_id` par transaction, comparée par la RLS | `PorteeLocataire` |
+| Acte reçu par interface | Intervention du bloc opératoire ou séance de dialyse transmise par un système source dans un message HL7 `BAR^P12` (un segment `PR1` par acte), traduite en exposition par les correspondances du tenant (ST-46, ADR 0051) | `MessageActes`, `ActesRecusVue`, `RecevoirActesGestionnaire` |
 | Clé d'extraction | Clé personnelle, révocable et bornée dans le temps, qu'Excel (Power Query) ou Power BI présente en en-tête `Bearer` pour lire les flux d'extraction au nom de la personne (ST-45, ADR 0049) ; seule son empreinte est conservée | `CleExtraction`, `JetonCleExtraction` |
 | Flux d'extraction | Table à plat en CSV, dé-identifiée, en lecture seule, seule route ouverte à une clé d'extraction (`/api/v1/analytique/flux/**`) ; remplace le lien ODBC de B.2.5 | `FluxExtractionController`, `PorteeExtraction` |
 | Empreinte du secret | Condensé SHA-256 du secret d'une clé d'extraction, comparé à temps constant ; le secret lui-même n'est jamais conservé | `EmpreinteSecret` |

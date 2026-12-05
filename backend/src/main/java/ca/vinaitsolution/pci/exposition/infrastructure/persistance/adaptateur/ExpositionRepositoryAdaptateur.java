@@ -6,6 +6,8 @@ import ca.vinaitsolution.pci.exposition.domaine.entite.Exposition;
 import ca.vinaitsolution.pci.exposition.domaine.exception.ExpositionIntrouvable;
 import ca.vinaitsolution.pci.exposition.domaine.port.ExpositionRepository;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ExpositionId;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.exposition.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.exposition.infrastructure.persistance.depot.ExpositionDepot;
 import ca.vinaitsolution.pci.exposition.infrastructure.persistance.jpa.ExpositionJpa;
 import ca.vinaitsolution.pci.exposition.infrastructure.persistance.mappeur.ExpositionPersistanceMappeur;
@@ -13,6 +15,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 /** Expositions du tenant (Spring Data JPA, ADR 0009) ; rien ne se supprime (EF-018). */
@@ -49,5 +52,12 @@ public class ExpositionRepositoryAdaptateur implements ExpositionRepository {
         portee.appliquer(exposition.locataire());
         depot.findByLocataireIdAndId(exposition.locataire().valeur(), exposition.id().valeur()).orElseThrow(ExpositionIntrouvable::new)
                 .appliquer(exposition);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existe(LocataireId locataire, PatientRef patient, ValeurRef type, LocalDateTime debut) {
+        portee.appliquer(locataire);
+        return depot.existsByLocataireIdAndPatientIdAndTypeIdAndDebut(locataire.valeur(), patient.valeur(), type.valeur(), debut);
     }
 }

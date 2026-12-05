@@ -17,6 +17,7 @@ import ca.vinaitsolution.pci.exposition.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.Periode;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.ValeurRef;
 
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -51,6 +52,14 @@ public final class ExpositionMemoire implements ExpositionRepository, Parametres
     public void mettreAJour(Exposition exposition) {
         charger(exposition.locataire(), exposition.id()).orElseThrow(ExpositionIntrouvable::new);
         expositions.put(exposition.id(), copie(exposition));
+    }
+
+    @Override
+    public boolean existe(LocataireId locataire, PatientRef patient, ValeurRef type, LocalDateTime debut) {
+        return expositions.values().stream().filter(exposition -> exposition.locataire().equals(locataire))
+                .map(Exposition::declaration)
+                .anyMatch(declaration -> declaration.patient().equals(patient) && declaration.type().equals(type)
+                        && declaration.debut().equals(debut));
     }
 
     @Override
