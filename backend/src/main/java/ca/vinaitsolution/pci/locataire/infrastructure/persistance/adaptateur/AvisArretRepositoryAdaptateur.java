@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteePlateforme;
 import ca.vinaitsolution.pci.locataire.application.port.AvisArretLecture;
 import ca.vinaitsolution.pci.locataire.application.vue.AvisArretVue;
 import ca.vinaitsolution.pci.locataire.domaine.entite.AvisArret;
+import ca.vinaitsolution.pci.locataire.domaine.exception.AvisArretIntrouvable;
 import ca.vinaitsolution.pci.locataire.domaine.port.AvisArretRepository;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.AvisArretId;
 import ca.vinaitsolution.pci.locataire.infrastructure.persistance.depot.AvisArretDepot;
@@ -45,7 +46,7 @@ public class AvisArretRepositoryAdaptateur implements AvisArretRepository, AvisA
     @Transactional
     public void mettreAJour(AvisArret avis) {
         portee.appliquer();
-        depot.findById(avis.id().valeur()).ifPresent(enregistre -> enregistre.retirer(avis.retireLe().orElse(null)));
+        depot.findById(avis.id().valeur()).orElseThrow(AvisArretIntrouvable::new).retirer(avis.retireLe().orElse(null));
     }
 
     @Override

@@ -66,4 +66,25 @@ test.describe("ST-38 b — vue consolidée de la fiche du dossier survivant", ()
     await expect(page.getByRole("link", { name: /Ouvrir le dossier d'origine/ })).toHaveCount(0);
     await verifierConformite(page);
   });
+
+  test("défaire la fusion : modale conforme, motif exigé, défusion consignée sur la fiche (ST-38, R-6)", async ({ page, request }) => {
+    // Arrange
+    const { survivant } = await fusionner(request);
+    await page.goto(`/patients/${survivant.id}`);
+    await page.getByRole("button", { name: "Défaire la fusion", exact: true }).click();
+    const modale = page.getByRole("dialog", { name: "Défaire la fusion de dossiers" });
+    await verifierConformite(page);
+    await modale.getByRole("button", { name: "Défaire la fusion", exact: true }).click();
+    await expect(modale.getByLabel("Motif de la défusion")).toHaveAttribute("aria-invalid", "true");
+    await verifierConformite(page);
+    await modale.getByLabel("Motif de la défusion").fill(ST38B.defusion.motif);
+
+    // Act
+    await modale.getByRole("button", { name: "Défaire la fusion", exact: true }).click();
+
+    // Assert
+    await expect(modale).toBeHidden();
+    await expect(page.getByText(ST38B.defusion.mentionDefaite)).toContainText(ST38B.defusion.motif);
+    await verifierConformite(page);
+  });
 });

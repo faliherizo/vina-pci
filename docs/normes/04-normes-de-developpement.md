@@ -151,7 +151,7 @@ Ils s'appliquent aux deux langages. Le tableau dit **comment** chacun se traduit
 - REST, ressources au pluriel en français (`/unites`, `/bons-de-travail`), versionnées (`/api/v1`).
 - Erreurs RFC 9457 avec `code` stable ; le client traduit le `code`.
 - **Toute collection est paginée** (aucune liste non bornée) : pages numérotées `page`/`taille`/`tri` → `{elements, page, taille, total, totalPages}` pour les tableaux ; curseur `apres`/`taille` → `{elements, curseurSuivant}` pour les fils chronologiques ; `taille` ≤ 100 ; tri sur liste blanche. Seule exception : référentiels bornés `@ReferentielBorne` (≤ 200). Vérifié par ArchUnit. Détail : [architecture §3](../architecture/02-architecture-logicielle.md#listes--pagination-obligatoire-côté-serveur-et-côté-client).
-- Côté client : `Pagination` (tableaux, état dans l'URL) ou `ChargerPlus` (bouton « Afficher plus », jamais de défilement infini automatique).
+- Côté client : `Pagination` (tableaux, état dans l'URL, sauf un critère nominatif ou un identifiant de patient, gardé dans l'état de la page — ADR 0040) ou `ChargerPlus` (bouton « Afficher plus », jamais de défilement infini automatique).
 - Montants en **cents** (entier), dates ISO-8601, identifiants UUID.
 - **OpenAPI à jour dans le même changement** : `docs/api/openapi.json`, vérifié par test.
 

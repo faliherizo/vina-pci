@@ -10,7 +10,7 @@ public interface AvisArretRepository {
 
     void ajouter(AvisArret avis);
 
-    /** Seule la date de retrait évolue : le contenu d'un avis publié ne change pas. */
+    /** Seule la date de retrait évolue : le contenu d'un avis publié ne change pas ; un avis absent lève {@code AvisArretIntrouvable}. */
     void mettreAJour(AvisArret avis);
 
     Optional<AvisArret> charger(AvisArretId id);

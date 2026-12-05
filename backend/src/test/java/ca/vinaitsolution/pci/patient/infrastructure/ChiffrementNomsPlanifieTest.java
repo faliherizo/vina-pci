@@ -115,7 +115,9 @@ class ChiffrementNomsPlanifieTest {
         assertThat(enClair.lot(second, 10)).isEmpty();
         assertThat(capture.lignes()).singleElement().satisfies(ligne -> {
             assertThat(ligne.getLevel()).isEqualTo(Level.ERROR);
-            assertThat(ligne.getFormattedMessage()).isEqualTo("Chiffrement des noms en échec pour ce tenant");
+            assertThat(ligne.getFormattedMessage())
+                    .isEqualTo("Chiffrement des noms en échec pour ce tenant : IllegalArgumentException");
+            assertThat(ligne.getThrowableProxy()).isNull();
             assertThat(ligne.getMDCPropertyMap()).containsEntry(ContexteJournal.LOCATAIRE, "pas-un-identifiant");
         });
     }

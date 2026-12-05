@@ -1,17 +1,12 @@
 package ca.vinaitsolution.pci.locataire.infrastructure.securite;
 
-import ca.vinaitsolution.pci.commun.infrastructure.jeton.RevendicationsJeton;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ReglesAcces;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.SessionDeTenant;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.authorization.AuthorizationDecision;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
-import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.stereotype.Component;
-
-import java.util.function.Supplier;
 
 /** Console plateforme (ADR 0011) : permissions {@code plateforme.*}, accordées aux seuls jetons de portée plateforme. */
 @Component
@@ -60,13 +55,6 @@ public class ReglesAccesLocataire implements ReglesAcces {
                 .hasAuthority(DETRUIRE)
                 .requestMatchers(HttpMethod.GET, ARRETS).hasAuthority(LIRE_ARRETS)
                 .requestMatchers(HttpMethod.POST, ARRETS, ARRETS + "/*/retrait").hasAuthority(ADMINISTRER_ARRETS)
-                .requestMatchers(HttpMethod.GET, ARRETS_PLANIFIES).access(ReglesAccesLocataire::sessionDeTenant);
-    }
-
-    /** Une session de la console de l'éditeur n'a pas de tenant : le bandeau d'un tenant ne la concerne pas (403). */
-    static AuthorizationDecision sessionDeTenant(Supplier<? extends Authentication> authentification, RequestAuthorizationContext contexte) {
-        boolean estTenant = authentification.get() instanceof JwtAuthenticationToken jeton
-                && jeton.getToken().hasClaim(RevendicationsJeton.LOCATAIRE);
-        return new AuthorizationDecision(estTenant);
+                .requestMatchers(HttpMethod.GET, ARRETS_PLANIFIES).access(SessionDeTenant::decider);
     }
 }
