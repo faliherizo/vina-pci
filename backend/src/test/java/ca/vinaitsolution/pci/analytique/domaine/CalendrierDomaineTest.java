@@ -136,7 +136,7 @@ class CalendrierDomaineTest {
         assertThat(strategie).contains(StrategieGenerationPeriodes.MENSUELLE);
         assertThat(StrategieGenerationPeriodes.parNom("ANNUELLE")).isEmpty();
         assertThat(AxeVentilation.parNom("MEDECIN")).contains(AxeVentilation.MEDECIN);
-        assertThat(AxeVentilation.parNom("UNITE")).isEmpty();
+        assertThat(AxeVentilation.parNom("AXE_INCONNU")).isEmpty();
     }
 
     @Test
