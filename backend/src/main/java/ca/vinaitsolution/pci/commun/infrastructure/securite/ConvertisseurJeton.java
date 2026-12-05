@@ -22,6 +22,8 @@ import java.util.UUID;
  *   est jointe aux détails de l'authentification ({@link PermissionsEffectivesVue}).</li>
  *   <li>Les permissions des modules désactivés pour le tenant sont retirées (MT-10 a, ADR 0019).</li>
  *   <li>Jeton de plateforme : seules ses permissions {@code plateforme.*} (ADR 0011).</li>
+ *   <li>Clé d'extraction (ST-45, ADR 0049) : permissions résolues de la personne, réduites à celles de {@link PorteeExtraction}, et
+ *   aucune si la personne n'a plus la permission des clés.</li>
  * </ul>
  */
 public class ConvertisseurJeton implements Converter<Jwt, AbstractAuthenticationToken> {
@@ -53,12 +55,19 @@ public class ConvertisseurJeton implements Converter<Jwt, AbstractAuthentication
 
     private AbstractAuthenticationToken tenant(Jwt jeton) {
         LocataireId locataire = new LocataireId(UUID.fromString(jeton.getClaimAsString(RevendicationsJeton.LOCATAIRE)));
-        PermissionsEffectivesVue effectives = filtre.restreindre(locataire, resolution.permissions(locataire, jeton.getSubject()));
+        PermissionsEffectivesVue resolues = filtre.restreindre(locataire, resolution.permissions(locataire, jeton.getSubject()));
+        PermissionsEffectivesVue effectives = PorteeExtraction.estExtraction(jeton) ? extraction(resolues) : resolues;
         List<SimpleGrantedAuthority> permissions = effectives.toutesPortees().stream()
                 .filter(permission -> !permission.startsWith(RevendicationsJeton.PREFIXE_PLATEFORME))
                 .sorted().map(SimpleGrantedAuthority::new).toList();
         JwtAuthenticationToken authentification = new JwtAuthenticationToken(jeton, permissions, jeton.getSubject());
         authentification.setDetails(effectives);
         return authentification;
+    }
+
+    /** Sans la permission des clés (retirée, ou module désactivé), une clé n'exerce plus aucune permission. */
+    private static PermissionsEffectivesVue extraction(PermissionsEffectivesVue resolues) {
+        boolean estPermise = resolues.toutesPortees().contains(PorteeExtraction.PERMISSION_CLE);
+        return resolues.sans(permission -> !estPermise || !PorteeExtraction.PERMISSIONS.contains(permission));
     }
 }

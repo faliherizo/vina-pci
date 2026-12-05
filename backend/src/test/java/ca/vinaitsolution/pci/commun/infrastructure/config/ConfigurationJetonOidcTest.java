@@ -44,8 +44,9 @@ class ConfigurationJetonOidcTest {
     }
 
     private static JwtDecoder decodeur(ProprietesEmetteurPlateforme plateforme) {
-        return new ConfigurationJetonOidc().decodeurJeton(plateforme, AUCUN, (tenant, identite) -> Optional.empty(),
-                new RegistreLocatairesFixe(Set.of()));
+        ConfigurationJetonOidc configuration = new ConfigurationJetonOidc();
+        return configuration.decodeurJeton(plateforme, configuration.tenantsOidc(AUCUN, (tenant, identite) -> Optional.empty(),
+                new RegistreLocatairesFixe(Set.of()), cle -> Optional.empty()));
     }
 
     @Test

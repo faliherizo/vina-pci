@@ -8,6 +8,8 @@ import type { PlateformeGateway } from "../../locataire/application/port/Platefo
 import { PlateformeGatewayHttp } from "../../locataire/infrastructure/http/PlateformeGatewayHttp";
 import type { AvisGateway } from "../../notification/application/port/AvisGateway";
 import { AvisGatewayHttp } from "../../notification/infrastructure/http/AvisGatewayHttp";
+import type { ExtractionGateway } from "../../extraction/application/port/ExtractionGateway";
+import { ExtractionGatewayHttp } from "../../extraction/infrastructure/http/ExtractionGatewayHttp";
 import type { ArretsPlanifiesGateway } from "../../locataire/application/port/ArretsPlanifiesGateway";
 import { ArretsPlanifiesGatewayHttp } from "../../locataire/infrastructure/http/ArretsPlanifiesGatewayHttp";
 import type { PortabiliteGateway } from "../../portabilite/application/port/PortabiliteGateway";
@@ -91,6 +93,8 @@ export interface Dependances {
   readonly arretsPlanifies: ArretsPlanifiesGateway;
   /** Avis dans l'application de l'utilisateur (ST-32). */
   readonly avis: AvisGateway;
+  /** Clés d'extraction pour Excel et Power BI (ST-45, ADR 0049). */
+  readonly extraction: ExtractionGateway;
   readonly incident: IncidentGateway;
 }
 
@@ -125,6 +129,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     plateforme: new PlateformeGatewayHttp(http),
     arretsPlanifies: new ArretsPlanifiesGatewayHttp(http),
     avis: new AvisGatewayHttp(http),
+    extraction: new ExtractionGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
   };
 }

@@ -194,6 +194,28 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitOffrirLeResultatEnFluxCsvPourExcel() throws Exception {
+        // Arrange
+        String indicateur = creer("sarm-1000", "[]", 1000);
+
+        // Act
+        ResultActions reponse = lire(analyste, resultat(indicateur).replace("/indicateurs/", "/flux/indicateurs/").replace("/resultat?", "?"));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("text/csv")));
+    }
+
+    @Test
+    void doitTaireLeFluxDUnIndicateurInconnu() throws Exception {
+        // Act
+        ResultActions reponse = lire(analyste, resultat(UUID.randomUUID().toString()).replace("/indicateurs/", "/flux/indicateurs/")
+                .replace("/resultat?", "?"));
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
     void doitRespecterLaPorteeEtLeTenant() throws Exception {
         // Arrange
         String indicateur = creer("sarm-1000", "[]", 1000);

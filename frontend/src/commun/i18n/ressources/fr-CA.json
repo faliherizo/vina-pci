@@ -77,7 +77,8 @@
     "rapportMortalite": "Rapport de mortalité",
     "alertesComplication": "Alertes de complication",
     "arrets": "Arrêts planifiés",
-    "avis": "Avis"
+    "avis": "Avis",
+    "extraction": "Clés d'extraction (Excel, Power BI)"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -537,7 +538,12 @@
       "analytique.tranches-age.bornes-invalides": "Saisissez de 1 à 12 âges de début, de 0 à 150 ans, en ordre croissant et sans doublon.",
       "organisation.unite.clientele-inconnue": "Choisissez une clientèle en vigueur du catalogue désigné.",
       "organisation.unite.introuvable": "Cette unité n'existe pas ou n'est plus accessible.",
-      "exposition.chirurgien-inconnu": "Choisissez un chirurgien en vigueur dans le catalogue des chirurgiens."
+      "exposition.chirurgien-inconnu": "Choisissez un chirurgien en vigueur dans le catalogue des chirurgiens.",
+      "extraction.cle-introuvable": "Clé d'extraction introuvable.",
+      "extraction.cle-deja-revoquee": "Cette clé d'extraction est déjà révoquée.",
+      "extraction.plafond-cles": "Vous détenez déjà 10 clés actives : révoquez-en une avant d'en créer une autre.",
+      "extraction.libelle-invalide": "Nommez la clé (1 à 80 caractères) pour la reconnaître dans votre liste.",
+      "extraction.duree-invalide": "Choisissez une durée de validité de 1 à 90 jours."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3255,6 +3261,22 @@
         "Vous ne recevez que les avis des vues auxquelles vos permissions donnent accès.",
         "L'état « lu » vous est propre : vos collègues gardent le leur."
       ]
+    },
+    "extraction": {
+      "titre": "Clés d'extraction (Excel, Power BI)",
+      "objet": "Lire les données de surveillance dans Excel (Power Query) ou Power BI, sans accès direct à la base de données : une clé personnelle ouvre des flux dé-identifiés, en lecture seule.",
+      "etapes": [
+        "Émettez une clé : nommez-la d'après le classeur ou le rapport qui l'utilisera et choisissez sa durée (30 jours par défaut, 90 au plus).",
+        "Copiez la clé et la requête Power Query affichées : la clé n'est montrée qu'une fois.",
+        "Dans Excel : Données, Obtenir des données, Requête vide, Éditeur avancé ; collez la requête et remplacez le programme et la période.",
+        "Révoquez une clé dont vous n'avez plus besoin ou qui a pu être divulguée."
+      ],
+      "notions": [
+        "La clé agit en votre nom, avec au plus la lecture de l'analytique, dans votre portée par installation.",
+        "Les flux ne contiennent ni nom, ni NAM, ni numéro de dossier : chaque patient y porte un pseudonyme propre à chaque extraction.",
+        "Chaque lecture d'un flux est journalisée ; la dernière utilisation de la clé s'affiche dans la liste.",
+        "Une clé ne permet rien d'autre que la lecture des flux : ni consultation de fiche, ni modification."
+      ]
     }
   },
   "mortalite": {
@@ -3360,6 +3382,52 @@
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
       "EVENEMENT_SECURITE": "Événement de sécurité à traiter",
       "COMPLICATION": "Complication saisie"
+    }
+  },
+  "extraction": {
+    "titre": "Clés d'extraction (Excel, Power BI)",
+    "explication": "Une clé personnelle permet à Excel (Power Query) ou à Power BI de lire les flux dé-identifiés de la solution, en lecture seule et en votre nom. Elle remplace un lien ODBC sur la base de données, qui contournerait le chiffrement et la journalisation.",
+    "emettre": "Émettre une clé",
+    "aucune": "Vous n'avez émis aucune clé.",
+    "jamais": "Jamais",
+    "revoquer": "Révoquer : {{libelle}}",
+    "etat": {
+      "ACTIVE": "Active",
+      "EXPIREE": "Expirée",
+      "REVOQUEE": "Révoquée"
+    },
+    "tableau": {
+      "titre": "Mes clés d'extraction",
+      "libelle": "Libellé",
+      "etat": "État",
+      "emiseLe": "Émise le",
+      "expireLe": "Expire le",
+      "derniereUtilisation": "Dernière utilisation",
+      "actions": "Actions"
+    },
+    "champ": {
+      "libelle": "Libellé de la clé",
+      "joursValidite": "Durée de validité (jours)",
+      "joursValiditeAide": "De 1 à 90 jours ; 30 si vous laissez ce champ vide."
+    },
+    "emission": {
+      "titre": "Émettre une clé d'extraction",
+      "explication": "Nommez la clé d'après le classeur ou le rapport qui l'utilisera, pour la reconnaître si vous devez la révoquer.",
+      "emettre": "Émettre la clé"
+    },
+    "emise": {
+      "avertissement": "Copiez cette clé maintenant : elle ne sera plus jamais affichée. Elle expire le {{echeance}}.",
+      "cle": "Clé d'extraction",
+      "consignes": "Utiliser la clé dans Excel",
+      "etape1": "Dans Excel, choisissez Données, Obtenir des données, À partir d'autres sources, Requête vide.",
+      "etape2": "Ouvrez l'Éditeur avancé et collez la requête ci-dessous.",
+      "etape3": "Remplacez le programme et la période, puis choisissez Fermer et charger. Au besoin, choisissez l'accès anonyme : la clé est déjà dans la requête.",
+      "requete": "Requête Power Query (flux des cas, dé-identifié)"
+    },
+    "revocation": {
+      "titre": "Révoquer la clé d'extraction",
+      "explication": "La clé « {{libelle}} » cessera d'ouvrir les flux dès la prochaine actualisation du classeur ou du rapport. Elle restera dans votre liste, révoquée.",
+      "confirmer": "Confirmer la révocation"
     }
   }
 }

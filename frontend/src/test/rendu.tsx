@@ -45,6 +45,8 @@ import { PortabiliteMemoire } from "./PortabiliteMemoire";
 import type { RetentionGateway } from "../retention/application/port/RetentionGateway";
 import { RetentionMemoire } from "./RetentionMemoire";
 import type { MortaliteGateway } from "../mortalite/application/port/MortaliteGateway";
+import type { ExtractionGateway } from "../extraction/application/port/ExtractionGateway";
+import { ExtractionMemoire } from "./ExtractionMemoire";
 import { MortaliteMemoire } from "./MortaliteMemoire";
 import type { TransmissionGateway } from "../transmission/application/port/TransmissionGateway";
 import { TransmissionMemoire } from "./TransmissionMemoire";
@@ -107,6 +109,7 @@ interface Options {
   readonly arretsPlanifies?: ArretsPlanifiesGateway;
   readonly avis?: AvisGateway;
   readonly incident?: IncidentGateway;
+  readonly extraction?: ExtractionGateway;
   readonly langue?: string;
 }
 
@@ -130,6 +133,7 @@ function defauts() {
     arretsPlanifies: new ArretsPlanifiesMemoire(),
     avis: new AvisMemoire(),
     incident: new IncidentMemoire(),
+    extraction: new ExtractionMemoire(),
   };
 }
 

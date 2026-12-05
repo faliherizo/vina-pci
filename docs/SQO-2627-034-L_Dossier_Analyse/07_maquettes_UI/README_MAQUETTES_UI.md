@@ -583,6 +583,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-89 (A) fiche du dossier survivant d'une fusion `A40` : chaque section (parcours, précautions, statut porteur, expositions, cas, décès) liste aussi les données des dossiers absorbés, chacune avec la mention textuelle « Dossier d'origine : <référence courte> (dossier absorbé). » et le lien « Ouvrir le dossier d'origine » (cible de 44 px) ; ces lignes sont en lecture seule (« Se modifie depuis le dossier d'origine » à la place de lever, corriger, retirer) ; (B) fiche du dossier absorbé consultée directement : bandeau de ST-38 a inchangé, seulement ses propres données | `svg/UI-89_vue_consolidee_fusion.svg` | Réponse 76 (addenda 03, Q-33), EF-020, EF-024 ; ADR 0047 | `MentionDossierOrigine`, `LectureSeuleDossierOrigine`, `SectionParcours`, `TableauPrecautions`, `TableauPortages`, `TableauExpositions`, `TableauCas`, `PageDecesPatient` |
 
+## Écran UI-90 — clés d'extraction pour Excel et Power BI (ST-45, 5 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-90 (A) page « Clés d'extraction (Excel, Power BI) » (`/analytique/extraction`, permission `extraction.utiliser`) : explication de l'alternative à l'ODBC, bouton « Émettre une clé », tableau paginé des clés de la personne (libellé, état, émise le, expire le, dernière utilisation, « Révoquer : <libellé> » pour une clé active) ; (B) modale `<dialog>` après émission : avertissement `role="status"` (clé montrée une seule fois, échéance), clé et requête Power Query en zones de lecture seule, consignes Excel ; (C) modale de révocation ; (D) saisie : libellé obligatoire, durée 1 à 90 jours, erreurs de champ | `svg/UI-90_cles_extraction.svg` | B.2.5 (souhaitable) ; Q-95 à Q-97 ; ADR 0049 | `PageClesExtraction`, `TableauCles`, `ModaleEmissionCle`, `ModaleRevocationCle` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -630,4 +636,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-89 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-90 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
