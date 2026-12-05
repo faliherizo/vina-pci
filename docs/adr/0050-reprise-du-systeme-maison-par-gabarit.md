@@ -1,0 +1,44 @@
+# ADR 0050 — Reprise du système maison par gabarit CSV ou description des colonnes, dans le module `integration`, par des ports publiés des modules propriétaires
+
+- **Statut :** Accepté (5 décembre 2026), sous réserve des réponses à Q-104 et Q-105 · **Story :** [ST-47](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-47/01_story_et_analyse.md)
+- **S'appuie sur :** [ADR 0002](0002-ddd-clean-architecture-paquets.md) (paquets), [ADR 0005](0005-configuration-dynamique-par-catalogues.md)
+  (aucune référence figée), [ADR 0009](0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md) (JPA),
+  [ADR 0023](0023-lots-de-migration-hl7.md) (lots de migration), [ADR 0039](0039-persistance-portable-entre-sgbd.md)
+  (schéma portable)
+
+## Contexte
+La réponse C-28 (addenda 02) annonce un fichier CSV pour reprendre le système maison « Service de protection des infections », dont
+les colonnes ne sont pas connues (Q-85). Les données reprises n'appartiennent pas au module `integration` : un portage appartient à
+`alerte`, un cas à `surveillance`, une éclosion à `eclosion`, une précaution à `precaution`. Les admissions, elles, sont reprises
+par rejeu de messages ADT dans la réception (ADR 0023, ST-29), ce qui n'a pas d'équivalent HL7 pour un portage.
+
+## Options
+1. **Nouveau module `reprise`** : un contexte de plus (paquets, frontières ESLint, changelog, sécurité), alors que les lots de
+   migration, la lecture CSV (`LectureCsv`) et la permission `integration.migrer` existent déjà dans `integration`. Écartée.
+2. **Chargement dans chaque module propriétaire** (`alerte` lit lui-même son CSV) : la lecture CSV, la description des colonnes et le
+   rapport seraient dupliqués dans quatre modules, et `alerte` ne peut pas importer le domaine d'`integration` (règle 5). Écartée.
+3. **Reprise dans `integration`, écriture par un port publié du module propriétaire.** Retenue.
+
+## Décision
+- **`integration` lit, rapproche et rend compte** : description des colonnes (`DescriptionReprise`, gabarit publié
+  `GABARIT_PORTAGES`), lecture (`LecturePortagesRepris`, sur `LectureCsv` de ST-29), rapprochement du patient par le port
+  `RepertoirePatients` (type d'identifiant choisi par le pilote), rapport conservé (`Reprise` : volumes et lignes rejetées par numéro
+  et code, jamais de valeur du fichier).
+- **Le module propriétaire valide et crée**, par un port publié d'écriture (règle 5) : `alerte.application.port.RepriseDePortages`.
+  Il traduit les codes du système source par les correspondances du référentiel (MT-04, `ValeursCatalogue.resoudre`) dans les
+  catalogues qu'il désigne, applique ses invariants (`Portage.declarer`, `Portage.lever`) et décide du doublon. Chaque appel est une
+  transaction : une reprise interrompue se relance, les lignes déjà reprises comptant comme doublons (B.7.18).
+- **Idempotence métier**, sans table de correspondance : un portage du même patient, du même agent et du même début est un doublon,
+  qu'il ait été repris ou saisi.
+- **Signalement** : seul un portage actif est signalé (`PortageSignale`, ST-28) ; un portage historique levé ne l'est pas.
+- **Profondeur** : 2 ans (hypothèse Q-105), constante de la lecture, à rendre paramétrable si la réponse l'exige.
+- **Suite** : chaque nature suivante (cas, éclosions, précautions) ajoute un gabarit, une valeur de `NatureReprise` et un port publié
+  du module propriétaire, sans changer le schéma du rapport.
+
+## Conséquences
+- (+) Une seule lecture CSV, une seule permission (`integration.migrer`), un seul rapport pour toutes les natures.
+- (+) Les invariants du portage restent dans `alerte` ; `integration` ne connaît aucune de ses entités.
+- (−) `integration` dépend désormais d'`alerte` (port publié) : aucun cycle (`alerte` ne dépend pas d'`integration`), vérifié par
+  `ArchitectureTest`.
+- (−) Le pilote qui détient `integration.migrer` crée des portages sans détenir `alerte.gerer` : c'est l'acte de reprise, signé de
+  son sujet et conservé dans le rapport.

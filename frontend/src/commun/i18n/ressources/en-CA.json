@@ -66,6 +66,7 @@
     "offres": "Platform plans",
     "facturation": "Tenant billing",
     "migration": "Data migration",
+    "reprise": "In-house system takeover",
     "parametresPatients": "Patient settings",
     "sejours": "Stays",
     "calendrierFinancier": "Fiscal calendar",
@@ -537,7 +538,20 @@
       "analytique.tranches-age.bornes-invalides": "Enter 1 to 12 starting ages, from 0 to 150 years, in increasing order without duplicates.",
       "organisation.unite.clientele-inconnue": "Choose a current clientele from the designated catalogue.",
       "organisation.unite.introuvable": "This unit does not exist or is no longer accessible.",
-      "exposition.chirurgien-inconnu": "Choose a surgeon in effect in the surgeon catalogue."
+      "exposition.chirurgien-inconnu": "Choose a surgeon in effect in the surgeon catalogue.",
+      "integration.reprise.vide": "The file is empty: it must contain a header line and at least one line.",
+      "integration.reprise.trop-volumineux": "The file exceeds 5,000 lines: split it into several takeovers.",
+      "integration.reprise.colonne-requise": "Enter the column of the identifier, the organism and the start date.",
+      "integration.reprise.valeur-manquante": "Identifier, organism or start date missing.",
+      "integration.reprise.levee-incomplete": "Lift reason without lift date, or date without reason.",
+      "integration.reprise.fin-anterieure": "The lift date precedes the start date.",
+      "integration.reprise.patient-introuvable": "No patient holds this identifier.",
+      "integration.reprise.patient-ambigu": "Several patients hold this identifier.",
+      "integration.reprise.type-identifiant-inconnu": "Choose an active identifier type.",
+      "integration.reprise.systeme-source-invalide": "Enter the source system (at most 30 characters).",
+      "integration.reprise.introuvable": "This takeover does not exist.",
+      "alerte.reprise.agent-sans-correspondance": "Organism code without mapping for this source system.",
+      "alerte.reprise.motif-sans-correspondance": "Lift reason code without mapping for this source system."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1031,6 +1045,58 @@
         "formatNaissance": "Date of birth format",
         "aideFormat": "Format letters: yyyy year, MM month, dd day, HH hour, mm minutes. Example: yyyy-MM-dd HH:mm for 2025-01-10 08:30."
       }
+    },
+    "reprise": {
+      "titre": "In-house system takeover",
+      "explication": "Take over the carriers of the in-house system \"Service de protection des infections\": active, or lifted less than two years ago. Each patient is found by the chosen identifier, each organism and reason code is translated through the source system's code mappings. A line already taken over is counted as a duplicate: the takeover can be run again safely. The file content is never kept; the report only gives the line number and the reason.",
+      "gabarit": "Download the template",
+      "charger": "Take over carriers",
+      "historique": "Takeovers performed",
+      "aucune": "No takeover performed.",
+      "fichier": "Carriers file",
+      "aideFichier": "CSV file with a header line (at most 5,000 lines).",
+      "typeIdentifiant": "Patient identifier type",
+      "systemeSource": "Source system of the codes",
+      "aideSystemeSource": "Name of the system declared in the code mappings (at most 30 characters), for example SPI.",
+      "forme": "File layout",
+      "formes": {
+        "gabarit": "Published template",
+        "decrit": "Described below"
+      },
+      "colonnes": "File columns",
+      "aideColonnes": "Enter the name of the column, as it appears on the header line, that holds each item. Leave an optional item absent from the file empty.",
+      "champ": "Column: {{champ}}",
+      "champRequis": "Column: {{champ}} (required)",
+      "champs": {
+        "IDENTIFIANT": "patient identifier",
+        "AGENT": "organism code",
+        "DEBUT": "start date",
+        "FIN": "lift date",
+        "MOTIF_FIN": "lift reason code"
+      },
+      "formatDate": "Date format",
+      "modale": {
+        "titre": "Take over carriers",
+        "reprendre": "Run the takeover"
+      },
+      "rapport": "Report of the takeover of {{date}}",
+      "lues": "Lines read",
+      "reprises": "Taken over",
+      "horsProfondeur": "Beyond depth",
+      "doublons": "Duplicates",
+      "rejetees": "Rejected",
+      "tauxRejet": "Rejection rate",
+      "rejets": "Rejected lines",
+      "ligne": "Line",
+      "motif": "Reason",
+      "chargeLe": "Performed on",
+      "nature": "Nature",
+      "natures": {
+        "PORTAGE": "Carriers"
+      },
+      "action": "Action",
+      "afficher": "View report",
+      "afficherLibelle": "View the report of the takeover of {{date}}"
     },
     "ecouteurs": {
       "titre": "MLLP listeners",
@@ -3063,6 +3129,19 @@
       ],
       "notions": [
         "Batch: set of messages replayed in order."
+      ]
+    },
+    "reprise": {
+      "titre": "In-house system takeover",
+      "objet": "Take over the carriers of the \"Service de protection des infections\" from the CSV template or a described file.",
+      "etapes": [
+        "Download the template or describe the columns of your file.",
+        "Choose the patient identifier type and the source system of the codes.",
+        "Run the takeover, fix the rejected lines, then run it again: a carrier already taken over is not duplicated."
+      ],
+      "notions": [
+        "Depth: a carrier lifted more than two years ago is not taken over.",
+        "Duplicate: same patient, same organism, same start date."
       ]
     },
     "portabilite": {

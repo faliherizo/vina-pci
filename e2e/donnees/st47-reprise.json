@@ -1,0 +1,27 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "systemeSource": "SPI-E2E",
+  "typeIdentifiant": "DOSSIER",
+  "agent": {
+    "code": "EPC-E2E",
+    "libelle": "Entérobactérie productrice de carbapénémase",
+    "codeSource": "EPC-SPI-E2E"
+  },
+  "motifFin": {
+    "code": "NEGATIVATION-E2E",
+    "libelle": "Dépistages négatifs",
+    "codeSource": "NEG-SPI-E2E"
+  },
+  "fichier": "portages-spi-fictifs.csv",
+  "entete": "identifiant,agent,debut,fin,motif_fin",
+  "portages": {
+    "actif": { "debut": "2025-12-01" },
+    "anciennementLeve": { "debut": "2022-02-01", "fin": "2023-01-15" }
+  },
+  "dossierInconnu": "FICTIF-INCONNU-0000",
+  "attendus": {
+    "premiere": { "lues": "3", "reprises": "1", "horsProfondeur": "1", "rejetees": "1", "doublons": "0" },
+    "relance": { "reprises": "0", "doublons": "1" },
+    "motifPatientIntrouvable": "Aucun patient ne porte cet identifiant."
+  }
+}

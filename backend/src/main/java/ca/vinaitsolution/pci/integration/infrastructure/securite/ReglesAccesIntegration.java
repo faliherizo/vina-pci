@@ -34,6 +34,8 @@ public class ReglesAccesIntegration implements ReglesAcces {
                         CHEMIN + "/connecteurs/*/reactivation").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/messages").hasAuthority(RECEVOIR)
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/lots").hasAuthority(MIGRER)
-                .requestMatchers(HttpMethod.GET, CHEMIN + "/lots").hasAuthority(MIGRER);
+                .requestMatchers(HttpMethod.GET, CHEMIN + "/lots", CHEMIN + "/reprises", CHEMIN + "/reprises/gabarit",
+                        CHEMIN + "/reprises/*/rejets").hasAuthority(MIGRER)
+                .requestMatchers(HttpMethod.POST, CHEMIN + "/reprises/portages").hasAuthority(MIGRER);
     }
 }

@@ -583,6 +583,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-89 (A) fiche du dossier survivant d'une fusion `A40` : chaque section (parcours, précautions, statut porteur, expositions, cas, décès) liste aussi les données des dossiers absorbés, chacune avec la mention textuelle « Dossier d'origine : <référence courte> (dossier absorbé). » et le lien « Ouvrir le dossier d'origine » (cible de 44 px) ; ces lignes sont en lecture seule (« Se modifie depuis le dossier d'origine » à la place de lever, corriger, retirer) ; (B) fiche du dossier absorbé consultée directement : bandeau de ST-38 a inchangé, seulement ses propres données | `svg/UI-89_vue_consolidee_fusion.svg` | Réponse 76 (addenda 03, Q-33), EF-020, EF-024 ; ADR 0047 | `MentionDossierOrigine`, `LectureSeuleDossierOrigine`, `SectionParcours`, `TableauPrecautions`, `TableauPortages`, `TableauExpositions`, `TableauCas`, `PageDecesPatient` |
 
+## Écran UI-91 — reprise du système maison (ST-47, 5 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-91 (A) page « Reprise du système maison » (Interopérabilité, permission `integration.migrer`) : explication, bouton « Télécharger le gabarit » (CSV de données fictives), bouton principal « Reprendre des portages » ; rapport de la reprise (lues, reprises, hors profondeur, doublons, rejetées, taux de rejet) et tableau paginé des lignes rejetées (numéro de ligne et motif traduit, **jamais une valeur du fichier**) ; historique paginé des reprises, « Voir le rapport » par ligne ; (B) modale native `<dialog>` : type d'identifiant du patient, système source des codes, encodage, fichier, forme (au gabarit ou décrit) et, pour un fichier décrit, séparateur, colonne de chaque donnée (obligatoires signalées dans le libellé), format des dates, erreur reliée à la légende des colonnes | `svg/UI-91_reprise_systeme_maison.svg` | C-28, Q-85, Q-104, Q-105, B.7.18 ; ADR 0050 | `PageReprise`, `ModaleReprisePortages`, `DescriptionFichierReprise`, `RapportReprise`, `TableauReprises` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,

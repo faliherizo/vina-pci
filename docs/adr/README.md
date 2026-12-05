@@ -53,6 +53,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0047](0047-vue-consolidee-par-port-d-equivalences.md) | Vue consolidée d'un dossier survivant par un port publié d'équivalences de dossiers (patient), lu par chaque module ; dossier d'origine porté par chaque élément (ST-38 b) | Accepté |
 | 0048 | Numéro réservé : les normes Vina d'origine citent « ADR 0048 » pour la journalisation (voir la note ci-dessous) | — |
 | [0049](0049-extraction-excel-par-api-plutot-qu-odbc.md) | B.2.5 : extraction vers Excel et Power BI par un flux de l'API et une clé personnelle journalisée, plutôt que par un lien ODBC sur la base (ST-43, ST-45) | Accepté (sous réserve de Q-95) |
+| [0050](0050-reprise-du-systeme-maison-par-gabarit.md) | Reprise du système maison par gabarit CSV ou description des colonnes, dans `integration` ; écriture par le port publié du module propriétaire (`alerte.RepriseDePortages`), idempotence métier, profondeur de deux ans (ST-47) | Accepté (sous réserve de Q-104, Q-105) |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

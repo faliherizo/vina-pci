@@ -66,6 +66,7 @@
     "offres": "Offres de la plateforme",
     "facturation": "Facturation des tenants",
     "migration": "Migration des données",
+    "reprise": "Reprise du système maison",
     "parametresPatients": "Paramètres des patients",
     "sejours": "Séjours",
     "calendrierFinancier": "Calendrier financier",
@@ -537,7 +538,20 @@
       "analytique.tranches-age.bornes-invalides": "Saisissez de 1 à 12 âges de début, de 0 à 150 ans, en ordre croissant et sans doublon.",
       "organisation.unite.clientele-inconnue": "Choisissez une clientèle en vigueur du catalogue désigné.",
       "organisation.unite.introuvable": "Cette unité n'existe pas ou n'est plus accessible.",
-      "exposition.chirurgien-inconnu": "Choisissez un chirurgien en vigueur dans le catalogue des chirurgiens."
+      "exposition.chirurgien-inconnu": "Choisissez un chirurgien en vigueur dans le catalogue des chirurgiens.",
+      "integration.reprise.vide": "Le fichier est vide : il doit contenir une ligne d'en-tête et au moins une ligne.",
+      "integration.reprise.trop-volumineux": "Le fichier dépasse 5 000 lignes : découpez-le en plusieurs reprises.",
+      "integration.reprise.colonne-requise": "Indiquez la colonne de l'identifiant, de l'agent et de la date de début.",
+      "integration.reprise.valeur-manquante": "Identifiant, agent ou date de début manquant.",
+      "integration.reprise.levee-incomplete": "Motif de levée sans date de levée, ou date sans motif.",
+      "integration.reprise.fin-anterieure": "La date de levée précède la date de début.",
+      "integration.reprise.patient-introuvable": "Aucun patient ne porte cet identifiant.",
+      "integration.reprise.patient-ambigu": "Plusieurs patients portent cet identifiant.",
+      "integration.reprise.type-identifiant-inconnu": "Choisissez un type d'identifiant actif.",
+      "integration.reprise.systeme-source-invalide": "Indiquez le système source (au plus 30 caractères).",
+      "integration.reprise.introuvable": "Cette reprise n'existe pas.",
+      "alerte.reprise.agent-sans-correspondance": "Code d'agent sans correspondance pour ce système source.",
+      "alerte.reprise.motif-sans-correspondance": "Code de motif de levée sans correspondance pour ce système source."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1031,6 +1045,58 @@
         "formatNaissance": "Format de la date de naissance",
         "aideFormat": "Lettres du format : yyyy année, MM mois, dd jour, HH heure, mm minutes. Exemple : yyyy-MM-dd HH:mm pour 2025-01-10 08:30."
       }
+    },
+    "reprise": {
+      "titre": "Reprise du système maison",
+      "explication": "Reprenez les portages du système maison « Service de protection des infections » : actifs, ou levés depuis moins de deux ans. Chaque patient est retrouvé par l'identifiant choisi, chaque code d'agent et de motif est traduit par les correspondances du système source. Une ligne déjà reprise est comptée comme doublon : la reprise peut être relancée sans risque. Le contenu du fichier n'est jamais conservé ; le rapport ne donne que le numéro de ligne et le motif.",
+      "gabarit": "Télécharger le gabarit",
+      "charger": "Reprendre des portages",
+      "historique": "Reprises effectuées",
+      "aucune": "Aucune reprise effectuée.",
+      "fichier": "Fichier des portages",
+      "aideFichier": "Fichier CSV avec une ligne d'en-tête (au plus 5 000 lignes).",
+      "typeIdentifiant": "Type d'identifiant du patient",
+      "systemeSource": "Système source des codes",
+      "aideSystemeSource": "Nom du système déclaré dans les correspondances de codes (au plus 30 caractères), par exemple SPI.",
+      "forme": "Forme du fichier",
+      "formes": {
+        "gabarit": "Au gabarit publié",
+        "decrit": "Décrit ci-dessous"
+      },
+      "colonnes": "Colonnes du fichier",
+      "aideColonnes": "Saisissez le nom de la colonne, tel qu'il figure sur la ligne d'en-tête, qui porte chaque donnée. Laissez vide une donnée facultative absente du fichier.",
+      "champ": "Colonne : {{champ}}",
+      "champRequis": "Colonne : {{champ}} (obligatoire)",
+      "champs": {
+        "IDENTIFIANT": "identifiant du patient",
+        "AGENT": "code de l'agent",
+        "DEBUT": "date de début",
+        "FIN": "date de levée",
+        "MOTIF_FIN": "code du motif de levée"
+      },
+      "formatDate": "Format des dates",
+      "modale": {
+        "titre": "Reprendre des portages",
+        "reprendre": "Lancer la reprise"
+      },
+      "rapport": "Rapport de la reprise du {{date}}",
+      "lues": "Lignes lues",
+      "reprises": "Reprises",
+      "horsProfondeur": "Hors profondeur",
+      "doublons": "Doublons",
+      "rejetees": "Rejetées",
+      "tauxRejet": "Taux de rejet",
+      "rejets": "Lignes rejetées",
+      "ligne": "Ligne",
+      "motif": "Motif",
+      "chargeLe": "Effectuée le",
+      "nature": "Nature",
+      "natures": {
+        "PORTAGE": "Portages"
+      },
+      "action": "Action",
+      "afficher": "Voir le rapport",
+      "afficherLibelle": "Voir le rapport de la reprise du {{date}}"
     },
     "ecouteurs": {
       "titre": "Écouteurs MLLP",
@@ -3063,6 +3129,19 @@
       ],
       "notions": [
         "Lot : ensemble de messages rejoués dans l'ordre."
+      ]
+    },
+    "reprise": {
+      "titre": "Reprise du système maison",
+      "objet": "Reprendre les portages du « Service de protection des infections » à partir du gabarit CSV ou d'un fichier décrit.",
+      "etapes": [
+        "Téléchargez le gabarit ou décrivez les colonnes de votre fichier.",
+        "Choisissez le type d'identifiant du patient et le système source des codes.",
+        "Lancez la reprise et corrigez les lignes rejetées, puis relancez : un portage déjà repris n'est pas dupliqué."
+      ],
+      "notions": [
+        "Profondeur : un portage levé depuis plus de deux ans n'est pas repris.",
+        "Doublon : même patient, même agent, même date de début."
       ]
     },
     "portabilite": {

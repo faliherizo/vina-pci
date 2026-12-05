@@ -1,0 +1,39 @@
+--liquibase formatted sql
+
+--changeset pci:integration:reprise-001
+-- ST-47 (ADR 0050) : rapport de chaque reprise du système maison (« Service de protection des infections ») : volumes, et chaque ligne
+-- rejetée par son numéro et le code de son motif. Aucune valeur du fichier n'est conservée. Types portables (ADR 0039).
+CREATE TABLE integration.reprise (
+    locataire_id    UUID                     NOT NULL,
+    id              UUID                     NOT NULL,
+    nature          VARCHAR(20)              NOT NULL CONSTRAINT reprise_nature_ck CHECK (nature IN ('PORTAGE')),
+    charge_le       TIMESTAMP WITH TIME ZONE NOT NULL,
+    charge_par      VARCHAR(255)             NOT NULL,
+    reprises        INTEGER                  NOT NULL,
+    hors_profondeur INTEGER                  NOT NULL,
+    doublons        INTEGER                  NOT NULL,
+    rejetees        INTEGER                  NOT NULL,
+    CONSTRAINT reprise_pk PRIMARY KEY (locataire_id, id)
+);
+CREATE INDEX reprise_recente_ix ON integration.reprise (locataire_id, charge_le DESC);
+CREATE TABLE integration.reprise_rejet (
+    locataire_id UUID         NOT NULL,
+    reprise_id   UUID         NOT NULL,
+    ligne        INTEGER      NOT NULL,
+    cause        VARCHAR(100) NOT NULL,
+    CONSTRAINT reprise_rejet_pk PRIMARY KEY (locataire_id, reprise_id, ligne),
+    CONSTRAINT reprise_rejet_reprise_fk FOREIGN KEY (locataire_id, reprise_id) REFERENCES integration.reprise (locataire_id, id)
+);
+ALTER TABLE integration.reprise ENABLE ROW LEVEL SECURITY;
+ALTER TABLE integration.reprise FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON integration.reprise
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE integration.reprise_rejet ENABLE ROW LEVEL SECURITY;
+ALTER TABLE integration.reprise_rejet FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON integration.reprise_rejet
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT ON integration.reprise, integration.reprise_rejet TO ${role_application};
+--rollback DROP TABLE integration.reprise_rejet;
+--rollback DROP TABLE integration.reprise;

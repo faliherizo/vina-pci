@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.DeclarerPo
 import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.DesignerParametresAlerteGestionnaire;
 import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.EmettreAlertesGestionnaire;
 import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.LeverPortageGestionnaire;
+import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.ReprendrePortageGestionnaire;
 import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.ValeursAlerteGestionnaire;
 import ca.vinaitsolution.pci.alerte.application.port.AlerteLecture;
 import ca.vinaitsolution.pci.alerte.application.requete.gestionnaire.LireParametresAlerteGestionnaire;
@@ -51,6 +52,12 @@ public class ConfigurationAlerte {
                                                             DeclarerPortageGestionnaire.Voisins voisins,
                                                             DeclarerPortageGestionnaire.Services services) {
         return new DeclarerPortageGestionnaire(portages, parametres, voisins, services);
+    }
+
+    @Bean
+    ReprendrePortageGestionnaire reprendrePortageGestionnaire(PortageRepository portages, ParametresAlerteRepository parametres,
+                                                              ValeursCatalogue catalogues, DeclarerPortageGestionnaire.Services services) {
+        return new ReprendrePortageGestionnaire(portages, parametres, catalogues, services);
     }
 
     @Bean
