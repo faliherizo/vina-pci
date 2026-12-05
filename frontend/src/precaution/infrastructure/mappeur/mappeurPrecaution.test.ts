@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { versDemandeDeclaration, versDemandeDesignation, versDemandeLevee, versParametres, versPrecaution } from "./mappeurPrecaution";
 
-const ACTIVE = { id: "p", installationId: "i", typeId: "t", motifId: "m", debut: "2026-11-02T09:00:00" };
+const ACTIVE = { id: "p", patientId: "d", installationId: "i", typeId: "t", motifId: "m", debut: "2026-11-02T09:00:00" };
 
 describe("mappeurPrecaution", () => {
   it.each([[{}], [{ fin: null, motifLeveeId: null }], [{ fin: "2026-11-05T10:00:00" }], [{ motifLeveeId: "l" }]])(

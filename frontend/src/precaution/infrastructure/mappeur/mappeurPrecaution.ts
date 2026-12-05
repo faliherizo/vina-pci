@@ -5,7 +5,7 @@ import type { ParametresPrecautionDto, PrecautionDto } from "../dto/PrecautionDt
 
 export function versPrecaution(dto: PrecautionDto): Precaution {
   const { fin, motifLeveeId } = dto;
-  return { id: dto.id, installationId: dto.installationId, typeId: dto.typeId, motifId: dto.motifId, debut: dto.debut,
+  return { id: dto.id, patientId: dto.patientId, installationId: dto.installationId, typeId: dto.typeId, motifId: dto.motifId, debut: dto.debut,
     levee: fin === undefined || fin === null || motifLeveeId === undefined || motifLeveeId === null ? null : { fin, motifLeveeId } };
 }
 

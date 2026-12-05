@@ -546,6 +546,11 @@
     "indicateur": {
       "chargement": "…",
       "indisponible": "Non disponible"
+    },
+    "dossierOrigine": {
+      "mention": "Dossier d'origine : {{reference}} (dossier absorbé).",
+      "lien": "Ouvrir le dossier d'origine {{reference}}",
+      "lectureSeule": "Se modifie depuis le dossier d'origine"
     }
   },
   "patient": {

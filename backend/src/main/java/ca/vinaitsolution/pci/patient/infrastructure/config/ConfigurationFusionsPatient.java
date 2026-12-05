@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.patient.application.commande.gestionnaire.Defusionn
 import ca.vinaitsolution.pci.patient.application.commande.gestionnaire.FusionnerPatientsGestionnaire;
 import ca.vinaitsolution.pci.patient.application.port.FusionLecture;
 import ca.vinaitsolution.pci.patient.application.port.PatientLecture;
+import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.ListerDossiersReunisGestionnaire;
 import ca.vinaitsolution.pci.patient.application.requete.gestionnaire.ListerFusionsPatientGestionnaire;
 import ca.vinaitsolution.pci.patient.domaine.port.FusionRepository;
 import org.springframework.context.annotation.Bean;
@@ -29,5 +30,10 @@ public class ConfigurationFusionsPatient {
     @Bean
     ListerFusionsPatientGestionnaire listerFusionsPatientGestionnaire(PatientLecture patients, FusionLecture fusions) {
         return new ListerFusionsPatientGestionnaire(patients, fusions);
+    }
+
+    @Bean
+    ListerDossiersReunisGestionnaire listerDossiersReunisGestionnaire(FusionRepository fusions) {
+        return new ListerDossiersReunisGestionnaire(fusions);
     }
 }

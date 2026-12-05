@@ -1,5 +1,8 @@
 package ca.vinaitsolution.pci.laboratoire.application;
 
+import ca.vinaitsolution.pci.patient.doublure.EquivalencesPatientsFixes;
+import ca.vinaitsolution.pci.laboratoire.doublure.LaboratoireFabrique;
+import ca.vinaitsolution.pci.laboratoire.domaine.valeur.PatientRef;
 import java.util.Set;
 import ca.vinaitsolution.pci.laboratoire.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.pci.laboratoire.doublure.PatientsConnus;
@@ -247,7 +250,7 @@ class CommandesLaboratoireTest {
     @Test
     void doitRefuserLesResultatsDUnPatientInconnuDuTenant() {
         // Arrange
-        ListerResultatsGestionnaire liste = new ListerResultatsGestionnaire(memoire, new PatientsConnus(Set.of()));
+        ListerResultatsGestionnaire liste = new ListerResultatsGestionnaire(memoire, new PatientsConnus(Set.of()), new EquivalencesPatientsFixes());
         ListerResultatsRequete requete = new ListerResultatsRequete(locataire, UUID.fromString(patient), new Pagination(1, 20));
 
         // Act & Assert
@@ -255,10 +258,27 @@ class CommandesLaboratoireTest {
     }
 
     @Test
+    void doitListerLesResultatsDesDossiersReunis() {
+        // Arrange
+        UUID absorbe = UUID.randomUUID();
+        memoire.ajouter(LaboratoireFabrique.resultat(locataire, new PatientRef(UUID.fromString(patient)), "L-8"));
+        memoire.ajouter(LaboratoireFabrique.resultat(locataire, new PatientRef(absorbe), "L-9"));
+        ListerResultatsGestionnaire liste = new ListerResultatsGestionnaire(memoire, new PatientsConnus(Set.of(patient)),
+                new EquivalencesPatientsFixes().fusionner(locataire, patient, absorbe.toString()));
+
+        // Act
+        Page<ResultatVue> page = liste.traiter(new ListerResultatsRequete(locataire, UUID.fromString(patient), new Pagination(1, 20)));
+
+        // Assert
+        assertThat(page.elements()).extracting(ResultatVue::patientId).containsExactlyInAnyOrder(UUID.fromString(patient), absorbe);
+    }
+
+    @Test
     void doitListerLesResultatsDuPatient() {
         // Arrange
         reception.traiter(commande("FINAL", "BC", observation("MRSA")));
-        ListerResultatsGestionnaire liste = new ListerResultatsGestionnaire(memoire, new PatientsConnus(Set.of(patient)));
+        ListerResultatsGestionnaire liste = new ListerResultatsGestionnaire(memoire, new PatientsConnus(Set.of(patient)),
+                new EquivalencesPatientsFixes());
 
         // Act
         Page<ResultatVue> page = liste.traiter(new ListerResultatsRequete(locataire, UUID.fromString(patient),

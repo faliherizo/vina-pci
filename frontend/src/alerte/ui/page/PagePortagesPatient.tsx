@@ -24,7 +24,7 @@ function ListePortages({ patient, parametres, onLever }: Proprietes) {
   if (portages.data.elements.length === 0) return <p>{t("alerte.portage.aucun")}</p>;
   return (
     <>
-      <TableauPortages portages={portages.data.elements} parametres={parametres} onLever={onLever} />
+      <TableauPortages portages={portages.data.elements} parametres={parametres} onLever={onLever} patient={patient} />
       <Pagination page={portages.data.page} totalPages={portages.data.totalPages} onChanger={setPage} />
     </>
   );

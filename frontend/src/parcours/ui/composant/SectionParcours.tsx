@@ -1,3 +1,4 @@
+import { MentionDossierOrigine } from "../../../commun/ui/composant/MentionDossierOrigine";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
@@ -42,11 +43,12 @@ function ContexteClinique({ clinique }: { readonly clinique: Clinique }) {
   );
 }
 
-function CarteSejour({ sejour }: { readonly sejour: Sejour }) {
+function CarteSejour({ sejour, patient }: { readonly sejour: Sejour; readonly patient: string }) {
   const { t } = useTranslation();
   return (
     <article aria-labelledby={`sejour-${sejour.id}`}>
       <h4 id={`sejour-${sejour.id}`}>{`${sejour.installation} · ${t("parcours.visite", { numero: sejour.numeroVisite })}`}</h4>
+      <p><MentionDossierOrigine patient={patient} origine={sejour.patientId} /></p>
       <p>{sejour.uniteCourante === null ? t("parcours.sorti") : t("parcours.present", { unite: sejour.uniteCourante })}</p>
       <ContexteClinique clinique={sejour.clinique} />
       <ol>{sejour.mouvements.map((mouvement) => <LigneMouvement key={`${mouvement.nature}-${mouvement.debut}`} mouvement={mouvement} />)}</ol>
@@ -54,7 +56,10 @@ function CarteSejour({ sejour }: { readonly sejour: Sejour }) {
   );
 }
 
-/** Parcours du patient (ST-04, UI-36) : séjours des installations visibles, mouvements dans l'ordre, annulations marquées. */
+/**
+ * Parcours du patient (ST-04, UI-36) : séjours des installations visibles, mouvements dans l'ordre, annulations marquées ; ceux d'un
+ * dossier absorbé portent leur dossier d'origine (ST-38 b).
+ */
 export function SectionParcours() {
   const { t } = useTranslation();
   const { id = "" } = useParams();
@@ -65,7 +70,7 @@ export function SectionParcours() {
       {sejours.isPending && <p role="status">{t("commun.chargement")}</p>}
       {sejours.isError && <AlerteErreur erreur={sejours.error} />}
       {sejours.data?.length === 0 && <p>{t("parcours.aucun")}</p>}
-      {sejours.data?.map((sejour) => <CarteSejour key={sejour.id} sejour={sejour} />)}
+      {sejours.data?.map((sejour) => <CarteSejour key={sejour.id} sejour={sejour} patient={id} />)}
     </section>
   );
 }

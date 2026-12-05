@@ -59,10 +59,10 @@ public final class LaboratoireMemoire implements ResultatRepository, ParametresL
     }
 
     @Override
-    public Page<ResultatVue> resultats(LocataireId locataire, PatientRef patient, Pagination pagination) {
+    public Page<ResultatVue> resultats(LocataireId locataire, List<PatientRef> dossiers, Pagination pagination) {
         List<ResultatVue> tous = resultats.values().stream()
                 .filter(resultat -> resultat.locataire().equals(locataire)
-                        && resultat.rattachement().patient().equals(patient))
+                        && dossiers.contains(resultat.rattachement().patient()))
                 .sorted(Comparator.comparing((Resultat resultat) -> resultat.versions().getFirst().recuLe()).reversed()
                         .thenComparing(resultat -> resultat.id().valeur()))
                 .map(LaboratoireMemoire::vue).toList();

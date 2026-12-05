@@ -19,7 +19,8 @@ public interface ExpositionDepot extends JpaRepository<ExpositionJpa, UUID> {
 
     Optional<ExpositionJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
 
-    Page<ExpositionJpa> findByLocataireIdAndPatientIdOrderByDebutDescIdAsc(UUID locataireId, UUID patientId, Pageable pagination);
+    Page<ExpositionJpa> findByLocataireIdAndPatientIdInOrderByDebutDescIdAsc(UUID locataireId, Collection<UUID> patientIds,
+                                                                         Pageable pagination);
 
     List<ExpositionJpa> findByLocataireIdAndPatientIdAndDebutLessThanEqualOrderByDebutDescIdAsc(UUID locataireId, UUID patientId,
                                                                                                 LocalDateTime moment,

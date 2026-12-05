@@ -23,7 +23,7 @@ public interface SejourDepot extends JpaRepository<SejourJpa, UUID> {
 
     Optional<SejourJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
 
-    List<SejourJpa> findFirst200ByLocataireIdAndPatientIdOrderByAdmisLeDesc(UUID locataireId, UUID patientId);
+    List<SejourJpa> findFirst200ByLocataireIdAndPatientIdInOrderByAdmisLeDesc(UUID locataireId, Collection<UUID> patientIds);
 
     /** Séjour en cours à ce moment (ST-17) : admis au plus tard à ce moment, sorti après ou pas encore sorti ; le plus récent. */
     @Query(value = "SELECT * FROM parcours.sejour s WHERE s.locataire_id = :locataire AND s.patient_id = :patient AND s.admis_le <= :moment "

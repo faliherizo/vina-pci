@@ -20,13 +20,13 @@ public interface SurveillanceLecture {
 
     /**
      * Filtre du registre : installations visibles ({@code Optional.empty()} : tout le tenant ; un cas sans installation n'est
-     * visible que d'une portée sur tout le tenant) et, facultativement, un patient.
+     * visible que d'une portée sur tout le tenant) et, facultativement, les dossiers d'un patient (vue consolidée, ST-38 b).
      */
-    record FiltreCas(Optional<Set<InstallationRef>> visibles, Optional<PatientRef> patient, Optional<AcquisitionCas> acquisition) {
+    record FiltreCas(Optional<Set<InstallationRef>> visibles, Optional<List<PatientRef>> dossiers, Optional<AcquisitionCas> acquisition) {
 
         /** Filtre sans acquisition. */
-        public FiltreCas(Optional<Set<InstallationRef>> visibles, Optional<PatientRef> patient) {
-            this(visibles, patient, Optional.empty());
+        public FiltreCas(Optional<Set<InstallationRef>> visibles, Optional<List<PatientRef>> dossiers) {
+            this(visibles, dossiers, Optional.empty());
         }
     }
 

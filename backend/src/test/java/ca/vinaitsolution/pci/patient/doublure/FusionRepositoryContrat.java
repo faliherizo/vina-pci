@@ -6,7 +6,9 @@ import ca.vinaitsolution.pci.patient.domaine.port.FusionRepository;
 import ca.vinaitsolution.pci.patient.domaine.valeur.PatientId;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -82,5 +84,52 @@ public interface FusionRepositoryContrat {
         // Assert
         assertThat(trouvee).isEmpty();
         assertThat(fusions().activeAbsorbant(autre, fusion.parties().absorbe())).isEmpty();
+    }
+
+    @Test
+    default void doitListerLesAbsorbesActifsDesSurvivantsDonnes() {
+        // Arrange
+        PatientId premier = patient();
+        PatientId second = patient();
+        PatientId absorbeDuPremier = patient();
+        PatientId absorbeDuSecond = patient();
+        PatientId defusionne = patient();
+        fusions().ajouter(FusionsFabrique.fusion(locataire(), premier, absorbeDuPremier));
+        fusions().ajouter(FusionsFabrique.fusion(locataire(), second, absorbeDuSecond));
+        FusionPatients defaite = FusionsFabrique.fusion(locataire(), premier, defusionne);
+        fusions().ajouter(defaite);
+        defaite.defaire(FusionsFabrique.defusion());
+        fusions().enregistrer(defaite);
+
+        // Act
+        List<PatientId> absorbes = fusions().absorbesActifs(locataire(), Set.of(premier, second));
+
+        // Assert
+        assertThat(absorbes).containsExactlyInAnyOrder(absorbeDuPremier, absorbeDuSecond);
+    }
+
+    @Test
+    default void doitTaireLesAbsorbesDUnAutreTenant() {
+        // Arrange
+        PatientId survivant = patient();
+        fusions().ajouter(FusionsFabrique.fusion(locataire(), survivant, patient()));
+
+        // Act
+        List<PatientId> absorbes = fusions().absorbesActifs(new LocataireId(UUID.randomUUID()), Set.of(survivant));
+
+        // Assert
+        assertThat(absorbes).isEmpty();
+    }
+
+    @Test
+    default void doitRendreAucunAbsorbeSansSurvivantDemande() {
+        // Arrange
+        fusions().ajouter(FusionsFabrique.fusion(locataire(), patient(), patient()));
+
+        // Act
+        List<PatientId> absorbes = fusions().absorbesActifs(locataire(), Set.of());
+
+        // Assert
+        assertThat(absorbes).isEmpty();
     }
 }

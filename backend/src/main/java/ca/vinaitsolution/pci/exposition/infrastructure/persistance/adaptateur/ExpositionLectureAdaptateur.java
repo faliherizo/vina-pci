@@ -40,10 +40,10 @@ public class ExpositionLectureAdaptateur implements ExpositionLecture, Repertoir
 
     @Override
     @Transactional(readOnly = true)
-    public Page<ExpositionVue> duPatient(LocataireId locataire, PatientRef patient, Pagination pagination) {
+    public Page<ExpositionVue> duPatient(LocataireId locataire, List<PatientRef> dossiers, Pagination pagination) {
         portee.appliquer(locataire);
-        org.springframework.data.domain.Page<ExpositionVue> page = expositions.findByLocataireIdAndPatientIdOrderByDebutDescIdAsc(
-                locataire.valeur(), patient.valeur(), PageRequest.of(pagination.page() - 1, pagination.taille()))
+        org.springframework.data.domain.Page<ExpositionVue> page = expositions.findByLocataireIdAndPatientIdInOrderByDebutDescIdAsc(
+                locataire.valeur(), dossiers.stream().map(PatientRef::valeur).toList(), PageRequest.of(pagination.page() - 1, pagination.taille()))
                 .map(ExpositionPersistanceMappeur::vue);
         return new Page<>(page.getContent(), pagination.page(), pagination.taille(), page.getTotalElements());
     }

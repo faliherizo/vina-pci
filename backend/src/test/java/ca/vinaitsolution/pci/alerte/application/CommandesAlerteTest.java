@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.alerte.application;
 
+import ca.vinaitsolution.pci.patient.doublure.EquivalencesPatientsFixes;
 import ca.vinaitsolution.pci.alerte.application.commande.AccuserAlerteCommande;
 import ca.vinaitsolution.pci.alerte.application.commande.DeclarerPortageCommande;
 import ca.vinaitsolution.pci.alerte.application.commande.DesignerParametresAlerteCommande;
@@ -322,8 +323,10 @@ class CommandesAlerteTest {
         assertThat(lecture.traiter(new LireParametresAlerteRequete(new LocataireId(UUID.randomUUID()))).valeurs().agents()).isEmpty();
     }
 
+    private static final UUID ABSORBE = UUID.randomUUID();
+
     @Test
-    void doitTransmettreLaPorteeEtLePatientALaLecture() {
+    void doitTransmettreLaPorteeEtLesDossiersReunisALaLecture() {
         // Arrange
         AtomicReference<Object> transmis = new AtomicReference<>();
         AlerteLecture lecture = new AlerteLecture() {
@@ -334,7 +337,7 @@ class CommandesAlerteTest {
             }
 
             @Override
-            public Page<PortageVue> portages(LocataireId tenant, PatientRef cible, Pagination pagination) {
+            public Page<PortageVue> portages(LocataireId tenant, List<PatientRef> cible, Pagination pagination) {
                 transmis.set(cible);
                 return new Page<>(List.of(), 1, 20, 0);
             }
@@ -346,8 +349,34 @@ class CommandesAlerteTest {
 
         // Assert
         assertThat(transmis.get()).isEqualTo(new AlerteLecture.FiltreAlertes(Optional.of(Set.of(new InstallationRef(hull))), true));
-        new ListerPortagesGestionnaire(lecture, voisins).traiter(new ListerPortagesRequete(locataire, patient, new Pagination(1, 20)));
-        assertThat(transmis.get()).isEqualTo(new PatientRef(patient));
+        new ListerPortagesGestionnaire(lecture, voisins, new EquivalencesPatientsFixes().fusionner(locataire, patient.toString(),
+                ABSORBE.toString())).traiter(new ListerPortagesRequete(locataire, patient, new Pagination(1, 20)));
+        assertThat(transmis.get()).isEqualTo(List.of(new PatientRef(patient), new PatientRef(ABSORBE)));
+    }
+
+    @Test
+    void doitRefuserLesPortagesDUnPatientInconnuDuTenant() {
+        // Arrange
+        ListerPortagesGestionnaire liste = new ListerPortagesGestionnaire(lectureVide(), voisins, new EquivalencesPatientsFixes());
+        ListerPortagesRequete requete = new ListerPortagesRequete(locataire, UUID.randomUUID(), new Pagination(1, 20));
+
+        // Act & Assert
+        assertThatExceptionOfType(PatientInconnu.class).isThrownBy(() -> liste.traiter(requete));
+    }
+
+    /** Lecture sans données : le refus du patient inconnu survient avant toute lecture. */
+    private static AlerteLecture lectureVide() {
+        return new AlerteLecture() {
+            @Override
+            public Page<AlerteVue> alertes(LocataireId tenant, FiltreAlertes filtre, Pagination pagination) {
+                return new Page<>(List.of(), 1, 20, 0);
+            }
+
+            @Override
+            public Page<PortageVue> portages(LocataireId tenant, List<PatientRef> dossiers, Pagination pagination) {
+                return new Page<>(List.of(), 1, 20, 0);
+            }
+        };
     }
 
     private PortageId declarer(LocalDate debut) {

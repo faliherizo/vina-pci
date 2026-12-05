@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.exposition.application;
 
+import ca.vinaitsolution.pci.patient.doublure.EquivalencesPatientsFixes;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -142,7 +143,7 @@ class ChirurgiensTest {
         intervention(patient, null);
 
         // Act
-        Page<ExpositionVue> page = new ListerExpositionsGestionnaire(memoire, patients, chirurgiens)
+        Page<ExpositionVue> page = new ListerExpositionsGestionnaire(memoire, patients, chirurgiens, new EquivalencesPatientsFixes())
                 .traiter(new ListerExpositionsRequete(locataire, patient, new Pagination(1, 10)));
 
         // Assert
@@ -158,7 +159,7 @@ class ChirurgiensTest {
         intervention(patient, null);
 
         // Act
-        Page<ExpositionVue> page = new ListerExpositionsGestionnaire(memoire, patients, chirurgiens)
+        Page<ExpositionVue> page = new ListerExpositionsGestionnaire(memoire, patients, chirurgiens, new EquivalencesPatientsFixes())
                 .traiter(new ListerExpositionsRequete(locataire, patient, new Pagination(1, 10)));
 
         // Assert

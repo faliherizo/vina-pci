@@ -9,14 +9,14 @@ import { CLINIQUE_VIDE, type Sejour } from "../../domaine/modele/Parcours";
 
 const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "1985-04-12", etatIdentite: "PROVISOIRE" as const,
   identifiants: [], sexeId: null };
-const HULL: Sejour = { id: "s-hull", installation: "HULL — Hôpital de Hull", numeroVisite: "V-1001", admisLe: "2026-11-02T08:30:00",
+const HULL: Sejour = { id: "s-hull", patientId: "p-1", installation: "HULL — Hôpital de Hull", numeroVisite: "V-1001", admisLe: "2026-11-02T08:30:00",
   sortiLe: "2026-11-05T11:30:00", uniteCourante: null, mouvements: [
     { unite: "URG — Urgence", debut: "2026-11-02T08:30:00", nature: "ADMISSION", annuleLe: null },
     { unite: "MED — Médecine", debut: "2026-11-03T10:00:00", nature: "TRANSFERT", annuleLe: "2026-11-03T11:00:00" },
     { unite: "URG — Urgence", debut: "2026-11-05T11:30:00", nature: "SORTIE", annuleLe: null },
   ], clinique: { medecin: { code: "M123", nom: "Marie Tremblay" }, specialite: { code: "MED", libelles: { "fr-CA": "Médecine interne" } },
     raison: { code: "XYZ", libelles: {} }, diagnostic: { code: "A41.9", libelle: "Sepsis" } } };
-const GATINEAU: Sejour = { id: "s-gat", installation: "GAT — Hôpital de Gatineau", numeroVisite: "V-2002",
+const GATINEAU: Sejour = { id: "s-gat", patientId: "p-1", installation: "GAT — Hôpital de Gatineau", numeroVisite: "V-2002",
   admisLe: "2026-11-06T09:00:00", sortiLe: null, uniteCourante: "SI — Soins intensifs", mouvements: [
     { unite: "SI — Soins intensifs", debut: "2026-11-06T09:00:00", nature: "ADMISSION", annuleLe: null },
   ], clinique: CLINIQUE_VIDE };
@@ -72,5 +72,19 @@ describe("SectionParcours", () => {
     expect(within(carte).getByText("Non traduit (XYZ)")).toBeInTheDocument();
     expect(within(carte).getByText("A41.9 — Sepsis")).toBeInTheDocument();
     expect(within(screen.getByRole("article", { name: "GAT — Hôpital de Gatineau · visite V-2002" })).queryByRole("term")).not.toBeInTheDocument();
+  });
+});
+
+describe("SectionParcours — vue consolidée (ST-38 b)", () => {
+  it("mentionne le dossier d'origine d'un séjour venu d'un dossier absorbé", async () => {
+    // Act
+    const { container } = rendre(new ParcoursMemoire({ "p-1": [GATINEAU, { ...HULL, patientId: "p-2" }] }));
+
+    // Assert
+    const hull = await screen.findByRole("article", { name: "HULL — Hôpital de Hull · visite V-1001" });
+    expect(within(hull).getByRole("link", { name: "Ouvrir le dossier d'origine P-2" })).toHaveAttribute("href", "/patients/p-2");
+    const gatineau = screen.getByRole("article", { name: "GAT — Hôpital de Gatineau · visite V-2002" });
+    expect(within(gatineau).queryByRole("link")).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
   });
 });

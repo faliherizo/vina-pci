@@ -66,9 +66,9 @@ public final class ExpositionMemoire implements ExpositionRepository, Parametres
     }
 
     @Override
-    public Page<ExpositionVue> duPatient(LocataireId locataire, PatientRef patient, Pagination pagination) {
+    public Page<ExpositionVue> duPatient(LocataireId locataire, List<PatientRef> dossiers, Pagination pagination) {
         List<ExpositionVue> retenues = expositions.values().stream().filter(exposition -> exposition.locataire().equals(locataire)
-                        && exposition.declaration().patient().equals(patient))
+                        && dossiers.contains(exposition.declaration().patient()))
                 .sorted(Comparator.comparing((Exposition exposition) -> exposition.declaration().debut()).reversed())
                 .map(ExpositionMemoire::vue).toList();
         int debut = (pagination.page() - 1) * pagination.taille();

@@ -42,8 +42,8 @@ public final class DecesMemoire implements DecesRepository, RegistreDeces {
     }
 
     @Override
-    public Optional<DecesVue> decesActif(LocataireId locataire, PatientRef patient) {
-        return actif(locataire, patient).map(DecesMemoire::vue);
+    public Optional<DecesVue> decesActif(LocataireId locataire, List<PatientRef> dossiers) {
+        return dossiers.stream().flatMap(dossier -> actif(locataire, dossier).stream()).findFirst().map(DecesMemoire::vue);
     }
 
     @Override

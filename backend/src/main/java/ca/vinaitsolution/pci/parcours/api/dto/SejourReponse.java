@@ -9,7 +9,7 @@ import java.util.UUID;
  * {@code sortiLe} et {@code uniteCouranteId} sont calculés sur les mouvements effectifs : absents (null) respectivement tant que
  * le séjour est ouvert et après la sortie. Un mouvement annulé (A12, A13) reste listé avec {@code annuleLe}.
  */
-public record SejourReponse(UUID id, UUID installationId, String numeroVisite, LocalDateTime admisLe, LocalDateTime sortiLe,
+public record SejourReponse(UUID id, UUID patientId, UUID installationId, String numeroVisite, LocalDateTime admisLe, LocalDateTime sortiLe,
                             UUID uniteCouranteId, List<MouvementReponse> mouvements, CliniqueReponse clinique) {
 
     /**

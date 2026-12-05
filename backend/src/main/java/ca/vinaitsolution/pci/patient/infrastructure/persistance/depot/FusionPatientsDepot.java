@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,4 +20,8 @@ public interface FusionPatientsDepot extends JpaRepository<FusionPatientsJpa, Fu
     @Query("SELECT f FROM FusionPatientsJpa f WHERE f.locataireId = :locataire AND (f.survivantId = :patient OR f.absorbeId = :patient)"
             + " ORDER BY f.appliqueeLe DESC, f.id")
     List<FusionPatientsJpa> fusionsDe(@Param("locataire") UUID locataire, @Param("patient") UUID patient, Limit limite);
+
+    @Query("SELECT f.absorbeId FROM FusionPatientsJpa f WHERE f.locataireId = :locataire AND f.survivantId IN :survivants"
+            + " AND f.defaiteLe IS NULL ORDER BY f.appliqueeLe, f.absorbeId")
+    List<UUID> absorbesActifs(@Param("locataire") UUID locataire, @Param("survivants") Collection<UUID> survivants);
 }

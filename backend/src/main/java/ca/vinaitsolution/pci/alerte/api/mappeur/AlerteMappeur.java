@@ -29,7 +29,7 @@ public final class AlerteMappeur {
     }
 
     public static PageReponse<PortageReponse> portages(Page<PortageVue> page) {
-        return new PageReponse<>(page.elements().stream().map(vue -> new PortageReponse(vue.id(), vue.agentId(), vue.debut(),
+        return new PageReponse<>(page.elements().stream().map(vue -> new PortageReponse(vue.id(), vue.patientId(), vue.agentId(), vue.debut(),
                 vue.casId().orElse(null), vue.declaration().auteur(), vue.declaration().le(),
                 vue.levee().map(PortageVue.Levee::fin).orElse(null), vue.levee().map(PortageVue.Levee::motifId).orElse(null)))
                 .toList(), page.page(), page.taille(), page.total(), page.totalPages());

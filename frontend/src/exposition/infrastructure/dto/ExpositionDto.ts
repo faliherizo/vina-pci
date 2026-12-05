@@ -16,6 +16,7 @@ export interface ParametresExpositionDto {
 
 export interface ExpositionDto {
   readonly id: string;
+  readonly patientId: string;
   readonly typeId: string;
   readonly installationId: string;
   readonly debut: string;

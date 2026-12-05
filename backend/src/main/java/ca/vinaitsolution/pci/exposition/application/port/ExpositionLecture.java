@@ -14,8 +14,8 @@ import java.util.List;
 
 public interface ExpositionLecture {
 
-    /** Expositions du patient, les plus récentes d'abord. */
-    Page<ExpositionVue> duPatient(LocataireId locataire, PatientRef patient, Pagination pagination);
+    /** Expositions des dossiers donnés (vue consolidée, ST-38 b), les plus récentes d'abord. */
+    Page<ExpositionVue> duPatient(LocataireId locataire, List<PatientRef> dossiers, Pagination pagination);
 
     /** Cumuls par type des expositions de l'installation sur la période (agrégat en base : un par type, borné par le catalogue). */
     @ReferentielBorne

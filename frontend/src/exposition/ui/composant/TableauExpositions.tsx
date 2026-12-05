@@ -1,3 +1,5 @@
+import { LectureSeuleDossierOrigine, MentionDossierOrigine } from "../../../commun/ui/composant/MentionDossierOrigine";
+import { estDossierAbsorbe } from "../../../commun/domaine/regle/dossierOrigine";
 import { useTranslation } from "react-i18next";
 import type { Exposition, InstallationExposition, ParametresExposition, PrecisionsIntervention } from "../../domaine/modele/Exposition";
 import { libelleValeur } from "../../domaine/regle/libelleValeur";
@@ -7,6 +9,17 @@ interface Proprietes {
   readonly parametres: ParametresExposition;
   readonly installations: readonly InstallationExposition[];
   readonly onRetirer: (exposition: Exposition, type: string) => void;
+  /** Dossier consulté : une exposition d'un dossier absorbé porte sa mention et n'est pas retirée ici (ST-38 b). */
+  readonly patient?: string | undefined;
+}
+
+/** Action de la ligne : retrait d'une exposition en place du dossier consulté ; lecture seule pour un dossier absorbé. */
+function ActionExposition({ exposition, type, patient, onRetirer }: { readonly exposition: Exposition; readonly type: string;
+  readonly patient?: string | undefined; readonly onRetirer: Proprietes["onRetirer"] }) {
+  const { t } = useTranslation();
+  if (patient !== undefined && estDossierAbsorbe(patient, exposition.patientId)) return <LectureSeuleDossierOrigine />;
+  if (exposition.fin !== null) return null;
+  return <button type="button" onClick={() => onRetirer(exposition, type)}>{t("exposition.action.retirer", { type })}</button>;
 }
 
 /** « Nom (code) · type » de l'intervention (ST-21) ; absent sans précision. */
@@ -18,7 +31,7 @@ function libelleIntervention(precisions: PrecisionsIntervention): string | null 
 }
 
 /** Expositions d'une page : type, installation, période et provenance ; le retrait n'est proposé qu'à une exposition en place. */
-export function TableauExpositions({ expositions, parametres, installations, onRetirer }: Proprietes) {
+export function TableauExpositions({ expositions, parametres, installations, onRetirer, patient }: Proprietes) {
   const { t, i18n } = useTranslation();
   const moment = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
   return (
@@ -39,14 +52,13 @@ export function TableauExpositions({ expositions, parametres, installations, onR
           const type = libelleValeur(parametres.types, exposition.typeId, i18n.language);
           return (
             <tr key={exposition.id}>
-              <td>{type}</td>
+              <td>{type} <MentionDossierOrigine patient={patient} origine={exposition.patientId} /></td>
               <td>{installations.find((installation) => installation.id === exposition.installationId)?.code ?? exposition.installationId}</td>
               <td>{exposition.fin === null ? t("exposition.enPlace", { debut: moment.format(new Date(exposition.debut)) })
                 : t("exposition.retiree", { debut: moment.format(new Date(exposition.debut)), fin: moment.format(new Date(exposition.fin)) })}</td>
               <td>{t(`exposition.provenance.${exposition.provenance}`, { defaultValue: exposition.provenance })}</td>
               <td>{libelleIntervention(exposition.precisions) ?? "—"}</td>
-              <td>{exposition.fin === null
-                && <button type="button" onClick={() => onRetirer(exposition, type)}>{t("exposition.action.retirer", { type })}</button>}</td>
+              <td><ActionExposition exposition={exposition} type={type} patient={patient} onRetirer={onRetirer} /></td>
             </tr>
           );
         })}

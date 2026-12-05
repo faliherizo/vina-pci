@@ -14,9 +14,11 @@ public interface PrecautionDepot extends JpaRepository<PrecautionJpa, UUID> {
 
     Optional<PrecautionJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
 
-    Page<PrecautionJpa> findByLocataireIdAndPatientIdOrderByDebutDescIdAsc(UUID locataireId, UUID patientId, Pageable pagination);
+    Page<PrecautionJpa> findByLocataireIdAndPatientIdInOrderByDebutDescIdAsc(UUID locataireId, Collection<UUID> patientIds,
+                                                                         Pageable pagination);
 
-    Page<PrecautionJpa> findByLocataireIdAndPatientIdAndInstallationIdInOrderByDebutDescIdAsc(UUID locataireId, UUID patientId,
+    Page<PrecautionJpa> findByLocataireIdAndPatientIdInAndInstallationIdInOrderByDebutDescIdAsc(UUID locataireId,
+                                                                                             Collection<UUID> patientIds,
                                                                                              Collection<UUID> installations,
                                                                                              Pageable pagination);
 }

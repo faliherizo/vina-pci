@@ -55,11 +55,11 @@ public final class PrecautionMemoire implements PrecautionRepository, Parametres
     }
 
     @Override
-    public Page<PrecautionVue> precautions(LocataireId locataire, PatientRef patient, Optional<Set<InstallationRef>> visibles,
+    public Page<PrecautionVue> precautions(LocataireId locataire, List<PatientRef> dossiers, Optional<Set<InstallationRef>> visibles,
                                            Pagination pagination) {
         List<PrecautionVue> toutes = precautions.values().stream()
                 .filter(precaution -> precaution.locataire().equals(locataire)
-                        && precaution.declaration().patient().equals(patient)
+                        && dossiers.contains(precaution.declaration().patient())
                         && visibles.map(installations -> installations.contains(precaution.declaration().installation()))
                         .orElse(true))
                 .sorted(Comparator.comparing((Precaution precaution) -> precaution.declaration().debut()).reversed()

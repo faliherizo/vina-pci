@@ -146,7 +146,7 @@ public interface LaboratoireRepositoryContrat {
         resultats().ajouter(LaboratoireFabrique.resultat(locataire, new PatientRef(UUID.randomUUID()), "L-7"));
 
         // Act
-        Page<ResultatVue> page = lecture().resultats(locataire, patient, new Pagination(1, 1));
+        Page<ResultatVue> page = lecture().resultats(locataire, List.of(patient), new Pagination(1, 1));
 
         // Assert
         assertThat(page.total()).isEqualTo(2);
@@ -159,7 +159,24 @@ public interface LaboratoireRepositoryContrat {
             assertThat(vue.versions().getFirst().organismeIds()).hasSize(2).startsWith(LaboratoireFabrique.SARM.valeur());
             assertThat(vue.versions().getLast().typeSpecimenId()).isEqualTo(LaboratoireFabrique.HEMOCULTURE.valeur());
         });
-        assertThat(lecture().resultats(new LocataireId(UUID.randomUUID()), patient, new Pagination(1, 10))
+        assertThat(lecture().resultats(new LocataireId(UUID.randomUUID()), List.of(patient), new Pagination(1, 10))
                 .elements()).isEmpty();
+    }
+
+    @Test
+    default void doitListerLesResultatsDeTousLesDossiersDonnes() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef survivant = new PatientRef(UUID.randomUUID());
+        PatientRef absorbe = new PatientRef(UUID.randomUUID());
+        resultats().ajouter(LaboratoireFabrique.resultat(locataire, survivant, "L-8"));
+        resultats().ajouter(LaboratoireFabrique.resultat(locataire, absorbe, "L-9"));
+        resultats().ajouter(LaboratoireFabrique.resultat(locataire, new PatientRef(UUID.randomUUID()), "L-10"));
+
+        // Act
+        Page<ResultatVue> page = lecture().resultats(locataire, List.of(survivant, absorbe), new Pagination(1, 10));
+
+        // Assert
+        assertThat(page.elements()).extracting(ResultatVue::patientId).containsExactlyInAnyOrder(survivant.valeur(), absorbe.valeur());
     }
 }

@@ -6,9 +6,12 @@ import ca.vinaitsolution.pci.patient.domaine.port.FusionRepository;
 import ca.vinaitsolution.pci.patient.domaine.valeur.FusionId;
 import ca.vinaitsolution.pci.patient.domaine.valeur.PatientId;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** Fusions en mémoire, par tenant et identifiant ; même contrat observable que l'adaptateur JPA. */
 public final class FusionRepositoryMemoire implements FusionRepository {
@@ -37,6 +40,15 @@ public final class FusionRepositoryMemoire implements FusionRepository {
     public Optional<FusionPatients> activeAbsorbant(LocataireId locataire, PatientId absorbe) {
         return fusions.values().stream().filter(fusion -> fusion.locataire().equals(locataire) && fusion.estActive()
                 && fusion.parties().absorbe().equals(absorbe)).findFirst().map(FusionRepositoryMemoire::copie);
+    }
+
+    @Override
+    public List<PatientId> absorbesActifs(LocataireId locataire, Set<PatientId> survivants) {
+        return fusions.values().stream().filter(fusion -> fusion.locataire().equals(locataire) && fusion.estActive()
+                        && survivants.contains(fusion.parties().survivant()))
+                .sorted(Comparator.comparing((FusionPatients fusion) -> fusion.historique().application().le())
+                        .thenComparing(fusion -> fusion.parties().absorbe().valeur().toString()))
+                .map(fusion -> fusion.parties().absorbe()).toList();
     }
 
     /** Copie défensive : une modification non enregistrée ne doit pas se voir, comme avec la base. */

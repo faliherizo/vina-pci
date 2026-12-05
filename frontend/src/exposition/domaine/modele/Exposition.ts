@@ -32,9 +32,10 @@ export interface ParametresExposition {
   readonly chirurgiens: readonly ValeurCatalogue[];
 }
 
-/** Exposition d'un patient ; `fin` nulle : en place. */
+/** Exposition d'un patient ; `fin` nulle : en place ; `patientId` : dossier d'origine (ST-38 b). */
 export interface Exposition {
   readonly id: string;
+  readonly patientId: string;
   readonly typeId: string;
   readonly installationId: string;
   readonly debut: string;

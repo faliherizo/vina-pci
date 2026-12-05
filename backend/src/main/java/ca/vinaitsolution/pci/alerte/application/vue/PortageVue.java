@@ -5,8 +5,8 @@ import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Portage d'un patient ; {@code levee} vide : actif depuis son début. */
-public record PortageVue(UUID id, UUID agentId, LocalDate debut, Optional<UUID> casId, Declaration declaration,
+/** Portage d'un patient ; {@code levee} vide : actif depuis son début ; {@code patientId} : dossier d'origine (ST-38 b). */
+public record PortageVue(UUID id, UUID patientId, UUID agentId, LocalDate debut, Optional<UUID> casId, Declaration declaration,
                          Optional<Levee> levee) {
 
     public record Declaration(String auteur, Instant le) {

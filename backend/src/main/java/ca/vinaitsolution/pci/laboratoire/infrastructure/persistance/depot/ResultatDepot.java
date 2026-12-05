@@ -20,7 +20,7 @@ public interface ResultatDepot extends JpaRepository<ResultatJpa, UUID> {
     Optional<ResultatJpa> findByLocataireIdAndSystemeSourceAndIdentifiantSource(UUID locataireId, String systemeSource,
                                                                                 String identifiantSource);
 
-    Page<ResultatJpa> findByLocataireIdAndPatientIdOrderByRecuLeDescIdAsc(UUID locataireId, UUID patientId,
+    Page<ResultatJpa> findByLocataireIdAndPatientIdInOrderByRecuLeDescIdAsc(UUID locataireId, Collection<UUID> patientIds,
                                                                           Pageable pagination);
 
     List<ResultatJpa> findByLocataireIdAndIdIn(UUID locataireId, Collection<UUID> ids);

@@ -77,12 +77,31 @@ public interface ExpositionRepositoryContrat {
         expositions().ajouter(recente);
 
         // Act
-        Page<ExpositionVue> page = lecture().duPatient(ancienne.locataire(), ancienne.declaration().patient(), new Pagination(1, 1));
+        Page<ExpositionVue> page = lecture().duPatient(ancienne.locataire(), List.of(ancienne.declaration().patient()), new Pagination(1, 1));
 
         // Assert
         assertThat(page.elements()).extracting(ExpositionVue::id).containsExactly(recente.id().valeur());
         assertThat(page.total()).isEqualTo(2);
         assertThat(page.elements().getFirst().trace().provenance()).isEqualTo("SAISIE");
+    }
+
+    @Test
+    default void doitListerLesExpositionsDeTousLesDossiersDonnes() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Exposition survivant = ExpositionFabrique.exposition(locataire, VENTILATEUR, LocalDateTime.parse("2026-03-01T08:00"));
+        Exposition absorbe = ExpositionFabrique.exposition(locataire, VENTILATEUR, LocalDateTime.parse("2026-02-01T08:00"));
+        expositions().ajouter(survivant);
+        expositions().ajouter(absorbe);
+        expositions().ajouter(ExpositionFabrique.exposition(locataire, VENTILATEUR, LocalDateTime.parse("2026-01-01T08:00")));
+
+        // Act
+        Page<ExpositionVue> page = lecture().duPatient(locataire, List.of(survivant.declaration().patient(),
+                absorbe.declaration().patient()), new Pagination(1, 10));
+
+        // Assert
+        assertThat(page.elements()).extracting(ExpositionVue::patientId)
+                .containsExactly(survivant.declaration().patient().valeur(), absorbe.declaration().patient().valeur());
     }
 
     /** CA-3 : convention unique (jour de début compté, jour de fin non compté), identique en mémoire et en SQL. */

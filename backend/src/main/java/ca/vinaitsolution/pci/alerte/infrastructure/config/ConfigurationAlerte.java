@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.alerte.infrastructure.config;
 
+import ca.vinaitsolution.pci.patient.application.port.EquivalencesPatients;
 import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.AccuserAlerteGestionnaire;
 import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.DeclarerPortageGestionnaire;
 import ca.vinaitsolution.pci.alerte.application.commande.gestionnaire.DesignerParametresAlerteGestionnaire;
@@ -97,8 +98,9 @@ public class ConfigurationAlerte {
     }
 
     @Bean
-    ListerPortagesGestionnaire listerPortagesGestionnaire(AlerteLecture lecture, RepertoirePatients patients) {
-        return new ListerPortagesGestionnaire(lecture, patients);
+    ListerPortagesGestionnaire listerPortagesGestionnaire(AlerteLecture lecture, RepertoirePatients patients,
+                                                          EquivalencesPatients equivalences) {
+        return new ListerPortagesGestionnaire(lecture, patients, equivalences);
     }
 
     @Bean

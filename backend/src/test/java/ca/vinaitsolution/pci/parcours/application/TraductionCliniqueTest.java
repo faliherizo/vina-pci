@@ -69,7 +69,7 @@ class TraductionCliniqueTest {
     }
 
     private static SejourVue sejour(String specialite, String raison) {
-        return new SejourVue(UUID.randomUUID(), UUID.randomUUID(), "V-1", LocalDateTime.parse("2026-11-02T08:30"),
+        return new SejourVue(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "V-1", LocalDateTime.parse("2026-11-02T08:30"),
                 new SejourVue.Etat(Optional.empty(), Optional.empty()), List.of(), new CliniqueVue(
                 Optional.of(new CliniqueVue.MedecinVue("M1", "Dupont")), Optional.of(new CliniqueVue.CodeVue("CLINIBASE", specialite, Map.of())),
                 Optional.of(new CliniqueVue.CodeVue("CLINIBASE", raison, Map.of())), Optional.empty()));

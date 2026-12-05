@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.precaution.doublure;
 
+import java.util.List;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -81,7 +82,7 @@ public interface PrecautionRepositoryContrat {
         precautions().ajouter(PrecautionFabrique.precaution(locataire, new PatientRef(UUID.randomUUID()), hull));
 
         // Act
-        Page<PrecautionVue> page = lecture().precautions(locataire, patient, Optional.of(Set.of(hull)), new Pagination(1, 10));
+        Page<PrecautionVue> page = lecture().precautions(locataire, List.of(patient), Optional.of(Set.of(hull)), new Pagination(1, 10));
 
         // Assert
         assertThat(page.total()).isEqualTo(2);
@@ -89,8 +90,8 @@ public interface PrecautionRepositoryContrat {
                 .containsExactly(PrecautionFabrique.DEBUT.plusDays(5), PrecautionFabrique.DEBUT);
         assertThat(page.elements().getLast().levee()).contains(new PrecautionVue.LeveeVue(PrecautionFabrique.DEBUT.plusDays(1),
                 PrecautionFabrique.NEGATIVATION.valeur()));
-        assertThat(lecture().precautions(locataire, patient, Optional.empty(), new Pagination(1, 1)).total()).isEqualTo(3);
-        assertThat(lecture().precautions(locataire, patient, Optional.of(Set.of()), new Pagination(1, 10)).elements()).isEmpty();
+        assertThat(lecture().precautions(locataire, List.of(patient), Optional.empty(), new Pagination(1, 1)).total()).isEqualTo(3);
+        assertThat(lecture().precautions(locataire, List.of(patient), Optional.of(Set.of()), new Pagination(1, 10)).elements()).isEmpty();
     }
 
     @Test
@@ -110,5 +111,24 @@ public interface PrecautionRepositoryContrat {
         // Assert
         assertThat(parametres().charger(locataire)).usingRecursiveComparison().isEqualTo(courants);
         assertThat(parametres().charger(new LocataireId(UUID.randomUUID())).designation().types()).isEmpty();
+    }
+
+    @Test
+    default void doitListerLesPrecautionsDeTousLesDossiersDonnes() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        PatientRef survivant = new PatientRef(UUID.randomUUID());
+        PatientRef absorbe = new PatientRef(UUID.randomUUID());
+        InstallationRef hull = new InstallationRef(UUID.randomUUID());
+        precautions().ajouter(PrecautionFabrique.precaution(locataire, survivant, hull));
+        precautions().ajouter(PrecautionFabrique.precaution(locataire, absorbe, hull));
+        precautions().ajouter(PrecautionFabrique.precaution(locataire, new PatientRef(UUID.randomUUID()), hull));
+
+        // Act
+        Page<PrecautionVue> page = lecture().precautions(locataire, List.of(survivant, absorbe), Optional.of(Set.of(hull)),
+                new Pagination(1, 10));
+
+        // Assert
+        assertThat(page.elements()).extracting(PrecautionVue::patientId).containsExactlyInAnyOrder(survivant.valeur(), absorbe.valeur());
     }
 }

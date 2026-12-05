@@ -20,7 +20,7 @@ export class PrecautionMemoire implements PrecautionGateway {
       totalPages: Math.ceil(this.precautions.length / 2) });
   }
 
-  declarer(_patient: string, nouvelle: NouvellePrecaution): Promise<string> {
+  declarer(patient: string, nouvelle: NouvellePrecaution): Promise<string> {
     const erreurs = [
       ...(nouvelle.installationId === "" ? [{ champ: "installationId", code: "precaution.installation-requise" }] : []),
       ...(nouvelle.typeId === "" ? [{ champ: "typeId", code: "precaution.type-requis" }] : []),
@@ -30,7 +30,7 @@ export class PrecautionMemoire implements PrecautionGateway {
     if (erreurs.length > 0) return Promise.reject(new ErreurApi(400, "commun.validation.invalide", erreurs));
     this.compteur += 1;
     const id = `p-${String(this.compteur)}`;
-    this.precautions = [{ id, installationId: nouvelle.installationId, typeId: nouvelle.typeId, motifId: nouvelle.motifId,
+    this.precautions = [{ id, patientId: patient, installationId: nouvelle.installationId, typeId: nouvelle.typeId, motifId: nouvelle.motifId,
       debut: nouvelle.debut, levee: null }, ...this.precautions];
     return Promise.resolve(id);
   }

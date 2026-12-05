@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.laboratoire.infrastructure.config;
 
+import ca.vinaitsolution.pci.patient.application.port.EquivalencesPatients;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
@@ -51,7 +52,8 @@ public class ConfigurationLaboratoire {
     }
 
     @Bean
-    ListerResultatsGestionnaire listerResultatsGestionnaire(LaboratoireLecture lecture, RepertoirePatients patients) {
-        return new ListerResultatsGestionnaire(lecture, patients);
+    ListerResultatsGestionnaire listerResultatsGestionnaire(LaboratoireLecture lecture, RepertoirePatients patients,
+                                                            EquivalencesPatients equivalences) {
+        return new ListerResultatsGestionnaire(lecture, patients, equivalences);
     }
 }

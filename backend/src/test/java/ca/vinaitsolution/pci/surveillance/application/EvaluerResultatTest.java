@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.surveillance.application;
 
+import ca.vinaitsolution.pci.patient.doublure.EquivalencesPatientsFixes;
 import org.junit.jupiter.params.provider.CsvSource;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
@@ -237,18 +238,20 @@ class EvaluerResultatTest {
     }
 
     @Test
-    void doitTransmettreLaPorteeDeLUtilisateurALaLecture() {
+    void doitTransmettreLaPorteeEtLesDossiersReunisALaLecture() {
         // Arrange
         AtomicReference<SurveillanceLecture.FiltreCas> transmise = new AtomicReference<>();
         UUID choisi = UUID.randomUUID();
-        ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(transmise), permission -> Optional.of(Set.of(hull)));
+        UUID absorbe = UUID.randomUUID();
+        ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(transmise), permission -> Optional.of(Set.of(hull)),
+                new EquivalencesPatientsFixes().fusionner(locataire, choisi.toString(), absorbe.toString()));
 
         // Act
         liste.traiter(new ListerCasRequete(locataire, Optional.of(choisi), new Pagination(1, 20)));
 
         // Assert
         assertThat(transmise.get()).isEqualTo(new SurveillanceLecture.FiltreCas(Optional.of(Set.of(new InstallationRef(hull))),
-                Optional.of(new PatientRef(choisi))));
+                Optional.of(List.of(new PatientRef(choisi), new PatientRef(absorbe)))));
     }
 
     /** ST-17, règle 4 : le seuil du tenant fixe l'acquisition du cas détecté d'après l'admission du séjour du résultat. */
@@ -280,7 +283,8 @@ class EvaluerResultatTest {
     void doitTransmettreLeFiltreDAcquisition() {
         // Arrange
         AtomicReference<SurveillanceLecture.FiltreCas> transmise = new AtomicReference<>();
-        ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(transmise), permission -> Optional.empty());
+        ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(transmise), permission -> Optional.empty(),
+                new EquivalencesPatientsFixes());
 
         // Act
         liste.traiter(new ListerCasRequete(locataire, Optional.empty(), new Pagination(1, 20), Optional.of("COMMUNAUTAIRE")));
@@ -293,7 +297,8 @@ class EvaluerResultatTest {
     @Test
     void doitRefuserUneAcquisitionInconnue() {
         // Arrange
-        ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(new AtomicReference<>()), permission -> Optional.empty());
+        ListerCasGestionnaire liste = new ListerCasGestionnaire(new LectureObservee(new AtomicReference<>()), permission -> Optional.empty(),
+                new EquivalencesPatientsFixes());
         ListerCasRequete requete = new ListerCasRequete(locataire, Optional.empty(), new Pagination(1, 20), Optional.of("AUTRE"));
 
         // Act & Assert

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.mortalite.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.pci.mortalite.infrastructure.persistance.jpa.DecesJpa;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.mortalite.application.port.RegistreDeces;
@@ -38,9 +39,12 @@ public class RegistreDecesAdaptateur implements RegistreDeces {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<DecesVue> decesActif(LocataireId locataire, PatientRef patient) {
+    public Optional<DecesVue> decesActif(LocataireId locataire, List<PatientRef> dossiers) {
         portee.appliquer(locataire);
-        return depot.findFirstByLocataireIdAndPatientIdAndRetireLeIsNull(locataire.valeur(), patient.valeur()).map(DecesPersistanceMappeur::vue);
+        List<DecesJpa> actifs = depot.findByLocataireIdAndPatientIdInAndRetireLeIsNull(locataire.valeur(),
+                dossiers.stream().map(PatientRef::valeur).toList());
+        return dossiers.stream().flatMap(dossier -> actifs.stream().filter(deces -> deces.getPatientId().equals(dossier.valeur())))
+                .findFirst().map(DecesPersistanceMappeur::vue);
     }
 
     @Override

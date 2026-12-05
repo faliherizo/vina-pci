@@ -12,7 +12,9 @@ import ca.vinaitsolution.pci.patient.infrastructure.persistance.mappeur.FusionPa
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /** Fusions en Spring Data JPA (ADR 0039, ADR 0041), toujours restreintes au tenant. */
 @Repository
@@ -54,5 +56,16 @@ public class FusionRepositoryAdaptateur implements FusionRepository {
     public Optional<FusionPatients> activeAbsorbant(LocataireId locataire, PatientId absorbe) {
         portee.appliquer(locataire);
         return depot.activeAbsorbant(locataire.valeur(), absorbe.valeur()).map(FusionPatientsMappeur::versDomaine);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PatientId> absorbesActifs(LocataireId locataire, Set<PatientId> survivants) {
+        if (survivants.isEmpty()) {
+            return List.of();
+        }
+        portee.appliquer(locataire);
+        return depot.absorbesActifs(locataire.valeur(), survivants.stream().map(PatientId::valeur).toList()).stream()
+                .map(PatientId::new).toList();
     }
 }

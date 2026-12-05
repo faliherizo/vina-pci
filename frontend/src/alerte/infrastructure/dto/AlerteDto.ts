@@ -15,6 +15,7 @@ export interface ParametresAlerteDto {
 
 export interface PortageDto {
   readonly id: string;
+  readonly patientId: string;
   readonly agentId: string;
   readonly debut: string;
   readonly casId?: string | null;
