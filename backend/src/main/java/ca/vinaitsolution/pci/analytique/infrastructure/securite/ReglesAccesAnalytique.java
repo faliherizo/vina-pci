@@ -11,6 +11,7 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -32,14 +33,17 @@ public class ReglesAccesAnalytique implements ReglesAcces {
     static final String EXERCICES = RACINE + "/exercices";
     static final String TRANCHES_AGE = RACINE + "/tranches-age";
 
+    /** Axes nommant une personne : médecin du séjour (ST-16 b) et chirurgien de l'intervention (ST-37, ADR 0046). */
+    private static final Set<String> AXES_NOMINATIFS = Set.of("MEDECIN", "CHIRURGIEN");
+
     /**
-     * Taux ventilé par médecin (ST-16 b, règle 13), seul ou croisé avec les périodes (ST-27) : mêmes routes, mais un taux nominatif
-     * exige sa propre permission.
+     * Taux ventilé par médecin (ST-16 b, règle 13) ou par chirurgien (ST-37), seul ou croisé avec les périodes (ST-27) : mêmes routes,
+     * mais un taux nominatif exige sa propre permission, dès la couche HTTP comme dans le gestionnaire.
      */
     private static final RequestMatcher VENTILATION_PAR_MEDECIN = new AndRequestMatcher(
             new OrRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, VENTILATION),
                     PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, VENTILATION_PAR_PERIODE)),
-            requete -> "MEDECIN".equals(requete.getParameter("axe")));
+            requete -> AXES_NOMINATIFS.contains(Objects.requireNonNullElse(requete.getParameter("axe"), "")));
 
     @Override
     public Set<String> permissions() {

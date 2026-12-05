@@ -29,7 +29,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Contrat du port publié {@link VentilationInterventions} (ST-21, ADR 0033), exécuté contre la doublure et contre l'adaptateur
- * PostgreSQL (LSP) : attribution à l'intervention la plus récente des 30 jours, dénombrement par valeur, autre tenant.
+ * PostgreSQL (LSP) : attribution à l'intervention la plus récente des 30 jours, dénombrement par valeur, autre tenant. Codes
+ * seulement : aucun nom n'est conservé dans l'exposition (ST-37).
  */
 public interface VentilationInterventionsContrat {
 
@@ -57,7 +58,7 @@ public interface VentilationInterventionsContrat {
     }
 
     static PrecisionsIntervention chirurgien(String code, String type) {
-        return new PrecisionsIntervention(Optional.of(new PrecisionsIntervention.Chirurgien(code, "Dr " + code)), Optional.of(type));
+        return new PrecisionsIntervention(Optional.of(new PrecisionsIntervention.Chirurgien(code)), Optional.of(type));
     }
 
     static Lieu aHull(UUID patient, String debut) {
@@ -83,7 +84,7 @@ public interface VentilationInterventionsContrat {
         Map<UUID, ValeurInterventionVue> valeurs = ventilation().attribuer(locataire, demande(AxeInterventionVue.CHIRURGIEN, cas));
 
         // Assert
-        assertThat(valeurs).containsExactly(Map.entry(cas.id(), new ValeurInterventionVue("C200", "C200", Optional.of("Dr C200"))));
+        assertThat(valeurs).containsExactly(Map.entry(cas.id(), new ValeurInterventionVue("C200", "C200", Optional.empty())));
     }
 
     @Test
@@ -141,8 +142,8 @@ public interface VentilationInterventionsContrat {
 
         // Assert
         assertThat(parChirurgien).containsExactlyInAnyOrder(
-                new CompteInterventionsVue(new ValeurInterventionVue("C100", "C100", Optional.of("Dr C100")), 2),
-                new CompteInterventionsVue(new ValeurInterventionVue("C200", "C200", Optional.of("Dr C200")), 1));
+                new CompteInterventionsVue(new ValeurInterventionVue("C100", "C100", Optional.empty()), 2),
+                new CompteInterventionsVue(new ValeurInterventionVue("C200", "C200", Optional.empty()), 1));
         assertThat(ventilation().interventions(locataire, AxeInterventionVue.TYPE_CHIRURGIE, MARS)).containsExactlyInAnyOrder(
                 new CompteInterventionsVue(new ValeurInterventionVue("HANCHE", "HANCHE", Optional.empty()), 2),
                 new CompteInterventionsVue(new ValeurInterventionVue("GENOU", "GENOU", Optional.empty()), 1));

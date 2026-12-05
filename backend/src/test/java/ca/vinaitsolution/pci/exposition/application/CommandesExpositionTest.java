@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.exposition.application.commande.DeclarerExpositionC
 import ca.vinaitsolution.pci.exposition.application.commande.DefinirDenombrementsCommande;
 import ca.vinaitsolution.pci.exposition.application.commande.DesignerTypesExpositionCommande;
 import ca.vinaitsolution.pci.exposition.application.commande.RetirerExpositionCommande;
+import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.ChirurgiensGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.DeclarerExpositionGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.DefinirDenombrementsGestionnaire;
 import ca.vinaitsolution.pci.exposition.application.commande.gestionnaire.DesignerTypesExpositionGestionnaire;
@@ -34,6 +35,7 @@ import ca.vinaitsolution.pci.exposition.domaine.valeur.ExpositionId;
 import ca.vinaitsolution.pci.exposition.domaine.entite.Exposition;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.PrecisionsIntervention;
 import ca.vinaitsolution.pci.exposition.doublure.ExpositionMemoire;
+import ca.vinaitsolution.pci.patient.doublure.CataloguesPatientFixes;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsCasFixes;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,6 +51,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.tuple;
 
 /** Déclaration, retrait, paramètres et dénominateurs (ST-03 bis : CA-1 à CA-3, CA-5 ; règles 1 à 4). */
 class CommandesExpositionTest {
@@ -62,8 +65,11 @@ class CommandesExpositionTest {
     private final VoisinsSurveillanceFixes catalogues = new VoisinsSurveillanceFixes();
     private final VoisinsCasFixes voisins = new VoisinsCasFixes();
     private final ValeursExpositionGestionnaire valeurs = new ValeursExpositionGestionnaire(catalogues);
+    private final CataloguesPatientFixes referentiel = new CataloguesPatientFixes();
+    private final ChirurgiensGestionnaire chirurgiens = new ChirurgiensGestionnaire(referentiel, referentiel);
     private final DeclarerExpositionGestionnaire declaration = new DeclarerExpositionGestionnaire(memoire, memoire,
-            new DeclarerExpositionGestionnaire.Voisins(voisins, voisins, valeurs, voisins),
+            new DeclarerExpositionGestionnaire.Voisins(voisins, voisins, new DeclarerExpositionGestionnaire.Catalogues(valeurs, chirurgiens),
+                    voisins),
             new DeclarerExpositionGestionnaire.Services(UUID::randomUUID, horloge()));
     private final RetirerExpositionGestionnaire retrait = new RetirerExpositionGestionnaire(memoire, voisins, horloge());
     private final UUID hull = UUID.randomUUID();
@@ -97,29 +103,32 @@ class CommandesExpositionTest {
     }
 
     @Test
-    void doitConserverLesPrecisionsSansEspacesNiValeurVide() {
+    void doitConserverLeCodeDuChirurgienChoisiSansTypeDeChirurgieVide() {
         // Arrange
+        referentiel.designer(ChirurgiensGestionnaire.ROLE, referentiel.catalogue("chirurgiens"));
+        UUID roy = referentiel.valeur(chirurgiens.catalogue(locataire).orElseThrow(), "C100", "Dre Roy", true);
         SaisieExpositionVue saisie = new SaisieExpositionVue(Optional.of(ventilateur), Optional.of(hull), Optional.of(LocalDateTime.parse("2026-03-01T08:00")),
-                new SaisieExpositionVue.PrecisionsSaisies(Optional.of(" C100 "), Optional.empty(), Optional.of("   ")));
+                new SaisieExpositionVue.PrecisionsSaisies(Optional.of(roy), Optional.of("   ")));
 
         // Act
         ExpositionId id = declaration.traiter(new DeclarerExpositionCommande(locataire, patient, saisie, CONSEILLERE));
 
         // Assert
         assertThat(memoire.charger(locataire, id)).get().extracting(Exposition::precisions).isEqualTo(new PrecisionsIntervention(
-                Optional.of(new PrecisionsIntervention.Chirurgien("C100", "")), Optional.empty()));
+                Optional.of(new PrecisionsIntervention.Chirurgien("C100")), Optional.empty()));
     }
 
     @Test
-    void doitRefuserUnCodeDeChirurgienEtUnNomTropLongs() {
+    void doitRefuserUnChirurgienHorsDuCatalogueEtUnTypeDeChirurgieTropLong() {
         // Arrange
         SaisieExpositionVue saisie = new SaisieExpositionVue(Optional.of(ventilateur), Optional.of(hull), Optional.of(LocalDateTime.parse("2026-03-01T08:00")),
-                new SaisieExpositionVue.PrecisionsSaisies(Optional.of("C".repeat(21)), Optional.of("N".repeat(251)), Optional.empty()));
+                new SaisieExpositionVue.PrecisionsSaisies(Optional.of(UUID.randomUUID()), Optional.of("T".repeat(21))));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
                 .isThrownBy(() -> declaration.traiter(new DeclarerExpositionCommande(locataire, patient, saisie, CONSEILLERE)))
-                .satisfies(erreur -> assertThat(erreur.erreurs()).extracting(ErreurChamp::champ).containsExactly("chirurgienCode", "chirurgienNom"));
+                .satisfies(erreur -> assertThat(erreur.erreurs()).extracting(ErreurChamp::champ, ErreurChamp::code).containsExactly(
+                        tuple("chirurgienId", "exposition.chirurgien-inconnu"), tuple("typeChirurgie", "exposition.precision-invalide")));
     }
 
     @Test
@@ -331,14 +340,15 @@ class CommandesExpositionTest {
                 List.of(mode(ventilateur, "JOURS"))));
 
         // Act
-        ParametresExpositionVue vue = new LireParametresExpositionGestionnaire(memoire, catalogues, valeurs)
+        ParametresExpositionVue vue = new LireParametresExpositionGestionnaire(memoire, catalogues, valeurs, chirurgiens)
                 .traiter(new LireParametresExpositionRequete(locataire));
 
         // Assert
         assertThat(vue.catalogueTypesId()).contains(types);
         assertThat(vue.types()).hasSize(2);
         assertThat(vue.denombrements()).singleElement().extracting(ParametresExpositionVue.Denombrement::mode).isEqualTo("JOURS");
-        assertThat(new ListerExpositionsGestionnaire(memoire, voisins).traiter(new ListerExpositionsRequete(locataire, patient,
+        assertThat(vue.chirurgiens()).isEqualTo(new ParametresExpositionVue.Chirurgiens(Optional.empty(), List.of()));
+        assertThat(new ListerExpositionsGestionnaire(memoire, voisins, chirurgiens).traiter(new ListerExpositionsRequete(locataire, patient,
                 new Pagination(1, 10))).total()).isEqualTo(1);
     }
 

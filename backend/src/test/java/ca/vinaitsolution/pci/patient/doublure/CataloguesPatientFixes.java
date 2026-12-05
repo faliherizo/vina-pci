@@ -38,8 +38,13 @@ public final class CataloguesPatientFixes implements ValeursCatalogue, Designati
     }
 
     public UUID valeur(UUID catalogue, String code, boolean estEnVigueur) {
+        return valeur(catalogue, code, code, estEnVigueur);
+    }
+
+    /** Valeur dont le libellé de référence diffère du code (ST-37 : nom d'un chirurgien). */
+    public UUID valeur(UUID catalogue, String code, String libelle, boolean estEnVigueur) {
         UUID id = UUID.randomUUID();
-        valeurs.add(new ValeurCatalogueVue(id, catalogue, code, Map.of("fr-CA", code), valeurs.size(), LocalDate.parse("2020-01-01"),
+        valeurs.add(new ValeurCatalogueVue(id, catalogue, code, Map.of("fr-CA", libelle), valeurs.size(), LocalDate.parse("2020-01-01"),
                 Optional.empty(), estEnVigueur, false));
         return id;
     }

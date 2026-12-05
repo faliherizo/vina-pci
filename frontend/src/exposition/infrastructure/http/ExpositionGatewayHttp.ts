@@ -8,6 +8,8 @@ import type { DenominateursDto, ExpositionDto, IdentifiantCreeDto, InstallationD
 import { sansVides, versExposition, versParametres } from "../mappeur/mappeurExposition";
 
 const PARAMETRES = "/api/v1/expositions/parametres";
+/** Rôle du catalogue des chirurgiens, désigné dans le référentiel du tenant (ST-37, ADR 0046). */
+const ROLE_CHIRURGIENS = "exposition.chirurgien";
 
 function expositions(patient: string): string {
   return `/api/v1/patients/${encodeURIComponent(patient)}/expositions`;
@@ -42,6 +44,11 @@ export class ExpositionGatewayHttp implements ExpositionGateway {
 
   async designer(catalogueTypesId: string | null): Promise<void> {
     await this.http.envoyer<unknown>(`${PARAMETRES}/catalogue`, catalogueTypesId === null ? {} : { catalogueTypesId });
+  }
+
+  async designerChirurgiens(catalogueChirurgiensId: string | null): Promise<void> {
+    await this.http.envoyer<unknown>("/api/v1/referentiels/designations",
+      { role: ROLE_CHIRURGIENS, ...(catalogueChirurgiensId === null ? {} : { catalogueId: catalogueChirurgiensId }) });
   }
 
   async definirDenombrements(denombrements: readonly Denombrement[]): Promise<void> {

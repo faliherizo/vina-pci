@@ -271,6 +271,14 @@ export async function precautionsDuPatient(api: APIRequestContext, tenant: strin
   return ((await reponse.json()) as { elements: { id: string }[] }).elements;
 }
 
+/** Désigne, dans le référentiel du tenant, le catalogue des chirurgiens (ST-37, rôle « exposition.chirurgien »). */
+export async function designerChirurgiens(api: APIRequestContext, tenant: string, catalogue: string): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/referentiels/designations`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { role: "exposition.chirurgien", catalogueId: catalogue },
+  });
+  if (reponse.status() !== 204) throw new Error(`Désignation refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
 /** Désigne le catalogue des programmes de surveillance du tenant (ST-03). */
 export async function designerProgrammes(api: APIRequestContext, tenant: string, catalogue: string): Promise<void> {
   const reponse = await api.post(`${ADRESSE_API}/api/v1/surveillance/parametres`, {
@@ -371,10 +379,13 @@ Promise<string> {
   return id;
 }
 
-/** Intervention déclarée dans la fiche par l'API (Arrange, ST-21) : type d'exposition, installation, début et précisions. */
+/**
+ * Intervention déclarée dans la fiche par l'API (Arrange, ST-21) : type d'exposition, installation, début et précisions ; le chirurgien
+ * est une valeur du catalogue désigné (ST-37).
+ */
 export function declarerIntervention(api: APIRequestContext, tenant: string, patient: string,
-  intervention: { readonly typeId: string; readonly installationId: string; readonly debut: string; readonly chirurgienCode: string;
-    readonly chirurgienNom: string; readonly typeChirurgie: string }): Promise<string> {
+  intervention: { readonly typeId: string; readonly installationId: string; readonly debut: string; readonly chirurgienId: string;
+    readonly typeChirurgie: string }): Promise<string> {
   return creer(api, tenant, `/api/v1/patients/${patient}/expositions`, intervention);
 }
 

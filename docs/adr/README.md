@@ -49,6 +49,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0042](0042-journalisation-vers-le-siem.md) | Journalisation acheminée vers le SIEM par le collecteur de l'hébergement | Accepté |
 | [0044](0044-deces-recu-de-l-adt-et-priorite-sur-la-saisie.md) | Décès reçu de l'ADT (PID-29, PID-30, PV1-36) : l'ADT fait foi pour la date, la saisie pour la cause, provenance tracée (ST-34) | Accepté |
 | [0045](0045-jeu-de-definitions-de-reference.md) | Jeu de définitions de référence livré par l'éditeur, importé en brouillons | Accepté |
+| [0046](0046-chirurgien-designe-par-le-referentiel.md) | Chirurgien d'une intervention désigné par une valeur du référentiel du tenant (rôle exposition.chirurgien), nom lu à la lecture, jamais conservé ni exporté (ST-37) | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

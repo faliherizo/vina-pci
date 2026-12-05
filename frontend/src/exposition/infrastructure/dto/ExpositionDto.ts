@@ -10,6 +10,8 @@ export interface ParametresExpositionDto {
   readonly catalogues: readonly { readonly id: string; readonly code: string; readonly libelles: Readonly<Record<string, string>> }[];
   readonly types: readonly ValeurDto[];
   readonly denombrements: readonly { readonly typeId: string; readonly mode: "JOURS" | "EVENEMENTS" }[];
+  readonly catalogueChirurgiensId?: string | null;
+  readonly chirurgiens?: readonly ValeurDto[] | null;
 }
 
 export interface ExpositionDto {

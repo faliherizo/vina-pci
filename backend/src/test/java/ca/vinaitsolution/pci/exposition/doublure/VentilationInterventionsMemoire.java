@@ -15,11 +15,9 @@ import ca.vinaitsolution.pci.exposition.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.PatientRef;
 
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -52,8 +50,7 @@ public final class VentilationInterventionsMemoire implements VentilationInterve
                         && exposition.declaration().installation().valeur().equals(periode.installationId()) && dans(exposition, periode))
                 .flatMap(exposition -> ValeurInterventionMappeur.valeur(exposition.precisions(), axe).stream())
                 .collect(Collectors.groupingBy(ValeurInterventionVue::cle));
-        return parCle.values().stream().map(valeurs -> new CompteInterventionsVue(ValeurInterventionMappeur.valeur(valeurs.getFirst().code(),
-                valeurs.stream().map(ValeurInterventionVue::nom).flatMap(Optional::stream).max(Comparator.naturalOrder())), valeurs.size())).toList();
+        return parCle.values().stream().map(valeurs -> new CompteInterventionsVue(valeurs.getFirst(), valeurs.size())).toList();
     }
 
     private static boolean dans(Exposition exposition, PeriodeInterventionsVue periode) {

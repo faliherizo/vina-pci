@@ -96,8 +96,7 @@ public final class ExpositionMemoire implements ExpositionRepository, Parametres
                 new ExpositionVue.Periode(declaration.debut(), exposition.retrait().map(Exposition.Retrait::fin)),
                 new ExpositionVue.Trace(declaration.origine().provenance().name(), declaration.origine().signature().auteur().sujet(),
                         declaration.origine().signature().le()), new ExpositionVue.Precisions(
-                exposition.precisions().chirurgien().map(chirurgien -> chirurgien.code()),
-                exposition.precisions().chirurgien().map(chirurgien -> chirurgien.nom()).filter(nom -> !nom.isEmpty()),
+                exposition.precisions().chirurgien().map(chirurgien -> chirurgien.code()), Optional.empty(),
                 exposition.precisions().typeChirurgie()));
     }
 

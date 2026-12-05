@@ -14,6 +14,7 @@ import ca.vinaitsolution.pci.exposition.application.vue.DenombrementVue;
 import ca.vinaitsolution.pci.exposition.application.vue.DenominateursVue;
 import ca.vinaitsolution.pci.exposition.application.vue.ExpositionVue;
 import ca.vinaitsolution.pci.exposition.application.vue.ParametresExpositionVue;
+import ca.vinaitsolution.pci.referentiel.application.vue.ValeurCatalogueVue;
 
 import java.util.List;
 import java.util.Objects;
@@ -42,10 +43,14 @@ public final class ExpositionMappeur {
     public static ParametresExpositionReponse parametres(ParametresExpositionVue vue) {
         return new ParametresExpositionReponse(vue.catalogueTypesId().orElse(null), vue.catalogues().stream()
                 .map(catalogue -> new CatalogueExpositionReponse(catalogue.id(), catalogue.code(), catalogue.libelles())).toList(),
-                vue.types().stream().map(valeur -> new ValeurExpositionReponse(valeur.id(), valeur.code(), valeur.libelles(),
-                        valeur.estEnVigueur())).toList(),
-                vue.denombrements().stream().map(denombrement -> new DenombrementReponse(denombrement.typeId(), denombrement.mode()))
-                        .toList());
+                valeurs(vue.types()), vue.denombrements().stream()
+                        .map(denombrement -> new DenombrementReponse(denombrement.typeId(), denombrement.mode())).toList(),
+                vue.chirurgiens().catalogueId().orElse(null), valeurs(vue.chirurgiens().valeurs()));
+    }
+
+    private static List<ValeurExpositionReponse> valeurs(List<ValeurCatalogueVue> valeurs) {
+        return valeurs.stream().map(valeur -> new ValeurExpositionReponse(valeur.id(), valeur.code(), valeur.libelles(),
+                valeur.estEnVigueur())).toList();
     }
 
     public static DenominateursReponse denominateurs(DenominateursVue vue) {

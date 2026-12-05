@@ -481,7 +481,7 @@
       "evenement.rapport.periode-invalide": "Enter a period of at most 366 days, start before end.",
       "parcours.patient-introuvable": "Patient not found.",
       "parcours.sejours.age-invalide": "Enter ages from 0 to 150, the minimum no greater than the maximum.",
-      "exposition.precision-invalide": "Enter a code of at most 20 characters and a name of at most 250 characters.",
+      "exposition.precision-invalide": "Enter a surgery type code of at most 20 characters.",
       "analytique.ventilation.denominateur-non-intervention": "Only an indicator based on an exposure type (procedures) can be broken down by surgeon or surgery type.",
       "analytique.ventilation.trop-de-cas": "Too many cases to break down over this period; shorten the period.",
       "mortalite.deces-deja-declare": "This patient already has a declared death; withdraw the erroneous declaration before entering another one.",
@@ -536,7 +536,8 @@
       "analytique.ventilation.tranches-age-non-definies": "First define your organization's age groups (Indicators page, \"Age groups\" button).",
       "analytique.tranches-age.bornes-invalides": "Enter 1 to 12 starting ages, from 0 to 150 years, in increasing order without duplicates.",
       "organisation.unite.clientele-inconnue": "Choose a current clientele from the designated catalogue.",
-      "organisation.unite.introuvable": "This unit does not exist or is no longer accessible."
+      "organisation.unite.introuvable": "This unit does not exist or is no longer accessible.",
+      "exposition.chirurgien-inconnu": "Choose a surgeon in effect in the surgeon catalogue."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1654,12 +1655,16 @@
       "modes": "Counting modes",
       "aucunType": "First designate a catalogue with types in effect.",
       "enregistrer": "Save the catalogue",
-      "enregistrerModes": "Save the modes"
+      "enregistrerModes": "Save the modes",
+      "catalogueChirurgiens": "Surgeon catalogue",
+      "explicationChirurgiens": "The surgeons offered when declaring a procedure are the values in effect in this reference catalogue: the code identifies the surgeon, the French label gives the name.",
+      "modifierChirurgiens": "Change the surgeon catalogue",
+      "enregistrerChirurgiens": "Save the surgeon catalogue"
     },
     "intervention": {
       "titre": "Procedure (optional)",
-      "chirurgienCode": "Surgeon code",
-      "chirurgienNom": "Surgeon name",
+      "chirurgien": "Surgeon",
+      "aucunCatalogue": "No surgeon catalogue is designated: the administrator designates it in the exposure settings.",
       "typeChirurgie": "Surgery type (code)"
     }
   },

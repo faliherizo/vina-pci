@@ -1,22 +1,24 @@
 {
-  "_description": "ST-21 (A.1.7.3, A.4.7, A.1.3 ; ADR 0033) — interventions saisies avec chirurgien et type de chirurgie, taux d'ISO ventilé par chirurgien. Catalogue et types d'exposition de ST-03 bis, programme de ST-02 ; installation fixe ; chirurgiens et patients uniques par tir.",
+  "_description": "ST-21 (A.1.7.3, A.4.7, A.1.3 ; ADR 0033) — intervention saisie avec son type de chirurgie. Le chirurgien (catalogue du tenant) et le taux d'ISO ventilé par chirurgien sont éprouvés par ST-37 (st37-chirurgien, ADR 0046). Catalogue et types d'exposition de ST-03 bis ; installation fixe ; patients uniques par tir.",
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
-  "installation": { "code": "E2E-ISO", "nom": "Hôpital E2E (sites opératoires)" },
+  "installation": {
+    "code": "E2E-ISO",
+    "nom": "Hôpital E2E (sites opératoires)"
+  },
   "patient": {
     "cas": "patient opéré (ST-21)",
     "gabaritNom": "Opere",
     "prenom": "Gisèle",
     "dateNaissance": "1960-01-15",
-    "identifiants": [ { "codeType": "NAM", "libelle": "Numéro d'assurance maladie", "gabaritValeur": "OPER########", "visibles": 3 } ]
-  },
-  "indicateur": { "gabaritCode": "e2e-iso-######", "libelle": "ISO par 100 interventions (E2E)", "multiplicateur": 100 },
-  "chirurgiens": {
-    "frequent": { "gabaritCode": "CF######", "nom": "Dre Roy" },
-    "rare": { "gabaritCode": "CR######", "nom": "Dr Lavoie" }
+    "identifiants": [
+      {
+        "codeType": "NAM",
+        "libelle": "Numéro d'assurance maladie",
+        "gabaritValeur": "OPER########",
+        "visibles": 3
+      }
+    ]
   },
   "typeChirurgie": "HANCHE",
-  "interventions": { "premiere": "2026-10-02T08:00", "seconde": "2026-10-04T08:00", "rare": "2026-10-06T08:00" },
-  "debutCas": "2026-10-16",
-  "periode": { "debut": "2026-10-01", "fin": "2026-10-31" },
-  "attendus": { "tableau": "Taux par Chirurgien", "intervention": "Dre Roy" }
+  "intervention": "2026-10-02T08:00"
 }
