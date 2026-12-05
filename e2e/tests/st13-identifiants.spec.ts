@@ -49,9 +49,11 @@ test.describe("ST-13 — identifiants patient", () => {
     // Arrange
     await configurerType(request, ST13.tenantVoisin, ST13.typeVoisin);
     const voisin = await creerPatient(request, ST13.tenantVoisin, ST13.premierPatient);
+    await page.goto("/patients");
+    await page.getByLabel("Nom de famille (complet)").fill(voisin.nom);
 
     // Act
-    await page.goto(`/patients?nom=${voisin.nom}`);
+    await page.getByRole("button", { name: "Rechercher", exact: true }).click();
 
     // Assert
     await expect(page.getByText("Aucun patient ne correspond à ces critères.")).toBeVisible();
