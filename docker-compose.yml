@@ -89,6 +89,22 @@ services:
     ports:
       - "127.0.0.1:8096:8080"
 
+  # ST-44 : destinataires simulés (SI-SPIN, système d'admission) ; démarrés à la demande. Pour les brancher à l'API :
+  # PCI_SI_SPIN_ADRESSE=http://simulateurs:8080/si-spin PCI_SI_SPIN_JETON=jeton-simulateurs-local docker compose --profile simulateurs up -d
+  simulateurs:
+    profiles: ["simulateurs"]
+    image: pci-simulateurs:local
+    build: ./simulateurs
+    container_name: pci-simulateurs
+    environment:
+      # Jeton de démonstration public (données fictives seulement) ; l'API l'envoie en jeton porteur.
+      SIMULATEURS_JETON: jeton-simulateurs-local
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:8097:8080"
+
   api:
     build:
       context: ./backend
@@ -114,6 +130,11 @@ services:
       PCI_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_1: 172.16.0.0/12
       PCI_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_2: 192.168.0.0/16
       PCI_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_3: 127.0.0.0/8
+      # ST-44 : destinations simulées (vide par défaut : canal non configuré, comme ST-07 a et ST-28).
+      PCI_SI_SPIN_ADRESSE: ${PCI_SI_SPIN_ADRESSE:-}
+      PCI_SI_SPIN_JETON: ${PCI_SI_SPIN_JETON:-}
+      PCI_ADMISSION_ADRESSE: ${PCI_ADMISSION_ADRESSE:-}
+      PCI_ADMISSION_JETON: ${PCI_ADMISSION_JETON:-}
     ports:
       - "8093:8091"
       - "127.0.0.1:25751:2575"
@@ -152,6 +173,8 @@ services:
       PCI_E2E_MLLP: api:2575
       PCI_E2E_ENTRA: http://entra-bac-a-sable:8080
       PCI_E2E_ENTRA_API: http://entra-bac-a-sable:8080
+      # ST-44 : simulateurs pilotés par st44-simulateurs.spec.ts (vide : spécification ignorée).
+      PCI_E2E_SIMULATEURS: ${PCI_E2E_SIMULATEURS:-}
     volumes:
       - ./e2e/rapport:/depot/e2e/rapport
 

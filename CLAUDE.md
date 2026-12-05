@@ -28,6 +28,8 @@ En cas de doute, **l'appel d'offres fait foi sur le besoin** (références `DV-p
 - `frontend/` — React 19, TypeScript strict, Vite, TanStack Query, react-i18next, React Router.
 - `e2e/` — Playwright, projet séparé ; données de test en JSON (`e2e/donnees/*.json`) validées par `e2e/src/donnees.ts`.
 - `docker-compose.yml` — PostgreSQL local ; `docker/postgres/initdb` crée le rôle applicatif soumis à la RLS.
+- `simulateurs/` — simulateurs des systèmes externes (ST-44) : SI-SPIN et système d'admission destinataires (HTTP, accusé `MSA`),
+  systèmes sources émetteurs (MLLP) ; données fictives, profil Docker `simulateurs`, `outils/tests.sh simulateurs:test`.
 - `perf/` — projet JMeter à créer (story PERF-01).
 - `pentest/` — tests de pénétration de la pile locale (chaque route de l'OpenAPI, client, MLLP) ; synthèse dans
   [docs/securite/rapport-tests-penetration.md](docs/securite/rapport-tests-penetration.md).

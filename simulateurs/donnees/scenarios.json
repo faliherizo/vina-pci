@@ -1,0 +1,50 @@
+{
+  "commentaire": "Messages HL7 v2.5 fictifs des systèmes sources (ST-44). Champs entre accolades remplis à l'émission ; aucune donnée réelle.",
+  "messages": {
+    "admission": [
+      "MSH|^~\\&|ECLINIBASE|{etablissement}|PCI|SQO|{moment}||ADT^A01|{controle}|P|2.5",
+      "EVN|A01|{moment}",
+      "PID|1||{dossier}^^^{etablissement}^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|{sexe}",
+      "PV1|1|I|{unite}^^^{etablissement}||||||||||||||||{visite}|||||||||||||||||||||||||{moment}"
+    ],
+    "transfert": [
+      "MSH|^~\\&|ECLINIBASE|{etablissement}|PCI|SQO|{moment}||ADT^A02|{controle}|P|2.5",
+      "EVN|A02|{moment}",
+      "PID|1||{dossier}^^^{etablissement}^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|{sexe}",
+      "PV1|1|I|{uniteDestination}^^^{etablissement}||||||||||||||||{visite}|||||||||||||||||||||||||{moment}"
+    ],
+    "sortie": [
+      "MSH|^~\\&|ECLINIBASE|{etablissement}|PCI|SQO|{moment}||ADT^A03|{controle}|P|2.5",
+      "EVN|A03|{moment}",
+      "PID|1||{dossier}^^^{etablissement}^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|{sexe}",
+      "PV1|1|I|{uniteDestination}^^^{etablissement}||||||||||||||||{visite}|||||||||||||||||||||||||{moment}|{moment}"
+    ],
+    "urgence": [
+      "MSH|^~\\&|MEDURGE|{etablissement}|PCI|SQO|{moment}||ADT^A04|{controle}|P|2.5",
+      "EVN|A04|{moment}",
+      "PID|1||{dossier}^^^{etablissement}^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|{sexe}",
+      "PV1|1|E|{unite}^^^{etablissement}||||||||||||||||{visite}|||||||||||||||||||||||||{moment}"
+    ],
+    "resultat": [
+      "MSH|^~\\&|SIL-P|{etablissement}|PCI|SQO|{moment}||ORU^R01|{controle}|P|2.5",
+      "PID|1||{dossier}^^^{etablissement}^MR||{nom}^{prenom}||{naissance}|{sexe}",
+      "ORC|RE",
+      "OBR|1||{prelevement}^SIL|600-7^Culture sanguine^LN|||{moment}||||||||SANG||||||||||F",
+      "OBX|1|CWE|11475-1^Microorganisme^LN||{organisme}^Organisme^L||||||F"
+    ],
+    "acte": [
+      "MSH|^~\\&|BLOC-OP|{etablissement}|PCI|SQO|{moment}||BAR^P12|{controle}|P|2.5",
+      "EVN|P12|{moment}",
+      "PID|1||{dossier}^^^{etablissement}^MR||{nom}^{prenom}||{naissance}|{sexe}",
+      "PV1|1|I|{unite}^^^{etablissement}||||||||||||||||{visite}|||||||||||||||||||||||||{moment}",
+      "PR1|1|CCI|{acte}^Intervention^CCI||{moment}||||||{chirurgien}"
+    ]
+  },
+  "scenarios": {
+    "eclinibase-admission": { "systeme": "eClinibase (ADT consolidé, B.7.5)", "messages": ["admission"] },
+    "eclinibase-sejour": { "systeme": "eClinibase : admission, transfert, sortie d'un même séjour", "messages": ["admission", "transfert", "sortie"] },
+    "medurge-urgence": { "systeme": "Medurge : inscription à l'urgence (Q-103)", "messages": ["urgence"] },
+    "silp-resultat": { "systeme": "SIL-P : culture positive, après admission du patient", "messages": ["admission", "resultat"] },
+    "bloc-acte": { "systeme": "Dossier opératoire : acte chirurgical BAR^P12 (ST-46), après admission du patient", "messages": ["admission", "acte"] }
+  }
+}
