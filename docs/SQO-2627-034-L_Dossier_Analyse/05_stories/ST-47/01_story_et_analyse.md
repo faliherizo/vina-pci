@@ -125,7 +125,7 @@ Détail : [`docs/api/openapi.json`](../../../api/openapi.json) ; SLO : [`sli-slo
 - **E2E** : `e2e/tests/st47-reprise.spec.ts` et l'entrée de `ecrans.json` (écrits ; exécution en fin de semaine).
 
 ## Statut
-Implantée pour les **portages** sur `feature/st47-reprise-gabarit` (5 décembre 2026), non fusionnée.
+Implantée pour les **portages** (5 décembre 2026), fusionnée dans develop ; E2E `st47-reprise.spec.ts` et `ecrans.spec.ts` verts aux 4 largeurs (104/104).
 
 - **Livré** : gabarit, reprise au gabarit ou décrite, rapprochement par type d'identifiant, traduction des codes par
   correspondance, rapport sans valeur du fichier, idempotence, profondeur de deux ans, écran UI-91, ADR 0050.
