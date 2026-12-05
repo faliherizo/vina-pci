@@ -7,7 +7,7 @@ import { EF003, ST03BIS } from "../src/donnees";
 /** Catalogue des types d'exposition partagé avec ST-03 bis, désigné dans l'interface (idempotent). */
 async function designerCatalogue(page: Page): Promise<void> {
   await page.goto("/administration/expositions");
-  await page.getByRole("button", { name: "Modifier le catalogue" }).click();
+  await page.getByRole("button", { name: "Modifier le catalogue", exact: true }).click();
   await page.getByRole("dialog").getByLabel("Catalogue des types d'exposition").selectOption({ label: libelleValeur(ST03BIS.catalogue) });
   await page.getByRole("dialog").getByRole("button", { name: "Enregistrer le catalogue" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();

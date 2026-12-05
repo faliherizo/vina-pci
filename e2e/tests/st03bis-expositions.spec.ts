@@ -14,7 +14,7 @@ async function preparerCatalogue(request: APIRequestContext): Promise<void> {
 /** Paramétrage dans l'interface (idempotent) : catalogue des types, puis un mode par type. */
 async function parametrer(page: Page): Promise<void> {
   await page.goto("/administration/expositions");
-  await page.getByRole("button", { name: "Modifier le catalogue" }).click();
+  await page.getByRole("button", { name: "Modifier le catalogue", exact: true }).click();
   await page.getByRole("dialog").getByLabel("Catalogue des types d'exposition").selectOption({ label: libelle(ST03BIS.catalogue) });
   await page.getByRole("dialog").getByRole("button", { name: "Enregistrer le catalogue" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
