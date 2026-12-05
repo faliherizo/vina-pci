@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.locataire.application.port.AvisArretLecture;
 import ca.vinaitsolution.pci.locataire.application.vue.ArretEnVigueurVue;
 import ca.vinaitsolution.pci.locataire.application.vue.AvisArretVue;
 import ca.vinaitsolution.pci.locataire.domaine.entite.AvisArret;
+import ca.vinaitsolution.pci.locataire.domaine.exception.AvisArretIntrouvable;
 import ca.vinaitsolution.pci.locataire.domaine.port.AvisArretRepository;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * Contrat des avis d'arrêt (ST-41), exécuté contre la doublure et contre PostgreSQL sous le rôle applicatif (LSP) : console en portée
@@ -55,6 +57,15 @@ public interface AvisArretContrat {
 
         // Assert
         assertThat(avis().charger(publie.id())).get().usingRecursiveComparison().isEqualTo(publie);
+    }
+
+    @Test
+    default void doitRefuserDeMettreAJourUnAvisAbsent() {
+        // Arrange
+        AvisArret jamaisAjoute = ArretFabrique.publie(ArretFabrique.pourTous());
+
+        // Act & Assert
+        assertThatExceptionOfType(AvisArretIntrouvable.class).isThrownBy(() -> avis().mettreAJour(jamaisAjoute));
     }
 
     @Test

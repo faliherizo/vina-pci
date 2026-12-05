@@ -1,0 +1,15 @@
+{
+  "_description": "ST-45 (B.2.5 ; ADR 0049) — clé d'extraction émise dans la page, lue par un client de type Power Query (en-tête Bearer), refusée hors des flux et après révocation. Libellé unique par tir ; programme fictif : le flux est vide mais bien formé.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "cle": {
+    "gabaritLibelle": "Classeur E2E ######",
+    "joursValidite": "7"
+  },
+  "flux": {
+    "chemin": "/api/v1/analytique/flux/cas",
+    "programmeId": "6a1f3e0c-0000-4000-8000-0000000045e2",
+    "debut": "2026-01-01",
+    "fin": "2026-06-30",
+    "routeFermee": "/api/v1/extraction/cles"
+  }
+}

@@ -1,6 +1,8 @@
 package ca.vinaitsolution.pci.integration.doublure;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.exposition.application.port.EnregistrementActes;
+import ca.vinaitsolution.pci.exposition.application.vue.ActesRecusVue;
 import ca.vinaitsolution.pci.laboratoire.application.port.ReceptionResultats;
 import ca.vinaitsolution.pci.laboratoire.application.vue.ResultatRecuVue;
 import ca.vinaitsolution.pci.mortalite.application.port.EnregistrementDeces;
@@ -26,15 +28,18 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
 /** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire, mortalite), observables par les tests. */
 public final class PortsVoisinsFixes implements RepertoireInstallations, RepertoirePatients, EnregistrementParcours,
-        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, FusionsPatients, EnregistrementDeces {
+        TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, FusionsPatients, EnregistrementDeces,
+        EnregistrementActes {
 
     public static final String PATIENT_INSCRIT = UUID.randomUUID().toString();
 
@@ -53,6 +58,9 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private final List<ResultatRecuVue> resultats = new ArrayList<>();
     private final List<DecesSignaleVue> decesSignales = new ArrayList<>();
     private boolean estDecesModifie = true;
+    private final List<ActesRecusVue> actesRecus = new ArrayList<>();
+    private final Set<String> correspondancesActes = new HashSet<>();
+    private final Set<String> actesEnregistres = new HashSet<>();
 
     /** ST-34 : réponse du module mortalite aux signalements suivants (vrai : décès créé ou modifié). */
     public void repondreAuxDeces(boolean estModifie) {
@@ -243,5 +251,23 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
 
     public List<PassageVue> passages() {
         return List.copyOf(passages);
+    }
+
+    /** ST-46 : le module exposition traduit ce code de la source en un type d'exposition, pour ce tenant seulement. */
+    public void correspondanceActe(LocataireId locataire, String systemeSource, String code) {
+        correspondancesActes.add(locataire + "/" + systemeSource + "/" + code);
+    }
+
+    public List<ActesRecusVue> actesRecus() {
+        return List.copyOf(actesRecus);
+    }
+
+    @Override
+    public int enregistrer(LocataireId locataire, ActesRecusVue actes) {
+        actesRecus.add(actes);
+        return (int) actes.actes().stream()
+                .filter(acte -> correspondancesActes.contains(locataire + "/" + actes.systemeSource() + "/" + acte.code()))
+                .filter(acte -> actesEnregistres.add(locataire + "/" + actes.patientId() + "/" + acte.code() + "/" + acte.moment()))
+                .count();
     }
 }

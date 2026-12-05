@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Charg
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementActesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
@@ -57,7 +58,8 @@ class ChargerLotMigrationTest {
                     new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins,
                             new TraitementDecesGestionnaire(voisins, voisins)),
                     new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins),
-                    new TraitementFusionGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins)), new ParTransaction());
+                    new TraitementFusionGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins),
+                    new TraitementActesGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins)), new ParTransaction());
     private final ChargerLotMigrationGestionnaire chargement = new ChargerLotMigrationGestionnaire(memoire, reception, lots,
             new ChargerLotMigrationGestionnaire.Outils(horloge(), UUID::randomUUID));
     private final String lot = String.join("\n", "BHS|^~\\&|CLINIBASE", Hl7Fabrique.adt("A01", "HIST-1").texte(),

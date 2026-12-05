@@ -52,6 +52,6 @@ Ces stories sont des prérequis transverses; les 12 stories métier existantes d
 Stories ST-31 à ST-42 : voir l'[analyse de l'addenda 03](../reponses/06_analyse_addenda_03.md) et leurs fiches (livrées).
 - ST-43 — Questionnaire au client : B.2.5 (ODBC déconseillé, flux d'extraction proposé), SI-SPIN, GIC, Renal insight, Medurge, reprise du système maison — [fiche](ST-43/01_story_et_analyse.md).
 - ST-44 — Simulateurs des systèmes externes (SI-SPIN, systèmes sources HL7) pour démontrer les interfaces sans environnement d'essai (B.7.3, B.7.20).
-- ST-45 — Extraction vers Excel et Power BI par un flux de l'API et une clé personnelle journalisée (B.2.5, ADR 0049).
-- ST-46 — Actes reçus par interface (`PR1`) : interventions (GIC) et séances de dialyse (Renal insight) en expositions (C-52, C-79).
+- ST-45 — Extraction vers Excel et Power BI par un flux de l'API et une clé personnelle journalisée (B.2.5, ADR 0049) — [fiche](ST-45/01_story_et_analyse.md).
+- ST-46 — Actes reçus par interface (`PR1`) : interventions (GIC) et séances de dialyse (Renal insight) en expositions (C-52, C-79, ADR 0051) — [fiche](ST-46/01_story_et_analyse.md).
 - ST-47 — Reprise du système maison par gabarit CSV ou description des colonnes (C-28, Q-85, Q-104) — [fiche](ST-47/01_story_et_analyse.md) (portages implantés le 5 décembre 2026, ADR 0050 ; cas, éclosions et précautions à suivre).

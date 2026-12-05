@@ -12,4 +12,10 @@ public record PatientVue(UUID id, String nom, String prenom, LocalDate dateNaiss
     public PatientVue {
         identifiants = List.copyOf(identifiants);
     }
+
+    /** Le nom, la date de naissance et les identifiants ne paraissent dans aucune trace (ADR 0040, normes §3.4). */
+    @Override
+    public String toString() {
+        return "PatientVue[id=" + id + ", nom=***]";
+    }
 }

@@ -1,0 +1,19 @@
+{
+  "locataire": {
+    "gabaritCode": "e2e-jeu-######",
+    "nom": "Organisation E2E (jeu de référence)",
+    "languesActives": ["fr-CA"],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@jeu-e2e"
+  },
+  "role": {
+    "gabaritCode": "e2e-surveillance-######",
+    "nom": "Surveillance (E2E)",
+    "permissions": ["surveillance.lire", "surveillance.administrer", "referentiel.lire", "referentiel.administrer", "laboratoire.lire",
+      "laboratoire.administrer"]
+  },
+  "utilisateur": { "sujet": "developpeur-local", "nomAffiche": "Développeuse locale" },
+  "programmes": { "code": "programmes", "libelle": "Programmes", "valeur": { "code": "BMR", "libelle": "BMR" } },
+  "organismes": { "code": "organismes", "libelle": "Micro-organismes", "valeur": { "code": "ERV", "libelle": "ERV" } },
+  "specimens": { "code": "specimens", "libelle": "Spécimens" }
+}

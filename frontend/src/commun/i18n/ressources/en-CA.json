@@ -78,7 +78,8 @@
     "rapportMortalite": "Mortality report",
     "alertesComplication": "Complication alerts",
     "arrets": "Planned outages",
-    "avis": "Notices"
+    "avis": "Notices",
+    "extraction": "Extraction keys (Excel, Power BI)"
   },
   "commun": {
     "chargement": "Loading…",
@@ -551,7 +552,12 @@
       "integration.reprise.systeme-source-invalide": "Enter the source system (at most 30 characters).",
       "integration.reprise.introuvable": "This takeover does not exist.",
       "alerte.reprise.agent-sans-correspondance": "Organism code without mapping for this source system.",
-      "alerte.reprise.motif-sans-correspondance": "Lift reason code without mapping for this source system."
+      "alerte.reprise.motif-sans-correspondance": "Lift reason code without mapping for this source system.",
+      "extraction.cle-introuvable": "Extraction key not found.",
+      "extraction.cle-deja-revoquee": "This extraction key is already revoked.",
+      "extraction.plafond-cles": "You already hold 10 active keys: revoke one before creating another.",
+      "extraction.libelle-invalide": "Name the key (1 to 80 characters) so you can recognize it in your list.",
+      "extraction.duree-invalide": "Choose a validity period of 1 to 90 days."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3334,6 +3340,22 @@
         "You only receive notices for views your permissions give you access to.",
         "The read state is yours alone: your colleagues keep their own."
       ]
+    },
+    "extraction": {
+      "titre": "Extraction keys (Excel, Power BI)",
+      "objet": "Read surveillance data in Excel (Power Query) or Power BI without direct database access: a personal key opens de-identified, read-only feeds.",
+      "etapes": [
+        "Issue a key: name it after the workbook or report that will use it and choose its validity (30 days by default, 90 at most).",
+        "Copy the key and the Power Query query shown: the key is shown only once.",
+        "In Excel: Data, Get Data, Blank Query, Advanced Editor; paste the query and replace the program and the period.",
+        "Revoke a key you no longer need or that may have been disclosed."
+      ],
+      "notions": [
+        "The key acts on your behalf, with at most analytics read access, within your facility scope.",
+        "Feeds contain no name, health insurance number or record number: each patient carries a pseudonym specific to each extraction.",
+        "Every feed read is logged; the key's last use is shown in the list.",
+        "A key allows nothing but reading feeds: no record consultation, no change."
+      ]
     }
   },
   "mortalite": {
@@ -3439,6 +3461,52 @@
       "MESSAGE_EN_EXCEPTION": "Interface message in exception",
       "EVENEMENT_SECURITE": "Security event to handle",
       "COMPLICATION": "Complication entered"
+    }
+  },
+  "extraction": {
+    "titre": "Extraction keys (Excel, Power BI)",
+    "explication": "A personal key lets Excel (Power Query) or Power BI read the solution's de-identified feeds, read-only and on your behalf. It replaces an ODBC link to the database, which would bypass encryption and logging.",
+    "emettre": "Issue a key",
+    "aucune": "You have not issued any key.",
+    "jamais": "Never",
+    "revoquer": "Revoke: {{libelle}}",
+    "etat": {
+      "ACTIVE": "Active",
+      "EXPIREE": "Expired",
+      "REVOQUEE": "Revoked"
+    },
+    "tableau": {
+      "titre": "My extraction keys",
+      "libelle": "Label",
+      "etat": "Status",
+      "emiseLe": "Issued on",
+      "expireLe": "Expires on",
+      "derniereUtilisation": "Last used",
+      "actions": "Actions"
+    },
+    "champ": {
+      "libelle": "Key label",
+      "joursValidite": "Validity (days)",
+      "joursValiditeAide": "From 1 to 90 days; 30 if you leave this field empty."
+    },
+    "emission": {
+      "titre": "Issue an extraction key",
+      "explication": "Name the key after the workbook or report that will use it, so you can recognize it if you need to revoke it.",
+      "emettre": "Issue the key"
+    },
+    "emise": {
+      "avertissement": "Copy this key now: it will never be shown again. It expires on {{echeance}}.",
+      "cle": "Extraction key",
+      "consignes": "Using the key in Excel",
+      "etape1": "In Excel, choose Data, Get Data, From Other Sources, Blank Query.",
+      "etape2": "Open the Advanced Editor and paste the query below.",
+      "etape3": "Replace the program and the period, then choose Close & Load. If asked, choose anonymous access: the key is already in the query.",
+      "requete": "Power Query query (cases feed, de-identified)"
+    },
+    "revocation": {
+      "titre": "Revoke the extraction key",
+      "explication": "The key \"{{libelle}}\" will stop opening the feeds at the next refresh of the workbook or report. It will stay in your list, revoked.",
+      "confirmer": "Confirm revocation"
     }
   }
 }

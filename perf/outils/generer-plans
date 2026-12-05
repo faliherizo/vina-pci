@@ -932,7 +932,40 @@ ST19 = plan("ST-19 — rapport des événements (A.4.12) : formulaire, champ de 
                    "&installationId=${__P(installation)}&debut=2026-10-01&fin=2026-10-31", "200")),
 ])
 
+EXTRACTION = "/api/v1/extraction/cles"
+
+
+def cle_extraction():
+    """En-tête d'Excel ou de Power BI : la clé d'extraction du tir (ST-45, ADR 0049) prime sur le jeton du plan."""
+    return ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Clé d\'extraction" enabled="true">'
+            '<collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+            f'{chaine("Header.name", "Authorization")}{chaine("Header.value", "Bearer ${__P(cleSt45)}")}'
+            '</elementProp></collectionProp></HeaderManager><hashTree/>')
+
+
+ST45 = plan("ST-45 — extraction vers Excel et Power BI (B.2.5, ADR 0049) : flux des cas lu par clé personnelle (vérification de la clé "
+            "à chaque requête), et gestion des clés par les personnes", [
+    preparation("Programme du tir (catalogue désigné) et clé d'extraction du tir",
+                catalogue_du_tir("catalogueProgrammesSt45", "programmes-st45", "SARM", "programmeSt45")
+                + requete("POST /api/v1/surveillance/parametres", SURVEILLANCE + "/parametres", "204",
+                          '{"catalogueProgrammesId": "${catalogueProgrammesSt45}"}')
+                + requete("POST /api/v1/extraction/cles", EXTRACTION, "201", '{"libelle": "Tir ${__P(tir)}", "joursValidite": 1}',
+                          extraire("cleSt45", "$.cle"))
+                + echantillon_script("Partage de la clé et du programme du tir",
+                                     "props.put('cleSt45', vars.get('cleSt45')); props.put('programmeSt45', vars.get('programmeSt45'))")),
+    groupe("Excel et Power BI (actualisation du flux des cas)", "${__P(fils,10)}", "${__P(duree,120)}",
+           cle_extraction()
+           + requete("GET /api/v1/analytique/flux/cas", "/api/v1/analytique/flux/cas?programmeId=${__P(programmeSt45)}"
+                     "&debut=2026-01-01&fin=2026-06-30", "200")),
+    groupe("Personnes qui émettent, listent puis révoquent une clé", "${__P(analystes,2)}", "${__P(duree,120)}",
+           requete("POST /api/v1/extraction/cles", EXTRACTION, "201", '{"libelle": "Classeur ${__threadNum}", "joursValidite": 1}',
+                   extraire("cleEmise", "$.id"))
+           + requete("GET /api/v1/extraction/cles", EXTRACTION + "?page=1&taille=20", "200")
+           + requete("POST /api/v1/extraction/cles/{cle}/revocation", EXTRACTION + "/${cleEmise}/revocation", "204")),
+])
+
 if __name__ == "__main__":
+    (PLANS / "st45.jmx").write_text(ST45, encoding="utf-8")
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
     (PLANS / "mt10c.jmx").write_text(MT10C, encoding="utf-8")
     (PLANS / "mt10b.jmx").write_text(MT10B, encoding="utf-8")

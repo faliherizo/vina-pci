@@ -3,9 +3,11 @@ package ca.vinaitsolution.pci.commun.infrastructure.config;
 import ca.vinaitsolution.pci.commun.application.port.FournisseursIdentite;
 import ca.vinaitsolution.pci.commun.application.port.RattachementIdentite;
 import ca.vinaitsolution.pci.commun.application.port.RegistreLocataires;
+import ca.vinaitsolution.pci.commun.application.port.VerificationCleExtraction;
 import ca.vinaitsolution.pci.commun.infrastructure.jeton.RevendicationsJeton;
 import ca.vinaitsolution.pci.commun.infrastructure.proprietes.ProprietesFournisseurOidc;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.AccesReseauFournisseur;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurCleExtraction;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurControle;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurFournisseurs;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurLocataireActif;
@@ -42,12 +44,14 @@ public class ConfigurationJetonDeveloppement {
     static final String AUDIENCE = "pci-api";
 
     /** Ce dont dépend le rattachement d'un jeton à un tenant. */
-    record Tenants(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, RegistreLocataires registre) {
+    record Tenants(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, RegistreLocataires registre,
+                   VerificationCleExtraction cles) {
     }
 
     @Bean
-    Tenants tenants(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, RegistreLocataires registre) {
-        return new Tenants(fournisseurs, rattachement, registre);
+    Tenants tenants(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, RegistreLocataires registre,
+                    VerificationCleExtraction cles) {
+        return new Tenants(fournisseurs, rattachement, registre, cles);
     }
 
     @Bean
@@ -59,7 +63,7 @@ public class ConfigurationJetonDeveloppement {
                 ? new DecodeurParEmetteur(royaume.ensembleEmetteurs(), royaume(royaume), demonstration) : demonstration;
         JwtDecoder complet = new DecodeurFournisseurs(tenants.fournisseurs(), tenants.rattachement(),
                 new AccesReseauFournisseur(reseauInterne), defaut);
-        return new DecodeurControle(new DecodeurLocataireActif(complet, tenants.registre()));
+        return new DecodeurControle(new DecodeurLocataireActif(new DecodeurCleExtraction(complet, tenants.cles()), tenants.registre()));
     }
 
     private static JwtDecoder demonstration(String secret) {

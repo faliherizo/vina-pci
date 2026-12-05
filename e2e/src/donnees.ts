@@ -42,6 +42,7 @@ import ef014 from "../donnees/ef014-droits.json" with { type: "json" };
 import ef020 from "../donnees/ef020-recherche.json" with { type: "json" };
 import ef027 from "../donnees/ef027-sensibilite.json" with { type: "json" };
 import mt10a from "../donnees/mt10a-modules.json" with { type: "json" };
+import st31 from "../donnees/st31-jeu-reference.json" with { type: "json" };
 import mt10b from "../donnees/mt10b-offres.json" with { type: "json" };
 import mt12a from "../donnees/mt12a-fournisseur.json" with { type: "json" };
 import mt10c from "../donnees/mt10c-facturation.json" with { type: "json" };
@@ -66,6 +67,7 @@ import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
 import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
 import st47 from "../donnees/st47-reprise.json" with { type: "json" };
+import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
 import ef004 from "../donnees/ef004-parcours-refus.json" with { type: "json" };
@@ -744,6 +746,7 @@ valeursAuGabarit(st38b.visite.gabaritNumero);
 exiger(Object.values(st38b.moments).every((moment) => /^\d{12}$/.test(moment)), "ST-38 b : moments au format HL7 AAAAMMJJHHMM");
 exiger(st38b.moments.admissionAbsorbe < st38b.moments.fusion && st38b.moments.admissionSurvivant < st38b.moments.fusion,
   "ST-38 b : la fusion suit les deux admissions");
+exiger(st38b.defusion.motif.trim().length > 0, "ST-38 : motif de défusion non vide");
 exiger(st38b.messages.fusion.evenement === "A40" && st38b.messages.fusion.segments.some((segment) => segment.startsWith("MRG|{dossierAbsorbe}")),
   "ST-38 b : fusion A40, dossier absorbé en MRG-1");
 
@@ -876,3 +879,23 @@ export const EF008 = { ...ef008, organisations: organisations(ef008), refus: ref
 
 /** EF-007, EF-012, EF-016 — structure, connecteurs et catalogues : refus et isolement. */
 export const EF012R = { ...ef012r, organisations: organisations(ef012r), refus: refusValides(ef012r.refus, "EF-012") };
+
+valeursAuGabarit(st45.cle.gabaritLibelle);
+exiger(Number(st45.cle.joursValidite) >= 1 && Number(st45.cle.joursValidite) <= 90, "ST-45 : durée de 1 à 90 jours");
+exiger(st45.flux.chemin.startsWith("/api/v1/analytique/flux/"), "ST-45 : le flux lu par la clé est un flux d'extraction");
+exiger(!st45.flux.routeFermee.startsWith("/api/v1/analytique/flux/"), "ST-45 : la route fermée n'est pas un flux");
+exiger(st45.flux.debut < st45.flux.fin, "ST-45 : la période du flux est ordonnée");
+
+/** ST-45 (B.2.5, ADR 0049) : clé d'extraction, flux des cas lu en en-tête Bearer, route fermée à la clé. */
+export const ST45 = { ...st45, tenant: texte(st45.tenant, "tenant") };
+
+valeursAuGabarit(st31.locataire.gabaritCode);
+valeursAuGabarit(st31.role.gabaritCode);
+exiger(["surveillance.administrer", "referentiel.administrer", "laboratoire.administrer"].every((permission) =>
+  st31.role.permissions.includes(permission)), "ST-31 : le rôle prépare les catalogues et importe le jeu de référence");
+
+/**
+ * ST-31 — tenant inscrit pour le test : aucune définition importée ; programmes et organismes désignés avec la seule valeur qui rend
+ * complète la définition de référence la plus simple (colonisation ERV, programme BMR).
+ */
+export const ST31 = st31;
