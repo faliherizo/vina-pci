@@ -55,7 +55,7 @@ public class ReprendrePortageGestionnaire {
         Optional<Optional<UUID>> motif = repris.levee()
                 .map(levee -> traduire(locataire, designation.motifsFin(), repris.source().systeme(), levee.motif()));
         exigerValide(repris, agent, motif);
-        PatientRef patient = new PatientRef(UUID.fromString(repris.patient()));
+        PatientRef patient = new PatientRef(repris.patient());
         ValeurRef agentRepris = new ValeurRef(agent.orElseThrow());
         if (estDejaPresent(locataire, patient, agentRepris, repris)) {
             return IssueReprisePortageVue.DOUBLON;

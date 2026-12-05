@@ -42,3 +42,17 @@ par rejeu de messages ADT dans la réception (ADR 0023, ST-29), ce qui n'a pas d
   `ArchitectureTest`.
 - (−) Le pilote qui détient `integration.migrer` crée des portages sans détenir `alerte.gerer` : c'est l'acte de reprise, signé de
   son sujet et conservé dans le rapport.
+- (−) Traitement **synchrone** : un fichier de 5 000 lignes s'exécute dans la requête. Le délai du mandataire inverse doit le
+  couvrir. Le volume réel reste à confirmer (Q-104) ; au-delà, un traitement différé ferait l'objet d'un nouvel ADR.
+- (+) Volume borné **avant l'analyse** : 2 000 000 de caractères au plus (`integration.reprise.trop-volumineux`). Chaque champ
+  est aussi borné (identifiant 64, agent 100, dates 30, motif 100 ; `integration.reprise.valeur-trop-longue`). Une valeur
+  démesurée est donc rejetée à sa ligne, sans atteindre la base.
+- (+) Chaque portage est confié à `alerte` dans sa **propre transaction** (`REQUIRES_NEW`). Une ligne refusée par un invariant
+  d'alerte ne fait pas échouer la reprise entière ; elle est rapportée à son numéro de ligne.
+- Revue d'architecture du 5 décembre 2026 : non conforme, corrigée le jour même (tests découpés, bornes, plan JMeter, SLO L2,
+  région défilable, taux selon la langue). **Restent ouverts**, sans danger pour la livraison :
+  - les responsabilités des mappeurs de la description ;
+  - le couplage entre les deux gestionnaires de reprise ;
+  - la liste des systèmes source, qui reste en saisie libre ;
+  - le libellé du type d'identifiant, affiché par son code (même modèle que le connecteur) ;
+  - le contexte Liquibase `volume` pour les nouvelles tables.

@@ -93,6 +93,30 @@ class ReprisePortagesDomaineTest {
         assertThat(lue).isEqualTo(new LignePortageRepris.Refusee(2, motif));
     }
 
+    /** Bornes des champs (API4) : 64 pour un identifiant, 100 pour un code de la source, 30 pour une date. */
+    @ParameterizedTest
+    @CsvSource({"65, 4, 10, 4", "64, 101, 10, 4", "64, 4, 31, 4", "64, 4, 10, 101"})
+    void doitRefuserUneValeurPlusLongueQueSonChamp(int identifiant, int agent, int debut, int motif) {
+        // Arrange
+        String donnees = String.join(",", "I".repeat(identifiant), "A".repeat(agent), "2025-03-14" + "x".repeat(debut - 10),
+                "2025-06-30", "M".repeat(motif));
+
+        // Act
+        LignePortageRepris lue = ligne(donnees);
+
+        // Assert
+        assertThat(lue).isEqualTo(new LignePortageRepris.Refusee(2, "integration.reprise.valeur-trop-longue"));
+    }
+
+    @Test
+    void doitAccepterDesValeursALeurLongueurMaximale() {
+        // Act
+        LignePortageRepris lue = ligne(String.join(",", "I".repeat(64), "A".repeat(100), "2025-03-14", "2025-06-30", "M".repeat(100)));
+
+        // Assert
+        assertThat(lue).isInstanceOf(LignePortageRepris.Lue.class);
+    }
+
     @Test
     void doitTenirHorsProfondeurUnPortageLeveDepuisPlusDeDeuxAns() {
         // Act
@@ -132,6 +156,18 @@ class ReprisePortagesDomaineTest {
     void doitRefuserUnFichierTropVolumineux() {
         // Arrange
         String trop = ENTETE + "\n" + "D-1,SARM,2025-03-14,,\n".repeat(LecturePortagesRepris.MAXIMUM + 1);
+
+        // Act
+        List<ErreurChamp> refus = erreurs(() -> LecturePortagesRepris.lire(trop, GABARIT, AUJOURDHUI));
+
+        // Assert
+        assertThat(refus).containsExactly(new ErreurChamp("contenu", "integration.reprise.trop-volumineux"));
+    }
+
+    @Test
+    void doitRefuserUnFichierTropGrosAvantDeLAnalyser() {
+        // Arrange
+        String trop = ENTETE + "\n" + "x".repeat(LecturePortagesRepris.CARACTERES_MAXIMUM);
 
         // Act
         List<ErreurChamp> refus = erreurs(() -> LecturePortagesRepris.lire(trop, GABARIT, AUJOURDHUI));

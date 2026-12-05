@@ -6,7 +6,10 @@ import ca.vinaitsolution.pci.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
@@ -19,6 +22,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -26,7 +30,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * ST-47 de bout en bout sur PostgreSQL : gabarit (CA-1), reprise des portages au gabarit puis alerte au transfert (CA-2, CA-4), fichier
- * décrit (CA-3), rapport des lignes rejetées sans valeur du fichier (CA-5), relance sans doublon (CA-6), isolation et permission (CA-8).
+ * décrit (CA-3), rapport des lignes rejetées sans valeur du fichier (CA-5), relance sans doublon (CA-6), isolation et permission (CA-8) ;
+ * un comportement par test.
  */
 class RepriseControllerTest extends IntegrationPostgres {
 
@@ -34,6 +39,8 @@ class RepriseControllerTest extends IntegrationPostgres {
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final String REPRISES = "/api/v1/integration/reprises";
     private static final String ENTETE = "identifiant,agent,debut,fin,motif_fin\r\n";
+    private static final String FICHIER_FAUTIF = ENTETE
+            + "H-999-SECRET,SARM,2025-03-14,,\r\nH-123,INCONNU,2025-03-14,,\r\nH-123,SARM,,,\r\nH-123,SARM,2025-03-14,,\r\n";
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "integration.lire", "integration.administrer", "integration.migrer",
             "referentiel.lire", "referentiel.administrer", "organisation.lire", "organisation.administrer", "patient.lire",
@@ -74,7 +81,7 @@ class RepriseControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitReprendreLesPortagesDuGabaritPuisAlerterAuTransfert() throws Exception {
+    void doitReprendreLesPortagesDuGabarit() throws Exception {
         // Act
         ResultActions reponse = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,\r\nH-123,SARM,2024-01-01,2025-06-30,NEG\r\n",
                 "typeIdentifiant", "DOSSIER", "systemeSource", "SPI"));
@@ -83,16 +90,35 @@ class RepriseControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isCreated()).andExpect(jsonPath("$.nature").value("PORTAGE")).andExpect(jsonPath("$.lues").value(2))
                 .andExpect(jsonPath("$.reprises").value(2)).andExpect(jsonPath("$.rejetees").value(0));
         lire(administrateur, "/api/v1/patients/" + patient + "/portages").andExpect(jsonPath("$.total").value(2));
-        recevoir(Hl7Fabrique.adt("A02", "ADT-2").unite("MED").texte("202611031000")).andExpect(jsonPath("$.statut").value("TRAITE"));
+    }
+
+    /** CA-4 : un portage actif repris déclenche l'alerte au transfert suivant (ST-28). */
+    @Test
+    void doitAlerterAuTransfertDUnPorteurRepris() throws Exception {
+        // Arrange
+        reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,\r\n", "typeIdentifiant", "DOSSIER", "systemeSource", "SPI"));
+
+        // Act
+        ResultActions transfert = recevoir(Hl7Fabrique.adt("A02", "ADT-2").unite("MED").texte("202611031000"));
+
+        // Assert
+        transfert.andExpect(jsonPath("$.statut").value("TRAITE"));
         lire(administrateur, "/api/v1/alertes").andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test
+    void doitCompterLesLignesRejeteesEtLeurTaux() throws Exception {
+        // Act
+        ResultActions reponse = reprendre(Map.of("contenu", FICHIER_FAUTIF, "typeIdentifiant", "DOSSIER", "systemeSource", "SPI"));
+
+        // Assert
+        reponse.andExpect(status().isCreated()).andExpect(jsonPath("$.rejetees").value(3)).andExpect(jsonPath("$.tauxRejet").value(75.0));
     }
 
     @Test
     void doitRapporterLesLignesRejeteesSansValeurDuFichier() throws Exception {
         // Arrange
-        String fichier = ENTETE + "H-999-SECRET,SARM,2025-03-14,,\r\nH-123,INCONNU,2025-03-14,,\r\nH-123,SARM,,,\r\nH-123,SARM,2025-03-14,,\r\n";
-        String rapport = reprendre(Map.of("contenu", fichier, "typeIdentifiant", "DOSSIER", "systemeSource", "SPI"))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.rejetees").value(3)).andExpect(jsonPath("$.tauxRejet").value(75.0))
+        String rapport = reprendre(Map.of("contenu", FICHIER_FAUTIF, "typeIdentifiant", "DOSSIER", "systemeSource", "SPI"))
                 .andReturn().getResponse().getContentAsString();
 
         // Act
@@ -111,7 +137,7 @@ class RepriseControllerTest extends IntegrationPostgres {
         // Arrange
         Map<String, Object> demande = Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,\r\n", "typeIdentifiant", "DOSSIER",
                 "systemeSource", "SPI");
-        reprendre(demande).andExpect(status().isCreated());
+        reprendre(demande);
 
         // Act
         ResultActions relance = reprendre(demande);
@@ -138,7 +164,7 @@ class RepriseControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserUnTypeInconnuOuUnFichierVide() throws Exception {
+    void doitRefuserUnTypeDIdentifiantInconnu() throws Exception {
         // Act
         ResultActions inconnu = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,", "typeIdentifiant", "NAS",
                 "systemeSource", "SPI"));
@@ -146,29 +172,55 @@ class RepriseControllerTest extends IntegrationPostgres {
         // Assert
         inconnu.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("typeIdentifiant"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("integration.reprise.type-identifiant-inconnu"));
-        reprendre(Map.of("typeIdentifiant", "DOSSIER", "systemeSource", "SPI")).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[0].code").value("integration.reprise.vide"));
     }
 
     @Test
-    void doitIsolerLesReprisesEtExigerLaPermissionDeMigrer() throws Exception {
+    void doitRefuserUnFichierVide() throws Exception {
+        // Act
+        ResultActions vide = reprendre(Map.of("typeIdentifiant", "DOSSIER", "systemeSource", "SPI"));
+
+        // Assert
+        vide.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("integration.reprise.vide"));
+    }
+
+    @Test
+    void doitNeListerAucuneRepriseDUnAutreTenant() throws Exception {
         // Arrange
-        String rapport = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,\r\n", "typeIdentifiant", "DOSSIER",
-                "systemeSource", "SPI")).andReturn().getResponse().getContentAsString();
-        String autreTenant = Jetons.porteur(UUID.randomUUID(), "integration.migrer");
+        reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,\r\n", "typeIdentifiant", "DOSSIER", "systemeSource", "SPI"));
 
         // Act
-        ResultActions reponse = lire(autreTenant, REPRISES);
+        ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), "integration.migrer"), REPRISES);
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
-        lire(autreTenant, REPRISES + "/" + JsonPath.read(rapport, "$.id") + "/rejets").andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("integration.reprise.introuvable"));
-        String sansMigrer = Jetons.porteur(locataire, "integration.lire");
-        lire(sansMigrer, REPRISES).andExpect(status().isForbidden());
-        lire(sansMigrer, REPRISES + "/gabarit").andExpect(status().isForbidden());
-        mvc.perform(post(REPRISES + "/portages").header(HttpHeaders.AUTHORIZATION, sansMigrer).contentType(MediaType.APPLICATION_JSON)
-                .content("{}")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitTaireLesRejetsDUneRepriseDUnAutreTenant() throws Exception {
+        // Arrange
+        String rapport = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,\r\n", "typeIdentifiant", "DOSSIER",
+                "systemeSource", "SPI")).andReturn().getResponse().getContentAsString();
+
+        // Act
+        ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), "integration.migrer"),
+                REPRISES + "/" + JsonPath.read(rapport, "$.id") + "/rejets");
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("integration.reprise.introuvable"));
+    }
+
+    /** CA-8 : chaque route de la reprise exige {@code integration.migrer}. */
+    @ParameterizedTest
+    @CsvSource({"GET, /api/v1/integration/reprises", "GET, /api/v1/integration/reprises/gabarit",
+        "POST, /api/v1/integration/reprises/portages"})
+    void doitExigerLaPermissionDeMigrer(String methode, String chemin) throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(request(HttpMethod.valueOf(methode), chemin)
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "integration.lire"))
+                .contentType(MediaType.APPLICATION_JSON).content("{}"));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
     }
 
     private ResultActions reprendre(Map<String, Object> demande) throws Exception {

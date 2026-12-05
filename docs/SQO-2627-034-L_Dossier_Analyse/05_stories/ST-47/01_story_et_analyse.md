@@ -105,7 +105,7 @@ Détail : [`docs/api/openapi.json`](../../../api/openapi.json) ; SLO : [`sli-slo
 | API1 Autorisation au niveau objet | Applicable | Rapports et lignes lus sous la RLS du tenant ; rapport d'un autre tenant → 404 ; patient rapproché dans le tenant seulement | `RepriseControllerTest#doitIsolerLesReprisesEtExigerLaPermissionDeMigrer`, `RepriseContrat` (PostgreSQL) |
 | API2 Authentification | Applicable | Jeton de session ; tenant inscrit et actif (socle) | socle (`ConfigurationJeton*Test`) |
 | API3 Propriétés | Applicable | DTO explicites ; rapport sans aucune valeur du fichier (numéro de ligne et code seulement) | `RepriseControllerTest#doitRapporterLesLignesRejeteesSansValeurDuFichier` |
-| API4 Ressources | Applicable | 5 000 lignes au plus par fichier ; listes paginées (taille bornée par `Pagination`) | `ReprisePortagesDomaineTest`, `RepriseControllerTest` |
+| API4 Ressources | Applicable | 5 000 lignes et 2 000 000 de caractères au plus par fichier, longueur bornée par champ ; listes paginées (taille bornée par `Pagination`) | `ReprisePortagesDomaineTest`, `RepriseControllerTest` |
 | API5 Autorisation par fonction | Applicable | 4 routes sous `integration.migrer` (pilote) ; `denyAll` par défaut ; la reprise crée des portages au nom du pilote, signés de son sujet | `RepriseControllerTest#doitIsolerLesReprisesEtExigerLaPermissionDeMigrer`, `pentest/donnees/matrice-acces.json` |
 | API6 Flux sensibles | Applicable | Une reprise est un acte du pilote, borné en volume ; rapport conservé et signé | `RepriseContrat` |
 | API8 Configuration | Applicable | Erreurs RFC 9457 sans détail ; aucune trace de pile | socle (`TraitementErreursController`) |
@@ -134,5 +134,16 @@ Implantée pour les **portages** sur `feature/st47-reprise-gabarit` (5 décembre
   reçoit une contrainte élargie par un nouveau changeset.
 - **Hypothèses en attente du client** : Q-104 (volumes, colonnes réelles du système maison), Q-105 (profondeur), ordre de chargement
   (portages d'abord, ST-28).
-- **Non exécutés** : E2E `st47-reprise.spec.ts` et `ecrans.spec.ts` (écrits ; nuit ou fin de semaine), tests de pénétration,
-  PIT, Stryker, JMeter, `mvn verify` complet.
+- **Revue d'architecture** (5 décembre 2026) : non conforme, corrigée le jour même.
+  - Bornes : 2 000 000 de caractères avant l'analyse ; longueur maximale par champ, refusée à la ligne
+    (`integration.reprise.valeur-trop-longue`).
+  - Transactions : chaque portage est confié à `alerte` dans sa propre transaction (`REQUIRES_NEW`).
+  - Typage : patient en `UUID` dans la vue publiée.
+  - Tests : `RepriseControllerTest` découpé en un comportement par test.
+  - Client : historique dans une région défilable au clavier ; taux selon la langue.
+  - Mesure : plan JMeter `perf/plans/st47.jmx` ; lectures en SLO L2.
+  - Les points mineurs restés ouverts sont listés dans l'ADR 0050.
+- **Exécutés** :
+  - tests unitaires, d'application, de contrat et `RepriseControllerTest` sur PostgreSQL : verts ;
+  - Vitest `src/integration` : 58/58, ESLint et tsc à 0.
+- **Non exécutés** (nuit ou fin de semaine) : tests de pénétration, PIT, Stryker, tir JMeter, suite E2E complète.

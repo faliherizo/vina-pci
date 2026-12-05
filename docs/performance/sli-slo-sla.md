@@ -257,8 +257,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/arrets-planifies` | L1 | 150 ms | à mesurer (ST-41 : lu par chaque écran d'une session de tenant, fin de semaine) |
 | `GET /api/v1/integration/lots` | L1 | 150 ms | à mesurer (ST-10, fin de semaine) |
 | `POST /api/v1/integration/connecteurs/{code}/lots` | Traitement | 5 000 messages en 10 min | à mesurer avec les volumes de Q-05 (ST-10, ADR 0023) |
-| `GET /api/v1/integration/reprises` · `GET /api/v1/integration/reprises/{reprise}/rejets` | L1 | 150 ms | à mesurer (ST-47, fin de semaine) |
-| `GET /api/v1/integration/reprises/gabarit` | L1 | 150 ms | à mesurer (ST-47 : fichier constant, aucune lecture en base) |
+| `GET /api/v1/integration/reprises` · `GET /api/v1/integration/reprises/{reprise}/rejets` | L2 | 300 ms | à mesurer (ST-47, plan `perf/plans/st47.jmx`, fin de semaine) — listes paginées |
+| `GET /api/v1/integration/reprises/gabarit` | L1 | 150 ms | à mesurer (ST-47, `st47.jmx` : fichier constant, aucune lecture en base) |
 | `POST /api/v1/integration/reprises/portages` | Traitement | 5 000 lignes en 10 min | à mesurer avec les volumes de Q-104 (ST-47, ADR 0050 : un rapprochement et une écriture par ligne) |
 | `GET /api/v1/developpement/profils` | L1 | 150 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |
 | `POST /api/v1/developpement/sessions` | E1 | 500 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |

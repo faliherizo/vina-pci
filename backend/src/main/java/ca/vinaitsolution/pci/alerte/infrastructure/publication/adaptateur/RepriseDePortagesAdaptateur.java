@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.alerte.application.vue.IssueReprisePortageVue;
 import ca.vinaitsolution.pci.alerte.application.vue.PortageReprisVue;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -22,8 +23,9 @@ public class RepriseDePortagesAdaptateur implements RepriseDePortages {
         this.reprise = reprise;
     }
 
+    /** Transaction propre à chaque portage (R-7), même si l'appelant en a ouvert une : un refus n'annule pas les portages repris. */
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public IssueReprisePortageVue reprendre(LocataireId locataire, PortageReprisVue portage) {
         return reprise.traiter(new ReprendrePortageCommande(locataire, portage));
     }

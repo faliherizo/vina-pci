@@ -149,6 +149,20 @@ describe("PageReprise", () => {
     expect(await screen.findAllByRole("alert")).toHaveLength(2);
   });
 
+  it("écrit le taux de rejet de l'historique selon la langue, dans une région défilable", async () => {
+    // Arrange
+    const doublure = integration();
+    doublure.reprises = [{ id: "r-taux", nature: "PORTAGE", chargeLe: "2026-12-05T14:00:00Z", lues: 8, reprises: 7, horsProfondeur: 0,
+      doublons: 0, rejetees: 1, tauxRejet: 12.5 }];
+
+    // Act
+    rendreRoute(CHEMIN, { integration: doublure });
+
+    // Assert
+    const region = await screen.findByRole("region", { name: "Tableau des reprises (défilable)" }, { timeout: 5000 });
+    expect(within(region).getByText(/^12,5\s%$/)).toBeInTheDocument();
+  });
+
   it("annonce un refus de lecture des lignes rejetées d'un rapport", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

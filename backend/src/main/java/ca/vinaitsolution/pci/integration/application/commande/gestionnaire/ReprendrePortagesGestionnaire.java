@@ -28,6 +28,7 @@ import ca.vinaitsolution.pci.referentiel.application.vue.TypeIdentifiantVue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Reprend les portages d'un fichier du système maison (ST-47, ADR 0050) : type d'identifiant actif et système source exigés, fichier
@@ -99,7 +100,7 @@ public class ReprendrePortagesGestionnaire {
         if (patients.size() > 1) {
             return IssueLigneReprise.rejetee(lue.numero(), PATIENT_AMBIGU);
         }
-        PortageReprisVue portage = new PortageReprisVue(patients.getFirst(), new PortageReprisVue.Source(
+        PortageReprisVue portage = new PortageReprisVue(UUID.fromString(patients.getFirst()), new PortageReprisVue.Source(
                 commande.saisie().systemeSource().strip(), lue.agent()), lue.debut(),
                 lue.levee().map(levee -> new PortageReprisVue.Levee(levee.fin(), levee.motif())), commande.auteur());
         try {

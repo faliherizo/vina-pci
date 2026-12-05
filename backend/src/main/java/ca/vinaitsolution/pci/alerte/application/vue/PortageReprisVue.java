@@ -5,12 +5,13 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
- * Portage lu dans le fichier d'un système source (ST-47) : patient déjà rapproché (UUID textuel), codes de l'agent et du motif de fin
+ * Portage lu dans le fichier d'un système source (ST-47) : patient déjà rapproché, codes de l'agent et du motif de fin
  * tels que le système source les écrit, traduits par les correspondances du référentiel (MT-04), et auteur de la reprise.
  */
-public record PortageReprisVue(String patient, Source source, LocalDate debut, Optional<Levee> levee, Acteur auteur) {
+public record PortageReprisVue(UUID patient, Source source, LocalDate debut, Optional<Levee> levee, Acteur auteur) {
 
     public PortageReprisVue {
         Objects.requireNonNull(patient, "patient");

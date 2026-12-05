@@ -108,7 +108,7 @@ class ReprendrePortagesTest {
         assertThat(vue.nature()).isEqualTo("PORTAGE");
         assertThat(vue.chargeLe()).isEqualTo(MAINTENANT);
         assertThat(confies).hasSize(2).allSatisfy(portage -> {
-            assertThat(portage.patient()).isEqualTo(PATIENT);
+            assertThat(portage.patient()).isEqualTo(UUID.fromString(PATIENT));
             assertThat(portage.source().systeme()).isEqualTo("SPI");
             assertThat(portage.auteur()).isEqualTo(PILOTE);
         });

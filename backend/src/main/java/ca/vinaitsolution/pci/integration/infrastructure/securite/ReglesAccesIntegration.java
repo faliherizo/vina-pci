@@ -18,6 +18,10 @@ public class ReglesAccesIntegration implements ReglesAcces {
     public static final String LIRE = "integration.lire";
     public static final String ADMINISTRER = "integration.administrer";
     public static final String RECEVOIR = "integration.recevoir";
+    /**
+     * Charger un lot de migration (ST-27) et reprendre le système maison (ST-47, ADR 0050) : crée des portages, données cliniques qui
+     * déclenchent l'alerte à l'admission, sans {@code alerte.gerer}. Le tenant ne la confie qu'au pilote de la reprise.
+     */
     public static final String MIGRER = "integration.migrer";
     static final String CHEMIN = "/api/v1/integration";
 

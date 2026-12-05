@@ -10,7 +10,8 @@ function ColonnesReprise({ erreur }: { readonly erreur: unknown }) {
   const { t } = useTranslation();
   const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp("description.colonnes") : undefined;
   return (
-    <fieldset className="champ-formulaire" aria-describedby="aide-colonnes-reprise erreur-colonnes-reprise">
+    <fieldset className="champ-formulaire"
+      aria-describedby={code === undefined ? "aide-colonnes-reprise" : "aide-colonnes-reprise erreur-colonnes-reprise"}>
       <legend>{t("integration.reprise.colonnes")}</legend>
       <p id="aide-colonnes-reprise">{t("integration.reprise.aideColonnes")}</p>
       {code !== undefined && <p id="erreur-colonnes-reprise" className="erreur-champ">{t(`commun.erreur.${code}`)}</p>}

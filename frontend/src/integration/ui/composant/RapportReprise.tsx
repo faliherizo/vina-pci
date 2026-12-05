@@ -4,6 +4,7 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useRejetsReprise } from "../../application/cas-utilisation/useLecturesIntegration";
 import type { LigneRejetee, Reprise } from "../../domaine/modele/Integration";
+import { useFormatTaux } from "./useFormatTaux";
 
 /** Lignes rejetées : numéro dans le fichier et motif traduit, jamais une valeur du fichier (CA-5). */
 function TableauRejets({ lignes }: { readonly lignes: readonly LigneRejetee[] }) {
@@ -32,6 +33,7 @@ function TableauRejets({ lignes }: { readonly lignes: readonly LigneRejetee[] })
 /** Rapport d'une reprise (ST-47, CA-5, UI-91) : volumes, taux de rejet et lignes rejetées paginées. */
 export function RapportReprise({ reprise }: { readonly reprise: Reprise }) {
   const { t, i18n } = useTranslation();
+  const formatTaux = useFormatTaux();
   const [page, setPage] = useState(1);
   const rejets = useRejetsReprise(reprise, page);
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(reprise.chargeLe));
@@ -44,7 +46,7 @@ export function RapportReprise({ reprise }: { readonly reprise: Reprise }) {
         <div><dt>{t("integration.reprise.horsProfondeur")}</dt><dd>{reprise.horsProfondeur}</dd></div>
         <div><dt>{t("integration.reprise.doublons")}</dt><dd>{reprise.doublons}</dd></div>
         <div><dt>{t("integration.reprise.rejetees")}</dt><dd>{reprise.rejetees}</dd></div>
-        <div><dt>{t("integration.reprise.tauxRejet")}</dt><dd>{`${String(reprise.tauxRejet)} %`}</dd></div>
+        <div><dt>{t("integration.reprise.tauxRejet")}</dt><dd>{formatTaux(reprise.tauxRejet)}</dd></div>
       </dl>
       {rejets.isError && <AlerteErreur erreur={rejets.error} />}
       {rejets.data !== undefined && (

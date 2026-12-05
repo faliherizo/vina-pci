@@ -60,37 +60,57 @@ async function reprendre(page: Page, fichier: ReturnType<typeof fichierAuGabarit
   await expect(page.getByRole("dialog")).toBeHidden();
 }
 
+/** Catalogues, désignation et patient admis ; page de la reprise ouverte et conforme ; rend le fichier au gabarit de ce patient. */
+async function preparer(page: Page, request: APIRequestContext): Promise<ReturnType<typeof fichierAuGabarit>> {
+  await cataloguesFixes(request);
+  await designer(page);
+  const fichier = fichierAuGabarit(await patientAdmis(request));
+  await page.goto("/administration/reprise");
+  await verifierConformite(page);
+  return fichier;
+}
+
+const rapportDeReprise = (page: Page) => page.getByRole("region", { name: /Rapport de la reprise du/ });
+
 test.describe("ST-47 — reprise du système maison « Service de protection des infections »", () => {
-  test("les portages au gabarit sont repris, la ligne fautive est rapportée sans sa valeur, la relance ne crée aucun doublon (CA-2, CA-5, CA-6)",
-    async ({ page, request }) => {
-      // Parcours long (préparation, désignation, deux reprises, contrôles axe-core) : délai triplé.
-      test.slow();
+  test("les portages au gabarit sont repris et la ligne fautive est rapportée sans sa valeur (CA-2, CA-5)", async ({ page, request }) => {
+    // Parcours long (préparation, désignation, reprise, contrôles axe-core) : délai triplé.
+    test.slow();
 
-      // Arrange
-      await cataloguesFixes(request);
-      await designer(page);
-      const dossier = await patientAdmis(request);
-      const fichier = fichierAuGabarit(dossier);
-      await page.goto("/administration/reprise");
-      await verifierConformite(page);
-      await reprendre(page, fichier);
-      const rapport = page.getByRole("region", { name: /Rapport de la reprise du/ });
-      await expect(volume(rapport, "Lignes lues")).toHaveText(ST47.attendus.premiere.lues);
-      await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.premiere.reprises);
-      await expect(volume(rapport, "Hors profondeur")).toHaveText(ST47.attendus.premiere.horsProfondeur);
-      await expect(volume(rapport, "Rejetées")).toHaveText(ST47.attendus.premiere.rejetees);
-      const rejets = rapport.getByRole("table", { name: "Lignes rejetées" });
-      await expect(rejets.getByRole("cell", { name: ST47.attendus.motifPatientIntrouvable })).toBeVisible();
-      await expect(rejets).not.toContainText(ST47.dossierInconnu);
-      await verifierConformite(page);
+    // Arrange
+    const fichier = await preparer(page, request);
 
-      // Act
-      await reprendre(page, fichier);
+    // Act
+    await reprendre(page, fichier);
 
-      // Assert
-      await expect(volume(rapport, "Doublons")).toHaveText(ST47.attendus.relance.doublons);
-      await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.relance.reprises);
-      await expect(page.getByRole("table", { name: "Reprises effectuées" })).toBeVisible();
-      await verifierConformite(page);
-    });
+    // Assert
+    const rapport = rapportDeReprise(page);
+    await expect(volume(rapport, "Lignes lues")).toHaveText(ST47.attendus.premiere.lues);
+    await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.premiere.reprises);
+    await expect(volume(rapport, "Hors profondeur")).toHaveText(ST47.attendus.premiere.horsProfondeur);
+    await expect(volume(rapport, "Rejetées")).toHaveText(ST47.attendus.premiere.rejetees);
+    const rejets = rapport.getByRole("table", { name: "Lignes rejetées" });
+    await expect(rejets.getByRole("cell", { name: ST47.attendus.motifPatientIntrouvable })).toBeVisible();
+    await expect(rejets).not.toContainText(ST47.dossierInconnu);
+    await verifierConformite(page);
+  });
+
+  test("la relance du même fichier ne crée aucun doublon et s'ajoute à l'historique (CA-6)", async ({ page, request }) => {
+    // Parcours long (préparation, désignation, deux reprises, contrôles axe-core) : délai triplé.
+    test.slow();
+
+    // Arrange
+    const fichier = await preparer(page, request);
+    await reprendre(page, fichier);
+
+    // Act
+    await reprendre(page, fichier);
+
+    // Assert
+    const rapport = rapportDeReprise(page);
+    await expect(volume(rapport, "Doublons")).toHaveText(ST47.attendus.relance.doublons);
+    await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.relance.reprises);
+    await expect(page.getByRole("table", { name: "Reprises effectuées" })).toBeVisible();
+    await verifierConformite(page);
+  });
 });

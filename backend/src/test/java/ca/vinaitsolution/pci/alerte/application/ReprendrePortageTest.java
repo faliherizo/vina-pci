@@ -50,7 +50,7 @@ class ReprendrePortageTest {
     private final UUID sarm = UUID.randomUUID();
     private final UUID erv = UUID.randomUUID();
     private final UUID negativation = UUID.randomUUID();
-    private final String patient = UUID.randomUUID().toString();
+    private final UUID patient = UUID.randomUUID();
 
     @BeforeEach
     void configurer() {
