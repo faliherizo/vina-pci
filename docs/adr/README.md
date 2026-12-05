@@ -51,6 +51,8 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0045](0045-jeu-de-definitions-de-reference.md) | Jeu de définitions de référence livré par l'éditeur, importé en brouillons | Accepté |
 | [0046](0046-chirurgien-designe-par-le-referentiel.md) | Chirurgien d'une intervention désigné par une valeur du référentiel du tenant (rôle exposition.chirurgien), nom lu à la lecture, jamais conservé ni exporté (ST-37) | Accepté |
 | [0047](0047-vue-consolidee-par-port-d-equivalences.md) | Vue consolidée d'un dossier survivant par un port publié d'équivalences de dossiers (patient), lu par chaque module ; dossier d'origine porté par chaque élément (ST-38 b) | Accepté |
+| 0048 | Numéro réservé : les normes Vina d'origine citent « ADR 0048 » pour la journalisation (voir la note ci-dessous) | — |
+| [0049](0049-extraction-excel-par-api-plutot-qu-odbc.md) | B.2.5 : extraction vers Excel et Power BI par un flux de l'API et une clé personnelle journalisée, plutôt que par un lien ODBC sur la base (ST-43, ST-45) | Accepté (sous réserve de Q-95) |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

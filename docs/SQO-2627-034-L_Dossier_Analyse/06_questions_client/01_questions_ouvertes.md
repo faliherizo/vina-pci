@@ -180,3 +180,21 @@ aussi les questions déjà posées dont la réponse changerait une fonctionnalit
 | Q-93 | Pouvez-vous transmettre le **cadre normatif GIU** (annexe à la Circulaire 2024-026), accessible seulement sur l'intranet du RTSS ? | X-5.3 | Conformité de l'identification du patient non démontrable | Moyenne |
 | Q-94 | SQ-EXI02 § 6.1 prévoit une sauvegarde **archivée 5 ans**, alors que CT-10.15.05 exige la **destruction** des données en fin de contrat : l'**effacement cryptographique** (destruction de la clé du tenant) est-il accepté comme destruction des sauvegardes archivées ? | X-6.1, CT-10.15.05, Q-48 | Destruction non démontrable | Haute |
 
+## 13. Accès aux données et dépendances externes (5 décembre 2026)
+
+Détail, motifs et hypothèses : [questionnaire](04_questionnaire_dependances_externes.md) (ST-43).
+
+| ID | Question | Origine | Impact si sans réponse | Priorité |
+|---|---|---|---|---|
+| Q-95 ★ | B.2.5 satisfaite par un **flux d'extraction** lisible par Excel (Power Query) et Power BI, avec clé personnelle journalisée, plutôt que par ODBC direct (B.10.10, B.9.1, B.10.11) ? | B.2.5, D-2, ADR 0049 | B.2.5 notée non conforme | Haute |
+| Q-96 | Si un accès de type ODBC reste attendu : agrégats, données dé-identifiées ou nominatives ; outils, rôles, fréquence ? | B.2.5 | Entrepôt dé-identifié mal dimensionné | Moyenne |
+| Q-97 | Power Query « À partir du Web » autorisé depuis les postes ; passerelle Power BI ? | B.2.5, Q-20 | Extraction bloquée par le réseau | Moyenne |
+| Q-98 ★ | Mise en relation avec le répondant technique **SI-SPIN** de l'INSPQ : avant l'adjudication ou au démarrage ? | B.7.3, C-43 | Format SI-SPIN inconnu en phase 1 | Haute |
+| Q-99 ★ | Démonstration de B.7.3 contre un **simulateur**, puis validation dans l'environnement d'essai de l'INSPQ ? | B.7.3, B.7.20 | Démonstration de B.7.3 contestée | Haute |
+| Q-100 | Un autre format ou transport imposé par l'INSPQ relève-t-il d'un addenda (B.7.27) ? | B.7.27, C-43 | Coût non prévu | Moyenne |
+| Q-101 | **GIC** : messages et champs disponibles pour une intervention (`PR1`, `BAR^P12`, `SIU`) ? | C-52, C-79, B.7.13 | Dénominateur des interventions saisi à la main | Moyenne |
+| Q-102 | **Renal insight** : séances transmissibles une par une, identifiant du patient ? | C-52, C-79 | Dénominateur de dialyse saisi à la main | Moyenne |
+| Q-103 | **Medurge** : visites à l'urgence dans le flux ADT consolidé ou par un flux propre ? | C-52, Q-87 | Interface en double | Basse |
+| Q-104 ★ | Reprise du système maison par **gabarit CSV** ou **description des colonnes**, avec rapport des rejets et reprise relançable ? | C-28, Q-85, B.7.18 | Reprise non chiffrable | Haute |
+| Q-105 | Profondeur de la reprise et condition d'acceptation de la phase 1 ? | C-28, C-30, B.7.11 | Phase 1 non acceptée | Moyenne |
+| Q-106 | Environnements d'essai et messages d'exemple anonymisés pour chaque interface dès la phase 1 ? | B.7.20 | Essais seulement contre nos simulateurs | Moyenne |

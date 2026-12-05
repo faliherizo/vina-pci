@@ -7,7 +7,7 @@
 | # | Décision | Qui décide | Échéance | Recommandation |
 |---|---|---|---|---|
 | [D-1](#d-1--lancer-les-tirs-lourds) | Lancer les tirs lourds (E2E complets, mutation, ZAP, Trivy, JMeter) | Responsable du projet | Avant le gel de l'offre (18 décembre) | Les lancer cette nuit, un à la fois |
-| [D-2](#d-2--b25-lien-odbc) | B.2.5 : offrir ou non un lien ODBC direct sur la base | Responsable du projet, avec la sécurité | Avant la rédaction de la réponse B.2.5 | Option A : exports, API et Power Query ; ODBC en option chiffrée |
+| [D-2](#d-2--b25-lien-odbc) | B.2.5 : offrir ou non un lien ODBC direct sur la base | Responsable du projet, avec la sécurité | **Décidée le 5 décembre 2026** | Pas d'ODBC direct : flux d'extraction de l'API et clé personnelle journalisée ([ADR 0049](adr/0049-extraction-excel-par-api-plutot-qu-odbc.md), ST-45) ; entrepôt dé-identifié en option ; Q-95 posée |
 | [D-3](#d-3--questions-au-client) | Hypothèses livrées à faire confirmer (après l'addenda 03 : Q-81, Q-84, Q-85 à Q-87, Q-88 à Q-94) | Santé Québec Outaouais | 14 décembre 2026 | Envoyer les [questions sans réponse](SQO-2627-034-L_Dossier_Analyse/06_questions_client/03_questions_sans_reponse.md) et Q-88 à Q-94 |
 | [D-4](#d-4--sgbd--postgresql-ou-sql-server) | SGBD : l'addenda 03 (réponse 54) « préconise » SQL Server 2022+ ou Oracle 19c+ | Responsable du projet | **Décidée le 4 décembre 2026** | PostgreSQL au dépôt, persistance portable, migration si le contrat est gagné ([ADR 0039](adr/0039-persistance-portable-entre-sgbd.md), ST-42) |
 | [D-5](#d-5--nom-du-patient-illisible-par-les-administrateurs) | B.10.10 : le nom du patient doit être illisible par les administrateurs (addenda 03, réponse 63) | Responsable du projet, avec la sécurité | **Décidée le 4 décembre 2026** | Option B retenue : nom chiffré, recherche sur nom complet et date de naissance (ST-39) |
@@ -119,6 +119,10 @@ choisirait lui-même son tenant romprait l'isolation.
 | Réversibilité (×1) | 3 | 1 | 1 | 3 |
 | **Total** | **24** | 18 | 18 | 18 |
 
+> **Décision (5 décembre 2026)** : pas de lien ODBC sur la base de production. Flux d'extraction de l'API lisible par Excel et Power BI,
+> clé d'extraction personnelle journalisée, données dé-identifiées par défaut ([ADR 0049](adr/0049-extraction-excel-par-api-plutot-qu-odbc.md),
+> ST-45) ; entrepôt dé-identifié répliqué (option C) proposé en option chiffrée ; Q-95 et Q-96 posées au client.
+
 **Recommandation : A pour l'offre, B en option chiffrée.** L'exigence est souhaitable ; A répond à l'intention (extraire dans
 Excel sans programmer) sans affaiblir la protection des renseignements de santé, ce que l'évaluation de la sécurité valorise aussi.
 B se propose comme option à réaliser après adjudication, si l'organisme tient à l'ODBC : elle exige une décision d'architecture
@@ -149,6 +153,7 @@ réponse utilisable.
 | **Q-85** Système maison en CSV (B-28) | — | Aucune : colonnes inconnues | Une story de reprise des données PCI |
 | **Q-87** Flux d'admission consolidé (B-22) | ST-30 | Établissement lu en `PV1-3.4`, rapproché du code de l'installation | Le champ lu, configurable par connecteur |
 | **Nouvelle : B.2.5** | — | Accès par Power Query et exports (D-2, option A) | Un ODBC direct attendu et valorisé : option B de D-2 |
+| **Q-95 à Q-106** ([questionnaire](SQO-2627-034-L_Dossier_Analyse/06_questions_client/04_questionnaire_dependances_externes.md)) | ST-43 à ST-47 | ODBC remplacé par un flux d'extraction ; SI-SPIN, GIC, Renal insight démontrés contre des simulateurs ; reprise par gabarit CSV | Voir chaque question : l'hypothèse retenue y est écrite |
 
 **Comment décider de l'envoi.** Regrouper ces questions dans un seul envoi au client, chacune avec l'hypothèse retenue
 (« sans réponse, nous retenons… ») : une question fermée obtient une réponse plus vite qu'une question ouverte, et l'hypothèse

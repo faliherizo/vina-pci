@@ -33,7 +33,7 @@
 | B.2.2 | Comparer des courbes de tendances (souhaitable) | Deux courbes de programmes sur une même période. | BDD `02-indicateurs` « Comparaison de courbes » | ✅ |
 | B.2.3 | Gabarits de rapports prêts à l'emploi | Indicateurs d'exemple du tenant de démonstration ; rapports par indicateur. | BDD `02-indicateurs` « Indicateur personnalisé » | ✅ |
 | B.2.4 | Export en fichiers utilisables et modifiables | Exports XLSX, DOCX, PPTX, CSV, PDF/UA. | BDD `02-indicateurs` « Exports par format » | ✅ |
-| B.2.5 | Lien ODBC (souhaitable) | Accès en lecture via exports et API. | 📄 | ◐ |
+| B.2.5 | Lien ODBC (souhaitable) | Pas d'ODBC direct (B.10.10, B.9.1) : flux d'extraction pour Excel et Power BI, clé personnelle journalisée ([ADR 0049](../../../adr/0049-extraction-excel-par-api-plutot-qu-odbc.md), ST-45) ; Q-95. | 📄 | ◐ Q-95 |
 | B.2.6 | Autonomie de manipulation, archivage, forage (souhaitable) | Exports personnels ; ventilation (forage) par axe, puis par axe et par période (ST-27). | BDD `02-indicateurs` ; E2E `st27-ventilation-par-periode` | ✅ forage axe × période (hypothèse Q-84) |
 
 ## B.3 et B.4 — Formation et documentation
@@ -65,7 +65,7 @@
 |---|---|---|---|---|
 | B.7.1 | HL7 v2.3 et plus ; MLLP sur TCP/IP privilégié | ADT^A01 v2.5 reçu par HTTPS · séjour créé ; même message par MLLP · accusé AA. | BDD `06-interoperabilite` « Réception ADT » ; INT `ReceptionMllpIntegrationTest` ; E2E `st15-mllp` | ✅ |
 | B.7.2 | Interface directe source ↔ ESV2 ↔ solution | Écouteurs MLLP déclarés par l'exploitant. | INT ; 📄 ADR 0030 | ◐ Q-51 |
-| B.7.3 | Interface SI-SPIN (transfert automatisé) | Transmission préparée à la décision du cas. | BDD `06-interoperabilite` « Transmission SI-SPIN » | ◐ Q-07 |
+| B.7.3 | Interface SI-SPIN (transfert automatisé) | Transmission préparée à la décision du cas. | BDD `06-interoperabilite` « Transmission SI-SPIN » | ◐ Q-98, Q-99 (simulateur ST-44) |
 | B.7.4 | Intégration en temps réel | Message reçu · appliqué dans la même requête (accusé synchrone). | BDD `06-interoperabilite` « Réception ADT » | ✅ |
 | B.7.5 | Interface eClinibase (index patient, ADT) | Connecteur Clinibase · ADT reçu. | BDD `06-interoperabilite` ; E2E `ef012-sources` | ◐ flux eClinibase Q-04 |
 | B.7.6 | Synchronisation des tables de pilotage | Correspondances de codes source ↔ catalogue du tenant. | BDD `08-configuration-multitenant` « Correspondances » ; E2E `mt04-catalogues` | ✅ |
