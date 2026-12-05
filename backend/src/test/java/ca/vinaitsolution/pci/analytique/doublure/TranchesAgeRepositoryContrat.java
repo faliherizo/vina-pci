@@ -39,6 +39,19 @@ public interface TranchesAgeRepositoryContrat {
     }
 
     @Test
+    default void doitDecalerLesBornesSansHeurterLUnicite() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        tranches().enregistrer(locataire, new TranchesAge(List.of(0, 18, 65)));
+
+        // Act
+        tranches().enregistrer(locataire, new TranchesAge(List.of(18, 65)));
+
+        // Assert
+        assertThat(tranches().charger(locataire)).contains(new TranchesAge(List.of(18, 65)));
+    }
+
+    @Test
     default void doitIsolerLesBornesDuTenant() {
         // Arrange
         tranches().enregistrer(new LocataireId(UUID.randomUUID()), new TranchesAge(List.of(0, 18)));
