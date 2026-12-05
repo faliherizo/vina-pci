@@ -1,6 +1,7 @@
 # ADR 0050 — Reprise du système maison par gabarit CSV ou description des colonnes, dans le module `integration`, par des ports publiés des modules propriétaires
 
-- **Statut :** Accepté (5 décembre 2026), sous réserve des réponses à Q-104 et Q-105 · **Story :** [ST-47](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-47/01_story_et_analyse.md)
+- **Statut :** Accepté (5 décembre 2026), sous réserve des réponses à Q-104 et Q-105 · **Stories :** [ST-47](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-47/01_story_et_analyse.md) (portages),
+  [ST-48](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-48/01_story_et_analyse.md) (précautions)
 - **S'appuie sur :** [ADR 0002](0002-ddd-clean-architecture-paquets.md) (paquets), [ADR 0005](0005-configuration-dynamique-par-catalogues.md)
   (aucune référence figée), [ADR 0009](0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md) (JPA),
   [ADR 0023](0023-lots-de-migration-hl7.md) (lots de migration), [ADR 0039](0039-persistance-portable-entre-sgbd.md)
@@ -56,3 +57,22 @@ par rejeu de messages ADT dans la réception (ADR 0023, ST-29), ce qui n'a pas d
   - la liste des systèmes source, qui reste en saisie libre ;
   - le libellé du type d'identifiant, affiché par son code (même modèle que le connecteur) ;
   - le contexte Liquibase `volume` pour les nouvelles tables.
+
+## Complément ST-48 — précautions additionnelles (5 décembre 2026)
+La deuxième nature applique la « suite » prévue ci-dessus, sans nouveau module, sans nouvelle table ni nouvelle permission.
+- **Lecture commune** : `LectureReprise` lit toute nature décrite par une `DescriptionReprise<C>` générique, dont les colonnes
+  sont une énumération de `ChampRepris` (requis, longueur maximale). Bornes, profondeur, levée incomplète et fin antérieure sont
+  communes ; `LecturePortagesRepris` et `LecturePrecautionsReprises` ne gardent que la conversion propre à leur nature.
+- **Cadre commun des gestionnaires** : `CadreRepriseGestionnaire` porte la provenance exigée, le rapprochement du patient, le
+  rattrapage d'un refus métier en ligne rejetée et la conclusion du rapport. Il répond au point ouvert « couplage entre les deux
+  gestionnaires de reprise ».
+- **Gabarit des précautions** : `identifiant,installation,type,motif,debut,fin,motif_levee`, dates `yyyy-MM-dd HH:mm` (une date
+  sans heure vaut minuit) ; `NatureReprise.PRECAUTION` et le changeset `integration:reprise-002` élargissent la contrainte de nature.
+- **Port publié** `precaution.application.port.RepriseDePrecautions`, adaptateur `REQUIRES_NEW` par ligne. `precaution` traduit le
+  type, le motif et le motif de levée par les correspondances MT-04 et applique l'invariant de période de `Precaution`.
+- **Installation par son code** (`RepertoireInstallations.installationDeCode`) : une précaution **en cours** exige une installation
+  active ; une précaution **levée** peut viser une installation fermée depuis (l'historique reste fidèle).
+- **Doublon** : même patient, même type, même début, qu'elle ait été reprise ou saisie.
+- **Dates futures refusées** (début ou fin postérieurs au jour de l'horloge) : le système maison ne peut pas connaître l'avenir.
+- (−) Comme pour les portages, le pilote crée des précautions sans détenir `precaution.gerer`, et la reprise ne filtre pas par la
+  portée d'installation de l'utilisateur : la reprise est un acte de mise en service, signé et conservé dans le rapport.

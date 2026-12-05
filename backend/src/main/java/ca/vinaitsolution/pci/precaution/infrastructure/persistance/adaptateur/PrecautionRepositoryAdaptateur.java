@@ -4,7 +4,9 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.precaution.domaine.entite.Precaution;
 import ca.vinaitsolution.pci.precaution.domaine.port.PrecautionRepository;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PrecautionId;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.precaution.infrastructure.persistance.depot.PrecautionDepot;
 import ca.vinaitsolution.pci.precaution.infrastructure.persistance.jpa.PrecautionJpa;
 import ca.vinaitsolution.pci.precaution.infrastructure.persistance.mappeur.PrecautionPersistanceMappeur;
@@ -12,6 +14,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 /** Spring Data JPA / Hibernate (ADR 0009) dans la portée du tenant. */
@@ -47,5 +50,12 @@ public class PrecautionRepositoryAdaptateur implements PrecautionRepository {
     public Optional<Precaution> charger(LocataireId locataire, PrecautionId id) {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndId(locataire.valeur(), id.valeur()).map(PrecautionPersistanceMappeur::precaution);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existe(LocataireId locataire, PatientRef patient, ValeurRef type, LocalDateTime debut) {
+        portee.appliquer(locataire);
+        return depot.existsByLocataireIdAndPatientIdAndTypeIdAndDebut(locataire.valeur(), patient.valeur(), type.valeur(), debut);
     }
 }

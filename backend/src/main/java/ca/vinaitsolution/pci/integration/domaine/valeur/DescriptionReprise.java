@@ -8,28 +8,40 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Description d'un fichier de reprise des portages (ST-47, ADR 0050) : séparateur, colonne de chaque donnée et format des dates. Le
- * gabarit publié avec la solution en est une instance ; le pilote peut décrire son propre fichier, sans programmation (ADR 0005).
+ * Description d'un fichier de reprise d'une nature (ST-47, ST-48, ADR 0050) : données de la nature, séparateur, colonne de chaque
+ * donnée et format des dates. Le gabarit publié de chaque nature en est une instance ; le pilote peut décrire son propre fichier,
+ * sans programmation (ADR 0005).
+ *
+ * @param <C> données de la nature reprise
  */
-public record DescriptionReprise(char separateur, Map<ChampPortageRepris, String> colonnes, String formatDate) {
+public record DescriptionReprise<C extends Enum<C> & ChampRepris>(Class<C> champs, char separateur, Map<C, String> colonnes,
+                                                                 String formatDate) {
 
     /** Gabarit publié des portages : virgule, colonnes nommées en minuscules, dates ISO. */
-    public static final DescriptionReprise GABARIT_PORTAGES = new DescriptionReprise(',', Map.of(ChampPortageRepris.IDENTIFIANT,
-            "identifiant", ChampPortageRepris.AGENT, "agent", ChampPortageRepris.DEBUT, "debut", ChampPortageRepris.FIN, "fin",
-            ChampPortageRepris.MOTIF_FIN, "motif_fin"), "yyyy-MM-dd");
+    public static final DescriptionReprise<ChampPortageRepris> GABARIT_PORTAGES = new DescriptionReprise<>(ChampPortageRepris.class, ',',
+            Map.of(ChampPortageRepris.IDENTIFIANT, "identifiant", ChampPortageRepris.AGENT, "agent", ChampPortageRepris.DEBUT, "debut",
+                    ChampPortageRepris.FIN, "fin", ChampPortageRepris.MOTIF_FIN, "motif_fin"), "yyyy-MM-dd");
+    /** Gabarit publié des précautions (ST-48) : virgule, colonnes nommées en minuscules, dates ISO avec l'heure et la minute. */
+    public static final DescriptionReprise<ChampPrecautionReprise> GABARIT_PRECAUTIONS = new DescriptionReprise<>(
+            ChampPrecautionReprise.class, ',', Map.of(ChampPrecautionReprise.IDENTIFIANT, "identifiant",
+            ChampPrecautionReprise.INSTALLATION, "installation", ChampPrecautionReprise.TYPE, "type", ChampPrecautionReprise.MOTIF,
+            "motif", ChampPrecautionReprise.DEBUT, "debut", ChampPrecautionReprise.FIN, "fin", ChampPrecautionReprise.MOTIF_LEVEE,
+            "motif_levee"), "yyyy-MM-dd HH:mm");
     static final String COLONNE_REQUISE = "integration.reprise.colonne-requise";
 
     public DescriptionReprise {
-        Map<ChampPortageRepris, String> designees = Map.copyOf(colonnes);
+        Objects.requireNonNull(champs, "champs");
+        Map<C, String> designees = Map.copyOf(colonnes);
         colonnes = designees;
         List<ErreurChamp> erreurs = new ArrayList<>();
         if (!DescriptionCsv.SEPARATEURS.contains(separateur)) {
             erreurs.add(new ErreurChamp("description.separateur", DescriptionCsv.SEPARATEUR_INVALIDE));
         }
-        if (Arrays.stream(ChampPortageRepris.values()).anyMatch(champ -> champ.estRequis() && nom(designees, champ).isEmpty())) {
+        if (Arrays.stream(champs.getEnumConstants()).anyMatch(champ -> champ.estRequis() && nom(designees, champ).isEmpty())) {
             erreurs.add(new ErreurChamp("description.colonnes", COLONNE_REQUISE));
         }
         if (!estUnFormat(formatDate)) {
@@ -40,8 +52,18 @@ public record DescriptionReprise(char separateur, Map<ChampPortageRepris, String
         }
     }
 
+    /** Même nature, autre séparateur, autres colonnes, autre format : la description saisie par le pilote. */
+    public DescriptionReprise<C> decrite(char autreSeparateur, Map<C, String> autresColonnes, String autreFormat) {
+        return new DescriptionReprise<>(champs, autreSeparateur, autresColonnes, autreFormat);
+    }
+
+    /** Données de la nature, dans l'ordre du gabarit. */
+    public List<C> donnees() {
+        return List.of(champs.getEnumConstants());
+    }
+
     /** Colonne qui porte cette donnée, si le pilote l'a désignée. */
-    public Optional<String> colonne(ChampPortageRepris champ) {
+    public Optional<String> colonne(C champ) {
         return nom(colonnes, champ);
     }
 
@@ -51,11 +73,10 @@ public record DescriptionReprise(char separateur, Map<ChampPortageRepris, String
 
     /** En-tête du fichier au gabarit : colonnes désignées, dans l'ordre des données. */
     public String entete() {
-        return String.join(String.valueOf(separateur), Arrays.stream(ChampPortageRepris.values()).map(this::colonne)
-                .flatMap(Optional::stream).toList());
+        return String.join(String.valueOf(separateur), donnees().stream().map(this::colonne).flatMap(Optional::stream).toList());
     }
 
-    private static Optional<String> nom(Map<ChampPortageRepris, String> colonnes, ChampPortageRepris champ) {
+    private static <C> Optional<String> nom(Map<C, String> colonnes, C champ) {
         return Optional.ofNullable(colonnes.get(champ)).map(String::strip).filter(nom -> !nom.isEmpty());
     }
 

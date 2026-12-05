@@ -5,10 +5,11 @@ import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useEnregistrerFichier } from "../../../commun/ui/composant/useEnregistrerFichier";
 import { useTelechargerGabaritReprise } from "../../application/cas-utilisation/useCommandesIntegration";
 import { useReprises } from "../../application/cas-utilisation/useLecturesIntegration";
-import type { Reprise } from "../../domaine/modele/Integration";
+import type { NatureReprise, Reprise } from "../../domaine/modele/Integration";
+import { NATURES_REPRISE } from "../../domaine/regle/descriptionReprise";
 import { RapportReprise } from "../composant/RapportReprise";
 import { TableauReprises } from "../composant/TableauReprises";
-import { ModaleReprisePortages } from "../modale/ModaleReprisePortages";
+import { ModaleReprise } from "../modale/ModaleReprise";
 
 /** Historique paginé des reprises ; un rapport choisi s'affiche au-dessus. */
 function HistoriqueReprises({ onAfficher }: { readonly onAfficher: (reprise: Reprise) => void }) {
@@ -31,12 +32,12 @@ function HistoriqueReprises({ onAfficher }: { readonly onAfficher: (reprise: Rep
 }
 
 /**
- * Reprise du système maison « Service de protection des infections » (ST-47, UI-91, ADR 0050) : gabarit publié, reprise des portages
- * au gabarit ou décrite, rapport des lignes rejetées et historique.
+ * Reprise du système maison « Service de protection des infections » (ST-47, ST-48, UI-91, ADR 0050) : gabarit publié de chaque nature,
+ * reprise des portages ou des précautions au gabarit ou décrite, rapport des lignes rejetées et historique.
  */
 export function PageReprise() {
   const { t } = useTranslation();
-  const [estOuverte, setEstOuverte] = useState(false);
+  const [ouverte, setOuverte] = useState<NatureReprise | null>(null);
   const [affichee, setAffichee] = useState<Reprise | null>(null);
   const gabarit = useTelechargerGabaritReprise();
   const enregistrer = useEnregistrerFichier();
@@ -45,15 +46,22 @@ export function PageReprise() {
       <h1>{t("integration.reprise.titre")}</h1>
       <p>{t("integration.reprise.explication")}</p>
       <div className="actions">
-        <button type="button" disabled={gabarit.isPending} onClick={() => { gabarit.mutate(undefined, { onSuccess: enregistrer }); }}>
-          {t("integration.reprise.gabarit")}
-        </button>
-        <button type="button" className="principal" onClick={() => { setEstOuverte(true); }}>{t("integration.reprise.charger")}</button>
+        {NATURES_REPRISE.map((nature) => (
+          <button key={`gabarit-${nature}`} type="button" disabled={gabarit.isPending}
+            onClick={() => { gabarit.mutate(nature, { onSuccess: enregistrer }); }}>
+            {t(`integration.reprise.gabarits.${nature}`)}
+          </button>
+        ))}
+        {NATURES_REPRISE.map((nature) => (
+          <button key={`reprendre-${nature}`} type="button" className="principal" onClick={() => { setOuverte(nature); }}>
+            {t(`integration.reprise.reprendre.${nature}`)}
+          </button>
+        ))}
       </div>
       {gabarit.isError && <AlerteErreur erreur={gabarit.error} />}
-      {estOuverte && (
-        <ModaleReprisePortages onFermer={() => { setEstOuverte(false); }}
-          onReprise={(reprise) => { setAffichee(reprise); setEstOuverte(false); }} />
+      {ouverte !== null && (
+        <ModaleReprise nature={ouverte} onFermer={() => { setOuverte(null); }}
+          onReprise={(reprise) => { setAffichee(reprise); setOuverte(null); }} />
       )}
       {affichee !== null && <RapportReprise key={affichee.id} reprise={affichee} />}
       <HistoriqueReprises onAfficher={setAffichee} />

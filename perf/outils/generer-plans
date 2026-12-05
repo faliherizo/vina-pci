@@ -986,7 +986,22 @@ ST47 = plan("ST-47 — reprise du système maison (ADR 0050) : gabarit, historiq
            requete("POST /api/v1/integration/reprises/portages", REPRISES + "/portages", "201", CORPS_ST47)),
 ])
 
+# Même principe que ST-47 au gabarit des précautions : chaque ligne est rapprochée puis rejetée, aucune précaution n'est créée.
+FICHIER_ST48 = ("identifiant,installation,type,motif,debut,fin,motif_levee\\r\\n"
+                "PERF-INCONNU-1,PERF,CONTACT,SARM,2025-03-14 08:30,,\\r\\nPERF-INCONNU-2,PERF,CONTACT,SARM,2025-03-14 08:30,,\\r\\n"
+                "PERF-INCONNU-3,PERF,CONTACT,SARM,2025-03-14 08:30,,\\r\\n")
+CORPS_ST48 = ('{"contenu": "' + FICHIER_ST48 + '", "typeIdentifiant": "${__P(typeDossier,DOSSIER)}", "systemeSource": "PERF"}')
+
+ST48 = plan("ST-48 — reprise des précautions du système maison (ADR 0050) : gabarit des précautions lu par le pilote (L1), petites "
+            "reprises au gabarit dont chaque ligne est rapprochée puis rejetée (traitement)", [
+    groupe("Pilote de la reprise (gabarit des précautions)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/reprises/precautions/gabarit", REPRISES + "/precautions/gabarit", "200")),
+    groupe("Pilote qui relance une petite reprise de précautions", "${__P(pilotes,1)}", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/reprises/precautions", REPRISES + "/precautions", "201", CORPS_ST48)),
+])
+
 if __name__ == "__main__":
+    (PLANS / "st48.jmx").write_text(ST48, encoding="utf-8")
     (PLANS / "st47.jmx").write_text(ST47, encoding="utf-8")
     (PLANS / "st45.jmx").write_text(ST45, encoding="utf-8")
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")

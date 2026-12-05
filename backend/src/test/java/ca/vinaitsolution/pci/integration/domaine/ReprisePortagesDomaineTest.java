@@ -39,7 +39,7 @@ class ReprisePortagesDomaineTest {
 
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-12-05");
     private static final String ENTETE = "identifiant,agent,debut,fin,motif_fin";
-    private static final DescriptionReprise GABARIT = DescriptionReprise.GABARIT_PORTAGES;
+    private static final DescriptionReprise<ChampPortageRepris> GABARIT = DescriptionReprise.GABARIT_PORTAGES;
     private static final Map<ChampPortageRepris, String> REQUISES = Map.of(ChampPortageRepris.IDENTIFIANT, "id",
             ChampPortageRepris.AGENT, "agent", ChampPortageRepris.DEBUT, "debut");
 
@@ -130,7 +130,7 @@ class ReprisePortagesDomaineTest {
     @Test
     void doitLireUnFichierDecritSansColonneDeLevee() {
         // Arrange
-        DescriptionReprise decrite = new DescriptionReprise(';', REQUISES, "dd/MM/yyyy");
+        DescriptionReprise<ChampPortageRepris> decrite = new DescriptionReprise<>(ChampPortageRepris.class, ';', REQUISES, "dd/MM/yyyy");
 
         // Act
         List<LignePortageRepris> lignes = LecturePortagesRepris.lire("agent;id;debut\nSARM;D-9;14/03/2025", decrite, AUJOURDHUI);
@@ -179,7 +179,7 @@ class ReprisePortagesDomaineTest {
     @Test
     void doitRendreToutesLesErreursDUneDescriptionInvalide() {
         // Act
-        List<ErreurChamp> refus = erreurs(() -> new DescriptionReprise('#', Map.of(ChampPortageRepris.IDENTIFIANT, "  "), "yyyy-MM-dd{"));
+        List<ErreurChamp> refus = erreurs(() -> new DescriptionReprise<>(ChampPortageRepris.class, '#', Map.of(ChampPortageRepris.IDENTIFIANT, "  "), "yyyy-MM-dd{"));
 
         // Assert
         assertThat(refus).extracting(ErreurChamp::champ, ErreurChamp::code).containsExactly(
@@ -193,7 +193,7 @@ class ReprisePortagesDomaineTest {
     @ValueSource(strings = {" "})
     void doitRefuserUnFormatDeDateAbsent(String format) {
         // Act
-        List<ErreurChamp> refus = erreurs(() -> new DescriptionReprise(',', REQUISES, format));
+        List<ErreurChamp> refus = erreurs(() -> new DescriptionReprise<>(ChampPortageRepris.class, ',', REQUISES, format));
 
         // Assert
         assertThat(refus).containsExactly(new ErreurChamp("description.formatDate", "integration.csv.format-invalide"));
@@ -207,7 +207,7 @@ class ReprisePortagesDomaineTest {
         // Assert
         assertThat(entete).isEqualTo(ENTETE);
         assertThat(GABARIT.colonne(ChampPortageRepris.MOTIF_FIN)).contains("motif_fin");
-        assertThat(new DescriptionReprise('|', REQUISES, "yyyy-MM-dd").colonne(ChampPortageRepris.FIN)).isEmpty();
+        assertThat(new DescriptionReprise<>(ChampPortageRepris.class, '|', REQUISES, "yyyy-MM-dd").colonne(ChampPortageRepris.FIN)).isEmpty();
         assertThat(GABARIT.formatDates().format(LocalDate.parse("2025-03-14"))).isEqualTo("2025-03-14");
         assertThat(ChampPortageRepris.FIN.estRequis()).isFalse();
     }

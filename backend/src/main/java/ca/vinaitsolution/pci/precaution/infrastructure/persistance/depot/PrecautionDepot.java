@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,6 +14,8 @@ import java.util.UUID;
 public interface PrecautionDepot extends JpaRepository<PrecautionJpa, UUID> {
 
     Optional<PrecautionJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
+
+    boolean existsByLocataireIdAndPatientIdAndTypeIdAndDebut(UUID locataireId, UUID patientId, UUID typeId, LocalDateTime debut);
 
     Page<PrecautionJpa> findByLocataireIdAndPatientIdInOrderByDebutDescIdAsc(UUID locataireId, Collection<UUID> patientIds,
                                                                          Pageable pagination);

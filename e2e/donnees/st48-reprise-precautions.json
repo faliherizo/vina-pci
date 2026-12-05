@@ -1,0 +1,22 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "systemeSource": "SPI-E2E",
+  "typeIdentifiant": "DOSSIER",
+  "codesSource": {
+    "type": "CONTACT-SPI-E2E",
+    "motif": "SARM-SPI-E2E",
+    "motifLevee": "NEG-SPI-E2E"
+  },
+  "fichier": "precautions-spi-fictives.csv",
+  "entete": "identifiant,installation,type,motif,debut,fin,motif_levee",
+  "precautions": {
+    "enCours": { "debut": "2025-12-01 08:30" },
+    "anciennementLevee": { "debut": "2022-02-01 08:00", "fin": "2023-01-15 10:00" }
+  },
+  "installationInconnue": "FICTIVE-INCONNUE",
+  "attendus": {
+    "premiere": { "lues": "3", "reprises": "1", "horsProfondeur": "1", "rejetees": "1" },
+    "relance": { "reprises": "0", "doublons": "1" },
+    "motifInstallationInconnue": "Aucune installation ne porte ce code."
+  }
+}

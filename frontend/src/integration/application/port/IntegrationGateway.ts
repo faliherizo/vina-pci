@@ -1,7 +1,7 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
   Connecteur, DemandeReprise, DescriptionCsv, Ecouteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots,
-  PageRejets, PageReprises, Reprise,
+  NatureReprise, PageRejets, PageReprises, Reprise,
 } from "../../domaine/modele/Integration";
 
 /** Connecteurs du tenant et file des messages en exception (ST-01, UI-29 et UI-23). */
@@ -20,10 +20,10 @@ export interface IntegrationGateway {
   listerLots(page: number): Promise<PageLots>;
   /** Écouteurs MLLP des connecteurs du tenant (ST-15), en nombre borné par l'installation. */
   listerEcouteurs(): Promise<readonly Ecouteur[]>;
-  /** Gabarit CSV de reprise des portages publié avec la solution (ST-47, CA-1). */
-  telechargerGabaritReprise(): Promise<FichierTelecharge>;
-  /** Reprend les portages du système maison et rend le rapport (ST-47). */
-  reprendrePortages(demande: DemandeReprise): Promise<Reprise>;
+  /** Gabarit CSV de reprise de cette nature, publié avec la solution (ST-47, ST-48, CA-1). */
+  telechargerGabaritReprise(nature: NatureReprise): Promise<FichierTelecharge>;
+  /** Reprend les données de cette nature du système maison et rend le rapport (ST-47, ST-48). */
+  reprendre(nature: NatureReprise, demande: DemandeReprise): Promise<Reprise>;
   listerReprises(page: number): Promise<PageReprises>;
   /** Lignes rejetées d'une reprise, par numéro. */
   listerRejetsReprise(reprise: string, page: number): Promise<PageRejets>;

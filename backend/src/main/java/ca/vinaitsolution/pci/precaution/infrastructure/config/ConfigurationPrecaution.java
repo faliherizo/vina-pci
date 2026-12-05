@@ -2,6 +2,8 @@ package ca.vinaitsolution.pci.precaution.infrastructure.config;
 
 import ca.vinaitsolution.pci.patient.application.port.EquivalencesPatients;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.precaution.application.commande.gestionnaire.ReprendrePrecautionGestionnaire;
 import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.precaution.application.commande.gestionnaire.ContextePrecautionGestionnaire;
 import ca.vinaitsolution.pci.precaution.application.commande.gestionnaire.DeclarerPrecautionGestionnaire;
@@ -48,6 +50,24 @@ public class ConfigurationPrecaution {
                                                             ValeursPrecautionGestionnaire valeurs,
                                                             ContextePrecautionGestionnaire contexte) {
         return new LeverPrecautionGestionnaire(precautions, valeurs, contexte);
+    }
+
+    @Bean
+    ReprendrePrecautionGestionnaire.Voisins voisinsReprisePrecaution(ValeursCatalogue catalogues, RepertoireInstallations installations) {
+        return new ReprendrePrecautionGestionnaire.Voisins(catalogues, installations);
+    }
+
+    @Bean
+    ReprendrePrecautionGestionnaire.Outils outilsReprisePrecaution(Horloge horloge, GenerateurIdentifiant generateur) {
+        return new ReprendrePrecautionGestionnaire.Outils(horloge, generateur);
+    }
+
+    @Bean
+    ReprendrePrecautionGestionnaire reprendrePrecautionGestionnaire(PrecautionRepository precautions,
+                                                                    ParametresPrecautionRepository parametres,
+                                                                    ReprendrePrecautionGestionnaire.Voisins voisins,
+                                                                    ReprendrePrecautionGestionnaire.Outils outils) {
+        return new ReprendrePrecautionGestionnaire(precautions, parametres, voisins, outils);
     }
 
     @Bean

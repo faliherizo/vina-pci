@@ -260,6 +260,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/integration/reprises` · `GET /api/v1/integration/reprises/{reprise}/rejets` | L2 | 300 ms | à mesurer (ST-47, plan `perf/plans/st47.jmx`, fin de semaine) — listes paginées |
 | `GET /api/v1/integration/reprises/gabarit` | L1 | 150 ms | à mesurer (ST-47, `st47.jmx` : fichier constant, aucune lecture en base) |
 | `POST /api/v1/integration/reprises/portages` | Traitement | 5 000 lignes en 10 min | à mesurer avec les volumes de Q-104 (ST-47, ADR 0050 : un rapprochement et une écriture par ligne) |
+| `GET /api/v1/integration/reprises/precautions/gabarit` | L1 | 150 ms | à mesurer (ST-48, plan `perf/plans/st48.jmx` : fichier constant, aucune lecture en base) |
+| `POST /api/v1/integration/reprises/precautions` | Traitement | 5 000 lignes en 10 min | à mesurer avec les volumes de Q-104 (ST-48, ADR 0050 : un rapprochement, trois correspondances et une écriture par ligne) |
 | `GET /api/v1/developpement/profils` | L1 | 150 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |
 | `POST /api/v1/developpement/sessions` | E1 | 500 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |
 

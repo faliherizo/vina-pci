@@ -64,6 +64,29 @@ public interface PrecautionRepositoryContrat {
                 .isEqualTo(precaution);
     }
 
+    /** ST-48 (R-7) : doublon d'une reprise = même patient, même type, même début, dans le tenant. */
+    @Test
+    default void doitTrouverUnePrecautionDuMemeTypeEtDuMemeDebut() {
+        // Arrange
+        Precaution precaution = PrecautionFabrique.precaution(new LocataireId(UUID.randomUUID()),
+                new PatientRef(UUID.randomUUID()), new InstallationRef(UUID.randomUUID()));
+        precautions().ajouter(precaution);
+        PatientRef patient = precaution.declaration().patient();
+
+        // Act
+        boolean existe = precautions().existe(precaution.locataire(), patient, PrecautionFabrique.CONTACT, PrecautionFabrique.DEBUT);
+
+        // Assert
+        assertThat(existe).isTrue();
+        assertThat(precautions().existe(precaution.locataire(), patient, PrecautionFabrique.NEGATIVATION, PrecautionFabrique.DEBUT)).isFalse();
+        assertThat(precautions().existe(precaution.locataire(), patient, PrecautionFabrique.CONTACT,
+                PrecautionFabrique.DEBUT.plusMinutes(1))).isFalse();
+        assertThat(precautions().existe(precaution.locataire(), new PatientRef(UUID.randomUUID()), PrecautionFabrique.CONTACT,
+                PrecautionFabrique.DEBUT)).isFalse();
+        assertThat(precautions().existe(new LocataireId(UUID.randomUUID()), patient, PrecautionFabrique.CONTACT,
+                PrecautionFabrique.DEBUT)).isFalse();
+    }
+
     @Test
     default void doitListerLesPrecautionsVisiblesDuPatientDeLaPlusRecenteALaPlusAncienne() {
         // Arrange

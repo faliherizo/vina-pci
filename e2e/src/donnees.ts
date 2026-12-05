@@ -68,6 +68,7 @@ import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
 import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
 import st47 from "../donnees/st47-reprise.json" with { type: "json" };
+import st48 from "../donnees/st48-reprise-precautions.json" with { type: "json" };
 import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
@@ -799,6 +800,17 @@ exiger(st47.entete === "identifiant,agent,debut,fin,motif_fin", "ST-47 : en-têt
 
 /** ST-47 (B.7.18) — reprise des portages du système maison au gabarit : rapport sans valeur d'identifiant, relance sans doublon. */
 export const ST47 = { ...st47, tenant: texte(st47.tenant, "tenant"), systemeSource: texte(st47.systemeSource, "systemeSource") };
+
+const DATE_HEURE_GABARIT = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
+exiger([st48.precautions.enCours.debut, st48.precautions.anciennementLevee.debut, st48.precautions.anciennementLevee.fin].every((date) =>
+  DATE_HEURE_GABARIT.test(date)), "ST-48 : dates au format AAAA-MM-JJ HH:mm du gabarit");
+exiger(st48.precautions.anciennementLevee.fin < "2024-12-01", "ST-48 : la levée ancienne dépasse la profondeur de deux ans");
+exiger(st48.installationInconnue.startsWith("FICTIVE-"), "ST-48 : installation inconnue manifestement fictive");
+exiger(st48.entete === "identifiant,installation,type,motif,debut,fin,motif_levee", "ST-48 : en-tête du gabarit publié");
+exiger(Object.values(st48.codesSource).every((code) => code.endsWith("-E2E")), "ST-48 : codes source propres aux E2E");
+
+/** ST-48 (B.7.18) — reprise des précautions du système maison au gabarit : installation inconnue rapportée, relance sans doublon. */
+export const ST48 = { ...st48, tenant: texte(st48.tenant, "tenant"), systemeSource: texte(st48.systemeSource, "systemeSource") };
 
 valeursAuGabarit(mt12a.locataire.gabaritCode);
 valeursAuGabarit(mt12a.role.gabaritCode);

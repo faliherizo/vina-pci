@@ -542,11 +542,11 @@
       "exposition.chirurgien-inconnu": "Choose a surgeon in effect in the surgeon catalogue.",
       "integration.reprise.vide": "The file is empty: it must contain a header line and at least one line.",
       "integration.reprise.trop-volumineux": "The file exceeds 5,000 lines or 2 million characters: split it into several takeovers.",
-      "integration.reprise.colonne-requise": "Enter the column of the identifier, the organism and the start date.",
-      "integration.reprise.valeur-manquante": "Identifier, organism or start date missing.",
+      "integration.reprise.colonne-requise": "Enter the column of each required item (identifier, codes, start date).",
+      "integration.reprise.valeur-manquante": "Identifier, code or start date missing.",
       "integration.reprise.levee-incomplete": "Lift reason without lift date, or date without reason.",
       "integration.reprise.fin-anterieure": "The lift date precedes the start date.",
-      "integration.reprise.valeur-trop-longue": "A value is too long (identifier: 64 characters, code: 100, date: 30).",
+      "integration.reprise.valeur-trop-longue": "A value is too long (identifier: 64 characters, facility: 30, code: 100, date: 30).",
       "integration.reprise.patient-introuvable": "No patient holds this identifier.",
       "integration.reprise.patient-ambigu": "Several patients hold this identifier.",
       "integration.reprise.type-identifiant-inconnu": "Choose an active identifier type.",
@@ -558,7 +558,14 @@
       "extraction.cle-deja-revoquee": "This extraction key is already revoked.",
       "extraction.plafond-cles": "You already hold 10 active keys: revoke one before creating another.",
       "extraction.libelle-invalide": "Name the key (1 to 80 characters) so you can recognize it in your list.",
-      "extraction.duree-invalide": "Choose a validity period of 1 to 90 days."
+      "extraction.duree-invalide": "Choose a validity period of 1 to 90 days.",
+      "precaution.reprise.installation-inconnue": "No facility holds this code.",
+      "precaution.reprise.installation-inactive": "An ongoing precaution requires an active facility.",
+      "precaution.reprise.type-sans-correspondance": "Precaution type code without mapping for this source system.",
+      "precaution.reprise.motif-sans-correspondance": "Reason code without mapping for this source system.",
+      "precaution.reprise.motif-levee-sans-correspondance": "Lift reason code without mapping for this source system.",
+      "precaution.reprise.debut-futur": "The start of the precaution is in the future.",
+      "precaution.reprise.fin-future": "The lifting of the precaution is in the future."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1055,13 +1062,22 @@
     },
     "reprise": {
       "titre": "In-house system takeover",
-      "explication": "Take over the carriers of the in-house system \"Service de protection des infections\": active, or lifted less than two years ago. Each patient is found by the chosen identifier, each organism and reason code is translated through the source system's code mappings. A line already taken over is counted as a duplicate: the takeover can be run again safely. The file content is never kept; the report only gives the line number and the reason.",
-      "gabarit": "Download the template",
-      "charger": "Take over carriers",
+      "explication": "Take over the carriers, then the additional precautions (isolations), of the in-house system \"Service de protection des infections\": ongoing, or lifted less than two years ago. Each patient is found by the chosen identifier, each facility by its code, each organism, type, reason and lift code is translated through the source system's code mappings. A line already taken over is counted as a duplicate: the takeover can be run again safely. The file content is never kept; the report only gives the line number and the reason.",
+      "gabarits": {
+        "PORTAGE": "Download the carriers template",
+        "PRECAUTION": "Download the precautions template"
+      },
+      "reprendre": {
+        "PORTAGE": "Take over carriers",
+        "PRECAUTION": "Take over precautions"
+      },
       "historique": "Takeovers performed",
       "tableauDefilable": "Takeovers table (scrollable)",
       "aucune": "No takeover performed.",
-      "fichier": "Carriers file",
+      "fichiers": {
+        "PORTAGE": "Carriers file",
+        "PRECAUTION": "Precautions file"
+      },
       "aideFichier": "CSV file with a header line (at most 5,000 lines).",
       "typeIdentifiant": "Patient identifier type",
       "systemeSource": "Source system of the codes",
@@ -1080,11 +1096,14 @@
         "AGENT": "organism code",
         "DEBUT": "start date",
         "FIN": "lift date",
-        "MOTIF_FIN": "lift reason code"
+        "MOTIF_FIN": "lift reason code",
+        "INSTALLATION": "facility code",
+        "TYPE": "precaution type code",
+        "MOTIF": "reason code",
+        "MOTIF_LEVEE": "lift reason code"
       },
       "formatDate": "Date format",
       "modale": {
-        "titre": "Take over carriers",
         "reprendre": "Run the takeover"
       },
       "rapport": "Report of the takeover of {{date}}",
@@ -1100,7 +1119,8 @@
       "chargeLe": "Performed on",
       "nature": "Nature",
       "natures": {
-        "PORTAGE": "Carriers"
+        "PORTAGE": "Carriers",
+        "PRECAUTION": "Precautions"
       },
       "action": "Action",
       "afficher": "View report",
@@ -3141,15 +3161,15 @@
     },
     "reprise": {
       "titre": "In-house system takeover",
-      "objet": "Take over the carriers of the \"Service de protection des infections\" from the CSV template or a described file.",
+      "objet": "Take over the carriers and additional precautions of the \"Service de protection des infections\" from each nature's CSV template or a described file.",
       "etapes": [
         "Download the template or describe the columns of your file.",
         "Choose the patient identifier type and the source system of the codes.",
-        "Run the takeover, fix the rejected lines, then run it again: a carrier already taken over is not duplicated."
+        "Run the takeover, fix the rejected lines, then run it again: an item already taken over is not duplicated."
       ],
       "notions": [
-        "Depth: a carrier lifted more than two years ago is not taken over.",
-        "Duplicate: same patient, same organism, same start date."
+        "Depth: a carrier or precaution lifted more than two years ago is not taken over.",
+        "Duplicate: same patient, same organism (carrier) or same type (precaution), same start date."
       ]
     },
     "portabilite": {
