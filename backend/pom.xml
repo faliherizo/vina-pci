@@ -338,6 +338,10 @@
     <profiles>
         <profile>
             <id>pitest</id>
+            <properties>
+                <!-- Lot de classes mutées : tout le code par défaut ; un lot (ex. ca.vinaitsolution.pci.*.domaine.*) via -Dpit.cibles. -->
+                <pit.cibles>ca.vinaitsolution.pci.*</pit.cibles>
+            </properties>
             <build>
                 <plugins>
                     <plugin>
@@ -353,7 +357,7 @@
                         </dependencies>
                         <configuration>
                             <targetClasses>
-                                <param>ca.vinaitsolution.pci.*</param>
+                                <param>${pit.cibles}</param>
                             </targetClasses>
                             <targetTests>
                                 <param>ca.vinaitsolution.pci.*</param>
@@ -374,10 +378,20 @@
                                 <param>XML</param>
                             </outputFormats>
                             <timestampedReports>false</timestampedReports>
-                            <threads>4</threads>
+                            <!--
+                              Poste partagé de 32 Go : 4 minions sans plafond de tas ont saturé la mémoire (swap plein, délais dépassés comptés
+                              comme mutants tués, minions perdus). 2 minions, 2 Go de tas chacun, et un historique incrémental qui permet de
+                              reprendre un tir interrompu sans tout recalculer.
+                            -->
+                            <threads>2</threads>
                             <jvmArgs>
                                 <jvmArg>-XX:+EnableDynamicAgentLoading</jvmArg>
+                                <jvmArg>-Xmx2g</jvmArg>
                             </jvmArgs>
+                            <historyInputFile>${project.basedir}/.pit/historique.bin</historyInputFile>
+                            <historyOutputFile>${project.basedir}/.pit/historique.bin</historyOutputFile>
+                            <!-- Les tests d'intégration (PostgreSQL réel) sont plus lents : marge fixe portée de 4 à 10 s par mutant. -->
+                            <timeoutConstant>10000</timeoutConstant>
                         </configuration>
                         <executions>
                             <execution>

@@ -1,6 +1,5 @@
-import { useId, type SyntheticEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useRecherchePatients } from "../../application/cas-utilisation/useRecherchePatients";
@@ -9,22 +8,20 @@ import { LONGUEUR_MINIMALE_NOM } from "../../domaine/regle/estRechercheValide";
 import { RechercheParIdentifiant } from "../composant/RechercheParIdentifiant";
 import { TableauPatients } from "../composant/TableauPatients";
 
-function criteresDe(parametres: URLSearchParams): CriteresRecherche {
-  return { nom: parametres.get("nom") ?? "", dateNaissance: parametres.get("naissance") ?? "", page: Number(parametres.get("page") ?? "1") };
-}
+const AUCUN_CRITERE: CriteresRecherche = { nom: "", dateNaissance: "", page: 1 };
 
 function texte(valeur: FormDataEntryValue | null): string {
   return typeof valeur === "string" ? valeur : "";
 }
 
 /**
- * Recherche de patients (UI-31) : critères nominatifs et page dans l'URL (normes §5), résultats paginés côté serveur ; la recherche par
- * identifiant (EF-025) garde sa valeur hors de l'URL.
+ * Recherche de patients (UI-31), résultats paginés côté serveur. Les critères restent dans l'état de la page, jamais dans l'URL : le nom
+ * et la date de naissance finiraient sinon dans l'historique, le journal d'accès du serveur web et le SIEM (ADR 0040, ADR 0042), comme
+ * la valeur d'identifiant (EF-025).
  */
 export function PageRecherchePatients() {
   const { t } = useTranslation();
-  const [parametres, setParametres] = useSearchParams();
-  const criteres = criteresDe(parametres);
+  const [criteres, setCriteres] = useState<CriteresRecherche>(AUCUN_CRITERE);
   const resultats = useRecherchePatients(criteres);
   const champNom = useId();
   const champNaissance = useId();
@@ -32,9 +29,9 @@ export function PageRecherchePatients() {
   const soumettre = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
     const donnees = new FormData(evenement.currentTarget);
-    setParametres({ nom: texte(donnees.get("nom")), naissance: texte(donnees.get("naissance")), page: "1" });
+    setCriteres({ nom: texte(donnees.get("nom")), dateNaissance: texte(donnees.get("naissance")), page: 1 });
   };
-  const changerPage = (page: number) => setParametres({ nom: criteres.nom, naissance: criteres.dateNaissance, page: String(page) });
+  const changerPage = (page: number) => setCriteres({ ...criteres, page });
   return (
     <main>
       <h1>{t("patient.recherche.titre")}</h1>

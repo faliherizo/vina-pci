@@ -24,6 +24,8 @@ Thumbs.db
 
 # Java / Maven
 /backend/target*/
+# Historique incrémental de PIT (profil pitest) : propre au poste, jamais versionné.
+/backend/.pit/
 *.class
 /backend/.mvn/wrapper/maven-wrapper.jar
 

@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.commun.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.ResolutionPermissions;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ConvertisseurJeton;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.FiltrePorteeExtraction;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.FiltreModules;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.ReglesAcces;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.TraitementRefusAcces;
@@ -64,9 +65,22 @@ public class ConfigurationSecurite {
         return new TraitementRefusAcces(siem, resolveur);
     }
 
+    /**
+     * Refus rendus au format commun et filtre de la portée d'extraction (ST-45). Le filtre n'est pas lui-même un bean : Spring Boot
+     * l'inscrirait aussi hors de la chaîne de sécurité.
+     */
+    record Gardes(TraitementRefusAcces refus, FiltrePorteeExtraction extraction) {
+    }
+
     @Bean
-    SecurityFilterChain chaineSecurite(HttpSecurity http, List<ReglesAcces> regles, ConvertisseurJeton convertisseur,
-                                       TraitementRefusAcces refus) throws Exception {
+    Gardes gardes(TraitementRefusAcces refus, JournalSiem siem) {
+        return new Gardes(refus, new FiltrePorteeExtraction(refus, siem));
+    }
+
+    @Bean
+    SecurityFilterChain chaineSecurite(HttpSecurity http, List<ReglesAcces> regles, ConvertisseurJeton convertisseur, Gardes gardes)
+            throws Exception {
+        TraitementRefusAcces refus = gardes.refus();
         AuthenticationEntryPoint nonAuthentifie = refus;
         AccessDeniedHandler refuse = refus;
         http.csrf(AbstractHttpConfigurer::disable)
@@ -85,7 +99,8 @@ public class ConfigurationSecurite {
                         .authenticationEntryPoint(nonAuthentifie)
                         .accessDeniedHandler(refuse))
                 .exceptionHandling(erreurs -> erreurs.authenticationEntryPoint(nonAuthentifie).accessDeniedHandler(refuse))
-                .addFilterAfter(new ContexteJournalFiltre(), BearerTokenAuthenticationFilter.class);
+                .addFilterAfter(new ContexteJournalFiltre(), BearerTokenAuthenticationFilter.class)
+                .addFilterAfter(gardes.extraction(), ContexteJournalFiltre.class);
         return http.build();
     }
 }

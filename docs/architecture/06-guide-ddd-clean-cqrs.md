@@ -20,7 +20,7 @@
 | Son exécution (ne charge jamais d'agrégat) | `application.requete.gestionnaire` | `…Gestionnaire` | `RechercherPatientsGestionnaire` |
 | Modèle de lecture | `application.vue` | `…Vue` (record) | `PatientVue`, `TypeIdentifiantVue` |
 | Critères, tri | `application.critere` | `Criteres…`, `ChampTri…` | `CriteresRecherchePatients`, `ChampTriPatient` |
-| Validation de la demande (toutes les erreurs d'un coup) | `application.validator` | `…Validator`, `…Validee` | `CreerPatientValidator` → `CreationPatientValidee` |
+| Validation de la demande (toutes les erreurs d'un coup) | `application.validator` | `…Validator`, `…Validee` ou `…Validation` (résultat qui porte des règles) | `CreerPatientValidator` → `CreationPatientValidee` |
 | Port sortant / de lecture / publié | `application.port` | `…Lecture`, nom du service | `PatientLecture`, `ChiffrementIdentifiants`, `VerificationIdentifiants` (publié) |
 | Adaptateur de persistance | `infrastructure.persistance.adaptateur` | `…Adaptateur` | `PatientRepositoryAdaptateur` |
 | Forme persistée | `infrastructure.persistance.enregistrement` | `…Enregistrement` (record) | `IdentifiantPatientEnregistrement` |
