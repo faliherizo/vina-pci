@@ -743,6 +743,7 @@ valeursAuGabarit(st38b.visite.gabaritNumero);
 exiger(Object.values(st38b.moments).every((moment) => /^\d{12}$/.test(moment)), "ST-38 b : moments au format HL7 AAAAMMJJHHMM");
 exiger(st38b.moments.admissionAbsorbe < st38b.moments.fusion && st38b.moments.admissionSurvivant < st38b.moments.fusion,
   "ST-38 b : la fusion suit les deux admissions");
+exiger(st38b.defusion.motif.trim().length > 0, "ST-38 : motif de défusion non vide");
 exiger(st38b.messages.fusion.evenement === "A40" && st38b.messages.fusion.segments.some((segment) => segment.startsWith("MRG|{dossierAbsorbe}")),
   "ST-38 b : fusion A40, dossier absorbé en MRG-1");
 

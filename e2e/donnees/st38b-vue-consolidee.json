@@ -52,5 +52,9 @@
   },
   "attendus": {
     "bandeauAbsorbe": "Ce dossier a été absorbé par un autre dossier :"
+  },
+  "defusion": {
+    "motif": "Deux personnes distinctes (vérification E2E)",
+    "mentionDefaite": "Fusion défaite le"
   }
 }
