@@ -42,6 +42,7 @@ import ef014 from "../donnees/ef014-droits.json" with { type: "json" };
 import ef020 from "../donnees/ef020-recherche.json" with { type: "json" };
 import ef027 from "../donnees/ef027-sensibilite.json" with { type: "json" };
 import mt10a from "../donnees/mt10a-modules.json" with { type: "json" };
+import st31 from "../donnees/st31-jeu-reference.json" with { type: "json" };
 import mt10b from "../donnees/mt10b-offres.json" with { type: "json" };
 import mt12a from "../donnees/mt12a-fournisseur.json" with { type: "json" };
 import mt10c from "../donnees/mt10c-facturation.json" with { type: "json" };
@@ -866,3 +867,14 @@ export const EF008 = { ...ef008, organisations: organisations(ef008), refus: ref
 
 /** EF-007, EF-012, EF-016 — structure, connecteurs et catalogues : refus et isolement. */
 export const EF012R = { ...ef012r, organisations: organisations(ef012r), refus: refusValides(ef012r.refus, "EF-012") };
+
+valeursAuGabarit(st31.locataire.gabaritCode);
+valeursAuGabarit(st31.role.gabaritCode);
+exiger(["surveillance.administrer", "referentiel.administrer", "laboratoire.administrer"].every((permission) =>
+  st31.role.permissions.includes(permission)), "ST-31 : le rôle prépare les catalogues et importe le jeu de référence");
+
+/**
+ * ST-31 — tenant inscrit pour le test : aucune définition importée ; programmes et organismes désignés avec la seule valeur qui rend
+ * complète la définition de référence la plus simple (colonisation ERV, programme BMR).
+ */
+export const ST31 = st31;
