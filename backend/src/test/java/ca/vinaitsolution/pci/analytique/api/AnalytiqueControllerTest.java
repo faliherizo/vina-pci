@@ -203,8 +203,16 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("text/csv")));
-        lire(analyste, resultat(UUID.randomUUID().toString()).replace("/indicateurs/", "/flux/indicateurs/").replace("/resultat?", "?"))
-                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitTaireLeFluxDUnIndicateurInconnu() throws Exception {
+        // Act
+        ResultActions reponse = lire(analyste, resultat(UUID.randomUUID().toString()).replace("/indicateurs/", "/flux/indicateurs/")
+                .replace("/resultat?", "?"));
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
     }
 
     @Test

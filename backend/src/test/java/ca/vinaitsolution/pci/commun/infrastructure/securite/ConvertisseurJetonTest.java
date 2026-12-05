@@ -85,6 +85,39 @@ class ConvertisseurJetonTest {
         assertThat(authentification.getAuthorities()).isEmpty();
     }
 
+    @Test
+    void doitReduireUneCleDExtractionALaLectureDeLAnalytique() {
+        // Arrange
+        ConvertisseurJeton extraction = convertisseurExtraction(Set.of("extraction.utiliser", "analytique.lire", "patient.lire"));
+
+        // Act
+        AbstractAuthenticationToken authentification = extraction.convert(cleExtraction());
+
+        // Assert
+        assertThat(authentification.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("analytique.lire");
+    }
+
+    @Test
+    void doitNAccorderAucuneAutoriteAUneCleDontLaProprietaireNAPlusLaPermissionDesCles() {
+        // Arrange
+        ConvertisseurJeton extraction = convertisseurExtraction(Set.of("analytique.lire", "patient.lire"));
+
+        // Act
+        AbstractAuthenticationToken authentification = extraction.convert(cleExtraction());
+
+        // Assert
+        assertThat(authentification.getAuthorities()).isEmpty();
+    }
+
+    private static ConvertisseurJeton convertisseurExtraction(Set<String> resolues) {
+        return new ConvertisseurJeton((locataire, sujet) -> new PermissionsEffectivesVue(resolues, Map.of()),
+                new FiltreModules(CATALOGUE, locataire -> Set.of()));
+    }
+
+    private static Jwt cleExtraction() {
+        return jeton().claim("locataire", "0f3c2b1a-0000-4000-8000-00000000d3a0").claim("portee", "extraction").build();
+    }
+
     private static Jwt.Builder jeton() {
         return Jwt.withTokenValue("jeton").header("alg", "HS256").subject("sujet")
                 .issuedAt(Instant.EPOCH).expiresAt(Instant.EPOCH.plusSeconds(60));

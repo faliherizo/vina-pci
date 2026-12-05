@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.extraction.application.commande.gestionnaire;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.extraction.application.commande.RevoquerCleExtractionCommande;
 import ca.vinaitsolution.pci.extraction.domaine.entite.CleExtraction;
+import ca.vinaitsolution.pci.extraction.domaine.exception.CleExtractionDejaRevoquee;
 import ca.vinaitsolution.pci.extraction.domaine.exception.CleExtractionIntrouvable;
 import ca.vinaitsolution.pci.extraction.domaine.port.CleExtractionRepository;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.CleExtractionId;
@@ -21,6 +22,8 @@ public class RevoquerCleExtractionGestionnaire {
     public void traiter(RevoquerCleExtractionCommande commande) {
         CleExtraction cle = cles.charger(commande.locataire(), new CleExtractionId(commande.cle())).orElseThrow(CleExtractionIntrouvable::new);
         cle.revoquer(commande.auteur(), horloge.maintenant());
-        cles.mettreAJour(cle);
+        if (!cles.revoquer(cle)) {
+            throw new CleExtractionDejaRevoquee();
+        }
     }
 }

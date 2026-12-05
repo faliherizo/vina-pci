@@ -79,11 +79,25 @@ l'organisme tient à l'ODBC (Q-96). La réponse B.2.5 de l'offre explique ce cho
 - **Patient pseudonymisé par extraction**, comme l'export des cas (ST-08) : deux actualisations donnent deux pseudonymes. Un
   identifiant opaque stable permettrait de recouper les extractions dans le temps ; il relève de la décision distincte sur les flux
   nominatifs.
-- **Journal** : chaque lecture admise est un fait SIEM `extraction-lue` (tenant, personne, clé ; ST-40). La dernière utilisation
+- **Journal** : chaque lecture **servie** (statut inférieur à 400, donc après l'autorisation) est un fait SIEM `extraction-lue`
+  (tenant, personne, clé, route sans paramètre ; ST-40). Une lecture refusée ou invalide n'en produit pas. La dernière utilisation
   s'affiche aussi dans la liste des clés. La période et le nombre de lignes ne sont pas consignés.
 - **Portée de la clé** : seules les lectures (GET) sous `/api/v1/analytique/flux/` sont admises (403 ailleurs, `FiltrePorteeExtraction`).
   Les permissions de la personne sont résolues à chaque requête puis réduites à `analytique.lire` (`PorteeExtraction`). Une clé
   inconnue, révoquée, expirée ou falsifiée est refusée en 401, sans dire pourquoi.
+- **Droit aux clés résolu à chaque requête** (revue, B-2) : si la personne perd `extraction.utiliser`, ou si le tenant désactive le
+  module `extraction` (ADR 0019), ses clés n'exercent plus aucune permission (403) dès la requête suivante, sans attendre leur
+  échéance. Il n'existe pas encore de révocation des clés d'une autre personne par un administrateur : le retrait de la permission
+  en tient lieu (départ d'un employé).
+- **Concurrence** (revue, B-1) : Power BI lance des requêtes en parallèle. La dernière utilisation et la révocation s'écrivent par
+  deux mises à jour ciblées et conditionnelles (`… WHERE revoquee_le IS NULL`), jamais en réécrivant l'agrégat : une utilisation
+  concurrente n'annule pas une révocation, et de deux révocations la première l'emporte (la seconde reçoit 422).
+- **Ressources** : au plus 10 clés actives par personne (422 `extraction.plafond-cles`, OWASP API4).
+- **CQRS** : la vérification d'une clé et l'émission sont des commandes qui rendent une vue. C'est assumé : la vérification a un
+  effet (dernière utilisation), et le secret ne peut être rendu qu'au moment où il est tiré.
+- **Constantes du socle** : `commun` ne dépend d'aucun module ; `PorteeExtraction` recopie donc la racine des flux, le préfixe des
+  clés et la permission des clés. `PorteeExtractionTest` vérifie qu'elles restent égales à celles des modules `analytique` et
+  `extraction`.
 
 ## Révision
 À réviser si la réponse à Q-95 est négative (l'ODBC est exigé), ou si Q-96 retient l'entrepôt dé-identifié : un nouvel ADR décrira

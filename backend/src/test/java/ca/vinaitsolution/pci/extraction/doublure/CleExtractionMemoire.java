@@ -7,10 +7,12 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.extraction.application.port.ClesExtractionLecture;
 import ca.vinaitsolution.pci.extraction.application.vue.CleExtractionVue;
 import ca.vinaitsolution.pci.extraction.domaine.entite.CleExtraction;
-import ca.vinaitsolution.pci.extraction.domaine.exception.CleExtractionIntrouvable;
 import ca.vinaitsolution.pci.extraction.domaine.port.CleExtractionRepository;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.CleExtractionId;
+import ca.vinaitsolution.pci.extraction.domaine.valeur.EtatCle;
+import ca.vinaitsolution.pci.extraction.domaine.valeur.Usage;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -36,13 +38,35 @@ public class CleExtractionMemoire implements CleExtractionRepository, ClesExtrac
         return Optional.ofNullable(cles.get(new Cle(locataire, cle))).map(CleExtractionMemoire::copie);
     }
 
+    /** Même condition que la mise à jour ciblée de l'adaptateur : une clé révoquée n'est plus touchée. */
     @Override
-    public void mettreAJour(CleExtraction cle) {
+    public boolean consignerUtilisation(CleExtraction cle) {
         Cle cleMemoire = new Cle(cle.emission().locataire(), cle.id());
-        if (!cles.containsKey(cleMemoire)) {
-            throw new CleExtractionIntrouvable();
+        CleExtraction stockee = cles.get(cleMemoire);
+        if (stockee == null || stockee.usage().revoqueeLe().isPresent()) {
+            return false;
         }
-        cles.put(cleMemoire, copie(cle));
+        cles.put(cleMemoire, new CleExtraction(stockee.id(), stockee.emission(), stockee.empreinte(),
+                new Usage(Optional.empty(), cle.usage().derniereUtilisation())));
+        return true;
+    }
+
+    @Override
+    public boolean revoquer(CleExtraction cle) {
+        Cle cleMemoire = new Cle(cle.emission().locataire(), cle.id());
+        CleExtraction stockee = cles.get(cleMemoire);
+        if (stockee == null || stockee.usage().revoqueeLe().isPresent()) {
+            return false;
+        }
+        cles.put(cleMemoire, new CleExtraction(stockee.id(), stockee.emission(), stockee.empreinte(),
+                new Usage(cle.usage().revoqueeLe(), stockee.usage().derniereUtilisation())));
+        return true;
+    }
+
+    @Override
+    public long activesDe(LocataireId locataire, Acteur proprietaire, Instant maintenant) {
+        return cles.values().stream().filter(cle -> cle.emission().locataire().equals(locataire)
+                && cle.emission().proprietaire().equals(proprietaire) && cle.etat(maintenant) == EtatCle.ACTIVE).count();
     }
 
     @Override

@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.extraction.application.commande.EmettreCleExtractionCommande;
 import ca.vinaitsolution.pci.extraction.application.vue.CleEmiseVue;
 import ca.vinaitsolution.pci.extraction.domaine.entite.CleExtraction;
+import ca.vinaitsolution.pci.extraction.domaine.exception.PlafondClesExtractionAtteint;
 import ca.vinaitsolution.pci.extraction.domaine.port.CleExtractionRepository;
 import ca.vinaitsolution.pci.extraction.application.port.GenerateurSecret;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.CleExtractionId;
@@ -18,7 +19,8 @@ import java.time.Instant;
 
 /**
  * Émet une clé d'extraction pour la personne connectée (ST-45, ADR 0049) : le secret est tiré au hasard, seule son empreinte est
- * conservée, et la clé complète n'est rendue qu'une fois.
+ * conservée, et la clé complète n'est rendue qu'une fois ;
+ * au plus {@value CleExtraction#ACTIVES_MAXIMALES} clés actives par personne.
  */
 public class EmettreCleExtractionGestionnaire {
 
@@ -39,6 +41,9 @@ public class EmettreCleExtractionGestionnaire {
         LibelleCle libelle = new LibelleCle(commande.libelle().orElse(null));
         DureeValidite duree = commande.joursValidite().map(DureeValidite::new).orElseGet(DureeValidite::parDefaut);
         Instant maintenant = horloge.maintenant();
+        if (cles.activesDe(commande.locataire(), commande.auteur(), maintenant) >= CleExtraction.ACTIVES_MAXIMALES) {
+            throw new PlafondClesExtractionAtteint();
+        }
         CleExtractionId id = new CleExtractionId(identifiants.nouveau());
         SecretCle secret = secrets.nouveau();
         Emission emission = new Emission(commande.locataire(), commande.auteur(), libelle, maintenant, duree.echeance(maintenant));

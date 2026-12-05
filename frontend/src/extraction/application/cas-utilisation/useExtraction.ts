@@ -28,7 +28,8 @@ function useInvalidation(): () => Promise<void> {
 
 export function useEmettreCle(): UseMutationResult<CleEmise, Error, NouvelleCle> {
   const gateway = useExtractionGateway();
-  return useMutation({ mutationFn: (nouvelle: NouvelleCle) => gateway.emettre(nouvelle), onSuccess: useInvalidation() });
+  // gcTime 0 : la clé remise une seule fois ne séjourne pas dans le cache des mutations une fois la modale fermée.
+  return useMutation({ mutationFn: (nouvelle: NouvelleCle) => gateway.emettre(nouvelle), onSuccess: useInvalidation(), gcTime: 0 });
 }
 
 export function useRevoquerCle(cle: string): UseMutationResult<void, Error, void> {

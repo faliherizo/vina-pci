@@ -31,12 +31,16 @@ public class VerifierCleExtractionGestionnaire {
         Instant maintenant = horloge.maintenant();
         return JetonCleExtraction.lire(commande.cle()).flatMap(jeton -> cles.charger(jeton.locataire(), jeton.cle())
                         .filter(cle -> cle.admet(secrets.empreinte(jeton.secret()), maintenant)))
-                .map(cle -> admettre(cle, maintenant));
+                .filter(cle -> consigner(cle, maintenant)).map(VerifierCleExtractionGestionnaire::vue);
     }
 
-    private CleExtractionVerifieeVue admettre(CleExtraction cle, Instant maintenant) {
+    /** Une clé révoquée entre la lecture et la consignation est refusée : la révocation l'emporte toujours. */
+    private boolean consigner(CleExtraction cle, Instant maintenant) {
         cle.consignerUtilisation(maintenant);
-        cles.mettreAJour(cle);
+        return cles.consignerUtilisation(cle);
+    }
+
+    private static CleExtractionVerifieeVue vue(CleExtraction cle) {
         return new CleExtractionVerifieeVue(cle.emission().locataire(), cle.emission().proprietaire().sujet(), cle.id().valeur(),
                 cle.emission().emiseLe(), cle.emission().expireLe());
     }

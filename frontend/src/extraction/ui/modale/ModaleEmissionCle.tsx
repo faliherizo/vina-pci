@@ -14,7 +14,7 @@ interface Proprietes {
 
 /**
  * Émission d'une clé (ST-45, ADR 0049) : libellé et durée, puis la clé complète, montrée une seule fois, avec la requête Power Query
- * prête à coller. Fermer la modale efface la clé de l'écran.
+ * prête à coller. Fermer la modale efface la clé de l'écran et de la mémoire.
  */
 export function ModaleEmissionCle({ origine, onFermer }: Proprietes) {
   const { t } = useTranslation();
@@ -24,8 +24,13 @@ export function ModaleEmissionCle({ origine, onFermer }: Proprietes) {
     const donnees = new FormData(evenement.currentTarget);
     emission.mutate({ libelle: valeurDuChamp(donnees, "libelle").trim(), joursValidite: valeurDuChamp(donnees, "joursValidite") });
   };
+  /** La clé quitte aussi la mémoire (cache de la mutation), pas seulement l'écran. */
+  const fermer = () => {
+    emission.reset();
+    onFermer();
+  };
   return (
-    <ModaleDialogue titre={t("extraction.emission.titre")} onFermer={onFermer}>
+    <ModaleDialogue titre={t("extraction.emission.titre")} onFermer={fermer}>
       {emission.data === undefined ? (
         <>
           {emission.isError && <AlerteErreur erreur={emission.error} />}
@@ -61,7 +66,7 @@ function CleRemise({ emise, origine }: { readonly emise: CleEmise; readonly orig
         <li>{t("extraction.emise.etape3")}</li>
       </ol>
       <label htmlFor={idRequete}>{t("extraction.emise.requete")}</label>
-      <textarea id={idRequete} readOnly rows={8} value={requetePowerQuery(origine, emise.cle)} />
+      <textarea id={idRequete} readOnly rows={8} value={requetePowerQuery(origine, emise.cle, new Date().getFullYear())} />
     </>
   );
 }

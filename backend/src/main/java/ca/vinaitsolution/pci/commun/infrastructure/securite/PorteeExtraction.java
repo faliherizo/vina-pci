@@ -18,6 +18,11 @@ public final class PorteeExtraction {
     public static final String RACINE_FLUX = "/api/v1/analytique/flux/";
     /** Permissions qu'une clé peut exercer, à l'intersection de celles de la personne. */
     public static final Set<String> PERMISSIONS = Set.of("analytique.lire");
+    /**
+     * Permission qui ouvre le droit aux clés (module extraction) : résolue à chaque requête, son retrait — ou la désactivation du
+     * module pour le tenant (MT-10 a) — coupe aussitôt toutes les clés de la personne (MT-07, ADR 0007).
+     */
+    public static final String PERMISSION_CLE = "extraction.utiliser";
 
     private PorteeExtraction() {
     }

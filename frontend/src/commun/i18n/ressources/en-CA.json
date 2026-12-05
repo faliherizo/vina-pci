@@ -541,6 +541,7 @@
       "exposition.chirurgien-inconnu": "Choose a surgeon in effect in the surgeon catalogue.",
       "extraction.cle-introuvable": "Extraction key not found.",
       "extraction.cle-deja-revoquee": "This extraction key is already revoked.",
+      "extraction.plafond-cles": "You already hold 10 active keys: revoke one before creating another.",
       "extraction.libelle-invalide": "Name the key (1 to 80 characters) so you can recognize it in your list.",
       "extraction.duree-invalide": "Choose a validity period of 1 to 90 days."
     },

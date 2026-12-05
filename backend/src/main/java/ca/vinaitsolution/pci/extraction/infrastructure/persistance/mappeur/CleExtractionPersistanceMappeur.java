@@ -28,7 +28,7 @@ public final class CleExtractionPersistanceMappeur {
         return ligne;
     }
 
-    public static void consigner(CleExtractionJpa ligne, CleExtraction cle) {
+    private static void consigner(CleExtractionJpa ligne, CleExtraction cle) {
         ligne.consigner(cle.usage().revoqueeLe().orElse(null), cle.usage().derniereUtilisation().orElse(null));
     }
 

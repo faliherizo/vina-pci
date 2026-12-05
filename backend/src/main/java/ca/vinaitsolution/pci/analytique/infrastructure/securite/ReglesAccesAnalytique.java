@@ -33,8 +33,11 @@ public class ReglesAccesAnalytique implements ReglesAcces {
     static final String VENTILATION_PAR_PERIODE = VENTILATION + "/periodes";
     static final String EXERCICES = RACINE + "/exercices";
     static final String TRANCHES_AGE = RACINE + "/tranches-age";
-    /** Flux d'extraction (ST-45, ADR 0049) : seules routes ouvertes à une clé d'extraction ({@code PorteeExtraction}). */
-    static final String FLUX = RACINE + "/flux";
+    /**
+     * Flux d'extraction (ST-45, ADR 0049) : seules routes ouvertes à une clé d'extraction ; {@code PorteeExtraction} en garde une copie
+     * égale, vérifiée par test.
+     */
+    public static final String FLUX = RACINE + "/flux";
 
     /** Axes nommant une personne : médecin du séjour (ST-16 b) et chirurgien de l'intervention (ST-37, ADR 0046). */
     private static final Set<String> AXES_NOMINATIFS = Set.of("MEDECIN", "CHIRURGIEN");

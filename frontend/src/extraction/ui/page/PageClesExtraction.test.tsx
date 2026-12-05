@@ -60,7 +60,7 @@ describe("PageClesExtraction (ST-45, ADR 0049)", () => {
     expect(await violations(rendu.container)).toEqual([]);
   });
 
-  it("montre la clé une seule fois avec la requête Power Query, puis la liste la compte, sans violation", async () => {
+  it("montre la clé une seule fois avec la requête Power Query, sans violation", async () => {
     // Arrange
     const { utilisateur, modale, extraction, rendu } = await ouvrirEmission();
     await utilisateur.type(within(modale).getByLabelText("Libellé de la clé"), "Classeur mensuel");
@@ -76,7 +76,19 @@ describe("PageClesExtraction (ST-45, ADR 0049)", () => {
     expect(within(modale).getByRole("status")).toHaveTextContent("elle ne sera plus jamais affichée");
     expect(extraction.emises).toEqual([{ libelle: "Classeur mensuel", joursValidite: "7" }]);
     expect(await violations(rendu.container)).toEqual([]);
+  });
+
+  it("efface la clé à la fermeture et la liste la compte", async () => {
+    // Arrange
+    const { utilisateur, modale } = await ouvrirEmission();
+    await utilisateur.type(within(modale).getByLabelText("Libellé de la clé"), "Classeur mensuel");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Émettre la clé" }));
+    await within(modale).findByLabelText("Clé d'extraction");
+
+    // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Fermer" }));
+
+    // Assert
     expect(await screen.findByRole("rowheader", { name: "Classeur mensuel" })).toBeInTheDocument();
     expect(screen.queryByText("pci_ext_tenant_c-1.secret-fictif")).not.toBeInTheDocument();
   });

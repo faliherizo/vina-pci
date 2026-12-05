@@ -30,6 +30,9 @@ public class CleExtraction {
         this.usage = Objects.requireNonNull(usage, "usage");
     }
 
+    /** Clés actives qu'une personne peut détenir à la fois (OWASP API4 : ressources bornées). */
+    public static final int ACTIVES_MAXIMALES = 10;
+
     public static CleExtraction emettre(CleExtractionId id, Emission emission, EmpreinteSecret empreinte) {
         return new CleExtraction(id, emission, empreinte, Usage.neuf());
     }

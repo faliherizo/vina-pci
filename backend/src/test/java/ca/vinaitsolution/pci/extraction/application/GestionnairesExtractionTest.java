@@ -15,7 +15,10 @@ import ca.vinaitsolution.pci.extraction.application.requete.ListerClesExtraction
 import ca.vinaitsolution.pci.extraction.application.requete.gestionnaire.ListerClesExtractionGestionnaire;
 import ca.vinaitsolution.pci.extraction.application.vue.CleEmiseVue;
 import ca.vinaitsolution.pci.extraction.application.vue.EtatCleExtractionVue;
+import ca.vinaitsolution.pci.extraction.domaine.entite.CleExtraction;
+import ca.vinaitsolution.pci.extraction.domaine.exception.CleExtractionDejaRevoquee;
 import ca.vinaitsolution.pci.extraction.domaine.exception.CleExtractionIntrouvable;
+import ca.vinaitsolution.pci.extraction.domaine.exception.PlafondClesExtractionAtteint;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.CleExtractionId;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.EtatCle;
 import ca.vinaitsolution.pci.extraction.doublure.CleExtractionMemoire;
@@ -93,20 +96,107 @@ class GestionnairesExtractionTest {
     }
 
     @Test
-    void doitRefuserUneCleMalFormeeInconnueOuDontLeSecretDiffere() {
+    void doitRefuserUneCleDontLeSecretDiffereSansConsignerDUtilisation() {
         // Arrange
         String cle = emettre(Optional.empty()).cle();
         String autreSecret = cle.substring(0, cle.indexOf('.') + 1) + "autre-secret-fictif-de-quarante-trois-caract";
-        String inconnue = cle.replace(locataire.valeur().toString(), UUID.randomUUID().toString());
 
         // Act
         Optional<CleExtractionVerifieeVue> refusee = verification.traiter(new VerifierCleExtractionCommande(autreSecret));
 
         // Assert
         assertThat(refusee).isEmpty();
-        assertThat(verification.traiter(new VerifierCleExtractionCommande(inconnue))).isEmpty();
-        assertThat(verification.traiter(new VerifierCleExtractionCommande("pci_ext_illisible"))).isEmpty();
         assertThat(cles.charger(locataire, new CleExtractionId(ID)).orElseThrow().usage().derniereUtilisation()).isEmpty();
+    }
+
+    @Test
+    void doitRefuserUneClePresenteeDansUnAutreTenant() {
+        // Arrange
+        String cle = emettre(Optional.empty()).cle();
+        String inconnue = cle.replace(locataire.valeur().toString(), UUID.randomUUID().toString());
+
+        // Act
+        Optional<CleExtractionVerifieeVue> refusee = verification.traiter(new VerifierCleExtractionCommande(inconnue));
+
+        // Assert
+        assertThat(refusee).isEmpty();
+    }
+
+    @Test
+    void doitRefuserUneCleMalFormee() {
+        // Act
+        Optional<CleExtractionVerifieeVue> refusee = verification.traiter(new VerifierCleExtractionCommande("pci_ext_illisible"));
+
+        // Assert
+        assertThat(refusee).isEmpty();
+    }
+
+    /** Le dépôt rend la clé lue avant la révocation (lecture concurrente), comme sous Power BI. */
+    @Test
+    void doitRefuserUneCleRevoqueeEntreSaLectureEtLaConsignation() {
+        // Arrange
+        String cle = emettre(Optional.empty()).cle();
+        CleExtraction lueAvant = cles.charger(locataire, new CleExtractionId(ID)).orElseThrow();
+        revocation.traiter(new RevoquerCleExtractionCommande(locataire, ID, ExtractionFabrique.ANALYSTE));
+        VerifierCleExtractionGestionnaire concurrente = new VerifierCleExtractionGestionnaire(lectureFigee(lueAvant), SECRETS, horloge);
+
+        // Act
+        Optional<CleExtractionVerifieeVue> refusee = concurrente.traiter(new VerifierCleExtractionCommande(cle));
+
+        // Assert
+        assertThat(refusee).isEmpty();
+        assertThat(cles.charger(locataire, new CleExtractionId(ID)).orElseThrow().usage().revoqueeLe()).isPresent();
+    }
+
+    @Test
+    void doitRefuserUneRevocationConcurrenteDejaEnregistree() {
+        // Arrange
+        emettre(Optional.empty());
+        CleExtraction lueAvant = cles.charger(locataire, new CleExtractionId(ID)).orElseThrow();
+        revocation.traiter(new RevoquerCleExtractionCommande(locataire, ID, ExtractionFabrique.ANALYSTE));
+        RevoquerCleExtractionGestionnaire concurrente = new RevoquerCleExtractionGestionnaire(lectureFigee(lueAvant), horloge);
+
+        // Act & Assert
+        assertThatThrownBy(() -> concurrente.traiter(new RevoquerCleExtractionCommande(locataire, ID, ExtractionFabrique.ANALYSTE)))
+                .isInstanceOf(CleExtractionDejaRevoquee.class);
+    }
+
+    @Test
+    void doitPlafonnerLesClesActivesDUnePersonne() {
+        // Arrange
+        EmettreCleExtractionGestionnaire emissions = new EmettreCleExtractionGestionnaire(cles, SECRETS, UUID::randomUUID, horloge);
+        atteindreLePlafond(emissions);
+
+        // Act & Assert
+        assertThatThrownBy(() -> emissions.traiter(new EmettreCleExtractionCommande(locataire, Optional.of("De trop"), Optional.empty(),
+                ExtractionFabrique.ANALYSTE))).isInstanceOf(PlafondClesExtractionAtteint.class);
+    }
+
+    private void atteindreLePlafond(EmettreCleExtractionGestionnaire emissions) {
+        for (int rang = 0; rang < CleExtraction.ACTIVES_MAXIMALES; rang++) {
+            emissions.traiter(new EmettreCleExtractionCommande(locataire, Optional.of("Classeur " + rang), Optional.empty(),
+                    ExtractionFabrique.ANALYSTE));
+        }
+    }
+
+    /** Dépôt qui rend toujours cette lecture de la clé (état antérieur à une écriture concurrente) et écrit dans la doublure partagée. */
+    private CleExtractionMemoire lectureFigee(CleExtraction lue) {
+        return new CleExtractionMemoire() {
+            @Override
+            public Optional<CleExtraction> charger(LocataireId tenant, CleExtractionId id) {
+                return Optional.of(new CleExtraction(lue.id(), lue.emission(), lue.empreinte(), lue.usage()));
+            }
+
+            @Override
+            public boolean consignerUtilisation(CleExtraction cle) {
+                return cles.consignerUtilisation(cle);
+            }
+
+            @Override
+            public boolean revoquer(CleExtraction cle) {
+                return cles.revoquer(cle);
+            }
+        };
     }
 
     @Test

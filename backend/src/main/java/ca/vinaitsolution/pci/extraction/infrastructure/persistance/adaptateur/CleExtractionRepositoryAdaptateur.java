@@ -1,9 +1,9 @@
 package ca.vinaitsolution.pci.extraction.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.extraction.domaine.entite.CleExtraction;
-import ca.vinaitsolution.pci.extraction.domaine.exception.CleExtractionIntrouvable;
 import ca.vinaitsolution.pci.extraction.domaine.port.CleExtractionRepository;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.CleExtractionId;
 import ca.vinaitsolution.pci.extraction.infrastructure.persistance.depot.CleExtractionDepot;
@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.extraction.infrastructure.persistance.mappeur.CleEx
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Optional;
 
 /** Clés d'extraction du tenant (ST-45), toujours dans la portée du tenant (RLS). */
@@ -42,11 +43,24 @@ public class CleExtractionRepositoryAdaptateur implements CleExtractionRepositor
 
     @Override
     @Transactional
-    public void mettreAJour(CleExtraction cle) {
+    public boolean consignerUtilisation(CleExtraction cle) {
         LocataireId locataire = cle.emission().locataire();
         portee.appliquer(locataire);
-        CleExtractionJpa ligne = depot.findById(new CleExtractionJpa.Cle(locataire.valeur(), cle.id().valeur()))
-                .orElseThrow(CleExtractionIntrouvable::new);
-        CleExtractionPersistanceMappeur.consigner(ligne, cle);
+        return depot.consignerUtilisation(locataire.valeur(), cle.id().valeur(), cle.usage().derniereUtilisation().orElseThrow()) == 1;
+    }
+
+    @Override
+    @Transactional
+    public boolean revoquer(CleExtraction cle) {
+        LocataireId locataire = cle.emission().locataire();
+        portee.appliquer(locataire);
+        return depot.revoquer(locataire.valeur(), cle.id().valeur(), cle.usage().revoqueeLe().orElseThrow()) == 1;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long activesDe(LocataireId locataire, Acteur proprietaire, Instant maintenant) {
+        portee.appliquer(locataire);
+        return depot.actives(locataire.valeur(), proprietaire.sujet(), maintenant);
     }
 }
