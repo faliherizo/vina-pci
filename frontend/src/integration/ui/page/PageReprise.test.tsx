@@ -1,0 +1,209 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { violations } from "../../../test/accessibilite";
+import { IntegrationMemoire } from "../../../test/IntegrationMemoire";
+import { rendreRoute } from "../../../test/rendu";
+
+const CHEMIN = "/administration/reprise";
+const FICHIER = "identifiant,agent,debut,fin,motif_fin\nFICTIF-0001,SARM,2025-03-14,,\nINCONNU-1,SARM,2025-03-14,,\n"
+  + "INCONNU-2,ERV,2025-01-06,,\nINCONNU-3,ERV,2025-01-06,,\n";
+
+function integration() {
+  return new IntegrationMemoire([], [], [], ["DOSSIER", "NAM"]);
+}
+
+describe("PageReprise", () => {
+  it("reprend des portages au gabarit et affiche le rapport, ses lignes rejetées et l'historique (ST-47, CA-2, CA-5)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    const { container } = rendreRoute(CHEMIN, { integration: doublure });
+    expect(await screen.findByText("Aucune reprise effectuée.", {}, { timeout: 5000 })).toBeInTheDocument();
+    await utilisateur.click(screen.getByRole("button", { name: "Reprendre des portages" }));
+    const modale = screen.getByRole("dialog");
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.type(within(modale).getByLabelText(/Système source des codes/), " SPI ");
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des portages"), new File([FICHIER], "portages.csv", { type: "text/csv" }));
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: /Rapport de la reprise du/ })).toBeInTheDocument();
+    expect(await screen.findByRole("table", { name: "Lignes rejetées" })).toHaveTextContent("Aucun patient ne porte cet identifiant.");
+    expect(screen.getByRole("table", { name: "Lignes rejetées" })).not.toHaveTextContent("INCONNU");
+    expect(await screen.findByRole("table", { name: "Reprises effectuées" })).toBeInTheDocument();
+    expect(doublure.derniereReprise).toMatchObject({ typeIdentifiant: "DOSSIER", description: null });
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("parcourt les lignes rejetées page par page (ST-47, CA-5)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    await doublure.reprendrePortages({ contenu: FICHIER, typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null });
+    rendreRoute(CHEMIN, { integration: doublure });
+    await utilisateur.click(await screen.findByRole("button", { name: /Voir le rapport de la reprise du/ }, { timeout: 5000 }));
+    await screen.findByRole("table", { name: "Lignes rejetées" });
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("region", { name: /Rapport de la reprise du/ })).getByRole("button", { name: "Page suivante" }));
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: "5" })).toBeInTheDocument();
+  });
+
+  it("transmet la description d'un fichier hors gabarit (ST-47, CA-3)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    const { container } = rendreRoute(CHEMIN, { integration: doublure });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des portages" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.click(within(modale).getByLabelText("Décrit ci-dessous"));
+    await utilisateur.selectOptions(within(modale).getByLabelText("Séparateur de colonnes"), "Point-virgule (;)");
+    await utilisateur.clear(within(modale).getByLabelText("Colonne : identifiant du patient (obligatoire)"));
+    await utilisateur.type(within(modale).getByLabelText("Colonne : identifiant du patient (obligatoire)"), "dossier");
+    await utilisateur.clear(within(modale).getByLabelText("Format des dates"));
+    await utilisateur.type(within(modale).getByLabelText("Format des dates"), "dd/MM/yyyy");
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des portages"), new File(["dossier;agent;debut\nD-1;SARM;14/03/2025"],
+      "portages.csv", { type: "text/csv" }));
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: /Rapport de la reprise du/ })).toBeInTheDocument();
+    expect(doublure.derniereReprise?.description).toMatchObject({ separateur: ";", formatDate: "dd/MM/yyyy",
+      colonnes: { IDENTIFIANT: "dossier", AGENT: "agent", DEBUT: "debut" } });
+  });
+
+  it("annonce sous la légende la colonne obligatoire non désignée (ST-47, CA-3)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { integration: integration() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des portages" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.click(within(modale).getByLabelText("Décrit ci-dessous"));
+    await utilisateur.clear(within(modale).getByLabelText("Colonne : identifiant du patient (obligatoire)"));
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des portages"), new File([FICHIER], "portages.csv", { type: "text/csv" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await within(modale).findByRole("group", { name: "Colonnes du fichier" })).toHaveAccessibleDescription(
+      /Indiquez la colonne de l'identifiant, de l'agent et de la date de début\./);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("refuse une reprise sans fichier ni type d'identifiant et dit quoi corriger", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { integration: integration() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des portages" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await within(modale).findByText(/Le fichier est vide/)).toBeInTheDocument();
+    expect(within(modale).getAllByText("Choisissez un type d'identifiant actif.")).not.toHaveLength(0);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("télécharge le gabarit publié (ST-47, CA-1)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { integration: integration() });
+    const bouton = await screen.findByRole("button", { name: "Télécharger le gabarit" }, { timeout: 5000 });
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Télécharger le gabarit" })).toBeEnabled();
+  });
+
+  it("annonce un refus de lecture de l'historique et du gabarit", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    doublure.estRepriseRefusee = true;
+    rendreRoute(CHEMIN, { integration: doublure });
+    const bouton = await screen.findByRole("button", { name: "Télécharger le gabarit" }, { timeout: 5000 });
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(await screen.findAllByRole("alert")).toHaveLength(2);
+  });
+
+  it("écrit le taux de rejet de l'historique selon la langue, dans une région défilable", async () => {
+    // Arrange
+    const doublure = integration();
+    doublure.reprises = [{ id: "r-taux", nature: "PORTAGE", chargeLe: "2026-12-05T14:00:00Z", lues: 8, reprises: 7, horsProfondeur: 0,
+      doublons: 0, rejetees: 1, tauxRejet: 12.5 }];
+
+    // Act
+    rendreRoute(CHEMIN, { integration: doublure });
+
+    // Assert
+    const region = await screen.findByRole("region", { name: "Tableau des reprises (défilable)" }, { timeout: 5000 });
+    expect(within(region).getByText(/^12,5\s%$/)).toBeInTheDocument();
+  });
+
+  it("annonce un refus de lecture des lignes rejetées d'un rapport", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    doublure.reprises = [{ id: "r-inconnue", nature: "PORTAGE", chargeLe: "2026-12-05T14:00:00Z", lues: 2, reprises: 1, horsProfondeur: 0,
+      doublons: 0, rejetees: 1, tauxRejet: 50 }];
+    rendreRoute(CHEMIN, { integration: doublure });
+    const bouton = await screen.findByRole("button", { name: /Voir le rapport de la reprise du/ }, { timeout: 5000 });
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(await within(screen.getByRole("region", { name: /Rapport de la reprise du/ })).findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("revient au gabarit publié et retire la description des colonnes", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { integration: integration() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des portages" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    await utilisateur.click(within(modale).getByLabelText("Décrit ci-dessous"));
+
+    // Act
+    await utilisateur.click(within(modale).getByLabelText("Au gabarit publié"));
+
+    // Assert
+    expect(within(modale).queryByRole("group", { name: "Colonnes du fichier" })).not.toBeInTheDocument();
+  });
+
+  it("ferme la modale sans reprendre", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { integration: integration() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des portages" }, { timeout: 5000 }));
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fermer" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});

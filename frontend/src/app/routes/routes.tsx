@@ -42,6 +42,7 @@ import { PageParametresExposition } from "../../exposition/ui/page/PageParametre
 import { PageAcces } from "../../identite/ui/page/PageAcces";
 import { PageIntegration } from "../../integration/ui/page/PageIntegration";
 import { PageMigration } from "../../integration/ui/page/PageMigration";
+import { PageReprise } from "../../integration/ui/page/PageReprise";
 import { PageLaboratoire } from "../../laboratoire/ui/page/PageLaboratoire";
 import { SectionParcours } from "../../parcours/ui/composant/SectionParcours";
 import { PagePrecautions } from "../../precaution/ui/page/PagePrecautions";
@@ -53,6 +54,7 @@ import { PageInstallations } from "../../organisation/ui/page/PageInstallations"
 import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
 import { PageDecesPatient } from "../../mortalite/ui/page/PageDecesPatient";
 import { PageRapportMortalite } from "../../mortalite/ui/page/PageRapportMortalite";
+import { PageClesExtraction } from "../../extraction/ui/page/PageClesExtraction";
 import { PageRapportEvenements } from "../../evenement/ui/page/PageRapportEvenements";
 import { PageReadmissions } from "../../parcours/ui/page/PageReadmissions";
 import { PageSejours } from "../../parcours/ui/page/PageSejours";
@@ -94,10 +96,12 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
     { chemin: "/administration/transmissions", libelle: "transmissions", permission: "transmission.administrer" },
-    { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" }] },
+    { chemin: "/administration/migration", libelle: "migration", permission: "integration.migrer" },
+    { chemin: "/administration/reprise", libelle: "reprise", permission: "integration.migrer" }] },
   { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports", permission: "analytique.lire" }, { chemin: "/analytique/exports", libelle: "exports", permission: "analytique.lire" },
     { chemin: "/analytique/evenements", libelle: "rapportEvenements", permission: "evenement.lire" },
-    { chemin: "/analytique/mortalite", libelle: "rapportMortalite", permission: "mortalite.lire" }] },
+    { chemin: "/analytique/mortalite", libelle: "rapportMortalite", permission: "mortalite.lire" },
+    { chemin: "/analytique/extraction", libelle: "extraction", permission: "extraction.utiliser" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
     { chemin: "/administration/patients", libelle: "parametresPatients", permission: "patient.lire" }, { chemin: "/administration/precautions", libelle: "precautions", permission: "precaution.lire" },
@@ -276,6 +280,7 @@ export const routes: RouteObject[] = [
       { path: "/analytique/exports", element: <PageExports />, handle: reperes("analytique", "exports") },
       { path: "/analytique/evenements", element: <PageRapportEvenements />, handle: reperes("analytique", "rapportEvenements") },
       { path: "/analytique/mortalite", element: <PageRapportMortalite />, handle: reperes("analytique", "rapportMortalite") },
+      { path: "/analytique/extraction", element: <PageClesExtraction />, handle: reperes("analytique", "extraction") },
       { path: "/administration/indicateurs", element: <PageIndicateurs />, handle: reperes("configuration", "indicateurs") },
       { path: "/administration/calendrier-financier", element: <PageCalendrierFinancier />, handle: reperes("configuration", "calendrierFinancier") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
@@ -287,6 +292,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/archives", element: <PageArchives />, handle: reperes("administration", "archives") },
       { path: "/administration/transmissions", element: <PageTransmissions />, handle: reperes("interoperabilite", "transmissions") },
       { path: "/administration/migration", element: <PageMigration />, handle: reperes("interoperabilite", "migration") },
+      { path: "/administration/reprise", element: <PageReprise />, handle: reperes("interoperabilite", "reprise") },
       { path: "/administration/portabilite", element: <PagePortabilite />, handle: reperes("administration", "portabilite") },
       { path: "/administration/preuves", element: <PagePreuves />, handle: reperes("administration", "preuves") },
       { path: "/administration/securite", element: <PageSecurite />, handle: reperes("administration", "securite") },

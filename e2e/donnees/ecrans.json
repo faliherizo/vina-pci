@@ -186,6 +186,11 @@
       "titre": "Migration des données"
     },
     {
+      "nom": "Reprise du système maison",
+      "chemin": "/administration/reprise",
+      "titre": "Reprise du système maison"
+    },
+    {
       "nom": "Connexion",
       "chemin": "/connexion",
       "titre": "Connexion",
@@ -215,6 +220,11 @@
       "nom": "Rapport de mortalité",
       "chemin": "/analytique/mortalite",
       "titre": "Rapport de mortalité"
+    },
+    {
+      "nom": "Clés d'extraction",
+      "chemin": "/analytique/extraction",
+      "titre": "Clés d'extraction (Excel, Power BI)"
     },
     {
       "nom": "Avis",

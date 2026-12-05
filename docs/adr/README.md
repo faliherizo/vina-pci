@@ -47,12 +47,15 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0040](0040-nom-du-patient-chiffre.md) | Nom du patient chiffré, recherche par empreinte du nom complet (D-5) | Accepté |
 | [0041](0041-fusion-de-dossiers-sans-deplacement.md) | Fusion de dossiers patient appliquée automatiquement, par chaînage et sans déplacement | Accepté |
 | [0042](0042-journalisation-vers-le-siem.md) | Journalisation acheminée vers le SIEM par le collecteur de l'hébergement | Accepté |
+| 0043 | Numéro non attribué (réservé puis abandonné ; aucune décision ne le porte) | — |
 | [0044](0044-deces-recu-de-l-adt-et-priorite-sur-la-saisie.md) | Décès reçu de l'ADT (PID-29, PID-30, PV1-36) : l'ADT fait foi pour la date, la saisie pour la cause, provenance tracée (ST-34) | Accepté |
 | [0045](0045-jeu-de-definitions-de-reference.md) | Jeu de définitions de référence livré par l'éditeur, importé en brouillons | Accepté |
 | [0046](0046-chirurgien-designe-par-le-referentiel.md) | Chirurgien d'une intervention désigné par une valeur du référentiel du tenant (rôle exposition.chirurgien), nom lu à la lecture, jamais conservé ni exporté (ST-37) | Accepté |
 | [0047](0047-vue-consolidee-par-port-d-equivalences.md) | Vue consolidée d'un dossier survivant par un port publié d'équivalences de dossiers (patient), lu par chaque module ; dossier d'origine porté par chaque élément (ST-38 b) | Accepté |
 | 0048 | Numéro réservé : les normes Vina d'origine citent « ADR 0048 » pour la journalisation (voir la note ci-dessous) | — |
 | [0049](0049-extraction-excel-par-api-plutot-qu-odbc.md) | B.2.5 : extraction vers Excel et Power BI par un flux de l'API et une clé personnelle journalisée, plutôt que par un lien ODBC sur la base (ST-43, ST-45) | Accepté (sous réserve de Q-95) |
+| [0050](0050-reprise-du-systeme-maison-par-gabarit.md) | Reprise du système maison par gabarit CSV ou description des colonnes, dans `integration` ; écriture par le port publié du module propriétaire (`alerte.RepriseDePortages`), idempotence métier, profondeur de deux ans (ST-47) | Accepté (sous réserve de Q-104, Q-105) |
+| [0051](0051-actes-recus-par-pr1-en-expositions.md) | Actes reçus par interface (`BAR^P12`, segment `PR1`) traduits en expositions par les correspondances du tenant (ST-46, C-52, C-79) | Accepté (sous réserve de Q-101 et Q-102) |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

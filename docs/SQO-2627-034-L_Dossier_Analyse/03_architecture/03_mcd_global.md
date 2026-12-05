@@ -491,6 +491,8 @@ aucune suppression hors purge de rétention. Ils ne contiennent jamais la valeur
 | `alerte` | ALERTE |
 | `integration` | CONNECTEUR, MESSAGE_ENTRANT, EXCEPTION_INTEGRATION, TRANSMISSION_SORTANTE |
 | `audit` | JOURNAL_AUDIT, CONSULTATION_SENSIBLE |
+| `mortalite` | DECES (ST-22, ST-34) |
+| `extraction` | CLE_EXTRACTION (ST-45, ADR 0049) : clé d'extraction personnelle, seule l'empreinte du secret est conservée |
 
 Un module ne lit jamais les tables d'un autre : il passe par un port de lecture (vue) ou un événement de domaine. Les clés
 étrangères **inter-modules** (ex. `IDENTIFIANT_PATIENT.type_identifiant_id`) sont des **références logiques** vérifiées par

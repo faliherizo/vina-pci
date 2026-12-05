@@ -42,6 +42,7 @@ import ef014 from "../donnees/ef014-droits.json" with { type: "json" };
 import ef020 from "../donnees/ef020-recherche.json" with { type: "json" };
 import ef027 from "../donnees/ef027-sensibilite.json" with { type: "json" };
 import mt10a from "../donnees/mt10a-modules.json" with { type: "json" };
+import st31 from "../donnees/st31-jeu-reference.json" with { type: "json" };
 import mt10b from "../donnees/mt10b-offres.json" with { type: "json" };
 import mt12a from "../donnees/mt12a-fournisseur.json" with { type: "json" };
 import mt10c from "../donnees/mt10c-facturation.json" with { type: "json" };
@@ -66,6 +67,8 @@ import st44 from "../donnees/st44-simulateurs.json" with { type: "json" };
 import st22 from "../donnees/st22-mortalite.json" with { type: "json" };
 import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" };
 import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
+import st47 from "../donnees/st47-reprise.json" with { type: "json" };
+import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
 import ef004 from "../donnees/ef004-parcours-refus.json" with { type: "json" };
@@ -744,6 +747,7 @@ valeursAuGabarit(st38b.visite.gabaritNumero);
 exiger(Object.values(st38b.moments).every((moment) => /^\d{12}$/.test(moment)), "ST-38 b : moments au format HL7 AAAAMMJJHHMM");
 exiger(st38b.moments.admissionAbsorbe < st38b.moments.fusion && st38b.moments.admissionSurvivant < st38b.moments.fusion,
   "ST-38 b : la fusion suit les deux admissions");
+exiger(st38b.defusion.motif.trim().length > 0, "ST-38 : motif de défusion non vide");
 exiger(st38b.messages.fusion.evenement === "A40" && st38b.messages.fusion.segments.some((segment) => segment.startsWith("MRG|{dossierAbsorbe}")),
   "ST-38 b : fusion A40, dossier absorbé en MRG-1");
 
@@ -785,6 +789,16 @@ exiger(st41.delais.finPreavisInsuffisant > st41.delais.preavisInsuffisant, "ST-4
 
 /** ST-41 (X-7.6, B.13) — avis d'arrêt planifié publié par l'éditeur, bandeau des tenants visés, retrait. */
 export const ST41 = { ...st41, tenant: texte(st41.tenant, "tenant") };
+
+const DATE_ISO = /^\d{4}-\d{2}-\d{2}$/;
+exiger([st47.portages.actif.debut, st47.portages.anciennementLeve.debut, st47.portages.anciennementLeve.fin].every((date) =>
+  DATE_ISO.test(date)), "ST-47 : dates au format AAAA-MM-JJ du gabarit");
+exiger(st47.portages.anciennementLeve.fin < "2024-12-01", "ST-47 : la levée ancienne dépasse la profondeur de deux ans");
+exiger(st47.dossierInconnu.startsWith("FICTIF-"), "ST-47 : identifiant inconnu manifestement fictif");
+exiger(st47.entete === "identifiant,agent,debut,fin,motif_fin", "ST-47 : en-tête du gabarit publié");
+
+/** ST-47 (B.7.18) — reprise des portages du système maison au gabarit : rapport sans valeur d'identifiant, relance sans doublon. */
+export const ST47 = { ...st47, tenant: texte(st47.tenant, "tenant"), systemeSource: texte(st47.systemeSource, "systemeSource") };
 
 valeursAuGabarit(mt12a.locataire.gabaritCode);
 valeursAuGabarit(mt12a.role.gabaritCode);
@@ -882,3 +896,22 @@ exiger(st44.refus.trim().length > 0 && st44.delaiDistributionMs >= 60_000, "ST-4
 export const ST44 = { ...st44, tenant: texte(st44.tenant, "tenant"), admission: st44.admission as GabaritHl7,
   simulateurs: process.env["PCI_E2E_SIMULATEURS"] };
 
+valeursAuGabarit(st45.cle.gabaritLibelle);
+exiger(Number(st45.cle.joursValidite) >= 1 && Number(st45.cle.joursValidite) <= 90, "ST-45 : durée de 1 à 90 jours");
+exiger(st45.flux.chemin.startsWith("/api/v1/analytique/flux/"), "ST-45 : le flux lu par la clé est un flux d'extraction");
+exiger(!st45.flux.routeFermee.startsWith("/api/v1/analytique/flux/"), "ST-45 : la route fermée n'est pas un flux");
+exiger(st45.flux.debut < st45.flux.fin, "ST-45 : la période du flux est ordonnée");
+
+/** ST-45 (B.2.5, ADR 0049) : clé d'extraction, flux des cas lu en en-tête Bearer, route fermée à la clé. */
+export const ST45 = { ...st45, tenant: texte(st45.tenant, "tenant") };
+
+valeursAuGabarit(st31.locataire.gabaritCode);
+valeursAuGabarit(st31.role.gabaritCode);
+exiger(["surveillance.administrer", "referentiel.administrer", "laboratoire.administrer"].every((permission) =>
+  st31.role.permissions.includes(permission)), "ST-31 : le rôle prépare les catalogues et importe le jeu de référence");
+
+/**
+ * ST-31 — tenant inscrit pour le test : aucune définition importée ; programmes et organismes désignés avec la seule valeur qui rend
+ * complète la définition de référence la plus simple (colonisation ERV, programme BMR).
+ */
+export const ST31 = st31;

@@ -20,7 +20,7 @@ Serveur (backend/, Maven)
   serveur:verify               mvn verify : Checkstyle, tests, ArchUnit, portes JaCoCo
   serveur:openapi              mvn verify en régénérant docs/api/openapi.json
   serveur:install              mvn clean install
-  serveur:mutation   (lent)    PIT
+  serveur:mutation [lot] (lent) PIT, tout le code ou un lot (domaine, application, infrastructure, api) ; reprise incrémentale
 Client (frontend/, Vitest)
   client:test [chemin]         tests Vitest, tous ou ceux d'un dossier
   client:verifier              ESLint, tsc, tests et couverture
@@ -83,7 +83,7 @@ tout() {
   etape "simulateurs:test" npm_ "$SIMULATEURS" test
   echo "--- Familles lentes ---"
   etape "e2e:complet" npm_ "$E2E" test
-  etape "serveur:mutation" mvn_ -Ppitest verify
+  mkdir -p "$SERVEUR/.pit"; etape "serveur:mutation" mvn_ -Ppitest verify
   etape "client:mutation" npm_ "$CLIENT" run mutation
   local plan
   for plan in ${PLANS_PERF:-}; do etape "perf $plan" perf_ "$plan"; done
@@ -108,7 +108,7 @@ case "$commande" in
   serveur:verify)      etape "$commande" mvn_ verify ;;
   serveur:openapi)     etape "$commande" mvn_ verify -Dopenapi.regenerer=true ;;
   serveur:install)     etape "$commande" mvn_ clean install ;;
-  serveur:mutation)    etape "$commande" mvn_ -Ppitest verify ;;
+  serveur:mutation)    mkdir -p "$SERVEUR/.pit"; etape "$commande $*" mvn_ -Ppitest verify ${1:+-Dpit.cibles="ca.vinaitsolution.pci.*.$1.*"} ;;
   client:test)         etape "$commande" npm_ "$CLIENT" exec -- vitest run "$@" ;;
   client:verifier)     etape "$commande" npm_ "$CLIENT" run verifier ;;
   client:mutation)     etape "$commande" npm_ "$CLIENT" run mutation ;;

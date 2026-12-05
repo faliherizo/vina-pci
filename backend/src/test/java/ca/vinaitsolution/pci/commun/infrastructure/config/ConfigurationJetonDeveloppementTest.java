@@ -33,7 +33,7 @@ class ConfigurationJetonDeveloppementTest {
     private static final String SECRET = "secret-de-test-pci-non-confidentiel-de-32-octets";
     private static final ConfigurationJetonDeveloppement.Tenants TENANTS = new ConfigurationJetonDeveloppement().tenants(
             new ConfigurationJetonOidcTest.DecodeurFournisseursDoublure(), (tenant, identite) -> Optional.empty(),
-            new RegistreLocatairesFixe(Set.of()));
+            new RegistreLocatairesFixe(Set.of()), cle -> Optional.empty());
 
     private static JwtDecoder decodeur(List<String> emetteurs) {
         return new ConfigurationJetonDeveloppement().decodeurJeton(SECRET, true,

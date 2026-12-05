@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { DescriptionCsv, LotMigration, NouveauConnecteur } from "../../domaine/modele/Integration";
+import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
+import type { DemandeReprise, DescriptionCsv, LotMigration, NouveauConnecteur, Reprise } from "../../domaine/modele/Integration";
 import { clesIntegration } from "../cle/clesIntegration";
 import { useIntegrationGateway } from "./useIntegrationGateway";
 
@@ -34,4 +35,19 @@ export function useChargerLot(): UseMutationResult<LotMigration, Error, LotAChar
   const client = useQueryClient();
   return useMutation({ mutationFn: ({ connecteur, contenu, csv }) => gateway.chargerLot(connecteur, contenu, csv),
     onSuccess: () => client.invalidateQueries({ queryKey: ["integration", session.locataire()] }) });
+}
+
+/** Reprend les portages du système maison (ST-47) puis relit l'historique des reprises. */
+export function useReprendrePortages(): UseMutationResult<Reprise, Error, DemandeReprise> {
+  const gateway = useIntegrationGateway();
+  const session = useSession();
+  const client = useQueryClient();
+  return useMutation({ mutationFn: (demande: DemandeReprise) => gateway.reprendrePortages(demande),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["integration", session.locataire(), "reprises"] }) });
+}
+
+/** Télécharge le gabarit de reprise des portages (ST-47, CA-1). */
+export function useTelechargerGabaritReprise(): UseMutationResult<FichierTelecharge, Error, undefined> {
+  const gateway = useIntegrationGateway();
+  return useMutation({ mutationFn: () => gateway.telechargerGabaritReprise() });
 }

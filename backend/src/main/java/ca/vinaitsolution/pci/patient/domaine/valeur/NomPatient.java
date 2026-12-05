@@ -44,4 +44,10 @@ public record NomPatient(String nom, String prenom) {
     private static boolean estInvalide(String texte) {
         return texte == null || texte.isBlank() || texte.length() > LONGUEUR_MAXIMALE;
     }
+
+    /** Le nom, la date de naissance et les identifiants ne paraissent dans aucune trace (ADR 0040, normes §3.4). */
+    @Override
+    public String toString() {
+        return "NomPatient[***]";
+    }
 }

@@ -66,6 +66,7 @@
     "offres": "Offres de la plateforme",
     "facturation": "Facturation des tenants",
     "migration": "Migration des données",
+    "reprise": "Reprise du système maison",
     "parametresPatients": "Paramètres des patients",
     "sejours": "Séjours",
     "calendrierFinancier": "Calendrier financier",
@@ -77,7 +78,8 @@
     "rapportMortalite": "Rapport de mortalité",
     "alertesComplication": "Alertes de complication",
     "arrets": "Arrêts planifiés",
-    "avis": "Avis"
+    "avis": "Avis",
+    "extraction": "Clés d'extraction (Excel, Power BI)"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -537,7 +539,26 @@
       "analytique.tranches-age.bornes-invalides": "Saisissez de 1 à 12 âges de début, de 0 à 150 ans, en ordre croissant et sans doublon.",
       "organisation.unite.clientele-inconnue": "Choisissez une clientèle en vigueur du catalogue désigné.",
       "organisation.unite.introuvable": "Cette unité n'existe pas ou n'est plus accessible.",
-      "exposition.chirurgien-inconnu": "Choisissez un chirurgien en vigueur dans le catalogue des chirurgiens."
+      "exposition.chirurgien-inconnu": "Choisissez un chirurgien en vigueur dans le catalogue des chirurgiens.",
+      "integration.reprise.vide": "Le fichier est vide : il doit contenir une ligne d'en-tête et au moins une ligne.",
+      "integration.reprise.trop-volumineux": "Le fichier dépasse 5 000 lignes ou 2 millions de caractères : découpez-le en plusieurs reprises.",
+      "integration.reprise.colonne-requise": "Indiquez la colonne de l'identifiant, de l'agent et de la date de début.",
+      "integration.reprise.valeur-manquante": "Identifiant, agent ou date de début manquant.",
+      "integration.reprise.levee-incomplete": "Motif de levée sans date de levée, ou date sans motif.",
+      "integration.reprise.fin-anterieure": "La date de levée précède la date de début.",
+      "integration.reprise.valeur-trop-longue": "Une valeur est trop longue (identifiant : 64 caractères, code : 100, date : 30).",
+      "integration.reprise.patient-introuvable": "Aucun patient ne porte cet identifiant.",
+      "integration.reprise.patient-ambigu": "Plusieurs patients portent cet identifiant.",
+      "integration.reprise.type-identifiant-inconnu": "Choisissez un type d'identifiant actif.",
+      "integration.reprise.systeme-source-invalide": "Indiquez le système source (au plus 30 caractères).",
+      "integration.reprise.introuvable": "Cette reprise n'existe pas.",
+      "alerte.reprise.agent-sans-correspondance": "Code d'agent sans correspondance pour ce système source.",
+      "alerte.reprise.motif-sans-correspondance": "Code de motif de levée sans correspondance pour ce système source.",
+      "extraction.cle-introuvable": "Clé d'extraction introuvable.",
+      "extraction.cle-deja-revoquee": "Cette clé d'extraction est déjà révoquée.",
+      "extraction.plafond-cles": "Vous détenez déjà 10 clés actives : révoquez-en une avant d'en créer une autre.",
+      "extraction.libelle-invalide": "Nommez la clé (1 à 80 caractères) pour la reconnaître dans votre liste.",
+      "extraction.duree-invalide": "Choisissez une durée de validité de 1 à 90 jours."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1031,6 +1052,59 @@
         "formatNaissance": "Format de la date de naissance",
         "aideFormat": "Lettres du format : yyyy année, MM mois, dd jour, HH heure, mm minutes. Exemple : yyyy-MM-dd HH:mm pour 2025-01-10 08:30."
       }
+    },
+    "reprise": {
+      "titre": "Reprise du système maison",
+      "explication": "Reprenez les portages du système maison « Service de protection des infections » : actifs, ou levés depuis moins de deux ans. Chaque patient est retrouvé par l'identifiant choisi, chaque code d'agent et de motif est traduit par les correspondances du système source. Une ligne déjà reprise est comptée comme doublon : la reprise peut être relancée sans risque. Le contenu du fichier n'est jamais conservé ; le rapport ne donne que le numéro de ligne et le motif.",
+      "gabarit": "Télécharger le gabarit",
+      "charger": "Reprendre des portages",
+      "historique": "Reprises effectuées",
+      "tableauDefilable": "Tableau des reprises (défilable)",
+      "aucune": "Aucune reprise effectuée.",
+      "fichier": "Fichier des portages",
+      "aideFichier": "Fichier CSV avec une ligne d'en-tête (au plus 5 000 lignes).",
+      "typeIdentifiant": "Type d'identifiant du patient",
+      "systemeSource": "Système source des codes",
+      "aideSystemeSource": "Nom du système déclaré dans les correspondances de codes (au plus 30 caractères), par exemple SPI.",
+      "forme": "Forme du fichier",
+      "formes": {
+        "gabarit": "Au gabarit publié",
+        "decrit": "Décrit ci-dessous"
+      },
+      "colonnes": "Colonnes du fichier",
+      "aideColonnes": "Saisissez le nom de la colonne, tel qu'il figure sur la ligne d'en-tête, qui porte chaque donnée. Laissez vide une donnée facultative absente du fichier.",
+      "champ": "Colonne : {{champ}}",
+      "champRequis": "Colonne : {{champ}} (obligatoire)",
+      "champs": {
+        "IDENTIFIANT": "identifiant du patient",
+        "AGENT": "code de l'agent",
+        "DEBUT": "date de début",
+        "FIN": "date de levée",
+        "MOTIF_FIN": "code du motif de levée"
+      },
+      "formatDate": "Format des dates",
+      "modale": {
+        "titre": "Reprendre des portages",
+        "reprendre": "Lancer la reprise"
+      },
+      "rapport": "Rapport de la reprise du {{date}}",
+      "lues": "Lignes lues",
+      "reprises": "Reprises",
+      "horsProfondeur": "Hors profondeur",
+      "doublons": "Doublons",
+      "rejetees": "Rejetées",
+      "tauxRejet": "Taux de rejet",
+      "rejets": "Lignes rejetées",
+      "ligne": "Ligne",
+      "motif": "Motif",
+      "chargeLe": "Effectuée le",
+      "nature": "Nature",
+      "natures": {
+        "PORTAGE": "Portages"
+      },
+      "action": "Action",
+      "afficher": "Voir le rapport",
+      "afficherLibelle": "Voir le rapport de la reprise du {{date}}"
     },
     "ecouteurs": {
       "titre": "Écouteurs MLLP",
@@ -3065,6 +3139,19 @@
         "Lot : ensemble de messages rejoués dans l'ordre."
       ]
     },
+    "reprise": {
+      "titre": "Reprise du système maison",
+      "objet": "Reprendre les portages du « Service de protection des infections » à partir du gabarit CSV ou d'un fichier décrit.",
+      "etapes": [
+        "Téléchargez le gabarit ou décrivez les colonnes de votre fichier.",
+        "Choisissez le type d'identifiant du patient et le système source des codes.",
+        "Lancez la reprise et corrigez les lignes rejetées, puis relancez : un portage déjà repris n'est pas dupliqué."
+      ],
+      "notions": [
+        "Profondeur : un portage levé depuis plus de deux ans n'est pas repris.",
+        "Doublon : même patient, même agent, même date de début."
+      ]
+    },
     "portabilite": {
       "titre": "Portabilité",
       "objet": "Exporter l'ensemble des données de votre organisation, après approbation.",
@@ -3255,6 +3342,22 @@
         "Vous ne recevez que les avis des vues auxquelles vos permissions donnent accès.",
         "L'état « lu » vous est propre : vos collègues gardent le leur."
       ]
+    },
+    "extraction": {
+      "titre": "Clés d'extraction (Excel, Power BI)",
+      "objet": "Lire les données de surveillance dans Excel (Power Query) ou Power BI, sans accès direct à la base de données : une clé personnelle ouvre des flux dé-identifiés, en lecture seule.",
+      "etapes": [
+        "Émettez une clé : nommez-la d'après le classeur ou le rapport qui l'utilisera et choisissez sa durée (30 jours par défaut, 90 au plus).",
+        "Copiez la clé et la requête Power Query affichées : la clé n'est montrée qu'une fois.",
+        "Dans Excel : Données, Obtenir des données, Requête vide, Éditeur avancé ; collez la requête et remplacez le programme et la période.",
+        "Révoquez une clé dont vous n'avez plus besoin ou qui a pu être divulguée."
+      ],
+      "notions": [
+        "La clé agit en votre nom, avec au plus la lecture de l'analytique, dans votre portée par installation.",
+        "Les flux ne contiennent ni nom, ni NAM, ni numéro de dossier : chaque patient y porte un pseudonyme propre à chaque extraction.",
+        "Chaque lecture d'un flux est journalisée ; la dernière utilisation de la clé s'affiche dans la liste.",
+        "Une clé ne permet rien d'autre que la lecture des flux : ni consultation de fiche, ni modification."
+      ]
     }
   },
   "mortalite": {
@@ -3360,6 +3463,52 @@
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
       "EVENEMENT_SECURITE": "Événement de sécurité à traiter",
       "COMPLICATION": "Complication saisie"
+    }
+  },
+  "extraction": {
+    "titre": "Clés d'extraction (Excel, Power BI)",
+    "explication": "Une clé personnelle permet à Excel (Power Query) ou à Power BI de lire les flux dé-identifiés de la solution, en lecture seule et en votre nom. Elle remplace un lien ODBC sur la base de données, qui contournerait le chiffrement et la journalisation.",
+    "emettre": "Émettre une clé",
+    "aucune": "Vous n'avez émis aucune clé.",
+    "jamais": "Jamais",
+    "revoquer": "Révoquer : {{libelle}}",
+    "etat": {
+      "ACTIVE": "Active",
+      "EXPIREE": "Expirée",
+      "REVOQUEE": "Révoquée"
+    },
+    "tableau": {
+      "titre": "Mes clés d'extraction",
+      "libelle": "Libellé",
+      "etat": "État",
+      "emiseLe": "Émise le",
+      "expireLe": "Expire le",
+      "derniereUtilisation": "Dernière utilisation",
+      "actions": "Actions"
+    },
+    "champ": {
+      "libelle": "Libellé de la clé",
+      "joursValidite": "Durée de validité (jours)",
+      "joursValiditeAide": "De 1 à 90 jours ; 30 si vous laissez ce champ vide."
+    },
+    "emission": {
+      "titre": "Émettre une clé d'extraction",
+      "explication": "Nommez la clé d'après le classeur ou le rapport qui l'utilisera, pour la reconnaître si vous devez la révoquer.",
+      "emettre": "Émettre la clé"
+    },
+    "emise": {
+      "avertissement": "Copiez cette clé maintenant : elle ne sera plus jamais affichée. Elle expire le {{echeance}}.",
+      "cle": "Clé d'extraction",
+      "consignes": "Utiliser la clé dans Excel",
+      "etape1": "Dans Excel, choisissez Données, Obtenir des données, À partir d'autres sources, Requête vide.",
+      "etape2": "Ouvrez l'Éditeur avancé et collez la requête ci-dessous.",
+      "etape3": "Remplacez le programme et la période, puis choisissez Fermer et charger. Au besoin, choisissez l'accès anonyme : la clé est déjà dans la requête.",
+      "requete": "Requête Power Query (flux des cas, dé-identifié)"
+    },
+    "revocation": {
+      "titre": "Révoquer la clé d'extraction",
+      "explication": "La clé « {{libelle}} » cessera d'ouvrir les flux dès la prochaine actualisation du classeur ou du rapport. Elle restera dans votre liste, révoquée.",
+      "confirmer": "Confirmer la révocation"
     }
   }
 }

@@ -33,6 +33,15 @@
 | Tranche d'âge | Intervalle d'âge à l'admission défini par l'âge de début que choisit le tenant ; la dernière tranche est ouverte (ST-36 b) | `TranchesAge`, `TrancheAge`, `AxeVentilation.TRANCHE_AGE` |
 | Unité occupée (au jour d'un cas) | Unité du dernier mouvement effectif du séjour commencé au plus tard le jour de début du cas (ST-36 b) | `Occupation`, `OccupationUnites` |
 | Axe de ventilation | Regroupement selon lequel un taux est réparti en lignes (spécialité, médecin, période financière, pathogène, mission…) | `AxeVentilation`, `StrategieVentilation` |
+| Fusion (de dossiers) | Rattachement d'un dossier patient en double à un autre, sans déplacer de données ; réversible par la défusion (ST-38, ADR 0041) | `FusionPatients`, `FusionId`, `OrigineFusion` |
+| Dossier survivant / dossier absorbé | Dans une fusion, le survivant garde l'identité ; l'absorbé lui est rattaché et n'est plus proposé à la recherche | `FusionPatients.Parties` |
+| Défusion | Annulation motivée d'une fusion : chaque dossier retrouve son autonomie | `DefusionnerPatientsCommande`, `MotifDefusion` |
+| Vue consolidée | Fiche d'un dossier survivant qui réunit les données de ses dossiers absorbés (ST-38 b, ADR 0047) | `ListerDossiersReunisRequete`, `EquivalencesPatients` |
+| Jeu de définitions de référence | Définitions de surveillance publiées (INSPQ) importées par le tenant pour comparer ses propres définitions (ST-31, ADR 0045) | `JeuDefinitionsReference`, `JeuReferenceVue` |
+| Provenance (du décès) | Origine d'un élément du décès : saisi dans la fiche ou reçu de l'interface ADT (ST-34, ADR 0044) | `Provenance` (`SAISIE`, `INTERFACE`) |
+| Type d'admission | Code PV1-4 reçu du système d'admission, conservé sur le séjour avant toute traduction (ST-33) | `TypeAdmissionVue` |
+| Réadmission programmée | Admission dont le type reçu correspond, selon les correspondances du tenant, à une admission planifiée ; exclue du taux de réadmission (ST-33, C-64) | `TypeAdmissionVue`, `MesureReadmissions` |
+| Chirurgien | Professionnel désigné par son code dans le catalogue des chirurgiens du tenant ; son nom vient du catalogue, jamais d'une saisie libre (ST-37, ADR 0046) | `PrecisionsIntervention.Chirurgien` |
 
 ## Plateforme
 
@@ -50,3 +59,13 @@
 | Masque | Affichage partiel d'une valeur (`••••••286`) | `ValeurMasquee` |
 | Gabarit d'amorçage | Valeurs de départ appliquées à la création d'un tenant, modifiables | contexte Liquibase `demo` en local |
 | Portée du tenant | Déclaration `app.locataire_id` par transaction, comparée par la RLS | `PorteeLocataire` |
+| Reprise du système maison | Chargement des données de l'ancien « Service de protection des infections » (d'abord les portages) depuis un fichier CSV au **gabarit** publié ou décrit par le pilote ; chaque ligne est rapprochée, traduite et reprise une fois (ST-47, ADR 0050) | `ReprendrePortagesGestionnaire`, `Reprise` |
+| Gabarit de reprise | Fichier CSV publié par la solution (colonnes nommées, données fictives) que le système maison remplit pour une reprise sans description des colonnes | `GabaritReprise` |
+| Hors profondeur | Portage levé avant la profondeur reprise (2 ans, Q-105) : compté au rapport, non repris | `LignePortageRepris.HorsProfondeur` |
+| Acte reçu par interface | Intervention du bloc opératoire ou séance de dialyse transmise par un système source dans un message HL7 `BAR^P12` (un segment `PR1` par acte), traduite en exposition par les correspondances du tenant (ST-46, ADR 0051) | `MessageActes`, `ActesRecusVue`, `RecevoirActesGestionnaire` |
+| Clé d'extraction | Clé personnelle, révocable et bornée dans le temps, qu'Excel (Power Query) ou Power BI présente en en-tête `Bearer` pour lire les flux d'extraction au nom de la personne (ST-45, ADR 0049) ; seule son empreinte est conservée | `CleExtraction`, `JetonCleExtraction` |
+| Flux d'extraction | Table à plat en CSV, dé-identifiée, en lecture seule, seule route ouverte à une clé d'extraction (`/api/v1/analytique/flux/**`) ; remplace le lien ODBC de B.2.5 | `FluxExtractionController`, `PorteeExtraction` |
+| Empreinte du secret | Condensé SHA-256 du secret d'une clé d'extraction, comparé à temps constant ; le secret lui-même n'est jamais conservé | `EmpreinteSecret` |
+| Avis dans l'application | Signalement d'un événement (type et moment seulement, sans renseignement de santé), visible selon les permissions du lecteur, marqué lu par chacun (ST-32) | `Avis`, `AvisId` |
+| Avis d'arrêt planifié | Bandeau publié par l'éditeur au moins 24 h avant un arrêt de service, affiché aux tenants visés jusqu'à la fin de l'arrêt (ST-41) | `AvisArret`, `AvisArret.PREAVIS_MINIMAL` |
+| Fait de sécurité | Événement de sécurité au format ECS acheminé vers le SIEM (authentification, refus d'accès…), sans aucun renseignement personnel (ST-40, ADR 0042) | `FaitSiem` |

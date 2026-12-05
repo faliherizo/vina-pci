@@ -71,7 +71,7 @@ cd pentest && npm test && npm run zap && npm run trivy           # tests de pén
 ## Architecture — règles non négociables
 
 1. **Un module = un contexte métier** : `commun`, `referentiel`, `patient`, `audit`, `organisation`, `locataire`, `identite`, `parcours`,
-   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte`, `eclosion`, `exposition`, `analytique`, `configuration`, `evenement`, `notification`, `retention`, `portabilite`, `incident`, `transmission`, `mortalite` (livrés).
+   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte`, `eclosion`, `exposition`, `analytique`, `configuration`, `evenement`, `notification`, `retention`, `portabilite`, `incident`, `transmission`, `mortalite`, `extraction` (livrés).
 2. **Une responsabilité = un paquet** ([ADR 0002](docs/adr/0002-ddd-clean-architecture-paquets.md)) :
    ```
    <module>/domaine/{entite, valeur, evenement, exception, service, politique, fabrique, port}

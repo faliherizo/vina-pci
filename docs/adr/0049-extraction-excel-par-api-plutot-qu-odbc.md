@@ -1,6 +1,6 @@
 # ADR 0049 — B.2.5 : extraction vers Excel et Power BI par un flux de l'API, plutôt que par un lien ODBC sur la base
 
-- **Statut :** Accepté (5 décembre 2026), sous réserve de la réponse à Q-95 · **Story :** [ST-43](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-43/01_story_et_analyse.md)
+- **Statut :** Accepté (5 décembre 2026), sous réserve de la réponse à Q-95 · **Stories :** [ST-43](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-43/01_story_et_analyse.md), réalisation [ST-45](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-45/01_story_et_analyse.md)
   (questionnaire), ST-45 (réalisation)
 - **Tranche :** la décision D-2 de [decisions-en-attente.md](../decisions-en-attente.md)
 - **S'appuie sur :** [ADR 0004](0004-multi-locataire-base-partagee-rls.md) (RLS), [ADR 0006](0006-identifiants-patient-configurables.md) et
@@ -65,6 +65,39 @@ l'organisme tient à l'ODBC (Q-96). La réponse B.2.5 de l'offre explique ce cho
   clé révoquée, autre tenant.
 - (−) Les classeurs Excel des utilisateurs restent des copies hors de la solution. La dé-identification par défaut en limite la
   portée.
+
+## Réalisation (ST-45, 5 décembre 2026)
+Écarts assumés par rapport à la décision ci-dessus, chacun pour un motif :
+- **Format de la clé** `pci_ext_<tenant>_<clé>.<secret>` : le tenant y figure pour chercher la clé sous la RLS de son tenant
+  (ADR 0004), sans table hors tenant. Il n'accorde rien seul : le secret (256 bits) est vérifié par son empreinte SHA-256, à temps
+  constant, puis le tenant doit être inscrit et actif.
+- **Les flux vivent dans le module `analytique`** (`GET /api/v1/analytique/flux/cas` et `/flux/indicateurs/{id}`), qui détient déjà
+  l'export dé-identifié des cas et des résultats. Le module `extraction` ne gère que les clés. Aucun module n'accède aux tables d'un
+  autre.
+- **CSV seulement**, et non CSV et JSON : Power Query et Power BI lisent le CSV sans transformation. Le flux des cas reprend la borne
+  de l'export (1 000 cas, période d'au plus un an) au lieu d'une pagination, qu'Excel ne sait pas suivre sans programmation.
+- **Patient pseudonymisé par extraction**, comme l'export des cas (ST-08) : deux actualisations donnent deux pseudonymes. Un
+  identifiant opaque stable permettrait de recouper les extractions dans le temps ; il relève de la décision distincte sur les flux
+  nominatifs.
+- **Journal** : chaque lecture **servie** (statut inférieur à 400, donc après l'autorisation) est un fait SIEM `extraction-lue`
+  (tenant, personne, clé, route sans paramètre ; ST-40). Une lecture refusée ou invalide n'en produit pas. La dernière utilisation
+  s'affiche aussi dans la liste des clés. La période et le nombre de lignes ne sont pas consignés.
+- **Portée de la clé** : seules les lectures (GET) sous `/api/v1/analytique/flux/` sont admises (403 ailleurs, `FiltrePorteeExtraction`).
+  Les permissions de la personne sont résolues à chaque requête puis réduites à `analytique.lire` (`PorteeExtraction`). Une clé
+  inconnue, révoquée, expirée ou falsifiée est refusée en 401, sans dire pourquoi.
+- **Droit aux clés résolu à chaque requête** (revue, B-2) : si la personne perd `extraction.utiliser`, ou si le tenant désactive le
+  module `extraction` (ADR 0019), ses clés n'exercent plus aucune permission (403) dès la requête suivante, sans attendre leur
+  échéance. Il n'existe pas encore de révocation des clés d'une autre personne par un administrateur : le retrait de la permission
+  en tient lieu (départ d'un employé).
+- **Concurrence** (revue, B-1) : Power BI lance des requêtes en parallèle. La dernière utilisation et la révocation s'écrivent par
+  deux mises à jour ciblées et conditionnelles (`… WHERE revoquee_le IS NULL`), jamais en réécrivant l'agrégat : une utilisation
+  concurrente n'annule pas une révocation, et de deux révocations la première l'emporte (la seconde reçoit 422).
+- **Ressources** : au plus 10 clés actives par personne (422 `extraction.plafond-cles`, OWASP API4).
+- **CQRS** : la vérification d'une clé et l'émission sont des commandes qui rendent une vue. C'est assumé : la vérification a un
+  effet (dernière utilisation), et le secret ne peut être rendu qu'au moment où il est tiré.
+- **Constantes du socle** : `commun` ne dépend d'aucun module ; `PorteeExtraction` recopie donc la racine des flux, le préfixe des
+  clés et la permission des clés. `PorteeExtractionTest` vérifie qu'elles restent égales à celles des modules `analytique` et
+  `extraction`.
 
 ## Révision
 À réviser si la réponse à Q-95 est négative (l'ODBC est exigé), ou si Q-96 retient l'entrepôt dé-identifié : un nouvel ADR décrira

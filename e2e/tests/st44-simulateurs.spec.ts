@@ -1,8 +1,9 @@
 import { expect, test, type APIRequestContext } from "../src/session";
 import {
-  ADRESSE_API, casDeclaresDuPatient, deciderCas, declarerCas, envoyerHl7, installationFixe, jeton, nomUnique, patientDuDossier, valeurUnique,
+  ADRESSE_API, casDeclaresDuPatient, catalogueFixe, deciderCas, declarerCas, envoyerHl7, installationFixe, jeton, nomUnique, patientDuDossier,
+  valeurFixe, valeurUnique,
 } from "../src/api";
-import { messageHl7, ST44 } from "../src/donnees";
+import { messageHl7, ST01BIS, ST44 } from "../src/donnees";
 import { preparerWorkflow, transmissionsDuCas, type Workflow } from "../src/transmissions";
 
 const SIMULATEURS = ST44.simulateurs ?? "";
@@ -13,13 +14,19 @@ async function modeSiSpin(api: APIRequestContext, mode: string): Promise<void> {
   expect(reponse.ok()).toBe(true);
 }
 
-/** Patient admis par l'engin d'interface (dossier, NAM, date de naissance, sexe : ce que SI-SPIN exige), cas déclaré puis confirmé. */
+/**
+ * Patient admis par l'engin d'interface (dossier, NAM, date de naissance, sexe : ce que SI-SPIN exige), cas déclaré puis confirmé. Le
+ * sexe PID-8 se traduit par la correspondance du système source (ST-13 bis) : sans elle, l'admission part en exception.
+ */
 async function casConfirme(api: APIRequestContext, workflow: Workflow): Promise<string> {
   const installation = await installationFixe(api, ST44.tenant, { ...ST44.installation, connecteur: { ...ST44.connecteur } });
+  const sexes = await catalogueFixe(api, ST44.tenant, ST01BIS.sexe.catalogue.code, ST01BIS.sexe.catalogue.libelle);
+  await valeurFixe({ api, tenant: ST44.tenant, catalogue: sexes }, ST01BIS.sexe.valeur, ST44.connecteur.systemeSource);
   const dossier = valeurUnique(ST44.patient.gabaritDossier);
-  await envoyerHl7(api, ST44.tenant, ST44.connecteur.code, messageHl7(ST44.admission, { dossier, nam: valeurUnique(ST44.patient.gabaritNam),
+  const accuse = await envoyerHl7(api, ST44.tenant, ST44.connecteur.code, messageHl7(ST44.admission, { dossier, nam: valeurUnique(ST44.patient.gabaritNam),
     nom: nomUnique(ST44.patient.nom), prenom: ST44.patient.prenom, naissance: ST44.patient.naissance, visite: valeurUnique(ST44.visite.gabaritNumero),
     controle: valeurUnique("ST44-######") }));
+  expect(await accuse.json(), "admission traitée par l'engin d'interface").toMatchObject({ statut: "TRAITE" });
   const patient = await patientDuDossier(api, ST44.tenant, dossier);
   if (patient === undefined) throw new Error("Patient admis introuvable");
   const cas = await declarerCas(api, ST44.tenant, { patientId: patient, programmeId: workflow.programme, installationId: installation,

@@ -180,6 +180,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/analytique/exercices/generation` | L2 | 300 ms | à mesurer (ST-16 b, fin de semaine) — calcul pur, sans lecture |
 | `POST /api/v1/analytique/exports/cas` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — au plus 1 000 cas ; PDF balisé compris (ST-08 bis, JMeter st08bis) |
 | `GET /api/v1/analytique/parametres` | L2 | 300 ms | à mesurer (ST-08, fin de semaine) |
+| `GET /api/v1/analytique/flux/cas` | T1 | 2 s | à mesurer (ST-45, fin de semaine) — flux CSV dé-identifié lu par Excel ou Power BI (ADR 0049) : mêmes bornes que l'export des cas (≤ 1 000 cas), plus une vérification de clé (une lecture et une mise à jour par requête) |
+| `GET /api/v1/analytique/flux/indicateurs/{id}` | T1 | 2 s | à mesurer (ST-45, fin de semaine) — résultat agrégé en CSV, mêmes bornes que `resultat/export` |
+| `GET /api/v1/extraction/cles` | L2 | 300 ms | à mesurer (ST-45, fin de semaine) — clés de la personne, paginées (index `locataire_id, proprietaire, emise_le`) |
+| `POST /api/v1/extraction/cles` | E1 | 500 ms | à mesurer (ST-45, fin de semaine) — un tirage aléatoire, une empreinte, une insertion |
+| `POST /api/v1/extraction/cles/{cle}/revocation` | E1 | 500 ms | à mesurer (ST-45, fin de semaine) |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — chaîne entière, par pages de 100 |
@@ -252,6 +257,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/arrets-planifies` | L1 | 150 ms | à mesurer (ST-41 : lu par chaque écran d'une session de tenant, fin de semaine) |
 | `GET /api/v1/integration/lots` | L1 | 150 ms | à mesurer (ST-10, fin de semaine) |
 | `POST /api/v1/integration/connecteurs/{code}/lots` | Traitement | 5 000 messages en 10 min | à mesurer avec les volumes de Q-05 (ST-10, ADR 0023) |
+| `GET /api/v1/integration/reprises` · `GET /api/v1/integration/reprises/{reprise}/rejets` | L2 | 300 ms | à mesurer (ST-47, plan `perf/plans/st47.jmx`, fin de semaine) — listes paginées |
+| `GET /api/v1/integration/reprises/gabarit` | L1 | 150 ms | à mesurer (ST-47, `st47.jmx` : fichier constant, aucune lecture en base) |
+| `POST /api/v1/integration/reprises/portages` | Traitement | 5 000 lignes en 10 min | à mesurer avec les volumes de Q-104 (ST-47, ADR 0050 : un rapprochement et une écriture par ligne) |
 | `GET /api/v1/developpement/profils` | L1 | 150 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |
 | `POST /api/v1/developpement/sessions` | E1 | 500 ms | profil local seulement (MT-02 ter, ADR 0018) : hors engagement de service |
 

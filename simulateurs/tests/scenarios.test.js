@@ -12,17 +12,20 @@ test("les valeurs fictives sont reproductibles avec un aléatoire et une horloge
   const valeurs = valeursFictives({ aleatoire: () => 0.123456, horloge: () => Date.UTC(2026, 11, 5, 8, 30), parametres: { unite: "MED" } });
 
   // Assert
-  assert.deepEqual(valeurs, { etablissement: "E2E-MLLP", unite: "MED", uniteDestination: "MED", organisme: "SARM", dossier: "SIM-123456",
+  assert.deepEqual(valeurs, { etablissement: "E2E-MLLP", unite: "MED", uniteDestination: "MED", organisme: "SARM", acte: "1VG87LA",
+    chirurgien: "CHIR-SIM", dossier: "SIM-123456",
     nam: "FICT12345612", nom: "Fictif", prenom: "Simule123456", naissance: "19800101", sexe: "F", visite: "VSIM-123456",
     prelevement: "PSIM-123456", moment: "202612050830" });
 });
 
 test("les paramètres de la ligne de commande remplacent les valeurs par défaut", () => {
   // Act
-  const valeurs = valeursFictives({ parametres: { etablissement: "HULL", uniteDestination: "SI", organisme: "ERV" } });
+  const valeurs = valeursFictives({ parametres: { etablissement: "HULL", uniteDestination: "SI", organisme: "ERV", acte: "1HZ85",
+    chirurgien: "C-9" } });
 
   // Assert
-  assert.deepEqual([valeurs.etablissement, valeurs.unite, valeurs.uniteDestination, valeurs.organisme], ["HULL", "URG", "SI", "ERV"]);
+  assert.deepEqual([valeurs.etablissement, valeurs.unite, valeurs.uniteDestination, valeurs.organisme, valeurs.acte, valeurs.chirurgien],
+    ["HULL", "URG", "SI", "ERV", "1HZ85", "C-9"]);
   assert.match(valeurs.dossier, /^SIM-\d{6}$/);
 });
 
@@ -35,6 +38,17 @@ test("un séjour eClinibase enchaîne A01, A02 et A03 pour le même dossier, cha
   assert.deepEqual(messages.map((message) => champ(message, "MSH", 10)), ["SIM-123456-1", "SIM-123456-2", "SIM-123456-3"]);
   assert.ok(messages.every((message) => champ(message, "PID", 3).startsWith("SIM-123456^^^E2E-MLLP^MR~FICT12345612^^^RAMQ^JHN")));
   assert.equal(champ(messages[2], "PV1", 45), "202612050830");
+});
+
+test("un acte du dossier opératoire suit l'admission en BAR^P12, code PR1-3, moment PR1-5 et chirurgien PR1-11 (ST-46)", () => {
+  // Act
+  const messages = messagesDuScenario(DONNEES, "bloc-acte", VALEURS);
+
+  // Assert
+  assert.deepEqual(messages.map((message) => champ(message, "MSH", 9)), ["ADT^A01", "BAR^P12"]);
+  assert.deepEqual([champ(messages[1], "PR1", 3), champ(messages[1], "PR1", 5), champ(messages[1], "PR1", 11)],
+    ["1VG87LA^Intervention^CCI", "202612050830", "CHIR-SIM"]);
+  assert.ok(champ(messages[1], "PID", 3).startsWith("SIM-123456^^^E2E-MLLP^MR"));
 });
 
 test("chaque scénario se rend sans champ manquant, en HL7 v2.5", () => {

@@ -31,12 +31,20 @@
       "ORC|RE",
       "OBR|1||{prelevement}^SIL|600-7^Culture sanguine^LN|||{moment}||||||||SANG||||||||||F",
       "OBX|1|CWE|11475-1^Microorganisme^LN||{organisme}^Organisme^L||||||F"
+    ],
+    "acte": [
+      "MSH|^~\\&|BLOC-OP|{etablissement}|PCI|SQO|{moment}||BAR^P12|{controle}|P|2.5",
+      "EVN|P12|{moment}",
+      "PID|1||{dossier}^^^{etablissement}^MR||{nom}^{prenom}||{naissance}|{sexe}",
+      "PV1|1|I|{unite}^^^{etablissement}||||||||||||||||{visite}|||||||||||||||||||||||||{moment}",
+      "PR1|1|CCI|{acte}^Intervention^CCI||{moment}||||||{chirurgien}"
     ]
   },
   "scenarios": {
     "eclinibase-admission": { "systeme": "eClinibase (ADT consolidé, B.7.5)", "messages": ["admission"] },
     "eclinibase-sejour": { "systeme": "eClinibase : admission, transfert, sortie d'un même séjour", "messages": ["admission", "transfert", "sortie"] },
     "medurge-urgence": { "systeme": "Medurge : inscription à l'urgence (Q-103)", "messages": ["urgence"] },
-    "silp-resultat": { "systeme": "SIL-P : culture positive, après admission du patient", "messages": ["admission", "resultat"] }
+    "silp-resultat": { "systeme": "SIL-P : culture positive, après admission du patient", "messages": ["admission", "resultat"] },
+    "bloc-acte": { "systeme": "Dossier opératoire : acte chirurgical BAR^P12 (ST-46), après admission du patient", "messages": ["admission", "acte"] }
   }
 }

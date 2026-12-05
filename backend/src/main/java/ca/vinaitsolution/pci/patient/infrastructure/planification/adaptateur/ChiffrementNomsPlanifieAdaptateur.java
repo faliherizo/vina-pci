@@ -51,14 +51,17 @@ public class ChiffrementNomsPlanifieAdaptateur {
         }
     }
 
-    /** Un tenant en échec est journalisé et n'empêche pas de servir les suivants (MT-02 bis, règle 4). */
+    /**
+     * Un tenant en échec est journalisé et n'empêche pas de servir les suivants (MT-02 bis, règle 4). Seule la classe de l'exception est
+     * journalisée : son message ou sa trace peut reprendre la ligne refusée par la base, donc le nom en clair (normes §3.4).
+     */
     private void servirSansInterrompre(String locataire) {
         try {
             chiffrerTout(new LocataireId(UUID.fromString(locataire)));
         } catch (DataAccessException indisponible) {
             JOURNAL.warn("Chiffrement des noms interrompu pour ce tenant : {}", indisponible.getClass().getSimpleName());
         } catch (RuntimeException imprevue) {
-            JOURNAL.error("Chiffrement des noms en échec pour ce tenant", imprevue);
+            JOURNAL.error("Chiffrement des noms en échec pour ce tenant : {}", imprevue.getClass().getSimpleName());
         }
     }
 

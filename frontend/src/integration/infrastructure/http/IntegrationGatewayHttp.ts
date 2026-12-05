@@ -1,13 +1,16 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { IntegrationGateway } from "../../application/port/IntegrationGateway";
+import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
-  Connecteur, DescriptionCsv, Ecouteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots,
+  Connecteur, DemandeReprise, DescriptionCsv, Ecouteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots,
+  PageRejets, PageReprises, Reprise,
 } from "../../domaine/modele/Integration";
 import type { ConnecteurDto, EcouteurDto, IdentifiantCreeDto, PageMessagesDto, TypeIdentifiantDto } from "../dto/IntegrationDto";
 import { versConnecteur, versDemandeConnecteur, versEcouteur, versMessage } from "../mappeur/mappeurIntegration";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const INTEGRATION = "/api/v1/integration";
+const REPRISES = `${INTEGRATION}/reprises`;
 
 export class IntegrationGatewayHttp implements IntegrationGateway {
   constructor(private readonly http: ClientHttp) {}
@@ -49,5 +52,22 @@ export class IntegrationGatewayHttp implements IntegrationGateway {
 
   async listerEcouteurs(): Promise<readonly Ecouteur[]> {
     return (await this.http.lire<readonly EcouteurDto[]>(`${INTEGRATION}/ecouteurs`)).map(versEcouteur);
+  }
+
+  telechargerGabaritReprise(): Promise<FichierTelecharge> {
+    return this.http.telecharger(`${REPRISES}/gabarit`);
+  }
+
+  reprendrePortages(demande: DemandeReprise): Promise<Reprise> {
+    const { description, ...autres } = demande;
+    return this.http.envoyer<Reprise>(`${REPRISES}/portages`, description === null ? autres : demande);
+  }
+
+  listerReprises(page: number): Promise<PageReprises> {
+    return this.http.lire<PageReprises>(`${REPRISES}?page=${String(page)}&taille=${String(TAILLE_PAGE)}`);
+  }
+
+  listerRejetsReprise(reprise: string, page: number): Promise<PageRejets> {
+    return this.http.lire<PageRejets>(`${REPRISES}/${encodeURIComponent(reprise)}/rejets?page=${String(page)}&taille=${String(TAILLE_PAGE)}`);
   }
 }

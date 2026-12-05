@@ -126,7 +126,7 @@
 | B.2.2 | Souhaitable | Oui | Souhaitable : comparaison de périodes (ST-08). |
 | B.2.3 | Oui | Oui | Rapports préconfigurés (ST-08). |
 | B.2.4 | Oui | Engagement au développement dans les délais | Excel, Word, CSV livrés (ST-08) ; PDF : ST-08 bis. |
-| B.2.5 | Souhaitable | Engagement au développement dans les délais | Souhaitable : vues de lecture en base dédiée sur demande (option). |
+| B.2.5 | Souhaitable | Oui, par une solution de rechange (Q-95) | Pas de lien ODBC direct, contraire à B.10.10, B.9.1 et B.10.11 : Excel (Power Query) et Power BI lisent des flux dé-identifiés avec une clé personnelle, révocable et journalisée (ST-45, ADR 0049) ; entrepôt dé-identifié ouvert en ODBC en option après adjudication (Q-96). |
 | B.2.6 | Souhaitable | Engagement au développement dans les délais | Souhaitable : en option. |
 
 ## B.3 - Formation

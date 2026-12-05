@@ -66,6 +66,7 @@
     "offres": "Platform plans",
     "facturation": "Tenant billing",
     "migration": "Data migration",
+    "reprise": "In-house system takeover",
     "parametresPatients": "Patient settings",
     "sejours": "Stays",
     "calendrierFinancier": "Fiscal calendar",
@@ -77,7 +78,8 @@
     "rapportMortalite": "Mortality report",
     "alertesComplication": "Complication alerts",
     "arrets": "Planned outages",
-    "avis": "Notices"
+    "avis": "Notices",
+    "extraction": "Extraction keys (Excel, Power BI)"
   },
   "commun": {
     "chargement": "Loading…",
@@ -537,7 +539,26 @@
       "analytique.tranches-age.bornes-invalides": "Enter 1 to 12 starting ages, from 0 to 150 years, in increasing order without duplicates.",
       "organisation.unite.clientele-inconnue": "Choose a current clientele from the designated catalogue.",
       "organisation.unite.introuvable": "This unit does not exist or is no longer accessible.",
-      "exposition.chirurgien-inconnu": "Choose a surgeon in effect in the surgeon catalogue."
+      "exposition.chirurgien-inconnu": "Choose a surgeon in effect in the surgeon catalogue.",
+      "integration.reprise.vide": "The file is empty: it must contain a header line and at least one line.",
+      "integration.reprise.trop-volumineux": "The file exceeds 5,000 lines or 2 million characters: split it into several takeovers.",
+      "integration.reprise.colonne-requise": "Enter the column of the identifier, the organism and the start date.",
+      "integration.reprise.valeur-manquante": "Identifier, organism or start date missing.",
+      "integration.reprise.levee-incomplete": "Lift reason without lift date, or date without reason.",
+      "integration.reprise.fin-anterieure": "The lift date precedes the start date.",
+      "integration.reprise.valeur-trop-longue": "A value is too long (identifier: 64 characters, code: 100, date: 30).",
+      "integration.reprise.patient-introuvable": "No patient holds this identifier.",
+      "integration.reprise.patient-ambigu": "Several patients hold this identifier.",
+      "integration.reprise.type-identifiant-inconnu": "Choose an active identifier type.",
+      "integration.reprise.systeme-source-invalide": "Enter the source system (at most 30 characters).",
+      "integration.reprise.introuvable": "This takeover does not exist.",
+      "alerte.reprise.agent-sans-correspondance": "Organism code without mapping for this source system.",
+      "alerte.reprise.motif-sans-correspondance": "Lift reason code without mapping for this source system.",
+      "extraction.cle-introuvable": "Extraction key not found.",
+      "extraction.cle-deja-revoquee": "This extraction key is already revoked.",
+      "extraction.plafond-cles": "You already hold 10 active keys: revoke one before creating another.",
+      "extraction.libelle-invalide": "Name the key (1 to 80 characters) so you can recognize it in your list.",
+      "extraction.duree-invalide": "Choose a validity period of 1 to 90 days."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1031,6 +1052,59 @@
         "formatNaissance": "Date of birth format",
         "aideFormat": "Format letters: yyyy year, MM month, dd day, HH hour, mm minutes. Example: yyyy-MM-dd HH:mm for 2025-01-10 08:30."
       }
+    },
+    "reprise": {
+      "titre": "In-house system takeover",
+      "explication": "Take over the carriers of the in-house system \"Service de protection des infections\": active, or lifted less than two years ago. Each patient is found by the chosen identifier, each organism and reason code is translated through the source system's code mappings. A line already taken over is counted as a duplicate: the takeover can be run again safely. The file content is never kept; the report only gives the line number and the reason.",
+      "gabarit": "Download the template",
+      "charger": "Take over carriers",
+      "historique": "Takeovers performed",
+      "tableauDefilable": "Takeovers table (scrollable)",
+      "aucune": "No takeover performed.",
+      "fichier": "Carriers file",
+      "aideFichier": "CSV file with a header line (at most 5,000 lines).",
+      "typeIdentifiant": "Patient identifier type",
+      "systemeSource": "Source system of the codes",
+      "aideSystemeSource": "Name of the system declared in the code mappings (at most 30 characters), for example SPI.",
+      "forme": "File layout",
+      "formes": {
+        "gabarit": "Published template",
+        "decrit": "Described below"
+      },
+      "colonnes": "File columns",
+      "aideColonnes": "Enter the name of the column, as it appears on the header line, that holds each item. Leave an optional item absent from the file empty.",
+      "champ": "Column: {{champ}}",
+      "champRequis": "Column: {{champ}} (required)",
+      "champs": {
+        "IDENTIFIANT": "patient identifier",
+        "AGENT": "organism code",
+        "DEBUT": "start date",
+        "FIN": "lift date",
+        "MOTIF_FIN": "lift reason code"
+      },
+      "formatDate": "Date format",
+      "modale": {
+        "titre": "Take over carriers",
+        "reprendre": "Run the takeover"
+      },
+      "rapport": "Report of the takeover of {{date}}",
+      "lues": "Lines read",
+      "reprises": "Taken over",
+      "horsProfondeur": "Beyond depth",
+      "doublons": "Duplicates",
+      "rejetees": "Rejected",
+      "tauxRejet": "Rejection rate",
+      "rejets": "Rejected lines",
+      "ligne": "Line",
+      "motif": "Reason",
+      "chargeLe": "Performed on",
+      "nature": "Nature",
+      "natures": {
+        "PORTAGE": "Carriers"
+      },
+      "action": "Action",
+      "afficher": "View report",
+      "afficherLibelle": "View the report of the takeover of {{date}}"
     },
     "ecouteurs": {
       "titre": "MLLP listeners",
@@ -3065,6 +3139,19 @@
         "Batch: set of messages replayed in order."
       ]
     },
+    "reprise": {
+      "titre": "In-house system takeover",
+      "objet": "Take over the carriers of the \"Service de protection des infections\" from the CSV template or a described file.",
+      "etapes": [
+        "Download the template or describe the columns of your file.",
+        "Choose the patient identifier type and the source system of the codes.",
+        "Run the takeover, fix the rejected lines, then run it again: a carrier already taken over is not duplicated."
+      ],
+      "notions": [
+        "Depth: a carrier lifted more than two years ago is not taken over.",
+        "Duplicate: same patient, same organism, same start date."
+      ]
+    },
     "portabilite": {
       "titre": "Portability",
       "objet": "Export all of your organization's data, after approval.",
@@ -3255,6 +3342,22 @@
         "You only receive notices for views your permissions give you access to.",
         "The read state is yours alone: your colleagues keep their own."
       ]
+    },
+    "extraction": {
+      "titre": "Extraction keys (Excel, Power BI)",
+      "objet": "Read surveillance data in Excel (Power Query) or Power BI without direct database access: a personal key opens de-identified, read-only feeds.",
+      "etapes": [
+        "Issue a key: name it after the workbook or report that will use it and choose its validity (30 days by default, 90 at most).",
+        "Copy the key and the Power Query query shown: the key is shown only once.",
+        "In Excel: Data, Get Data, Blank Query, Advanced Editor; paste the query and replace the program and the period.",
+        "Revoke a key you no longer need or that may have been disclosed."
+      ],
+      "notions": [
+        "The key acts on your behalf, with at most analytics read access, within your facility scope.",
+        "Feeds contain no name, health insurance number or record number: each patient carries a pseudonym specific to each extraction.",
+        "Every feed read is logged; the key's last use is shown in the list.",
+        "A key allows nothing but reading feeds: no record consultation, no change."
+      ]
     }
   },
   "mortalite": {
@@ -3360,6 +3463,52 @@
       "MESSAGE_EN_EXCEPTION": "Interface message in exception",
       "EVENEMENT_SECURITE": "Security event to handle",
       "COMPLICATION": "Complication entered"
+    }
+  },
+  "extraction": {
+    "titre": "Extraction keys (Excel, Power BI)",
+    "explication": "A personal key lets Excel (Power Query) or Power BI read the solution's de-identified feeds, read-only and on your behalf. It replaces an ODBC link to the database, which would bypass encryption and logging.",
+    "emettre": "Issue a key",
+    "aucune": "You have not issued any key.",
+    "jamais": "Never",
+    "revoquer": "Revoke: {{libelle}}",
+    "etat": {
+      "ACTIVE": "Active",
+      "EXPIREE": "Expired",
+      "REVOQUEE": "Revoked"
+    },
+    "tableau": {
+      "titre": "My extraction keys",
+      "libelle": "Label",
+      "etat": "Status",
+      "emiseLe": "Issued on",
+      "expireLe": "Expires on",
+      "derniereUtilisation": "Last used",
+      "actions": "Actions"
+    },
+    "champ": {
+      "libelle": "Key label",
+      "joursValidite": "Validity (days)",
+      "joursValiditeAide": "From 1 to 90 days; 30 if you leave this field empty."
+    },
+    "emission": {
+      "titre": "Issue an extraction key",
+      "explication": "Name the key after the workbook or report that will use it, so you can recognize it if you need to revoke it.",
+      "emettre": "Issue the key"
+    },
+    "emise": {
+      "avertissement": "Copy this key now: it will never be shown again. It expires on {{echeance}}.",
+      "cle": "Extraction key",
+      "consignes": "Using the key in Excel",
+      "etape1": "In Excel, choose Data, Get Data, From Other Sources, Blank Query.",
+      "etape2": "Open the Advanced Editor and paste the query below.",
+      "etape3": "Replace the program and the period, then choose Close & Load. If asked, choose anonymous access: the key is already in the query.",
+      "requete": "Power Query query (cases feed, de-identified)"
+    },
+    "revocation": {
+      "titre": "Revoke the extraction key",
+      "explication": "The key \"{{libelle}}\" will stop opening the feeds at the next refresh of the workbook or report. It will stay in your list, revoked.",
+      "confirmer": "Confirm revocation"
     }
   }
 }

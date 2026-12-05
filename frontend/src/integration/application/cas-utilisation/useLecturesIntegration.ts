@@ -1,6 +1,8 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Connecteur, Ecouteur, InstallationEmettrice, PageExceptions, PageLots } from "../../domaine/modele/Integration";
+import type {
+  Connecteur, Ecouteur, InstallationEmettrice, PageExceptions, PageLots, PageRejets, PageReprises,
+} from "../../domaine/modele/Integration";
 import { clesIntegration } from "../cle/clesIntegration";
 import { useIntegrationGateway } from "./useIntegrationGateway";
 
@@ -39,4 +41,19 @@ export function useEcouteurs(): UseQueryResult<readonly Ecouteur[]> {
   const gateway = useIntegrationGateway();
   const session = useSession();
   return useQuery({ queryKey: clesIntegration.ecouteurs(session.locataire()), queryFn: () => gateway.listerEcouteurs() });
+}
+
+/** Rapports des reprises du système maison (ST-47), paginés. */
+export function useReprises(page: number): UseQueryResult<PageReprises> {
+  const gateway = useIntegrationGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesIntegration.reprises(session.locataire(), page), queryFn: () => gateway.listerReprises(page) });
+}
+
+/** Lignes rejetées de la reprise affichée ; aucune lecture quand elle n'en compte aucune. */
+export function useRejetsReprise(reprise: { readonly id: string; readonly rejetees: number }, page: number): UseQueryResult<PageRejets> {
+  const gateway = useIntegrationGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesIntegration.rejetsReprise(session.locataire(), reprise.id, page),
+    queryFn: () => gateway.listerRejetsReprise(reprise.id, page), enabled: reprise.rejetees > 0 });
 }

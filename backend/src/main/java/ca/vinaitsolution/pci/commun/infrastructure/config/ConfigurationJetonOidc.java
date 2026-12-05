@@ -3,8 +3,10 @@ package ca.vinaitsolution.pci.commun.infrastructure.config;
 import ca.vinaitsolution.pci.commun.application.port.FournisseursIdentite;
 import ca.vinaitsolution.pci.commun.application.port.RattachementIdentite;
 import ca.vinaitsolution.pci.commun.application.port.RegistreLocataires;
+import ca.vinaitsolution.pci.commun.application.port.VerificationCleExtraction;
 import ca.vinaitsolution.pci.commun.infrastructure.proprietes.ProprietesEmetteurPlateforme;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.AccesReseauFournisseur;
+import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurCleExtraction;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurControle;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurFournisseurs;
 import ca.vinaitsolution.pci.commun.infrastructure.securite.DecodeurLocataireActif;
@@ -30,12 +32,22 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 @Profile("!local & !test")
 public class ConfigurationJetonOidc {
 
+    /** Ce dont dépend le rattachement d'un jeton ou d'une clé d'extraction (ST-45) à un tenant. */
+    record Tenants(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, RegistreLocataires registre,
+                   VerificationCleExtraction cles) {
+    }
+
     @Bean
-    JwtDecoder decodeurJeton(ProprietesEmetteurPlateforme plateforme, FournisseursIdentite fournisseurs, RattachementIdentite rattachement,
-                             RegistreLocataires registre) {
-        JwtDecoder tenants = new DecodeurFournisseurs(fournisseurs, rattachement, new AccesReseauFournisseur(false),
+    Tenants tenantsOidc(FournisseursIdentite fournisseurs, RattachementIdentite rattachement, RegistreLocataires registre,
+                        VerificationCleExtraction cles) {
+        return new Tenants(fournisseurs, rattachement, registre, cles);
+    }
+
+    @Bean
+    JwtDecoder decodeurJeton(ProprietesEmetteurPlateforme plateforme, Tenants tenants) {
+        JwtDecoder fournisseurs = new DecodeurFournisseurs(tenants.fournisseurs(), tenants.rattachement(), new AccesReseauFournisseur(false),
                 editeur(plateforme));
-        return new DecodeurControle(new DecodeurLocataireActif(tenants, registre));
+        return new DecodeurControle(new DecodeurLocataireActif(new DecodeurCleExtraction(fournisseurs, tenants.cles()), tenants.registre()));
     }
 
     private static JwtDecoder editeur(ProprietesEmetteurPlateforme plateforme) {

@@ -17,6 +17,8 @@ const { values: options, positionals } = parseArgs({
     unite: { type: "string" },
     "unite-destination": { type: "string" },
     organisme: { type: "string" },
+    acte: { type: "string" },
+    chirurgien: { type: "string" },
   },
 });
 const donnees = JSON.parse(readFileSync(new URL("../donnees/scenarios.json", import.meta.url), "utf8"));
@@ -26,7 +28,8 @@ if (nom === undefined) {
   process.exit(0);
 }
 const valeurs = valeursFictives({ parametres: { etablissement: options.etablissement, unite: options.unite,
-  uniteDestination: options["unite-destination"], organisme: options.organisme } });
+  uniteDestination: options["unite-destination"], organisme: options.organisme,
+  acte: options.acte, chirurgien: options.chirurgien } });
 for (const message of messagesDuScenario(donnees, nom, valeurs)) {
   const reponse = await envoyerMllp({ hote: options.hote, port: Number(options.port), message });
   process.stdout.write(`${champ(message, "MSH", 9)} ${champ(message, "MSH", 10)} → MSA ${champ(reponse, "MSA", 1)} ${champ(reponse, "MSA", 3)}\n`);

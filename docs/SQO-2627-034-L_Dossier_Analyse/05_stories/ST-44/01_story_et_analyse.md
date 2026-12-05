@@ -25,7 +25,7 @@ sans attendre les environnements d'essai de l'INSPQ et de l'engin d'interface.
   contrôlés (table `DESTINATIONS`) ; accusé `MSA` AA, AR (champ nommé), AE (mode « refuser ») ou 503 (mode « indisponible ») ;
   idempotence par `Idempotency-Key` ; pilotage par `/_essai/*`.
 - **Émetteurs** : `npm run emettre -- <scénario>` envoie des messages fictifs en MLLP (eClinibase A01/A02/A03, Medurge A04, SIL-P
-  ORU), avec un contrôle par message et un patient commun au scénario.
+  ORU, dossier opératoire BAR^P12 de ST-46), avec un contrôle par message et un patient commun au scénario.
 - La plateforme n'est pas modifiée : `PCI_SI_SPIN_ADRESSE`, `PCI_ADMISSION_ADRESSE` et leurs jetons sont passés à l'API par
   `docker-compose.yml` (vides par défaut).
 
@@ -46,5 +46,15 @@ sans attendre les environnements d'essai de l'INSPQ et de l'engin d'interface.
 - Format définitif SI-SPIN (INSPQ, Q-98) : seule la table `DESTINATIONS` et l'adaptateur `CanalSiSpinAdaptateur` changeront.
 
 ## Statut
-En cours le 5 décembre 2026 sur `feature/st44-simulateurs` : tests des simulateurs verts (49, couverture 100 % lignes, 99,28 %
-branches). E2E `st44-simulateurs.spec.ts` à exécuter contre la pile conteneurisée avec le profil `simulateurs`.
+Livrée le 5 décembre 2026 (`feature/st44-simulateurs`, fusionnée dans develop).
+
+- **Simulateurs** : 50 tests verts, couverture à 100 % des lignes et 99,29 % des branches.
+- **Scénario `bloc-acte`** : admission puis `BAR^P12`, pour démontrer la réception des actes de ST-46.
+- **E2E** : `st44-simulateurs.spec.ts` (acceptation MSA AA, refus MSA AE) et `st07a-transmissions.spec.ts` verts à 1 280 px. Exécution
+  contre l'API locale (port 8092) et le simulateur lancé sous Node sur le port 8097, variables `PCI_SI_SPIN_*` et
+  `PCI_E2E_SIMULATEURS` exportées.
+  - Correction du test : la spécification déclare la correspondance du sexe pour le système source `ECLINIBASE`. Sans elle,
+    l'admission part en exception (`patient.sexe-sans-correspondance`, ST-13 bis).
+  - Correction du test : l'outil qui envoie l'admission vérifie le statut `TRAITE`, et non le seul code HTTP 200.
+- **Non exécutés** : la même spécification contre la pile conteneurisée (profil `simulateurs`) et la suite E2E complète (nuit ou fin
+  de semaine).

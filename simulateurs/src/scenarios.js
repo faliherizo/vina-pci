@@ -12,7 +12,7 @@ export function rendre(gabarit, valeurs) {
 
 /**
  * Valeurs fictives d'un patient et d'un séjour : nom « Fictif », NAM et dossier au hasard (aléatoire injecté pour des essais
- * reproductibles). Les paramètres (établissement, unités, organisme) viennent de la ligne de commande.
+ * reproductibles). Les paramètres (établissement, unités, organisme, acte, chirurgien) viennent de la ligne de commande.
  */
 export function valeursFictives({ aleatoire = Math.random, horloge = Date.now, parametres = {} } = {}) {
   const nombre = () => String(Math.floor(aleatoire() * 10 ** CHIFFRES)).padStart(CHIFFRES, "0");
@@ -22,6 +22,8 @@ export function valeursFictives({ aleatoire = Math.random, horloge = Date.now, p
     unite: parametres.unite ?? "URG",
     uniteDestination: parametres.uniteDestination ?? parametres.unite ?? "URG",
     organisme: parametres.organisme ?? "SARM",
+    acte: parametres.acte ?? "1VG87LA",
+    chirurgien: parametres.chirurgien ?? "CHIR-SIM",
     dossier: `SIM-${suffixe}`,
     nam: `FICT${suffixe}${nombre().slice(0, 2)}`,
     nom: "Fictif",

@@ -1,14 +1,22 @@
 package ca.vinaitsolution.pci.integration.infrastructure.config;
 
+import ca.vinaitsolution.pci.alerte.application.port.RepriseDePortages;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePortagesGestionnaire;
+import ca.vinaitsolution.pci.integration.application.port.RepriseLecture;
+import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerRejetsRepriseGestionnaire;
+import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerReprisesGestionnaire;
+import ca.vinaitsolution.pci.integration.domaine.port.RepriseRepository;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.application.port.PublicateurEvenements;
+import ca.vinaitsolution.pci.exposition.application.port.EnregistrementActes;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ChangerEtatConnecteurGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ChargerLotMigrationGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CreerConnecteurGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementActesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
@@ -85,9 +93,15 @@ public class ConfigurationIntegration {
     }
 
     @Bean
+    TraitementActesGestionnaire traitementActesGestionnaire(RepertoireInstallations installations,
+                                                            RapprochementPatientGestionnaire rapprochement, EnregistrementActes actes) {
+        return new TraitementActesGestionnaire(installations, rapprochement, actes);
+    }
+
+    @Bean
     TraitementMessageGestionnaire traitementMessageGestionnaire(TraitementAdtGestionnaire adt, TraitementOruGestionnaire oru,
-                                                                TraitementFusionGestionnaire fusion) {
-        return new TraitementMessageGestionnaire(adt, oru, fusion);
+                                                                TraitementFusionGestionnaire fusion, TraitementActesGestionnaire actes) {
+        return new TraitementMessageGestionnaire(adt, oru, fusion, actes);
     }
 
     @Bean
@@ -107,6 +121,27 @@ public class ConfigurationIntegration {
     @Bean
     ChargerLotMigrationGestionnaire.Outils outilsLotMigration(Horloge horloge, GenerateurIdentifiant generateur) {
         return new ChargerLotMigrationGestionnaire.Outils(horloge, generateur);
+    }
+
+    @Bean
+    ReprendrePortagesGestionnaire.Voisins voisinsReprise(TypeIdentifiantLecture types, RepertoirePatients patients, RepriseDePortages portages) {
+        return new ReprendrePortagesGestionnaire.Voisins(types, patients, portages);
+    }
+
+    @Bean
+    ReprendrePortagesGestionnaire reprendrePortagesGestionnaire(ReprendrePortagesGestionnaire.Voisins voisins, RepriseRepository reprises,
+                                                                ChargerLotMigrationGestionnaire.Outils outils) {
+        return new ReprendrePortagesGestionnaire(voisins, reprises, outils);
+    }
+
+    @Bean
+    ListerReprisesGestionnaire listerReprisesGestionnaire(RepriseLecture lecture) {
+        return new ListerReprisesGestionnaire(lecture);
+    }
+
+    @Bean
+    ListerRejetsRepriseGestionnaire listerRejetsRepriseGestionnaire(RepriseLecture lecture) {
+        return new ListerRejetsRepriseGestionnaire(lecture);
     }
 
     @Bean

@@ -31,9 +31,29 @@ describe("PageRecherchePatients", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("n'interroge pas le serveur et explique quand le nom compte un seul caractère", async () => {
+  it("garde le nom et la date de naissance hors de l'URL", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { routeur } = rendreRoute("/patients", { patients: PATIENTS });
+    await utilisateur.type(screen.getByLabelText("Nom de famille (complet)"), "Tremblay");
+    await utilisateur.type(screen.getByLabelText("Date de naissance"), "1985-04-12");
+
     // Act
-    rendreRoute("/patients?nom=T", { patients: PATIENTS });
+    await utilisateur.click(screen.getByRole("button", { name: "Rechercher" }));
+
+    // Assert
+    await screen.findByRole("table", { name: "Résultats de la recherche" });
+    expect(routeur.state.location.search).toBe("");
+  });
+
+  it("n'interroge pas le serveur et explique quand le nom compte un seul caractère", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/patients", { patients: PATIENTS });
+    await utilisateur.type(screen.getByLabelText("Nom de famille (complet)"), "T");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Rechercher" }));
 
     // Assert
     expect(await screen.findByText("Saisissez au moins deux caractères du nom.")).toBeInTheDocument();
@@ -41,17 +61,24 @@ describe("PageRecherchePatients", () => {
   });
 
   it("annonce qu'aucun patient ne correspond", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/patients", { patients: PATIENTS });
+    await utilisateur.type(screen.getByLabelText("Nom de famille (complet)"), "Inconnu");
+
     // Act
-    rendreRoute("/patients?nom=Inconnu", { patients: PATIENTS });
+    await utilisateur.click(screen.getByRole("button", { name: "Rechercher" }));
 
     // Assert
     expect(await screen.findByText("Aucun patient ne correspond à ces critères.")).toBeInTheDocument();
   });
 
-  it("navigue vers la page suivante en gardant les critères dans l'URL", async () => {
+  it("navigue vers la page suivante en gardant les critères", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendreRoute("/patients?nom=Tremblay&page=1", { patients: NOMBREUX });
+    rendreRoute("/patients", { patients: NOMBREUX });
+    await utilisateur.type(screen.getByLabelText("Nom de famille (complet)"), "Tremblay");
+    await utilisateur.click(screen.getByRole("button", { name: "Rechercher" }));
     await screen.findByText("Page 1 sur 2");
 
     // Act
@@ -64,11 +91,14 @@ describe("PageRecherchePatients", () => {
 
   it("traduit l'erreur renvoyée par le serveur", async () => {
     // Arrange
+    const utilisateur = userEvent.setup();
     const enPanne = new PatientMemoire([]);
     enPanne.rechercher = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    rendreRoute("/patients", { patients: enPanne });
+    await utilisateur.type(screen.getByLabelText("Nom de famille (complet)"), "Tremblay");
 
     // Act
-    rendreRoute("/patients?nom=Tremblay", { patients: enPanne });
+    await utilisateur.click(screen.getByRole("button", { name: "Rechercher" }));
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("Vous n'avez pas la permission pour cette action.");
@@ -77,7 +107,10 @@ describe("PageRecherchePatients", () => {
   it("revient à la page précédente", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendreRoute("/patients?nom=Tremblay&page=2", { patients: NOMBREUX });
+    rendreRoute("/patients", { patients: NOMBREUX });
+    await utilisateur.type(screen.getByLabelText("Nom de famille (complet)"), "Tremblay");
+    await utilisateur.click(screen.getByRole("button", { name: "Rechercher" }));
+    await utilisateur.click(await screen.findByRole("button", { name: "Page suivante" }));
     await screen.findByText("Page 2 sur 2");
 
     // Act

@@ -106,3 +106,54 @@ export interface Ecouteur {
   /** Dernier message reçu depuis le démarrage ; null s'il n'y en a pas eu. */
   readonly dernierMessage: string | null;
 }
+
+/** Donnée d'un portage dans un fichier de reprise du système maison (ST-47) ; les trois premières sont obligatoires. */
+export type ChampReprise = "IDENTIFIANT" | "AGENT" | "DEBUT" | "FIN" | "MOTIF_FIN";
+
+/** Description d'un fichier de reprise qui ne suit pas le gabarit (ST-47, CA-3) : séparateur, colonne de chaque donnée, format des dates. */
+export interface DescriptionReprise {
+  readonly separateur: string;
+  readonly colonnes: Readonly<Partial<Record<ChampReprise, string>>>;
+  readonly formatDate: string;
+}
+
+/** Reprise des portages demandée par le pilote : contenu lu dans le navigateur, type d'identifiant, système source et, hors gabarit, description. */
+export interface DemandeReprise {
+  readonly contenu: string;
+  readonly typeIdentifiant: string;
+  readonly systemeSource: string;
+  readonly description: DescriptionReprise | null;
+}
+
+/** Rapport d'une reprise (ST-47, CA-5) : volumes seulement, aucune valeur du fichier. */
+export interface Reprise {
+  readonly id: string;
+  readonly nature: string;
+  readonly chargeLe: string;
+  readonly lues: number;
+  readonly reprises: number;
+  readonly horsProfondeur: number;
+  readonly doublons: number;
+  readonly rejetees: number;
+  readonly tauxRejet: number;
+}
+
+export interface PageReprises {
+  readonly elements: readonly Reprise[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+}
+
+/** Ligne rejetée d'une reprise : numéro dans le fichier (en-tête = 1) et code stable du motif. */
+export interface LigneRejetee {
+  readonly ligne: number;
+  readonly code: string;
+}
+
+export interface PageRejets {
+  readonly elements: readonly LigneRejetee[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+}

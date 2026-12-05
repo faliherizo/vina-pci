@@ -932,7 +932,63 @@ ST19 = plan("ST-19 — rapport des événements (A.4.12) : formulaire, champ de 
                    "&installationId=${__P(installation)}&debut=2026-10-01&fin=2026-10-31", "200")),
 ])
 
+EXTRACTION = "/api/v1/extraction/cles"
+
+
+def cle_extraction():
+    """En-tête d'Excel ou de Power BI : la clé d'extraction du tir (ST-45, ADR 0049) prime sur le jeton du plan."""
+    return ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Clé d\'extraction" enabled="true">'
+            '<collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+            f'{chaine("Header.name", "Authorization")}{chaine("Header.value", "Bearer ${__P(cleSt45)}")}'
+            '</elementProp></collectionProp></HeaderManager><hashTree/>')
+
+
+ST45 = plan("ST-45 — extraction vers Excel et Power BI (B.2.5, ADR 0049) : flux des cas lu par clé personnelle (vérification de la clé "
+            "à chaque requête), et gestion des clés par les personnes", [
+    preparation("Programme du tir (catalogue désigné) et clé d'extraction du tir",
+                catalogue_du_tir("catalogueProgrammesSt45", "programmes-st45", "SARM", "programmeSt45")
+                + requete("POST /api/v1/surveillance/parametres", SURVEILLANCE + "/parametres", "204",
+                          '{"catalogueProgrammesId": "${catalogueProgrammesSt45}"}')
+                + requete("POST /api/v1/extraction/cles", EXTRACTION, "201", '{"libelle": "Tir ${__P(tir)}", "joursValidite": 1}',
+                          extraire("cleSt45", "$.cle"))
+                + echantillon_script("Partage de la clé et du programme du tir",
+                                     "props.put('cleSt45', vars.get('cleSt45')); props.put('programmeSt45', vars.get('programmeSt45'))")),
+    groupe("Excel et Power BI (actualisation du flux des cas)", "${__P(fils,10)}", "${__P(duree,120)}",
+           cle_extraction()
+           + requete("GET /api/v1/analytique/flux/cas", "/api/v1/analytique/flux/cas?programmeId=${__P(programmeSt45)}"
+                     "&debut=2026-01-01&fin=2026-06-30", "200")),
+    groupe("Personnes qui émettent, listent puis révoquent une clé", "${__P(analystes,2)}", "${__P(duree,120)}",
+           requete("POST /api/v1/extraction/cles", EXTRACTION, "201", '{"libelle": "Classeur ${__threadNum}", "joursValidite": 1}',
+                   extraire("cleEmise", "$.id"))
+           + requete("GET /api/v1/extraction/cles", EXTRACTION + "?page=1&taille=20", "200")
+           + requete("POST /api/v1/extraction/cles/{cle}/revocation", EXTRACTION + "/${cleEmise}/revocation", "204")),
+])
+
+REPRISES = "/api/v1/integration/reprises"
+# Fichier au gabarit de 3 lignes, toutes rejetées (dossiers inconnus du tenant mesuré) : mesure la lecture, le rapprochement et la
+# consignation du rapport sans créer de portage ni d'alerte dans la base de mesure.
+FICHIER_ST47 = ("identifiant,agent,debut,fin,motif_fin\\r\\nPERF-INCONNU-1,SARM,2025-03-14,,\\r\\n"
+                "PERF-INCONNU-2,SARM,2025-03-14,,\\r\\nPERF-INCONNU-3,SARM,2025-03-14,,\\r\\n")
+CORPS_ST47 = ('{"contenu": "' + FICHIER_ST47 + '", "typeIdentifiant": "${__P(typeDossier,DOSSIER)}", "systemeSource": "PERF"}')
+
+ST47 = plan("ST-47 — reprise du système maison (ADR 0050) : gabarit, historique et lignes rejetées lus par le pilote (L1, L2), petites "
+            "reprises au gabarit dont chaque ligne est rapprochée puis rejetée (traitement)", [
+    preparation("Reprise du tir (rapport à relire)",
+                requete("POST /api/v1/integration/reprises/portages", REPRISES + "/portages", "201", CORPS_ST47,
+                        extraire("repriseSt47", "$.id"))
+                + echantillon_script("Partage de la reprise du tir", "props.put('repriseSt47', vars.get('repriseSt47'))")),
+    groupe("Pilote de la reprise (gabarit, historique, rapport)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/reprises/gabarit", REPRISES + "/gabarit", "200")
+           + requete("GET /api/v1/integration/reprises", REPRISES + "?page=1&taille=20", "200")
+           + requete("GET /api/v1/integration/reprises/{reprise}/rejets", REPRISES + "/${__P(repriseSt47)}/rejets?page=1&taille=20",
+                     "200")),
+    groupe("Pilote qui relance une petite reprise", "${__P(pilotes,1)}", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/reprises/portages", REPRISES + "/portages", "201", CORPS_ST47)),
+])
+
 if __name__ == "__main__":
+    (PLANS / "st47.jmx").write_text(ST47, encoding="utf-8")
+    (PLANS / "st45.jmx").write_text(ST45, encoding="utf-8")
     (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
     (PLANS / "mt10c.jmx").write_text(MT10C, encoding="utf-8")
     (PLANS / "mt10b.jmx").write_text(MT10B, encoding="utf-8")
