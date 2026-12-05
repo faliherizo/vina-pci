@@ -198,3 +198,4 @@ Détail, motifs et hypothèses : [questionnaire](04_questionnaire_dependances_ex
 | Q-104 ★ | Reprise du système maison par **gabarit CSV** ou **description des colonnes**, avec rapport des rejets et reprise relançable ? | C-28, Q-85, B.7.18 | Reprise non chiffrable | Haute |
 | Q-105 | Profondeur de la reprise et condition d'acceptation de la phase 1 ? | C-28, C-30, B.7.11 | Phase 1 non acceptée | Moyenne |
 | Q-106 | Environnements d'essai et messages d'exemple anonymisés pour chaque interface dès la phase 1 ? | B.7.20 | Essais seulement contre nos simulateurs | Moyenne |
+| Q-107 | Comparaison de courbes épidémiques (C-67) : combien d'installations comparer **sur un même graphique** ? Nous proposons 6 au plus, au-delà desquelles les courbes ne se distinguent plus ; une comparaison plus large passe par la ventilation par installation (ST-36). | C-67, ST-35 | Plafond de 6 jugé trop bas | Basse |

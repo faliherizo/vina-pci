@@ -171,6 +171,13 @@ class ArchitectureTest {
             .should().dependOnClassesThat().haveSimpleName("PorteePlateforme")
             .because("la portée plateforme ne doit jamais servir à lire les données d'un tenant (ADR 0011)");
 
+    // Service auxiliaire d'application (ADR 0052) : classe de commande/gestionnaire sans méthode traiter, calcul partagé par les
+    // gestionnaires ; seuls les gestionnaires du module et l'assemblage (infrastructure.config) y accèdent, jamais l'API ni un adaptateur.
+    @ArchTest
+    static final ArchRule servicesAuxiliairesReservesAuxGestionnaires = classes().that(serviceAuxiliaire())
+            .should().onlyBeAccessed().byClassesThat().resideInAnyPackage("..application.commande.gestionnaire..",
+                    "..application.requete.gestionnaire..", "..infrastructure.config..");
+
     // Pagination côté serveur : une lecture rend une Page ou un Optional, jamais une collection brute (sauf référentiel borné).
     @ArchTest
     static final ArchRule lecturesPaginees = methods().that(lectureExposee())
@@ -264,6 +271,12 @@ class ArchitectureTest {
             return paquetDePort && port.isInterface() && !port.isAnnotatedWith(RegistrePlateforme.class)
                     && (port.getSimpleName().endsWith("Repository") || port.getSimpleName().endsWith("Lecture"));
         });
+    }
+
+    private static DescribedPredicate<JavaClass> serviceAuxiliaire() {
+        return DescribedPredicate.describe("services auxiliaires des gestionnaires (sans méthode traiter)",
+                classe -> classe.getPackageName().endsWith(".application.commande.gestionnaire") && classe.isTopLevelClass()
+                        && classe.getMethods().stream().noneMatch(methode -> methode.getName().equals("traiter")));
     }
 
     private static DescribedPredicate<JavaMethod> lectureExposee() {

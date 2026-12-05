@@ -18,6 +18,7 @@
 | Son exécution (une méthode `traiter`) | `application.commande.gestionnaire` | `…Gestionnaire` | `CreerPatientGestionnaire` |
 | Intention de lecture | `application.requete` | `…Requete` (record) | `RechercherPatientsRequete`, `DemasquerIdentifiantRequete` |
 | Son exécution (ne charge jamais d'agrégat) | `application.requete.gestionnaire` | `…Gestionnaire` | `RechercherPatientsGestionnaire` |
+| Calcul partagé par plusieurs gestionnaires du module, sans `traiter` ([ADR 0052](../adr/0052-services-auxiliaires-des-gestionnaires.md)) | `application.commande.gestionnaire` | `…Gestionnaire` (accédé par les seuls gestionnaires et `infrastructure.config`) | `AttributionCasGestionnaire` |
 | Modèle de lecture | `application.vue` | `…Vue` (record) | `PatientVue`, `TypeIdentifiantVue` |
 | Critères, tri | `application.critere` | `Criteres…`, `ChampTri…` | `CriteresRecherchePatients`, `ChampTriPatient` |
 | Validation de la demande (toutes les erreurs d'un coup) | `application.validator` | `…Validator`, `…Validee` ou `…Validation` (résultat qui porte des règles) | `CreerPatientValidator` → `CreationPatientValidee` |
