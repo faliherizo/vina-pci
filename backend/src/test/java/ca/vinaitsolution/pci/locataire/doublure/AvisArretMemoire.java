@@ -8,6 +8,7 @@ import ca.vinaitsolution.pci.locataire.application.port.AvisArretLecture;
 import ca.vinaitsolution.pci.locataire.application.vue.ArretEnVigueurVue;
 import ca.vinaitsolution.pci.locataire.application.vue.AvisArretVue;
 import ca.vinaitsolution.pci.locataire.domaine.entite.AvisArret;
+import ca.vinaitsolution.pci.locataire.domaine.exception.AvisArretIntrouvable;
 import ca.vinaitsolution.pci.locataire.domaine.port.AvisArretRepository;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.AvisArretId;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.ContenuAvis;
@@ -34,7 +35,10 @@ public class AvisArretMemoire implements AvisArretRepository, AvisArretLecture, 
 
     @Override
     public void mettreAJour(AvisArret modifie) {
-        avis.replace(modifie.id(), copie(modifie));
+        if (!avis.containsKey(modifie.id())) {
+            throw new AvisArretIntrouvable();
+        }
+        avis.put(modifie.id(), copie(modifie));
     }
 
     @Override
