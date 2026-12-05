@@ -37,6 +37,15 @@ installation entière.
 - **Tranche d'âge** : axe `AGE` de `VentilationSejours` (âge à l'admission) regroupé par les bornes du tenant
   (`analytique.parametre_ventilation`, changeset `pci:analytique:004-tranches-age`, Spring Data JPA) ; clé triable `%03d`, code lisible
   `18-64` / `65+` mis en forme par le client.
+- **Correctif de persistance (première forme normale, 5 décembre 2026, branche `fix/bornes-age-normalisees`)** : la liste texte
+  `parametre_ventilation.bornes_age` (bornes séparées par des virgules) est remplacée par la table `analytique.borne_tranche_age`
+  (`locataire_id`, `rang` 1 à 12, `borne` 0 à 150 ; clé primaire `(locataire_id, rang)`, unicité `(locataire_id, borne)`, clé
+  étrangère vers `parametre_ventilation`, RLS forcée, `DELETE` accordé pour la réécriture de la collection par Hibernate).
+  Changesets `pci:analytique:005-bornes-tranche-age` (table et isolation), `006-reprise-bornes-tranche-age` (reprise des bornes
+  existantes, RLS levée dans la transaction de migration ; `string_to_array … WITH ORDINALITY`, propre au changelog de PostgreSQL,
+  ADR 0039) et `007-retrait-bornes-age-texte` (retrait de la colonne, rollback qui la reconstitue). `ParametreVentilationJpa` porte les
+  bornes en `@ElementCollection` ordonnée (`@OrderColumn rang`, base 1) ; la liste est remplacée, jamais modifiée sur place, pour que
+  Hibernate supprime puis réinsère les lignes sans heurter l'unicité. Domaine, application et API inchangés.
 - Options écartées : (a) bornes figées (0-17, 18-64, 65+) — contraire à l'ADR 0005 ; (b) unité de **l'admission** pour tout le séjour —
   fausse le dénominateur dès le premier transfert ; (c) lecture des tables `parcours` depuis l'analytique — viole l'isolation (règle 5) ;
   (d) attribution à l'unité **au jour de la déclaration** — le jour de début du cas est celui que retiennent les définitions de
@@ -52,7 +61,7 @@ installation entière.
 | R-4 | L'axe `CLIENTELE` regroupe les unités par leur clientèle (taux poolé) ; unité sans clientèle ou clientèle hors catalogue : cas non attribués (H-3). | `VentilationAxesSejourAnalytiqueTest.doitVentilerParClienteleEnPoolantSesUnites` ; `AnalytiqueControllerTest.doitVentilerParClienteleAttribueeALUnite`, `doitLaisserNonAttribuesLesCasDUneUniteSansClientele` |
 | R-5 | Le tenant désigne le catalogue des clientèles (catalogue inconnu : 400 `catalogueClientelesId`) ; la désignation des types d'installation est inchangée. | `ParametresOrganisationTest.doitDesignerLeCatalogueDesClientelesSansToucherAuxTypes`, `doitRefuserUnCatalogueDesClientelesInconnu`, `doitRetirerLaDesignationDuCatalogueDesClienteles` ; `ParametresOrganisationContrat` ; `ClientelesControllerTest.doitRelireLeCatalogueDesClientelesDesigne` |
 | R-6 | Une unité reçoit une clientèle **en vigueur** du catalogue désigné, ou aucune ; sinon 400 `clienteleId` ; unité inconnue ou hors portée : 404 ; autre tenant : 404. | `ClientelesUnitesTest` (6 tests) ; `InstallationRepositoryContrat.doitRelireLaClienteleAttribueeAUneUnite`, `doitRetirerLaClienteleDUneUnite` ; `ClientelesControllerTest.doitAttribuerPuisRetirerLaClienteleDUneUnite`, `doitRefuserUneClienteleHorsDuCatalogueDesigne`, `doitIsolerLUniteDUnAutreTenant` |
-| R-7 | Tranches d'âge du tenant : 1 à 12 bornes de 0 à 150, strictement croissantes, sinon 400 `bornes` ; relues telles quelles ; isolées par tenant. | `TranchesAgeTest` (5 tests) ; `TranchesAgeRepositoryContrat` (doublure **et** adaptateur JPA) ; `AnalytiqueControllerTest.doitRelireLesTranchesAgeDefinies`, `doitRefuserDesBornesInvalides` |
+| R-7 | Tranches d'âge du tenant : 1 à 12 bornes de 0 à 150, strictement croissantes, sinon 400 `bornes` ; relues telles quelles ; isolées par tenant. | `TranchesAgeTest` (5 tests) ; `TranchesAgeRepositoryContrat` (doublure **et** adaptateur JPA, dont `doitDecalerLesBornesSansHeurterLUnicite`) ; `TranchesAgeRepositoryAdaptateurTest.doitRangerUneBorneParLigneDansLOrdre` ; `AnalytiqueControllerTest.doitRelireLesTranchesAgeDefinies`, `doitRefuserDesBornesInvalides` |
 | R-8 | L'axe `TRANCHE_AGE` range l'âge à l'admission dans les tranches (H-4) : une ligne par tranche, triée par âge ; âge sous la première borne : non attribué. | `VentilationAxesSejourAnalytiqueTest.doitRegrouperLesAgesDansLesTranchesDuTenant` ; `VentilationSejoursContrat.doitRendreLAgeALAdmissionCommeValeurDeLAxe`, `doitCompterLesPatientsJoursParAgeALAdmission` ; `AnalytiqueControllerTest.doitVentilerParTrancheAgeDefinieParLeTenant` |
 | R-9 | Sans tranches définies, la ventilation par tranche d'âge est refusée (422 `analytique.ventilation.tranches-age-non-definies`). | `VentilationAxesSejourAnalytiqueTest.doitRefuserLaVentilationParTrancheAgeSansTranchesDefinies` ; `AnalytiqueControllerTest.doitRefuserLaVentilationParTrancheAgeAvantLaDefinitionDesTranches` |
 | R-10 | Les trois axes exigent une installation (400) et un dénominateur en patients-jours (422) ; indicateur inconnu : 404. | `VentilationAxesSejourAnalytiqueTest.doitExigerLInstallationPourLesAxesDeSejour`, `doitRefuserUnIndicateurRapporteAUneExposition`, `doitRendreVideUnIndicateurInconnu` |
@@ -118,3 +127,15 @@ installation entière.
 | Client (`eslint src`, `tsc`, `vitest` sur `analytique`, `organisation`, `commun/i18n`) | 0 erreur ; 125 tests, 0 échec ; fichiers touchés à 100 % des lignes, branches ≥ 95 % (hors `use…Gateway`, inchangés) |
 | E2E `st36b-axes-ventilation` (3 tests) et `ecrans` (Indicateurs, Installations et unités, Rapports) aux 4 largeurs | 48 / 48 réussis, sur une pile isolée (API 8096, client 5186, base `pci_st36b` supprimée ensuite) |
 | Suite E2E complète, `mvn verify` complet, PIT, Stryker, JMeter | **Non exécutés** (poste partagé, cadence des tests lourds) |
+
+### Correctif « bornes d'âge normalisées » (5 décembre 2026, `fix/bornes-age-normalisees`)
+Revue d'architecture : `parametre_ventilation.bornes_age` n'était pas en première forme normale. **Corrigé** (voir Conception).
+
+| Porte | Résultat |
+|---|---|
+| Changesets 005 à 007 et rollback de 007, sur une base jetable, propriétaire **non superutilisateur** (RLS forcée) | Reprise exacte de deux tenants (3 et 12 bornes), RLS forcée rétablie sur les quatre tables, colonne reconstituée par le rollback |
+| Serveur, tests ciblés (`TranchesAge*`, `AnalytiqueControllerTest`, `VentilationAxesSejourAnalytiqueTest`, `PortabiliteSgbdTest`, `InspectionCatalogueTest`, `ArchitectureTest`, `ResidenceTest`, `ConventionsTestsTest`) | 103 tests, 0 échec ; Checkstyle 0 |
+| JaCoCo (classes touchées) | `ParametreVentilationJpa` 10 / 10 lignes ; `TranchesAgeRepositoryAdaptateur` 10 / 10 lignes ; `TranchesAge` 11 / 11 lignes, 18 / 18 branches |
+| E2E `st36b-axes-ventilation` à 1 280 px | 3 / 3 réussis, pile isolée (API 8096, client 5186, base `pci_fix_bornes` supprimée ensuite) |
+| OpenAPI | Inchangée (aucune route ni DTO touché) |
+| Suite E2E complète, autres largeurs, `mvn verify` complet, PIT | **Non exécutés** (poste partagé, cadence des tests lourds) |

@@ -75,3 +75,55 @@ CREATE POLICY isolation_locataire ON analytique.parametre_ventilation
 GRANT SELECT, INSERT, UPDATE ON analytique.parametre_ventilation TO ${role_application};
 --rollback REVOKE ALL ON analytique.parametre_ventilation FROM ${role_application};
 --rollback DROP TABLE analytique.parametre_ventilation;
+
+--changeset pci:analytique:005-bornes-tranche-age
+-- Correctif de ST-36 b (première forme normale) : une ligne par borne inférieure, au lieu d'une liste séparée par des virgules dans
+-- parametre_ventilation.bornes_age. Le rang (1 à 12) porte l'ordre ; une borne n'apparaît qu'une fois par tenant. La ligne de
+-- parametre_ventilation reste l'en-tête des paramètres de ventilation du tenant.
+CREATE TABLE analytique.borne_tranche_age (
+    locataire_id UUID    NOT NULL,
+    rang         INTEGER NOT NULL,
+    borne        INTEGER NOT NULL,
+    CONSTRAINT borne_tranche_age_pk PRIMARY KEY (locataire_id, rang),
+    CONSTRAINT borne_tranche_age_borne_uk UNIQUE (locataire_id, borne),
+    CONSTRAINT borne_tranche_age_parametre_fk FOREIGN KEY (locataire_id)
+        REFERENCES analytique.parametre_ventilation (locataire_id),
+    CONSTRAINT borne_tranche_age_rang_ck CHECK (rang BETWEEN 1 AND 12),
+    CONSTRAINT borne_tranche_age_borne_ck CHECK (borne BETWEEN 0 AND 150)
+);
+ALTER TABLE analytique.borne_tranche_age ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytique.borne_tranche_age FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON analytique.borne_tranche_age
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+-- Hibernate réécrit la collection ordonnée des bornes : suppression permise sur cette seule table enfant.
+GRANT SELECT, INSERT, UPDATE, DELETE ON analytique.borne_tranche_age TO ${role_application};
+--rollback REVOKE ALL ON analytique.borne_tranche_age FROM ${role_application};
+--rollback DROP TABLE analytique.borne_tranche_age;
+
+--changeset pci:analytique:006-reprise-bornes-tranche-age
+-- Reprise des bornes déjà définies. Changelog de PostgreSQL (ADR 0039 : un changelog par moteur ; celui d'un autre moteur part du
+-- schéma normalisé et n'a rien à reprendre) : le découpage de la liste emploie string_to_array et WITH ORDINALITY. La RLS forcée
+-- s'appliquerait au propriétaire qui migre, sans tenant de session : elle est levée le temps de la reprise, dans la transaction.
+ALTER TABLE analytique.parametre_ventilation NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE analytique.borne_tranche_age NO FORCE ROW LEVEL SECURITY;
+INSERT INTO analytique.borne_tranche_age (locataire_id, rang, borne)
+SELECT p.locataire_id, CAST(b.rang AS INTEGER), CAST(TRIM(b.valeur) AS INTEGER)
+FROM analytique.parametre_ventilation p
+CROSS JOIN LATERAL unnest(string_to_array(p.bornes_age, ',')) WITH ORDINALITY AS b(valeur, rang);
+ALTER TABLE analytique.parametre_ventilation FORCE ROW LEVEL SECURITY;
+ALTER TABLE analytique.borne_tranche_age FORCE ROW LEVEL SECURITY;
+--rollback ALTER TABLE analytique.borne_tranche_age NO FORCE ROW LEVEL SECURITY;
+--rollback DELETE FROM analytique.borne_tranche_age;
+--rollback ALTER TABLE analytique.borne_tranche_age FORCE ROW LEVEL SECURITY;
+
+--changeset pci:analytique:007-retrait-bornes-age-texte
+-- Les bornes vivent désormais dans borne_tranche_age : la liste texte disparaît.
+ALTER TABLE analytique.parametre_ventilation DROP COLUMN bornes_age;
+--rollback ALTER TABLE analytique.parametre_ventilation NO FORCE ROW LEVEL SECURITY;
+--rollback ALTER TABLE analytique.borne_tranche_age NO FORCE ROW LEVEL SECURITY;
+--rollback ALTER TABLE analytique.parametre_ventilation ADD COLUMN bornes_age VARCHAR(80);
+--rollback UPDATE analytique.parametre_ventilation p SET bornes_age = (SELECT string_agg(CAST(b.borne AS VARCHAR), ',' ORDER BY b.rang) FROM analytique.borne_tranche_age b WHERE b.locataire_id = p.locataire_id);
+--rollback ALTER TABLE analytique.parametre_ventilation ALTER COLUMN bornes_age SET NOT NULL;
+--rollback ALTER TABLE analytique.parametre_ventilation FORCE ROW LEVEL SECURITY;
+--rollback ALTER TABLE analytique.borne_tranche_age FORCE ROW LEVEL SECURITY;
