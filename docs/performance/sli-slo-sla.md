@@ -180,11 +180,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/analytique/exercices/generation` | L2 | 300 ms | à mesurer (ST-16 b, fin de semaine) — calcul pur, sans lecture |
 | `POST /api/v1/analytique/exports/cas` | T1 | 2 s | à mesurer (ST-08, fin de semaine) — au plus 1 000 cas ; PDF balisé compris (ST-08 bis, JMeter st08bis) |
 | `GET /api/v1/analytique/parametres` | L2 | 300 ms | à mesurer (ST-08, fin de semaine) |
-| `GET /api/v1/analytique/flux/cas` | T1 | 2 s | à mesurer (ST-45, fin de semaine) — flux CSV dé-identifié lu par Excel ou Power BI (ADR 0049) : mêmes bornes que l'export des cas (≤ 1 000 cas), plus une vérification de clé (une lecture et une mise à jour par requête) |
+| `GET /api/v1/analytique/flux/cas` | T1 | 2 s | nominal (10 fils, 120 s, `st45.jmx`, 6 déc. 2026) : 91 ms ✔, p99 146 ms, 0 % 5xx — flux CSV dé-identifié lu par Excel ou Power BI (ADR 0049) : mêmes bornes que l'export des cas (≤ 1 000 cas), plus une vérification de clé (une lecture et une mise à jour par requête) |
 | `GET /api/v1/analytique/flux/indicateurs/{id}` | T1 | 2 s | à mesurer (ST-45, fin de semaine) — résultat agrégé en CSV, mêmes bornes que `resultat/export` |
-| `GET /api/v1/extraction/cles` | L2 | 300 ms | à mesurer (ST-45, fin de semaine) — clés de la personne, paginées (index `locataire_id, proprietaire, emise_le`) |
-| `POST /api/v1/extraction/cles` | E1 | 500 ms | à mesurer (ST-45, fin de semaine) — un tirage aléatoire, une empreinte, une insertion |
-| `POST /api/v1/extraction/cles/{cle}/revocation` | E1 | 500 ms | à mesurer (ST-45, fin de semaine) |
+| `GET /api/v1/extraction/cles` | L2 | 300 ms | nominal (`st45.jmx`, 6 déc. 2026) : 61 ms ✔ — clés de la personne, paginées (index `locataire_id, proprietaire, emise_le`) |
+| `POST /api/v1/extraction/cles` | E1 | 500 ms | nominal (`st45.jmx`, 6 déc. 2026) : 72 ms ✔ — un tirage aléatoire, une empreinte, une insertion |
+| `POST /api/v1/extraction/cles/{cle}/revocation` | E1 | 500 ms | nominal (`st45.jmx`, 6 déc. 2026) : 70 ms ✔ |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — chaîne entière, par pages de 100 |

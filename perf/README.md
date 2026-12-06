@@ -49,7 +49,15 @@ restent dans `perf/rapports/`.
 
 ## 3. Ajouter une story
 
-1. Ajouter ses opérations au §3 de `docs/performance/sli-slo-sla.md` (`EngagementsServiceDocumentationTest` l'exige).
+1. Ajouter ses opérations au §3 de `docs/performance/sli-slo-sla.md` (`ContratApiDocumentationTest` l'exige).
 2. Ajouter ses CSV dans `outils/generer-donnees` et ses requêtes dans le catalogue de `outils/generer-plans`.
 3. Étendre le contexte Liquibase `volume` si la story crée une table.
 4. Exécuter le profil nominal et consigner le statut dans le document des SLO.
+
+## 4. Lire le verdict
+
+- Les fils de **préparation** (groupe `preparation()` de `generer-plans`, nom préfixé « Préparation — ») créent les données du
+  tir une fois, à froid : leurs échantillons ne sont pas mesurés, mais un seul échec fait échouer le verdict.
+- Une opération de classe **Traitement** s'engage sur un débit (« 5 000 lignes en 10 min ») que les petits fichiers d'un plan ne
+  mesurent pas : ses durées sont rapportées, seuls ses 5xx et ses assertions décident. Le débit se mesure avec les volumes du client.
+- Une opération sans ligne au §3 du document des SLO fait échouer le verdict (« opération sans engagement »).
