@@ -27,10 +27,14 @@ def cibles():
     classes = {ligne[1]: millisecondes(ligne[4]) for ligne in
                (re.split(r"\s*\|\s*", l) for l in texte.splitlines() if re.match(r"\|\s*(L1|L2|E1|T1)\s*\|", l))}
     operations = {}
-    for operation, classe, p95 in re.findall(r"\|\s*`([A-Z]+ [^`]+)`\s*\|\s*(L1|L2|E1|T1)\s*\|\s*([\d,]+ m?s)\s*\|", texte):
-        operations[operation] = (classe, millisecondes(p95), classes[classe])
-    for operation, cible in re.findall(r"\|\s*`([A-Z]+ [^`]+)`\s*\|\s*Traitement\s*\|\s*([^|]+?)\s*\|", texte):
-        operations[operation] = ("Traitement", cible, None)
+    # Une ligne peut engager plusieurs opérations (« `GET /a` · `GET /b` ») : chacune reçoit la cible de la ligne.
+    groupe = r"\|\s*((?:`[A-Z]+ [^`]+`(?:\s*·\s*)?)+)\s*\|\s*"
+    for cellule, classe, p95 in re.findall(groupe + r"(L1|L2|E1|T1)\s*\|\s*([\d,]+ m?s)\s*\|", texte):
+        for operation in re.findall(r"`([^`]+)`", cellule):
+            operations[operation] = (classe, millisecondes(p95), classes[classe])
+    for cellule, cible in re.findall(groupe + r"Traitement\s*\|\s*([^|]+?)\s*\|", texte):
+        for operation in re.findall(r"`([^`]+)`", cellule):
+            operations[operation] = ("Traitement", cible, None)
     return operations
 
 

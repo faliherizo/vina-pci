@@ -9,7 +9,13 @@ JETON="$("$RACINE/../backend/outils/jeton-dev.sh" "$TENANT_VOLUME")"
 JETON_PLATEFORME="$("$RACINE/../backend/outils/jeton-dev.sh" --plateforme)"
 # Second sujet (fictif, jeu « volume ») : une définition de surveillance est publiée par une autre personne que son auteur (ST-03).
 JETON_APPROBATEUR="$(SUJET=approbateur-surveillance "$RACINE/../backend/outils/jeton-dev.sh" "$TENANT_VOLUME")"
-TIR="$(date +%M)"   # deux chiffres : rend uniques les NAM créés pendant ce tir (PERF + tir + compteur)
+# Code de tir à deux chiffres (le NAM du jeu volume est [A-Z]{4}[0-9]{8} : PERF + tir + compteur à six chiffres). Il avance d'un
+# cran à chaque tir, conservé dans rapports/.tir : la minute courante, employée auparavant, revenait toutes les heures et rejouait
+# les mêmes codes (409 à la préparation) sur la base de mesure, qui garde les données des tirs précédents.
+COMPTEUR_TIR="$RACINE/rapports/.tir"
+PRECEDENT="$(cat "$COMPTEUR_TIR" 2>/dev/null || date +%M)"
+TIR="$(printf '%02d' $(( (10#$PRECEDENT + 1) % 100 )))"
+echo "$TIR" > "$COMPTEUR_TIR"
 SORTIE="$RACINE/rapports/$(date +%Y-%m-%d_%H%M%S)_$PLAN"
 mkdir -p "$SORTIE"
 curl -fsS "http://${HOTE:-localhost}:${PORT:-8091}/actuator/health" >/dev/null || { echo "API de mesure injoignable" >&2; exit 2; }
