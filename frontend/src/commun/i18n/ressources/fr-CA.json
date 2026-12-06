@@ -570,7 +570,8 @@
       "surveillance.reprise.installation-fermee": "L'installation n'était pas ouverte à la date du début du cas.",
       "surveillance.reprise.programme-sans-correspondance": "Code de programme sans correspondance pour ce système source.",
       "surveillance.reprise.etat-sans-correspondance": "Code d'état du cas sans correspondance pour ce système source.",
-      "surveillance.reprise.debut-futur": "Le début du cas est dans le futur."
+      "surveillance.reprise.debut-futur": "Le début du cas est dans le futur.",
+      "surveillance.reprise.systeme-source-invalide": "Indiquez le système source des codes (au plus 30 caractères)."
     },
     "liste": {
       "filtrer": "Filtrer la liste",

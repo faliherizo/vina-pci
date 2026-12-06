@@ -2,11 +2,11 @@ package ca.vinaitsolution.pci.integration.infrastructure.config;
 
 import ca.vinaitsolution.pci.alerte.application.port.RepriseDePortages;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CadreRepriseGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendreFichierCasGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePortagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePrecautionsGestionnaire;
 import ca.vinaitsolution.pci.precaution.application.port.RepriseDePrecautions;
 import ca.vinaitsolution.pci.surveillance.application.port.RepriseDeCas;
-import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendreFichierCasGestionnaire;
 import ca.vinaitsolution.pci.integration.application.port.RepriseLecture;
 import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerRejetsRepriseGestionnaire;
 import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerReprisesGestionnaire;

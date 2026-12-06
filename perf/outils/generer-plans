@@ -1048,19 +1048,22 @@ ST48 = plan("ST-48 — reprise des précautions du système maison (ADR 0050) : 
 
 # Même principe que ST-48 au gabarit des cas (ST-49, ADR 0053) : lignes rejetées, rapprochables puis relancées. Un cas repris
 # n'émet aucun événement : le tir ne déclenche ni alerte ni transmission dans la base de mesure.
+# Les débuts se calculent au jour du tir (fonction __timeShift de JMeter) : la profondeur de deux ans est jugée sur l'horloge réelle
+# de l'API, une date figée finirait hors profondeur et ne mesurerait plus le même chemin.
+DEBUT_RECENT_ST49 = "${__timeShift(yyyy-MM-dd,,P-90D,,)}"
 FICHIER_ST49 = ("identifiant,installation,programme,etat,debut\\r\\n"
-                "PERF-INCONNU-1,PERF,BSARM,CONFIRME,2025-03-14\\r\\nPERF-INCONNU-2,PERF,BSARM,CONFIRME,2025-03-14\\r\\n"
-                "PERF-INCONNU-3,PERF,BSARM,CONFIRME,2025-03-14\\r\\n")
+                + "".join("PERF-INCONNU-" + str(i + 1) + ",PERF,BSARM,CONFIRME," + DEBUT_RECENT_ST49 + "\\r\\n" for i in range(3)))
 CORPS_ST49 = ('{"contenu": "' + FICHIER_ST49 + '", "typeIdentifiant": "${__P(typeDossier,DOSSIER)}", "systemeSource": "PERF"}')
 PARTAGE_ST49 = ("props.put('namSt49', vars.get('nam')); props.put('installationSt49', 'PERF-' + props.get('tir') + '-ST49')")
-# Trois débuts distincts par itération, à partir du 2025-01-01 : restent dans la profondeur de deux ans et dans le passé.
-DEBUTS_ST49 = ("def debut = java.time.LocalDate.of(2025, 1, 1).plusDays(3L * (vars.get('compteurSt49') as long)); "
+# Trois débuts distincts par itération, entre 700 et 11 jours avant le tir : dans la profondeur de deux ans et dans le passé ; au-delà
+# de 230 itérations, les débuts reviennent (doublons).
+DEBUTS_ST49 = ("def debut = java.time.LocalDate.now().minusDays(700).plusDays(3L * ((vars.get('compteurSt49') as long) % 230)); "
                "(0..2).each { vars.put('debutSt49_' + it, debut.plusDays(it).toString()) }")
 LIGNE_ST49 = "${__P(namSt49)},${__P(installationSt49)},BSARM,CONFIRME,"
 FICHIER_ST49_NOUVELLES = ("identifiant,installation,programme,etat,debut\\r\\n"
                           + "".join(LIGNE_ST49 + "${debutSt49_" + str(i) + "}\\r\\n" for i in range(3)))
 FICHIER_ST49_RELANCE = ("identifiant,installation,programme,etat,debut\\r\\n"
-                        + "".join(LIGNE_ST49 + "2025-06-0" + str(i + 1) + "\\r\\n" for i in range(3)))
+                        + "".join(LIGNE_ST49 + "${__timeShift(yyyy-MM-dd,,P-" + str(712 - i) + "D,,)}\\r\\n" for i in range(3)))
 
 ST49 = plan("ST-49 — reprise des cas du système maison (ADR 0050, ADR 0053) : gabarit lu par le pilote (L1) ; reprises au gabarit "
             "rejetées (lecture et rapprochement), rapprochables (chemin complet du module surveillance) et relancées (doublons)", [

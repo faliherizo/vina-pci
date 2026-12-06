@@ -13,6 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.UUID;
 
@@ -39,6 +41,9 @@ class RepriseCasControllerTest extends IntegrationPostgres {
     private static final String REPRISES = "/api/v1/integration/reprises";
     private static final String ENTETE = "identifiant,installation,programme,etat,debut\r\n";
     private static final String DOSSIER = "FICT85041299";
+    /** Dates relatives au jour : la profondeur de deux ans est jugée sur l'horloge réelle de l'application (revue ST-49, M-1). */
+    private static final LocalDate DEBUT = LocalDate.now().minusMonths(3);
+    private static final LocalDate AUTRE_DEBUT = DEBUT.minusMonths(2);
     private final UUID locataire = UUID.randomUUID();
     private final String pilote = Jetons.porteur(locataire, "integration.migrer", "referentiel.lire", "referentiel.administrer",
             "organisation.lire", "organisation.administrer", "patient.lire", "patient.creer", "surveillance.administrer",
@@ -75,7 +80,7 @@ class RepriseCasControllerTest extends IntegrationPostgres {
     }
 
     private Map<String, Object> gabaritDeDeuxCas() {
-        return Map.of("contenu", ENTETE + DOSSIER + ",HULL,BSARM,CONF,2025-03-14\r\n" + DOSSIER + ",HULL,BSARM,CONF,2025-06-02\r\n",
+        return Map.of("contenu", ENTETE + DOSSIER + ",HULL,BSARM,CONF," + DEBUT + "\r\n" + DOSSIER + ",HULL,BSARM,CONF," + AUTRE_DEBUT + "\r\n",
                 "typeIdentifiant", "NAM", "systemeSource", "SPI");
     }
 
@@ -106,8 +111,8 @@ class RepriseCasControllerTest extends IntegrationPostgres {
     @Test
     void doitRapporterLesLignesRejeteesSansValeurDuFichier() throws Exception {
         // Arrange
-        String rapport = reprendre(Map.of("contenu", ENTETE + "H-999-SECRET,HULL,BSARM,CONF,2025-03-14\r\n" + DOSSIER
-                + ",HULL,GRIPPE,CONF,2025-03-14\r\n", "typeIdentifiant", "NAM", "systemeSource", "SPI"))
+        String rapport = reprendre(Map.of("contenu", ENTETE + "H-999-SECRET,HULL,BSARM,CONF," + DEBUT + "\r\n" + DOSSIER
+                + ",HULL,GRIPPE,CONF," + DEBUT + "\r\n", "typeIdentifiant", "NAM", "systemeSource", "SPI"))
                 .andReturn().getResponse().getContentAsString();
 
         // Act
@@ -121,7 +126,7 @@ class RepriseCasControllerTest extends IntegrationPostgres {
     }
 
     private Map<String, Object> unSeulCas() {
-        return Map.of("contenu", ENTETE + DOSSIER + ",HULL,BSARM,CONF,2025-03-14\r\n", "typeIdentifiant", "NAM", "systemeSource", "SPI");
+        return Map.of("contenu", ENTETE + DOSSIER + ",HULL,BSARM,CONF," + DEBUT + "\r\n", "typeIdentifiant", "NAM", "systemeSource", "SPI");
     }
 
     @Test
@@ -156,7 +161,7 @@ class RepriseCasControllerTest extends IntegrationPostgres {
                 "PROGRAMME", "programme", "ETAT", "statut", "DEBUT", "depuis"), "formatDate", "dd/MM/yyyy");
 
         // Act
-        ResultActions reponse = reprendre(Map.of("contenu", "statut;nam;site;programme;depuis\nCONF;" + DOSSIER + ";HULL;BSARM;14/03/2025\n",
+        ResultActions reponse = reprendre(Map.of("contenu", "statut;nam;site;programme;depuis\nCONF;" + DOSSIER + ";HULL;BSARM;" + DEBUT.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + "\n",
                 "typeIdentifiant", "NAM", "systemeSource", "SPI", "description", description));
 
         // Assert

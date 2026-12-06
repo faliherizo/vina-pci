@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -53,6 +54,7 @@ class ReprendreCasTest {
     private static final Instant MAINTENANT = Instant.parse("2026-12-05T15:00:00Z");
     private static final LocalDate DEBUT = LocalDate.parse("2025-03-14");
     private static final String SYSTEME = "SPI";
+    private static final String SYSTEME_TRENTE = "SPI-0123456789-0123456789-ABCD";
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final SurveillanceMemoire memoire = new SurveillanceMemoire();
@@ -213,6 +215,36 @@ class ReprendreCasTest {
                 new ErreurChamp("programmeId", "surveillance.reprise.programme-sans-correspondance"),
                 new ErreurChamp("etatId", "surveillance.reprise.etat-sans-correspondance"),
                 new ErreurChamp("debut", "surveillance.reprise.debut-futur"));
+    }
+
+    /** Mineur 2 de la revue : le module borne lui-même le système source qu'il conserve ({@code cas.repris_de}, 30 caractères). */
+    @ParameterizedTest
+    @ValueSource(strings = {" ", "SPI-0123456789-0123456789-ABCDE"})
+    void doitRefuserUnSystemeSourceVideOuTropLong(String systeme) {
+        // Arrange
+        CasReprisVue fautif = cas(patient, new CasReprisVue.Source(systeme, "HULL", "BACTERIEMIE", "CONFIRME"), DEBUT);
+
+        // Act
+        List<ErreurChamp> refus = assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> reprendre(fautif)).actual()
+                .erreurs();
+
+        // Assert
+        assertThat(refus).contains(new ErreurChamp("systemeSource", "surveillance.reprise.systeme-source-invalide"));
+        assertThat(memoire.cas()).isEmpty();
+    }
+
+    @Test
+    void doitReprendreAvecUnSystemeSourceDeTrenteCaracteres() {
+        // Arrange
+        catalogues.correspondance(programmes, SYSTEME_TRENTE, "BACTERIEMIE", programme);
+        catalogues.correspondance(etats, SYSTEME_TRENTE, "CONFIRME", confirme);
+        CasReprisVue ligne = cas(patient, new CasReprisVue.Source(SYSTEME_TRENTE, "HULL", "BACTERIEMIE", "CONFIRME"), DEBUT);
+
+        // Act
+        IssueRepriseCasVue issue = reprendre(ligne);
+
+        // Assert
+        assertThat(issue).isEqualTo(IssueRepriseCasVue.REPRISE);
     }
 
     @Test

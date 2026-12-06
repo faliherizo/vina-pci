@@ -69,12 +69,12 @@ saisie manuelle, sans relancer le workflow des cas et sans transmettre de nouvea
 | R-2 | Fichier vide, de plus de 5 000 lignes ou de 2 000 000 de caractères, ou dont une colonne désignée manque : refusé en entier (400), comme ST-47 (lecture commune `LectureReprise`). | `RepriseCasDomaineTest#doitRefuserUnFichierDeCasSansUneColonneDuGabarit`, `ReprisePortagesDomaineTest` |
 | R-3 | Patient rapproché par le type d'identifiant **actif** choisi ; aucun → `integration.reprise.patient-introuvable`, plusieurs → `integration.reprise.patient-ambigu` (cadre commun). | `ReprendreFichierCasTest#doitRapporterChaqueLigneRejeteeParSonNumeroEtSonCodeSeulement` |
 | R-4 | Installation trouvée par son code dans le tenant (`surveillance.reprise.installation-inconnue`) ; elle doit être **ouverte à la date du début** (`surveillance.reprise.installation-fermee`) ; une installation fermée depuis est admise (l'historique reste fidèle). | `ReprendreCasTest`, `RepriseDeCasContrat#doitReprendreUnCasDansUneInstallationFermeeDepuis` |
-| R-5 | Programme et état résolus par `ValeursCatalogue.resoudre` dans les catalogues désignés : sinon `surveillance.reprise.programme-sans-correspondance`, `surveillance.reprise.etat-sans-correspondance` ; un catalogue non désigné ne résout rien. | `ReprendreCasTest` |
-| R-6 | Début futur : `surveillance.reprise.debut-futur`. Les erreurs de validation d'une ligne sont rendues ensemble ; le rapport garde le premier code. | `ReprendreCasTest` |
-| R-7 | Ordre des contrôles du port : patient du tenant, puis validation (installation, correspondances, date), puis doublon. Doublon = un cas du patient, du même programme **traduit** et du même début existe déjà (repris, déclaré ou détecté) : rien n'est créé. | `RepriseDeCasContrat#doitCompterCommeDoublonLeMemeCasRepris`, `SurveillanceRepositoryContrat#doitReconnaitreUnCasDuMemePatientProgrammeEtDebut` (+ 4 cas négatifs) |
+| R-5 | Programme et état résolus par `ValeursCatalogue.resoudre` dans les catalogues désignés : sinon `surveillance.reprise.programme-sans-correspondance`, `surveillance.reprise.etat-sans-correspondance` ; un catalogue non désigné ne résout rien. L'état n'a pas à être **en vigueur** aujourd'hui : un état retiré depuis reste l'état historique du cas (ADR 0053). | `ReprendreCasTest` |
+| R-6 | Système source vide ou de plus de 30 caractères : `surveillance.reprise.systeme-source-invalide`, contrôlé par `surveillance` lui-même. Début futur : `surveillance.reprise.debut-futur`. Les erreurs de validation d'une ligne sont rendues ensemble ; le rapport garde le premier code. | `ReprendreCasTest` |
+| R-7 | Ordre des contrôles du port : patient du tenant, puis validation (installation, correspondances, date), puis doublon. Doublon = un cas du patient, du même programme **traduit** et du même début existe déjà (repris, déclaré ou détecté) : rien n'est créé. Le contrôle est une lecture suivie d'une écriture, sans contrainte d'unicité (un cas détecté et un cas déclaré identiques peuvent coexister) : deux reprises concurrentes du même fichier pourraient créer un doublon, risque accepté (ADR 0053). | `RepriseDeCasContrat#doitCompterCommeDoublonLeMemeCasRepris`, `SurveillanceRepositoryContrat#doitReconnaitreUnCasDuMemePatientProgrammeEtDebut` (+ 4 cas négatifs) |
 | R-8 | Chaque cas est créé dans sa propre transaction (`REQUIRES_NEW`, port `RepriseDeCas`) : une interruption laisse les cas déjà repris ; la relance les compte comme doublons. | `RepriseDeCasAdaptateurTest#doitConserverLeCasReprisQuandLaTransactionEnglobanteEchoue` (PostgreSQL) |
 | R-9 | Le contenu du fichier n'est ni conservé ni journalisé ; `toString()` de la commande et des lignes lues masqué. | `ReprendreFichierCasTest#doitMasquerLeContenuDeLaCommande`, `RepriseCasDomaineTest#doitMasquerLIdentifiantDUnCasLu` |
-| R-10 | Un cas repris porte l'origine `Reprise` (pilote, système source), son état historique et la version 0 ; il n'a aucune décision ; il n'est pas corrigeable ; une décision ultérieure d'une personne suit le workflow ordinaire (et publie alors `CasDecide`). | `CasDomaineTest`, `SurveillanceRepositoryContrat#doitRelireUnCasReprisAvecSonOrigine` × 2 |
+| R-10 | Un cas repris porte l'origine `Reprise` (pilote, système source), son état historique et la version 0 ; il n'a aucune décision ; il n'est pas corrigeable ; une décision ultérieure d'une personne suit le workflow ordinaire (et publie alors `CasDecide`). | `CasDomaineTest`, `SurveillanceRepositoryContrat#doitRelireUnCasReprisAvecSonOrigine` × 2, `workflow.test.ts` (cas repris non corrigeable) |
 
 ## Conception
 - **integration** (ADR 0050, complété) :
@@ -93,7 +93,7 @@ saisie manuelle, sans relancer le workflow des cas et sans transmettre de nouvea
     `CasJpa`, changeset `surveillance:007-cas-repris` ;
   - API : `CasReponse#reprisDe` (ajout d'un champ facultatif ; opérations inchangées).
 - **Client** : troisième nature de l'écran UI-91 par ses seules données (`NATURES_REPRISE`, `CHAMPS_REPRISE`, `GABARITS_REPRISE`,
-  ressources HTTP) ; origine « Repris de <système> » au tableau des cas (`TableauCas`) ; cas repris non corrigeable (`workflow.ts`).
+  ressources HTTP) ; origine « Repris de <système> » au tableau des cas (`TableauCas`) ; cas repris non corrigeable (`workflow.ts#estModifiable`, inchangé : seule l'origine `declaration` se corrige ; test ajouté).
 
 ## Séquences
 **Nominal — reprise des cas au gabarit.**
@@ -119,8 +119,10 @@ saisie manuelle, sans relancer le workflow des cas et sans transmettre de nouvea
   puis recréée, SQL portable — ADR 0039).
 - `surveillance.cas` : colonne `repris_de VARCHAR(30)` (système source) ; un cas repris porte `declare_par` (le pilote) et
   `repris_de` ; `cas_origine_ck` recréée : un cas détecté n'a ni `declare_par` ni `repris_de` (changeset
-  `pci:surveillance:007-cas-repris`). Le doublon se cherche par `(locataire_id, patient_id, programme_id, debut)` sur l'index
-  `cas_patient_ix`.
+  `pci:surveillance:007-cas-repris`). Le doublon se cherche par `(locataire_id, patient_id, programme_id, debut)` : la requête dérivée
+  `existsByLocataireIdAndPatientIdAndProgrammeIdAndDebut` s'appuie sur l'index existant `cas_patient_ix (locataire_id, patient_id)`
+  (changeset `surveillance:003-validation-des-cas`), puis filtre le programme et le début parmi les quelques cas du patient. Aucun index ni contrainte
+  d'unicité n'est ajouté (voir R-7).
 
 ## Contrat d'API
 | Opération | Permission | Réponses |
@@ -161,19 +163,34 @@ Détail : [`docs/api/openapi.json`](../../../api/openapi.json) ; SLO : [`sli-slo
 - **E2E** : `e2e/tests/st49-reprise-cas.spec.ts` (données `e2e/donnees/st49-reprise-cas.json`).
 
 ## Statut
-Implantée (5 décembre 2026) sur la branche `feature/st49-reprise-cas`, non fusionnée.
-- **Serveur, tests ciblés** (poste partagé) : 32 classes de test, **395 tests, 0 échec** — classes de ST-49, classes `*Surveillance*`,
-  `*Cas*`, `Reprise*` (non-régression de ST-47 et ST-48), `ArchitectureTest`, `ResidenceTest`, `ConventionsTestsTest`,
-  `MessagesPariteTest`, `PortabiliteSgbdTest` ; Testcontainers PostgreSQL 17 pour le contrat du port et l'adaptateur.
-  Checkstyle : 0 violation.
-- **Couverture JaCoCo** (exécution ciblée) : **100 % lignes** sur chaque classe créée ou modifiée par ST-49 ; 100 % branches sur
-  `Cas`, `ReprendreCasGestionnaire`, `ReprendreFichierCasGestionnaire`, `DescriptionReprise`, `CasJpa`, `CasPersistanceMappeur`,
-  `CasMappeur`. Exception : `JournalSurveillanceAdaptateur` à 92,6 % dans cette exécution partielle, les deux lignes manquantes
-  étant la méthode `concerne` antérieure à ST-49, couverte par d'autres suites non lancées ; la méthode `existe` ajoutée est couverte.
-- **Client** : `tsc` et ESLint sans erreur ; Vitest `src/integration` et `src/surveillance` : 17 fichiers, **172 tests, 0 échec** ;
-  100 % lignes sur les fichiers touchés.
+Implantée (5 décembre 2026) sur la branche `feature/st49-reprise-cas`, non fusionnée ; corrections de la revue
+`gardien-architecture` appliquées le même jour.
+- **Revue — corrections** :
+  - M-1 : les dates de reprise qui doivent rester dans la profondeur de deux ans sont relatives au jour (tests d'API de ST-47,
+    ST-48 et ST-49, qui s'exécutent sur l'horloge réelle ; E2E ST-49 calculée dans `e2e/src/donnees.ts` ; plan JMeter `st49`
+    par `__timeShift` et `LocalDate.now()`). Les lignes en cours (sans levée) de ST-47 et ST-48 ne vieillissent pas et restent
+    datées ; les données E2E et les plans de ST-47 et ST-48 n'ont que de telles lignes, ou des lignes volontairement hors profondeur.
+  - Mineurs : test client « un cas repris n'est pas corrigeable » (`workflow.test.ts`) ; système source borné à 30 caractères par
+    `surveillance` lui-même (`surveillance.reprise.systeme-source-invalide`, fr et en, cas de contrat du port) ; ADR 0053 et R-5, R-7
+    complétés (état non exigé en vigueur, doublon concurrent accepté, option « table d'historique séparée » écartée) ; index réel
+    de la recherche de doublon au § MCD local ; ordre des imports.
+- **Serveur, tests ciblés** (poste partagé) :
+  - première passe : 32 classes de test, **395 tests, 0 échec** (classes de ST-49, `*Surveillance*`, `*Cas*`, `Reprise*`,
+    `ArchitectureTest`, `ResidenceTest`, `ConventionsTestsTest`, `MessagesPariteTest`, `PortabiliteSgbdTest`) ;
+  - après la revue : 13 classes, **194 tests, 0 échec** (`RepriseCasControllerTest`, `ReprisePrecautionsControllerTest`,
+    `RepriseControllerTest`, `ReprendreCasTest`, `RepriseDeCasMemoireTest`, `RepriseDeCasAdaptateurTest`, `CasDomaineTest`,
+    `ReprendreFichierCasTest`, `RepriseCasDomaineTest`, `ArchitectureTest`, `ResidenceTest`, `ConventionsTestsTest`,
+    `MessagesPariteTest`) ; Testcontainers PostgreSQL 17 ; Checkstyle : 0 violation.
+- **Couverture JaCoCo** (exécutions ciblées) : **100 % lignes** sur chaque classe créée ou modifiée par ST-49 (première passe) et sur
+  les classes modifiées par la revue (`ReprendreCasGestionnaire` 48/48 lignes, 100 % branches) ; 100 % branches sur `Cas`,
+  `ReprendreCasGestionnaire`, `ReprendreFichierCasGestionnaire`, `DescriptionReprise`, `CasJpa`, `CasPersistanceMappeur`,
+  `CasMappeur`. `JournalSurveillanceAdaptateur` : 92,6 % dans l'exécution partielle, les deux lignes manquantes étant la méthode
+  `concerne`, antérieure à ST-49 ; la méthode `existe` ajoutée est couverte.
+- **Client** : `tsc` et ESLint sans erreur (client et E2E) ; Vitest `src/integration` et `src/surveillance` : 17 fichiers,
+  **173 tests, 0 échec** ; parité i18n : 4 tests verts ; 100 % lignes sur les fichiers touchés.
 - **OpenAPI** régénérée : deux opérations ajoutées (`gabaritCas`, `reprendreCas`) et le champ `reprisDe` de `CasReponse` ; aucun
   `operationId` existant modifié.
-- **Non exécutés** (tirs de nuit, poste partagé) : E2E `st49-reprise-cas.spec.ts` (écrite, `tsc` et ESLint verts) et `ecrans.spec.ts`
-  aux 4 largeurs, suite serveur complète (`verify`, portes agrégées), PIT, Stryker, tir JMeter `st49.jmx` (plan généré),
-  tests de pénétration (matrice d'accès complétée).
+- **B-1 — en attente, à exécuter par l'orchestrateur après les tirs de nuit** : E2E `st49-reprise-cas.spec.ts` (écrite, `tsc` et
+  ESLint verts) et `ecrans.spec.ts` aux 4 largeurs, puis `mvn verify` (portes agrégées et par classe).
+- **Non exécutés** (poste partagé) : PIT, Stryker, tir JMeter `st49.jmx` (plan généré), tests de pénétration (matrice d'accès
+  complétée).

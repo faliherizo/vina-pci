@@ -21,9 +21,9 @@ import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.Cont
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.CorrigerCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DeciderCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DeclarerCasGestionnaire;
-import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ReprendreCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DefinirReglesWorkflowGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DesignerCataloguesWorkflowGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ReprendreCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ValeursDesigneesGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.LireCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.adaptateur.SurveillanceLectureAdaptateur;

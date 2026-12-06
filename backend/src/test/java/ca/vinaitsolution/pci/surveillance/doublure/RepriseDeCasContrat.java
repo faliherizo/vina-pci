@@ -107,6 +107,22 @@ public interface RepriseDeCasContrat {
         assertThat(nombre(tenant)).isZero();
     }
 
+    /** Le port borne lui-même le système source qu'il conserve (30 caractères), quelle que soit l'implémentation (revue, mineur 2). */
+    @Test
+    default void doitRefuserUnSystemeSourceTropLong() {
+        // Arrange
+        Tenant tenant = preparer();
+        CasReprisVue trop = new CasReprisVue(tenant.patient(), new CasReprisVue.Source("SPI-0123456789-0123456789-ABCDE", OUVERTE,
+                PROGRAMME, ETAT), DEBUT, PILOTE);
+
+        // Act
+        List<ErreurChamp> refus = erreurs(() -> reprise().reprendre(tenant.locataire(), trop));
+
+        // Assert
+        assertThat(refus).contains(new ErreurChamp("systemeSource", "surveillance.reprise.systeme-source-invalide"));
+        assertThat(nombre(tenant)).isZero();
+    }
+
     @Test
     default void doitRefuserDansUnTenantLePatientDUnAutreTenant() {
         // Arrange

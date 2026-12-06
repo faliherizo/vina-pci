@@ -16,12 +16,24 @@
   "fichier": "cas-spi-fictifs.csv",
   "entete": "identifiant,installation,programme,etat,debut",
   "cas": {
-    "recent": { "debut": "2025-12-01" },
-    "ancien": { "debut": "2023-01-15" }
+    "recent": {
+      "joursAvantAujourdhui": 90
+    },
+    "ancien": {
+      "debut": "2023-01-15"
+    }
   },
   "attendus": {
-    "premiere": { "lues": "3", "reprises": "1", "horsProfondeur": "1", "rejetees": "1" },
-    "relance": { "reprises": "0", "doublons": "1" },
+    "premiere": {
+      "lues": "3",
+      "reprises": "1",
+      "horsProfondeur": "1",
+      "rejetees": "1"
+    },
+    "relance": {
+      "reprises": "0",
+      "doublons": "1"
+    },
     "motifProgrammeInconnu": "Code de programme sans correspondance pour ce système source.",
     "tableauDuPatient": "Cas de surveillance",
     "origine": "Repris de SPI-E2E"

@@ -570,7 +570,8 @@
       "surveillance.reprise.installation-fermee": "The facility was not open on the start date of the case.",
       "surveillance.reprise.programme-sans-correspondance": "Program code without a mapping for this source system.",
       "surveillance.reprise.etat-sans-correspondance": "Case status code without a mapping for this source system.",
-      "surveillance.reprise.debut-futur": "The start of the case is in the future."
+      "surveillance.reprise.debut-futur": "The start of the case is in the future.",
+      "surveillance.reprise.systeme-source-invalide": "Enter the source system of the codes (at most 30 characters)."
     },
     "liste": {
       "filtrer": "Filter the list",

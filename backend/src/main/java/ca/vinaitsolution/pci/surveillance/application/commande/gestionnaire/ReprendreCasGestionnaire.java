@@ -47,6 +47,9 @@ public class ReprendreCasGestionnaire {
     static final String PROGRAMME_SANS_CORRESPONDANCE = "surveillance.reprise.programme-sans-correspondance";
     static final String ETAT_SANS_CORRESPONDANCE = "surveillance.reprise.etat-sans-correspondance";
     static final String DEBUT_FUTUR = "surveillance.reprise.debut-futur";
+    static final String SYSTEME_SOURCE_INVALIDE = "surveillance.reprise.systeme-source-invalide";
+    /** Longueur de la colonne {@code cas.repris_de} : le module borne lui-même ce qu'il écrit, sans se fier à l'appelant du port. */
+    static final int SYSTEME_SOURCE_MAX = 30;
 
     private final ContexteCasGestionnaire contexte;
     private final ParametresSurveillanceRepository parametres;
@@ -109,7 +112,8 @@ public class ReprendreCasGestionnaire {
     }
 
     private void exigerValide(CasReprisVue reprise, Traduction traduction) {
-        List<ErreurChamp> erreurs = Stream.of(erreurInstallation(reprise.debut(), traduction.installation()),
+        List<ErreurChamp> erreurs = Stream.of(erreurSysteme(reprise.source().systeme()),
+                        erreurInstallation(reprise.debut(), traduction.installation()),
                         absente("programmeId", traduction.programme(), PROGRAMME_SANS_CORRESPONDANCE),
                         absente("etatId", traduction.etat(), ETAT_SANS_CORRESPONDANCE),
                         erreurDebut(reprise.debut()))
@@ -117,6 +121,12 @@ public class ReprendreCasGestionnaire {
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
         }
+    }
+
+    /** Système source vide ou plus long que la colonne qui le conserve. */
+    private static Optional<ErreurChamp> erreurSysteme(String systeme) {
+        boolean estValide = !systeme.isBlank() && systeme.length() <= SYSTEME_SOURCE_MAX;
+        return estValide ? Optional.empty() : Optional.of(new ErreurChamp("systemeSource", SYSTEME_SOURCE_INVALIDE));
     }
 
     /** Installation inconnue du tenant, ou qui n'était pas ouverte le jour du début (fin de période exclue, comme l'organisation). */

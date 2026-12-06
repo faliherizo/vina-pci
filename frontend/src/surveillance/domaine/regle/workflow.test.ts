@@ -43,6 +43,14 @@ describe("workflow", () => {
       expect(modifiable).toBe(attendu);
     });
 
+  it("ne corrige jamais un cas repris, même sans état (ST-49, ADR 0053)", () => {
+    // Act
+    const modifiable = estModifiable({ ...DECLARE, origine: { nature: "reprise", systeme: "SPI", pilote: "pilote-1" } });
+
+    // Assert
+    expect(modifiable).toBe(false);
+  });
+
   it.each([["v", "V — Valeur"], ["inconnue", "inconnue"], [null, ""]])("libelle la valeur %s", (id, attendu) => {
     // Act
     const libelle = libelleValeur([{ id: "v", code: "V", libelles: { "fr-CA": "Valeur" }, estEnVigueur: true }], id, "fr-CA");

@@ -26,12 +26,19 @@ l'ancien système. Le reprendre comme un cas déclaré aurait trois effets indus
    repris d'un cas déclaré. Aucune trace sur le cas ne relie la donnée à la reprise. Il faudrait aussi contourner la règle 8 : un
    cas déclaré sans décision se corrige. Écartée.
 3. **Troisième origine `Reprise`, fabrique dédiée.** Retenue.
+4. **Table d'historique séparée** (`surveillance.cas_repris`), hors du registre des cas. Aucun effet, mais les cas repris
+   n'entreraient ni dans les taux, ni dans le registre, ni dans la fiche du patient, ni dans les signaux de regroupement : chaque
+   lecture devrait unir deux sources, et une décision ultérieure sur un cas repris serait impossible. Écartée.
 
 ## Décision
 - `OrigineCas` reçoit une troisième variante, **`Reprise(pilote, systeme)`** : le sujet du pilote qui signe la reprise et le système
-  source déclaré dans les correspondances (au plus 30 caractères, contrôlé par le cadre de reprise d'`integration`).
+  source déclaré dans les correspondances, au plus 30 caractères. Le cadre de reprise d'`integration` le contrôle, et
+  `surveillance` le borne aussi lui-même avant d'écrire `repris_de` (`surveillance.reprise.systeme-source-invalide`) : le
+  module ne se fie pas à l'appelant de son port.
 - **`Cas.reprendre`**, qui reçoit un `Cas.Historique` (état et origine reprise), crée le cas **dans l'état historique** traduit du système maison (catalogue des états désigné par le tenant,
-  correspondances MT-04), en **version 0** et **sans décision** consignée. La décision a été prise dans le système maison ; la
+  correspondances MT-04), en **version 0** et **sans décision** consignée. L'état traduit n'a pas à être **en vigueur** aujourd'hui :
+  la correspondance suffit, car un état retiré du catalogue depuis reste l'état que le cas avait dans le système maison (même
+  principe que l'installation fermée depuis). La décision a été prise dans le système maison ; la
   plateforme n'en invente pas.
 - Le port publié `surveillance.RepriseDeCas` (ADR 0050) n'a **aucun publicateur d'événements** parmi ses dépendances. La reprise
   ne publie donc rien, ni `CasDecide` ni autre chose, et ne prépare aucune transmission. Le test d'intégration de l'adaptateur
@@ -59,5 +66,10 @@ l'ancien système. Le reprendre comme un cas déclaré aurait trois effets indus
 - (−) Le **rollback** de `surveillance:007-cas-repris` supprime la colonne `repris_de` et rétablit l'ancienne contrainte, que les
   cas repris respectent (`declare_par` présent). Il ne détruit aucun cas, mais les cas repris deviennent alors des cas déclarés
   par le pilote : la provenance est perdue. Il faut l'exporter avant un retour arrière en production.
+- (−) **Doublon concurrent** : le doublon se décide par une lecture (`CasRepository#existe`) suivie d'une écriture, sans contrainte
+  d'unicité. Une contrainte `(locataire_id, patient_id, programme_id, debut)` n'est pas possible : un cas détecté et un cas déclaré
+  du même patient, du même programme et du même début peuvent coexister légitimement. Deux reprises du même fichier lancées en même
+  temps pourraient donc créer le même cas deux fois. Le risque est accepté : la reprise est un acte de mise en service d'un pilote
+  unique, signé et consigné ; un doublon ainsi créé se repère au registre (même origine, même système, même début).
 - (−) Les cas repris récents entrent dans la fenêtre des signaux de regroupement (ST-06), qui sont calculés à la lecture. C'est
   voulu : ce sont de vrais cas. Aucune alerte n'est pour autant émise par la reprise.
