@@ -280,7 +280,18 @@ démonstration : patients fictifs, décès déclaré puis retiré. Plateforme : 
 Suite complète contre l'API conteneurisée (8093) : **5 283 tests, 5 282 réussis, 1 échec** sans portée de sécurité : le témoin de
 l'archive de portabilité cherchait en clair la formule posée dans le nom d'un patient, nom chiffré depuis ADR 0040 ; il vérifie
 désormais la présence du patient, nom absent en clair (commit 83cea2d). Le contrôle de fidélité des formules (E-11) passe. Le tir
-s'arrêtant au premier échec de la suite, ZAP et Trivy n'ont pas tourné : rejeu complet à suivre.
+s'arrêtant au premier échec de la suite, ZAP et Trivy n'ont pas tourné.
+
+Rejeu complet le même jour après correction (develop 2eb1d5c, 811 s) :
+
+- **Suite : 5 283 tests, 5 283 réussis**, aucun écart.
+- **ZAP API : 0 échec, 114 règles réussies**, 2 avertissements : « Unexpected Content-Type » (5) sur `POST /portabilite/exports`
+  (archive `application/zip`, déjà connu) et sur les quatre gabarits de reprise `GET /integration/reprises/…/gabarit` (ST-47 à ST-50),
+  qui rendent un fichier CSV à remplir : format attendu, faux positif ; « ZAP is Out of Date » (image 2.16.1, sans portée).
+- **ZAP client Web : 0 échec, 62 règles réussies**, 5 avertissements déjà qualifiés au § 4.2
+  (« Timestamp Disclosure » 13, « Suspicious Comments » 1, « Storable and Cacheable Content » 5, « Modern Web Application » 2,
+  « ZAP is Out of Date » 1).
+- **Trivy : 0 vulnérabilité et 0 secret** dans les images `pci-api` et `pci-web-demo`.
 
 ### Rejeu du 26 novembre 2026 (pile reconstruite avec E-19, ST-27, D-01, D-02 et ST-28, base neuve)
 
