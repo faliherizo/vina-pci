@@ -23,6 +23,9 @@ public interface CasDepot extends JpaRepository<CasJpa, UUID>, JpaSpecificationE
 
     boolean existsByLocataireIdAndIdAndPatientId(UUID locataireId, UUID id, UUID patientId);
 
+    /** Doublon d'une reprise (ST-49) : même patient, même programme, même début. */
+    boolean existsByLocataireIdAndPatientIdAndProgrammeIdAndDebut(UUID locataireId, UUID patientId, UUID programmeId, LocalDate debut);
+
     /** Verrou de ligne (SELECT … FOR UPDATE) : la version est comparée sans écriture concurrente possible (CA-4). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<CasJpa> findForUpdateByLocataireIdAndId(UUID locataireId, UUID id);

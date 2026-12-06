@@ -35,6 +35,17 @@ public final class VoisinsCasFixes implements RepertoirePatients, RepertoireInst
                 Optional.empty(), estActive, Optional.empty()));
     }
 
+    /** Installation de ce code, ouverte du premier jour au dernier (exclu) s'il y en a un (ST-49 : reprise par code). */
+    public void installation(UUID id, String code, LocalDate activeDu, Optional<LocalDate> activeAu) {
+        installations.put(id.toString(), new InstallationVue(id, code, "Installation " + code, activeDu, activeAu, activeAu.isEmpty(),
+                Optional.empty()));
+    }
+
+    /** Patient connu de ce tenant (ST-49). */
+    public void patient(UUID id) {
+        patients.add(id.toString());
+    }
+
     /** Portée limitée à ces installations ; jamais appelée : tout le tenant. */
     public void limiterA(Set<UUID> installationsAutorisees) {
         autorisees = Optional.of(Set.copyOf(installationsAutorisees));

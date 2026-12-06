@@ -57,6 +57,51 @@ class CasDomaineTest {
         assertThat(cas.application()).get().extracting(application -> application.definition()).isEqualTo(definition);
     }
 
+    /** ST-49, R-10 : un cas repris naît dans l'état du système source, en version 0, sans décision ni version de définition. */
+    @Test
+    void doitReprendreUnCasDansSonEtatHistoriqueSansDecision() {
+        // Arrange
+        OrigineCas.Reprise reprise = new OrigineCas.Reprise(SurveillanceFabrique.PILOTE, "SPI");
+        Cas.Identite identite = new Cas.Identite(new CasId(UUID.randomUUID()), LOCATAIRE, new PatientRef(UUID.randomUUID()));
+
+        // Act
+        Cas cas = Cas.reprendre(identite, SurveillanceFabrique.constat(CORRIGE), new Cas.Historique(SurveillanceFabrique.EXCLU, reprise),
+                SurveillanceFabrique.SIGNALE_LE);
+
+        // Assert
+        assertThat(cas.suivi()).isEqualTo(new Cas.Suivi(Optional.of(SurveillanceFabrique.EXCLU), 0));
+        assertThat(cas.signalement()).isEqualTo(new Cas.Signalement(reprise, SurveillanceFabrique.SIGNALE_LE));
+        assertThat(cas.etatCourant(SurveillanceFabrique.regles())).isEqualTo(SurveillanceFabrique.EXCLU);
+        assertThat(cas.application()).isEmpty();
+    }
+
+    /** ST-49, R-10 : un cas repris corrige sa source puis se reprend ; il n'est pas corrigeable dans la plateforme. */
+    @Test
+    void doitRefuserLaCorrectionDUnCasRepris() {
+        // Arrange
+        Cas repris = SurveillanceFabrique.repris(LOCATAIRE);
+        ConstatCas correction = SurveillanceFabrique.constat(CORRIGE);
+
+        // Act & Assert
+        assertThatExceptionOfType(CasNonModifiable.class).isThrownBy(() -> repris.corriger(correction, 0));
+    }
+
+    /** ST-49, R-10 : une décision ultérieure d'une personne suit le workflow ordinaire depuis l'état historique. */
+    @Test
+    void doitDeciderUnCasReprisDepuisSonEtatHistorique() {
+        // Arrange
+        Cas.Identite identite = new Cas.Identite(new CasId(UUID.randomUUID()), LOCATAIRE, new PatientRef(UUID.randomUUID()));
+        Cas repris = Cas.reprendre(identite, SurveillanceFabrique.constat(CORRIGE), new Cas.Historique(SurveillanceFabrique.EXCLU,
+                new OrigineCas.Reprise(SurveillanceFabrique.PILOTE, "SPI")), SurveillanceFabrique.SIGNALE_LE);
+
+        // Act
+        DecisionCas decision = repris.decider(SurveillanceFabrique.demande(SurveillanceFabrique.A_VALIDER), SurveillanceFabrique.regles(), 0);
+
+        // Assert
+        assertThat(decision.transition()).isEqualTo(new Transition(SurveillanceFabrique.EXCLU, SurveillanceFabrique.A_VALIDER));
+        assertThat(repris.suivi().version()).isEqualTo(1);
+    }
+
     @Test
     void doitConfirmerUnCasDetecteEnTracantLaVersionAppliquee() {
         // Arrange
@@ -274,6 +319,9 @@ class CasDomaineTest {
                 () -> new Cas(identite, signalement, null, Cas.Suivi.INITIAL),
                 () -> new Cas(identite, signalement, cas.constat(), null),
                 () -> SurveillanceFabrique.declare(LOCATAIRE).corriger(null, 0),
-                () -> new Cas.Identite(new CasId(UUID.randomUUID()), LOCATAIRE, new PatientRef(null)));
+                () -> new Cas.Identite(new CasId(UUID.randomUUID()), LOCATAIRE, new PatientRef(null)),
+                () -> new OrigineCas.Reprise(null, "SPI"), () -> new OrigineCas.Reprise(SurveillanceFabrique.PILOTE, null),
+                () -> new Cas.Historique(null, new OrigineCas.Reprise(SurveillanceFabrique.PILOTE, "SPI")),
+                () -> new Cas.Historique(SurveillanceFabrique.EXCLU, null));
     }
 }

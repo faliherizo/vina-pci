@@ -14,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
@@ -39,6 +40,8 @@ class RepriseControllerTest extends IntegrationPostgres {
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final String REPRISES = "/api/v1/integration/reprises";
     private static final String ENTETE = "identifiant,agent,debut,fin,motif_fin\r\n";
+    /** Dates relatives au jour : la profondeur de deux ans est jugée sur l'horloge réelle de l'application (revue ST-49, M-1). */
+    private static final LocalDate LEVEE = LocalDate.now().minusMonths(3);
     private static final String FICHIER_FAUTIF = ENTETE
             + "H-999-SECRET,SARM,2025-03-14,,\r\nH-123,INCONNU,2025-03-14,,\r\nH-123,SARM,,,\r\nH-123,SARM,2025-03-14,,\r\n";
     private final UUID locataire = UUID.randomUUID();
@@ -83,7 +86,7 @@ class RepriseControllerTest extends IntegrationPostgres {
     @Test
     void doitReprendreLesPortagesDuGabarit() throws Exception {
         // Act
-        ResultActions reponse = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,\r\nH-123,SARM,2024-01-01,2025-06-30,NEG\r\n",
+        ResultActions reponse = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,\r\nH-123,SARM,2024-01-01," + LEVEE + ",NEG\r\n",
                 "typeIdentifiant", "DOSSIER", "systemeSource", "SPI"));
 
         // Assert

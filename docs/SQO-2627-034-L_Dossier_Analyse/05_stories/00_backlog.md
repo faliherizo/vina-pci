@@ -56,3 +56,4 @@ Stories ST-31 à ST-42 : voir l'[analyse de l'addenda 03](../reponses/06_analyse
 - ST-46 — Actes reçus par interface (`PR1`) : interventions (GIC) et séances de dialyse (Renal insight) en expositions (C-52, C-79, ADR 0051) — [fiche](ST-46/01_story_et_analyse.md).
 - ST-47 — Reprise du système maison par gabarit CSV ou description des colonnes (C-28, Q-85, Q-104) — [fiche](ST-47/01_story_et_analyse.md) (portages implantés le 5 décembre 2026, ADR 0050 ; cas et éclosions à suivre).
 - ST-48 — Reprise des précautions additionnelles (isolements) du système maison, au gabarit des précautions ou décrites par le pilote (C-28, Q-85, Q-104, ADR 0050) — [fiche](ST-48/01_story_et_analyse.md).
+- ST-49 — Reprise des cas de surveillance du système maison, au gabarit des cas ou décrits par le pilote ; cas historiques d'origine « reprise », sans décision ni transmission (C-28, Q-85, Q-104, Q-105, ADR 0050, ADR 0053) — [fiche](ST-49/01_story_et_analyse.md).

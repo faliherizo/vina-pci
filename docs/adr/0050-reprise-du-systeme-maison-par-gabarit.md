@@ -1,7 +1,8 @@
 # ADR 0050 — Reprise du système maison par gabarit CSV ou description des colonnes, dans le module `integration`, par des ports publiés des modules propriétaires
 
 - **Statut :** Accepté (5 décembre 2026), sous réserve des réponses à Q-104 et Q-105 · **Stories :** [ST-47](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-47/01_story_et_analyse.md) (portages),
-  [ST-48](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-48/01_story_et_analyse.md) (précautions)
+  [ST-48](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-48/01_story_et_analyse.md) (précautions),
+  [ST-49](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-49/01_story_et_analyse.md) (cas de surveillance)
 - **S'appuie sur :** [ADR 0002](0002-ddd-clean-architecture-paquets.md) (paquets), [ADR 0005](0005-configuration-dynamique-par-catalogues.md)
   (aucune référence figée), [ADR 0009](0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md) (JPA),
   [ADR 0023](0023-lots-de-migration-hl7.md) (lots de migration), [ADR 0039](0039-persistance-portable-entre-sgbd.md)
@@ -84,3 +85,21 @@ La deuxième nature applique la « suite » prévue ci-dessus, sans nouveau modu
 - (−) Le **rollback** du changeset `integration:reprise-002` rétablit la contrainte `PORTAGE` seul. Il doit donc d'abord supprimer
   les rapports de nature `PRECAUTION` et leurs lignes rejetées, qui sont la preuve des reprises effectuées. Avant un retour arrière
   en production, il faut exporter ces rapports. Les précautions reprises restent dans `precaution`.
+
+## Complément ST-49 — cas de surveillance (5 décembre 2026)
+La troisième nature applique le même cadre (`LectureReprise`, `CadreRepriseGestionnaire`, rapport sans valeur du fichier), sans
+nouvelle table d'`integration` ni nouvelle permission. Ce qui est propre au cas, et structurant pour `surveillance`, est décidé par
+l'[ADR 0053](0053-origine-reprise-du-cas-de-surveillance.md).
+- **Gabarit des cas** : `identifiant,installation,programme,etat,debut`, date `yyyy-MM-dd`, **toutes les colonnes obligatoires**
+  (l'état historique fait partie du cas repris) ; `NatureReprise.CAS` et le changeset `integration:reprise-003` élargissent la
+  contrainte de nature.
+- **Port publié** `surveillance.application.port.RepriseDeCas`, vues neutres `CasReprisVue` et `IssueRepriseCasVue`, adaptateur
+  `surveillance.infrastructure.publication.adaptateur.RepriseDeCasAdaptateur` en `REQUIRES_NEW` par ligne. `surveillance` vérifie le
+  patient du tenant, traduit le programme et l'état par les correspondances MT-04 (l'état parmi les valeurs du catalogue des états du
+  workflow), et exige une installation ouverte à la date du début.
+- **Profondeur** jugée sur la date de début du cas (un cas n'a pas de levée) ; un début futur est refusé.
+- **Doublon** : même patient, même programme, même début, quelle que soit l'origine du cas (détecté, déclaré ou repris).
+- **Aucun effet** : le cas repris est écrit sans décision et sans publication d'événement ; aucune alerte, aucune notification ni
+  transmission (SI-SPIN) n'en découle (ADR 0053).
+- (−) Le **rollback** du changeset `integration:reprise-003` supprime d'abord les rapports de nature `CAS` et leurs lignes rejetées,
+  comme `reprise-002` pour les précautions ; il faut les exporter avant un retour arrière en production.

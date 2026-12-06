@@ -168,6 +168,24 @@ describe("IntegrationGatewayHttp", () => {
     expect(rejets.elements).toEqual([{ ligne: 3, code: "c" }]);
   });
 
+  it("reprend des cas et lit leur gabarit à leurs propres adresses (ST-49)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      [`${INTEGRATION}/reprises/cas`]: () => ({ id: "r-3" }),
+      [`${INTEGRATION}/reprises/cas/gabarit`]: () => "identifiant,installation,programme,etat,debut",
+    });
+    const integration = new IntegrationGatewayHttp(http);
+
+    // Act
+    const [reprise, gabarit] = await Promise.all([integration.reprendre("CAS", { contenu: "identifiant", typeIdentifiant: "DOSSIER",
+      systemeSource: "SPI", description: null }), integration.telechargerGabaritReprise("CAS")]);
+
+    // Assert
+    expect(reprise.id).toBe("r-3");
+    expect(gabarit.nom).toBe("gabarit");
+    expect(http.appels.map((appel) => appel.chemin)).toEqual([`${INTEGRATION}/reprises/cas`, `${INTEGRATION}/reprises/cas/gabarit`]);
+  });
+
   it("reprend des précautions et lit leur gabarit à leurs propres adresses (ST-48)", async () => {
     // Arrange
     const http = new ClientHttpFactice({

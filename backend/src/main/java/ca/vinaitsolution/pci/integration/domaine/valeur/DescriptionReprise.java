@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Description d'un fichier de reprise d'une nature (ST-47, ST-48, ADR 0050) : données de la nature, séparateur, colonne de chaque
+ * Description d'un fichier de reprise d'une nature (ST-47, ST-48, ST-49, ADR 0050) : données de la nature, séparateur, colonne de chaque
  * donnée et format des dates. Le gabarit publié de chaque nature en est une instance ; le pilote peut décrire son propre fichier,
  * sans programmation (ADR 0005).
  *
@@ -31,6 +31,10 @@ public record DescriptionReprise<C extends Enum<C> & ChampRepris>(Class<C> champ
             ChampPrecautionReprise.INSTALLATION, "installation", ChampPrecautionReprise.TYPE, "type", ChampPrecautionReprise.MOTIF,
             "motif", ChampPrecautionReprise.DEBUT, "debut", ChampPrecautionReprise.FIN, "fin", ChampPrecautionReprise.MOTIF_LEVEE,
             "motif_levee"), "yyyy-MM-dd HH:mm");
+    /** Gabarit publié des cas de surveillance (ST-49) : virgule, colonnes nommées en minuscules, dates ISO sans heure. */
+    public static final DescriptionReprise<ChampCasRepris> GABARIT_CAS = new DescriptionReprise<>(ChampCasRepris.class, ',',
+            Map.of(ChampCasRepris.IDENTIFIANT, "identifiant", ChampCasRepris.INSTALLATION, "installation", ChampCasRepris.PROGRAMME,
+                    "programme", ChampCasRepris.ETAT, "etat", ChampCasRepris.DEBUT, "debut"), "yyyy-MM-dd");
     static final String COLONNE_REQUISE = "integration.reprise.colonne-requise";
 
     public DescriptionReprise {

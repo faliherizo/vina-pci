@@ -15,8 +15,11 @@ public record CasVue(UUID id, UUID patientId, Constat constat, Origine origine, 
     public record Constat(UUID programmeId, Optional<UUID> installationId, LocalDate debut, String acquisition) {
     }
 
-    /** Détection (définition, version, résultat) ou déclaration (auteur), et moment du signalement. */
-    public record Origine(Optional<Detection> detection, Optional<String> declarePar, Instant signaleLe) {
+    /**
+     * Détection (définition, version, résultat), déclaration (auteur) ou reprise (pilote dans {@code declarePar}, système source dans
+     * {@code reprisDe} — ST-49), et moment du signalement.
+     */
+    public record Origine(Optional<Detection> detection, Optional<String> declarePar, Optional<String> reprisDe, Instant signaleLe) {
     }
 
     public record Detection(UUID definitionId, int numeroVersion, UUID resultatId) {

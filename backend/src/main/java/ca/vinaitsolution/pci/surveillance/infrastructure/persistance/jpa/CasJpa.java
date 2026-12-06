@@ -16,7 +16,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Entité JPA de {@code surveillance.cas} : origine figée (détection ou déclaration), constat corrigeable, état et version mis à
+ * Entité JPA de {@code surveillance.cas} : origine figée (détection, déclaration ou reprise — ST-49), constat corrigeable, état et version mis à
  * jour par les décisions (ST-02). Au plus un cas détecté par définition et par résultat (contrainte d'unicité).
  */
 @Entity
@@ -43,6 +43,9 @@ public class CasJpa {
 
     @Column(name = "declare_par", updatable = false)
     private String declarePar;
+
+    @Column(name = "repris_de", updatable = false)
+    private String reprisDe;
 
     @Column(name = "signale_le", nullable = false, updatable = false)
     private Instant signaleLe;
@@ -83,6 +86,10 @@ public class CasJpa {
                 this.resultatId = application.resultat().valeur();
             }
             case OrigineCas.Declaration(var auteur) -> this.declarePar = auteur.sujet();
+            case OrigineCas.Reprise(var pilote, var systeme) -> {
+                this.declarePar = pilote.sujet();
+                this.reprisDe = systeme;
+            }
         }
         this.sejourId = cas.constat().sejour().map(SejourRef::valeur).orElse(null);
         appliquer(cas);
@@ -124,6 +131,10 @@ public class CasJpa {
 
     public String declarePar() {
         return declarePar;
+    }
+
+    public String reprisDe() {
+        return reprisDe;
     }
 
     public Instant signaleLe() {

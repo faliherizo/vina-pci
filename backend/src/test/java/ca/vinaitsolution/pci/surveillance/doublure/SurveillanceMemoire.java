@@ -15,9 +15,12 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DefinitionId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Version;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -93,6 +96,13 @@ public final class SurveillanceMemoire implements DefinitionRepository, Parametr
         return cas.values().stream().anyMatch(candidat -> candidat.locataire().equals(locataire) && candidat.application()
                 .filter(application -> application.definition().equals(definition) && application.resultat().equals(resultat))
                 .isPresent());
+    }
+
+    @Override
+    public boolean existe(LocataireId locataire, PatientRef patient, ValeurRef programme, LocalDate debut) {
+        return cas.values().stream().anyMatch(candidat -> candidat.locataire().equals(locataire)
+                && candidat.identite().patient().equals(patient) && candidat.constat().programme().equals(programme)
+                && candidat.constat().debut().equals(debut));
     }
 
     @Override

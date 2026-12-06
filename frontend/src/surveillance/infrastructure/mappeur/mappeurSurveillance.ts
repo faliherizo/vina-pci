@@ -1,6 +1,6 @@
 import { ACQUISITIONS } from "../../domaine/modele/Surveillance";
 import type {
-  Cas, ChoixDecision, Critere, Definition, DetailCas, NouvelleDefinition, ParametresSurveillance, SaisieCas,
+  Cas, ChoixDecision, Critere, Definition, DetailCas, NouvelleDefinition, OrigineCas, ParametresSurveillance, SaisieCas,
 } from "../../domaine/modele/Surveillance";
 import type { CasDto, CritereDto, DefinitionDto, DetailCasDto, ParametresSurveillanceDto } from "../dto/SurveillanceDto";
 
@@ -17,13 +17,17 @@ export function versParametres(dto: ParametresSurveillanceDto): ParametresSurvei
       etatInitialId: dto.workflow.etatInitialId ?? null, transitions: dto.workflow.transitions } };
 }
 
-/** Un cas sans détection est déclaré : son auteur est alors toujours renseigné par l'API. */
+/** Un cas sans détection est repris s'il porte son système source (ST-49), sinon déclaré ; l'API renseigne alors toujours l'auteur. */
+function origine(dto: CasDto): OrigineCas {
+  if (dto.detection != null) return { nature: "detection", numeroVersion: dto.detection.numeroVersion };
+  if (dto.reprisDe != null) return { nature: "reprise", systeme: dto.reprisDe, pilote: dto.declarePar ?? "" };
+  return { nature: "declaration", auteur: dto.declarePar ?? "" };
+}
+
 export function versCas(dto: CasDto): Cas {
   return { id: dto.id, patientId: dto.patientId, programmeId: dto.programmeId, installationId: dto.installationId ?? null,
     debut: dto.debut, signaleLe: dto.signaleLe, etatId: dto.etatId ?? null, version: dto.version,
-    acquisition: ACQUISITIONS.find((acquisition) => acquisition === dto.acquisition) ?? "INDETERMINEE",
-    origine: dto.detection == null ? { nature: "declaration", auteur: dto.declarePar ?? "" }
-      : { nature: "detection", numeroVersion: dto.detection.numeroVersion } };
+    acquisition: ACQUISITIONS.find((acquisition) => acquisition === dto.acquisition) ?? "INDETERMINEE", origine: origine(dto) };
 }
 
 export function versDetailCas(dto: DetailCasDto): DetailCas {

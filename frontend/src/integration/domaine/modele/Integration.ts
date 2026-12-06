@@ -107,11 +107,12 @@ export interface Ecouteur {
   readonly dernierMessage: string | null;
 }
 
-/** Nature des données reprises du système maison : portages (ST-47), précautions additionnelles (ST-48). */
-export type NatureReprise = "PORTAGE" | "PRECAUTION";
+/** Nature des données reprises du système maison : portages (ST-47), précautions additionnelles (ST-48), cas de surveillance (ST-49). */
+export type NatureReprise = "PORTAGE" | "PRECAUTION" | "CAS";
 
-/** Donnée d'un fichier de reprise du système maison, toutes natures confondues (ST-47, ST-48). */
-export type ChampReprise = "IDENTIFIANT" | "AGENT" | "INSTALLATION" | "TYPE" | "MOTIF" | "DEBUT" | "FIN" | "MOTIF_FIN" | "MOTIF_LEVEE";
+/** Donnée d'un fichier de reprise du système maison, toutes natures confondues (ST-47, ST-48, ST-49). */
+export type ChampReprise = "IDENTIFIANT" | "AGENT" | "INSTALLATION" | "TYPE" | "MOTIF" | "DEBUT" | "FIN" | "MOTIF_FIN" | "MOTIF_LEVEE"
+  | "PROGRAMME" | "ETAT";
 
 /** Description d'un fichier de reprise qui ne suit pas le gabarit (ST-47, CA-3) : séparateur, colonne de chaque donnée, format des dates. */
 export interface DescriptionReprise {

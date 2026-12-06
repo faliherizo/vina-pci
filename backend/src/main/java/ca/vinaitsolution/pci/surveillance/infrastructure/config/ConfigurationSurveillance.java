@@ -23,6 +23,7 @@ import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.Deci
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DeclarerCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DefinirReglesWorkflowGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.DesignerCataloguesWorkflowGestionnaire;
+import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ReprendreCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.commande.gestionnaire.ValeursDesigneesGestionnaire;
 import ca.vinaitsolution.pci.surveillance.application.requete.gestionnaire.LireCasGestionnaire;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.adaptateur.SurveillanceLectureAdaptateur;
@@ -181,6 +182,23 @@ public class ConfigurationSurveillance {
     @Bean
     DeclarerCasGestionnaire.Services servicesDeclaration(GenerateurIdentifiant generateur, Horloge horloge, AcquisitionCasGestionnaire acquisition) {
         return new DeclarerCasGestionnaire.Services(generateur, horloge, acquisition);
+    }
+
+    @Bean
+    ReprendreCasGestionnaire.Voisins voisinsRepriseCas(ValeursCatalogue catalogues, RepertoireInstallations installations) {
+        return new ReprendreCasGestionnaire.Voisins(catalogues, installations);
+    }
+
+    @Bean
+    ReprendreCasGestionnaire.Outils outilsRepriseCas(GenerateurIdentifiant generateur, Horloge horloge,
+                                                     AcquisitionCasGestionnaire acquisition) {
+        return new ReprendreCasGestionnaire.Outils(generateur, horloge, acquisition);
+    }
+
+    @Bean
+    ReprendreCasGestionnaire reprendreCasGestionnaire(ContexteCasGestionnaire contexte, ParametresSurveillanceRepository parametres,
+                                                      ReprendreCasGestionnaire.Voisins voisins, ReprendreCasGestionnaire.Outils outils) {
+        return new ReprendreCasGestionnaire(contexte, parametres, voisins, outils);
     }
 
     @Bean

@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
@@ -38,6 +39,8 @@ class ReprisePrecautionsControllerTest extends IntegrationPostgres {
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final String REPRISES = "/api/v1/integration/reprises";
     private static final String ENTETE = "identifiant,installation,type,motif,debut,fin,motif_levee\r\n";
+    /** Dates relatives au jour : la profondeur de deux ans est jugée sur l'horloge réelle de l'application (revue ST-49, M-1). */
+    private static final LocalDate LEVEE = LocalDate.now().minusMonths(3);
     private static final String DOSSIER = "FICT85041299";
     private final UUID locataire = UUID.randomUUID();
     private final String pilote = Jetons.porteur(locataire, "integration.migrer", "referentiel.lire", "referentiel.administrer",
@@ -72,7 +75,7 @@ class ReprisePrecautionsControllerTest extends IntegrationPostgres {
 
     private Map<String, Object> gabaritDeDeuxPrecautions() {
         return Map.of("contenu", ENTETE + DOSSIER + ",HULL,ISO-C,SARM,2025-03-14 08:30,,\r\n" + DOSSIER
-                + ",HULL,ISO-C,SARM,2025-01-06 14:00,2025-01-13 09:00,NEG\r\n", "typeIdentifiant", "NAM", "systemeSource", "SPI");
+                + ",HULL,ISO-C,SARM,2025-01-06 14:00," + LEVEE + " 09:00,NEG\r\n", "typeIdentifiant", "NAM", "systemeSource", "SPI");
     }
 
     @Test

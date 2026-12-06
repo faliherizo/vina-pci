@@ -60,6 +60,7 @@ public final class CasMappeur {
                 vue.constat().debut(), vue.origine().signaleLe(), vue.origine().detection()
                 .map(detection -> new CasReponse.DetectionReponse(detection.definitionId(), detection.numeroVersion(),
                         detection.resultatId())).orElse(null), vue.origine().declarePar().orElse(null),
-                vue.suivi().etatId().orElse(null), vue.suivi().version(), vue.constat().acquisition());
+                vue.suivi().etatId().orElse(null), vue.suivi().version(), vue.constat().acquisition(),
+                vue.origine().reprisDe().orElse(null));
     }
 }

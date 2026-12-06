@@ -565,7 +565,13 @@
       "precaution.reprise.motif-sans-correspondance": "Code de motif sans correspondance pour ce système source.",
       "precaution.reprise.motif-levee-sans-correspondance": "Code de motif de levée sans correspondance pour ce système source.",
       "precaution.reprise.debut-futur": "Le début de la précaution est dans le futur.",
-      "precaution.reprise.fin-future": "La levée de la précaution est dans le futur."
+      "precaution.reprise.fin-future": "La levée de la précaution est dans le futur.",
+      "surveillance.reprise.installation-inconnue": "Aucune installation ne porte ce code.",
+      "surveillance.reprise.installation-fermee": "L'installation n'était pas ouverte à la date du début du cas.",
+      "surveillance.reprise.programme-sans-correspondance": "Code de programme sans correspondance pour ce système source.",
+      "surveillance.reprise.etat-sans-correspondance": "Code d'état du cas sans correspondance pour ce système source.",
+      "surveillance.reprise.debut-futur": "Le début du cas est dans le futur.",
+      "surveillance.reprise.systeme-source-invalide": "Indiquez le système source des codes (au plus 30 caractères)."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1062,21 +1068,24 @@
     },
     "reprise": {
       "titre": "Reprise du système maison",
-      "explication": "Reprenez les portages, puis les précautions additionnelles (isolements), du système maison « Service de protection des infections » : en cours, ou levés depuis moins de deux ans. Chaque patient est retrouvé par l'identifiant choisi, chaque installation par son code, chaque code d'agent, de type, de motif et de levée est traduit par les correspondances du système source. Une ligne déjà reprise est comptée comme doublon : la reprise peut être relancée sans risque. Le contenu du fichier n'est jamais conservé ; le rapport ne donne que le numéro de ligne et le motif.",
+      "explication": "Reprenez les portages, puis les précautions additionnelles (isolements), puis les cas de surveillance, du système maison « Service de protection des infections » : en cours, ou levés depuis moins de deux ans ; pour un cas, débuté depuis moins de deux ans. Chaque patient est retrouvé par l'identifiant choisi, chaque installation par son code, chaque code d'agent, de type, de motif, de levée, de programme et d'état est traduit par les correspondances du système source. Un cas repris garde l'état du système maison : il n'est ni soumis au workflow ni transmis de nouveau. Une ligne déjà reprise est comptée comme doublon : la reprise peut être relancée sans risque. Le contenu du fichier n'est jamais conservé ; le rapport ne donne que le numéro de ligne et le motif.",
       "gabarits": {
         "PORTAGE": "Télécharger le gabarit des portages",
-        "PRECAUTION": "Télécharger le gabarit des précautions"
+        "PRECAUTION": "Télécharger le gabarit des précautions",
+        "CAS": "Télécharger le gabarit des cas"
       },
       "reprendre": {
         "PORTAGE": "Reprendre des portages",
-        "PRECAUTION": "Reprendre des précautions"
+        "PRECAUTION": "Reprendre des précautions",
+        "CAS": "Reprendre des cas"
       },
       "historique": "Reprises effectuées",
       "tableauDefilable": "Tableau des reprises (défilable)",
       "aucune": "Aucune reprise effectuée.",
       "fichiers": {
         "PORTAGE": "Fichier des portages",
-        "PRECAUTION": "Fichier des précautions"
+        "PRECAUTION": "Fichier des précautions",
+        "CAS": "Fichier des cas"
       },
       "aideFichier": "Fichier CSV avec une ligne d'en-tête (au plus 5 000 lignes).",
       "typeIdentifiant": "Type d'identifiant du patient",
@@ -1100,7 +1109,9 @@
         "INSTALLATION": "code de l'installation",
         "TYPE": "code du type de précaution",
         "MOTIF": "code du motif",
-        "MOTIF_LEVEE": "code du motif de levée"
+        "MOTIF_LEVEE": "code du motif de levée",
+        "PROGRAMME": "code du programme",
+        "ETAT": "code de l'état du cas"
       },
       "formatDate": "Format des dates",
       "modale": {
@@ -1120,7 +1131,8 @@
       "nature": "Nature",
       "natures": {
         "PORTAGE": "Portages",
-        "PRECAUTION": "Précautions"
+        "PRECAUTION": "Précautions",
+        "CAS": "Cas"
       },
       "action": "Action",
       "afficher": "Voir le rapport",
@@ -1392,7 +1404,8 @@
       },
       "origine": {
         "detection": "Détecté (version {{numero}})",
-        "declaration": "Déclaré par {{auteur}}"
+        "declaration": "Déclaré par {{auteur}}",
+        "reprise": "Repris de {{systeme}}"
       },
       "sansInstallation": "Hors séjour",
       "etatInconnu": "Non configuré",

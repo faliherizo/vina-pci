@@ -197,3 +197,16 @@ ALTER TABLE surveillance.parametres ADD COLUMN seuil_nosocomial_heures INTEGER
 -- sans clé étrangère vers parcours (isolation des modules) ; les cas antérieurs restent sans séjour (« Non attribué »).
 ALTER TABLE surveillance.cas ADD COLUMN sejour_id UUID;
 --rollback ALTER TABLE surveillance.cas DROP COLUMN sejour_id;
+
+--changeset pci:surveillance:007-cas-repris
+-- ST-49 (ADR 0053) : un cas peut être repris d'un système source (système maison). Il porte le pilote qui a signé la reprise
+-- (declare_par) et le système source (repris_de), son état historique, aucune décision. Un cas détecté n'a ni auteur ni système
+-- repris ; un cas déclaré ou repris n'a ni définition, ni version, ni résultat. SQL portable (ADR 0039).
+ALTER TABLE surveillance.cas ADD COLUMN repris_de VARCHAR(30);
+ALTER TABLE surveillance.cas DROP CONSTRAINT cas_origine_ck;
+ALTER TABLE surveillance.cas ADD CONSTRAINT cas_origine_ck CHECK (
+    (declare_par IS NULL AND repris_de IS NULL AND definition_id IS NOT NULL AND numero_version IS NOT NULL AND resultat_id IS NOT NULL)
+    OR (declare_par IS NOT NULL AND definition_id IS NULL AND numero_version IS NULL AND resultat_id IS NULL));
+--rollback ALTER TABLE surveillance.cas DROP CONSTRAINT cas_origine_ck;
+--rollback ALTER TABLE surveillance.cas DROP COLUMN repris_de;
+--rollback ALTER TABLE surveillance.cas ADD CONSTRAINT cas_origine_ck CHECK ((declare_par IS NULL AND definition_id IS NOT NULL AND numero_version IS NOT NULL AND resultat_id IS NOT NULL) OR (declare_par IS NOT NULL AND definition_id IS NULL AND numero_version IS NULL AND resultat_id IS NULL));

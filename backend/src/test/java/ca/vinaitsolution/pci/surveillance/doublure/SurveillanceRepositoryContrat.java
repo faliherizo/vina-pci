@@ -14,6 +14,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionCas;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.WorkflowCas;
 import org.junit.jupiter.api.Test;
@@ -178,6 +179,90 @@ public interface SurveillanceRepositoryContrat {
         assertThat(cas().charger(definition.locataire(), detecte.id())).get().usingRecursiveComparison().isEqualTo(detecte);
         assertThat(cas().charger(definition.locataire(), declare.id())).get().usingRecursiveComparison().isEqualTo(declare);
         assertThat(cas().charger(new LocataireId(UUID.randomUUID()), declare.id())).isEmpty();
+    }
+
+    /** ST-49, R-10 : origine « reprise » (pilote, système source) et état historique relus tels quels. */
+    @Test
+    default void doitRelireUnCasReprisAvecSonOrigine() {
+        // Arrange
+        Cas repris = SurveillanceFabrique.repris(new LocataireId(UUID.randomUUID()));
+
+        // Act
+        cas().ajouter(repris);
+
+        // Assert
+        assertThat(cas().charger(repris.locataire(), repris.id())).get().usingRecursiveComparison().isEqualTo(repris);
+    }
+
+    /** ST-49, R-7 : doublon d'une reprise — même patient, même programme, même début, quelle que soit l'origine. */
+    @Test
+    default void doitReconnaitreUnCasDuMemePatientProgrammeEtDebut() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        cas().ajouter(declare);
+
+        // Act
+        boolean existe = cas().existe(declare.locataire(), declare.identite().patient(), declare.constat().programme(),
+                declare.constat().debut());
+
+        // Assert
+        assertThat(existe).isTrue();
+    }
+
+    @Test
+    default void doitDistinguerUnAutreProgramme() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        cas().ajouter(declare);
+
+        // Act
+        boolean existe = cas().existe(declare.locataire(), declare.identite().patient(), SurveillanceFabrique.SARM,
+                declare.constat().debut());
+
+        // Assert
+        assertThat(existe).isFalse();
+    }
+
+    @Test
+    default void doitDistinguerUnAutreDebut() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        cas().ajouter(declare);
+
+        // Act
+        boolean existe = cas().existe(declare.locataire(), declare.identite().patient(), declare.constat().programme(),
+                declare.constat().debut().plusDays(1));
+
+        // Assert
+        assertThat(existe).isFalse();
+    }
+
+    @Test
+    default void doitDistinguerUnAutrePatient() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        cas().ajouter(declare);
+
+        // Act
+        boolean existe = cas().existe(declare.locataire(), new PatientRef(UUID.randomUUID()), declare.constat().programme(),
+                declare.constat().debut());
+
+        // Assert
+        assertThat(existe).isFalse();
+    }
+
+    @Test
+    default void doitNeRienReconnaitreDansUnAutreTenant() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        cas().ajouter(declare);
+
+        // Act
+        boolean existe = cas().existe(new LocataireId(UUID.randomUUID()), declare.identite().patient(), declare.constat().programme(),
+                declare.constat().debut());
+
+        // Assert
+        assertThat(existe).isFalse();
     }
 
     @Test
