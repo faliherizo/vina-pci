@@ -108,7 +108,7 @@ case "$commande" in
   serveur:verify)      etape "$commande" mvn_ verify ;;
   serveur:openapi)     etape "$commande" mvn_ verify -Dopenapi.regenerer=true ;;
   serveur:install)     etape "$commande" mvn_ clean install ;;
-  serveur:mutation)    mkdir -p "$SERVEUR/.pit"; etape "$commande $*" mvn_ -Ppitest verify ${1:+-Dpit.cibles="ca.vinaitsolution.pci.*.$1.*"} ;;
+  serveur:mutation)    etape "$commande $*" mvn_ -Ppitest verify ${1:+-Dpit.cibles="ca.vinaitsolution.pci.*.$1.*"} ;;
   client:test)         etape "$commande" npm_ "$CLIENT" exec -- vitest run "$@" ;;
   client:verifier)     etape "$commande" npm_ "$CLIENT" run verifier ;;
   client:mutation)     etape "$commande" npm_ "$CLIENT" run mutation ;;

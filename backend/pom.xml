@@ -380,16 +380,14 @@
                             <timestampedReports>false</timestampedReports>
                             <!--
                               Poste partagé de 32 Go : 4 minions sans plafond de tas ont saturé la mémoire (swap plein, délais dépassés comptés
-                              comme mutants tués, minions perdus). 2 minions, 2 Go de tas chacun, et un historique incrémental qui permet de
-                              reprendre un tir interrompu sans tout recalculer.
+                              comme mutants tués, minions perdus). 2 minions, 2 Go de tas chacun. Pas d'historique incrémental : depuis
+                              PIT 1.30, historyInputFile/historyOutputFile exigent le greffon commercial arcmutate et font échouer le tir.
                             -->
                             <threads>2</threads>
                             <jvmArgs>
                                 <jvmArg>-XX:+EnableDynamicAgentLoading</jvmArg>
                                 <jvmArg>-Xmx2g</jvmArg>
                             </jvmArgs>
-                            <historyInputFile>${project.basedir}/.pit/historique.bin</historyInputFile>
-                            <historyOutputFile>${project.basedir}/.pit/historique.bin</historyOutputFile>
                             <!-- Les tests d'intégration (PostgreSQL réel) sont plus lents : marge fixe portée de 4 à 10 s par mutant. -->
                             <timeoutConstant>10000</timeoutConstant>
                         </configuration>
