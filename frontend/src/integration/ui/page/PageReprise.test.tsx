@@ -12,6 +12,8 @@ const FICHIER = "identifiant,agent,debut,fin,motif_fin\nFICTIF-0001,SARM,2025-03
 const FICHIER_PRECAUTIONS = "identifiant,installation,type,motif,debut,fin,motif_levee\n"
   + "FICTIF-0001,HULL,CONTACT,SARM,2025-03-14 08:30,,\n";
 
+const FICHIER_CAS = "identifiant,installation,programme,etat,debut\nFICTIF-0001,HULL,BSARM,CONF,2025-03-14\n";
+
 function integration() {
   return new IntegrationMemoire([], [], [], ["DOSSIER", "NAM"]);
 }
@@ -252,6 +254,59 @@ describe("PageReprise", () => {
     expect(doublure.derniereNature).toBe("PRECAUTION");
     expect(within(await screen.findByRole("table", { name: "Reprises effectuées" })).getByText("Précautions")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("reprend des cas au gabarit des cas et les inscrit à l'historique (ST-49, CA-2, CA-10)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    const { container } = rendreRoute(CHEMIN, { integration: doublure });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des cas" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog", { name: "Reprendre des cas" });
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.type(within(modale).getByLabelText(/Système source des codes/), "SPI");
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des cas"), new File([FICHIER_CAS], "cas.csv", { type: "text/csv" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: /Rapport de la reprise du/ })).toBeInTheDocument();
+    expect(doublure.derniereNature).toBe("CAS");
+    expect(within(await screen.findByRole("table", { name: "Reprises effectuées" })).getByText("Cas")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("rend conforme la modale des cas décrite, chaque donnée signalée obligatoire (ST-49, CA-3, CA-10)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { integration: integration() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des cas" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog", { name: "Reprendre des cas" });
+
+    // Act
+    await utilisateur.click(within(modale).getByLabelText("Décrit ci-dessous"));
+
+    // Assert
+    expect(within(modale).getByLabelText("Colonne : code du programme (obligatoire)")).toHaveValue("programme");
+    expect(within(modale).getByLabelText("Colonne : code de l'état du cas (obligatoire)")).toHaveValue("etat");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("télécharge le gabarit des cas (ST-49, CA-1)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    rendreRoute(CHEMIN, { integration: doublure });
+    const bouton = await screen.findByRole("button", { name: "Télécharger le gabarit des cas" }, { timeout: 5000 });
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Télécharger le gabarit des cas" })).toBeEnabled();
+    expect(doublure.gabaritsDemandes).toEqual(["CAS"]);
   });
 
   it("propose les colonnes et le format du gabarit des précautions pour un fichier décrit (ST-48, CA-3)", async () => {

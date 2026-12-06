@@ -1,0 +1,29 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "systemeSource": "SPI-E2E",
+  "typeIdentifiant": "NAM",
+  "codesSource": {
+    "programme": "GASTRO-SPI-E2E",
+    "etat": "CONF-SPI-E2E",
+    "programmeInconnu": "INCONNU-SPI-E2E"
+  },
+  "patient": {
+    "nom": "Reprisecas",
+    "prenom": "Iris",
+    "dateNaissance": "1981-02-03",
+    "gabaritNam": "REPC########"
+  },
+  "fichier": "cas-spi-fictifs.csv",
+  "entete": "identifiant,installation,programme,etat,debut",
+  "cas": {
+    "recent": { "debut": "2025-12-01" },
+    "ancien": { "debut": "2023-01-15" }
+  },
+  "attendus": {
+    "premiere": { "lues": "3", "reprises": "1", "horsProfondeur": "1", "rejetees": "1" },
+    "relance": { "reprises": "0", "doublons": "1" },
+    "motifProgrammeInconnu": "Code de programme sans correspondance pour ce système source.",
+    "tableauDuPatient": "Cas de surveillance",
+    "origine": "Repris de SPI-E2E"
+  }
+}

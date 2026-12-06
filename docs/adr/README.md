@@ -57,6 +57,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0050](0050-reprise-du-systeme-maison-par-gabarit.md) | Reprise du système maison par gabarit CSV ou description des colonnes, dans `integration` ; écriture par le port publié du module propriétaire (`alerte.RepriseDePortages`), idempotence métier, profondeur de deux ans (ST-47) | Accepté (sous réserve de Q-104, Q-105) |
 | [0051](0051-actes-recus-par-pr1-en-expositions.md) | Actes reçus par interface (`BAR^P12`, segment `PR1`) traduits en expositions par les correspondances du tenant (ST-46, C-52, C-79) | Accepté (sous réserve de Q-101 et Q-102) |
 | [0052](0052-services-auxiliaires-des-gestionnaires.md) | Services auxiliaires des gestionnaires rangés dans `commande/gestionnaire`, réservés aux gestionnaires (règle ArchUnit) | Accepté |
+| [0053](0053-origine-reprise-du-cas-de-surveillance.md) | Origine « reprise » du cas de surveillance : cas repris dans son état historique, sans décision, sans événement, ni alerte ni transmission, non corrigeable (ST-49) | Accepté (sous réserve de Q-104, Q-105) |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

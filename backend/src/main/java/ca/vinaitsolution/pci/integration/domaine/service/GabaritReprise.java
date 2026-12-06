@@ -3,8 +3,9 @@ package ca.vinaitsolution.pci.integration.domaine.service;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 
 /**
- * Gabarits de reprise publiés avec la solution (ST-47 et ST-48, CA-1) : l'en-tête de la description publiée de la nature et deux
- * lignes d'exemple **fictives** (une donnée en cours, une donnée levée) ; jamais une donnée réelle.
+ * Gabarits de reprise publiés avec la solution (ST-47, ST-48 et ST-49, CA-1) : l'en-tête de la description publiée de la nature et
+ * deux lignes d'exemple **fictives** (une donnée en cours et une donnée levée ; pour les cas, deux programmes) ; jamais une donnée
+ * réelle.
  */
 public final class GabaritReprise {
 
@@ -23,5 +24,11 @@ public final class GabaritReprise {
         return String.join(FIN_DE_LIGNE, DescriptionReprise.GABARIT_PRECAUTIONS.entete(),
                 "FICTIF-0001,FICTIVE,CONTACT,SARM,2025-03-14 08:30,,",
                 "FICTIF-0002,FICTIVE,GOUTTELETTES,INFLUENZA,2025-01-06 14:00,2025-01-13 09:00,FIN_CONTAGIOSITE") + FIN_DE_LIGNE;
+    }
+
+    public static String cas() {
+        return String.join(FIN_DE_LIGNE, DescriptionReprise.GABARIT_CAS.entete(),
+                "FICTIF-0001,FICTIVE,BACTERIEMIE_SARM,CONFIRME,2025-03-14",
+                "FICTIF-0002,FICTIVE,DACD,EXCLU,2025-01-06") + FIN_DE_LIGNE;
     }
 }

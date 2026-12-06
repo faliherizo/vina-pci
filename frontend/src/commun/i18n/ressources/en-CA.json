@@ -565,7 +565,12 @@
       "precaution.reprise.motif-sans-correspondance": "Reason code without mapping for this source system.",
       "precaution.reprise.motif-levee-sans-correspondance": "Lift reason code without mapping for this source system.",
       "precaution.reprise.debut-futur": "The start of the precaution is in the future.",
-      "precaution.reprise.fin-future": "The lifting of the precaution is in the future."
+      "precaution.reprise.fin-future": "The lifting of the precaution is in the future.",
+      "surveillance.reprise.installation-inconnue": "No facility bears this code.",
+      "surveillance.reprise.installation-fermee": "The facility was not open on the start date of the case.",
+      "surveillance.reprise.programme-sans-correspondance": "Program code without a mapping for this source system.",
+      "surveillance.reprise.etat-sans-correspondance": "Case status code without a mapping for this source system.",
+      "surveillance.reprise.debut-futur": "The start of the case is in the future."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1062,21 +1067,24 @@
     },
     "reprise": {
       "titre": "In-house system takeover",
-      "explication": "Take over the carriers, then the additional precautions (isolations), of the in-house system \"Service de protection des infections\": ongoing, or lifted less than two years ago. Each patient is found by the chosen identifier, each facility by its code, each organism, type, reason and lift code is translated through the source system's code mappings. A line already taken over is counted as a duplicate: the takeover can be run again safely. The file content is never kept; the report only gives the line number and the reason.",
+      "explication": "Take over the carriers, then the additional precautions (isolations), then the surveillance cases, of the in-house system \"Service de protection des infections\": ongoing, or lifted less than two years ago; for a case, started less than two years ago. Each patient is found by the chosen identifier, each facility by its code, each organism, type, reason, lift, program and status code is translated through the source system's code mappings. A case taken over keeps the in-house system's status: it neither enters the workflow nor is transmitted again. A line already taken over is counted as a duplicate: the takeover can be run again safely. The file content is never kept; the report only gives the line number and the reason.",
       "gabarits": {
         "PORTAGE": "Download the carriers template",
-        "PRECAUTION": "Download the precautions template"
+        "PRECAUTION": "Download the precautions template",
+        "CAS": "Download the cases template"
       },
       "reprendre": {
         "PORTAGE": "Take over carriers",
-        "PRECAUTION": "Take over precautions"
+        "PRECAUTION": "Take over precautions",
+        "CAS": "Take over cases"
       },
       "historique": "Takeovers performed",
       "tableauDefilable": "Takeovers table (scrollable)",
       "aucune": "No takeover performed.",
       "fichiers": {
         "PORTAGE": "Carriers file",
-        "PRECAUTION": "Precautions file"
+        "PRECAUTION": "Precautions file",
+        "CAS": "Cases file"
       },
       "aideFichier": "CSV file with a header line (at most 5,000 lines).",
       "typeIdentifiant": "Patient identifier type",
@@ -1100,7 +1108,9 @@
         "INSTALLATION": "facility code",
         "TYPE": "precaution type code",
         "MOTIF": "reason code",
-        "MOTIF_LEVEE": "lift reason code"
+        "MOTIF_LEVEE": "lift reason code",
+        "PROGRAMME": "program code",
+        "ETAT": "case status code"
       },
       "formatDate": "Date format",
       "modale": {
@@ -1120,7 +1130,8 @@
       "nature": "Nature",
       "natures": {
         "PORTAGE": "Carriers",
-        "PRECAUTION": "Precautions"
+        "PRECAUTION": "Precautions",
+        "CAS": "Cases"
       },
       "action": "Action",
       "afficher": "View report",
@@ -1392,7 +1403,8 @@
       },
       "origine": {
         "detection": "Detected (version {{numero}})",
-        "declaration": "Declared by {{auteur}}"
+        "declaration": "Declared by {{auteur}}",
+        "reprise": "Taken over from {{systeme}}"
       },
       "sansInstallation": "Outside a stay",
       "etatInconnu": "Not configured",

@@ -12,7 +12,9 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.CasId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DefinitionId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.depot.CasDepot;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.CasJpa;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.DecisionCasJpa;
@@ -22,6 +24,7 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -51,6 +54,13 @@ public class JournalSurveillanceAdaptateur implements CasRepository, EvaluationR
     public boolean existe(LocataireId locataire, DefinitionId definition, ResultatRef resultat) {
         portee.appliquer(locataire);
         return cas.existsByLocataireIdAndDefinitionIdAndResultatId(locataire.valeur(), definition.valeur(), resultat.valeur());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existe(LocataireId locataire, PatientRef patient, ValeurRef programme, LocalDate debut) {
+        portee.appliquer(locataire);
+        return cas.existsByLocataireIdAndPatientIdAndProgrammeIdAndDebut(locataire.valeur(), patient.valeur(), programme.valeur(), debut);
     }
 
     @Override

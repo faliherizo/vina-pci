@@ -3164,6 +3164,53 @@
         "tags" : [ "reprise-controller" ]
       }
     },
+    "/api/v1/integration/reprises/cas" : {
+      "post" : {
+        "operationId" : "reprendreCas",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RepriseDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RepriseReponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "reprise-cas-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/cas/gabarit" : {
+      "get" : {
+        "operationId" : "gabaritCas",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reprise-cas-controller" ]
+      }
+    },
     "/api/v1/integration/reprises/gabarit" : {
       "get" : {
         "operationId" : "gabarit",
@@ -7440,6 +7487,9 @@
           "programmeId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "reprisDe" : {
+            "type" : "string"
           },
           "signaleLe" : {
             "type" : "string",

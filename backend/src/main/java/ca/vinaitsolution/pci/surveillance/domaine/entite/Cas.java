@@ -50,6 +50,15 @@ public final class Cas {
         }
     }
 
+    /** État qu'un système source avait donné au cas, et la provenance de sa reprise (ST-49, ADR 0053). */
+    public record Historique(ValeurRef etat, OrigineCas.Reprise origine) {
+
+        public Historique {
+            Objects.requireNonNull(etat, "etat");
+            Objects.requireNonNull(origine, "origine");
+        }
+    }
+
     /** Où en est le cas : état fixé par la dernière décision (vide : état initial) et version. */
     public record Suivi(Optional<ValeurRef> etat, int version) {
 
@@ -73,6 +82,14 @@ public final class Cas {
 
     public static Cas declarer(Identite identite, ConstatCas constat, Acteur auteur, Instant le) {
         return new Cas(identite, new Signalement(new OrigineCas.Declaration(auteur), le), constat, Suivi.INITIAL);
+    }
+
+    /**
+     * Reprend un cas historique d'un système source (ST-49, ADR 0053) : il naît dans l'état que ce système lui avait donné, en
+     * version 0 et sans décision — la décision a été prise hors de la plateforme, aucune n'est inventée ni publiée.
+     */
+    public static Cas reprendre(Identite identite, ConstatCas constat, Historique historique, Instant le) {
+        return new Cas(identite, new Signalement(historique.origine(), le), constat, new Suivi(Optional.of(historique.etat()), 0));
     }
 
     /** Applique une transition du workflow (règles 2 et 3) ; la version est vérifiée d'abord (CA-4), puis la transition (CA-2). */

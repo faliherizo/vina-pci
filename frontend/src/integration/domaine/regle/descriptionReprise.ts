@@ -1,18 +1,20 @@
 import type { ChampReprise, DescriptionReprise, NatureReprise } from "../modele/Integration";
 
-/** Natures reprises du système maison, dans l'ordre de chargement conseillé (portages d'abord, ST-28). */
-export const NATURES_REPRISE: readonly NatureReprise[] = ["PORTAGE", "PRECAUTION"];
+/** Natures reprises du système maison, dans l'ordre de chargement conseillé (portages d'abord, ST-28 ; cas après l'ADT, ST-49). */
+export const NATURES_REPRISE: readonly NatureReprise[] = ["PORTAGE", "PRECAUTION", "CAS"];
 
-/** Données de chaque nature, dans l'ordre de son gabarit (ST-47, ST-48). */
+/** Données de chaque nature, dans l'ordre de son gabarit (ST-47, ST-48, ST-49). */
 export const CHAMPS_REPRISE: Readonly<Record<NatureReprise, readonly ChampReprise[]>> = {
   PORTAGE: ["IDENTIFIANT", "AGENT", "DEBUT", "FIN", "MOTIF_FIN"],
   PRECAUTION: ["IDENTIFIANT", "INSTALLATION", "TYPE", "MOTIF", "DEBUT", "FIN", "MOTIF_LEVEE"],
+  CAS: ["IDENTIFIANT", "INSTALLATION", "PROGRAMME", "ETAT", "DEBUT"],
 };
 
-/** Données obligatoires de chaque nature ; la fin et son motif décrivent une levée. */
+/** Données obligatoires de chaque nature ; la fin et son motif décrivent une levée ; un cas repris n'a que des données obligatoires. */
 export const CHAMPS_REPRISE_REQUIS: Readonly<Record<NatureReprise, readonly ChampReprise[]>> = {
   PORTAGE: ["IDENTIFIANT", "AGENT", "DEBUT"],
   PRECAUTION: ["IDENTIFIANT", "INSTALLATION", "TYPE", "MOTIF", "DEBUT"],
+  CAS: ["IDENTIFIANT", "INSTALLATION", "PROGRAMME", "ETAT", "DEBUT"],
 };
 
 type GabaritReprise = DescriptionReprise & { readonly colonnes: Readonly<Partial<Record<ChampReprise, string>>> };
@@ -29,6 +31,11 @@ export const GABARITS_REPRISE: Readonly<Record<NatureReprise, GabaritReprise>> =
     colonnes: { IDENTIFIANT: "identifiant", INSTALLATION: "installation", TYPE: "type", MOTIF: "motif", DEBUT: "debut", FIN: "fin",
       MOTIF_LEVEE: "motif_levee" },
     formatDate: "yyyy-MM-dd HH:mm",
+  },
+  CAS: {
+    separateur: ",",
+    colonnes: { IDENTIFIANT: "identifiant", INSTALLATION: "installation", PROGRAMME: "programme", ETAT: "etat", DEBUT: "debut" },
+    formatDate: "yyyy-MM-dd",
   },
 };
 

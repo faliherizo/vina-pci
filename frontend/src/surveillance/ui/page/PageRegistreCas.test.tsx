@@ -48,6 +48,17 @@ describe("PageRegistreCas", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("libelle un cas repris par son système source (ST-49, ADR 0053)", async () => {
+    // Act
+    const { container } = rendreRoute("/surveillance/cas", { surveillance: memoire(PARAMETRES,
+      { ...DETECTE, id: "c-3", origine: { nature: "reprise", systeme: "SPI", pilote: "pilote-1" }, etatId: "e-excl" }) });
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Registre des cas" });
+    expect(within(tableau).getByRole("cell", { name: "Repris de SPI" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("affiche l'acquisition et filtre le registre par acquisition", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

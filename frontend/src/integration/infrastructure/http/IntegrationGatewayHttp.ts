@@ -11,10 +11,11 @@ import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const INTEGRATION = "/api/v1/integration";
 const REPRISES = `${INTEGRATION}/reprises`;
-/** Ressource de chaque nature : gabarit et reprise (ST-47, ST-48). */
+/** Ressource de chaque nature : gabarit et reprise (ST-47, ST-48, ST-49). */
 const RESSOURCES_REPRISE: Readonly<Record<NatureReprise, { readonly gabarit: string; readonly reprise: string }>> = {
   PORTAGE: { gabarit: `${REPRISES}/gabarit`, reprise: `${REPRISES}/portages` },
   PRECAUTION: { gabarit: `${REPRISES}/precautions/gabarit`, reprise: `${REPRISES}/precautions` },
+  CAS: { gabarit: `${REPRISES}/cas/gabarit`, reprise: `${REPRISES}/cas` },
 };
 
 export class IntegrationGatewayHttp implements IntegrationGateway {

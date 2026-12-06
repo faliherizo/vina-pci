@@ -69,6 +69,7 @@ import st23 from "../donnees/st23-alerte-complication.json" with { type: "json" 
 import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
 import st47 from "../donnees/st47-reprise.json" with { type: "json" };
 import st48 from "../donnees/st48-reprise-precautions.json" with { type: "json" };
+import st49 from "../donnees/st49-reprise-cas.json" with { type: "json" };
 import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
@@ -811,6 +812,16 @@ exiger(Object.values(st48.codesSource).every((code) => code.endsWith("-E2E")), "
 
 /** ST-48 (B.7.18) — reprise des précautions du système maison au gabarit : installation inconnue rapportée, relance sans doublon. */
 export const ST48 = { ...st48, tenant: texte(st48.tenant, "tenant"), systemeSource: texte(st48.systemeSource, "systemeSource") };
+
+exiger([st49.cas.recent.debut, st49.cas.ancien.debut].every((date) => DATE_ISO.test(date)), "ST-49 : dates au format AAAA-MM-JJ du gabarit");
+exiger(st49.cas.ancien.debut < "2024-12-01", "ST-49 : le cas ancien dépasse la profondeur de deux ans");
+exiger(st49.entete === "identifiant,installation,programme,etat,debut", "ST-49 : en-tête du gabarit publié");
+exiger(Object.values(st49.codesSource).every((code) => code.endsWith("-E2E")), "ST-49 : codes source propres aux E2E");
+exiger(st49.attendus.origine === `Repris de ${st49.systemeSource}`, "ST-49 : origine affichée à partir du système source");
+valeursAuGabarit(st49.patient.gabaritNam);
+
+/** ST-49 (B.7.18, ADR 0053) — reprise des cas du système maison au gabarit : cas repris dans son état, relance sans doublon. */
+export const ST49 = { ...st49, tenant: texte(st49.tenant, "tenant"), systemeSource: texte(st49.systemeSource, "systemeSource") };
 
 valeursAuGabarit(mt12a.locataire.gabaritCode);
 valeursAuGabarit(mt12a.role.gabaritCode);

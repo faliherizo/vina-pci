@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.OrigineCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.SejourRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ReglesWorkflow;
@@ -43,6 +44,7 @@ public final class SurveillanceFabrique {
     public static final ValeurRef PROGRAMME = new ValeurRef(UUID.fromString("00000000-0000-4000-8000-0000000000d1"));
     public static final Acteur AUTEURE = new Acteur("conseillere-1");
     public static final Acteur APPROBATRICE = new Acteur("conseillere-2");
+    public static final Acteur PILOTE = new Acteur("pilote-1");
     public static final LocalDateTime ADMISSION = LocalDateTime.parse("2026-02-20T08:00");
     public static final ValeurRef A_VALIDER = new ValeurRef(UUID.fromString("00000000-0000-4000-8000-0000000000e1"));
     public static final ValeurRef CONFIRME = new ValeurRef(UUID.fromString("00000000-0000-4000-8000-0000000000e2"));
@@ -105,6 +107,12 @@ public final class SurveillanceFabrique {
     public static Cas declare(LocataireId locataire) {
         return Cas.declarer(new Cas.Identite(new CasId(UUID.randomUUID()), locataire, new PatientRef(UUID.randomUUID())),
                 constat(LocalDate.parse("2026-03-01")), AUTEURE, SIGNALE_LE);
+    }
+
+    /** Cas repris du système source « SPI » par le pilote, confirmé dans ce système (ST-49). */
+    public static Cas repris(LocataireId locataire) {
+        return Cas.reprendre(new Cas.Identite(new CasId(UUID.randomUUID()), locataire, new PatientRef(UUID.randomUUID())),
+                constat(LocalDate.parse("2025-03-14")), new Cas.Historique(CONFIRME, new OrigineCas.Reprise(PILOTE, "SPI")), SIGNALE_LE);
     }
 
     /** Cas déclaré dans l'installation de Hull, rattaché à un séjour (ST-16 b, règle 8). */

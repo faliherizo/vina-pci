@@ -30,6 +30,7 @@ public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, Va
     private final List<CatalogueVue> catalogues = new ArrayList<>();
     private final Map<String, SejourRefVue> sejours = new HashMap<>();
     private final List<ResultatHistoriqueVue> historique = new ArrayList<>();
+    private final Map<String, UUID> correspondances = new HashMap<>();
     private Optional<String> organismes = Optional.empty();
     private Optional<String> specimens = Optional.empty();
 
@@ -57,6 +58,11 @@ public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, Va
 
     public void sejour(UUID id, UUID installation, LocalDateTime admisLe) {
         sejours.put(id.toString(), new SejourRefVue(id, UUID.randomUUID(), installation, admisLe));
+    }
+
+    /** Correspondance MT-04 : ce code du système source vaut cette valeur dans ce catalogue (ST-49). */
+    public void correspondance(UUID catalogue, String systeme, String code, UUID valeur) {
+        correspondances.put(catalogue + "|" + systeme + "|" + code, valeur);
     }
 
     public void historique(ResultatHistoriqueVue resultat) {
@@ -91,7 +97,9 @@ public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, Va
     @Override
     public Optional<ValeurCatalogueVue> resoudre(LocataireId locataire, String catalogueId, String systemeSource,
                                                  String codeSource) {
-        return Optional.empty();
+        return Optional.ofNullable(correspondances.get(catalogueId + "|" + systemeSource + "|" + codeSource))
+                .map(valeur -> new ValeurCatalogueVue(valeur, UUID.fromString(catalogueId), codeSource, Map.of("fr-CA", codeSource), 1,
+                        LocalDate.parse("2020-01-01"), Optional.empty(), true, false));
     }
 
     @Override

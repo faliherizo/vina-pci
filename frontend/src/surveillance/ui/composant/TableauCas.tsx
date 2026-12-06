@@ -2,7 +2,7 @@ import { LectureSeuleDossierOrigine, MentionDossierOrigine } from "../../../comm
 import { estDossierAbsorbe } from "../../../commun/domaine/regle/dossierOrigine";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import type { Cas, InstallationCas, ParametresSurveillance } from "../../domaine/modele/Surveillance";
+import type { Cas, InstallationCas, OrigineCas, ParametresSurveillance } from "../../domaine/modele/Surveillance";
 import { etatCourant, libelleValeur } from "../../domaine/regle/workflow";
 
 /** Action proposée sur une ligne (ouvrir, corriger) ; `null` : aucune. */
@@ -24,6 +24,15 @@ interface Proprietes {
 
 type ProprietesLigne = Omit<Proprietes, "titre" | "cas"> & { readonly cas: Cas };
 
+/** Libellé de l'origine : détecté par sa version, déclaré par son auteur, repris de son système source (ST-49). */
+function libelleOrigine(origine: OrigineCas, t: ReturnType<typeof useTranslation>["t"]): string {
+  switch (origine.nature) {
+    case "detection": return t("surveillance.cas.origine.detection", { numero: origine.numeroVersion });
+    case "declaration": return t("surveillance.cas.origine.declaration", { auteur: origine.auteur });
+    case "reprise": return t("surveillance.cas.origine.reprise", { systeme: origine.systeme });
+  }
+}
+
 function LigneCas({ cas, parametres, installations, action, avecFiche, patient }: ProprietesLigne) {
   const { t, i18n } = useTranslation();
   const moment = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
@@ -37,8 +46,7 @@ function LigneCas({ cas, parametres, installations, action, avecFiche, patient }
       <td>{cas.debut}</td>
       <td>{programme} <MentionDossierOrigine patient={patient} origine={cas.patientId} /></td>
       <td>{installations.find((installation) => installation.id === cas.installationId)?.code ?? t("surveillance.cas.sansInstallation")}</td>
-      <td>{cas.origine.nature === "detection" ? t("surveillance.cas.origine.detection", { numero: cas.origine.numeroVersion })
-        : t("surveillance.cas.origine.declaration", { auteur: cas.origine.auteur })}</td>
+      <td>{libelleOrigine(cas.origine, t)}</td>
       <td>{etat === null ? t("surveillance.cas.etatInconnu") : libelleValeur(parametres.etats, etat, i18n.language)}</td>
       <td>{t(`surveillance.cas.acquisition.${cas.acquisition}`)}</td>
       <td>

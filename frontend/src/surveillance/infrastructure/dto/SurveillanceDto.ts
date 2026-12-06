@@ -56,6 +56,8 @@ export interface CasDto {
   readonly signaleLe: string;
   readonly detection?: { readonly definitionId: string; readonly numeroVersion: number; readonly resultatId: string } | null;
   readonly declarePar?: string | null;
+  /** Système source d'un cas repris (ST-49) ; `declarePar` porte alors le pilote. */
+  readonly reprisDe?: string | null;
   readonly etatId?: string | null;
   readonly version: number;
   readonly acquisition?: string | null;

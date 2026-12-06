@@ -49,6 +49,29 @@ describe("descriptionReprise", () => {
     expect(GABARITS_REPRISE.PRECAUTION.formatDate).toBe("yyyy-MM-dd HH:mm");
   });
 
+  it("propose les colonnes et le format du gabarit des cas, toutes obligatoires (ST-49, CA-1)", () => {
+    // Act
+    const proposees = CHAMPS_REPRISE_REQUIS.CAS.map((champ) => GABARITS_REPRISE.CAS.colonnes[champ]);
+
+    // Assert
+    expect(proposees).toEqual(["identifiant", "installation", "programme", "etat", "debut"]);
+    expect(GABARITS_REPRISE.CAS.formatDate).toBe("yyyy-MM-dd");
+  });
+
+  it("ne retient que les données des cas pour un fichier de cas décrit (ST-49, CA-3)", () => {
+    // Arrange
+    const donnees = new FormData();
+    donnees.set("colonne.TYPE", "isolement");
+    donnees.set("colonne.PROGRAMME", "prog");
+    donnees.set("colonne.ETAT", "statut");
+
+    // Act
+    const description = descriptionRepriseSaisie(donnees, "CAS");
+
+    // Assert
+    expect(description.colonnes).toEqual({ PROGRAMME: "prog", ETAT: "statut" });
+  });
+
   it("ne propose aucune colonne pour une donnée étrangère à la nature", () => {
     // Act
     const colonne = colonneDuGabarit("PRECAUTION", "AGENT");

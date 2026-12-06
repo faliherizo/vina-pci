@@ -78,8 +78,10 @@ export interface Simulation {
   readonly estTronquee: boolean;
 }
 
+/** Origine d'un cas : détecté, déclaré, ou repris d'un système source par le pilote (ST-49, ADR 0053 ; jamais corrigeable). */
 export type OrigineCas = { readonly nature: "detection"; readonly numeroVersion: number }
-  | { readonly nature: "declaration"; readonly auteur: string };
+  | { readonly nature: "declaration"; readonly auteur: string }
+  | { readonly nature: "reprise"; readonly systeme: string; readonly pilote: string };
 
 /** Cas de surveillance (ST-02) ; `etatId` nul : état initial du workflow ; `version` à rappeler à toute écriture. */
 export interface Cas {
