@@ -154,6 +154,7 @@ réponse utilisable.
 | **Q-87** Flux d'admission consolidé (B-22) | ST-30 | Établissement lu en `PV1-3.4`, rapproché du code de l'installation | Le champ lu, configurable par connecteur |
 | **Nouvelle : B.2.5** | — | Accès par Power Query et exports (D-2, option A) | Un ODBC direct attendu et valorisé : option B de D-2 |
 | **Q-95 à Q-106** ([questionnaire](SQO-2627-034-L_Dossier_Analyse/06_questions_client/04_questionnaire_dependances_externes.md)) | ST-43 à ST-47 | ODBC remplacé par un flux d'extraction ; SI-SPIN, GIC, Renal insight démontrés contre des simulateurs ; reprise par gabarit CSV | Voir chaque question : l'hypothèse retenue y est écrite |
+| **Q-107 à Q-115** (reprise et indicateurs) | ST-35, ST-49, ST-50 | Courbes : 6 installations au plus ; cas repris à l'état final, acquisition recalculée ; éclosions reprises sans relance de mise à jour | Voir chaque question : l'hypothèse retenue y est écrite |
 
 **Comment décider de l'envoi.** Regrouper ces questions dans un seul envoi au client, chacune avec l'hypothèse retenue
 (« sans réponse, nous retenons… ») : une question fermée obtient une réponse plus vite qu'une question ouverte, et l'hypothèse
