@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
@@ -27,6 +28,9 @@ public interface EclosionDepot extends JpaRepository<EclosionJpa, UUID> {
     Optional<EclosionJpa> findForUpdateByLocataireIdAndId(UUID locataireId, UUID id);
 
     boolean existsByLocataireIdAndNumero(UUID locataireId, String numero);
+
+    /** Doublon d'une reprise (ST-50) : par l'index de la contrainte {@code eclosion_numero_uk (locataire_id, numero)}. */
+    boolean existsByLocataireIdAndNumeroAndDebut(UUID locataireId, String numero, LocalDate debut);
 
     Page<EclosionJpa> findByLocataireIdOrderByDebutDescIdAsc(UUID locataireId, Pageable pagination);
 

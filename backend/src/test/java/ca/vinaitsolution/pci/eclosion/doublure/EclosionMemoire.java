@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.eclosion.domaine.valeur.CasRef;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.EclosionId;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.NumeroEclosion;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,6 +54,12 @@ public final class EclosionMemoire implements EclosionRepository, ParametresEclo
     public boolean numeroUtilise(LocataireId locataire, NumeroEclosion numero) {
         return eclosions.values().stream().anyMatch(eclosion -> eclosion.locataire().equals(locataire)
                 && eclosion.ouverture().numero().equals(numero));
+    }
+
+    @Override
+    public boolean existe(LocataireId locataire, NumeroEclosion numero, LocalDate debut) {
+        return eclosions.values().stream().anyMatch(eclosion -> eclosion.locataire().equals(locataire)
+                && eclosion.ouverture().numero().equals(numero) && eclosion.ouverture().debut().equals(debut));
     }
 
     @Override

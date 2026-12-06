@@ -48,7 +48,7 @@ export class EclosionMemoire implements EclosionGateway {
     const id = `e-${String(this.compteur)}`;
     this.fiches.push({ eclosion: { id, numero: nouvelle.numero, categorieId: nouvelle.categorieId,
       agentId: nouvelle.agentId === "" ? null : nouvelle.agentId, debut: nouvelle.debut, fin: null, lieux: nouvelle.lieux, nombreCas: 0 },
-    ouvertePar: "moi", ouverteLe: "2026-03-12T10:00:00Z", mesures: nouvelle.mesures, cas: [], cloture: null, courbe: [] });
+    ouvertePar: "moi", ouverteLe: "2026-03-12T10:00:00Z", mesures: nouvelle.mesures, cas: [], cloture: null, courbe: [], reprisDe: null });
     return Promise.resolve(id);
   }
 

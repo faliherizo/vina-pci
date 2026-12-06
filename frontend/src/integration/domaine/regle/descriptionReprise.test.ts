@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CHAMPS_REPRISE_REQUIS, GABARITS_REPRISE, colonneDuGabarit, descriptionRepriseSaisie } from "./descriptionReprise";
+import {
+  CHAMPS_REPRISE_REQUIS, GABARITS_REPRISE, colonneDuGabarit, descriptionRepriseSaisie, exigeTypeIdentifiant,
+} from "./descriptionReprise";
 
 describe("descriptionReprise", () => {
   it("rend la description saisie sans les colonnes laissées vides (ST-47, CA-3)", () => {
@@ -70,6 +72,37 @@ describe("descriptionReprise", () => {
 
     // Assert
     expect(description.colonnes).toEqual({ PROGRAMME: "prog", ETAT: "statut" });
+  });
+
+  it("propose les colonnes obligatoires et le format du gabarit des éclosions (ST-50, CA-1)", () => {
+    // Act
+    const proposees = CHAMPS_REPRISE_REQUIS.ECLOSION.map((champ) => GABARITS_REPRISE.ECLOSION.colonnes[champ]);
+
+    // Assert
+    expect(proposees).toEqual(["numero", "installations", "categorie", "debut"]);
+    expect(GABARITS_REPRISE.ECLOSION.formatDate).toBe("yyyy-MM-dd");
+  });
+
+  it("ne retient que les données des éclosions pour un fichier d'éclosions décrit (ST-50, CA-3)", () => {
+    // Arrange
+    const donnees = new FormData();
+    donnees.set("colonne.IDENTIFIANT", "dossier");
+    donnees.set("colonne.NUMERO", "no");
+    donnees.set("colonne.CLOTURE", "fin");
+
+    // Act
+    const description = descriptionRepriseSaisie(donnees, "ECLOSION");
+
+    // Assert
+    expect(description.colonnes).toEqual({ NUMERO: "no", CLOTURE: "fin" });
+  });
+
+  it("n'exige un type d'identifiant que pour une nature qui désigne un patient (ST-50, R-3)", () => {
+    // Act
+    const exigences = (["PORTAGE", "PRECAUTION", "CAS", "ECLOSION"] as const).map(exigeTypeIdentifiant);
+
+    // Assert
+    expect(exigences).toEqual([true, true, true, false]);
   });
 
   it("ne propose aucune colonne pour une donnée étrangère à la nature", () => {

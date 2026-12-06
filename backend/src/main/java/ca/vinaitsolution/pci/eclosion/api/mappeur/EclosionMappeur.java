@@ -55,7 +55,8 @@ public final class EclosionMappeur {
                 suivi.cas().stream().map(EclosionMappeur::cas).toList(),
                 suivi.cloture().map(EclosionDetailVue.Signature::auteur).orElse(null),
                 suivi.cloture().map(EclosionDetailVue.Signature::le).orElse(null),
-                suivi.courbe().stream().map(point -> new PointCourbeReponse(point.jour(), point.nombre())).toList(), suivi.version());
+                suivi.courbe().stream().map(point -> new PointCourbeReponse(point.jour(), point.nombre())).toList(), suivi.version(),
+                vue.reprisDe().orElse(null));
     }
 
     public static List<SignalReponse> signaux(List<SignalVue> signaux) {

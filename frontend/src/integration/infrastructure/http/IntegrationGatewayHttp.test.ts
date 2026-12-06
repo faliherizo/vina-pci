@@ -186,6 +186,25 @@ describe("IntegrationGatewayHttp", () => {
     expect(http.appels.map((appel) => appel.chemin)).toEqual([`${INTEGRATION}/reprises/cas`, `${INTEGRATION}/reprises/cas/gabarit`]);
   });
 
+  it("reprend des éclosions et lit leur gabarit à leurs propres adresses (ST-50)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      [`${INTEGRATION}/reprises/eclosions`]: () => ({ id: "r-4" }),
+      [`${INTEGRATION}/reprises/eclosions/gabarit`]: () => "numero,installations,categorie,agent,mesures,debut,cloture",
+    });
+    const integration = new IntegrationGatewayHttp(http);
+
+    // Act
+    const [reprise, gabarit] = await Promise.all([integration.reprendre("ECLOSION", { contenu: "numero", typeIdentifiant: "",
+      systemeSource: "SPI", description: null }), integration.telechargerGabaritReprise("ECLOSION")]);
+
+    // Assert
+    expect(reprise.id).toBe("r-4");
+    expect(gabarit.nom).toBe("gabarit");
+    expect(http.appels.map((appel) => appel.chemin)).toEqual([`${INTEGRATION}/reprises/eclosions`,
+      `${INTEGRATION}/reprises/eclosions/gabarit`]);
+  });
+
   it("reprend des précautions et lit leur gabarit à leurs propres adresses (ST-48)", async () => {
     // Arrange
     const http = new ClientHttpFactice({

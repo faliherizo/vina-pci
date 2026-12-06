@@ -2,7 +2,8 @@
 
 - **Statut :** Accepté (5 décembre 2026), sous réserve des réponses à Q-104 et Q-105 · **Stories :** [ST-47](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-47/01_story_et_analyse.md) (portages),
   [ST-48](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-48/01_story_et_analyse.md) (précautions),
-  [ST-49](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-49/01_story_et_analyse.md) (cas de surveillance)
+  [ST-49](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-49/01_story_et_analyse.md) (cas de surveillance),
+  [ST-50](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-50/01_story_et_analyse.md) (éclosions)
 - **S'appuie sur :** [ADR 0002](0002-ddd-clean-architecture-paquets.md) (paquets), [ADR 0005](0005-configuration-dynamique-par-catalogues.md)
   (aucune référence figée), [ADR 0009](0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md) (JPA),
   [ADR 0023](0023-lots-de-migration-hl7.md) (lots de migration), [ADR 0039](0039-persistance-portable-entre-sgbd.md)
@@ -103,3 +104,31 @@ l'[ADR 0053](0053-origine-reprise-du-cas-de-surveillance.md).
   transmission (SI-SPIN) n'en découle (ADR 0053).
 - (−) Le **rollback** du changeset `integration:reprise-003` supprime d'abord les rapports de nature `CAS` et leurs lignes rejetées,
   comme `reprise-002` pour les précautions ; il faut les exporter avant un retour arrière en production.
+
+## Complément ST-50 — éclosions (5 décembre 2026)
+La quatrième et dernière nature applique le même cadre, sans nouvelle table d'`integration` ni nouvelle permission. Le principe de
+l'origine « reprise » de l'ADR 0053 est repris pour l'éclosion sans nouvel ADR : il ne change ni l'architecture ni un contrat publié
+existant, il en ajoute un champ facultatif.
+- **Gabarit des éclosions** : `numero,installations,categorie,agent,mesures,debut,cloture`, date `yyyy-MM-dd` ; numéro, installations,
+  catégorie et début obligatoires. Une éclosion touche plusieurs installations et porte plusieurs mesures : chaque liste se sépare
+  par `|` dans sa colonne (entre guillemets, RFC 4180, si le fichier utilise lui-même `|`). `NatureReprise.ECLOSION` et le changeset
+  `integration:reprise-004` élargissent la contrainte de nature.
+- **Aucun patient** : la saisie n'exige que le système source (`CadreRepriseGestionnaire#exigerSystemeSource`) ; le type
+  d'identifiant n'est ni demandé ni lu. Le cadre confie chaque ligne par `confier(numero, BooleanSupplier)`, que la reprise par patient
+  réutilise.
+- **Port publié** `eclosion.application.port.RepriseDEclosions`, vues neutres `EclosionReprisVue` et `IssueRepriseEclosionVue`,
+  adaptateur `eclosion.infrastructure.publication.adaptateur.RepriseDEclosionsAdaptateur` en `REQUIRES_NEW` par ligne. `eclosion`
+  borne lui-même le système source (30 caractères), vérifie que chaque installation est **du tenant** et ouverte au moins un jour de
+  la période, traduit catégorie, agent et mesures par les correspondances MT-04 dans ses catalogues désignés, refuse un début ou une
+  clôture futurs et une clôture antérieure au début.
+- **Profondeur** jugée sur la **clôture** : une éclosion clôturée depuis plus de deux ans n'est pas reprise ; une éclosion ouverte
+  l'est toujours.
+- **Doublon** : même numéro, même début, cherché avant toute traduction (la clé se lit telle quelle) ; une relance ne met jamais à jour une éclosion déjà reprise (Q-110). Un numéro déjà pris par une autre éclosion rejette la ligne (`eclosion.numero.deja-utilise`) ;
+  la contrainte unique `eclosion_numero_uk` tranche deux reprises concurrentes (Q-109).
+- **Origine marquée** : colonne `eclosion.repris_de` (système source, changeset `eclosion:003-eclosion-reprise`), lue par la fiche
+  (`reprisDe`) ; ouverture et clôture signées du pilote au moment de la reprise, version 0, aucun cas rattaché.
+- **Aucun effet** : le module `eclosion` ne publie aucun événement et aucun module n'en dépend ; une éclosion reprise ne crée ni ne
+  retire aucun signal, aucune alerte, notification ni transmission (preuve : `RepriseDEclosionsAdaptateurTest`).
+- **Liaison des cas non reprise** en phase 1 (Q-108) : une éclosion reprise clôturée n'a ni ligne du temps ni courbe épidémique.
+- (−) Le **rollback** de `integration:reprise-004` supprime d'abord les rapports de nature `ECLOSION` ; celui de
+  `eclosion:003-eclosion-reprise` efface l'origine des éclosions reprises. Les exporter avant un retour arrière en production.

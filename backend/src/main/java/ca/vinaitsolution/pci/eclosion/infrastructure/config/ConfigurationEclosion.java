@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.eclosion.application.commande.gestionnaire.DefinirR
 import ca.vinaitsolution.pci.eclosion.application.commande.gestionnaire.DesignerParametresEclosionGestionnaire;
 import ca.vinaitsolution.pci.eclosion.application.commande.gestionnaire.OuvrirEclosionGestionnaire;
 import ca.vinaitsolution.pci.eclosion.application.commande.gestionnaire.RattacherCasGestionnaire;
+import ca.vinaitsolution.pci.eclosion.application.commande.gestionnaire.ReprendreEclosionGestionnaire;
 import ca.vinaitsolution.pci.eclosion.application.commande.gestionnaire.ValeursEclosionGestionnaire;
 import ca.vinaitsolution.pci.eclosion.application.port.EclosionLecture;
 import ca.vinaitsolution.pci.eclosion.application.requete.gestionnaire.LireEclosionGestionnaire;
@@ -70,6 +71,23 @@ public class ConfigurationEclosion {
     CloturerEclosionGestionnaire cloturerEclosionGestionnaire(EclosionRepository eclosions, ContexteEclosionGestionnaire contexte,
                                                               ObservationCas observation, Horloge horloge) {
         return new CloturerEclosionGestionnaire(eclosions, contexte, observation, horloge);
+    }
+
+    @Bean
+    ReprendreEclosionGestionnaire.Voisins voisinsRepriseEclosion(ValeursCatalogue catalogues, RepertoireInstallations installations) {
+        return new ReprendreEclosionGestionnaire.Voisins(catalogues, installations);
+    }
+
+    @Bean
+    ReprendreEclosionGestionnaire.Outils outilsRepriseEclosion(GenerateurIdentifiant generateur, Horloge horloge) {
+        return new ReprendreEclosionGestionnaire.Outils(generateur, horloge);
+    }
+
+    @Bean
+    ReprendreEclosionGestionnaire reprendreEclosionGestionnaire(EclosionRepository eclosions, ParametresEclosionRepository parametres,
+                                                                ReprendreEclosionGestionnaire.Voisins voisins,
+                                                                ReprendreEclosionGestionnaire.Outils outils) {
+        return new ReprendreEclosionGestionnaire(eclosions, parametres, voisins, outils);
     }
 
     @Bean

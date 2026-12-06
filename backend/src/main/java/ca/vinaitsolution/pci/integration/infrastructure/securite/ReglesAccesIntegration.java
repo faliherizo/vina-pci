@@ -19,9 +19,10 @@ public class ReglesAccesIntegration implements ReglesAcces {
     public static final String ADMINISTRER = "integration.administrer";
     public static final String RECEVOIR = "integration.recevoir";
     /**
-     * Charger un lot de migration (ST-27) et reprendre le système maison (ST-47, ST-48, ST-49, ADR 0050) : crée des portages, données
+     * Charger un lot de migration (ST-27) et reprendre le système maison (ST-47 à ST-50, ADR 0050) : crée des portages, données
      * cliniques qui déclenchent l'alerte à l'admission, sans {@code alerte.gerer}, des précautions additionnelles sans
-     * {@code precaution.gerer}, et des cas de surveillance historiques sans permission de déclaration (ADR 0053). Le tenant ne la
+     * {@code precaution.gerer}, des cas de surveillance historiques sans permission de déclaration (ADR 0053), et des éclosions
+     * historiques sans {@code eclosion.gerer} ni portée d'installation (ST-50). Le tenant ne la
      * confie qu'au pilote de la reprise.
      */
     public static final String MIGRER = "integration.migrer";
@@ -41,9 +42,11 @@ public class ReglesAccesIntegration implements ReglesAcces {
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/messages").hasAuthority(RECEVOIR)
                 .requestMatchers(HttpMethod.POST, CHEMIN + "/connecteurs/*/lots").hasAuthority(MIGRER)
                 .requestMatchers(HttpMethod.GET, CHEMIN + "/lots", CHEMIN + "/reprises", CHEMIN + "/reprises/gabarit",
-                        CHEMIN + "/reprises/precautions/gabarit", CHEMIN + "/reprises/cas/gabarit", CHEMIN + "/reprises/*/rejets")
+                        CHEMIN + "/reprises/precautions/gabarit", CHEMIN + "/reprises/cas/gabarit", CHEMIN + "/reprises/eclosions/gabarit",
+                        CHEMIN + "/reprises/*/rejets")
                 .hasAuthority(MIGRER)
-                .requestMatchers(HttpMethod.POST, CHEMIN + "/reprises/portages", CHEMIN + "/reprises/precautions", CHEMIN + "/reprises/cas")
+                .requestMatchers(HttpMethod.POST, CHEMIN + "/reprises/portages", CHEMIN + "/reprises/precautions", CHEMIN + "/reprises/cas",
+                        CHEMIN + "/reprises/eclosions")
                 .hasAuthority(MIGRER);
     }
 }

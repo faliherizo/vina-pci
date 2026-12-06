@@ -17,12 +17,13 @@ import org.springframework.http.ResponseEntity;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
-/** DTO ↔ vues des reprises du système maison (ST-47, ST-48, ST-49). */
+/** DTO ↔ vues des reprises du système maison (ST-47 à ST-50). */
 public final class RepriseApiMappeur {
 
     public static final String GABARIT_PORTAGES = "gabarit-reprise-portages.csv";
     public static final String GABARIT_PRECAUTIONS = "gabarit-reprise-precautions.csv";
     public static final String GABARIT_CAS = "gabarit-reprise-cas.csv";
+    public static final String GABARIT_ECLOSIONS = "gabarit-reprise-eclosions.csv";
     private static final MediaType CSV = new MediaType("text", "csv", StandardCharsets.UTF_8);
 
     private RepriseApiMappeur() {

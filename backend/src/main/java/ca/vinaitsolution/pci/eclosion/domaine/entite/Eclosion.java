@@ -13,6 +13,7 @@ import ca.vinaitsolution.pci.eclosion.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.NumeroEclosion;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Rattachement;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Signature;
+import ca.vinaitsolution.pci.eclosion.domaine.valeur.SystemeSource;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.ValeurRef;
 
 import java.time.LocalDate;
@@ -33,6 +34,8 @@ public final class Eclosion {
     public static final int MAXIMUM_CAS = 1000;
 
     static final String FIN_ANTERIEURE_DEBUT = "eclosion.cloture.fin-anterieure-debut";
+    /** Erreur de programmation, jamais affichée : l'origine de l'ouverture ne correspond pas à la fabrique appelée (ST-50). */
+    public static final String ORIGINE_INCOHERENTE = "eclosion.origine-incoherente";
 
     private final Identite identite;
     private final Ouverture ouverture;
@@ -50,9 +53,12 @@ public final class Eclosion {
         }
     }
 
-    /** Ce qui est fixé à l'ouverture : numéro, catégorie, agent (s'il est connu), date de début, signature. */
+    /**
+     * Ce qui est fixé à l'ouverture : numéro, catégorie, agent (s'il est connu), date de début, signature et, pour une éclosion
+     * reprise d'un système source (ST-50), ce système ; vide pour une éclosion ouverte dans la plateforme.
+     */
     public record Ouverture(NumeroEclosion numero, ValeurRef categorie, Optional<ValeurRef> agent, LocalDate debut,
-                            Signature signature) {
+                            Signature signature, Optional<SystemeSource> reprisDe) {
 
         public Ouverture {
             Objects.requireNonNull(numero, "numero");
@@ -60,6 +66,7 @@ public final class Eclosion {
             Objects.requireNonNull(agent, "agent");
             Objects.requireNonNull(debut, "debut");
             Objects.requireNonNull(signature, "signature");
+            Objects.requireNonNull(reprisDe, "reprisDe");
         }
     }
 
@@ -97,8 +104,26 @@ public final class Eclosion {
         this.versionLue = suivi.version();
     }
 
+    /** Ouvre une éclosion dans la plateforme ; une ouverture qui porte un système source relève de {@link #reprendre}. */
     public static Eclosion ouvrir(Identite identite, Ouverture ouverture, Perimetre perimetre) {
+        if (ouverture.reprisDe().isPresent()) {
+            throw new IllegalArgumentException(ORIGINE_INCOHERENTE);
+        }
         return new Eclosion(identite, ouverture, perimetre, Suivi.INITIAL);
+    }
+
+    /**
+     * Reprend une éclosion historique d'un système source (ST-50) : dans son état — clôturée à sa fin, ou ouverte —, en version 0 et
+     * sans cas rattaché ; l'ouverture porte le système source. Une clôture ne précède pas le début (règle 3).
+     */
+    public static Eclosion reprendre(Identite identite, Ouverture ouverture, Perimetre perimetre, Optional<Cloture> cloture) {
+        if (ouverture.reprisDe().isEmpty()) {
+            throw new IllegalArgumentException(ORIGINE_INCOHERENTE);
+        }
+        if (cloture.filter(fin -> fin.fin().isBefore(ouverture.debut())).isPresent()) {
+            throw ValidationEchouee.surLeChamp("fin", FIN_ANTERIEURE_DEBUT);
+        }
+        return new Eclosion(identite, ouverture, perimetre, new Suivi(List.of(), cloture, 0));
     }
 
     /** Ajuste lieux et mesures d'une éclosion ouverte (règle 5). */

@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.eclosion.domaine.entite.Eclosion;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Cloture;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Rattachement;
+import ca.vinaitsolution.pci.eclosion.domaine.valeur.SystemeSource;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.ValeurRef;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CollectionTable;
@@ -57,6 +58,10 @@ public class EclosionJpa {
     @Column(name = "ouverte_le", nullable = false, updatable = false)
     private Instant ouverteLe;
 
+    /** Système source d'une éclosion reprise (ST-50) ; nul pour une éclosion ouverte dans la plateforme. */
+    @Column(name = "repris_de", updatable = false)
+    private String reprisDe;
+
     private LocalDate fin;
 
     @Column(name = "cloturee_par")
@@ -99,6 +104,7 @@ public class EclosionJpa {
         this.debut = ouverture.debut();
         this.ouvertePar = ouverture.signature().auteur().sujet();
         this.ouverteLe = ouverture.signature().le();
+        this.reprisDe = ouverture.reprisDe().map(SystemeSource::valeur).orElse(null);
         appliquer(eclosion);
     }
 
@@ -158,6 +164,10 @@ public class EclosionJpa {
 
     public Instant ouverteLe() {
         return ouverteLe;
+    }
+
+    public String reprisDe() {
+        return reprisDe;
     }
 
     public LocalDate fin() {

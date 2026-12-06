@@ -11,7 +11,8 @@ export const PARAMETRES: ParametresEclosion = { catalogueCategoriesId: "k-c", ca
 
 export function fiche(id: string, numero: string, fin: string | null = null): DetailEclosion {
   return { eclosion: { id, numero, categorieId: "c-cd", agentId: null, debut: "2026-03-01", fin, lieux: ["i-hull"], nombreCas: 0 },
-    ouvertePar: "moi", ouverteLe: "2026-03-01T10:00:00Z", mesures: [], cas: [], cloture: null, courbe: [] };
+    ouvertePar: "moi", ouverteLe: "2026-03-01T10:00:00Z", mesures: [], cas: [], cloture: null, courbe: [],
+    reprisDe: null };
 }
 
 export function memoire(...fiches: DetailEclosion[]): EclosionMemoire {

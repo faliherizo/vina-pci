@@ -14,7 +14,7 @@ function gateway() {
   const http = new ClientHttpFactice({
     "/api/v1/eclosions?ouvertes=true&page=2&taille=10": () => ({ elements: [OUVERTE, CLOTUREE], page: 2, totalPages: 3 }),
     "/api/v1/eclosions/e%2F1": () => DETAIL,
-    "/api/v1/eclosions/e-2": () => ({ ...DETAIL, clotureePar: "moi", clotureeLe: "2026-03-10T10:00:00Z" }),
+    "/api/v1/eclosions/e-2": () => ({ ...DETAIL, clotureePar: "moi", clotureeLe: "2026-03-10T10:00:00Z", reprisDe: "SPI" }),
     "/api/v1/eclosions/e-3": () => ({ ...DETAIL, clotureePar: "moi" }),
     "/api/v1/eclosions": () => ({ id: "e-9" }),
     "/api/v1/eclosions/e%2F1/perimetre": () => undefined,
@@ -54,6 +54,17 @@ describe("EclosionGatewayHttp", () => {
     // Assert
     expect(fiches.map((fiche) => fiche.cloture)).toEqual([null, { par: "moi", le: "2026-03-10T10:00:00Z" }, null]);
     expect(fiches[0].cas[1]).toMatchObject({ patientId: null, installationId: null, debut: null });
+  });
+
+  it("lit l'origine d'une éclosion reprise, absente pour une éclosion ouverte dans la plateforme (ST-50)", async () => {
+    // Arrange
+    const { eclosions } = gateway();
+
+    // Act
+    const fiches = await Promise.all([eclosions.lireEclosion("e/1"), eclosions.lireEclosion("e-2")]);
+
+    // Assert
+    expect(fiches.map((fiche) => fiche.reprisDe)).toEqual([null, "SPI"]);
   });
 
   it("ouvre une éclosion sans transmettre les choix vides", async () => {

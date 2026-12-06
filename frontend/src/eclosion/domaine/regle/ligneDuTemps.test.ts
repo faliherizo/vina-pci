@@ -7,7 +7,7 @@ const DETAIL: DetailEclosion = {
   eclosion: { id: "e-1", numero: "ECL-1", categorieId: "c", agentId: null, debut: "2026-03-01", fin: "2026-03-10", lieux: [],
     nombreCas: 2 },
   ouvertePar: "moi", ouverteLe: "2026-03-01T10:00:00Z", mesures: [], cloture: { par: "moi", le: "2026-03-10T10:00:00Z" },
-  courbe: [],
+  courbe: [], reprisDe: null,
   cas: [
     { casId: "k-2", patientId: null, installationId: null, debut: null, justification: "Illisible", rattachePar: "moi",
       rattacheLe: "2026-03-10T09:00:00Z" },

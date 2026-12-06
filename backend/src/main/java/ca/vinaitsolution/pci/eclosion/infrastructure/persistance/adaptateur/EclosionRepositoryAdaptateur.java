@@ -17,6 +17,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -70,6 +71,13 @@ public class EclosionRepositoryAdaptateur implements EclosionRepository {
     public boolean numeroUtilise(LocataireId locataire, NumeroEclosion numero) {
         portee.appliquer(locataire);
         return depot.existsByLocataireIdAndNumero(locataire.valeur(), numero.valeur());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existe(LocataireId locataire, NumeroEclosion numero, LocalDate debut) {
+        portee.appliquer(locataire);
+        return depot.existsByLocataireIdAndNumeroAndDebut(locataire.valeur(), numero.valeur(), debut);
     }
 
     @Override

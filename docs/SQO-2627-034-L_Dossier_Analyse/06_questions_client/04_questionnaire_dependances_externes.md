@@ -76,6 +76,9 @@ accepte aussi une **description des colonnes** saisie par le pilote, comme pour 
 |---|---|---|
 | Q-104 ★ | Acceptez-vous que la reprise du système maison se fasse à partir d'un **gabarit CSV** que nous fournissons (colonnes nommées, valeurs codées selon vos listes), ou d'une **description des colonnes** saisie dans la solution par le pilote, avec un rapport des lignes rejetées et une reprise relançable (B.7.18) ? | Gabarit CSV publié avec la solution et description des colonnes configurable ; chargement des **portages** d'abord (alerte à l'admission, ST-28). |
 | Q-105 | Quelle **profondeur** d'historique reprendre (2 ans comme l'ADT, B.7.11, ou tout l'historique des porteurs), et la reprise est-elle une **condition d'acceptation** de la phase 1 (réponse C-30) ? | Portages actifs et levés depuis 2 ans ; condition d'acceptation de la phase 1 seulement pour les portages actifs. |
+| Q-108 | Le système maison peut-il exporter la **liaison des cas à chaque éclosion** (numéro de l'éclosion, patient, programme, date de début du cas) ? | Liaison non reprise en phase 1 : une éclosion reprise ouverte reçoit ses cas par le rattachement ordinaire ; une éclosion clôturée garde son périmètre, sa période et ses mesures (ST-50). |
+| Q-109 | Le **numéro** d'éclosion du système maison doit-il être conservé tel quel, ou préfixé pour le distinguer des numéros attribués ensuite dans la plateforme ? | Numéro conservé tel quel ; un numéro déjà pris par une autre éclosion rejette la ligne, sans renumérotation (ST-50). |
+| Q-110 | À la bascule, le système maison est-il **gelé** (aucune éclosion clôturée après l'extraction du fichier) ? | Gel supposé ; une relance ne met jamais à jour une éclosion déjà reprise (doublon) : une clôture postérieure se saisit dans la plateforme (ST-50). |
 
 ## 5. B.7.20 — Environnements d'essai et simulateurs
 

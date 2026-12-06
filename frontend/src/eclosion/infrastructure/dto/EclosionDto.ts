@@ -48,6 +48,8 @@ export interface DetailEclosionDto {
   readonly clotureePar?: string | null;
   readonly clotureeLe?: string | null;
   readonly courbe: readonly { readonly jour: string; readonly nombre: number }[];
+  /** Système maison dont l'éclosion a été reprise (ST-50) ; absent pour une éclosion ouverte dans la plateforme. */
+  readonly reprisDe?: string | null;
 }
 
 export interface SignalDto {

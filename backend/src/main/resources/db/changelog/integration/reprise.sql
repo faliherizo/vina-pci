@@ -57,3 +57,13 @@ ALTER TABLE integration.reprise ADD CONSTRAINT reprise_nature_ck CHECK (nature I
 --rollback DELETE FROM integration.reprise WHERE nature = 'CAS';
 --rollback ALTER TABLE integration.reprise DROP CONSTRAINT reprise_nature_ck;
 --rollback ALTER TABLE integration.reprise ADD CONSTRAINT reprise_nature_ck CHECK (nature IN ('PORTAGE', 'PRECAUTION'));
+
+--changeset pci:integration:reprise-004
+-- ST-50 (ADR 0050, complément ST-50) : la reprise du système maison accueille les éclosions. Seule la contrainte de la nature
+-- change ; le rapport reste le même pour toutes les natures. SQL portable (ADR 0039).
+ALTER TABLE integration.reprise DROP CONSTRAINT reprise_nature_ck;
+ALTER TABLE integration.reprise ADD CONSTRAINT reprise_nature_ck CHECK (nature IN ('PORTAGE', 'PRECAUTION', 'CAS', 'ECLOSION'));
+--rollback DELETE FROM integration.reprise_rejet WHERE reprise_id IN (SELECT id FROM integration.reprise WHERE nature = 'ECLOSION');
+--rollback DELETE FROM integration.reprise WHERE nature = 'ECLOSION';
+--rollback ALTER TABLE integration.reprise DROP CONSTRAINT reprise_nature_ck;
+--rollback ALTER TABLE integration.reprise ADD CONSTRAINT reprise_nature_ck CHECK (nature IN ('PORTAGE', 'PRECAUTION', 'CAS'));

@@ -107,12 +107,12 @@ export interface Ecouteur {
   readonly dernierMessage: string | null;
 }
 
-/** Nature des données reprises du système maison : portages (ST-47), précautions additionnelles (ST-48), cas de surveillance (ST-49). */
-export type NatureReprise = "PORTAGE" | "PRECAUTION" | "CAS";
+/** Nature des données reprises du système maison : portages (ST-47), précautions additionnelles (ST-48), cas de surveillance (ST-49), éclosions (ST-50). */
+export type NatureReprise = "PORTAGE" | "PRECAUTION" | "CAS" | "ECLOSION";
 
-/** Donnée d'un fichier de reprise du système maison, toutes natures confondues (ST-47, ST-48, ST-49). */
+/** Donnée d'un fichier de reprise du système maison, toutes natures confondues (ST-47 à ST-50). */
 export type ChampReprise = "IDENTIFIANT" | "AGENT" | "INSTALLATION" | "TYPE" | "MOTIF" | "DEBUT" | "FIN" | "MOTIF_FIN" | "MOTIF_LEVEE"
-  | "PROGRAMME" | "ETAT";
+  | "PROGRAMME" | "ETAT" | "NUMERO" | "INSTALLATIONS" | "CATEGORIE" | "MESURES" | "CLOTURE";
 
 /** Description d'un fichier de reprise qui ne suit pas le gabarit (ST-47, CA-3) : séparateur, colonne de chaque donnée, format des dates. */
 export interface DescriptionReprise {
@@ -121,7 +121,10 @@ export interface DescriptionReprise {
   readonly formatDate: string;
 }
 
-/** Reprise demandée par le pilote (portages ou précautions) : contenu lu dans le navigateur, type d'identifiant, système source et, hors gabarit, description. */
+/**
+ * Reprise demandée par le pilote : contenu lu dans le navigateur, type d'identifiant (vide pour les éclosions, qui ne désignent aucun patient),
+ * système source et, hors gabarit, description.
+ */
 export interface DemandeReprise {
   readonly contenu: string;
   readonly typeIdentifiant: string;

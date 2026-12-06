@@ -36,6 +36,9 @@ function Resume({ detail, parametres, installations }: Proprietes) {
       <div><dt>{t("eclosion.colonne.periode")}</dt>
         <dd>{eclosion.fin === null ? t("eclosion.ouverteDepuis", { debut: eclosion.debut }) : t("eclosion.periode", { debut: eclosion.debut, fin: eclosion.fin })}</dd></div>
       <div><dt>{t("eclosion.ouvertePar")}</dt><dd>{detail.ouvertePar}</dd></div>
+      {detail.reprisDe !== null && (
+        <div><dt>{t("eclosion.origine")}</dt><dd>{t("eclosion.reprisDe", { systeme: detail.reprisDe })}</dd></div>
+      )}
     </dl>
   );
 }
