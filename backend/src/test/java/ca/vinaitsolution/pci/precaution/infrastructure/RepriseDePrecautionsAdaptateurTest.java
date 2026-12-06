@@ -1,7 +1,9 @@
 package ca.vinaitsolution.pci.precaution.infrastructure;
 
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.precaution.application.port.RepriseDePrecautions;
+import ca.vinaitsolution.pci.precaution.application.vue.PrecautionReprisVue;
 import ca.vinaitsolution.pci.precaution.doublure.RepriseDePrecautionsContrat;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
@@ -9,16 +11,24 @@ import com.jayway.jsonpath.JsonPath;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.Optional;
 import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Contrat de la reprise des précautions contre l'adaptateur transactionnel ({@code REQUIRES_NEW}) et PostgreSQL réel (ST-48) : le
- * tenant est préparé par l'API (catalogues, correspondances, désignation, installations, patient), sous la RLS forcée.
+ * tenant est préparé par l'API (catalogues, correspondances, désignation, installations, patient), sous la RLS forcée. R-8 : une
+ * précaution reprise survit à l'échec d'une transaction englobante.
  */
 class RepriseDePrecautionsAdaptateurTest extends IntegrationPostgres implements RepriseDePrecautionsContrat {
 
@@ -26,6 +36,9 @@ class RepriseDePrecautionsAdaptateurTest extends IntegrationPostgres implements 
 
     @Autowired
     private RepriseDePrecautions reprise;
+
+    @Autowired
+    private PlatformTransactionManager transactions;
 
     @Override
     public RepriseDePrecautions reprise() {
@@ -56,6 +69,27 @@ class RepriseDePrecautionsAdaptateurTest extends IntegrationPostgres implements 
         } catch (Exception echec) {
             throw new IllegalStateException(echec);
         }
+    }
+
+    @Test
+    void doitConserverLaPrecautionRepriseQuandLaTransactionEnglobanteEchoue() {
+        // Arrange
+        Tenant tenant = preparer();
+        PrecautionReprisVue reussie = new PrecautionReprisVue(tenant.patient(), new PrecautionReprisVue.Source(SYSTEME, ACTIVE, TYPE, MOTIF),
+                DEBUT, Optional.empty());
+        PrecautionReprisVue refusee = new PrecautionReprisVue(tenant.patient(), new PrecautionReprisVue.Source(SYSTEME, FERMEE, TYPE, MOTIF),
+                DEBUT.plusDays(1), Optional.empty());
+        TransactionTemplate englobante = new TransactionTemplate(transactions);
+
+        // Act
+        Throwable echec = catchThrowable(() -> englobante.executeWithoutResult(statut -> {
+            reprise.reprendre(tenant.locataire(), reussie);
+            reprise.reprendre(tenant.locataire(), refusee);
+        }));
+
+        // Assert
+        assertThat(echec).isInstanceOf(ValidationEchouee.class);
+        assertThat(nombre(tenant)).isEqualTo(1);
     }
 
     @Override

@@ -7,9 +7,11 @@ import ca.vinaitsolution.pci.alerte.application.vue.IssueReprisePortageVue;
 import ca.vinaitsolution.pci.alerte.application.vue.PortageReprisVue;
 import ca.vinaitsolution.pci.alerte.domaine.entite.ParametresAlerte;
 import ca.vinaitsolution.pci.alerte.domaine.evenement.PortageSignale;
+import ca.vinaitsolution.pci.alerte.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.alerte.doublure.AlerteMemoire;
 import ca.vinaitsolution.pci.alerte.doublure.CorrespondancesFixes;
+import ca.vinaitsolution.pci.alerte.doublure.PatientsDuTenant;
 import ca.vinaitsolution.pci.alerte.infrastructure.publication.adaptateur.RepriseDePortagesAdaptateur;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.evenement.EvenementDomaine;
@@ -29,6 +31,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Reprise d'un portage d'un système source (ST-47 : CA-2, CA-4, CA-6 ; R-4 à R-6). */
 class ReprendrePortageTest {
@@ -42,8 +45,10 @@ class ReprendrePortageTest {
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final AlerteMemoire memoire = new AlerteMemoire();
     private final CorrespondancesFixes correspondances = new CorrespondancesFixes();
+    private final PatientsDuTenant patients = new PatientsDuTenant();
     private final List<EvenementDomaine> signales = new ArrayList<>();
-    private final ReprendrePortageGestionnaire reprise = new ReprendrePortageGestionnaire(memoire, memoire, correspondances,
+    private final ReprendrePortageGestionnaire reprise = new ReprendrePortageGestionnaire(memoire, memoire,
+            new ReprendrePortageGestionnaire.Voisins(correspondances, patients),
             new DeclarerPortageGestionnaire.Services(UUID::randomUUID, horloge(), signales::add));
     private final UUID agents = UUID.randomUUID();
     private final UUID motifsFin = UUID.randomUUID();
@@ -54,6 +59,7 @@ class ReprendrePortageTest {
 
     @BeforeEach
     void configurer() {
+        patients.inscrit(locataire, patient);
         correspondances.correspondance(agents, SPI, "SARM", sarm);
         correspondances.correspondance(agents, SPI, "ERV", erv);
         correspondances.correspondance(motifsFin, SPI, "NEG", negativation);
@@ -201,5 +207,21 @@ class ReprendrePortageTest {
         // Assert
         assertThat(issue).isEqualTo(IssueReprisePortageVue.REPRIS);
         assertThat(memoire.portages()).hasSize(1);
+    }
+
+    @Test
+    void doitRefuserUnPatientInconnuDuTenantAvantToutEcriture() {
+        // Arrange
+        PortageReprisVue etranger = new PortageReprisVue(UUID.randomUUID(), new PortageReprisVue.Source(SPI, "SARM"), DEBUT,
+                Optional.empty(), PILOTE);
+
+        // Act
+        Throwable refus = catchThrowable(() -> reprendre(etranger));
+
+        // Assert
+        assertThat(refus).isInstanceOfSatisfying(PatientInconnu.class,
+                metier -> assertThat(metier.code()).isEqualTo("alerte.patient.introuvable"));
+        assertThat(memoire.portages()).isEmpty();
+        assertThat(signales).isEmpty();
     }
 }

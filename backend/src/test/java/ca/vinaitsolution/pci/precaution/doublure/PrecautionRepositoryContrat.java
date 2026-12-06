@@ -65,26 +65,77 @@ public interface PrecautionRepositoryContrat {
     }
 
     /** ST-48 (R-7) : doublon d'une reprise = même patient, même type, même début, dans le tenant. */
-    @Test
-    default void doitTrouverUnePrecautionDuMemeTypeEtDuMemeDebut() {
-        // Arrange
+    /** Précaution ajoutée (type {@code CONTACT}, début {@code DEBUT}) d'un patient d'un tenant neuf. */
+    private Precaution precautionAjoutee() {
         Precaution precaution = PrecautionFabrique.precaution(new LocataireId(UUID.randomUUID()),
                 new PatientRef(UUID.randomUUID()), new InstallationRef(UUID.randomUUID()));
         precautions().ajouter(precaution);
-        PatientRef patient = precaution.declaration().patient();
+        return precaution;
+    }
+
+    @Test
+    default void doitTrouverUnePrecautionDuMemeTypeEtDuMemeDebut() {
+        // Arrange
+        Precaution precaution = precautionAjoutee();
 
         // Act
-        boolean existe = precautions().existe(precaution.locataire(), patient, PrecautionFabrique.CONTACT, PrecautionFabrique.DEBUT);
+        boolean existe = precautions().existe(precaution.locataire(), precaution.declaration().patient(), PrecautionFabrique.CONTACT,
+                PrecautionFabrique.DEBUT);
 
         // Assert
         assertThat(existe).isTrue();
-        assertThat(precautions().existe(precaution.locataire(), patient, PrecautionFabrique.NEGATIVATION, PrecautionFabrique.DEBUT)).isFalse();
-        assertThat(precautions().existe(precaution.locataire(), patient, PrecautionFabrique.CONTACT,
-                PrecautionFabrique.DEBUT.plusMinutes(1))).isFalse();
-        assertThat(precautions().existe(precaution.locataire(), new PatientRef(UUID.randomUUID()), PrecautionFabrique.CONTACT,
-                PrecautionFabrique.DEBUT)).isFalse();
-        assertThat(precautions().existe(new LocataireId(UUID.randomUUID()), patient, PrecautionFabrique.CONTACT,
-                PrecautionFabrique.DEBUT)).isFalse();
+    }
+
+    @Test
+    default void doitDistinguerUnAutreTypeAuMemeDebut() {
+        // Arrange
+        Precaution precaution = precautionAjoutee();
+
+        // Act
+        boolean existe = precautions().existe(precaution.locataire(), precaution.declaration().patient(), PrecautionFabrique.NEGATIVATION,
+                PrecautionFabrique.DEBUT);
+
+        // Assert
+        assertThat(existe).isFalse();
+    }
+
+    @Test
+    default void doitDistinguerUnAutreDebutDuMemeType() {
+        // Arrange
+        Precaution precaution = precautionAjoutee();
+
+        // Act
+        boolean existe = precautions().existe(precaution.locataire(), precaution.declaration().patient(), PrecautionFabrique.CONTACT,
+                PrecautionFabrique.DEBUT.plusMinutes(1));
+
+        // Assert
+        assertThat(existe).isFalse();
+    }
+
+    @Test
+    default void doitDistinguerUnAutrePatient() {
+        // Arrange
+        Precaution precaution = precautionAjoutee();
+
+        // Act
+        boolean existe = precautions().existe(precaution.locataire(), new PatientRef(UUID.randomUUID()), PrecautionFabrique.CONTACT,
+                PrecautionFabrique.DEBUT);
+
+        // Assert
+        assertThat(existe).isFalse();
+    }
+
+    @Test
+    default void doitIgnorerLaPrecautionDUnAutreTenant() {
+        // Arrange
+        Precaution precaution = precautionAjoutee();
+
+        // Act
+        boolean existe = precautions().existe(new LocataireId(UUID.randomUUID()), precaution.declaration().patient(),
+                PrecautionFabrique.CONTACT, PrecautionFabrique.DEBUT);
+
+        // Assert
+        assertThat(existe).isFalse();
     }
 
     @Test

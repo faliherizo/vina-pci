@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.alerte.application.vue.IssueReprisePortageVue;
 import ca.vinaitsolution.pci.alerte.application.vue.PortageReprisVue;
 import ca.vinaitsolution.pci.alerte.domaine.entite.ParametresAlerte;
 import ca.vinaitsolution.pci.alerte.domaine.entite.Portage;
+import ca.vinaitsolution.pci.alerte.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.pci.alerte.domaine.port.ParametresAlerteRepository;
 import ca.vinaitsolution.pci.alerte.domaine.port.PortageRepository;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.CatalogueRef;
@@ -16,6 +17,7 @@ import ca.vinaitsolution.pci.alerte.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
 import ca.vinaitsolution.pci.referentiel.application.vue.ValeurCatalogueVue;
 
@@ -25,7 +27,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Reprend un portage d'un système source (ST-47, ADR 0050) : codes de l'agent et du motif de fin traduits par les correspondances du
+ * Reprend un portage d'un système source (ST-47, ADR 0050) : patient du tenant exigé d'abord ({@code alerte.patient.introuvable},
+ * API1), codes de l'agent et du motif de fin traduits par les correspondances du
  * référentiel dans les catalogues désignés (MT-04), début non futur ; un portage du même patient, du même agent et du même début est
  * un doublon (reprise relançable, B.7.18). Seul un portage encore actif est signalé (ST-28) : un portage historique levé ne l'est pas.
  */
@@ -36,20 +39,27 @@ public class ReprendrePortageGestionnaire {
 
     private final PortageRepository portages;
     private final ParametresAlerteRepository parametres;
-    private final ValeursCatalogue catalogues;
+    private final Voisins voisins;
     private final DeclarerPortageGestionnaire.Services services;
 
-    public ReprendrePortageGestionnaire(PortageRepository portages, ParametresAlerteRepository parametres, ValeursCatalogue catalogues,
+    /** Ports publiés des modules voisins : catalogues (correspondances) et patients du tenant. */
+    public record Voisins(ValeursCatalogue catalogues, RepertoirePatients patients) {
+    }
+
+    public ReprendrePortageGestionnaire(PortageRepository portages, ParametresAlerteRepository parametres, Voisins voisins,
                                         DeclarerPortageGestionnaire.Services services) {
         this.portages = portages;
         this.parametres = parametres;
-        this.catalogues = catalogues;
+        this.voisins = voisins;
         this.services = services;
     }
 
     public IssueReprisePortageVue traiter(ReprendrePortageCommande commande) {
         LocataireId locataire = commande.locataire();
         PortageReprisVue repris = commande.portage();
+        if (!voisins.patients().existe(locataire, repris.patient().toString())) {
+            throw new PatientInconnu();
+        }
         ParametresAlerte.Designation designation = parametres.charger(locataire).designation();
         Optional<UUID> agent = traduire(locataire, designation.agents(), repris.source().systeme(), repris.source().agent());
         Optional<Optional<UUID>> motif = repris.levee()
@@ -73,7 +83,7 @@ public class ReprendrePortageGestionnaire {
     }
 
     private Optional<UUID> traduire(LocataireId locataire, Optional<CatalogueRef> catalogue, String systeme, String code) {
-        return catalogue.flatMap(designe -> catalogues.resoudre(locataire, designe.valeur().toString(), systeme, code))
+        return catalogue.flatMap(designe -> voisins.catalogues().resoudre(locataire, designe.valeur().toString(), systeme, code))
                 .map(ValeurCatalogueVue::id);
     }
 

@@ -213,6 +213,24 @@ describe("PageReprise", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("rend conforme la modale des précautions remplie (ST-48, CA-9)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { integration: integration() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des précautions" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog", { name: "Reprendre des précautions" });
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.click(within(modale).getByLabelText("Décrit ci-dessous"));
+
+    // Act
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des précautions"), new File([FICHIER_PRECAUTIONS], "precautions.csv",
+      { type: "text/csv" }));
+
+    // Assert
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("reprend des précautions au gabarit des précautions (ST-48, CA-2, CA-9)", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
@@ -225,7 +243,6 @@ describe("PageReprise", () => {
     await utilisateur.type(within(modale).getByLabelText(/Système source des codes/), "SPI");
     await utilisateur.upload(within(modale).getByLabelText("Fichier des précautions"), new File([FICHIER_PRECAUTIONS], "precautions.csv",
       { type: "text/csv" }));
-    expect(await violations(container)).toEqual([]);
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
@@ -241,7 +258,7 @@ describe("PageReprise", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const doublure = integration();
-    const { container } = rendreRoute(CHEMIN, { integration: doublure });
+    rendreRoute(CHEMIN, { integration: doublure });
     await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des précautions" }, { timeout: 5000 }));
     const modale = screen.getByRole("dialog");
     await within(modale).findByRole("option", { name: "DOSSIER" });
@@ -251,7 +268,6 @@ describe("PageReprise", () => {
     await utilisateur.type(within(modale).getByLabelText("Colonne : code de l'installation (obligatoire)"), "site");
     await utilisateur.upload(within(modale).getByLabelText("Fichier des précautions"), new File([FICHIER_PRECAUTIONS], "precautions.csv",
       { type: "text/csv" }));
-    expect(await violations(container)).toEqual([]);
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));

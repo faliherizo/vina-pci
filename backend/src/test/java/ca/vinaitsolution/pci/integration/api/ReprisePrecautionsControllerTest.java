@@ -70,17 +70,31 @@ class ReprisePrecautionsControllerTest extends IntegrationPostgres {
                 .andExpect(content().string(startsWith(ENTETE)));
     }
 
+    private Map<String, Object> gabaritDeDeuxPrecautions() {
+        return Map.of("contenu", ENTETE + DOSSIER + ",HULL,ISO-C,SARM,2025-03-14 08:30,,\r\n" + DOSSIER
+                + ",HULL,ISO-C,SARM,2025-01-06 14:00,2025-01-13 09:00,NEG\r\n", "typeIdentifiant", "NAM", "systemeSource", "SPI");
+    }
+
     @Test
-    void doitReprendreLesPrecautionsDuGabarit() throws Exception {
+    void doitRapporterLaRepriseDesPrecautionsDuGabarit() throws Exception {
         // Act
-        ResultActions reponse = reprendre(Map.of("contenu", ENTETE + DOSSIER + ",HULL,ISO-C,SARM,2025-03-14 08:30,,\r\n" + DOSSIER
-                + ",HULL,ISO-C,SARM,2025-01-06 14:00,2025-01-13 09:00,NEG\r\n", "typeIdentifiant", "NAM", "systemeSource", "SPI"));
+        ResultActions reponse = reprendre(gabaritDeDeuxPrecautions());
 
         // Assert
         reponse.andExpect(status().isCreated()).andExpect(jsonPath("$.nature").value("PRECAUTION")).andExpect(jsonPath("$.lues").value(2))
                 .andExpect(jsonPath("$.reprises").value(2)).andExpect(jsonPath("$.rejetees").value(0));
-        lire(pilote, "/api/v1/patients/" + patient + "/precautions").andExpect(jsonPath("$.total").value(2))
-                .andExpect(jsonPath("$.elements[0].debut").value("2025-03-14T08:30:00"));
+    }
+
+    @Test
+    void doitMontrerAuPatientLesPrecautionsReprises() throws Exception {
+        // Arrange
+        reprendre(gabaritDeDeuxPrecautions());
+
+        // Act
+        ResultActions precautions = lire(pilote, "/api/v1/patients/" + patient + "/precautions");
+
+        // Assert
+        precautions.andExpect(jsonPath("$.total").value(2)).andExpect(jsonPath("$.elements[0].debut").value("2025-03-14T08:30:00"));
     }
 
     @Test
@@ -100,20 +114,47 @@ class ReprisePrecautionsControllerTest extends IntegrationPostgres {
                 .andExpect(content().string(not(containsString("H-999"))));
     }
 
+    private Map<String, Object> uneSeulePrecaution() {
+        return Map.of("contenu", ENTETE + DOSSIER + ",HULL,ISO-C,SARM,2025-03-14 08:30,,\r\n", "typeIdentifiant", "NAM",
+                "systemeSource", "SPI");
+    }
+
     @Test
     void doitCompterLesDoublonsALaRelance() throws Exception {
         // Arrange
-        Map<String, Object> demande = Map.of("contenu", ENTETE + DOSSIER + ",HULL,ISO-C,SARM,2025-03-14 08:30,,\r\n", "typeIdentifiant",
-                "NAM", "systemeSource", "SPI");
-        reprendre(demande);
+        reprendre(uneSeulePrecaution());
 
         // Act
-        ResultActions relance = reprendre(demande);
+        ResultActions relance = reprendre(uneSeulePrecaution());
 
         // Assert
         relance.andExpect(jsonPath("$.doublons").value(1)).andExpect(jsonPath("$.reprises").value(0));
-        lire(pilote, REPRISES).andExpect(jsonPath("$.total").value(2)).andExpect(jsonPath("$.elements[0].nature").value("PRECAUTION"));
-        lire(pilote, "/api/v1/patients/" + patient + "/precautions").andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test
+    void doitAjouterChaqueRepriseDePrecautionsALHistorique() throws Exception {
+        // Arrange
+        reprendre(uneSeulePrecaution());
+        reprendre(uneSeulePrecaution());
+
+        // Act
+        ResultActions historique = lire(pilote, REPRISES);
+
+        // Assert
+        historique.andExpect(jsonPath("$.total").value(2)).andExpect(jsonPath("$.elements[0].nature").value("PRECAUTION"));
+    }
+
+    @Test
+    void doitNeCreerAucunDoublonDePrecautionALaRelance() throws Exception {
+        // Arrange
+        reprendre(uneSeulePrecaution());
+        reprendre(uneSeulePrecaution());
+
+        // Act
+        ResultActions precautions = lire(pilote, "/api/v1/patients/" + patient + "/precautions");
+
+        // Assert
+        precautions.andExpect(jsonPath("$.total").value(1));
     }
 
     @Test

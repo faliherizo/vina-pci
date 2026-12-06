@@ -7,11 +7,13 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
+import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.precaution.application.commande.ReprendrePrecautionCommande;
 import ca.vinaitsolution.pci.precaution.application.vue.IssueReprisePrecautionVue;
 import ca.vinaitsolution.pci.precaution.application.vue.PrecautionReprisVue;
 import ca.vinaitsolution.pci.precaution.domaine.entite.ParametresPrecaution;
 import ca.vinaitsolution.pci.precaution.domaine.entite.Precaution;
+import ca.vinaitsolution.pci.precaution.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.pci.precaution.domaine.port.ParametresPrecautionRepository;
 import ca.vinaitsolution.pci.precaution.domaine.port.PrecautionRepository;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.Declaration;
@@ -31,10 +33,11 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * Reprend une précaution additionnelle d'un système source (ST-48, ADR 0050) : installation trouvée par son code (active si la
+ * Reprend une précaution additionnelle d'un système source (ST-48, ADR 0050) : patient du tenant exigé d'abord
+ * ({@code precaution.patient-introuvable}, API1), installation trouvée par son code (active si la
  * précaution est en cours), codes du type, du motif et du motif de levée traduits par les correspondances du référentiel dans les
  * catalogues désignés (MT-04), dates non futures ; une précaution du même patient, du même type et du même début est un doublon
- * (reprise relançable, B.7.18). La période reste contrôlée par l'agrégat ({@code precaution.periode-invalide}).
+ * (reprise relançable, B.7.18), décidé après la validation : il se reconnaît au type traduit. La période reste contrôlée par l'agrégat ({@code precaution.periode-invalide}).
  */
 public class ReprendrePrecautionGestionnaire {
 
@@ -51,8 +54,8 @@ public class ReprendrePrecautionGestionnaire {
     private final Voisins voisins;
     private final Outils outils;
 
-    /** Ports publiés des modules voisins : catalogues (correspondances) et installations. */
-    public record Voisins(ValeursCatalogue catalogues, RepertoireInstallations installations) {
+    /** Ports publiés des modules voisins : catalogues (correspondances), installations et patients du tenant. */
+    public record Voisins(ValeursCatalogue catalogues, RepertoireInstallations installations, RepertoirePatients patients) {
     }
 
     /** Horloge (dates futures) et générateur d'identifiants. */
@@ -70,6 +73,9 @@ public class ReprendrePrecautionGestionnaire {
     public IssueReprisePrecautionVue traiter(ReprendrePrecautionCommande commande) {
         LocataireId locataire = commande.locataire();
         PrecautionReprisVue reprise = commande.precaution();
+        if (!voisins.patients().existe(locataire, reprise.patient().toString())) {
+            throw new PatientInconnu();
+        }
         Traduction traduction = traduire(locataire, reprise);
         exigerValide(reprise, traduction);
         PatientRef patient = new PatientRef(reprise.patient());

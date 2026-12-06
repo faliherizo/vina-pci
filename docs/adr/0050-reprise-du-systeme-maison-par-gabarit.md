@@ -63,7 +63,7 @@ La deuxième nature applique la « suite » prévue ci-dessus, sans nouveau modu
 - **Lecture commune** : `LectureReprise` lit toute nature décrite par une `DescriptionReprise<C>` générique, dont les colonnes
   sont une énumération de `ChampRepris` (requis, longueur maximale). Bornes, profondeur, levée incomplète et fin antérieure sont
   communes ; `LecturePortagesRepris` et `LecturePrecautionsReprises` ne gardent que la conversion propre à leur nature.
-- **Cadre commun des gestionnaires** : `CadreRepriseGestionnaire` porte la provenance exigée, le rapprochement du patient, le
+- **Cadre commun des gestionnaires** : `CadreRepriseGestionnaire`, injecté dans les deux gestionnaires, porte la provenance exigée, le rapprochement du patient, le
   rattrapage d'un refus métier en ligne rejetée et la conclusion du rapport. Il répond au point ouvert « couplage entre les deux
   gestionnaires de reprise ».
 - **Gabarit des précautions** : `identifiant,installation,type,motif,debut,fin,motif_levee`, dates `yyyy-MM-dd HH:mm` (une date
@@ -72,7 +72,15 @@ La deuxième nature applique la « suite » prévue ci-dessus, sans nouveau modu
   type, le motif et le motif de levée par les correspondances MT-04 et applique l'invariant de période de `Precaution`.
 - **Installation par son code** (`RepertoireInstallations.installationDeCode`) : une précaution **en cours** exige une installation
   active ; une précaution **levée** peut viser une installation fermée depuis (l'historique reste fidèle).
-- **Doublon** : même patient, même type, même début, qu'elle ait été reprise ou saisie.
+- **Doublon** : même patient, même type, même début, qu'elle ait été reprise ou saisie. Il est décidé **après** la validation, car il se
+  reconnaît au type traduit.
+- **Patient du tenant exigé par chaque port publié** (revue du 5 décembre 2026, API1) : `RepriseDePrecautions` et `RepriseDePortages`
+  ne font pas confiance à l'UUID reçu. Ils vérifient `RepertoirePatients#existe` dans le tenant de la reprise avant toute écriture
+  (`precaution.patient-introuvable`, `alerte.patient.introuvable`). La ligne est alors rejetée. Les contrats des deux ports le
+  vérifient entre deux tenants complets, sur doublure et sur PostgreSQL.
 - **Dates futures refusées** (début ou fin postérieurs au jour de l'horloge) : le système maison ne peut pas connaître l'avenir.
 - (−) Comme pour les portages, le pilote crée des précautions sans détenir `precaution.gerer`, et la reprise ne filtre pas par la
   portée d'installation de l'utilisateur : la reprise est un acte de mise en service, signé et conservé dans le rapport.
+- (−) Le **rollback** du changeset `integration:reprise-002` rétablit la contrainte `PORTAGE` seul. Il doit donc d'abord supprimer
+  les rapports de nature `PRECAUTION` et leurs lignes rejetées, qui sont la preuve des reprises effectuées. Avant un retour arrière
+  en production, il faut exporter ces rapports. Les précautions reprises restent dans `precaution`.

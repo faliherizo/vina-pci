@@ -13,6 +13,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.integration.application.commande.ReprendrePortagesCommande;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ChargerLotMigrationGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CadreRepriseGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePortagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.requete.ListerRejetsRepriseRequete;
 import ca.vinaitsolution.pci.integration.application.requete.ListerReprisesRequete;
@@ -64,8 +65,8 @@ class ReprendrePortagesTest {
         };
     };
     private final ReprendrePortagesGestionnaire reprise = new ReprendrePortagesGestionnaire(
-            new ReprendrePortagesGestionnaire.Voisins(voisins, voisins, alerte), memoire,
-            new ChargerLotMigrationGestionnaire.Outils(horloge(), UUID::randomUUID));
+            new CadreRepriseGestionnaire(voisins, voisins, memoire, new ChargerLotMigrationGestionnaire.Outils(horloge(), UUID::randomUUID)),
+            alerte);
 
     @BeforeEach
     void configurer() {

@@ -6,6 +6,8 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
+import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import ca.vinaitsolution.pci.precaution.application.commande.ReprendrePrecautionCommande;
 import ca.vinaitsolution.pci.precaution.application.commande.gestionnaire.ReprendrePrecautionGestionnaire;
 import ca.vinaitsolution.pci.precaution.application.port.RepriseDePrecautions;
@@ -27,8 +29,10 @@ class RepriseDePrecautionsMemoireTest implements RepriseDePrecautionsContrat {
     private final PrecautionMemoire memoire = new PrecautionMemoire();
     private final VoisinsPrecautionFixes voisins = new VoisinsPrecautionFixes();
     private final Map<LocataireId, VoisinsPrecautionFixes> installationsParTenant = new HashMap<>();
+    private final Map<LocataireId, UUID> patientParTenant = new HashMap<>();
     private final ReprendrePrecautionGestionnaire gestionnaire = new ReprendrePrecautionGestionnaire(memoire, memoire,
-            new ReprendrePrecautionGestionnaire.Voisins(voisins, new InstallationsDuTenant()),
+            new ReprendrePrecautionGestionnaire.Voisins(voisins, new InstallationsDuTenant(),
+                    new PatientsDuTenant()),
             new ReprendrePrecautionGestionnaire.Outils(horloge(), UUID::randomUUID));
 
     /** Installations propres à chaque tenant, comme l'adaptateur réel sous la RLS. */
@@ -51,6 +55,25 @@ class RepriseDePrecautionsMemoireTest implements RepriseDePrecautionsContrat {
         @Override
         public Optional<UniteVue> unite(LocataireId locataire, String installationId, String codeUnite) {
             return du(locataire).unite(locataire, installationId, codeUnite);
+        }
+    }
+
+    /** Patients propres à chaque tenant, comme le répertoire réel sous la RLS. */
+    private final class PatientsDuTenant implements RepertoirePatients {
+
+        @Override
+        public boolean existe(LocataireId locataire, String patientId) {
+            return patientId.equals(String.valueOf(patientParTenant.get(locataire)));
+        }
+
+        @Override
+        public List<String> rapprocher(LocataireId locataire, String codeType, String valeur) {
+            return List.of();
+        }
+
+        @Override
+        public String inscrire(LocataireId locataire, PatientSourceVue patient) {
+            throw new UnsupportedOperationException("hors du contrat de reprise");
         }
     }
 
@@ -88,7 +111,9 @@ class RepriseDePrecautionsMemoireTest implements RepriseDePrecautionsContrat {
         installationsParTenant.put(locataire, installations);
         memoire.enregistrer(new ParametresPrecaution(locataire, new ParametresPrecaution.Designation(Optional.of(new CatalogueRef(types)),
                 Optional.of(new CatalogueRef(motifs)), Optional.of(new CatalogueRef(levees)))));
-        return new Tenant(locataire, UUID.randomUUID());
+        UUID patient = UUID.randomUUID();
+        patientParTenant.put(locataire, patient);
+        return new Tenant(locataire, patient);
     }
 
     @Override

@@ -127,14 +127,8 @@ public class ConfigurationIntegration {
     }
 
     @Bean
-    ReprendrePortagesGestionnaire.Voisins voisinsReprise(TypeIdentifiantLecture types, RepertoirePatients patients, RepriseDePortages portages) {
-        return new ReprendrePortagesGestionnaire.Voisins(types, patients, portages);
-    }
-
-    @Bean
-    ReprendrePortagesGestionnaire reprendrePortagesGestionnaire(ReprendrePortagesGestionnaire.Voisins voisins, RepriseRepository reprises,
-                                                                ChargerLotMigrationGestionnaire.Outils outils) {
-        return new ReprendrePortagesGestionnaire(voisins, reprises, outils);
+    ReprendrePortagesGestionnaire reprendrePortagesGestionnaire(CadreRepriseGestionnaire cadre, RepriseDePortages portages) {
+        return new ReprendrePortagesGestionnaire(cadre, portages);
     }
 
     @Bean

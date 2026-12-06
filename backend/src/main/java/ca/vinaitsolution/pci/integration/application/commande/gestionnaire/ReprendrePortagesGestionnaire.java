@@ -5,15 +5,12 @@ import ca.vinaitsolution.pci.alerte.application.vue.PortageReprisVue;
 import ca.vinaitsolution.pci.integration.application.commande.ReprendrePortagesCommande;
 import ca.vinaitsolution.pci.integration.application.mappeur.DescriptionRepriseMappeur;
 import ca.vinaitsolution.pci.integration.application.vue.RepriseVue;
-import ca.vinaitsolution.pci.integration.domaine.port.RepriseRepository;
 import ca.vinaitsolution.pci.integration.domaine.service.LecturePortagesRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampPortageRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePortageRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
-import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
-import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
 
 import java.util.List;
 
@@ -27,13 +24,9 @@ public class ReprendrePortagesGestionnaire {
     private final CadreRepriseGestionnaire cadre;
     private final RepriseDePortages portages;
 
-    /** Ports publiés des modules voisins : types d'identifiant, patients et portages. */
-    public record Voisins(TypeIdentifiantLecture types, RepertoirePatients patients, RepriseDePortages portages) {
-    }
-
-    public ReprendrePortagesGestionnaire(Voisins voisins, RepriseRepository reprises, ChargerLotMigrationGestionnaire.Outils outils) {
-        this.cadre = new CadreRepriseGestionnaire(voisins.types(), voisins.patients(), reprises, outils);
-        this.portages = voisins.portages();
+    public ReprendrePortagesGestionnaire(CadreRepriseGestionnaire cadre, RepriseDePortages portages) {
+        this.cadre = cadre;
+        this.portages = portages;
     }
 
     public RepriseVue traiter(ReprendrePortagesCommande commande) {

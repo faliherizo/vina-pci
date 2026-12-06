@@ -53,8 +53,9 @@ public class ConfigurationPrecaution {
     }
 
     @Bean
-    ReprendrePrecautionGestionnaire.Voisins voisinsReprisePrecaution(ValeursCatalogue catalogues, RepertoireInstallations installations) {
-        return new ReprendrePrecautionGestionnaire.Voisins(catalogues, installations);
+    ReprendrePrecautionGestionnaire.Voisins voisinsReprisePrecaution(ValeursCatalogue catalogues, RepertoireInstallations installations,
+                                                                    RepertoirePatients patients) {
+        return new ReprendrePrecautionGestionnaire.Voisins(catalogues, installations, patients);
     }
 
     @Bean

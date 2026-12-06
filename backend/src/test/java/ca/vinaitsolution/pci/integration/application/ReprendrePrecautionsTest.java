@@ -104,25 +104,33 @@ class ReprendrePrecautionsTest {
         assertThat(memoire.toutes()).singleElement().satisfies(conservee -> assertThat(conservee.chargement().par()).isEqualTo(PILOTE));
     }
 
-    @Test
-    void doitRapporterChaqueLigneParSonNumeroEtSonCodeSansValeurDuFichier() {
-        // Arrange
-        String fichier = ENTETE + "INCONNU-9,HULL,CONTACT,SARM,2025-03-14 08:30,,\nD-2,HULL,CONTACT,SARM,2025-03-14 08:30,,\n"
-                + "D-1,HULL,INCONNU,SARM,2025-03-14 08:30,,\nD-1,HULL,DEJA,SARM,2025-03-14 08:30,,\n"
-                + "D-1,HULL,CONTACT,SARM,2020-01-01 08:00,2021-01-01 08:00,FIN\nD-1,,CONTACT,SARM,2025-03-14 08:30,,\n";
+    private static final String FICHIER_MELANGE = ENTETE + "INCONNU-9,HULL,CONTACT,SARM,2025-03-14 08:30,,\n"
+            + "D-2,HULL,CONTACT,SARM,2025-03-14 08:30,,\nD-1,HULL,INCONNU,SARM,2025-03-14 08:30,,\nD-1,HULL,DEJA,SARM,2025-03-14 08:30,,\n"
+            + "D-1,HULL,CONTACT,SARM,2020-01-01 08:00,2021-01-01 08:00,FIN\nD-1,,CONTACT,SARM,2025-03-14 08:30,,\n";
 
+    @Test
+    void doitCompterChaqueIssueDuFichier() {
         // Act
-        RepriseVue vue = reprendre(fichier);
+        RepriseVue vue = reprendre(FICHIER_MELANGE);
 
         // Assert
         assertThat(vue.volumes()).isEqualTo(new RepriseVue.Volumes(6, 0, 1, 1, 4));
+    }
+
+    @Test
+    void doitRapporterChaqueLigneRejeteeParSonNumeroEtSonCodeSeulement() {
+        // Arrange
+        RepriseVue vue = reprendre(FICHIER_MELANGE);
+
+        // Act
         Page<LigneRejeteeVue> rejets = new ListerRejetsRepriseGestionnaire(memoire).traiter(new ListerRejetsRepriseRequete(locataire,
                 vue.id(), new Pagination(1, 20)));
+
+        // Assert
         assertThat(rejets.elements()).containsExactly(new LigneRejeteeVue(2, "integration.reprise.patient-introuvable"),
                 new LigneRejeteeVue(3, "integration.reprise.patient-ambigu"),
                 new LigneRejeteeVue(4, "precaution.reprise.type-sans-correspondance"),
                 new LigneRejeteeVue(7, "integration.reprise.valeur-manquante"));
-        assertThat(rejets.elements()).extracting(LigneRejeteeVue::code).noneMatch(code -> code.contains("INCONNU-9"));
     }
 
     @Test

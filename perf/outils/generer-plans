@@ -992,12 +992,58 @@ FICHIER_ST48 = ("identifiant,installation,type,motif,debut,fin,motif_levee\\r\\n
                 "PERF-INCONNU-3,PERF,CONTACT,SARM,2025-03-14 08:30,,\\r\\n")
 CORPS_ST48 = ('{"contenu": "' + FICHIER_ST48 + '", "typeIdentifiant": "${__P(typeDossier,DOSSIER)}", "systemeSource": "PERF"}')
 
-ST48 = plan("ST-48 — reprise des précautions du système maison (ADR 0050) : gabarit des précautions lu par le pilote (L1), petites "
-            "reprises au gabarit dont chaque ligne est rapprochée puis rejetée (traitement)", [
+# Lignes rapprochables : un patient créé pour le tir (NAM unique), une installation et des correspondances propres au tir, désignées
+# comme ST-04 ; elles parcourent tout le chemin du module precaution (patient du tenant, installation, traduction, doublon, écriture).
+PARTAGE_ST48 = ("props.put('namSt48', vars.get('nam')); props.put('installationSt48', 'PERF-' + props.get('tir') + '-ST48')")
+DEBUTS_ST48 = ("def debut = java.time.LocalDateTime.of(2024, 1, 1, 0, 0).plusMinutes(3L * (vars.get('compteurSt48') as long)); "
+               "def format = java.time.format.DateTimeFormatter.ofPattern('yyyy-MM-dd HH:mm'); "
+               "(0..2).each { vars.put('debutSt48_' + it, debut.plusMinutes(it).format(format)) }")
+LIGNE_ST48 = "${__P(namSt48)},${__P(installationSt48)},CONTACT,SARM,"
+FICHIER_ST48_NOUVELLES = ("identifiant,installation,type,motif,debut,fin,motif_levee\\r\\n"
+                          + "".join(LIGNE_ST48 + "${debutSt48_" + str(i) + "},,\\r\\n" for i in range(3)))
+FICHIER_ST48_RELANCE = ("identifiant,installation,type,motif,debut,fin,motif_levee\\r\\n"
+                        + "".join(LIGNE_ST48 + "2023-06-0" + str(i + 1) + " 08:00,,\\r\\n" for i in range(3)))
+
+
+def corps_st48(fichier):
+    return '{"contenu": "' + fichier + '", "typeIdentifiant": "NAM", "systemeSource": "PERF"}'
+
+
+def correspondance_st48(catalogue, code, valeur):
+    return requete("POST /api/v1/referentiels/catalogues/{id}/correspondances", CATALOGUES + "/${" + catalogue + "}/correspondances",
+                   "201", '{"systemeSource": "PERF", "codeSource": "' + code + '", "valeurId": "${' + valeur + '}", '
+                   '"effetDu": "2020-01-01"}')
+
+
+ST48 = plan("ST-48 — reprise des précautions du système maison (ADR 0050) : gabarit lu par le pilote (L1) ; reprises au gabarit "
+            "rejetées (lecture et rapprochement), rapprochables (chemin complet du module precaution) et relancées (doublons)", [
+    preparation("Patient, installation et correspondances du tir",
+                catalogue_du_tir("catalogueTypesSt48", "types-st48", "CONTACT", "typeSt48")
+                + correspondance_st48("catalogueTypesSt48", "CONTACT", "typeSt48")
+                + catalogue_du_tir("catalogueMotifsSt48", "motifs-st48", "SARM", "motifSt48")
+                + correspondance_st48("catalogueMotifsSt48", "SARM", "motifSt48")
+                + catalogue_du_tir("catalogueLeveesSt48", "levees-st48", "NEGATIVATION", "leveeSt48")
+                + requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                          '{"code": "PERF-${__P(tir)}-ST48", "nom": "Installation de mesure ST-48", "activeDu": "2020-01-01"}')
+                + requete("POST /api/v1/precaution/parametres", PRECAUTION + "/parametres", "204",
+                          '{"catalogueTypesId": "${catalogueTypesSt48}", "catalogueMotifsId": "${catalogueMotifsSt48}", '
+                          '"catalogueMotifsLeveeId": "${catalogueLeveesSt48}"}')
+                + compteur("compteurPatient")
+                + requete("POST /api/v1/patients", PATIENTS, "201",
+                          '{"nom": "PerfReprise", "prenom": "Iris", "dateNaissance": "1981-02-03", '
+                          '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}', script("NAM unique du tir", NAM_UNIQUE))
+                + echantillon_script("Partage du patient et de l'installation du tir", PARTAGE_ST48)),
     groupe("Pilote de la reprise (gabarit des précautions)", "${__P(fils,5)}", "${__P(duree,120)}",
            requete("GET /api/v1/integration/reprises/precautions/gabarit", REPRISES + "/precautions/gabarit", "200")),
-    groupe("Pilote qui relance une petite reprise de précautions", "${__P(pilotes,1)}", "${__P(duree,120)}",
+    groupe("Pilote qui relance une petite reprise rejetée (patients inconnus)", "${__P(pilotes,1)}", "${__P(duree,120)}",
            requete("POST /api/v1/integration/reprises/precautions", REPRISES + "/precautions", "201", CORPS_ST48)),
+    groupe("Pilote qui reprend des précautions nouvelles (chemin complet)", "${__P(pilotes,1)}", "${__P(duree,120)}",
+           compteur("compteurSt48")
+           + requete("POST /api/v1/integration/reprises/precautions", REPRISES + "/precautions", "201",
+                     corps_st48(FICHIER_ST48_NOUVELLES), script("Débuts propres à l'itération", DEBUTS_ST48))),
+    groupe("Pilote qui relance le même fichier (doublons)", "${__P(pilotes,1)}", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/reprises/precautions", REPRISES + "/precautions", "201",
+                   corps_st48(FICHIER_ST48_RELANCE))),
 ])
 
 if __name__ == "__main__":

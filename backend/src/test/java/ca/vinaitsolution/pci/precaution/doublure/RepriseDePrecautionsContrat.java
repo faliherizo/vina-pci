@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.precaution.doublure;
 
 import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.pci.commun.domaine.exception.ExceptionMetier;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.precaution.application.port.RepriseDePrecautions;
@@ -15,12 +16,14 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Contrat du port publié {@link RepriseDePrecautions} (ST-48, LSP), exécuté contre le cas d'utilisation sur doublures et contre
  * l'adaptateur transactionnel sur PostgreSQL réel. Chaque implémentation prépare un tenant où le système source {@value #SYSTEME}
  * fait correspondre {@value #TYPE}, {@value #MOTIF} et {@value #LEVEE} aux catalogues désignés, avec l'installation active
- * {@value #ACTIVE} et l'installation fermée {@value #FERMEE}.
+ * {@value #ACTIVE} et l'installation fermée {@value #FERMEE}. L'isolation se vérifie entre deux tenants complets : le patient de
+ * l'un n'est jamais repris dans l'autre (API1).
  */
 public interface RepriseDePrecautionsContrat {
 
@@ -121,17 +124,20 @@ public interface RepriseDePrecautionsContrat {
     }
 
     @Test
-    default void doitIgnorerLesDonneesDUnAutreTenant() {
+    default void doitRefuserDansUnTenantLePatientDUnAutreTenant() {
         // Arrange
-        Tenant tenant = preparer();
-        Tenant autre = new Tenant(new LocataireId(UUID.randomUUID()), tenant.patient());
+        Tenant tenantA = preparer();
+        Tenant tenantB = preparer();
+        PrecautionReprisVue patientDeA = precaution(tenantA, ACTIVE, Optional.empty());
 
         // Act
-        List<ErreurChamp> refus = erreurs(() -> reprise().reprendre(autre.locataire(), precaution(autre, ACTIVE, Optional.empty())));
+        Throwable refus = catchThrowable(() -> reprise().reprendre(tenantB.locataire(), patientDeA));
 
         // Assert
-        assertThat(refus).extracting(ErreurChamp::code).containsExactly("precaution.reprise.installation-inconnue",
-                "precaution.reprise.type-sans-correspondance", "precaution.reprise.motif-sans-correspondance");
-        assertThat(nombre(tenant)).isZero();
+        assertThat(refus).isInstanceOfSatisfying(ExceptionMetier.class,
+                metier -> assertThat(metier.code()).isEqualTo("precaution.patient-introuvable"));
+        assertThat(nombre(new Tenant(tenantB.locataire(), tenantA.patient()))).isZero();
+        assertThat(nombre(tenantB)).isZero();
+        assertThat(nombre(tenantA)).isZero();
     }
 }

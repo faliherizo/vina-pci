@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.precaution.application.vue.IssueReprisePrecautionVu
 import ca.vinaitsolution.pci.precaution.application.vue.PrecautionReprisVue;
 import ca.vinaitsolution.pci.precaution.application.vue.PrecautionVue;
 import ca.vinaitsolution.pci.precaution.domaine.entite.ParametresPrecaution;
+import ca.vinaitsolution.pci.precaution.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.precaution.doublure.PrecautionMemoire;
@@ -28,12 +29,14 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Reprise d'une précaution (ST-48) : traduction des codes par correspondance (R-5), dates futures (R-6), valeurs créées (CA-2). */
 class ReprendrePrecautionTest {
 
     private static final LocalDateTime DEBUT = LocalDateTime.parse("2025-03-14T08:30");
     private static final String SPI = "SPI";
+    private static final UUID PATIENT_FICTIF = UUID.fromString("00000000-0000-4000-8000-000000000001");
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final UUID patient = UUID.randomUUID();
@@ -44,7 +47,7 @@ class ReprendrePrecautionTest {
     private final PrecautionMemoire memoire = new PrecautionMemoire();
     private final VoisinsPrecautionFixes voisins = new VoisinsPrecautionFixes();
     private final ReprendrePrecautionGestionnaire gestionnaire = new ReprendrePrecautionGestionnaire(memoire, memoire,
-            new ReprendrePrecautionGestionnaire.Voisins(voisins, voisins), new ReprendrePrecautionGestionnaire.Outils(horloge(),
+            new ReprendrePrecautionGestionnaire.Voisins(voisins, voisins, voisins), new ReprendrePrecautionGestionnaire.Outils(horloge(),
             UUID::randomUUID));
 
     private static Horloge horloge() {
@@ -70,12 +73,14 @@ class ReprendrePrecautionTest {
         voisins.correspondance(motifs, SPI, "S", sarm);
         voisins.correspondance(levees, SPI, "N", negativation);
         voisins.installation(hull, "HULL", true);
+        voisins.patient(patient);
+        voisins.patient(PATIENT_FICTIF);
         memoire.enregistrer(new ParametresPrecaution(locataire, new ParametresPrecaution.Designation(Optional.of(new CatalogueRef(types)),
                 Optional.of(new CatalogueRef(motifs)), Optional.of(new CatalogueRef(levees)))));
     }
 
     private static PrecautionReprisVue reprise(String type, String motif, LocalDateTime debut, Optional<PrecautionReprisVue.Levee> levee) {
-        return new PrecautionReprisVue(UUID.fromString("00000000-0000-4000-8000-000000000001"),
+        return new PrecautionReprisVue(PATIENT_FICTIF,
                 new PrecautionReprisVue.Source(SPI, "HULL", type, motif), debut, levee);
     }
 
@@ -176,5 +181,21 @@ class ReprendrePrecautionTest {
 
         // Assert
         assertThat(issue).isEqualTo(IssueReprisePrecautionVue.REPRISE);
+    }
+
+    @Test
+    void doitRefuserUnPatientInconnuDuTenantAvantToutEcriture() {
+        // Arrange
+        PrecautionReprisVue etranger = new PrecautionReprisVue(UUID.randomUUID(), new PrecautionReprisVue.Source(SPI, "HULL", "C", "S"),
+                DEBUT, Optional.empty());
+
+        // Act
+        Throwable refus = catchThrowable(() -> gestionnaire.traiter(new ReprendrePrecautionCommande(locataire, etranger)));
+
+        // Assert
+        assertThat(refus).isInstanceOfSatisfying(PatientInconnu.class,
+                metier -> assertThat(metier.code()).isEqualTo("precaution.patient-introuvable"));
+        assertThat(memoire.precautions(locataire, List.of(new PatientRef(etranger.patient())), Optional.empty(), new Pagination(1, 10))
+                .total()).isZero();
     }
 }

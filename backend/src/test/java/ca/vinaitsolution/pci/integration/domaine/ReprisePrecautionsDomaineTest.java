@@ -88,7 +88,15 @@ class ReprisePrecautionsDomaineTest {
 
         // Assert
         assertThat(ancienne).isEqualTo(new LignePrecautionReprise.HorsProfondeur(2));
-        assertThat(ligne("D-1,HULL,CONTACT,SARM,2020-01-01 08:00,2024-12-05 00:00,FIN")).isInstanceOf(LignePrecautionReprise.Lue.class);
+    }
+
+    @Test
+    void doitLireUnePrecautionLeveeLeJourMemeDeLaProfondeur() {
+        // Act
+        LignePrecautionReprise limite = ligne("D-1,HULL,CONTACT,SARM,2020-01-01 08:00,2024-12-05 00:00,FIN");
+
+        // Assert
+        assertThat(limite).isInstanceOf(LignePrecautionReprise.Lue.class);
     }
 
     @Test
@@ -116,15 +124,32 @@ class ReprisePrecautionsDomaineTest {
     }
 
     @Test
-    void doitDecrireLeGabaritDesPrecautionsEtSesDonnees() {
+    void doitDecrireLEnteteDuGabaritDesPrecautions() {
         // Act
         String entete = GABARIT.entete();
 
         // Assert
         assertThat(entete).isEqualTo(ENTETE);
-        assertThat(GABARIT.donnees()).containsExactly(ChampPrecautionReprise.values());
-        assertThat(ChampPrecautionReprise.MOTIF_LEVEE.estRequis()).isFalse();
-        assertThat(ChampPrecautionReprise.INSTALLATION.longueurMaximale()).isEqualTo(30);
+    }
+
+    @Test
+    void doitDecrireToutesLesDonneesDesPrecautionsDansLOrdreDuGabarit() {
+        // Act
+        List<ChampPrecautionReprise> donnees = GABARIT.donnees();
+
+        // Assert
+        assertThat(donnees).containsExactly(ChampPrecautionReprise.values());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"IDENTIFIANT, true, 64", "INSTALLATION, true, 30", "TYPE, true, 100", "MOTIF, true, 100", "DEBUT, true, 30",
+        "FIN, false, 30", "MOTIF_LEVEE, false, 100"})
+    void doitBornerChaqueDonneeDesPrecautions(ChampPrecautionReprise champ, boolean estRequis, int longueurMaximale) {
+        // Act
+        List<Object> bornes = List.of(champ.estRequis(), champ.longueurMaximale());
+
+        // Assert
+        assertThat(bornes).containsExactly(estRequis, longueurMaximale);
     }
 
     @Test

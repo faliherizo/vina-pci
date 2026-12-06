@@ -32,7 +32,7 @@ colonnes, afin que l'alerte à l'admission (ST-28) connaisse les porteurs dès l
 | CA-5 | Le **rapport** donne les volumes (lues, reprises, hors profondeur, doublons, rejetées, taux) et chaque **ligne rejetée** par son numéro et un code stable, **jamais** la valeur d'un identifiant ; il est conservé et relu, paginé. | `RepriseControllerTest#doitRapporterLesLignesRejeteesSansValeurDuFichier`, `RepriseContrat` × 2 |
 | CA-6 | Relancer le même fichier ne crée **aucun doublon** : chaque portage déjà repris (même patient, même agent, même début) compte comme doublon. | `RepriseControllerTest#doitCompterLesDoublonsALaRelance`, `ReprendrePortageTest` |
 | CA-7 | Un portage levé depuis plus de 2 ans est **hors profondeur** : compté, non repris. | `LecturePortagesReprisTest`, `ReprendrePortagesTest` |
-| CA-8 | Isolation : un autre tenant ne voit ni les rapports ni leurs lignes (404 sur un rapport d'un autre tenant) ; sans `integration.migrer`, 403. | `RepriseControllerTest#doitIsolerLesReprisesEtExigerLaPermissionDeMigrer` |
+| CA-8 | Isolation : un autre tenant ne voit ni les rapports ni leurs lignes (404 sur un rapport d'un autre tenant) ; le port publié `RepriseDePortages` exige que le patient appartienne au tenant de la reprise (`alerte.patient.introuvable`, correctif du 5 décembre 2026 à la revue de ST-48) : le patient d'un tenant A n'est jamais repris dans un tenant B ; sans `integration.migrer`, 403. | `RepriseControllerTest#doitIsolerLesReprisesEtExigerLaPermissionDeMigrer`, `RepriseDePortagesContrat#doitRefuserDansUnTenantLePatientDUnAutreTenant` (doublure et PostgreSQL), `ReprendrePortageTest#doitRefuserUnPatientInconnuDuTenantAvantToutEcriture` |
 | CA-9 | Page `/administration/reprise` (UI-91) : gabarit, chargement en modale `<dialog>`, rapport et historique paginés ; axe-core à 0 dans chaque état, 4 largeurs, cibles ≥ 44 px. | `PageReprise.test.tsx`, E2E `st47-reprise` et `ecrans` (écrits, non exécutés) |
 
 ## Règles vérifiables
@@ -44,7 +44,7 @@ colonnes, afin que l'alerte à l'admission (ST-28) connaisse les porteurs dès l
 | R-4 | Agent et motif de fin résolus par `ValeursCatalogue.resoudre` dans les catalogues désignés : sinon `alerte.reprise.agent-sans-correspondance` / `alerte.reprise.motif-sans-correspondance` ; début futur : `alerte.portage.debut-futur`. | `ReprendrePortageTest` |
 | R-5 | Doublon = un portage du patient, du même agent et du même début existe déjà (manuel ou repris) : rien n'est créé. | `ReprendrePortageTest`, `RepriseControllerTest` |
 | R-6 | Seul un portage **actif** (non levé) est signalé (`PortageSignale` DEBUT) : un portage historique levé n'est pas transmis à l'ADT. | `ReprendrePortageTest` |
-| R-7 | Chaque portage est créé dans sa propre transaction (port `RepriseDePortages`) : une interruption laisse les lignes déjà reprises, et la relance les compte comme doublons. | `RepriseDePortagesAdaptateur` (`@Transactional`), `RepriseControllerTest` |
+| R-7 | Chaque portage est créé dans sa propre transaction (port `RepriseDePortages`) : une interruption laisse les lignes déjà reprises, et la relance les compte comme doublons. | `RepriseDePortagesAdaptateur` (`@Transactional`), `RepriseDePortagesContrat#doitCompterCommeDoublonLeMemePortageRepris`, `RepriseControllerTest` |
 | R-8 | Le contenu du fichier n'est ni conservé ni journalisé ; `toString()` de la commande masqué. | `ReprendrePortagesTest#doitMasquerLeContenuDeLaCommande`, `RepriseDemandeTest` |
 
 ## Conception
@@ -60,7 +60,7 @@ colonnes, afin que l'alerte à l'admission (ST-28) connaisse les porteurs dès l
 
 - **alerte** : port publié `RepriseDePortages` (application.port), vues `PortageReprisVue` et `IssueReprisePortageVue` ; cas d'utilisation
   `ReprendrePortageGestionnaire` ; adaptateur `RepriseDePortagesAdaptateur` (infrastructure/publication, transactionnel).
-- **Client** : page `PageReprise`, modale `ModaleReprisePortages`, composants `DescriptionFichierReprise`, `RapportReprise`,
+- **Client** : page `PageReprise`, modale `ModaleReprise` (nommée `ModaleReprisePortages` jusqu'à ST-48), composants `DescriptionFichierReprise`, `RapportReprise`,
   `TableauReprises` ; règle `descriptionReprise` ; passerelle `IntegrationGatewayHttp` et doublure `IntegrationMemoire`.
 
 ## Séquences
@@ -102,7 +102,7 @@ Détail : [`docs/api/openapi.json`](../../../api/openapi.json) ; SLO : [`sli-slo
 ## Grille OWASP
 | Risque | Statut | Contrôle | Test |
 |---|---|---|---|
-| API1 Autorisation au niveau objet | Applicable | Rapports et lignes lus sous la RLS du tenant ; rapport d'un autre tenant → 404 ; patient rapproché dans le tenant seulement | `RepriseControllerTest#doitIsolerLesReprisesEtExigerLaPermissionDeMigrer`, `RepriseContrat` (PostgreSQL) |
+| API1 Autorisation au niveau objet | Applicable | Rapports et lignes lus sous la RLS du tenant ; rapport d'un autre tenant → 404 ; patient rapproché dans le tenant ; le port publié `RepriseDePortages` ne fait pas confiance à l'UUID reçu et exige le patient dans le tenant avant toute écriture | `RepriseControllerTest#doitIsolerLesReprisesEtExigerLaPermissionDeMigrer`, `RepriseContrat` (PostgreSQL), `RepriseDePortagesContrat#doitRefuserDansUnTenantLePatientDUnAutreTenant` (doublure et PostgreSQL) |
 | API2 Authentification | Applicable | Jeton de session ; tenant inscrit et actif (socle) | socle (`ConfigurationJeton*Test`) |
 | API3 Propriétés | Applicable | DTO explicites ; rapport sans aucune valeur du fichier (numéro de ligne et code seulement) | `RepriseControllerTest#doitRapporterLesLignesRejeteesSansValeurDuFichier` |
 | API4 Ressources | Applicable | 5 000 lignes et 2 000 000 de caractères au plus par fichier, longueur bornée par champ ; listes paginées (taille bornée par `Pagination`) | `ReprisePortagesDomaineTest`, `RepriseControllerTest` |
