@@ -103,6 +103,7 @@ GRANT SELECT, INSERT ON eclosion.rattachement TO ${role_application};
 --changeset pci:eclosion:003-eclosion-reprise
 -- ST-50 (ADR 0050, complément ST-50) : une éclosion peut être reprise d'un système source (système maison). Elle porte ce système
 -- (repris_de), son ouverture et sa clôture éventuelle signées du pilote, aucun rattachement. Nulle pour une éclosion ouverte dans
--- la plateforme. SQL portable (ADR 0039).
+-- la plateforme. Type portable (VARCHAR) ; la syntaxe ADD COLUMN est celle de PostgreSQL (SQL Server et Oracle écrivent ADD) : le
+-- changelog d'un autre moteur, généré depuis le modèle après adjudication, la reprend dans son dialecte (ADR 0039).
 ALTER TABLE eclosion.eclosion ADD COLUMN repris_de VARCHAR(30);
 --rollback ALTER TABLE eclosion.eclosion DROP COLUMN repris_de;

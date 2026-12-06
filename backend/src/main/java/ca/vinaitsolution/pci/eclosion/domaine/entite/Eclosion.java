@@ -34,6 +34,8 @@ public final class Eclosion {
     public static final int MAXIMUM_CAS = 1000;
 
     static final String FIN_ANTERIEURE_DEBUT = "eclosion.cloture.fin-anterieure-debut";
+    /** Erreur de programmation, jamais affichée : l'origine de l'ouverture ne correspond pas à la fabrique appelée (ST-50). */
+    public static final String ORIGINE_INCOHERENTE = "eclosion.origine-incoherente";
 
     private final Identite identite;
     private final Ouverture ouverture;
@@ -102,7 +104,11 @@ public final class Eclosion {
         this.versionLue = suivi.version();
     }
 
+    /** Ouvre une éclosion dans la plateforme ; une ouverture qui porte un système source relève de {@link #reprendre}. */
     public static Eclosion ouvrir(Identite identite, Ouverture ouverture, Perimetre perimetre) {
+        if (ouverture.reprisDe().isPresent()) {
+            throw new IllegalArgumentException(ORIGINE_INCOHERENTE);
+        }
         return new Eclosion(identite, ouverture, perimetre, Suivi.INITIAL);
     }
 
@@ -112,7 +118,7 @@ public final class Eclosion {
      */
     public static Eclosion reprendre(Identite identite, Ouverture ouverture, Perimetre perimetre, Optional<Cloture> cloture) {
         if (ouverture.reprisDe().isEmpty()) {
-            throw new IllegalArgumentException("une éclosion reprise porte son système source");
+            throw new IllegalArgumentException(ORIGINE_INCOHERENTE);
         }
         if (cloture.filter(fin -> fin.fin().isBefore(ouverture.debut())).isPresent()) {
             throw ValidationEchouee.surLeChamp("fin", FIN_ANTERIEURE_DEBUT);
@@ -155,11 +161,6 @@ public final class Eclosion {
 
     public boolean estOuverte() {
         return cloture.isEmpty();
-    }
-
-    /** Reprise d'un système source (ST-50) plutôt qu'ouverte dans la plateforme. */
-    public boolean estReprise() {
-        return ouverture.reprisDe().isPresent();
     }
 
     /** Cas rattachés, dans l'ordre des rattachements. */

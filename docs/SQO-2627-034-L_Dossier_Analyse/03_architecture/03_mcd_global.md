@@ -349,6 +349,7 @@ erDiagram
     uuid statut_id FK "workflow configure"
     date debut
     date fin
+    string repris_de "systeme source d'une eclosion reprise (ST-50), nul sinon"
   }
   CAS_ECLOSION {
     uuid eclosion_id FK

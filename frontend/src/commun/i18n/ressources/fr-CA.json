@@ -545,7 +545,7 @@
       "integration.reprise.colonne-requise": "Désignez la colonne de chaque donnée obligatoire (identifiant ou numéro, codes, début).",
       "integration.reprise.valeur-manquante": "Ligne sans une donnée obligatoire (identifiant, numéro, code ou date de début).",
       "integration.reprise.levee-incomplete": "Motif de levée sans date de levée, ou date sans motif.",
-      "integration.reprise.fin-anterieure": "La date de levée précède la date de début.",
+      "integration.reprise.fin-anterieure": "La date de fin ou de clôture précède la date de début.",
       "integration.reprise.valeur-trop-longue": "Une valeur dépasse la longueur admise (identifiant 64, numéro 30, installation 30, liste d'installations 300, code 100, liste de mesures 1 000, date 30 caractères).",
       "integration.reprise.patient-introuvable": "Aucun patient ne porte cet identifiant.",
       "integration.reprise.patient-ambigu": "Plusieurs patients portent cet identifiant.",

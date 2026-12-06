@@ -104,13 +104,54 @@ public interface EclosionRepositoryContrat {
         Eclosion.Ouverture ouverture = eclosion.ouverture();
 
         // Act
-        List<Boolean> existe = List.of(eclosions().existe(eclosion.locataire(), ouverture.numero(), ouverture.debut()),
-                eclosions().existe(eclosion.locataire(), ouverture.numero(), ouverture.debut().plusDays(1)),
-                eclosions().existe(eclosion.locataire(), new NumeroEclosion("AUTRE-1"), ouverture.debut()),
-                eclosions().existe(new LocataireId(UUID.randomUUID()), ouverture.numero(), ouverture.debut()));
+        boolean existe = eclosions().existe(eclosion.locataire(), ouverture.numero(), ouverture.debut());
 
         // Assert
-        assertThat(existe).containsExactly(true, false, false, false);
+        assertThat(existe).isTrue();
+    }
+
+    /** ST-50, R-7 : le même numéro avec un autre début n'est pas un doublon (la ligne sera rejetée, numéro déjà pris). */
+    @Test
+    default void doitNePasReconnaitreLeMemeNumeroAUnAutreDebut() {
+        // Arrange
+        Eclosion eclosion = EclosionFabrique.eclosion(new LocataireId(UUID.randomUUID()));
+        eclosions().ajouter(eclosion);
+        LocalDate autreDebut = eclosion.ouverture().debut().plusDays(1);
+
+        // Act
+        boolean existe = eclosions().existe(eclosion.locataire(), eclosion.ouverture().numero(), autreDebut);
+
+        // Assert
+        assertThat(existe).isFalse();
+    }
+
+    @Test
+    default void doitNePasReconnaitreUnAutreNumeroAuMemeDebut() {
+        // Arrange
+        Eclosion eclosion = EclosionFabrique.eclosion(new LocataireId(UUID.randomUUID()));
+        eclosions().ajouter(eclosion);
+        NumeroEclosion autreNumero = new NumeroEclosion("AUTRE-1");
+
+        // Act
+        boolean existe = eclosions().existe(eclosion.locataire(), autreNumero, eclosion.ouverture().debut());
+
+        // Assert
+        assertThat(existe).isFalse();
+    }
+
+    /** Isolation : la même éclosion d'un autre tenant n'est jamais un doublon. */
+    @Test
+    default void doitNePasReconnaitreLEclosionDUnAutreTenant() {
+        // Arrange
+        Eclosion eclosion = EclosionFabrique.eclosion(new LocataireId(UUID.randomUUID()));
+        eclosions().ajouter(eclosion);
+        LocataireId autreTenant = new LocataireId(UUID.randomUUID());
+
+        // Act
+        boolean existe = eclosions().existe(autreTenant, eclosion.ouverture().numero(), eclosion.ouverture().debut());
+
+        // Assert
+        assertThat(existe).isFalse();
     }
 
     @Test

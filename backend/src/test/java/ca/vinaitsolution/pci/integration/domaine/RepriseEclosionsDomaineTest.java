@@ -40,11 +40,14 @@ class RepriseEclosionsDomaineTest {
 
     @Test
     void doitPublierUnGabaritFictifQueLaLectureAccepte() {
+        // Arrange
+        String gabarit = GabaritReprise.eclosions();
+
         // Act
-        List<LigneEclosionReprise> lignes = LectureEclosionsReprises.lire(GabaritReprise.eclosions(), GABARIT, AUJOURDHUI);
+        List<LigneEclosionReprise> lignes = LectureEclosionsReprises.lire(gabarit, GABARIT, AUJOURDHUI);
 
         // Assert
-        assertThat(GabaritReprise.eclosions()).startsWith(ENTETE + "\r\n").contains("FICTIF-ECL-01").contains("FICTIF-ECL-02");
+        assertThat(gabarit).startsWith(ENTETE + "\r\n").contains("FICTIF-ECL-01").contains("FICTIF-ECL-02");
         assertThat(lignes).hasSize(2).allMatch(LigneEclosionReprise.Lue.class::isInstance);
     }
 

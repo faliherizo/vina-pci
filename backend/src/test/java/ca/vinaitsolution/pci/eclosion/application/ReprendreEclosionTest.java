@@ -114,12 +114,12 @@ class ReprendreEclosionTest {
         // Arrange
         EclosionReprisVue vue = vue(source(List.of("HULL", "GATINEAU"), Optional.of("NORO"), List.of("ISOL", "COH")), DEBUT,
                 Optional.of(LocalDate.parse("2026-10-20")));
+        Signature pilote = new Signature(new Acteur("pilote-1"), MAINTENANT);
 
         // Act
         IssueRepriseEclosionVue issue = reprendre(vue);
 
         // Assert
-        Signature pilote = new Signature(new Acteur("pilote-1"), MAINTENANT);
         assertThat(issue).isEqualTo(IssueRepriseEclosionVue.REPRISE);
         assertThat(memoire.eclosions()).singleElement().satisfies(eclosion -> {
             assertThat(eclosion.ouverture()).isEqualTo(new Eclosion.Ouverture(eclosion.ouverture().numero(), new ValeurRef(courteDuree),
@@ -211,6 +211,22 @@ class ReprendreEclosionTest {
 
         // Assert
         assertThat(refus).containsExactly(new ErreurChamp("categorieId", "eclosion.reprise.categorie-sans-correspondance"));
+    }
+
+    /** R-7 : le doublon se reconnaît avant toute traduction ; la relance reste sans risque même si une correspondance a disparu. */
+    @Test
+    void doitReconnaitreLeDoublonMemeSansCorrespondanceALaRelance() {
+        // Arrange
+        EclosionReprisVue vue = vue(source(List.of("HULL"), Optional.empty(), List.of()), DEBUT, Optional.empty());
+        reprendre(vue);
+        memoire.enregistrer(ParametresEclosion.initiaux(locataire));
+
+        // Act
+        IssueRepriseEclosionVue issue = reprendre(vue);
+
+        // Assert
+        assertThat(issue).isEqualTo(IssueRepriseEclosionVue.DOUBLON);
+        assertThat(memoire.eclosions()).hasSize(1);
     }
 
     @Test

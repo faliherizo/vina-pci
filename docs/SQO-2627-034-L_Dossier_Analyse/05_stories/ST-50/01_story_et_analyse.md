@@ -2,7 +2,7 @@
 
 | Épopée | Modules | Exigences |
 |---|---|---|
-| Interopérabilité, migration | `integration` (reprise, cadre commun de ST-47 à ST-49), `eclosion` (port publié de reprise des éclosions), `organisation` et `referentiel` (ports existants) | Réponse C-28 (addenda 02), B.7.18, B.7.11 ; Q-85, Q-104, Q-105, Q-108, Q-109 ; EF-005, EF-021 (éclosions), ST-06 ; [ADR 0050](../../../adr/0050-reprise-du-systeme-maison-par-gabarit.md) (complément ST-50), [ADR 0053](../../../adr/0053-origine-reprise-du-cas-de-surveillance.md) (principe de l'origine « reprise ») |
+| Interopérabilité, migration | `integration` (reprise, cadre commun de ST-47 à ST-49), `eclosion` (port publié de reprise des éclosions), `organisation` et `referentiel` (ports existants) | Réponse C-28 (addenda 02), B.7.18, B.7.11 ; Q-85, Q-104, Q-105, Q-108, Q-109, Q-110 ; EF-005, EF-021 (éclosions), ST-06 ; [ADR 0050](../../../adr/0050-reprise-du-systeme-maison-par-gabarit.md) (complément ST-50), [ADR 0053](../../../adr/0053-origine-reprise-du-cas-de-surveillance.md) (principe de l'origine « reprise ») |
 
 ## Récit
 En tant que pilote du système de prévention des infections, je veux charger dans la plateforme les éclosions consignées dans le
@@ -30,7 +30,14 @@ sans saisie manuelle et sans qu'aucune alerte, notification ni transmission n'en
     le port n'a aucun publicateur), aucun autre module ne l'écoute ; aucune alerte, aucune notification, aucune transmission. Le
     test d'intégration de l'adaptateur le prouve sur PostgreSQL (CA-8) ;
   - une éclosion reprise **ouverte** se gère ensuite comme toute éclosion (ajustement, rattachement de cas, clôture), dans la portée
-    de l'utilisateur : ce sont des actes nouveaux, signés de leur auteur.
+    de l'utilisateur : ce sont des actes nouveaux, signés de leur auteur ;
+  - une éclosion reprise ouverte **compte dans l'indicateur `ECLOSIONS_OUVERTES`** du tableau de bord (lu à la demande sur le
+    registre) : c'est voulu, l'éclosion est bien en cours dans le système maison au moment de la bascule ;
+  - **relance après une clôture dans le système maison** : si une éclosion reprise ouverte est ensuite clôturée dans le système
+    maison puis le fichier relancé, la ligne (même numéro, même début) est comptée en **doublon** et la clôture **n'est pas
+    appliquée** : la reprise ne met jamais à jour une éclosion existante (une mise à jour écraserait des actes faits dans la
+    plateforme depuis la reprise). La clôture se fait alors dans la plateforme ; la question **Q-110** demande au client si la
+    bascule gèle le système maison (aucune clôture après l'extraction).
 - **Signaux de regroupement (ST-06)** : ils sont calculés à la lecture sur les cas non rattachés. La reprise d'une éclosion ne crée
   aucun signal et n'en retire aucun ; elle n'émet donc aucune alerte.
 - **Liaison des cas à l'éclosion — non reprise en phase 1** (question **Q-108**) :
@@ -81,7 +88,7 @@ sans saisie manuelle et sans qu'aucune alerte, notification ni transmission n'en
 | CA-7 | Une éclosion **clôturée** depuis plus de 2 ans est **hors profondeur** : comptée, non reprise ; une éclosion ouverte est toujours reprise. | `RepriseEclosionsDomaineTest#doitCompterHorsProfondeurUneEclosionClotureeAvantDeuxAns`, `#doitLireUneEclosionOuverteQuelQueSoitSonDebut`, `ReprendreFichierEclosionsTest#doitCompterChaqueIssueDuFichier` |
 | CA-8 | **Aucun effet** : la reprise d'une éclosion ne publie aucun événement ; aucune alerte, notification ni transmission n'en découle ; elle ne rattache aucun cas. | `RepriseDEclosionsAdaptateurTest#doitNePublierAucunEvenementNiRattacherDeCas` |
 | CA-9 | Isolation : installations, correspondances, numéro et doublon se cherchent dans le tenant de la reprise ; une installation d'un tenant A n'est jamais reconnue dans un tenant B, qui ne reçoit aucune éclosion ; sans `integration.migrer`, 403. | `RepriseDEclosionsContrat#doitRefuserDansUnTenantLInstallationDUnAutreTenant` (doublure et PostgreSQL), `RepriseEclosionsControllerTest#doitExigerLaPermissionDeMigrer` |
-| CA-10 | Page `/administration/reprise` (UI-91) : quatrième nature (éclosions) pour le gabarit et le chargement en modale `<dialog>`, **sans type d'identifiant** ; axe-core à 0 dans chaque état, 4 largeurs, cibles ≥ 44 px. | `PageReprise.test.tsx`, E2E `st50-reprise-eclosions` et `ecrans` |
+| CA-10 | Page `/administration/reprise` (UI-91) : quatrième nature (éclosions) pour le gabarit et le chargement en modale `<dialog>`, **sans type d'identifiant** ; axe-core à 0 dans chaque état, 4 largeurs, cibles ≥ 44 px. | `PageReprise.test.tsx`, E2E `st50-reprise-eclosions` aux 4 largeurs (modale sans type d'identifiant et fiche avec « Origine », axe-core à chaque étape) et `ecrans` |
 
 ## Règles vérifiables
 | ID | Règle | Vérification |
@@ -92,7 +99,7 @@ sans saisie manuelle et sans qu'aucune alerte, notification ni transmission n'en
 | R-4 | Chaque installation est trouvée par son code dans le tenant (`eclosion.reprise.installation-inconnue`) ; elle doit avoir été **ouverte pendant l'éclosion** — un jour au moins entre le début et la clôture (ou aujourd'hui) — (`eclosion.reprise.installation-fermee`) ; une installation fermée depuis est admise. | `ReprendreEclosionTest`, `RepriseDEclosionsContrat#doitReprendreUneEclosionDansUneInstallationFermeeDepuis` |
 | R-5 | Catégorie, agent et mesures résolus par `ValeursCatalogue.resoudre` dans les catalogues désignés : sinon `eclosion.reprise.categorie-sans-correspondance`, `eclosion.reprise.agent-sans-correspondance`, `eclosion.reprise.mesure-sans-correspondance` ; un catalogue non désigné ne résout rien. La valeur n'a pas à être en vigueur aujourd'hui. | `ReprendreEclosionTest` |
 | R-6 | Système source vide ou de plus de 30 caractères : `eclosion.reprise.systeme-source-invalide`, contrôlé par `eclosion` lui-même ; numéro invalide : `eclosion.numero-invalide` ; début futur : `eclosion.reprise.debut-futur` ; clôture future : `eclosion.reprise.fin-future` ; clôture avant le début : `eclosion.cloture.fin-anterieure-debut` (invariant de `Eclosion.reprendre`). Les erreurs de validation sont rendues ensemble ; le rapport garde le premier code. | `ReprendreEclosionTest`, `EclosionDomaineTest` |
-| R-7 | Ordre des contrôles du port : validation (provenance, numéro, installations, correspondances, dates), puis doublon, puis numéro libre. Doublon = une éclosion du tenant porte déjà ce numéro **et** ce début (reprise ou saisie) : rien n'est créé. Un numéro pris par une éclosion d'un autre début : `eclosion.numero.deja-utilise`. Deux reprises concurrentes du même fichier ne peuvent pas créer deux fois la même éclosion : la contrainte d'unicité `eclosion_numero_uk` (locataire, numéro) refuse la seconde, rejetée en `eclosion.numero.deja-utilise`, comptée en doublon à la relance. | `RepriseDEclosionsContrat#doitCompterCommeDoublonLaMemeEclosionReprise`, `#doitRefuserUnNumeroDejaPrisParUneAutreEclosion`, `EclosionRepositoryContrat#doitReconnaitreUneEclosionDuMemeNumeroEtDuMemeDebut` |
+| R-7 | Ordre des contrôles du port : doublon d'abord (sa clé, numéro et début, se lit sans traduction : une relance reste sans risque même après le retrait d'une correspondance ou la fermeture d'une installation ; ST-49 cherche le doublon après la traduction parce que sa clé contient le programme traduit), puis validation (provenance, numéro, installations, correspondances, dates), puis numéro libre. Doublon = une éclosion du tenant porte déjà ce numéro **et** ce début (reprise ou saisie) : rien n'est créé. Un numéro pris par une éclosion d'un autre début : `eclosion.numero.deja-utilise`. Deux reprises concurrentes du même fichier ne peuvent pas créer deux fois la même éclosion : la contrainte d'unicité `eclosion_numero_uk` (locataire, numéro) refuse la seconde, rejetée en `eclosion.numero.deja-utilise`, comptée en doublon à la relance. | `RepriseDEclosionsContrat#doitCompterCommeDoublonLaMemeEclosionReprise`, `#doitRefuserUnNumeroDejaPrisParUneAutreEclosion`, `EclosionRepositoryContrat#doitReconnaitreUneEclosionDuMemeNumeroEtDuMemeDebut` et ses trois cas négatifs × 2, `ReprendreEclosionTest#doitReconnaitreLeDoublonMemeSansCorrespondanceALaRelance` |
 | R-8 | Chaque éclosion est créée dans sa propre transaction (`REQUIRES_NEW`, port `RepriseDEclosions`) : une interruption laisse les éclosions déjà reprises ; la relance les compte comme doublons. | `RepriseDEclosionsAdaptateurTest#doitConserverLEclosionRepriseQuandLaTransactionEnglobanteEchoue` (PostgreSQL) |
 | R-9 | Le contenu du fichier n'est ni conservé ni journalisé ; `toString()` de la commande masqué. Le fichier des éclosions ne porte aucun renseignement personnel (ni patient ni identifiant). | `ReprendreFichierEclosionsTest#doitMasquerLeContenuDeLaCommande` |
 | R-10 | Une éclosion reprise porte l'origine (système source), l'ouverture signée du pilote au moment de la reprise, la clôture éventuelle signée de même, la version 0 et aucun rattachement ; ouverte, elle se gère ensuite comme toute éclosion. | `EclosionDomaineTest#doitReprendreUneEclosionClotureeDansSonEtatHistorique`, `#doitGererUneEclosionRepriseOuverteCommeUneAutre`, `EclosionRepositoryContrat#doitRelireUneEclosionRepriseAvecSonOrigine` × 2 |
@@ -108,9 +115,10 @@ sans saisie manuelle et sans qu'aucune alerte, notification ni transmission n'en
 - **eclosion** :
   - domaine : `SystemeSource` (1 à 30 caractères), `Eclosion.Ouverture#reprisDe` (constructeur à cinq arguments conservé : une
     ouverture saisie n'a pas d'origine reprise), fabrique `Eclosion.reprendre` (état historique : clôture éventuelle, version 0),
-    `Eclosion#estReprise` ; `EclosionRepository#existe(locataire, numero, debut)` (doublon) ;
+    `Eclosion.ouvrir` refuse une ouverture qui porte un système source (`eclosion.origine-incoherente`, erreur de programmation) ;
+    `EclosionRepository#existe(locataire, numero, debut)` (doublon) ;
   - application : port publié `RepriseDEclosions`, vues `EclosionReprisVue` et `IssueRepriseEclosionVue`, cas d'utilisation
-    `ReprendreEclosionGestionnaire` (traduction, validation, doublon, numéro libre) ; `EclosionDetailVue#reprisDe` ;
+    `ReprendreEclosionGestionnaire` (doublon, puis traduction, validation, numéro libre) ; `EclosionDetailVue#reprisDe` ;
   - infrastructure : `RepriseDEclosionsAdaptateur` (`infrastructure/publication/adaptateur`, `REQUIRES_NEW`), colonne `repris_de`
     de `EclosionJpa`, changeset `eclosion:003-eclosion-reprise` ;
   - API : `EclosionDetailReponse#reprisDe` (ajout d'un champ facultatif ; opérations inchangées).
@@ -124,8 +132,8 @@ sans saisie manuelle et sans qu'aucune alerte, notification ni transmission n'en
    éclosions », saisit le système source, joint le fichier.
 2. `POST /reprises/eclosions` → `ReprendreFichierEclosionsGestionnaire` : système source vérifié (cadre commun), description résolue
    (gabarit des éclosions), `LectureEclosionsReprises.lire` (lignes, profondeur au jour de l'horloge).
-3. Pour chaque ligne lue : `RepriseDEclosions.reprendre` (eclosion) : installations par leur code, catégorie, agent et mesures
-   traduits par correspondance, dates contrôlées, doublon recherché, numéro libre exigé ; `Eclosion.reprendre` enregistrée. Aucun
+3. Pour chaque ligne lue : `RepriseDEclosions.reprendre` (eclosion) : doublon recherché d'abord (numéro et début lus tels quels),
+   puis installations par leur code, catégorie, agent et mesures traduits par correspondance, dates contrôlées, numéro libre exigé ; `Eclosion.reprendre` enregistrée. Aucun
    événement, aucun rattachement.
 4. Le rapport (nature `ECLOSION`) est enregistré et rendu (201).
 
@@ -192,6 +200,10 @@ Livrée sur la branche `feature/st50-reprise-eclosions` (5 décembre 2026), en a
   (`Eclosion` 14/14, `SystemeSource` 6/6, `LectureEclosionsReprises` 16/16, `DescriptionReprise` 18/18).
 - **Client** : 114 tests Vitest verts (`src/integration`, `src/eclosion`, parité i18n de `src/commun/i18n`) ; 100 % des lignes des fichiers touchés (branches de
   `ModaleReprise` à 95 %) ; ESLint et `tsc` à 0.
-- **E2E (pile isolée, base jetable)** : ST-50 3/3, ST-47 à ST-49 7/7 en non-régression à 1280 px ; écran « Reprise du système
-  maison » de `ecrans.spec.ts` 12/12 aux quatre largeurs.
+- **E2E (pile isolée, base jetable)** : ST-50 12/12 aux quatre largeurs (390, 768, 1280, 1680 ; modale sans type d'identifiant et
+  fiche avec « Origine » conformes à axe-core à chaque largeur) ; ST-47 à ST-49 7/7 en non-régression à 1280 px ; écran « Reprise
+  du système maison » de `ecrans.spec.ts` 12/12 aux quatre largeurs.
+- **Corrections de la revue d'architecture** : 239 tests serveur ciblés verts (16 classes, PostgreSQL compris), Checkstyle à 0,
+  `Eclosion`, `ReprendreEclosionGestionnaire`, `SystemeSource` et `LectureEclosionsReprises` à 100 % des lignes et des branches ;
+  client 114 tests verts, ESLint et `tsc` à 0 (client et E2E).
 - **Non exécutés** (cadence des tests lourds) : suite serveur complète, suite E2E complète, PIT, Stryker, tir JMeter `st50`.

@@ -282,7 +282,6 @@ class EclosionDomaineTest {
         Eclosion reprise = EclosionFabrique.reprise(LOCATAIRE, Optional.of(LocalDate.parse("2026-03-10")));
 
         // Assert
-        assertThat(reprise.estReprise()).isTrue();
         assertThat(reprise.estOuverte()).isFalse();
         assertThat(reprise.ouverture().reprisDe()).contains(EclosionFabrique.SPI);
         assertThat(reprise.suivi()).isEqualTo(new Eclosion.Suivi(List.of(),
@@ -305,12 +304,24 @@ class EclosionDomaineTest {
     }
 
     @Test
-    void doitDistinguerUneEclosionOuverteDansLaPlateformeDUneReprise() {
+    void doitOuvrirUneEclosionDansLaPlateformeSansSystemeSource() {
         // Act
-        boolean estReprise = EclosionFabrique.eclosion(LOCATAIRE).estReprise();
+        Eclosion ouverte = EclosionFabrique.eclosion(LOCATAIRE);
 
         // Assert
-        assertThat(estReprise).isFalse();
+        assertThat(ouverte.ouverture().reprisDe()).isEmpty();
+    }
+
+    /** ST-50 : une ouverture qui porte un système source ne s'ouvre pas dans la plateforme ; elle se reprend. */
+    @Test
+    void doitRefuserDOuvrirUneEclosionQuiPorteUnSystemeSource() {
+        // Arrange
+        Eclosion reprise = EclosionFabrique.reprise(LOCATAIRE, Optional.empty());
+        Eclosion.Identite identite = new Eclosion.Identite(reprise.id(), LOCATAIRE);
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> Eclosion.ouvrir(identite, reprise.ouverture(), reprise.perimetre()))
+                .withMessage(Eclosion.ORIGINE_INCOHERENTE);
     }
 
     @Test
@@ -330,7 +341,7 @@ class EclosionDomaineTest {
 
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> Eclosion.reprendre(identite, saisie.ouverture(), saisie.perimetre(),
-                Optional.empty()));
+                Optional.empty())).withMessage(Eclosion.ORIGINE_INCOHERENTE);
     }
 
     @ParameterizedTest

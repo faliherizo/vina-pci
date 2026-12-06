@@ -123,7 +123,7 @@ existant, il en ajoute un champ facultatif.
   clôture futurs et une clôture antérieure au début.
 - **Profondeur** jugée sur la **clôture** : une éclosion clôturée depuis plus de deux ans n'est pas reprise ; une éclosion ouverte
   l'est toujours.
-- **Doublon** : même numéro, même début. Un numéro déjà pris par une autre éclosion rejette la ligne (`eclosion.numero.deja-utilise`) ;
+- **Doublon** : même numéro, même début, cherché avant toute traduction (la clé se lit telle quelle) ; une relance ne met jamais à jour une éclosion déjà reprise (Q-110). Un numéro déjà pris par une autre éclosion rejette la ligne (`eclosion.numero.deja-utilise`) ;
   la contrainte unique `eclosion_numero_uk` tranche deux reprises concurrentes (Q-109).
 - **Origine marquée** : colonne `eclosion.repris_de` (système source, changeset `eclosion:003-eclosion-reprise`), lue par la fiche
   (`reprisDe`) ; ouverture et clôture signées du pilote au moment de la reprise, version 0, aucun cas rattaché.

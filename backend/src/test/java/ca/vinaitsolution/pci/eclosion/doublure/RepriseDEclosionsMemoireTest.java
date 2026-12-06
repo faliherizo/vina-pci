@@ -10,12 +10,16 @@ import ca.vinaitsolution.pci.eclosion.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
+import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
+import ca.vinaitsolution.pci.referentiel.application.vue.CatalogueVue;
+import ca.vinaitsolution.pci.referentiel.application.vue.ValeurCatalogueVue;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsCasFixes;
 import ca.vinaitsolution.pci.surveillance.doublure.VoisinsSurveillanceFixes;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,11 +28,39 @@ import java.util.UUID;
 class RepriseDEclosionsMemoireTest implements RepriseDEclosionsContrat {
 
     private final EclosionMemoire memoire = new EclosionMemoire();
-    private final VoisinsSurveillanceFixes catalogues = new VoisinsSurveillanceFixes();
+    private final Map<LocataireId, VoisinsSurveillanceFixes> cataloguesParTenant = new HashMap<>();
     private final Map<LocataireId, VoisinsCasFixes> installationsParTenant = new HashMap<>();
     private final ReprendreEclosionGestionnaire gestionnaire = new ReprendreEclosionGestionnaire(memoire, memoire,
-            new ReprendreEclosionGestionnaire.Voisins(catalogues, new InstallationsSeparees()),
+            new ReprendreEclosionGestionnaire.Voisins(new CataloguesSepares(), new InstallationsSeparees()),
             new ReprendreEclosionGestionnaire.Outils(UUID::randomUUID, horloge()));
+
+    /** Catalogues et correspondances propres à chaque tenant, comme le référentiel réel sous la RLS. */
+    private final class CataloguesSepares implements ValeursCatalogue {
+
+        private VoisinsSurveillanceFixes du(LocataireId locataire) {
+            return cataloguesParTenant.getOrDefault(locataire, new VoisinsSurveillanceFixes());
+        }
+
+        @Override
+        public List<CatalogueVue> catalogues(LocataireId locataire) {
+            return du(locataire).catalogues(locataire);
+        }
+
+        @Override
+        public Optional<CatalogueVue> catalogue(LocataireId locataire, String catalogueId) {
+            return du(locataire).catalogue(locataire, catalogueId);
+        }
+
+        @Override
+        public List<ValeurCatalogueVue> valeurs(LocataireId locataire, String catalogueId) {
+            return du(locataire).valeurs(locataire, catalogueId);
+        }
+
+        @Override
+        public Optional<ValeurCatalogueVue> resoudre(LocataireId locataire, String catalogueId, String systemeSource, String codeSource) {
+            return du(locataire).resoudre(locataire, catalogueId, systemeSource, codeSource);
+        }
+    }
 
     /** Installations propres à chaque tenant, comme le répertoire réel sous la RLS. */
     private final class InstallationsSeparees implements RepertoireInstallations {
@@ -75,8 +107,10 @@ class RepriseDEclosionsMemoireTest implements RepriseDEclosionsContrat {
     @Override
     public Tenant preparer() {
         LocataireId locataire = new LocataireId(UUID.randomUUID());
-        memoire.enregistrer(new ParametresEclosion(locataire, new ParametresEclosion.Designation(catalogue("categorie", CATEGORIE),
-                catalogue("agent", AGENT), catalogue("mesure", MESURE), Optional.empty()),
+        VoisinsSurveillanceFixes catalogues = new VoisinsSurveillanceFixes();
+        cataloguesParTenant.put(locataire, catalogues);
+        memoire.enregistrer(new ParametresEclosion(locataire, new ParametresEclosion.Designation(catalogue(catalogues, "categorie", CATEGORIE),
+                catalogue(catalogues, "agent", AGENT), catalogue(catalogues, "mesure", MESURE), Optional.empty()),
                 ParametresEclosion.initiaux(locataire).regles()));
         VoisinsCasFixes installations = new VoisinsCasFixes();
         installations.installation(UUID.randomUUID(), OUVERTE, LocalDate.parse("2020-01-01"), Optional.empty());
@@ -87,8 +121,8 @@ class RepriseDEclosionsMemoireTest implements RepriseDEclosionsContrat {
         return new Tenant(locataire, propre);
     }
 
-    /** Catalogue désigné d'une valeur et sa correspondance depuis le système source du contrat. */
-    private Optional<CatalogueRef> catalogue(String code, String codeSource) {
+    /** Catalogue désigné du tenant, d'une valeur et de sa correspondance depuis le système source du contrat. */
+    private static Optional<CatalogueRef> catalogue(VoisinsSurveillanceFixes catalogues, String code, String codeSource) {
         UUID catalogue = catalogues.catalogue(code);
         catalogues.correspondance(catalogue, SYSTEME, codeSource, UUID.randomUUID());
         return Optional.of(new CatalogueRef(catalogue));

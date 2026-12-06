@@ -77,17 +77,26 @@ public class ReprendreEclosionGestionnaire {
     public IssueRepriseEclosionVue traiter(ReprendreEclosionCommande commande) {
         LocataireId locataire = commande.locataire();
         EclosionReprisVue reprise = commande.eclosion();
+        if (estDoublon(locataire, reprise)) {
+            return IssueRepriseEclosionVue.DOUBLON;
+        }
         Traduction traduction = traduire(locataire, reprise);
         exigerValide(reprise, traduction);
         NumeroEclosion numero = new NumeroEclosion(reprise.numero());
-        if (eclosions.existe(locataire, numero, reprise.periode().debut())) {
-            return IssueRepriseEclosionVue.DOUBLON;
-        }
         if (eclosions.numeroUtilise(locataire, numero)) {
             throw new NumeroDejaUtilise();
         }
         eclosions.ajouter(eclosion(locataire, reprise, traduction));
         return IssueRepriseEclosionVue.REPRISE;
+    }
+
+    /**
+     * Doublon cherché avant toute traduction : sa clé (numéro et début) est lue telle quelle dans le fichier, si bien qu'une relance
+     * reste sans risque même après le retrait d'une correspondance ou la fermeture d'une installation.
+     */
+    private boolean estDoublon(LocataireId locataire, EclosionReprisVue reprise) {
+        return NumeroEclosion.estValide(reprise.numero())
+                && eclosions.existe(locataire, new NumeroEclosion(reprise.numero()), reprise.periode().debut());
     }
 
     /** Éclosion historique : ouverture et clôture éventuelle signées du pilote au moment de la reprise, origine reprise. */

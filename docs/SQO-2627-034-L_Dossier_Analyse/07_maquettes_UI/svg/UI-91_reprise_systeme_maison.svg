@@ -58,13 +58,13 @@
 <text x="444" y="520" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Code d'agent sans correspondance pour ce système source.</text>
 <text x="324" y="550" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">23</text>
 <text x="444" y="550" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Motif de levée sans date de levée, ou date sans motif.</text>
-<rect x="312" y="554" width="150" height="44" rx="6" fill="#ffffff" stroke="#6b7c8f"/>
-<text x="326" y="581" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Page précédente</text>
-<text x="486" y="581" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Page 1 sur 3</text>
-<rect x="590" y="554" width="140" height="44" rx="6" fill="#ffffff" stroke="#6b7c8f"/>
-<text x="606" y="581" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Page suivante</text>
-<text x="760" y="581" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Aucune valeur d'identifiant ni de code du fichier n'est affichée (CA-5).</text>
-<rect x="288" y="624" width="1120" height="200" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<rect x="312" y="560" width="150" height="44" rx="6" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="326" y="587" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Page précédente</text>
+<text x="486" y="587" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="400">Page 1 sur 3</text>
+<rect x="590" y="560" width="140" height="44" rx="6" fill="#ffffff" stroke="#6b7c8f"/>
+<text x="606" y="587" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Page suivante</text>
+<text x="760" y="587" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Aucune valeur d'identifiant ni de code du fichier n'est affichée (CA-5).</text>
+<rect x="288" y="624" width="1120" height="190" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
 <text x="312" y="656" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Reprises effectuées</text>
 <rect x="312" y="668" width="1072" height="32" rx="0" fill="#e8eef5"/>
 <text x="324" y="689" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Effectuée le</text>
