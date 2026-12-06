@@ -48,6 +48,7 @@ npm-debug.log*
 # Performance (JMeter) : seuls les verdicts sont versionnés, ils prouvent le statut de docs/performance/sli-slo-sla.md
 *.jtl
 /perf/rapports/**/tableau-de-bord/
+/perf/rapports/.tir
 
 # Index locaux d'exploration du code
 /.gitnexus/

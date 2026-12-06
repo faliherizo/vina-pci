@@ -35,8 +35,9 @@ perf/outils/generer-plans                     # après toute modification du cat
 perf/outils/executer.sh st13 10 120           # plan, utilisateurs simultanés, durée (s) ; code 1 si un SLO échoue
 ```
 
-Unicité par tir : les NAM créés valent `PERF` + code de tir (minute courante) + compteur ; les types d'identifiant créés,
-`PERF-<tir>-<n>`. Rejouer le même tir dans la même minute provoquerait des 409 : attendre la minute suivante.
+Unicité par tir : les NAM créés valent `PERF` + code de tir + compteur ; les types d'identifiant créés, `PERF-<tir>-<n>`. Le
+code de tir (deux chiffres, imposés par le format du NAM) avance d'un cran à chaque tir et se conserve dans `rapports/.tir` (non
+versionné) : cent tirs sur une même base `pci_perf` avant qu'un code revienne — au-delà, recréer la base.
 
 ### Variante conteneurisée (sans JMeter ni Python sur le poste — ADR 0010)
 
