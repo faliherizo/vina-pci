@@ -34,6 +34,8 @@ saisie manuelle, sans relancer le workflow des cas et sans transmettre de nouvea
     Les taux nosocomiaux restent ainsi calculés selon une seule règle, avant et après la mise en service ;
   - les codes du **programme** et de l'**état** du système maison sont traduits par les **correspondances** (MT-04) dans le
     catalogue des programmes et dans le catalogue des états désignés par le tenant (ST-02, ST-03) ; aucune liste n'est figée.
+  - questions posées au client sur ces hypothèses : **Q-111** (acquisition recalculée), **Q-112** (état final seul), **Q-113**
+    (date de déclaration d'origine), **Q-114** (installations fermées), **Q-115** (cas sans état).
 - **Hors de cette story** : éclosions (nature suivante, même patron) ; décisions intermédiaires du système maison (seul l'état
   final est repris).
 
