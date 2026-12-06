@@ -297,9 +297,15 @@ ST01 = plan("ST-01 — réception des messages ADT (chemin chaud de l'interface)
 LABORATOIRE = "/api/v1/laboratoire"
 
 
+# Préfixe du nom des fils de préparation : verifier-slo l'emploie pour sortir leurs échantillons de la mesure (requêtes jouées une
+# fois, à froid, avant la charge) tout en exigeant qu'ils réussissent.
+PREFIXE_PREPARATION = "Préparation — "
+
+
 def preparation(nom, contenu):
     """Groupe de préparation (setUp) : un fil, une boucle, joué avant les groupes mesurés ; arrêt du tir en cas d'échec."""
-    return (f'<SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="{nom}" enabled="true">'
+    return (f'<SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="{PREFIXE_PREPARATION}{nom}" '
+            'enabled="true">'
             f'{chaine("ThreadGroup.on_sample_error", "stoptest")}<elementProp name="ThreadGroup.main_controller" '
             'elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">'
             '<boolProp name="LoopController.continue_forever">false</boolProp>'

@@ -219,3 +219,11 @@ INSERT INTO identite.permission_role (locataire_id, role_id, permission)
 SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'extraction.utiliser'
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
 --rollback DELETE FROM identite.permission_role WHERE permission = 'extraction.utiliser';
+
+--changeset pci:identite:volume-026-reprise context:volume
+-- ST-47 à ST-50 (ADR 0050) : le rôle d'administration fictif pilote la reprise du système maison, pour que les plans de mesure
+-- st47 à st50 exercent les routes de reprise au lieu d'en recevoir un refus.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'integration.migrer'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'integration.migrer';
