@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Reprise du système maison (ST-47, ADR 0050) : gabarit publié, reprise des portages et rapports. */
+/** Reprise du système maison (ST-47, ADR 0050) : gabarit publié, reprise des portages et rapports de toutes les natures. */
 @RestController
 @RequestMapping(RepriseController.CHEMIN)
 public class RepriseController {
@@ -44,7 +44,7 @@ public class RepriseController {
 
     @GetMapping("/gabarit")
     public ResponseEntity<byte[]> gabarit() {
-        return RepriseApiMappeur.gabarit(GabaritReprise.portages());
+        return RepriseApiMappeur.gabarit(GabaritReprise.portages(), RepriseApiMappeur.GABARIT_PORTAGES);
     }
 
     @PostMapping("/portages")

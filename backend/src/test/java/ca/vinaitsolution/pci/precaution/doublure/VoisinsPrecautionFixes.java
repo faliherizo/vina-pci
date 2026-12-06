@@ -29,6 +29,7 @@ public final class VoisinsPrecautionFixes implements RepertoirePatients, Reperto
     private final Map<String, InstallationVue> installations = new HashMap<>();
     private final List<CatalogueVue> catalogues = new ArrayList<>();
     private final Map<String, List<ValeurCatalogueVue>> valeurs = new HashMap<>();
+    private final Map<String, UUID> correspondances = new HashMap<>();
     private Optional<Set<UUID>> portee = Optional.empty();
 
     public void patient(UUID id) {
@@ -38,6 +39,17 @@ public final class VoisinsPrecautionFixes implements RepertoirePatients, Reperto
     public void installation(UUID id, boolean active) {
         installations.put(id.toString(), new InstallationVue(id, "HULL", "Hôpital de Hull", LocalDate.parse("2020-01-01"),
                 Optional.empty(), active, Optional.empty()));
+    }
+
+    /** Installation de ce code (ST-48 : reprise par le code de l'installation). */
+    public void installation(UUID id, String code, boolean active) {
+        installations.put(id.toString(), new InstallationVue(id, code, "Installation " + code, LocalDate.parse("2020-01-01"),
+                Optional.empty(), active, Optional.empty()));
+    }
+
+    /** Correspondance (MT-04) d'un code du système source vers une valeur du catalogue. */
+    public void correspondance(UUID catalogue, String systeme, String code, UUID valeur) {
+        correspondances.put(catalogue + "|" + systeme + "|" + code, valeur);
     }
 
     public UUID catalogue(String code) {
@@ -104,7 +116,9 @@ public final class VoisinsPrecautionFixes implements RepertoirePatients, Reperto
     @Override
     public Optional<ValeurCatalogueVue> resoudre(LocataireId locataire, String catalogueId, String systemeSource,
                                                  String codeSource) {
-        return Optional.empty();
+        return Optional.ofNullable(correspondances.get(catalogueId + "|" + systemeSource + "|" + codeSource))
+                .map(valeur -> new ValeurCatalogueVue(valeur, UUID.fromString(catalogueId), codeSource, Map.of("fr-CA", codeSource), 1,
+                        LocalDate.parse("2020-01-01"), Optional.empty(), true, false));
     }
 
     @Override

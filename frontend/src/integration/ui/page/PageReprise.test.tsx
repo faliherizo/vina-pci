@@ -9,6 +9,9 @@ const CHEMIN = "/administration/reprise";
 const FICHIER = "identifiant,agent,debut,fin,motif_fin\nFICTIF-0001,SARM,2025-03-14,,\nINCONNU-1,SARM,2025-03-14,,\n"
   + "INCONNU-2,ERV,2025-01-06,,\nINCONNU-3,ERV,2025-01-06,,\n";
 
+const FICHIER_PRECAUTIONS = "identifiant,installation,type,motif,debut,fin,motif_levee\n"
+  + "FICTIF-0001,HULL,CONTACT,SARM,2025-03-14 08:30,,\n";
+
 function integration() {
   return new IntegrationMemoire([], [], [], ["DOSSIER", "NAM"]);
 }
@@ -44,7 +47,7 @@ describe("PageReprise", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const doublure = integration();
-    await doublure.reprendrePortages({ contenu: FICHIER, typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null });
+    await doublure.reprendre("PORTAGE", { contenu: FICHIER, typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null });
     rendreRoute(CHEMIN, { integration: doublure });
     await utilisateur.click(await screen.findByRole("button", { name: /Voir le rapport de la reprise du/ }, { timeout: 5000 }));
     await screen.findByRole("table", { name: "Lignes rejetées" });
@@ -101,7 +104,7 @@ describe("PageReprise", () => {
 
     // Assert
     expect(await within(modale).findByRole("group", { name: "Colonnes du fichier" })).toHaveAccessibleDescription(
-      /Indiquez la colonne de l'identifiant, de l'agent et de la date de début\./);
+      /Indiquez la colonne de chaque donnée obligatoire/);
     expect(await violations(container)).toEqual([]);
   });
 
@@ -121,17 +124,20 @@ describe("PageReprise", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("télécharge le gabarit publié (ST-47, CA-1)", async () => {
+  it("télécharge le gabarit publié de chaque nature (ST-47, ST-48, CA-1)", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendreRoute(CHEMIN, { integration: integration() });
-    const bouton = await screen.findByRole("button", { name: "Télécharger le gabarit" }, { timeout: 5000 });
+    const doublure = integration();
+    rendreRoute(CHEMIN, { integration: doublure });
+    const bouton = await screen.findByRole("button", { name: "Télécharger le gabarit des précautions" }, { timeout: 5000 });
 
     // Act
     await utilisateur.click(bouton);
 
     // Assert
-    expect(await screen.findByRole("button", { name: "Télécharger le gabarit" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Télécharger le gabarit des précautions" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Télécharger le gabarit des portages" })).toBeEnabled();
+    expect(doublure.gabaritsDemandes).toEqual(["PRECAUTION"]);
   });
 
   it("annonce un refus de lecture de l'historique et du gabarit", async () => {
@@ -140,7 +146,7 @@ describe("PageReprise", () => {
     const doublure = integration();
     doublure.estRepriseRefusee = true;
     rendreRoute(CHEMIN, { integration: doublure });
-    const bouton = await screen.findByRole("button", { name: "Télécharger le gabarit" }, { timeout: 5000 });
+    const bouton = await screen.findByRole("button", { name: "Télécharger le gabarit des portages" }, { timeout: 5000 });
 
     // Act
     await utilisateur.click(bouton);
@@ -205,5 +211,71 @@ describe("PageReprise", () => {
 
     // Assert
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("rend conforme la modale des précautions remplie (ST-48, CA-9)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { integration: integration() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des précautions" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog", { name: "Reprendre des précautions" });
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.click(within(modale).getByLabelText("Décrit ci-dessous"));
+
+    // Act
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des précautions"), new File([FICHIER_PRECAUTIONS], "precautions.csv",
+      { type: "text/csv" }));
+
+    // Assert
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("reprend des précautions au gabarit des précautions (ST-48, CA-2, CA-9)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    const { container } = rendreRoute(CHEMIN, { integration: doublure });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des précautions" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog", { name: "Reprendre des précautions" });
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.type(within(modale).getByLabelText(/Système source des codes/), "SPI");
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des précautions"), new File([FICHIER_PRECAUTIONS], "precautions.csv",
+      { type: "text/csv" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: /Rapport de la reprise du/ })).toBeInTheDocument();
+    expect(doublure.derniereNature).toBe("PRECAUTION");
+    expect(within(await screen.findByRole("table", { name: "Reprises effectuées" })).getByText("Précautions")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("propose les colonnes et le format du gabarit des précautions pour un fichier décrit (ST-48, CA-3)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    rendreRoute(CHEMIN, { integration: doublure });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des précautions" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.click(within(modale).getByLabelText("Décrit ci-dessous"));
+    await utilisateur.clear(within(modale).getByLabelText("Colonne : code de l'installation (obligatoire)"));
+    await utilisateur.type(within(modale).getByLabelText("Colonne : code de l'installation (obligatoire)"), "site");
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des précautions"), new File([FICHIER_PRECAUTIONS], "precautions.csv",
+      { type: "text/csv" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: /Rapport de la reprise du/ })).toBeInTheDocument();
+    expect(doublure.derniereReprise?.description).toEqual({ separateur: ",", formatDate: "yyyy-MM-dd HH:mm",
+      colonnes: { IDENTIFIANT: "identifiant", INSTALLATION: "site", TYPE: "type", MOTIF: "motif", DEBUT: "debut", FIN: "fin",
+        MOTIF_LEVEE: "motif_levee" } });
   });
 });

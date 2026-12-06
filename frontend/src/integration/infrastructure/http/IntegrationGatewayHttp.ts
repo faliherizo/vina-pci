@@ -3,7 +3,7 @@ import type { IntegrationGateway } from "../../application/port/IntegrationGatew
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
   Connecteur, DemandeReprise, DescriptionCsv, Ecouteur, InstallationEmettrice, LotMigration, NouveauConnecteur, PageExceptions, PageLots,
-  PageRejets, PageReprises, Reprise,
+  NatureReprise, PageRejets, PageReprises, Reprise,
 } from "../../domaine/modele/Integration";
 import type { ConnecteurDto, EcouteurDto, IdentifiantCreeDto, PageMessagesDto, TypeIdentifiantDto } from "../dto/IntegrationDto";
 import { versConnecteur, versDemandeConnecteur, versEcouteur, versMessage } from "../mappeur/mappeurIntegration";
@@ -11,6 +11,11 @@ import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 const INTEGRATION = "/api/v1/integration";
 const REPRISES = `${INTEGRATION}/reprises`;
+/** Ressource de chaque nature : gabarit et reprise (ST-47, ST-48). */
+const RESSOURCES_REPRISE: Readonly<Record<NatureReprise, { readonly gabarit: string; readonly reprise: string }>> = {
+  PORTAGE: { gabarit: `${REPRISES}/gabarit`, reprise: `${REPRISES}/portages` },
+  PRECAUTION: { gabarit: `${REPRISES}/precautions/gabarit`, reprise: `${REPRISES}/precautions` },
+};
 
 export class IntegrationGatewayHttp implements IntegrationGateway {
   constructor(private readonly http: ClientHttp) {}
@@ -54,13 +59,13 @@ export class IntegrationGatewayHttp implements IntegrationGateway {
     return (await this.http.lire<readonly EcouteurDto[]>(`${INTEGRATION}/ecouteurs`)).map(versEcouteur);
   }
 
-  telechargerGabaritReprise(): Promise<FichierTelecharge> {
-    return this.http.telecharger(`${REPRISES}/gabarit`);
+  telechargerGabaritReprise(nature: NatureReprise): Promise<FichierTelecharge> {
+    return this.http.telecharger(RESSOURCES_REPRISE[nature].gabarit);
   }
 
-  reprendrePortages(demande: DemandeReprise): Promise<Reprise> {
+  reprendre(nature: NatureReprise, demande: DemandeReprise): Promise<Reprise> {
     const { description, ...autres } = demande;
-    return this.http.envoyer<Reprise>(`${REPRISES}/portages`, description === null ? autres : demande);
+    return this.http.envoyer<Reprise>(RESSOURCES_REPRISE[nature].reprise, description === null ? autres : demande);
   }
 
   listerReprises(page: number): Promise<PageReprises> {

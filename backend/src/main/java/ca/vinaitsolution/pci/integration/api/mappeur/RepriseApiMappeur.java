@@ -17,10 +17,11 @@ import org.springframework.http.ResponseEntity;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
-/** DTO ↔ vues des reprises du système maison (ST-47). */
+/** DTO ↔ vues des reprises du système maison (ST-47, ST-48). */
 public final class RepriseApiMappeur {
 
-    static final String NOM_GABARIT = "gabarit-reprise-portages.csv";
+    public static final String GABARIT_PORTAGES = "gabarit-reprise-portages.csv";
+    public static final String GABARIT_PRECAUTIONS = "gabarit-reprise-precautions.csv";
     private static final MediaType CSV = new MediaType("text", "csv", StandardCharsets.UTF_8);
 
     private RepriseApiMappeur() {
@@ -52,10 +53,10 @@ public final class RepriseApiMappeur {
                 page.page(), page.taille(), page.total(), page.totalPages());
     }
 
-    /** Gabarit en pièce jointe CSV (UTF-8). */
-    public static ResponseEntity<byte[]> gabarit(String contenu) {
+    /** Gabarit en pièce jointe CSV (UTF-8), sous le nom de fichier de sa nature. */
+    public static ResponseEntity<byte[]> gabarit(String contenu, String nom) {
         return ResponseEntity.ok().contentType(CSV).header(HttpHeaders.CONTENT_DISPOSITION,
-                ContentDisposition.attachment().filename(NOM_GABARIT, StandardCharsets.UTF_8).build().toString())
+                ContentDisposition.attachment().filename(nom, StandardCharsets.UTF_8).build().toString())
                 .body(contenu.getBytes(StandardCharsets.UTF_8));
     }
 

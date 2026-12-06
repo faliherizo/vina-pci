@@ -1,0 +1,112 @@
+package ca.vinaitsolution.pci.integration.application.commande.gestionnaire;
+
+import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.pci.commun.domaine.exception.ExceptionMetier;
+import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.integration.application.mappeur.RepriseMappeur;
+import ca.vinaitsolution.pci.integration.application.vue.RepriseVue;
+import ca.vinaitsolution.pci.integration.application.vue.SaisieRepriseVue;
+import ca.vinaitsolution.pci.integration.domaine.entite.Reprise;
+import ca.vinaitsolution.pci.integration.domaine.port.RepriseRepository;
+import ca.vinaitsolution.pci.integration.domaine.valeur.BilanReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.RepriseId;
+import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
+import ca.vinaitsolution.pci.referentiel.application.vue.TypeIdentifiantVue;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
+
+/**
+ * Cadre commun des reprises du système maison (ST-47, ST-48, ADR 0050), quelle que soit la nature : provenance exigée (type
+ * d'identifiant actif, système source), patient rapproché par le type d'identifiant (empreinte), issue d'une ligne confiée au module
+ * propriétaire, et rapport conservé — volumes et lignes rejetées par numéro et code, jamais la valeur d'un identifiant.
+ */
+public class CadreRepriseGestionnaire {
+
+    static final String TYPE_IDENTIFIANT_INCONNU = "integration.reprise.type-identifiant-inconnu";
+    static final String SYSTEME_SOURCE_INVALIDE = "integration.reprise.systeme-source-invalide";
+    static final String PATIENT_INTROUVABLE = "integration.reprise.patient-introuvable";
+    static final String PATIENT_AMBIGU = "integration.reprise.patient-ambigu";
+    private static final int LONGUEUR_SYSTEME = 30;
+
+    private final TypeIdentifiantLecture types;
+    private final RepertoirePatients patients;
+    private final RepriseRepository reprises;
+    private final ChargerLotMigrationGestionnaire.Outils outils;
+
+    public CadreRepriseGestionnaire(TypeIdentifiantLecture types, RepertoirePatients patients, RepriseRepository reprises,
+                        ChargerLotMigrationGestionnaire.Outils outils) {
+        this.types = types;
+        this.patients = patients;
+        this.reprises = reprises;
+        this.outils = outils;
+    }
+
+    /** Ligne lue à rapprocher : son numéro dans le fichier et la valeur de l'identifiant du patient. */
+    public record LigneDuPatient(int numero, String identifiant) {
+
+        @Override
+        public String toString() {
+            return "LigneDuPatient[numero=" + numero + ", identifiant=***]";
+        }
+    }
+
+    /** Type d'identifiant actif du tenant et système source d'au plus 30 caractères, sinon refus de la reprise entière (400). */
+    public void exigerProvenance(LocataireId locataire, SaisieRepriseVue saisie) {
+        List<ErreurChamp> erreurs = new ArrayList<>();
+        boolean estTypeActif = Optional.ofNullable(saisie.typeIdentifiant()).filter(code -> !code.isBlank())
+                .flatMap(code -> types.parCode(locataire, code)).filter(TypeIdentifiantVue::estActif).isPresent();
+        if (!estTypeActif) {
+            erreurs.add(new ErreurChamp("typeIdentifiant", TYPE_IDENTIFIANT_INCONNU));
+        }
+        String systeme = saisie.systemeSource();
+        if (systeme == null || systeme.isBlank() || systeme.strip().length() > LONGUEUR_SYSTEME) {
+            erreurs.add(new ErreurChamp("systemeSource", SYSTEME_SOURCE_INVALIDE));
+        }
+        if (!erreurs.isEmpty()) {
+            throw new ValidationEchouee(erreurs);
+        }
+    }
+
+    /** Jour de l'horloge, qui fixe la profondeur reprise. */
+    public LocalDate aujourdhui() {
+        return outils.horloge().aujourdhui();
+    }
+
+    /**
+     * Rapproche le patient de la ligne puis la confie au module propriétaire ({@code estDoublon} rend vrai pour un doublon) ; un patient
+     * introuvable ou ambigu, ou un refus métier du module, rejette la ligne avec son code stable.
+     */
+    public IssueLigneReprise reprendre(LocataireId locataire, String typeIdentifiant, LigneDuPatient ligne, Predicate<UUID> estDoublon) {
+        List<String> trouves = patients.rapprocher(locataire, typeIdentifiant, ligne.identifiant());
+        if (trouves.isEmpty()) {
+            return IssueLigneReprise.rejetee(ligne.numero(), PATIENT_INTROUVABLE);
+        }
+        if (trouves.size() > 1) {
+            return IssueLigneReprise.rejetee(ligne.numero(), PATIENT_AMBIGU);
+        }
+        try {
+            boolean doublon = estDoublon.test(UUID.fromString(trouves.getFirst()));
+            return IssueLigneReprise.de(ligne.numero(), doublon ? IssueLigneReprise.Sort.DOUBLON : IssueLigneReprise.Sort.REPRISE);
+        } catch (ExceptionMetier refus) {
+            return IssueLigneReprise.rejetee(ligne.numero(), RecevoirMessageGestionnaire.motif(refus));
+        }
+    }
+
+    /** Enregistre le rapport de la reprise, signé du pilote, et le rend. */
+    public RepriseVue conclure(LocataireId locataire, NatureReprise nature, Acteur auteur, List<IssueLigneReprise> issues) {
+        Reprise reprise = new Reprise(new RepriseId(outils.generateur().nouveau()), locataire, nature,
+                new Reprise.Chargement(outils.horloge().maintenant(), auteur), BilanReprise.de(issues));
+        reprises.ajouter(reprise);
+        return RepriseMappeur.vue(reprise.id().valeur(), reprise.nature(), reprise.chargement().le(), reprise.bilan().volumes());
+    }
+}

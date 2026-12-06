@@ -107,8 +107,11 @@ export interface Ecouteur {
   readonly dernierMessage: string | null;
 }
 
-/** Donnée d'un portage dans un fichier de reprise du système maison (ST-47) ; les trois premières sont obligatoires. */
-export type ChampReprise = "IDENTIFIANT" | "AGENT" | "DEBUT" | "FIN" | "MOTIF_FIN";
+/** Nature des données reprises du système maison : portages (ST-47), précautions additionnelles (ST-48). */
+export type NatureReprise = "PORTAGE" | "PRECAUTION";
+
+/** Donnée d'un fichier de reprise du système maison, toutes natures confondues (ST-47, ST-48). */
+export type ChampReprise = "IDENTIFIANT" | "AGENT" | "INSTALLATION" | "TYPE" | "MOTIF" | "DEBUT" | "FIN" | "MOTIF_FIN" | "MOTIF_LEVEE";
 
 /** Description d'un fichier de reprise qui ne suit pas le gabarit (ST-47, CA-3) : séparateur, colonne de chaque donnée, format des dates. */
 export interface DescriptionReprise {
@@ -117,7 +120,7 @@ export interface DescriptionReprise {
   readonly formatDate: string;
 }
 
-/** Reprise des portages demandée par le pilote : contenu lu dans le navigateur, type d'identifiant, système source et, hors gabarit, description. */
+/** Reprise demandée par le pilote (portages ou précautions) : contenu lu dans le navigateur, type d'identifiant, système source et, hors gabarit, description. */
 export interface DemandeReprise {
   readonly contenu: string;
   readonly typeIdentifiant: string;

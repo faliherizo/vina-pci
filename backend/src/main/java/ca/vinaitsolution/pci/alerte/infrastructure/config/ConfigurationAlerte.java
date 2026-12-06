@@ -55,9 +55,15 @@ public class ConfigurationAlerte {
     }
 
     @Bean
+    ReprendrePortageGestionnaire.Voisins voisinsReprisePortage(ValeursCatalogue catalogues, RepertoirePatients patients) {
+        return new ReprendrePortageGestionnaire.Voisins(catalogues, patients);
+    }
+
+    @Bean
     ReprendrePortageGestionnaire reprendrePortageGestionnaire(PortageRepository portages, ParametresAlerteRepository parametres,
-                                                              ValeursCatalogue catalogues, DeclarerPortageGestionnaire.Services services) {
-        return new ReprendrePortageGestionnaire(portages, parametres, catalogues, services);
+                                                              ReprendrePortageGestionnaire.Voisins voisins,
+                                                              DeclarerPortageGestionnaire.Services services) {
+        return new ReprendrePortageGestionnaire(portages, parametres, voisins, services);
     }
 
     @Bean

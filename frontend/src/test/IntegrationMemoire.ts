@@ -3,7 +3,7 @@ import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelechar
 import type { IntegrationGateway } from "../integration/application/port/IntegrationGateway";
 import type {
   Connecteur, DemandeReprise, DescriptionCsv, Ecouteur, InstallationEmettrice, LigneRejetee, LotMigration, MessageEnException,
-  NouveauConnecteur, PageExceptions, PageLots, PageRejets, PageReprises, Reprise,
+  NatureReprise, NouveauConnecteur, PageExceptions, PageLots, PageRejets, PageReprises, Reprise,
 } from "../integration/domaine/modele/Integration";
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 409) ; exceptions paginées par deux. */
@@ -101,22 +101,27 @@ export class IntegrationMemoire implements IntegrationGateway {
   reprises: Reprise[] = [];
   private readonly rejetsParReprise = new Map<string, LigneRejetee[]>();
   private readonly lignesReprises = new Map<string, string[]>();
-  /** Dernière demande de reprise reçue (ST-47). */
+  /** Dernière demande de reprise reçue (ST-47) et sa nature (ST-48). */
   derniereReprise: DemandeReprise | null = null;
+  derniereNature: NatureReprise | null = null;
+  /** Natures dont le gabarit a été demandé (ST-48). */
+  readonly gabaritsDemandes: NatureReprise[] = [];
   /** Simule un refus de lecture des reprises et du gabarit. */
   estRepriseRefusee = false;
 
-  telechargerGabaritReprise(): Promise<FichierTelecharge> {
+  telechargerGabaritReprise(nature: NatureReprise): Promise<FichierTelecharge> {
     if (this.estRepriseRefusee) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    this.gabaritsDemandes.push(nature);
     return Promise.resolve({ nom: "gabarit-reprise-portages.csv", contenu: new Blob(["identifiant,agent,debut,fin,motif_fin\r\n"]) });
   }
 
   /**
-   * Une ligne par portage après l'en-tête ; une ligne contenant « INCONNU » est rejetée comme patient introuvable, une ligne déjà reprise
+   * Une ligne par donnée reprise après l'en-tête ; une ligne contenant « INCONNU » est rejetée comme patient introuvable, une ligne déjà reprise
    * (même texte) est un doublon. Mêmes refus que l'API : type d'identifiant, colonne obligatoire, fichier vide.
    */
-  reprendrePortages(demande: DemandeReprise): Promise<Reprise> {
+  reprendre(nature: NatureReprise, demande: DemandeReprise): Promise<Reprise> {
     this.derniereReprise = demande;
+    this.derniereNature = nature;
     const erreurs = [
       ...(demande.typeIdentifiant === "" ? [{ champ: "typeIdentifiant", code: "integration.reprise.type-identifiant-inconnu" }] : []),
       ...(demande.description !== null && demande.description.colonnes.IDENTIFIANT === undefined
@@ -130,7 +135,7 @@ export class IntegrationMemoire implements IntegrationGateway {
       ? [{ ligne: index + 2, code: "integration.reprise.patient-introuvable" }] : []));
     const acceptees = lignes.filter((ligne) => !ligne.includes("INCONNU"));
     const doublons = acceptees.filter((ligne) => dejaReprises.has(ligne)).length;
-    const reprise: Reprise = { id: `r-${String(this.reprises.length + 1)}`, nature: "PORTAGE", chargeLe: "2026-12-05T14:00:00Z",
+    const reprise: Reprise = { id: `r-${String(this.reprises.length + 1)}`, nature, chargeLe: "2026-12-05T14:00:00Z",
       lues: lignes.length, reprises: acceptees.length - doublons, horsProfondeur: 0, doublons, rejetees: rejets.length,
       tauxRejet: Math.round((rejets.length * 10000) / Math.max(lignes.length, 1)) / 100 };
     this.reprises.unshift(reprise);

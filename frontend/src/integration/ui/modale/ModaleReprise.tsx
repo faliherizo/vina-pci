@@ -5,14 +5,15 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
-import { useReprendrePortages } from "../../application/cas-utilisation/useCommandesIntegration";
+import { useReprendre } from "../../application/cas-utilisation/useCommandesIntegration";
 import { useTypesIdentifiant } from "../../application/cas-utilisation/useLecturesIntegration";
-import type { Reprise } from "../../domaine/modele/Integration";
+import type { NatureReprise, Reprise } from "../../domaine/modele/Integration";
 import { ENCODAGES_CSV } from "../../domaine/regle/descriptionCsv";
 import { descriptionRepriseSaisie } from "../../domaine/regle/descriptionReprise";
 import { DescriptionFichierReprise } from "../composant/DescriptionFichierReprise";
 
 interface Proprietes {
+  readonly nature: NatureReprise;
   readonly onFermer: () => void;
   readonly onReprise: (reprise: Reprise) => void;
 }
@@ -42,12 +43,12 @@ function ChoixForme({ estDecrit, onChanger }: { readonly estDecrit: boolean; rea
 }
 
 /** Champ du fichier : son erreur vient du serveur (fichier vide, trop volumineux, colonne absente). */
-function ChampFichierReprise({ erreur }: { readonly erreur: unknown }) {
+function ChampFichierReprise({ nature, erreur }: { readonly nature: NatureReprise; readonly erreur: unknown }) {
   const { t } = useTranslation();
   const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp("contenu") : undefined;
   return (
     <div className="champ">
-      <label htmlFor="fichier-reprise">{t("integration.reprise.fichier")}</label>
+      <label htmlFor="fichier-reprise">{t(`integration.reprise.fichiers.${nature}`)}</label>
       <p id="aide-fichier-reprise">{t("integration.reprise.aideFichier")}</p>
       <input id="fichier-reprise" name="fichier" type="file" accept=".csv,.txt,text/csv,text/plain" aria-invalid={code !== undefined}
         aria-describedby={code === undefined ? "aide-fichier-reprise" : "aide-fichier-reprise erreur-fichier-reprise"} />
@@ -57,12 +58,12 @@ function ChampFichierReprise({ erreur }: { readonly erreur: unknown }) {
 }
 
 /**
- * Reprise des portages du système maison (ST-47, UI-91) : type d'identifiant du patient, système source des codes, encodage, fichier
+ * Reprise d'une nature du système maison — portages (ST-47) ou précautions (ST-48), UI-91 : type d'identifiant du patient, système source des codes, encodage, fichier
  * au gabarit ou décrit. Le fichier est lu dans le navigateur ; seul son rapport est conservé.
  */
-export function ModaleReprisePortages({ onFermer, onReprise }: Proprietes) {
+export function ModaleReprise({ nature, onFermer, onReprise }: Proprietes) {
   const { t } = useTranslation();
-  const reprise = useReprendrePortages();
+  const reprise = useReprendre(nature);
   const types = (useTypesIdentifiant().data ?? []).map((code) => ({ valeur: code, libelle: code }));
   const [estDecrit, setEstDecrit] = useState(false);
   const soumettre = async (evenement: SyntheticEvent<HTMLFormElement>) => {
@@ -70,10 +71,10 @@ export function ModaleReprisePortages({ onFermer, onReprise }: Proprietes) {
     const donnees = new FormData(evenement.currentTarget);
     const contenu = await lireTexte(evenement.currentTarget.elements.namedItem("fichier"), valeurDuChamp(donnees, "encodage"));
     reprise.mutate({ contenu, typeIdentifiant: valeurDuChamp(donnees, "typeIdentifiant"), systemeSource: valeurDuChamp(donnees, "systemeSource"),
-      description: estDecrit ? descriptionRepriseSaisie(donnees) : null }, { onSuccess: onReprise });
+      description: estDecrit ? descriptionRepriseSaisie(donnees, nature) : null }, { onSuccess: onReprise });
   };
   return (
-    <ModaleDialogue titre={t("integration.reprise.modale.titre")} onFermer={onFermer}>
+    <ModaleDialogue titre={t(`integration.reprise.reprendre.${nature}`)} onFermer={onFermer}>
       {reprise.isError && <AlerteErreur erreur={reprise.error} />}
       <form onSubmit={(evenement) => { void soumettre(evenement); }} noValidate>
         <ChampSelection libelle={t("integration.reprise.typeIdentifiant")} nom="typeIdentifiant" optionVide={t("integration.choisir")}
@@ -83,8 +84,8 @@ export function ModaleReprisePortages({ onFermer, onReprise }: Proprietes) {
         <ChampSelection libelle={t("integration.migration.csv.encodage")} nom="encodage" erreur={null} valeurInitiale="utf-8"
           options={ENCODAGES_CSV.map((encodage) => ({ valeur: encodage, libelle: t(`integration.migration.csv.encodages.${encodage}`) }))} />
         <ChoixForme estDecrit={estDecrit} onChanger={setEstDecrit} />
-        <ChampFichierReprise erreur={reprise.error} />
-        {estDecrit && <DescriptionFichierReprise erreur={reprise.error} />}
+        <ChampFichierReprise nature={nature} erreur={reprise.error} />
+        {estDecrit && <DescriptionFichierReprise nature={nature} erreur={reprise.error} />}
         <button type="submit" className="principal" disabled={reprise.isPending}>{t("integration.reprise.modale.reprendre")}</button>
       </form>
     </ModaleDialogue>

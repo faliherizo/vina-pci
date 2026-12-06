@@ -5,7 +5,7 @@ package ca.vinaitsolution.pci.integration.domaine.valeur;
  * et son motif décrivent un portage levé. Stratégies du code ; le nom de la colonne qui porte chacune est une donnée du tenant.
  * Longueurs maximales : valeur d'identifiant du référentiel (64), code d'un système source (100), date (30).
  */
-public enum ChampPortageRepris {
+public enum ChampPortageRepris implements ChampRepris {
     IDENTIFIANT(true, 64),
     AGENT(true, 100),
     DEBUT(true, 30),
@@ -20,10 +20,12 @@ public enum ChampPortageRepris {
         this.longueurMaximale = longueurMaximale;
     }
 
+    @Override
     public int longueurMaximale() {
         return longueurMaximale;
     }
 
+    @Override
     public boolean estRequis() {
         return estRequis;
     }

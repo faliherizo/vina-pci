@@ -128,7 +128,7 @@ describe("IntegrationGatewayHttp", () => {
     const integration = new IntegrationGatewayHttp(http);
 
     // Act
-    await integration.reprendrePortages({ contenu: "identifiant", typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null });
+    await integration.reprendre("PORTAGE", { contenu: "identifiant", typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null });
 
     // Assert
     expect(http.appels[0]?.corps).toEqual({ contenu: "identifiant", typeIdentifiant: "DOSSIER", systemeSource: "SPI" });
@@ -142,7 +142,7 @@ describe("IntegrationGatewayHttp", () => {
       description: { separateur: ";", colonnes: { IDENTIFIANT: "dossier" }, formatDate: "dd/MM/yyyy" } };
 
     // Act
-    await integration.reprendrePortages(demande);
+    await integration.reprendre("PORTAGE", demande);
 
     // Assert
     expect(http.appels[0]?.corps).toEqual(demande);
@@ -159,12 +159,31 @@ describe("IntegrationGatewayHttp", () => {
     const integration = new IntegrationGatewayHttp(http);
 
     // Act
-    const [gabarit, reprises, rejets] = await Promise.all([integration.telechargerGabaritReprise(), integration.listerReprises(2),
+    const [gabarit, reprises, rejets] = await Promise.all([integration.telechargerGabaritReprise("PORTAGE"), integration.listerReprises(2),
       integration.listerRejetsReprise("r/1", 1)]);
 
     // Assert
     expect(gabarit.nom).toBe("gabarit");
     expect(reprises.total).toBe(11);
     expect(rejets.elements).toEqual([{ ligne: 3, code: "c" }]);
+  });
+
+  it("reprend des précautions et lit leur gabarit à leurs propres adresses (ST-48)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      [`${INTEGRATION}/reprises/precautions`]: () => ({ id: "r-2" }),
+      [`${INTEGRATION}/reprises/precautions/gabarit`]: () => "identifiant,installation,type,motif,debut,fin,motif_levee",
+    });
+    const integration = new IntegrationGatewayHttp(http);
+
+    // Act
+    const [reprise, gabarit] = await Promise.all([integration.reprendre("PRECAUTION", { contenu: "identifiant", typeIdentifiant: "DOSSIER",
+      systemeSource: "SPI", description: null }), integration.telechargerGabaritReprise("PRECAUTION")]);
+
+    // Assert
+    expect(reprise.id).toBe("r-2");
+    expect(gabarit.nom).toBe("gabarit");
+    expect(http.appels.map((appel) => appel.chemin)).toEqual([`${INTEGRATION}/reprises/precautions`,
+      `${INTEGRATION}/reprises/precautions/gabarit`]);
   });
 });

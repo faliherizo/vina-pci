@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
-import type { DemandeReprise, DescriptionCsv, LotMigration, NouveauConnecteur, Reprise } from "../../domaine/modele/Integration";
+import type { DemandeReprise, DescriptionCsv, LotMigration, NatureReprise, NouveauConnecteur, Reprise } from "../../domaine/modele/Integration";
 import { clesIntegration } from "../cle/clesIntegration";
 import { useIntegrationGateway } from "./useIntegrationGateway";
 
@@ -37,17 +37,17 @@ export function useChargerLot(): UseMutationResult<LotMigration, Error, LotAChar
     onSuccess: () => client.invalidateQueries({ queryKey: ["integration", session.locataire()] }) });
 }
 
-/** Reprend les portages du système maison (ST-47) puis relit l'historique des reprises. */
-export function useReprendrePortages(): UseMutationResult<Reprise, Error, DemandeReprise> {
+/** Reprend les données de cette nature du système maison (ST-47, ST-48) puis relit l'historique des reprises. */
+export function useReprendre(nature: NatureReprise): UseMutationResult<Reprise, Error, DemandeReprise> {
   const gateway = useIntegrationGateway();
   const session = useSession();
   const client = useQueryClient();
-  return useMutation({ mutationFn: (demande: DemandeReprise) => gateway.reprendrePortages(demande),
+  return useMutation({ mutationFn: (demande: DemandeReprise) => gateway.reprendre(nature, demande),
     onSuccess: () => client.invalidateQueries({ queryKey: ["integration", session.locataire(), "reprises"] }) });
 }
 
-/** Télécharge le gabarit de reprise des portages (ST-47, CA-1). */
-export function useTelechargerGabaritReprise(): UseMutationResult<FichierTelecharge, Error, undefined> {
+/** Télécharge le gabarit de reprise d'une nature (ST-47, ST-48, CA-1). */
+export function useTelechargerGabaritReprise(): UseMutationResult<FichierTelecharge, Error, NatureReprise> {
   const gateway = useIntegrationGateway();
-  return useMutation({ mutationFn: () => gateway.telechargerGabaritReprise() });
+  return useMutation({ mutationFn: (nature: NatureReprise) => gateway.telechargerGabaritReprise(nature) });
 }

@@ -1,7 +1,10 @@
 package ca.vinaitsolution.pci.integration.infrastructure.config;
 
 import ca.vinaitsolution.pci.alerte.application.port.RepriseDePortages;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CadreRepriseGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePortagesGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePrecautionsGestionnaire;
+import ca.vinaitsolution.pci.precaution.application.port.RepriseDePrecautions;
 import ca.vinaitsolution.pci.integration.application.port.RepriseLecture;
 import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerRejetsRepriseGestionnaire;
 import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerReprisesGestionnaire;
@@ -124,14 +127,19 @@ public class ConfigurationIntegration {
     }
 
     @Bean
-    ReprendrePortagesGestionnaire.Voisins voisinsReprise(TypeIdentifiantLecture types, RepertoirePatients patients, RepriseDePortages portages) {
-        return new ReprendrePortagesGestionnaire.Voisins(types, patients, portages);
+    ReprendrePortagesGestionnaire reprendrePortagesGestionnaire(CadreRepriseGestionnaire cadre, RepriseDePortages portages) {
+        return new ReprendrePortagesGestionnaire(cadre, portages);
     }
 
     @Bean
-    ReprendrePortagesGestionnaire reprendrePortagesGestionnaire(ReprendrePortagesGestionnaire.Voisins voisins, RepriseRepository reprises,
-                                                                ChargerLotMigrationGestionnaire.Outils outils) {
-        return new ReprendrePortagesGestionnaire(voisins, reprises, outils);
+    CadreRepriseGestionnaire cadreReprise(TypeIdentifiantLecture types, RepertoirePatients patients, RepriseRepository reprises,
+                              ChargerLotMigrationGestionnaire.Outils outils) {
+        return new CadreRepriseGestionnaire(types, patients, reprises, outils);
+    }
+
+    @Bean
+    ReprendrePrecautionsGestionnaire reprendrePrecautionsGestionnaire(CadreRepriseGestionnaire cadre, RepriseDePrecautions precautions) {
+        return new ReprendrePrecautionsGestionnaire(cadre, precautions);
     }
 
     @Bean

@@ -12,7 +12,9 @@ import ca.vinaitsolution.pci.precaution.domaine.port.PrecautionRepository;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PrecautionId;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.ValeurRef;
 
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -40,6 +42,13 @@ public final class PrecautionMemoire implements PrecautionRepository, Parametres
     public Optional<Precaution> charger(LocataireId locataire, PrecautionId id) {
         return Optional.ofNullable(precautions.get(id)).filter(precaution -> precaution.locataire().equals(locataire))
                 .map(PrecautionMemoire::copie);
+    }
+
+    @Override
+    public boolean existe(LocataireId locataire, PatientRef patient, ValeurRef type, LocalDateTime debut) {
+        return precautions.values().stream().filter(precaution -> precaution.locataire().equals(locataire))
+                .map(Precaution::declaration).anyMatch(declaration -> declaration.patient().equals(patient)
+                        && declaration.motivation().type().equals(type) && declaration.debut().equals(debut));
     }
 
     @Override

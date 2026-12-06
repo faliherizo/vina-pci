@@ -37,3 +37,13 @@ CREATE POLICY isolation_locataire ON integration.reprise_rejet
 GRANT SELECT, INSERT ON integration.reprise, integration.reprise_rejet TO ${role_application};
 --rollback DROP TABLE integration.reprise_rejet;
 --rollback DROP TABLE integration.reprise;
+
+--changeset pci:integration:reprise-002
+-- ST-48 (ADR 0050) : la reprise du système maison accueille les précautions additionnelles (isolements). Seule la contrainte de la
+-- nature change ; le rapport reste le même pour toutes les natures. SQL portable (ADR 0039).
+ALTER TABLE integration.reprise DROP CONSTRAINT reprise_nature_ck;
+ALTER TABLE integration.reprise ADD CONSTRAINT reprise_nature_ck CHECK (nature IN ('PORTAGE', 'PRECAUTION'));
+--rollback DELETE FROM integration.reprise_rejet WHERE reprise_id IN (SELECT id FROM integration.reprise WHERE nature = 'PRECAUTION');
+--rollback DELETE FROM integration.reprise WHERE nature = 'PRECAUTION';
+--rollback ALTER TABLE integration.reprise DROP CONSTRAINT reprise_nature_ck;
+--rollback ALTER TABLE integration.reprise ADD CONSTRAINT reprise_nature_ck CHECK (nature IN ('PORTAGE'));
