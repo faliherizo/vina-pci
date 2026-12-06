@@ -13,6 +13,7 @@ import ca.vinaitsolution.pci.eclosion.domaine.valeur.CasRef;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Cloture;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.EclosionId;
+import ca.vinaitsolution.pci.eclosion.domaine.valeur.NumeroEclosion;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Rattachement;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.RegleSignal;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.ReglesSignal;
@@ -79,6 +80,37 @@ public interface EclosionRepositoryContrat {
         // Assert
         assertThat(estUtilise).isTrue();
         assertThat(eclosions().numeroUtilise(new LocataireId(UUID.randomUUID()), eclosion.ouverture().numero())).isFalse();
+    }
+
+    /** ST-50, R-10 : une éclosion reprise se relit avec son système source, sa clôture historique et sa version 0. */
+    @Test
+    default void doitRelireUneEclosionRepriseAvecSonOrigine() {
+        // Arrange
+        Eclosion reprise = EclosionFabrique.reprise(new LocataireId(UUID.randomUUID()), Optional.of(LocalDate.parse("2026-03-10")));
+
+        // Act
+        eclosions().ajouter(reprise);
+
+        // Assert
+        assertThat(eclosions().charger(reprise.locataire(), reprise.id())).get().usingRecursiveComparison().isEqualTo(reprise);
+    }
+
+    /** ST-50, R-7 : le doublon d'une reprise est une éclosion du tenant du même numéro et du même début, reprise ou saisie. */
+    @Test
+    default void doitReconnaitreUneEclosionDuMemeNumeroEtDuMemeDebut() {
+        // Arrange
+        Eclosion eclosion = EclosionFabrique.eclosion(new LocataireId(UUID.randomUUID()));
+        eclosions().ajouter(eclosion);
+        Eclosion.Ouverture ouverture = eclosion.ouverture();
+
+        // Act
+        List<Boolean> existe = List.of(eclosions().existe(eclosion.locataire(), ouverture.numero(), ouverture.debut()),
+                eclosions().existe(eclosion.locataire(), ouverture.numero(), ouverture.debut().plusDays(1)),
+                eclosions().existe(eclosion.locataire(), new NumeroEclosion("AUTRE-1"), ouverture.debut()),
+                eclosions().existe(new LocataireId(UUID.randomUUID()), ouverture.numero(), ouverture.debut()));
+
+        // Assert
+        assertThat(existe).containsExactly(true, false, false, false);
     }
 
     @Test

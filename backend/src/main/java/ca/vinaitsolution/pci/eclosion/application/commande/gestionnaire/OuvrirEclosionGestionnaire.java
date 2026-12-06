@@ -65,7 +65,7 @@ public class OuvrirEclosionGestionnaire {
         }
         Eclosion eclosion = Eclosion.ouvrir(new Eclosion.Identite(new EclosionId(services.generateur().nouveau()), locataire),
                 new Eclosion.Ouverture(numero, new ValeurRef(saisie.categorie().orElseThrow()), saisie.agent().map(ValeurRef::new),
-                        saisie.debut().orElseThrow(), new Signature(commande.auteur(), services.horloge().maintenant())),
+                        saisie.debut().orElseThrow(), new Signature(commande.auteur(), services.horloge().maintenant()), Optional.empty()),
                 contexte.perimetre(commande.perimetre()));
         eclosions.ajouter(eclosion);
         return eclosion.id();

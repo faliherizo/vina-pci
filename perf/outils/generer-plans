@@ -1096,7 +1096,61 @@ ST49 = plan("ST-49 — reprise des cas du système maison (ADR 0050, ADR 0053) :
            requete("POST /api/v1/integration/reprises/cas", REPRISES + "/cas", "201", corps_st48(FICHIER_ST49_RELANCE))),
 ])
 
+# Même principe que ST-49 au gabarit des éclosions (ST-50, ADR 0050) : lignes rejetées, rapprochables puis relancées. Une éclosion
+# reprise n'émet aucun événement et ne désigne aucun patient. Les débuts se calculent au jour du tir (profondeur de deux ans jugée sur
+# l'horloge réelle de l'API) ; les numéros des éclosions nouvelles portent l'instant de l'itération, uniques d'un tir à l'autre.
+ENTETE_ST50 = "numero,installations,categorie,agent,mesures,debut,cloture\\r\\n"
+FICHIER_ST50 = (ENTETE_ST50 + "".join("PERF-INCONNUE-" + str(i + 1) + ",PERF-INCONNUE,COURTE,NORO,ISOL," + DEBUT_RECENT_ST49
+                                      + ",\\r\\n" for i in range(3)))
+CORPS_ST50 = '{"contenu": "' + FICHIER_ST50 + '", "systemeSource": "PERF"}'
+PARTAGE_ST50 = "props.put('installationSt50', 'PERF-' + props.get('tir') + '-ST50')"
+# Trois éclosions par itération : numéro unique (tir, instant, rang), début entre 700 et 11 jours avant le tir, clôture dix jours après
+# le début pour la première, les autres ouvertes ; toutes dans la profondeur de deux ans.
+ECLOSIONS_ST50 = ("def instant = Long.toString(System.currentTimeMillis(), 36) + Integer.toString(ctx.threadNum, 36); "
+                  "def debut = java.time.LocalDate.now().minusDays(700).plusDays(3L * ((vars.get('compteurSt50') as long) % 230)); "
+                  "(0..2).each { vars.put('numeroSt50_' + it, 'P50-' + props.get('tir') + '-' + instant + '-' + it); "
+                  "vars.put('debutSt50_' + it, debut.plusDays(it).toString()); "
+                  "vars.put('clotureSt50_' + it, it == 0 ? debut.plusDays(10).toString() : '') }")
+LIGNE_ST50 = ",${__P(installationSt50)},COURTE,NORO,ISOL,"
+FICHIER_ST50_NOUVELLES = (ENTETE_ST50 + "".join("${numeroSt50_" + str(i) + "}" + LIGNE_ST50 + "${debutSt50_" + str(i)
+                                                + "},${clotureSt50_" + str(i) + "}\\r\\n" for i in range(3)))
+FICHIER_ST50_RELANCE = (ENTETE_ST50 + "".join("P50-${__P(tir)}-${__time(yyMMdd,)}-R" + str(i) + LIGNE_ST50 + "${__timeShift(yyyy-MM-dd,,P-"
+                                              + str(712 - i) + "D,,)},\\r\\n" for i in range(3)))
+
+
+def corps_st50(fichier):
+    return '{"contenu": "' + fichier + '", "systemeSource": "PERF"}'
+
+
+ST50 = plan("ST-50 — reprise des éclosions du système maison (ADR 0050) : gabarit lu par le pilote (L1) ; reprises au gabarit "
+            "rejetées (installations inconnues), rapprochables (chemin complet du module eclosion) et relancées (doublons)", [
+    preparation("Installation, catalogues désignés et correspondances du tir",
+                catalogue_du_tir("catalogueCategoriesSt50", "categories-st50", "COURTE", "categorieSt50")
+                + correspondance_st48("catalogueCategoriesSt50", "COURTE", "categorieSt50")
+                + catalogue_du_tir("catalogueAgentsSt50", "agents-st50", "NORO", "agentSt50")
+                + correspondance_st48("catalogueAgentsSt50", "NORO", "agentSt50")
+                + catalogue_du_tir("catalogueMesuresSt50", "mesures-st50", "ISOL", "mesureSt50")
+                + correspondance_st48("catalogueMesuresSt50", "ISOL", "mesureSt50")
+                + requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                          '{"code": "PERF-${__P(tir)}-ST50", "nom": "Installation de mesure ST-50", "activeDu": "2020-01-01"}')
+                + requete("POST /api/v1/eclosions/parametres/catalogues", ECLOSIONS + "/parametres/catalogues", "204",
+                          '{"catalogueCategoriesId": "${catalogueCategoriesSt50}", "catalogueAgentsId": "${catalogueAgentsSt50}", '
+                          '"catalogueMesuresId": "${catalogueMesuresSt50}"}')
+                + echantillon_script("Partage de l'installation du tir", PARTAGE_ST50)),
+    groupe("Pilote de la reprise (gabarit des éclosions)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/reprises/eclosions/gabarit", REPRISES + "/eclosions/gabarit", "200")),
+    groupe("Pilote qui relance une petite reprise rejetée (installations inconnues)", "${__P(pilotes,1)}", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/reprises/eclosions", REPRISES + "/eclosions", "201", CORPS_ST50)),
+    groupe("Pilote qui reprend des éclosions nouvelles (chemin complet)", "${__P(pilotes,1)}", "${__P(duree,120)}",
+           compteur("compteurSt50")
+           + requete("POST /api/v1/integration/reprises/eclosions", REPRISES + "/eclosions", "201",
+                     corps_st50(FICHIER_ST50_NOUVELLES), script("Numéros et débuts propres à l'itération", ECLOSIONS_ST50))),
+    groupe("Pilote qui relance le même fichier (doublons)", "${__P(pilotes,1)}", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/reprises/eclosions", REPRISES + "/eclosions", "201", corps_st50(FICHIER_ST50_RELANCE))),
+])
+
 if __name__ == "__main__":
+    (PLANS / "st50.jmx").write_text(ST50, encoding="utf-8")
     (PLANS / "st49.jmx").write_text(ST49, encoding="utf-8")
     (PLANS / "st48.jmx").write_text(ST48, encoding="utf-8")
     (PLANS / "st47.jmx").write_text(ST47, encoding="utf-8")

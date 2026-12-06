@@ -1,8 +1,10 @@
 package ca.vinaitsolution.pci.integration.infrastructure.config;
 
 import ca.vinaitsolution.pci.alerte.application.port.RepriseDePortages;
+import ca.vinaitsolution.pci.eclosion.application.port.RepriseDEclosions;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CadreRepriseGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendreFichierCasGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendreFichierEclosionsGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePortagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePrecautionsGestionnaire;
 import ca.vinaitsolution.pci.precaution.application.port.RepriseDePrecautions;
@@ -147,6 +149,12 @@ public class ConfigurationIntegration {
     @Bean
     ReprendreFichierCasGestionnaire reprendreFichierCasGestionnaire(CadreRepriseGestionnaire cadre, RepriseDeCas cas) {
         return new ReprendreFichierCasGestionnaire(cadre, cas);
+    }
+
+    @Bean
+    ReprendreFichierEclosionsGestionnaire reprendreFichierEclosionsGestionnaire(CadreRepriseGestionnaire cadre,
+                                                                                RepriseDEclosions eclosions) {
+        return new ReprendreFichierEclosionsGestionnaire(cadre, eclosions);
     }
 
     @Bean

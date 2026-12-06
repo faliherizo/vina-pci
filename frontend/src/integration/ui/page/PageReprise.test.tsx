@@ -14,6 +14,8 @@ const FICHIER_PRECAUTIONS = "identifiant,installation,type,motif,debut,fin,motif
 
 const FICHIER_CAS = "identifiant,installation,programme,etat,debut\nFICTIF-0001,HULL,BSARM,CONF,2025-03-14\n";
 
+const FICHIER_ECLOSIONS = "numero,installations,categorie,agent,mesures,debut,cloture\nFICTIF-ECL-01,HULL|GAT,COURTE,NORO,ISOL,2025-03-14,\n";
+
 function integration() {
   return new IntegrationMemoire([], [], [], ["DOSSIER", "NAM"]);
 }
@@ -106,7 +108,7 @@ describe("PageReprise", () => {
 
     // Assert
     expect(await within(modale).findByRole("group", { name: "Colonnes du fichier" })).toHaveAccessibleDescription(
-      /Indiquez la colonne de chaque donnée obligatoire/);
+      /Désignez la colonne de chaque donnée obligatoire/);
     expect(await violations(container)).toEqual([]);
   });
 
@@ -292,6 +294,60 @@ describe("PageReprise", () => {
     expect(within(modale).getByLabelText("Colonne : code du programme (obligatoire)")).toHaveValue("programme");
     expect(within(modale).getByLabelText("Colonne : code de l'état du cas (obligatoire)")).toHaveValue("etat");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("reprend des éclosions sans type d'identifiant et les inscrit à l'historique (ST-50, CA-2, CA-10)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    const { container } = rendreRoute(CHEMIN, { integration: doublure });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des éclosions" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog", { name: "Reprendre des éclosions" });
+    await utilisateur.type(within(modale).getByLabelText(/Système source des codes/), "SPI");
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des éclosions"), new File([FICHIER_ECLOSIONS], "eclosions.csv",
+      { type: "text/csv" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: /Rapport de la reprise du/ })).toBeInTheDocument();
+    expect(doublure.derniereNature).toBe("ECLOSION");
+    expect(doublure.derniereReprise?.typeIdentifiant).toBe("");
+    expect(within(await screen.findByRole("table", { name: "Reprises effectuées" })).getByText("Éclosions")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("rend conforme la modale des éclosions décrite, sans type d'identifiant (ST-50, CA-3, CA-10)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { integration: integration() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des éclosions" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog", { name: "Reprendre des éclosions" });
+
+    // Act
+    await utilisateur.click(within(modale).getByLabelText("Décrit ci-dessous"));
+
+    // Assert
+    expect(within(modale).queryByLabelText("Type d'identifiant du patient")).not.toBeInTheDocument();
+    expect(within(modale).getByLabelText("Colonne : codes des installations, séparés par | (obligatoire)")).toHaveValue("installations");
+    expect(within(modale).getByLabelText("Colonne : date de clôture")).toHaveValue("cloture");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("télécharge le gabarit des éclosions (ST-50, CA-1)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    rendreRoute(CHEMIN, { integration: doublure });
+    const bouton = await screen.findByRole("button", { name: "Télécharger le gabarit des éclosions" }, { timeout: 5000 });
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Télécharger le gabarit des éclosions" })).toBeEnabled();
+    expect(doublure.gabaritsDemandes).toEqual(["ECLOSION"]);
   });
 
   it("télécharge le gabarit des cas (ST-49, CA-1)", async () => {

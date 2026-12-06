@@ -3211,6 +3211,53 @@
         "tags" : [ "reprise-cas-controller" ]
       }
     },
+    "/api/v1/integration/reprises/eclosions" : {
+      "post" : {
+        "operationId" : "reprendreEclosions",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RepriseDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RepriseReponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "reprise-eclosions-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/eclosions/gabarit" : {
+      "get" : {
+        "operationId" : "gabaritEclosions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reprise-eclosions-controller" ]
+      }
+    },
     "/api/v1/integration/reprises/gabarit" : {
       "get" : {
         "operationId" : "gabarit",
@@ -9016,6 +9063,9 @@
             "format" : "date-time"
           },
           "ouvertePar" : {
+            "type" : "string"
+          },
+          "reprisDe" : {
             "type" : "string"
           },
           "version" : {

@@ -542,11 +542,11 @@
       "exposition.chirurgien-inconnu": "Choisissez un chirurgien en vigueur dans le catalogue des chirurgiens.",
       "integration.reprise.vide": "Le fichier est vide : il doit contenir une ligne d'en-tête et au moins une ligne.",
       "integration.reprise.trop-volumineux": "Le fichier dépasse 5 000 lignes ou 2 millions de caractères : découpez-le en plusieurs reprises.",
-      "integration.reprise.colonne-requise": "Indiquez la colonne de chaque donnée obligatoire (identifiant, codes, date de début).",
-      "integration.reprise.valeur-manquante": "Identifiant, code ou date de début manquant.",
+      "integration.reprise.colonne-requise": "Désignez la colonne de chaque donnée obligatoire (identifiant ou numéro, codes, début).",
+      "integration.reprise.valeur-manquante": "Ligne sans une donnée obligatoire (identifiant, numéro, code ou date de début).",
       "integration.reprise.levee-incomplete": "Motif de levée sans date de levée, ou date sans motif.",
       "integration.reprise.fin-anterieure": "La date de levée précède la date de début.",
-      "integration.reprise.valeur-trop-longue": "Une valeur est trop longue (identifiant : 64 caractères, installation : 30, code : 100, date : 30).",
+      "integration.reprise.valeur-trop-longue": "Une valeur dépasse la longueur admise (identifiant 64, numéro 30, installation 30, liste d'installations 300, code 100, liste de mesures 1 000, date 30 caractères).",
       "integration.reprise.patient-introuvable": "Aucun patient ne porte cet identifiant.",
       "integration.reprise.patient-ambigu": "Plusieurs patients portent cet identifiant.",
       "integration.reprise.type-identifiant-inconnu": "Choisissez un type d'identifiant actif.",
@@ -571,7 +571,15 @@
       "surveillance.reprise.programme-sans-correspondance": "Code de programme sans correspondance pour ce système source.",
       "surveillance.reprise.etat-sans-correspondance": "Code d'état du cas sans correspondance pour ce système source.",
       "surveillance.reprise.debut-futur": "Le début du cas est dans le futur.",
-      "surveillance.reprise.systeme-source-invalide": "Indiquez le système source des codes (au plus 30 caractères)."
+      "surveillance.reprise.systeme-source-invalide": "Indiquez le système source des codes (au plus 30 caractères).",
+      "eclosion.reprise.systeme-source-invalide": "Indiquez le système source des codes (au plus 30 caractères).",
+      "eclosion.reprise.installation-inconnue": "Aucune installation de votre organisation ne porte ce code.",
+      "eclosion.reprise.installation-fermee": "Une installation n'était pas ouverte pendant l'éclosion.",
+      "eclosion.reprise.categorie-sans-correspondance": "Code de catégorie d'éclosion sans correspondance pour ce système source.",
+      "eclosion.reprise.agent-sans-correspondance": "Code d'agent sans correspondance pour ce système source.",
+      "eclosion.reprise.mesure-sans-correspondance": "Code de mesure sans correspondance pour ce système source.",
+      "eclosion.reprise.debut-futur": "Le début de l'éclosion est dans le futur.",
+      "eclosion.reprise.fin-future": "La clôture de l'éclosion est dans le futur."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1068,16 +1076,18 @@
     },
     "reprise": {
       "titre": "Reprise du système maison",
-      "explication": "Reprenez les portages, puis les précautions additionnelles (isolements), puis les cas de surveillance, du système maison « Service de protection des infections » : en cours, ou levés depuis moins de deux ans ; pour un cas, débuté depuis moins de deux ans. Chaque patient est retrouvé par l'identifiant choisi, chaque installation par son code, chaque code d'agent, de type, de motif, de levée, de programme et d'état est traduit par les correspondances du système source. Un cas repris garde l'état du système maison : il n'est ni soumis au workflow ni transmis de nouveau. Une ligne déjà reprise est comptée comme doublon : la reprise peut être relancée sans risque. Le contenu du fichier n'est jamais conservé ; le rapport ne donne que le numéro de ligne et le motif.",
+      "explication": "Reprenez les portages, puis les précautions additionnelles (isolements), puis les cas de surveillance, puis les éclosions, du système maison « Service de protection des infections » : en cours, ou levés depuis moins de deux ans ; pour un cas, débuté depuis moins de deux ans ; pour une éclosion, ouverte ou clôturée depuis moins de deux ans. Chaque patient est retrouvé par l'identifiant choisi, chaque installation par son code, chaque code d'agent, de type, de motif, de levée, de programme, d'état, de catégorie et de mesure est traduit par les correspondances du système source. Un cas ou une éclosion repris garde l'état du système maison : il n'est ni soumis au workflow, ni notifié, ni transmis de nouveau. Une ligne déjà reprise est comptée comme doublon : la reprise peut être relancée sans risque. Le contenu du fichier n'est jamais conservé ; le rapport ne donne que le numéro de ligne et le motif.",
       "gabarits": {
         "PORTAGE": "Télécharger le gabarit des portages",
         "PRECAUTION": "Télécharger le gabarit des précautions",
-        "CAS": "Télécharger le gabarit des cas"
+        "CAS": "Télécharger le gabarit des cas",
+        "ECLOSION": "Télécharger le gabarit des éclosions"
       },
       "reprendre": {
         "PORTAGE": "Reprendre des portages",
         "PRECAUTION": "Reprendre des précautions",
-        "CAS": "Reprendre des cas"
+        "CAS": "Reprendre des cas",
+        "ECLOSION": "Reprendre des éclosions"
       },
       "historique": "Reprises effectuées",
       "tableauDefilable": "Tableau des reprises (défilable)",
@@ -1085,7 +1095,8 @@
       "fichiers": {
         "PORTAGE": "Fichier des portages",
         "PRECAUTION": "Fichier des précautions",
-        "CAS": "Fichier des cas"
+        "CAS": "Fichier des cas",
+        "ECLOSION": "Fichier des éclosions"
       },
       "aideFichier": "Fichier CSV avec une ligne d'en-tête (au plus 5 000 lignes).",
       "typeIdentifiant": "Type d'identifiant du patient",
@@ -1111,7 +1122,12 @@
         "MOTIF": "code du motif",
         "MOTIF_LEVEE": "code du motif de levée",
         "PROGRAMME": "code du programme",
-        "ETAT": "code de l'état du cas"
+        "ETAT": "code de l'état du cas",
+        "NUMERO": "numéro de l'éclosion",
+        "INSTALLATIONS": "codes des installations, séparés par |",
+        "CATEGORIE": "code de la catégorie",
+        "MESURES": "codes des mesures, séparés par |",
+        "CLOTURE": "date de clôture"
       },
       "formatDate": "Format des dates",
       "modale": {
@@ -1132,7 +1148,8 @@
       "natures": {
         "PORTAGE": "Portages",
         "PRECAUTION": "Précautions",
-        "CAS": "Cas"
+        "CAS": "Cas",
+        "ECLOSION": "Éclosions"
       },
       "action": "Action",
       "afficher": "Voir le rapport",
@@ -1709,7 +1726,9 @@
       "signauxPrecision": "Règles du tenant",
       "registre": "Éclosions au registre",
       "registrePrecision": "Clôturées comprises"
-    }
+    },
+    "origine": "Origine",
+    "reprisDe": "Reprise de {{systeme}}"
   },
   "exposition": {
     "titre": "Expositions",
@@ -3174,15 +3193,15 @@
     },
     "reprise": {
       "titre": "Reprise du système maison",
-      "objet": "Reprendre les portages et les précautions additionnelles du « Service de protection des infections » à partir du gabarit CSV de chaque nature ou d'un fichier décrit.",
+      "objet": "Reprendre les portages, les précautions additionnelles, les cas et les éclosions du « Service de protection des infections » à partir du gabarit CSV de chaque nature ou d'un fichier décrit.",
       "etapes": [
         "Téléchargez le gabarit ou décrivez les colonnes de votre fichier.",
-        "Choisissez le type d'identifiant du patient et le système source des codes.",
+        "Choisissez le système source des codes et, sauf pour les éclosions, le type d'identifiant du patient.",
         "Lancez la reprise et corrigez les lignes rejetées, puis relancez : une donnée déjà reprise n'est pas dupliquée."
       ],
       "notions": [
-        "Profondeur : un portage ou une précaution levé depuis plus de deux ans n'est pas repris.",
-        "Doublon : même patient, même agent (portage) ou même type (précaution), même date de début."
+        "Profondeur : un portage, une précaution ou une éclosion clôturé depuis plus de deux ans, ou un cas débuté depuis plus de deux ans, n'est pas repris.",
+        "Doublon : même patient, même agent (portage) ou même type (précaution), même date de début ; pour une éclosion, même numéro et même date de début."
       ]
     },
     "portabilite": {

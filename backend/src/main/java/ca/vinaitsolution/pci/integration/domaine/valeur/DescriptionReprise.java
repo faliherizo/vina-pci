@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Description d'un fichier de reprise d'une nature (ST-47, ST-48, ST-49, ADR 0050) : données de la nature, séparateur, colonne de chaque
+ * Description d'un fichier de reprise d'une nature (ST-47 à ST-50, ADR 0050) : données de la nature, séparateur, colonne de chaque
  * donnée et format des dates. Le gabarit publié de chaque nature en est une instance ; le pilote peut décrire son propre fichier,
  * sans programmation (ADR 0005).
  *
@@ -35,6 +35,11 @@ public record DescriptionReprise<C extends Enum<C> & ChampRepris>(Class<C> champ
     public static final DescriptionReprise<ChampCasRepris> GABARIT_CAS = new DescriptionReprise<>(ChampCasRepris.class, ',',
             Map.of(ChampCasRepris.IDENTIFIANT, "identifiant", ChampCasRepris.INSTALLATION, "installation", ChampCasRepris.PROGRAMME,
                     "programme", ChampCasRepris.ETAT, "etat", ChampCasRepris.DEBUT, "debut"), "yyyy-MM-dd");
+    /** Gabarit publié des éclosions (ST-50) : virgule, colonnes nommées en minuscules, dates ISO sans heure. */
+    public static final DescriptionReprise<ChampEclosionReprise> GABARIT_ECLOSIONS = new DescriptionReprise<>(ChampEclosionReprise.class,
+            ',', Map.of(ChampEclosionReprise.NUMERO, "numero", ChampEclosionReprise.INSTALLATIONS, "installations",
+            ChampEclosionReprise.CATEGORIE, "categorie", ChampEclosionReprise.AGENT, "agent", ChampEclosionReprise.MESURES, "mesures",
+            ChampEclosionReprise.DEBUT, "debut", ChampEclosionReprise.CLOTURE, "cloture"), "yyyy-MM-dd");
     static final String COLONNE_REQUISE = "integration.reprise.colonne-requise";
 
     public DescriptionReprise {

@@ -1,20 +1,33 @@
 import type { ChampReprise, DescriptionReprise, NatureReprise } from "../modele/Integration";
 
-/** Natures reprises du système maison, dans l'ordre de chargement conseillé (portages d'abord, ST-28 ; cas après l'ADT, ST-49). */
-export const NATURES_REPRISE: readonly NatureReprise[] = ["PORTAGE", "PRECAUTION", "CAS"];
+/** Natures reprises du système maison, dans l'ordre de chargement conseillé (portages d'abord, ST-28 ; cas après l'ADT, ST-49 ; éclosions, ST-50). */
+export const NATURES_REPRISE: readonly NatureReprise[] = ["PORTAGE", "PRECAUTION", "CAS", "ECLOSION"];
 
-/** Données de chaque nature, dans l'ordre de son gabarit (ST-47, ST-48, ST-49). */
+/** Natures qui ne désignent aucun patient (ST-50) : la reprise ne demande pas de type d'identifiant. */
+export const NATURES_SANS_PATIENT: readonly NatureReprise[] = ["ECLOSION"];
+
+/** Vrai si la reprise de cette nature rapproche des patients, donc exige un type d'identifiant. */
+export function exigeTypeIdentifiant(nature: NatureReprise): boolean {
+  return !NATURES_SANS_PATIENT.includes(nature);
+}
+
+/** Données de chaque nature, dans l'ordre de son gabarit (ST-47 à ST-50). */
 export const CHAMPS_REPRISE: Readonly<Record<NatureReprise, readonly ChampReprise[]>> = {
   PORTAGE: ["IDENTIFIANT", "AGENT", "DEBUT", "FIN", "MOTIF_FIN"],
   PRECAUTION: ["IDENTIFIANT", "INSTALLATION", "TYPE", "MOTIF", "DEBUT", "FIN", "MOTIF_LEVEE"],
   CAS: ["IDENTIFIANT", "INSTALLATION", "PROGRAMME", "ETAT", "DEBUT"],
+  ECLOSION: ["NUMERO", "INSTALLATIONS", "CATEGORIE", "AGENT", "MESURES", "DEBUT", "CLOTURE"],
 };
 
-/** Données obligatoires de chaque nature ; la fin et son motif décrivent une levée ; un cas repris n'a que des données obligatoires. */
+/**
+ * Données obligatoires de chaque nature ; la fin et son motif décrivent une levée ; un cas repris n'a que des données obligatoires ; une
+ * éclosion sans clôture est ouverte, son agent et ses mesures sont facultatifs.
+ */
 export const CHAMPS_REPRISE_REQUIS: Readonly<Record<NatureReprise, readonly ChampReprise[]>> = {
   PORTAGE: ["IDENTIFIANT", "AGENT", "DEBUT"],
   PRECAUTION: ["IDENTIFIANT", "INSTALLATION", "TYPE", "MOTIF", "DEBUT"],
   CAS: ["IDENTIFIANT", "INSTALLATION", "PROGRAMME", "ETAT", "DEBUT"],
+  ECLOSION: ["NUMERO", "INSTALLATIONS", "CATEGORIE", "DEBUT"],
 };
 
 type GabaritReprise = DescriptionReprise & { readonly colonnes: Readonly<Partial<Record<ChampReprise, string>>> };
@@ -35,6 +48,12 @@ export const GABARITS_REPRISE: Readonly<Record<NatureReprise, GabaritReprise>> =
   CAS: {
     separateur: ",",
     colonnes: { IDENTIFIANT: "identifiant", INSTALLATION: "installation", PROGRAMME: "programme", ETAT: "etat", DEBUT: "debut" },
+    formatDate: "yyyy-MM-dd",
+  },
+  ECLOSION: {
+    separateur: ",",
+    colonnes: { NUMERO: "numero", INSTALLATIONS: "installations", CATEGORIE: "categorie", AGENT: "agent", MESURES: "mesures",
+      DEBUT: "debut", CLOTURE: "cloture" },
     formatDate: "yyyy-MM-dd",
   },
 };

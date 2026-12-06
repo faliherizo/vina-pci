@@ -23,12 +23,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 /**
- * Cadre commun des reprises du système maison (ST-47, ST-48, ADR 0050), quelle que soit la nature : provenance exigée (type
- * d'identifiant actif, système source), patient rapproché par le type d'identifiant (empreinte), issue d'une ligne confiée au module
- * propriétaire, et rapport conservé — volumes et lignes rejetées par numéro et code, jamais la valeur d'un identifiant.
+ * Cadre commun des reprises du système maison (ST-47 à ST-50, ADR 0050), quelle que soit la nature : provenance exigée (type
+ * d'identifiant actif et système source ; système source seul pour une nature sans patient), patient rapproché par le type
+ * d'identifiant (empreinte), issue d'une ligne confiée au module propriétaire, et rapport conservé — volumes et lignes rejetées par
+ * numéro et code, jamais la valeur d'un identifiant.
  */
 public class CadreRepriseGestionnaire {
 
@@ -68,13 +70,26 @@ public class CadreRepriseGestionnaire {
         if (!estTypeActif) {
             erreurs.add(new ErreurChamp("typeIdentifiant", TYPE_IDENTIFIANT_INCONNU));
         }
-        String systeme = saisie.systemeSource();
-        if (systeme == null || systeme.isBlank() || systeme.strip().length() > LONGUEUR_SYSTEME) {
-            erreurs.add(new ErreurChamp("systemeSource", SYSTEME_SOURCE_INVALIDE));
-        }
+        erreurSysteme(saisie).ifPresent(erreurs::add);
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
         }
+    }
+
+    /**
+     * Provenance d'une nature sans patient (éclosions, ST-50) : seul le système source, d'au plus 30 caractères, est exigé ; le type
+     * d'identifiant n'a pas d'objet et n'est pas contrôlé.
+     */
+    public void exigerSystemeSource(SaisieRepriseVue saisie) {
+        erreurSysteme(saisie).ifPresent(erreur -> {
+            throw new ValidationEchouee(List.of(erreur));
+        });
+    }
+
+    private static Optional<ErreurChamp> erreurSysteme(SaisieRepriseVue saisie) {
+        String systeme = saisie.systemeSource();
+        boolean estValide = systeme != null && !systeme.isBlank() && systeme.strip().length() <= LONGUEUR_SYSTEME;
+        return estValide ? Optional.empty() : Optional.of(new ErreurChamp("systemeSource", SYSTEME_SOURCE_INVALIDE));
     }
 
     /** Jour de l'horloge, qui fixe la profondeur reprise. */
@@ -94,11 +109,19 @@ public class CadreRepriseGestionnaire {
         if (trouves.size() > 1) {
             return IssueLigneReprise.rejetee(ligne.numero(), PATIENT_AMBIGU);
         }
+        UUID patient = UUID.fromString(trouves.getFirst());
+        return confier(ligne.numero(), () -> estDoublon.test(patient));
+    }
+
+    /**
+     * Confie une ligne lue au module propriétaire ({@code estDoublon} rend vrai pour un doublon), sans rapprochement de patient
+     * (éclosions, ST-50) ; un refus métier du module rejette la ligne avec son code stable.
+     */
+    public IssueLigneReprise confier(int numero, BooleanSupplier estDoublon) {
         try {
-            boolean doublon = estDoublon.test(UUID.fromString(trouves.getFirst()));
-            return IssueLigneReprise.de(ligne.numero(), doublon ? IssueLigneReprise.Sort.DOUBLON : IssueLigneReprise.Sort.REPRISE);
+            return IssueLigneReprise.de(numero, estDoublon.getAsBoolean() ? IssueLigneReprise.Sort.DOUBLON : IssueLigneReprise.Sort.REPRISE);
         } catch (ExceptionMetier refus) {
-            return IssueLigneReprise.rejetee(ligne.numero(), RecevoirMessageGestionnaire.motif(refus));
+            return IssueLigneReprise.rejetee(numero, RecevoirMessageGestionnaire.motif(refus));
         }
     }
 

@@ -34,6 +34,28 @@ describe("PageEclosion", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("présente l'origine d'une éclosion reprise du système maison (ST-50)", async () => {
+    // Arrange
+    const reprise: DetailEclosion = { ...fiche("e-1", "SPI-001"), reprisDe: "SPI" };
+
+    // Act
+    const { container } = rendreRoute("/eclosions/e-1", { eclosion: memoire(reprise) });
+
+    // Assert
+    expect(await screen.findByText("Reprise de SPI")).toBeInTheDocument();
+    expect(screen.getByText("Origine")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("ne présente aucune origine pour une éclosion ouverte dans la plateforme", async () => {
+    // Act
+    rendreRoute("/eclosions/e-1", { eclosion: memoire(SUIVIE) });
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Éclosion ECL-1" })).toBeInTheDocument();
+    expect(screen.queryByText("Origine")).not.toBeInTheDocument();
+  });
+
   it("pagine les cas rattachés au-delà de dix", async () => {
     // Arrange
     const nombreuse = { ...SUIVIE, cas: Array.from({ length: 12 }, (_, rang) => cas(rang, "2026-03-02")) };

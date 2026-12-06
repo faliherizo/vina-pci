@@ -71,6 +71,7 @@ import st41 from "../donnees/st41-bandeau-arret.json" with { type: "json" };
 import st47 from "../donnees/st47-reprise.json" with { type: "json" };
 import st48 from "../donnees/st48-reprise-precautions.json" with { type: "json" };
 import st49 from "../donnees/st49-reprise-cas.json" with { type: "json" };
+import st50 from "../donnees/st50-reprise-eclosions.json" with { type: "json" };
 import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
@@ -828,6 +829,27 @@ valeursAuGabarit(st49.patient.gabaritNam);
 /** Le début du cas récent se calcule au jour du tir : la profondeur de deux ans est jugée sur l'horloge réelle de l'API. */
 export const ST49 = { ...st49, tenant: texte(st49.tenant, "tenant"), systemeSource: texte(st49.systemeSource, "systemeSource"),
   cas: { recent: { debut: joursAvant(JOURS_AVANT_RECENT) }, ancien: st49.cas.ancien } };
+
+const { recente: ECLOSION_RECENTE, ancienne: ECLOSION_ANCIENNE } = st50.eclosions;
+exiger([ECLOSION_ANCIENNE.debut, ECLOSION_ANCIENNE.cloture].every((date) => DATE_ISO.test(date)), "ST-50 : dates au format AAAA-MM-JJ du gabarit");
+exiger(ECLOSION_ANCIENNE.debut <= ECLOSION_ANCIENNE.cloture && ECLOSION_ANCIENNE.cloture < joursAvant(3 * 365),
+  "ST-50 : l'éclosion ancienne est clôturée au-delà de la profondeur de deux ans, au jour du tir");
+exiger(Number.isInteger(ECLOSION_RECENTE.joursAvantDebut) && Number.isInteger(ECLOSION_RECENTE.joursAvantCloture)
+  && ECLOSION_RECENTE.joursAvantDebut > ECLOSION_RECENTE.joursAvantCloture && ECLOSION_RECENTE.joursAvantCloture >= 1
+  && ECLOSION_RECENTE.joursAvantDebut <= 365, "ST-50 : éclosion récente clôturée après son début, dans la profondeur, jamais future");
+exiger(st50.entete === "numero,installations,categorie,agent,mesures,debut,cloture", "ST-50 : en-tête du gabarit publié");
+exiger(Object.values(st50.codesSource).every((code) => code.endsWith("-E2E")), "ST-50 : codes source propres aux E2E");
+valeursAuGabarit(st50.gabaritNumero);
+exiger(/^[A-Za-z0-9._-]{1,30}$/.test(st50.gabaritNumero.replace(/#/g, "0")), "ST-50 : numéro de 1 à 30 lettres, chiffres, . _ -");
+exiger(st50.attendus.origine === `Reprise de ${st50.systemeSource}`, "ST-50 : origine affichée à partir du système source");
+
+/**
+ * ST-50 (B.7.18, ADR 0050) — reprise des éclosions du système maison au gabarit : éclosion historique d'origine « reprise », relance
+ * sans doublon. Les dates de l'éclosion récente se calculent au jour du tir : la profondeur est jugée sur l'horloge réelle de l'API.
+ */
+export const ST50 = { ...st50, tenant: texte(st50.tenant, "tenant"), systemeSource: texte(st50.systemeSource, "systemeSource"),
+  eclosions: { recente: { debut: joursAvant(ECLOSION_RECENTE.joursAvantDebut), cloture: joursAvant(ECLOSION_RECENTE.joursAvantCloture) },
+    ancienne: ECLOSION_ANCIENNE } };
 
 valeursAuGabarit(mt12a.locataire.gabaritCode);
 valeursAuGabarit(mt12a.role.gabaritCode);

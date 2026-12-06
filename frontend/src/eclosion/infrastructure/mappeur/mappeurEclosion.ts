@@ -17,7 +17,7 @@ function versCas(dto: CasRattacheDto): CasRattache {
 /** Une clôture n'est affichée que complète (auteur et moment), comme l'impose la base. */
 export function versDetail(dto: DetailEclosionDto): DetailEclosion {
   return { eclosion: versEclosion(dto.eclosion), ouvertePar: dto.ouvertePar, ouverteLe: dto.ouverteLe, mesures: dto.mesures,
-    cas: dto.cas.map(versCas), courbe: dto.courbe,
+    cas: dto.cas.map(versCas), courbe: dto.courbe, reprisDe: dto.reprisDe ?? null,
     cloture: dto.clotureePar != null && dto.clotureeLe != null ? { par: dto.clotureePar, le: dto.clotureeLe } : null };
 }
 

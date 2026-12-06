@@ -99,3 +99,10 @@ GRANT SELECT, INSERT, DELETE ON eclosion.lieu, eclosion.mesure TO ${role_applica
 GRANT SELECT, INSERT ON eclosion.rattachement TO ${role_application};
 --rollback REVOKE ALL ON eclosion.parametres, eclosion.eclosion, eclosion.lieu, eclosion.mesure, eclosion.rattachement FROM ${role_application};
 --rollback REVOKE USAGE ON SCHEMA eclosion FROM ${role_application};
+
+--changeset pci:eclosion:003-eclosion-reprise
+-- ST-50 (ADR 0050, complément ST-50) : une éclosion peut être reprise d'un système source (système maison). Elle porte ce système
+-- (repris_de), son ouverture et sa clôture éventuelle signées du pilote, aucun rattachement. Nulle pour une éclosion ouverte dans
+-- la plateforme. SQL portable (ADR 0039).
+ALTER TABLE eclosion.eclosion ADD COLUMN repris_de VARCHAR(30);
+--rollback ALTER TABLE eclosion.eclosion DROP COLUMN repris_de;

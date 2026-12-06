@@ -71,6 +71,8 @@ export interface DetailEclosion {
   readonly cas: readonly CasRattache[];
   readonly cloture: { readonly par: string; readonly le: string } | null;
   readonly courbe: readonly PointCourbe[];
+  /** Système maison d'origine d'une éclosion reprise (ST-50) ; null pour une éclosion ouverte dans la plateforme. */
+  readonly reprisDe: string | null;
 }
 
 /** Regroupement à investiguer (CA-1) : jamais une éclosion, seulement une proposition. */

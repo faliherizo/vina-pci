@@ -5,6 +5,7 @@ import type {
   Connecteur, DemandeReprise, DescriptionCsv, Ecouteur, InstallationEmettrice, LigneRejetee, LotMigration, MessageEnException,
   NatureReprise, NouveauConnecteur, PageExceptions, PageLots, PageRejets, PageReprises, Reprise,
 } from "../integration/domaine/modele/Integration";
+import { CHAMPS_REPRISE_REQUIS, exigeTypeIdentifiant } from "../integration/domaine/regle/descriptionReprise";
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 409) ; exceptions paginées par deux. */
 export class IntegrationMemoire implements IntegrationGateway {
@@ -117,14 +118,17 @@ export class IntegrationMemoire implements IntegrationGateway {
 
   /**
    * Une ligne par donnée reprise après l'en-tête ; une ligne contenant « INCONNU » est rejetée comme patient introuvable, une ligne déjà reprise
-   * (même texte) est un doublon. Mêmes refus que l'API : type d'identifiant, colonne obligatoire, fichier vide.
+   * (même texte) est un doublon. Mêmes refus que l'API : type d'identifiant (sauf éclosions, ST-50), première colonne obligatoire,
+   * fichier vide.
    */
   reprendre(nature: NatureReprise, demande: DemandeReprise): Promise<Reprise> {
     this.derniereReprise = demande;
     this.derniereNature = nature;
+    const premiere = CHAMPS_REPRISE_REQUIS[nature][0] ?? "IDENTIFIANT";
     const erreurs = [
-      ...(demande.typeIdentifiant === "" ? [{ champ: "typeIdentifiant", code: "integration.reprise.type-identifiant-inconnu" }] : []),
-      ...(demande.description !== null && demande.description.colonnes.IDENTIFIANT === undefined
+      ...(exigeTypeIdentifiant(nature) && demande.typeIdentifiant === ""
+        ? [{ champ: "typeIdentifiant", code: "integration.reprise.type-identifiant-inconnu" }] : []),
+      ...(demande.description !== null && demande.description.colonnes[premiere] === undefined
         ? [{ champ: "description.colonnes", code: "integration.reprise.colonne-requise" }] : []),
       ...(demande.contenu === "" ? [{ champ: "contenu", code: "integration.reprise.vide" }] : []),
     ];

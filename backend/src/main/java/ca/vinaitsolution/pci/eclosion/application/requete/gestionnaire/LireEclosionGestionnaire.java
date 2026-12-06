@@ -14,6 +14,7 @@ import ca.vinaitsolution.pci.eclosion.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.PermissionEclosion;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Rattachement;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Signature;
+import ca.vinaitsolution.pci.eclosion.domaine.valeur.SystemeSource;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.surveillance.application.port.ObservationCas;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasObserveVue;
@@ -29,7 +30,8 @@ import java.util.stream.Collectors;
 
 /**
  * Fiche d'une éclosion visible (ST-06, CA-4) : cas rattachés relus dans surveillance (au plus {@link Eclosion#MAXIMUM_CAS}),
- * ligne du temps et courbe épidémique par date de début. Hors portée de lecture : vide (404).
+ * ligne du temps et courbe épidémique par date de début ; système source d'une éclosion reprise (ST-50). Hors portée de lecture :
+ * vide (404).
  */
 public class LireEclosionGestionnaire {
 
@@ -65,7 +67,7 @@ public class LireEclosionGestionnaire {
         return new EclosionDetailVue(resume(eclosion), signature(eclosion.ouverture().signature()),
                 eclosion.perimetre().mesures().stream().map(ValeurRef::valeur).sorted().toList(),
                 new EclosionDetailVue.Suivi(cas, suivi.cloture().map(Cloture::signature).map(LireEclosionGestionnaire::signature),
-                        courbe, suivi.version()));
+                        courbe, suivi.version()), eclosion.ouverture().reprisDe().map(SystemeSource::valeur));
     }
 
     private static EclosionVue resume(Eclosion eclosion) {

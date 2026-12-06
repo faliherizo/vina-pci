@@ -1,0 +1,36 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "systemeSource": "SPI-E2E",
+  "codesSource": {
+    "categorie": "COURTE-SPI-E2E",
+    "mesure": "COHORTE-SPI-E2E",
+    "categorieInconnue": "INCONNUE-SPI-E2E"
+  },
+  "gabaritNumero": "SPI-E2E-######",
+  "fichier": "eclosions-spi-fictives.csv",
+  "entete": "numero,installations,categorie,agent,mesures,debut,cloture",
+  "eclosions": {
+    "recente": {
+      "joursAvantDebut": 30,
+      "joursAvantCloture": 10
+    },
+    "ancienne": {
+      "debut": "2023-01-15",
+      "cloture": "2023-02-10"
+    }
+  },
+  "attendus": {
+    "premiere": {
+      "lues": "3",
+      "reprises": "1",
+      "horsProfondeur": "1",
+      "rejetees": "1"
+    },
+    "relance": {
+      "reprises": "0",
+      "doublons": "1"
+    },
+    "motifCategorieInconnue": "Code de catégorie d'éclosion sans correspondance pour ce système source.",
+    "origine": "Reprise de SPI-E2E"
+  }
+}

@@ -15,6 +15,7 @@ import ca.vinaitsolution.pci.eclosion.domaine.valeur.Rattachement;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.RegleSignal;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.ReglesSignal;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Signature;
+import ca.vinaitsolution.pci.eclosion.domaine.valeur.SystemeSource;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.eclosion.infrastructure.persistance.jpa.EclosionJpa;
 import ca.vinaitsolution.pci.eclosion.infrastructure.persistance.jpa.ParametresEclosionJpa;
@@ -49,7 +50,8 @@ public class EclosionPersistanceMappeur {
         return new Eclosion(new Eclosion.Identite(new EclosionId(jpa.id()), new LocataireId(jpa.locataireId())),
                 new Eclosion.Ouverture(new NumeroEclosion(jpa.numero()), new ValeurRef(jpa.categorieId()),
                         Optional.ofNullable(jpa.agentId()).map(ValeurRef::new), jpa.debut(),
-                        new Signature(new Acteur(jpa.ouvertePar()), jpa.ouverteLe())),
+                        new Signature(new Acteur(jpa.ouvertePar()), jpa.ouverteLe()),
+                        Optional.ofNullable(jpa.reprisDe()).map(SystemeSource::new)),
                 new Eclosion.Perimetre(jpa.lieux().stream().map(InstallationRef::new).collect(Collectors.toSet()),
                         jpa.mesures().stream().map(ValeurRef::new).collect(Collectors.toSet())),
                 new Eclosion.Suivi(jpa.rattachements().stream().map(EclosionPersistanceMappeur::rattachement).toList(),

@@ -20,6 +20,7 @@ import ca.vinaitsolution.pci.eclosion.domaine.valeur.Rattachement;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.RegleSignal;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.ReglesSignal;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.SignalRegroupement;
+import ca.vinaitsolution.pci.eclosion.domaine.valeur.SystemeSource;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.eclosion.doublure.EclosionFabrique;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -272,6 +273,93 @@ class EclosionDomaineTest {
 
         // Assert
         assertThat(parametres.regles()).isEqualTo(ReglesSignal.AUCUNE);
+    }
+
+    /** ST-50, R-10 : une éclosion reprise clôturée garde son état historique, sans cas, en version 0, avec son système source. */
+    @Test
+    void doitReprendreUneEclosionClotureeDansSonEtatHistorique() {
+        // Act
+        Eclosion reprise = EclosionFabrique.reprise(LOCATAIRE, Optional.of(LocalDate.parse("2026-03-10")));
+
+        // Assert
+        assertThat(reprise.estReprise()).isTrue();
+        assertThat(reprise.estOuverte()).isFalse();
+        assertThat(reprise.ouverture().reprisDe()).contains(EclosionFabrique.SPI);
+        assertThat(reprise.suivi()).isEqualTo(new Eclosion.Suivi(List.of(),
+                Optional.of(new Cloture(LocalDate.parse("2026-03-10"), EclosionFabrique.CONSEILLERE)), 0));
+    }
+
+    /** ST-50, R-10 : une éclosion reprise ouverte se gère ensuite comme une autre ; ses actes nouveaux incrémentent sa version. */
+    @Test
+    void doitGererUneEclosionRepriseOuverteCommeUneAutre() {
+        // Arrange
+        Eclosion reprise = EclosionFabrique.reprise(LOCATAIRE, Optional.empty());
+
+        // Act
+        reprise.rattacher(EclosionFabrique.rattachement(new CasRef(UUID.randomUUID())));
+
+        // Assert
+        assertThat(reprise.estOuverte()).isTrue();
+        assertThat(reprise.cas()).hasSize(1);
+        assertThat(reprise.suivi().version()).isEqualTo(1);
+    }
+
+    @Test
+    void doitDistinguerUneEclosionOuverteDansLaPlateformeDUneReprise() {
+        // Act
+        boolean estReprise = EclosionFabrique.eclosion(LOCATAIRE).estReprise();
+
+        // Assert
+        assertThat(estReprise).isFalse();
+    }
+
+    @Test
+    void doitRefuserDeReprendreUneEclosionClotureeAvantSonDebut() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class)
+                .isThrownBy(() -> EclosionFabrique.reprise(LOCATAIRE, Optional.of(EclosionFabrique.DEBUT.minusDays(1))))
+                .satisfies(erreur -> assertThat(erreur.erreurs()).extracting("code")
+                        .containsExactly("eclosion.cloture.fin-anterieure-debut"));
+    }
+
+    @Test
+    void doitExigerLeSystemeSourceDUneEclosionReprise() {
+        // Arrange
+        Eclosion saisie = EclosionFabrique.eclosion(LOCATAIRE);
+        Eclosion.Identite identite = new Eclosion.Identite(saisie.id(), LOCATAIRE);
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> Eclosion.reprendre(identite, saisie.ouverture(), saisie.perimetre(),
+                Optional.empty()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "SPI-0123456789-0123456789-ABCDE"})
+    void doitRefuserUnSystemeSourceVideOuTropLong(String texte) {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new SystemeSource(texte));
+    }
+
+    @Test
+    void doitAdmettreUnSystemeSourceDeTrenteCaracteres() {
+        // Act
+        SystemeSource systeme = new SystemeSource("S".repeat(SystemeSource.LONGUEUR_MAXIMALE));
+
+        // Assert
+        assertThat(systeme.valeur()).hasSize(30);
+    }
+
+    static Stream<ThrowingCallable> ouverturesIncompletes() {
+        NumeroEclosion numero = new NumeroEclosion("ECL-1");
+        return Stream.of(() -> new SystemeSource(null),
+                () -> new Eclosion.Ouverture(numero, GASTRO, Optional.empty(), EclosionFabrique.DEBUT, EclosionFabrique.CONSEILLERE, null));
+    }
+
+    @ParameterizedTest
+    @MethodSource("ouverturesIncompletes")
+    void doitRefuserUneOuvertureSansOrigineDeclaree(ThrowingCallable construction) {
+        // Act & Assert
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(construction);
     }
 
     @Test

@@ -13,6 +13,7 @@ import ca.vinaitsolution.pci.eclosion.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.NumeroEclosion;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Rattachement;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.Signature;
+import ca.vinaitsolution.pci.eclosion.domaine.valeur.SystemeSource;
 import ca.vinaitsolution.pci.eclosion.domaine.valeur.ValeurRef;
 
 import java.time.LocalDate;
@@ -50,9 +51,12 @@ public final class Eclosion {
         }
     }
 
-    /** Ce qui est fixé à l'ouverture : numéro, catégorie, agent (s'il est connu), date de début, signature. */
+    /**
+     * Ce qui est fixé à l'ouverture : numéro, catégorie, agent (s'il est connu), date de début, signature et, pour une éclosion
+     * reprise d'un système source (ST-50), ce système ; vide pour une éclosion ouverte dans la plateforme.
+     */
     public record Ouverture(NumeroEclosion numero, ValeurRef categorie, Optional<ValeurRef> agent, LocalDate debut,
-                            Signature signature) {
+                            Signature signature, Optional<SystemeSource> reprisDe) {
 
         public Ouverture {
             Objects.requireNonNull(numero, "numero");
@@ -60,6 +64,7 @@ public final class Eclosion {
             Objects.requireNonNull(agent, "agent");
             Objects.requireNonNull(debut, "debut");
             Objects.requireNonNull(signature, "signature");
+            Objects.requireNonNull(reprisDe, "reprisDe");
         }
     }
 
@@ -101,6 +106,20 @@ public final class Eclosion {
         return new Eclosion(identite, ouverture, perimetre, Suivi.INITIAL);
     }
 
+    /**
+     * Reprend une éclosion historique d'un système source (ST-50) : dans son état — clôturée à sa fin, ou ouverte —, en version 0 et
+     * sans cas rattaché ; l'ouverture porte le système source. Une clôture ne précède pas le début (règle 3).
+     */
+    public static Eclosion reprendre(Identite identite, Ouverture ouverture, Perimetre perimetre, Optional<Cloture> cloture) {
+        if (ouverture.reprisDe().isEmpty()) {
+            throw new IllegalArgumentException("une éclosion reprise porte son système source");
+        }
+        if (cloture.filter(fin -> fin.fin().isBefore(ouverture.debut())).isPresent()) {
+            throw ValidationEchouee.surLeChamp("fin", FIN_ANTERIEURE_DEBUT);
+        }
+        return new Eclosion(identite, ouverture, perimetre, new Suivi(List.of(), cloture, 0));
+    }
+
     /** Ajuste lieux et mesures d'une éclosion ouverte (règle 5). */
     public void ajuster(Perimetre nouveau) {
         exigerOuverte();
@@ -136,6 +155,11 @@ public final class Eclosion {
 
     public boolean estOuverte() {
         return cloture.isEmpty();
+    }
+
+    /** Reprise d'un système source (ST-50) plutôt qu'ouverte dans la plateforme. */
+    public boolean estReprise() {
+        return ouverture.reprisDe().isPresent();
     }
 
     /** Cas rattachés, dans l'ordre des rattachements. */

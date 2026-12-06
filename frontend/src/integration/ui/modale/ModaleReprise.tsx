@@ -9,7 +9,7 @@ import { useReprendre } from "../../application/cas-utilisation/useCommandesInte
 import { useTypesIdentifiant } from "../../application/cas-utilisation/useLecturesIntegration";
 import type { NatureReprise, Reprise } from "../../domaine/modele/Integration";
 import { ENCODAGES_CSV } from "../../domaine/regle/descriptionCsv";
-import { descriptionRepriseSaisie } from "../../domaine/regle/descriptionReprise";
+import { descriptionRepriseSaisie, exigeTypeIdentifiant } from "../../domaine/regle/descriptionReprise";
 import { DescriptionFichierReprise } from "../composant/DescriptionFichierReprise";
 
 interface Proprietes {
@@ -58,8 +58,9 @@ function ChampFichierReprise({ nature, erreur }: { readonly nature: NatureRepris
 }
 
 /**
- * Reprise d'une nature du système maison — portages (ST-47) ou précautions (ST-48), UI-91 : type d'identifiant du patient, système source des codes, encodage, fichier
- * au gabarit ou décrit. Le fichier est lu dans le navigateur ; seul son rapport est conservé.
+ * Reprise d'une nature du système maison — portages (ST-47), précautions (ST-48), cas (ST-49) ou éclosions (ST-50), UI-91 : type d'identifiant
+ * du patient (sauf pour les éclosions, qui n'en désignent aucun), système source des codes, encodage, fichier au gabarit ou décrit. Le fichier
+ * est lu dans le navigateur ; seul son rapport est conservé.
  */
 export function ModaleReprise({ nature, onFermer, onReprise }: Proprietes) {
   const { t } = useTranslation();
@@ -77,8 +78,10 @@ export function ModaleReprise({ nature, onFermer, onReprise }: Proprietes) {
     <ModaleDialogue titre={t(`integration.reprise.reprendre.${nature}`)} onFermer={onFermer}>
       {reprise.isError && <AlerteErreur erreur={reprise.error} />}
       <form onSubmit={(evenement) => { void soumettre(evenement); }} noValidate>
-        <ChampSelection libelle={t("integration.reprise.typeIdentifiant")} nom="typeIdentifiant" optionVide={t("integration.choisir")}
-          options={types} erreur={reprise.error} />
+        {exigeTypeIdentifiant(nature) && (
+          <ChampSelection libelle={t("integration.reprise.typeIdentifiant")} nom="typeIdentifiant" optionVide={t("integration.choisir")}
+            options={types} erreur={reprise.error} />
+        )}
         <ChampFormulaire libelle={t("integration.reprise.systemeSource")} aide={t("integration.reprise.aideSystemeSource")}
           nom="systemeSource" erreur={reprise.error} />
         <ChampSelection libelle={t("integration.migration.csv.encodage")} nom="encodage" erreur={null} valeurInitiale="utf-8"

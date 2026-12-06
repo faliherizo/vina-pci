@@ -542,11 +542,11 @@
       "exposition.chirurgien-inconnu": "Choose a surgeon in effect in the surgeon catalogue.",
       "integration.reprise.vide": "The file is empty: it must contain a header line and at least one line.",
       "integration.reprise.trop-volumineux": "The file exceeds 5,000 lines or 2 million characters: split it into several takeovers.",
-      "integration.reprise.colonne-requise": "Enter the column of each required item (identifier, codes, start date).",
-      "integration.reprise.valeur-manquante": "Identifier, code or start date missing.",
+      "integration.reprise.colonne-requise": "Designate the column of each required data item (identifier or number, codes, start).",
+      "integration.reprise.valeur-manquante": "Row without a required data item (identifier, number, code or start date).",
       "integration.reprise.levee-incomplete": "Lift reason without lift date, or date without reason.",
       "integration.reprise.fin-anterieure": "The lift date precedes the start date.",
-      "integration.reprise.valeur-trop-longue": "A value is too long (identifier: 64 characters, facility: 30, code: 100, date: 30).",
+      "integration.reprise.valeur-trop-longue": "A value exceeds the allowed length (identifier 64, number 30, facility 30, facility list 300, code 100, measure list 1,000, date 30 characters).",
       "integration.reprise.patient-introuvable": "No patient holds this identifier.",
       "integration.reprise.patient-ambigu": "Several patients hold this identifier.",
       "integration.reprise.type-identifiant-inconnu": "Choose an active identifier type.",
@@ -571,7 +571,15 @@
       "surveillance.reprise.programme-sans-correspondance": "Program code without a mapping for this source system.",
       "surveillance.reprise.etat-sans-correspondance": "Case status code without a mapping for this source system.",
       "surveillance.reprise.debut-futur": "The start of the case is in the future.",
-      "surveillance.reprise.systeme-source-invalide": "Enter the source system of the codes (at most 30 characters)."
+      "surveillance.reprise.systeme-source-invalide": "Enter the source system of the codes (at most 30 characters).",
+      "eclosion.reprise.systeme-source-invalide": "Enter the source system of the codes (at most 30 characters).",
+      "eclosion.reprise.installation-inconnue": "No facility of your organization bears this code.",
+      "eclosion.reprise.installation-fermee": "A facility was not open during the outbreak.",
+      "eclosion.reprise.categorie-sans-correspondance": "Outbreak category code without a mapping for this source system.",
+      "eclosion.reprise.agent-sans-correspondance": "Agent code without a mapping for this source system.",
+      "eclosion.reprise.mesure-sans-correspondance": "Measure code without a mapping for this source system.",
+      "eclosion.reprise.debut-futur": "The start of the outbreak is in the future.",
+      "eclosion.reprise.fin-future": "The closing of the outbreak is in the future."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1068,16 +1076,18 @@
     },
     "reprise": {
       "titre": "In-house system takeover",
-      "explication": "Take over the carriers, then the additional precautions (isolations), then the surveillance cases, of the in-house system \"Service de protection des infections\": ongoing, or lifted less than two years ago; for a case, started less than two years ago. Each patient is found by the chosen identifier, each facility by its code, each organism, type, reason, lift, program and status code is translated through the source system's code mappings. A case taken over keeps the in-house system's status: it neither enters the workflow nor is transmitted again. A line already taken over is counted as a duplicate: the takeover can be run again safely. The file content is never kept; the report only gives the line number and the reason.",
+      "explication": "Take over the carriers, then the additional precautions (isolations), then the surveillance cases, then the outbreaks, of the in-house system \"Service de protection des infections\": ongoing, or lifted less than two years ago; for a case, started less than two years ago; for an outbreak, open or closed less than two years ago. Each patient is found by the chosen identifier, each facility by its code, each organism, type, reason, lift, program, status, category and measure code is translated through the source system's code mappings. A case or outbreak taken over keeps the in-house system's status: it neither enters the workflow nor is notified or transmitted again. A line already taken over is counted as a duplicate: the takeover can be run again safely. The file content is never kept; the report only gives the line number and the reason.",
       "gabarits": {
         "PORTAGE": "Download the carriers template",
         "PRECAUTION": "Download the precautions template",
-        "CAS": "Download the cases template"
+        "CAS": "Download the cases template",
+        "ECLOSION": "Download the outbreaks template"
       },
       "reprendre": {
         "PORTAGE": "Take over carriers",
         "PRECAUTION": "Take over precautions",
-        "CAS": "Take over cases"
+        "CAS": "Take over cases",
+        "ECLOSION": "Take over outbreaks"
       },
       "historique": "Takeovers performed",
       "tableauDefilable": "Takeovers table (scrollable)",
@@ -1085,7 +1095,8 @@
       "fichiers": {
         "PORTAGE": "Carriers file",
         "PRECAUTION": "Precautions file",
-        "CAS": "Cases file"
+        "CAS": "Cases file",
+        "ECLOSION": "Outbreaks file"
       },
       "aideFichier": "CSV file with a header line (at most 5,000 lines).",
       "typeIdentifiant": "Patient identifier type",
@@ -1111,7 +1122,12 @@
         "MOTIF": "reason code",
         "MOTIF_LEVEE": "lift reason code",
         "PROGRAMME": "program code",
-        "ETAT": "case status code"
+        "ETAT": "case status code",
+        "NUMERO": "outbreak number",
+        "INSTALLATIONS": "facility codes, separated by |",
+        "CATEGORIE": "category code",
+        "MESURES": "measure codes, separated by |",
+        "CLOTURE": "closing date"
       },
       "formatDate": "Date format",
       "modale": {
@@ -1132,7 +1148,8 @@
       "natures": {
         "PORTAGE": "Carriers",
         "PRECAUTION": "Precautions",
-        "CAS": "Cases"
+        "CAS": "Cases",
+        "ECLOSION": "Outbreaks"
       },
       "action": "Action",
       "afficher": "View report",
@@ -1709,7 +1726,9 @@
       "signauxPrecision": "Tenant rules",
       "registre": "Outbreaks in register",
       "registrePrecision": "Closed included"
-    }
+    },
+    "origine": "Origin",
+    "reprisDe": "Taken over from {{systeme}}"
   },
   "exposition": {
     "titre": "Exposures",
@@ -3174,15 +3193,15 @@
     },
     "reprise": {
       "titre": "In-house system takeover",
-      "objet": "Take over the carriers and additional precautions of the \"Service de protection des infections\" from each nature's CSV template or a described file.",
+      "objet": "Take over the carriers, additional precautions, cases and outbreaks of the \"Service de protection des infections\" from each nature's CSV template or a described file.",
       "etapes": [
         "Download the template or describe the columns of your file.",
-        "Choose the patient identifier type and the source system of the codes.",
+        "Choose the source system of the codes and, except for outbreaks, the patient identifier type.",
         "Run the takeover, fix the rejected lines, then run it again: an item already taken over is not duplicated."
       ],
       "notions": [
-        "Depth: a carrier or precaution lifted more than two years ago is not taken over.",
-        "Duplicate: same patient, same organism (carrier) or same type (precaution), same start date."
+        "Depth: a carrier, precaution or outbreak closed more than two years ago, or a case started more than two years ago, is not taken over.",
+        "Duplicate: same patient, same organism (carrier) or same type (precaution), same start date; for an outbreak, same number and same start date."
       ]
     },
     "portabilite": {
