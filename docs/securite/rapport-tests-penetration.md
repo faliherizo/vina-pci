@@ -275,6 +275,13 @@ Tenant voisin : rôles `pt-sauf-*` et `pentest-*`, utilisateurs `pentest-*` et `
 `PENTEST-A/B` (codes fixes, réutilisés) ; quelques patients fictifs par tir, dont certains à la date `-infinity` (E-17). Organisation de
 démonstration : patients fictifs, décès déclaré puis retiré. Plateforme : tenant `pentest-jetable`, laissé **suspendu**.
 
+### Rejeu du 6 décembre 2026 (pile reconstruite jusqu'à ST-50, base de démonstration)
+
+Suite complète contre l'API conteneurisée (8093) : **5 283 tests, 5 282 réussis, 1 échec** sans portée de sécurité : le témoin de
+l'archive de portabilité cherchait en clair la formule posée dans le nom d'un patient, nom chiffré depuis ADR 0040 ; il vérifie
+désormais la présence du patient, nom absent en clair (commit 83cea2d). Le contrôle de fidélité des formules (E-11) passe. Le tir
+s'arrêtant au premier échec de la suite, ZAP et Trivy n'ont pas tourné : rejeu complet à suivre.
+
 ### Rejeu du 26 novembre 2026 (pile reconstruite avec E-19, ST-27, D-01, D-02 et ST-28, base neuve)
 
 Suite complète contre l'API conteneurisée (8093) : **4 597 tests, 4 597 réussis**, aucun écart connu. Seul ajustement : la route
