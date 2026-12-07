@@ -87,7 +87,7 @@ test.describe("ST-49 — reprise des cas de surveillance du système maison", ()
       const rapport = rapportDeReprise(page);
       await expect(volume(rapport, "Lignes lues")).toHaveText(ST49.attendus.premiere.lues);
       await expect(volume(rapport, "Reprises")).toHaveText(ST49.attendus.premiere.reprises);
-      await expect(volume(rapport, "Hors profondeur")).toHaveText(ST49.attendus.premiere.horsProfondeur);
+      await expect(volume(rapport, "Hors portée")).toHaveText(ST49.attendus.premiere.horsProfondeur);
       await expect(volume(rapport, "Rejetées")).toHaveText(ST49.attendus.premiere.rejetees);
       const rejets = rapport.getByRole("table", { name: "Lignes rejetées" });
       await expect(rejets.getByRole("cell", { name: ST49.attendus.motifProgrammeInconnu })).toBeVisible();

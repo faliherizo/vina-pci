@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.integration.domaine.service.GabaritReprise;
 import ca.vinaitsolution.pci.integration.domaine.service.LectureCasRepris;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampCasRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LigneCasRepris;
@@ -14,6 +15,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -26,18 +28,19 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 class RepriseCasDomaineTest {
 
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-12-05");
+    private static final PorteeReprise PORTEE = PorteeReprise.de(Optional.empty(), List.of(), AUJOURDHUI);
     private static final String ENTETE = "identifiant,installation,programme,etat,debut";
     private static final DescriptionReprise<ChampCasRepris> GABARIT = DescriptionReprise.GABARIT_CAS;
     private static final LigneCasRepris.Codes CODES = new LigneCasRepris.Codes("HULL", "BSARM", "CONF");
 
     private static LigneCasRepris ligne(String donnees) {
-        return LectureCasRepris.lire(ENTETE + "\n" + donnees + "\n", GABARIT, AUJOURDHUI).getFirst();
+        return LectureCasRepris.lire(ENTETE + "\n" + donnees + "\n", GABARIT, PORTEE).getFirst();
     }
 
     @Test
     void doitPublierUnGabaritFictifQueLaLectureAccepte() {
         // Act
-        List<LigneCasRepris> lignes = LectureCasRepris.lire(GabaritReprise.cas(), GABARIT, AUJOURDHUI);
+        List<LigneCasRepris> lignes = LectureCasRepris.lire(GabaritReprise.cas(), GABARIT, PORTEE);
 
         // Assert
         assertThat(GabaritReprise.cas()).startsWith(ENTETE + "\r\n").contains("FICTIF-0001").contains("FICTIF-0002");
@@ -50,7 +53,7 @@ class RepriseCasDomaineTest {
         String fichier = ENTETE + "\nD-1, HULL ,BSARM,CONF,2025-03-14\nD-2,HULL,DACD,EXCLU,2025-01-06\n";
 
         // Act
-        List<LigneCasRepris> lignes = LectureCasRepris.lire(fichier, GABARIT, AUJOURDHUI);
+        List<LigneCasRepris> lignes = LectureCasRepris.lire(fichier, GABARIT, PORTEE);
 
         // Assert
         assertThat(lignes).containsExactly(new LigneCasRepris.Lu(2, "D-1", CODES, LocalDate.parse("2025-03-14")),
@@ -102,7 +105,7 @@ class RepriseCasDomaineTest {
 
         // Act
         List<LigneCasRepris> lignes = LectureCasRepris.lire("statut;dossier;site;prog;depuis\nCONF;D-9;HULL;BSARM;14/03/2025 08:30",
-                decrite, AUJOURDHUI);
+                decrite, PORTEE);
 
         // Assert
         assertThat(lignes).containsExactly(new LigneCasRepris.Lu(2, "D-9", CODES, LocalDate.parse("2025-03-14")));
@@ -142,7 +145,7 @@ class RepriseCasDomaineTest {
         // Act
         List<ErreurChamp> refus = assertThatExceptionOfType(ValidationEchouee.class)
                 .isThrownBy(() -> LectureCasRepris.lire("identifiant,installation,programme,debut\nD-1,HULL,BSARM,2025-03-14", GABARIT,
-                        AUJOURDHUI)).actual().erreurs();
+                        PORTEE)).actual().erreurs();
 
         // Assert
         assertThat(refus).containsExactly(new ErreurChamp("contenu", "integration.csv.colonne-absente"));

@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.integration.domaine.entite.Reprise;
 import ca.vinaitsolution.pci.integration.domaine.service.GabaritReprise;
 import ca.vinaitsolution.pci.integration.domaine.service.LecturePortagesRepris;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.BilanReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampPortageRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
@@ -38,6 +39,7 @@ import static org.assertj.core.api.Assertions.tuple;
 class ReprisePortagesDomaineTest {
 
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-12-05");
+    private static final PorteeReprise PORTEE = PorteeReprise.de(Optional.empty(), List.of(), AUJOURDHUI);
     private static final String ENTETE = "identifiant,agent,debut,fin,motif_fin";
     private static final DescriptionReprise<ChampPortageRepris> GABARIT = DescriptionReprise.GABARIT_PORTAGES;
     private static final Map<ChampPortageRepris, String> REQUISES = Map.of(ChampPortageRepris.IDENTIFIANT, "id",
@@ -48,13 +50,13 @@ class ReprisePortagesDomaineTest {
     }
 
     private static LignePortageRepris ligne(String donnees) {
-        return LecturePortagesRepris.lire(ENTETE + "\n" + donnees + "\n", GABARIT, AUJOURDHUI).getFirst();
+        return LecturePortagesRepris.lire(ENTETE + "\n" + donnees + "\n", GABARIT, PORTEE).getFirst();
     }
 
     @Test
     void doitPublierUnGabaritQuiSeRelitSansRejet() {
         // Act
-        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(GabaritReprise.portages(), GABARIT, AUJOURDHUI);
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(GabaritReprise.portages(), GABARIT, PORTEE);
 
         // Assert
         assertThat(GabaritReprise.portages()).startsWith(ENTETE + "\r\n").contains("FICTIF-0001");
@@ -67,7 +69,7 @@ class ReprisePortagesDomaineTest {
         String fichier = ENTETE + "\nD-1, SARM ,2025-03-14,,\nD-2,ERV,2025-01-06,2025-06-30,NEG\n";
 
         // Act
-        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(fichier, GABARIT, AUJOURDHUI);
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(fichier, GABARIT, PORTEE);
 
         // Assert
         assertThat(lignes.getFirst()).isEqualTo(new LignePortageRepris.Lue(2, "D-1", "SARM", LocalDate.parse("2025-03-14"),
@@ -133,7 +135,7 @@ class ReprisePortagesDomaineTest {
         DescriptionReprise<ChampPortageRepris> decrite = new DescriptionReprise<>(ChampPortageRepris.class, ';', REQUISES, "dd/MM/yyyy");
 
         // Act
-        List<LignePortageRepris> lignes = LecturePortagesRepris.lire("agent;id;debut\nSARM;D-9;14/03/2025", decrite, AUJOURDHUI);
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire("agent;id;debut\nSARM;D-9;14/03/2025", decrite, PORTEE);
 
         // Assert
         assertThat(lignes).singleElement().isEqualTo(new LignePortageRepris.Lue(2, "D-9", "SARM", LocalDate.parse("2025-03-14"),
@@ -146,7 +148,7 @@ class ReprisePortagesDomaineTest {
         "identifiant,agent,debut\\nD-1,SARM,2025-03-14 | integration.csv.colonne-absente"})
     void doitRefuserUnFichierVideOuSansUneColonneDecrite(String fichier, String code) {
         // Act
-        List<ErreurChamp> refus = erreurs(() -> LecturePortagesRepris.lire(fichier.replace("\\n", "\n"), GABARIT, AUJOURDHUI));
+        List<ErreurChamp> refus = erreurs(() -> LecturePortagesRepris.lire(fichier.replace("\\n", "\n"), GABARIT, PORTEE));
 
         // Assert
         assertThat(refus).containsExactly(new ErreurChamp("contenu", code));
@@ -158,7 +160,7 @@ class ReprisePortagesDomaineTest {
         String trop = ENTETE + "\n" + "D-1,SARM,2025-03-14,,\n".repeat(LecturePortagesRepris.MAXIMUM + 1);
 
         // Act
-        List<ErreurChamp> refus = erreurs(() -> LecturePortagesRepris.lire(trop, GABARIT, AUJOURDHUI));
+        List<ErreurChamp> refus = erreurs(() -> LecturePortagesRepris.lire(trop, GABARIT, PORTEE));
 
         // Assert
         assertThat(refus).containsExactly(new ErreurChamp("contenu", "integration.reprise.trop-volumineux"));
@@ -170,7 +172,7 @@ class ReprisePortagesDomaineTest {
         String trop = ENTETE + "\n" + "x".repeat(LecturePortagesRepris.CARACTERES_MAXIMUM);
 
         // Act
-        List<ErreurChamp> refus = erreurs(() -> LecturePortagesRepris.lire(trop, GABARIT, AUJOURDHUI));
+        List<ErreurChamp> refus = erreurs(() -> LecturePortagesRepris.lire(trop, GABARIT, PORTEE));
 
         // Assert
         assertThat(refus).containsExactly(new ErreurChamp("contenu", "integration.reprise.trop-volumineux"));
@@ -267,11 +269,42 @@ class ReprisePortagesDomaineTest {
         Reprise.Chargement chargement = new Reprise.Chargement(Instant.parse("2026-12-05T10:00:00Z"), new Acteur("pilote-1"));
 
         // Act
-        Reprise reprise = new Reprise(id, new LocataireId(UUID.randomUUID()), NatureReprise.PORTAGE, chargement, BilanReprise.de(List.of()));
+        Reprise reprise = new Reprise(id, new LocataireId(UUID.randomUUID()), NatureReprise.PORTAGE, chargement, PORTEE,
+                BilanReprise.de(List.of()));
 
         // Assert
         assertThat(reprise.id()).isEqualTo(id);
         assertThat(reprise.chargement().par()).isEqualTo(new Acteur("pilote-1"));
         assertThat(reprise.nature()).isEqualTo(NatureReprise.PORTAGE);
+        assertThat(reprise.portee()).isEqualTo(PORTEE);
+    }
+
+    /** ST-52, CA-2 : avec une date saisie, un portage levé après elle est repris, avant elle hors portée. */
+    @Test
+    void doitReprendreDepuisLaDateSaisie() {
+        // Arrange
+        PorteeReprise depuis2011 = PorteeReprise.de(Optional.of(LocalDate.parse("2011-01-01")), List.of(), AUJOURDHUI);
+        String fichier = ENTETE + "\nD-1,SARM,2012-01-01,2013-01-01,NEG\nD-2,SARM,2009-01-01,2010-06-01,NEG\n";
+
+        // Act
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(fichier, GABARIT, depuis2011);
+
+        // Assert
+        assertThat(lignes).hasExactlyElementsOfTypes(LignePortageRepris.Lue.class, LignePortageRepris.HorsProfondeur.class);
+    }
+
+    /** ST-52, CA-4 : un portage dont l'agent n'est pas listé est hors portée ; casse et blancs ignorés. */
+    @Test
+    void doitEcarterUnAgentNonRetenu() {
+        // Arrange
+        PorteeReprise bmr = PorteeReprise.de(Optional.empty(), List.of(" sarm ", "ERV"), AUJOURDHUI);
+        String fichier = ENTETE + "\nD-1,SARM,2025-03-14,,\nD-2,CDIFF,2025-03-14,,\nD-3,erv,2025-03-14,,\n";
+
+        // Act
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(fichier, GABARIT, bmr);
+
+        // Assert
+        assertThat(lignes).hasExactlyElementsOfTypes(LignePortageRepris.Lue.class, LignePortageRepris.HorsProfondeur.class,
+                LignePortageRepris.Lue.class);
     }
 }

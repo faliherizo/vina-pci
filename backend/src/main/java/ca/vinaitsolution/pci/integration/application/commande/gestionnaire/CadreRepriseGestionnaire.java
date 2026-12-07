@@ -13,12 +13,12 @@ import ca.vinaitsolution.pci.integration.domaine.port.RepriseRepository;
 import ca.vinaitsolution.pci.integration.domaine.valeur.BilanReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.RepriseId;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
 import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
 import ca.vinaitsolution.pci.referentiel.application.vue.TypeIdentifiantVue;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -92,9 +92,13 @@ public class CadreRepriseGestionnaire {
         return estValide ? Optional.empty() : Optional.of(new ErreurChamp("systemeSource", SYSTEME_SOURCE_INVALIDE));
     }
 
-    /** Jour de l'horloge, qui fixe la profondeur reprise. */
-    public LocalDate aujourdhui() {
-        return outils.horloge().aujourdhui();
+    /** Portée choisie par le pilote (ST-52), validée au jour de l'horloge ; sans date saisie, 2 ans avant ce jour. */
+    public PorteeReprise portee(SaisieRepriseVue saisie) {
+        return PorteeReprise.de(saisie.portee().depuis(), saisie.portee().agents(), outils.horloge().aujourdhui());
+    }
+
+    /** Nature reprise et portée appliquée, consignées au rapport. */
+    public record Nature(NatureReprise nature, PorteeReprise portee) {
     }
 
     /**
@@ -126,10 +130,10 @@ public class CadreRepriseGestionnaire {
     }
 
     /** Enregistre le rapport de la reprise, signé du pilote, et le rend. */
-    public RepriseVue conclure(LocataireId locataire, NatureReprise nature, Acteur auteur, List<IssueLigneReprise> issues) {
-        Reprise reprise = new Reprise(new RepriseId(outils.generateur().nouveau()), locataire, nature,
-                new Reprise.Chargement(outils.horloge().maintenant(), auteur), BilanReprise.de(issues));
+    public RepriseVue conclure(LocataireId locataire, Nature nature, Acteur auteur, List<IssueLigneReprise> issues) {
+        Reprise reprise = new Reprise(new RepriseId(outils.generateur().nouveau()), locataire, nature.nature(),
+                new Reprise.Chargement(outils.horloge().maintenant(), auteur), nature.portee(), BilanReprise.de(issues));
         reprises.ajouter(reprise);
-        return RepriseMappeur.vue(reprise.id().valeur(), reprise.nature(), reprise.chargement().le(), reprise.bilan().volumes());
+        return RepriseMappeur.vue(reprise);
     }
 }

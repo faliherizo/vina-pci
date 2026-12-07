@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -175,6 +176,32 @@ class RepriseControllerTest extends IntegrationPostgres {
         // Assert
         inconnu.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("typeIdentifiant"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("integration.reprise.type-identifiant-inconnu"));
+    }
+
+    /** ST-52, CA-3 : une date « depuis » future est refusée sur son champ. */
+    @Test
+    void doitRefuserUneProfondeurFuture() throws Exception {
+        // Act
+        ResultActions future = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,", "typeIdentifiant", "DOSSIER",
+                "systemeSource", "SPI", "depuis", LocalDate.now().plusDays(2).toString()));
+
+        // Assert
+        future.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("depuis"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("integration.reprise.depuis-future"));
+    }
+
+    /** ST-52, CA-4 et CA-6 : un agent non retenu est hors portée ; la portée figure au rapport et à la liste. */
+    @Test
+    void doitRendreLaPorteeAuRapport() throws Exception {
+        // Act
+        ResultActions reponse = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2012-03-14,,\r\nH-123,ERV,2012-03-14,,\r\n",
+                "typeIdentifiant", "DOSSIER", "systemeSource", "SPI", "depuis", "2011-01-01", "agents", List.of("sarm")));
+
+        // Assert
+        reponse.andExpect(status().isCreated()).andExpect(jsonPath("$.depuis").value("2011-01-01"))
+                .andExpect(jsonPath("$.agents[0]").value("SARM")).andExpect(jsonPath("$.reprises").value(1))
+                .andExpect(jsonPath("$.horsProfondeur").value(1));
+        lire(administrateur, REPRISES).andExpect(jsonPath("$.elements[0].depuis").value("2011-01-01"));
     }
 
     @Test

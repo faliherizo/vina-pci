@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.integration.domaine.service.GabaritReprise;
 import ca.vinaitsolution.pci.integration.domaine.service.LectureReprise;
 import ca.vinaitsolution.pci.integration.domaine.service.LecturePrecautionsReprises;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampPrecautionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePrecautionReprise;
@@ -25,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class ReprisePrecautionsDomaineTest {
 
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-12-05");
+    private static final PorteeReprise PORTEE = PorteeReprise.de(Optional.empty(), List.of(), AUJOURDHUI);
     private static final String ENTETE = "identifiant,installation,type,motif,debut,fin,motif_levee";
     private static final DescriptionReprise<ChampPrecautionReprise> GABARIT = DescriptionReprise.GABARIT_PRECAUTIONS;
     private static final Map<ChampPrecautionReprise, String> REQUISES = Map.of(ChampPrecautionReprise.IDENTIFIANT, "dossier",
@@ -32,13 +34,13 @@ class ReprisePrecautionsDomaineTest {
             ChampPrecautionReprise.DEBUT, "depuis");
 
     private static LignePrecautionReprise ligne(String donnees) {
-        return LecturePrecautionsReprises.lire(ENTETE + "\n" + donnees + "\n", GABARIT, AUJOURDHUI).getFirst();
+        return LecturePrecautionsReprises.lire(ENTETE + "\n" + donnees + "\n", GABARIT, PORTEE).getFirst();
     }
 
     @Test
     void doitPublierUnGabaritFictifQueLaLectureAccepte() {
         // Act
-        List<LignePrecautionReprise> lignes = LecturePrecautionsReprises.lire(GabaritReprise.precautions(), GABARIT, AUJOURDHUI);
+        List<LignePrecautionReprise> lignes = LecturePrecautionsReprises.lire(GabaritReprise.precautions(), GABARIT, PORTEE);
 
         // Assert
         assertThat(GabaritReprise.precautions()).startsWith(ENTETE + "\r\n").contains("FICTIF-0001").contains("FICTIF-0002");
@@ -51,7 +53,7 @@ class ReprisePrecautionsDomaineTest {
         String fichier = ENTETE + "\nD-1, HULL ,CONTACT,SARM,2025-03-14 08:30,,\nD-2,HULL,GOUTTES,GRIPPE,2025-01-06 14:00,2025-01-13 09:00,FIN\n";
 
         // Act
-        List<LignePrecautionReprise> lignes = LecturePrecautionsReprises.lire(fichier, GABARIT, AUJOURDHUI);
+        List<LignePrecautionReprise> lignes = LecturePrecautionsReprises.lire(fichier, GABARIT, PORTEE);
 
         // Assert
         assertThat(lignes).containsExactly(
@@ -106,7 +108,7 @@ class ReprisePrecautionsDomaineTest {
 
         // Act
         List<LignePrecautionReprise> lignes = LecturePrecautionsReprises.lire("raison;dossier;site;isolement;depuis\nSARM;D-9;HULL;CONTACT;14/03/2025",
-                decrite, AUJOURDHUI);
+                decrite, PORTEE);
 
         // Assert
         assertThat(lignes).singleElement().isEqualTo(new LignePrecautionReprise.Lue(2, "D-9",
@@ -157,7 +159,7 @@ class ReprisePrecautionsDomaineTest {
         // Act
         List<ErreurChamp> refus = assertThatExceptionOfType(ValidationEchouee.class)
                 .isThrownBy(() -> LecturePrecautionsReprises.lire("identifiant,type,motif,debut\nD-1,CONTACT,SARM,2025-03-14 08:30", GABARIT,
-                        AUJOURDHUI)).actual().erreurs();
+                        PORTEE)).actual().erreurs();
 
         // Assert
         assertThat(refus).containsExactly(new ErreurChamp("contenu", "integration.csv.colonne-absente"));

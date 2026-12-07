@@ -4,7 +4,6 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 
-import java.time.Period;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,15 +15,13 @@ import java.util.stream.IntStream;
  * Lecture commune aux natures de reprise du système maison (ST-47, ST-48, ADR 0050) : un fichier vide, trop volumineux
  * ({@value #CARACTERES_MAXIMUM} caractères, contrôlés avant toute analyse, ou {@value #MAXIMUM} lignes) ou sans une colonne décrite est
  * refusé ; chaque ligne est rendue avec son numéro (en-tête = 1) et les valeurs des colonnes désignées. L'interprétation des valeurs
- * (dates, levée, profondeur) revient à la lecture de chaque nature.
+ * (dates, levée, portée) revient à la lecture de chaque nature.
  */
 public final class LectureReprise {
 
     public static final int MAXIMUM = 5_000;
     /** Environ 400 caractères par ligne pour 5 000 lignes : un fichier plus gros n'est pas même découpé. */
     public static final int CARACTERES_MAXIMUM = 2_000_000;
-    /** Profondeur reprise (hypothèse Q-105) : une donnée levée avant est hors profondeur. */
-    public static final Period PROFONDEUR = Period.ofYears(2);
     static final String VIDE = "integration.reprise.vide";
     static final String TROP_VOLUMINEUX = "integration.reprise.trop-volumineux";
     static final String VALEUR_MANQUANTE = "integration.reprise.valeur-manquante";

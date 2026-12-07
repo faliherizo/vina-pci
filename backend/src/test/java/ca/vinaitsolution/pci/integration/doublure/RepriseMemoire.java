@@ -47,6 +47,6 @@ public class RepriseMemoire implements RepriseRepository, RepriseLecture {
     }
 
     private static RepriseVue vue(Reprise reprise) {
-        return RepriseMappeur.vue(reprise.id().valeur(), reprise.nature(), reprise.chargement().le(), reprise.bilan().volumes());
+        return RepriseMappeur.vue(reprise);
     }
 }

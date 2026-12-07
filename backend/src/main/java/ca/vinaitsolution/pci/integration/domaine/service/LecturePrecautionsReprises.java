@@ -2,10 +2,10 @@ package ca.vinaitsolution.pci.integration.domaine.service;
 
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampPrecautionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePrecautionReprise;
 
 import java.time.DateTimeException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -16,8 +16,8 @@ import java.util.Optional;
 /**
  * Lit un fichier de reprise des précautions additionnelles (ST-48, ADR 0050), sur la lecture commune {@link LectureReprise}. Les
  * dates portent l'heure ; un format sans heure donne minuit. Une ligne est refusée pour son premier défaut (valeur obligatoire vide,
- * valeur trop longue, date illisible, levée incomplète, fin antérieure au début) ; une précaution levée avant la profondeur reprise
- * (2 ans, hypothèse Q-105) est hors profondeur.
+ * valeur trop longue, date illisible, levée incomplète, fin antérieure au début) ; une précaution levée avant la date de la portée
+ * choisie par le pilote (ST-52) est hors portée.
  */
 public final class LecturePrecautionsReprises {
 
@@ -25,10 +25,10 @@ public final class LecturePrecautionsReprises {
     }
 
     public static List<LignePrecautionReprise> lire(String contenu, DescriptionReprise<ChampPrecautionReprise> description,
-                                                    LocalDate aujourdhui) {
+                                                    PorteeReprise portee) {
         DateTimeFormatter format = new DateTimeFormatterBuilder().appendPattern(description.formatDate())
                 .parseDefaulting(ChronoField.HOUR_OF_DAY, 0).parseDefaulting(ChronoField.MINUTE_OF_HOUR, 0).toFormatter();
-        Lecteur lecteur = new Lecteur(description.donnees(), format, aujourdhui.minus(LectureReprise.PROFONDEUR).atStartOfDay());
+        Lecteur lecteur = new Lecteur(description.donnees(), format, portee.depuis().atStartOfDay());
         return LectureReprise.lire(contenu, description).stream().map(lecteur::lire).toList();
     }
 

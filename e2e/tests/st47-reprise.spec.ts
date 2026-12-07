@@ -48,12 +48,20 @@ function fichierAuGabarit(dossier: string) {
 
 const volume = (rapport: Locator, terme: string) => rapport.getByText(terme, { exact: true }).locator("xpath=following-sibling::dd");
 
-/** Ouvre la modale, renseigne le type d'identifiant et le système source, joint le fichier, contrôle la modale et lance la reprise. */
-async function reprendre(page: Page, fichier: ReturnType<typeof fichierAuGabarit>): Promise<void> {
+/** Portée saisie dans la modale (ST-52) : date « Reprendre depuis » et agents retenus ; absente, celle proposée (deux ans). */
+interface PorteeSaisie {
+  readonly depuis?: string;
+  readonly agents?: string;
+}
+
+/** Ouvre la modale, renseigne le type d'identifiant, le système source et la portée, joint le fichier, contrôle la modale et lance la reprise. */
+async function reprendre(page: Page, fichier: ReturnType<typeof fichierAuGabarit>, portee: PorteeSaisie = {}): Promise<void> {
   await page.getByRole("button", { name: "Reprendre des portages" }).click();
   const modale = page.getByRole("dialog");
   await modale.getByLabel("Type d'identifiant du patient").selectOption(ST47.typeIdentifiant);
   await modale.getByLabel("Système source des codes").fill(ST47.systemeSource);
+  if (portee.depuis !== undefined) await modale.getByLabel("Reprendre depuis").fill(portee.depuis);
+  if (portee.agents !== undefined) await modale.getByLabel("Agents à reprendre (facultatif)").fill(portee.agents);
   await modale.getByLabel("Fichier des portages").setInputFiles(fichier);
   await verifierConformite(page);
   await modale.getByRole("button", { name: "Lancer la reprise" }).click();
@@ -87,7 +95,7 @@ test.describe("ST-47 — reprise du système maison « Service de protection des
     const rapport = rapportDeReprise(page);
     await expect(volume(rapport, "Lignes lues")).toHaveText(ST47.attendus.premiere.lues);
     await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.premiere.reprises);
-    await expect(volume(rapport, "Hors profondeur")).toHaveText(ST47.attendus.premiere.horsProfondeur);
+    await expect(volume(rapport, "Hors portée")).toHaveText(ST47.attendus.premiere.horsProfondeur);
     await expect(volume(rapport, "Rejetées")).toHaveText(ST47.attendus.premiere.rejetees);
     const rejets = rapport.getByRole("table", { name: "Lignes rejetées" });
     await expect(rejets.getByRole("cell", { name: ST47.attendus.motifPatientIntrouvable })).toBeVisible();
@@ -111,6 +119,44 @@ test.describe("ST-47 — reprise du système maison « Service de protection des
     await expect(volume(rapport, "Doublons")).toHaveText(ST47.attendus.relance.doublons);
     await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.relance.reprises);
     await expect(page.getByRole("table", { name: "Reprises effectuées" })).toBeVisible();
+    await verifierConformite(page);
+  });
+
+  test("ST-52 : une date « Reprendre depuis » antérieure reprend la levée ancienne et figure au rapport (CA-2, CA-6, CA-7)", async ({ page,
+    request }) => {
+    // Parcours long (préparation, désignation, reprise, contrôles axe-core) : délai triplé.
+    test.slow();
+
+    // Arrange
+    const fichier = await preparer(page, request);
+
+    // Act
+    await reprendre(page, fichier, { depuis: ST47.portee.depuis });
+
+    // Assert
+    const rapport = rapportDeReprise(page);
+    await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.depuis2011.reprises);
+    await expect(volume(rapport, "Hors portée")).toHaveText(ST47.attendus.depuis2011.horsProfondeur);
+    await expect(volume(rapport, "Rejetées")).toHaveText(ST47.attendus.depuis2011.rejetees);
+    await expect(volume(rapport, "Repris depuis")).toContainText(ST47.attendus.depuis2011.depuisAffiche);
+    await verifierConformite(page);
+  });
+
+  test("ST-52 : un agent non retenu place ses portages hors portée (CA-4, CA-7)", async ({ page, request }) => {
+    // Parcours long (préparation, désignation, reprise, contrôles axe-core) : délai triplé.
+    test.slow();
+
+    // Arrange
+    const fichier = await preparer(page, request);
+
+    // Act
+    await reprendre(page, fichier, { depuis: ST47.portee.depuis, agents: ST47.portee.agentNonRetenu });
+
+    // Assert
+    const rapport = rapportDeReprise(page);
+    await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.agentNonRetenu.reprises);
+    await expect(volume(rapport, "Hors portée")).toHaveText(ST47.attendus.agentNonRetenu.horsProfondeur);
+    await expect(volume(rapport, "Agents repris")).toHaveText(ST47.attendus.agentNonRetenu.agentsAffiches);
     await verifierConformite(page);
   });
 });

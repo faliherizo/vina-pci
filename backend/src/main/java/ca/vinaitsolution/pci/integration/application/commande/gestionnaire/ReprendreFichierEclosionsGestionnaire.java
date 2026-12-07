@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LigneEclosionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 
 import java.util.List;
 
@@ -34,7 +35,8 @@ public class ReprendreFichierEclosionsGestionnaire {
         cadre.exigerSystemeSource(commande.saisie());
         DescriptionReprise<ChampEclosionReprise> description = DescriptionRepriseMappeur.description(commande.saisie().description(),
                 DescriptionReprise.GABARIT_ECLOSIONS);
-        List<IssueLigneReprise> issues = LectureEclosionsReprises.lire(commande.contenu(), description, cadre.aujourdhui()).stream()
+        PorteeReprise portee = cadre.portee(commande.saisie());
+        List<IssueLigneReprise> issues = LectureEclosionsReprises.lire(commande.contenu(), description, portee).stream()
                 .map(ligne -> switch (ligne) {
                     case LigneEclosionReprise.Lue lue -> cadre.confier(lue.numero(),
                             () -> eclosions.reprendre(commande.locataire(), vue(commande, lue)).estDoublon());
@@ -42,7 +44,8 @@ public class ReprendreFichierEclosionsGestionnaire {
                             IssueLigneReprise.Sort.HORS_PROFONDEUR);
                     case LigneEclosionReprise.Refusee refusee -> IssueLigneReprise.rejetee(refusee.numero(), refusee.motif());
                 }).toList();
-        return cadre.conclure(commande.locataire(), NatureReprise.ECLOSION, commande.auteur(), issues);
+        return cadre.conclure(commande.locataire(), new CadreRepriseGestionnaire.Nature(NatureReprise.ECLOSION, portee), commande.auteur(),
+                issues);
     }
 
     private static EclosionReprisVue vue(ReprendreFichierEclosionsCommande commande, LigneEclosionReprise.Lue lue) {

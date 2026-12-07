@@ -84,7 +84,7 @@ class ReprendrePrecautionsTest {
     }
 
     private RepriseVue reprendre(String fichier) {
-        return reprise.traiter(new ReprendrePrecautionsCommande(locataire, fichier, new SaisieRepriseVue("DOSSIER", " SPI ", Optional.empty()),
+        return reprise.traiter(new ReprendrePrecautionsCommande(locataire, fichier, new SaisieRepriseVue("DOSSIER", " SPI ", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT),
                 PILOTE));
     }
 
@@ -138,7 +138,7 @@ class ReprendrePrecautionsTest {
         // Arrange
         SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(";",
                 Map.of("IDENTIFIANT", "dossier", "INSTALLATION", "site", "TYPE", "isolement", "MOTIF", "raison", "DEBUT", "depuis"),
-                "dd/MM/yyyy")));
+                "dd/MM/yyyy")), SaisieRepriseVue.Portee.PAR_DEFAUT);
 
         // Act
         RepriseVue vue = reprise.traiter(new ReprendrePrecautionsCommande(locataire, "isolement;dossier;site;raison;depuis\n"
@@ -154,7 +154,7 @@ class ReprendrePrecautionsTest {
     void doitRefuserUneDonneeQuiNAppartientPasAuxPrecautions() {
         // Arrange
         SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(",",
-                Map.of("AGENT", "germe"), "yyyy-MM-dd")));
+                Map.of("AGENT", "germe"), "yyyy-MM-dd")), SaisieRepriseVue.Portee.PAR_DEFAUT);
         ReprendrePrecautionsCommande commande = new ReprendrePrecautionsCommande(locataire, ENTETE, saisie, PILOTE);
 
         // Act
@@ -169,7 +169,7 @@ class ReprendrePrecautionsTest {
     void doitExigerLaProvenanceAvantDeLireLeFichier() {
         // Arrange
         ReprendrePrecautionsCommande commande = new ReprendrePrecautionsCommande(locataire, "", new SaisieRepriseVue("NAS", "SPI",
-                Optional.empty()), PILOTE);
+                Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         List<ErreurChamp> refus = assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> reprise.traiter(commande))
@@ -184,7 +184,7 @@ class ReprendrePrecautionsTest {
     void doitMasquerLeContenuDeLaCommande() {
         // Arrange
         ReprendrePrecautionsCommande commande = new ReprendrePrecautionsCommande(locataire, "NAM-SECRET", new SaisieRepriseVue("DOSSIER",
-                "SPI", Optional.empty()), PILOTE);
+                "SPI", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         String texte = commande.toString();

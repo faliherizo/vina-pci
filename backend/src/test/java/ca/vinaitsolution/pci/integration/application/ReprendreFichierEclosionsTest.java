@@ -76,7 +76,7 @@ class ReprendreFichierEclosionsTest {
     }
 
     private RepriseVue reprendre(String fichier) {
-        return reprise.traiter(new ReprendreFichierEclosionsCommande(locataire, fichier, new SaisieRepriseVue(null, " SPI ", Optional.empty()),
+        return reprise.traiter(new ReprendreFichierEclosionsCommande(locataire, fichier, new SaisieRepriseVue(null, " SPI ", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT),
                 PILOTE));
     }
 
@@ -128,7 +128,7 @@ class ReprendreFichierEclosionsTest {
     void doitLireUnFichierSelonLaDescriptionDuPilote() {
         // Arrange
         SaisieRepriseVue saisie = new SaisieRepriseVue(null, "SPI", Optional.of(new SaisieRepriseVue.Description(";",
-                Map.of("NUMERO", "no", "INSTALLATIONS", "sites", "CATEGORIE", "cat", "DEBUT", "depuis"), "dd/MM/yyyy")));
+                Map.of("NUMERO", "no", "INSTALLATIONS", "sites", "CATEGORIE", "cat", "DEBUT", "depuis"), "dd/MM/yyyy")), SaisieRepriseVue.Portee.PAR_DEFAUT);
 
         // Act
         RepriseVue vue = reprise.traiter(new ReprendreFichierEclosionsCommande(locataire, "cat;no;sites;depuis\nCOURTE;E-1;HULL;14/03/2025",
@@ -143,7 +143,7 @@ class ReprendreFichierEclosionsTest {
     void doitRefuserUneDonneeQuiNAppartientPasAuxEclosions() {
         // Arrange
         SaisieRepriseVue saisie = new SaisieRepriseVue(null, "SPI", Optional.of(new SaisieRepriseVue.Description(",",
-                Map.of("IDENTIFIANT", "dossier"), "yyyy-MM-dd")));
+                Map.of("IDENTIFIANT", "dossier"), "yyyy-MM-dd")), SaisieRepriseVue.Portee.PAR_DEFAUT);
         ReprendreFichierEclosionsCommande commande = new ReprendreFichierEclosionsCommande(locataire, ENTETE, saisie, PILOTE);
 
         // Act
@@ -159,7 +159,7 @@ class ReprendreFichierEclosionsTest {
     void doitExigerLeSystemeSourceSansTypeDIdentifiant() {
         // Arrange
         ReprendreFichierEclosionsCommande commande = new ReprendreFichierEclosionsCommande(locataire, "", new SaisieRepriseVue(null,
-                "SPI-0123456789-0123456789-ABCDE", Optional.empty()), PILOTE);
+                "SPI-0123456789-0123456789-ABCDE", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         List<ErreurChamp> refus = assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> reprise.traiter(commande))
@@ -174,7 +174,7 @@ class ReprendreFichierEclosionsTest {
     void doitRefuserUnSystemeSourceAbsent() {
         // Arrange
         ReprendreFichierEclosionsCommande commande = new ReprendreFichierEclosionsCommande(locataire, "", new SaisieRepriseVue(null,
-                null, Optional.empty()), PILOTE);
+                null, Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         List<ErreurChamp> refus = assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> reprise.traiter(commande))
@@ -188,7 +188,7 @@ class ReprendreFichierEclosionsTest {
     void doitMasquerLeContenuDeLaCommande() {
         // Arrange
         ReprendreFichierEclosionsCommande commande = new ReprendreFichierEclosionsCommande(locataire, "CONTENU-SECRET",
-                new SaisieRepriseVue(null, "SPI", Optional.empty()), PILOTE);
+                new SaisieRepriseVue(null, "SPI", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         String texte = commande.toString();

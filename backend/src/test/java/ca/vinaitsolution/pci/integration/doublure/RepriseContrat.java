@@ -12,13 +12,16 @@ import ca.vinaitsolution.pci.integration.domaine.port.RepriseRepository;
 import ca.vinaitsolution.pci.integration.domaine.valeur.BilanReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.RepriseId;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,12 +33,15 @@ public interface RepriseContrat {
 
     RepriseLecture lecture();
 
+    /** Portée choisie par le pilote (ST-52) : depuis 2011, deux agents. */
+    PorteeReprise PORTEE = new PorteeReprise(LocalDate.parse("2011-01-01"), Set.of("SARM", "ERV"));
+
     private static Reprise reprise(LocataireId locataire, String moment) {
         BilanReprise bilan = BilanReprise.de(List.of(IssueLigneReprise.de(2, IssueLigneReprise.Sort.REPRISE),
                 IssueLigneReprise.rejetee(4, "integration.reprise.patient-introuvable"), IssueLigneReprise.de(5, IssueLigneReprise.Sort.DOUBLON),
                 IssueLigneReprise.rejetee(3, "integration.csv.date-illisible"), IssueLigneReprise.de(6, IssueLigneReprise.Sort.HORS_PROFONDEUR)));
         return new Reprise(new RepriseId(UUID.randomUUID()), locataire, NatureReprise.PORTAGE,
-                new Reprise.Chargement(Instant.parse(moment), new Acteur("pilote-1")), bilan);
+                new Reprise.Chargement(Instant.parse(moment), new Acteur("pilote-1")), PORTEE, bilan);
     }
 
     @Test
@@ -60,6 +66,20 @@ public interface RepriseContrat {
             assertThat(vue.nature()).isEqualTo("PORTAGE");
             assertThat(vue.chargeLe()).isEqualTo(Instant.parse("2026-12-02T10:00:00Z"));
         });
+    }
+
+    /** ST-52, CA-6 : la portée appliquée est consignée au rapport, agents triés. */
+    @Test
+    default void doitConserverLaPortee() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        reprises().ajouter(reprise(locataire, "2026-12-01T10:00:00Z"));
+
+        // Act
+        RepriseVue vue = lecture().reprises(locataire, new Pagination(1, 20)).elements().getFirst();
+
+        // Assert
+        assertThat(vue.portee()).isEqualTo(new RepriseVue.Portee(Optional.of(LocalDate.parse("2011-01-01")), List.of("ERV", "SARM")));
     }
 
     @Test

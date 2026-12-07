@@ -49,7 +49,8 @@ public class RepriseRepositoryAdaptateur implements RepriseRepository, RepriseLe
         UUID id = reprise.id().valeur();
         VolumesReprise volumes = reprise.bilan().volumes();
         entites.persist(new RepriseJpa(new RepriseJpa.Cle(locataire, id), reprise.nature().name(),
-                new RepriseJpa.Chargement(reprise.chargement().le(), reprise.chargement().par().sujet()),
+                new RepriseJpa.Chargement(reprise.chargement().le(), reprise.chargement().par().sujet(),
+                        new RepriseJpa.Portee(reprise.portee().depuis(), reprise.portee().agentsTries())),
                 new RepriseJpa.Volumes(volumes.reprises(), volumes.horsProfondeur(), volumes.doublons(), volumes.rejetees())));
         reprise.bilan().rejets().forEach(rejet -> entites.persist(new RejetRepriseJpa(new RejetRepriseJpa.Cle(locataire, id, rejet.ligne()),
                 rejet.cause())));
@@ -80,7 +81,8 @@ public class RepriseRepositoryAdaptateur implements RepriseRepository, RepriseLe
 
     private static RepriseVue vue(RepriseJpa jpa) {
         RepriseJpa.Volumes volumes = jpa.volumes();
-        return RepriseMappeur.vue(jpa.id(), NatureReprise.valueOf(jpa.nature()), jpa.chargeLe(),
-                new VolumesReprise(volumes.reprises(), volumes.horsProfondeur(), volumes.doublons(), volumes.rejetees()));
+        RepriseJpa.Portee portee = jpa.portee();
+        return RepriseMappeur.vue(new RepriseMappeur.Identite(jpa.id(), NatureReprise.valueOf(jpa.nature()), jpa.chargeLe()),
+                new RepriseVue.Portee(Optional.ofNullable(portee.depuis()), portee.agents()), new VolumesReprise(volumes.reprises(), volumes.horsProfondeur(), volumes.doublons(), volumes.rejetees()));
     }
 }

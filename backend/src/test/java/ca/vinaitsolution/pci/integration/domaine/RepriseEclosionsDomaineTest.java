@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.integration.domaine.service.GabaritReprise;
 import ca.vinaitsolution.pci.integration.domaine.service.LectureEclosionsReprises;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampEclosionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LigneEclosionReprise;
@@ -27,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 class RepriseEclosionsDomaineTest {
 
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-12-05");
+    private static final PorteeReprise PORTEE = PorteeReprise.de(Optional.empty(), List.of(), AUJOURDHUI);
     private static final String ENTETE = "numero,installations,categorie,agent,mesures,debut,cloture";
     private static final DescriptionReprise<ChampEclosionReprise> GABARIT = DescriptionReprise.GABARIT_ECLOSIONS;
     private static final LigneEclosionReprise.Codes CODES = new LigneEclosionReprise.Codes(List.of("HULL", "GAT"), "COURTE",
@@ -35,7 +37,7 @@ class RepriseEclosionsDomaineTest {
             Optional.empty());
 
     private static LigneEclosionReprise ligne(String donnees) {
-        return LectureEclosionsReprises.lire(ENTETE + "\n" + donnees + "\n", GABARIT, AUJOURDHUI).getFirst();
+        return LectureEclosionsReprises.lire(ENTETE + "\n" + donnees + "\n", GABARIT, PORTEE).getFirst();
     }
 
     @Test
@@ -44,7 +46,7 @@ class RepriseEclosionsDomaineTest {
         String gabarit = GabaritReprise.eclosions();
 
         // Act
-        List<LigneEclosionReprise> lignes = LectureEclosionsReprises.lire(gabarit, GABARIT, AUJOURDHUI);
+        List<LigneEclosionReprise> lignes = LectureEclosionsReprises.lire(gabarit, GABARIT, PORTEE);
 
         // Assert
         assertThat(gabarit).startsWith(ENTETE + "\r\n").contains("FICTIF-ECL-01").contains("FICTIF-ECL-02");
@@ -57,7 +59,7 @@ class RepriseEclosionsDomaineTest {
         String fichier = ENTETE + "\nE-1, HULL | GAT |HULL ,COURTE,NORO,ISOL||COH,2025-03-14,\nE-2,HULL,LONGUE,,,2025-01-06,2025-02-20\n";
 
         // Act
-        List<LigneEclosionReprise> lignes = LectureEclosionsReprises.lire(fichier, GABARIT, AUJOURDHUI);
+        List<LigneEclosionReprise> lignes = LectureEclosionsReprises.lire(fichier, GABARIT, PORTEE);
 
         // Assert
         assertThat(lignes).containsExactly(new LigneEclosionReprise.Lue(2, "E-1", CODES, PERIODE),
@@ -74,7 +76,7 @@ class RepriseEclosionsDomaineTest {
 
         // Act
         List<LigneEclosionReprise> lignes = LectureEclosionsReprises.lire("numero|installations|categorie|debut\nE-3|\"HULL|GAT\"|COURTE|2025-03-14",
-                barre, AUJOURDHUI);
+                barre, PORTEE);
 
         // Assert
         assertThat(lignes).containsExactly(new LigneEclosionReprise.Lue(2, "E-3", new LigneEclosionReprise.Codes(List.of("HULL", "GAT"),
@@ -138,7 +140,7 @@ class RepriseEclosionsDomaineTest {
 
         // Act
         List<LigneEclosionReprise> lignes = LectureEclosionsReprises.lire("cat;no;sites;germe;mesures;depuis\n"
-                + "COURTE;E-1;HULL|GAT;NORO;ISOL|COH;14/03/2025 08:30", decrite, AUJOURDHUI);
+                + "COURTE;E-1;HULL|GAT;NORO;ISOL|COH;14/03/2025 08:30", decrite, PORTEE);
 
         // Assert
         assertThat(lignes).containsExactly(new LigneEclosionReprise.Lue(2, "E-1", CODES, PERIODE));
@@ -179,7 +181,7 @@ class RepriseEclosionsDomaineTest {
         // Act
         List<ErreurChamp> refus = assertThatExceptionOfType(ValidationEchouee.class)
                 .isThrownBy(() -> LectureEclosionsReprises.lire("numero,installations,categorie,debut\nE-1,HULL,COURTE,2025-03-14", GABARIT,
-                        AUJOURDHUI)).actual().erreurs();
+                        PORTEE)).actual().erreurs();
 
         // Assert
         assertThat(refus).containsExactly(new ErreurChamp("contenu", "integration.csv.colonne-absente"));

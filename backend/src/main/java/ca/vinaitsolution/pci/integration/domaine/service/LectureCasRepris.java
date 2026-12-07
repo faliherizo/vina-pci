@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.integration.domaine.service;
 
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampCasRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LigneCasRepris;
 
 import java.time.DateTimeException;
@@ -13,16 +14,16 @@ import java.util.Optional;
 /**
  * Lit un fichier de reprise des cas de surveillance (ST-49, ADR 0050), sur la lecture commune {@link LectureReprise}. La date de
  * début est un jour ; un format qui porte aussi l'heure est admis, l'heure est ignorée. Une ligne est refusée pour son premier défaut
- * (valeur obligatoire vide, valeur trop longue, date illisible) ; un cas n'a pas de fin, la profondeur reprise (2 ans, hypothèse
- * Q-105) porte donc sur son début.
+ * (valeur obligatoire vide, valeur trop longue, date illisible) ; un cas n'a pas de fin, la portée choisie par le pilote (ST-52) porte
+ * donc sur son début.
  */
 public final class LectureCasRepris {
 
     private LectureCasRepris() {
     }
 
-    public static List<LigneCasRepris> lire(String contenu, DescriptionReprise<ChampCasRepris> description, LocalDate aujourdhui) {
-        Lecteur lecteur = new Lecteur(description.donnees(), description.formatDates(), aujourdhui.minus(LectureReprise.PROFONDEUR));
+    public static List<LigneCasRepris> lire(String contenu, DescriptionReprise<ChampCasRepris> description, PorteeReprise portee) {
+        Lecteur lecteur = new Lecteur(description.donnees(), description.formatDates(), portee.depuis());
         return LectureReprise.lire(contenu, description).stream().map(lecteur::lire).toList();
     }
 

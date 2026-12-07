@@ -51,7 +51,7 @@ describe("PageReprise", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const doublure = integration();
-    await doublure.reprendre("PORTAGE", { contenu: FICHIER, typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null });
+    await doublure.reprendre("PORTAGE", { contenu: FICHIER, typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null, depuis: null, agents: [] });
     rendreRoute(CHEMIN, { integration: doublure });
     await utilisateur.click(await screen.findByRole("button", { name: /Voir le rapport de la reprise du/ }, { timeout: 5000 }));
     await screen.findByRole("table", { name: "Lignes rejetées" });
@@ -162,7 +162,7 @@ describe("PageReprise", () => {
   it("écrit le taux de rejet de l'historique selon la langue, dans une région défilable", async () => {
     // Arrange
     const doublure = integration();
-    doublure.reprises = [{ id: "r-taux", nature: "PORTAGE", chargeLe: "2026-12-05T14:00:00Z", lues: 8, reprises: 7, horsProfondeur: 0,
+    doublure.reprises = [{ id: "r-taux", nature: "PORTAGE", chargeLe: "2026-12-05T14:00:00Z", depuis: null, agents: [], lues: 8, reprises: 7, horsProfondeur: 0,
       doublons: 0, rejetees: 1, tauxRejet: 12.5 }];
 
     // Act
@@ -177,7 +177,7 @@ describe("PageReprise", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const doublure = integration();
-    doublure.reprises = [{ id: "r-inconnue", nature: "PORTAGE", chargeLe: "2026-12-05T14:00:00Z", lues: 2, reprises: 1, horsProfondeur: 0,
+    doublure.reprises = [{ id: "r-inconnue", nature: "PORTAGE", chargeLe: "2026-12-05T14:00:00Z", depuis: null, agents: [], lues: 2, reprises: 1, horsProfondeur: 0,
       doublons: 0, rejetees: 1, tauxRejet: 50 }];
     rendreRoute(CHEMIN, { integration: doublure });
     const bouton = await screen.findByRole("button", { name: /Voir le rapport de la reprise du/ }, { timeout: 5000 });
@@ -388,5 +388,77 @@ describe("PageReprise", () => {
     expect(doublure.derniereReprise?.description).toEqual({ separateur: ",", formatDate: "yyyy-MM-dd HH:mm",
       colonnes: { IDENTIFIANT: "identifiant", INSTALLATION: "site", TYPE: "type", MOTIF: "motif", DEBUT: "debut", FIN: "fin",
         MOTIF_LEVEE: "motif_levee" } });
+  });
+  it("transmet la date « Reprendre depuis » et les agents retenus, puis les rend au rapport (ST-52, CA-2, CA-4, CA-7)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    const { container } = rendreRoute(CHEMIN, { integration: doublure });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des portages" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.type(within(modale).getByLabelText(/Système source des codes/), "SPI");
+    const depuis = within(modale).getByLabelText("Reprendre depuis");
+    expect(depuis).toHaveValue(new Date(Date.UTC(new Date().getFullYear() - 2, new Date().getMonth(), new Date().getDate()))
+      .toISOString().slice(0, 10));
+    await utilisateur.clear(depuis);
+    await utilisateur.type(depuis, "2011-01-01");
+    await utilisateur.type(within(modale).getByLabelText("Agents à reprendre (facultatif)"), "sarm, ERV");
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des portages"), new File([FICHIER], "portages.csv", { type: "text/csv" }));
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    const rapport = await screen.findByRole("region", { name: /Rapport de la reprise du/ });
+    expect(doublure.derniereReprise).toMatchObject({ depuis: "2011-01-01", agents: ["sarm", "ERV"] });
+    expect(within(rapport).getByText("ERV, SARM")).toBeInTheDocument();
+    expect(within(rapport).getByText(/2011/)).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce sous son champ une date « Reprendre depuis » future (ST-52, CA-3)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { integration: integration() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des portages" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    await within(modale).findByRole("option", { name: "DOSSIER" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "DOSSIER");
+    await utilisateur.type(within(modale).getByLabelText(/Système source des codes/), "SPI");
+    await utilisateur.clear(within(modale).getByLabelText("Reprendre depuis"));
+    await utilisateur.type(within(modale).getByLabelText("Reprendre depuis"), "2099-01-01");
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des portages"), new File([FICHIER], "portages.csv", { type: "text/csv" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await within(modale).findByText("La date « Reprendre depuis » ne peut pas être postérieure à aujourd'hui.",
+      { selector: ".erreur-champ" })).toBeInTheDocument();
+    expect(within(modale).getByLabelText("Reprendre depuis")).toHaveAttribute("aria-invalid", "true");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("ne propose pas de filtre d'agents hors des portages et rend une portée non consignée (ST-52, CA-7)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    doublure.reprises = [{ id: "r-ancienne", nature: "PRECAUTION", chargeLe: "2026-12-05T14:00:00Z", depuis: null, agents: [], lues: 1,
+      reprises: 1, horsProfondeur: 0, doublons: 0, rejetees: 0, tauxRejet: 0 }];
+    rendreRoute(CHEMIN, { integration: doublure });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des précautions" }, { timeout: 5000 }));
+    expect(within(screen.getByRole("dialog")).queryByLabelText("Agents à reprendre (facultatif)")).not.toBeInTheDocument();
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Fermer/ }));
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: /Voir le rapport de la reprise du/ }));
+
+    // Assert
+    const rapport = await screen.findByRole("region", { name: /Rapport de la reprise du/ });
+    expect(within(rapport).getByText("Non consignée (deux ans)")).toBeInTheDocument();
+    expect(within(rapport).getByText("Tous")).toBeInTheDocument();
   });
 });

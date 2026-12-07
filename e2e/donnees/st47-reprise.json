@@ -15,13 +15,42 @@
   "fichier": "portages-spi-fictifs.csv",
   "entete": "identifiant,agent,debut,fin,motif_fin",
   "portages": {
-    "actif": { "debut": "2025-12-01" },
-    "anciennementLeve": { "debut": "2022-02-01", "fin": "2023-01-15" }
+    "actif": {
+      "debut": "2025-12-01"
+    },
+    "anciennementLeve": {
+      "debut": "2022-02-01",
+      "fin": "2023-01-15"
+    }
   },
   "dossierInconnu": "FICTIF-INCONNU-0000",
   "attendus": {
-    "premiere": { "lues": "3", "reprises": "1", "horsProfondeur": "1", "rejetees": "1", "doublons": "0" },
-    "relance": { "reprises": "0", "doublons": "1" },
-    "motifPatientIntrouvable": "Aucun patient ne porte cet identifiant."
+    "premiere": {
+      "lues": "3",
+      "reprises": "1",
+      "horsProfondeur": "1",
+      "rejetees": "1",
+      "doublons": "0"
+    },
+    "relance": {
+      "reprises": "0",
+      "doublons": "1"
+    },
+    "motifPatientIntrouvable": "Aucun patient ne porte cet identifiant.",
+    "depuis2011": {
+      "reprises": "2",
+      "horsProfondeur": "0",
+      "rejetees": "1",
+      "depuisAffiche": "2011"
+    },
+    "agentNonRetenu": {
+      "reprises": "0",
+      "horsProfondeur": "2",
+      "agentsAffiches": "AUTRE-SPI-E2E"
+    }
+  },
+  "portee": {
+    "depuis": "2011-01-01",
+    "agentNonRetenu": "AUTRE-SPI-E2E"
   }
 }
