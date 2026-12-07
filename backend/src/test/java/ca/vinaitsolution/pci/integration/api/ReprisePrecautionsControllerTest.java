@@ -187,6 +187,26 @@ class ReprisePrecautionsControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isForbidden());
     }
 
+    /** ST-54, CA-4 : les notes et le prélèvement d'origine désignés accompagnent la précaution reprise, lue au dossier du patient. */
+    @Test
+    void doitMontrerLOrigineDUnePrecautionReprise() throws Exception {
+        // Arrange
+        Map<String, Object> description = Map.of("separateur", ",", "colonnes", Map.of("IDENTIFIANT", "identifiant", "INSTALLATION",
+                "installation", "TYPE", "type", "MOTIF", "motif", "DEBUT", "debut", "NOTES", "notes", "PRELEVEMENT", "preleve",
+                "RESULTAT", "resultat"), "formatDate", "yyyy-MM-dd HH:mm");
+        reprendre(Map.of("contenu", "identifiant,installation,type,motif,debut,notes,preleve,resultat\r\n" + DOSSIER
+                + ",HULL,ISO-C,SARM,2025-03-14 08:30,\"Isolement\nprolongé\",2025-03-10,POSITIF\r\n", "typeIdentifiant", "NAM",
+                "systemeSource", "SPI", "description", description)).andExpect(jsonPath("$.reprises").value(1));
+
+        // Act
+        ResultActions precautions = lire(pilote, "/api/v1/patients/" + patient + "/precautions");
+
+        // Assert
+        precautions.andExpect(jsonPath("$.elements[0].origine.notes").value("Isolement\nprolongé"))
+                .andExpect(jsonPath("$.elements[0].origine.prelevementLe").value("2025-03-10"))
+                .andExpect(jsonPath("$.elements[0].origine.resultat").value("POSITIF"));
+    }
+
     private ResultActions reprendre(Map<String, Object> demande) throws Exception {
         return mvc.perform(post(REPRISES + "/precautions").header(HttpHeaders.AUTHORIZATION, pilote)
                 .contentType(MediaType.APPLICATION_JSON).content(JSON.writeValueAsString(demande)));

@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.alerte.domaine.port.ParametresAlerteRepository;
 import ca.vinaitsolution.pci.alerte.domaine.port.PortageRepository;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.LeveePortage;
+import ca.vinaitsolution.pci.alerte.domaine.valeur.OriginePortage;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PortageId;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.Signature;
@@ -76,10 +77,19 @@ public class ReprendrePortageGestionnaire {
         repris.levee().ifPresent(levee -> portage.lever(new LeveePortage(levee.fin(),
                 new ValeurRef(motif.orElseThrow().orElseThrow()), signature)));
         portages.ajouter(portage);
+        annoter(locataire, portage.id(), repris.origine());
         if (portage.levee().isEmpty()) {
             services.publicateur().publier(portage.signal(services.horloge().maintenant()));
         }
         return IssueReprisePortageVue.REPRIS;
+    }
+
+    /** Conserve les notes et le prélèvement d'origine d'un portage repris (ST-54), s'il y en a. */
+    private void annoter(LocataireId locataire, PortageId id, PortageReprisVue.Origine lue) {
+        OriginePortage origine = new OriginePortage(lue.notes(), lue.prelevementLe(), lue.resultat());
+        if (!origine.estVide()) {
+            portages.annoter(locataire, id, origine);
+        }
     }
 
     private Optional<UUID> traduire(LocataireId locataire, Optional<CatalogueRef> catalogue, String systeme, String code) {

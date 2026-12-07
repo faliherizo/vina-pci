@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.alerte.domaine.port.ParametresAlerteRepository;
 import ca.vinaitsolution.pci.alerte.domaine.port.PortageRepository;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.MouvementRef;
+import ca.vinaitsolution.pci.alerte.domaine.valeur.OriginePortage;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import org.junit.jupiter.api.Test;
@@ -76,6 +77,17 @@ public interface AlerteRepositoryContrat {
 
         // Act & Assert
         assertThatExceptionOfType(PortageIntrouvable.class).isThrownBy(() -> portages().mettreAJour(absent));
+    }
+
+    /** ST-54 : annoter un portage absent du tenant est refusé (introuvable). */
+    @Test
+    default void doitRefuserLAnnotationDUnPortageAbsent() {
+        // Arrange
+        Portage absent = AlerteFabrique.portage(new LocataireId(UUID.randomUUID()), new PatientRef(UUID.randomUUID()));
+
+        // Act & Assert
+        assertThatExceptionOfType(PortageIntrouvable.class).isThrownBy(() -> portages().annoter(absent.locataire(), absent.id(),
+                new OriginePortage(Optional.of("Notes"), Optional.empty(), Optional.empty())));
     }
 
     @Test

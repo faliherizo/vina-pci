@@ -62,6 +62,15 @@ describe("descriptionReprise", () => {
     expect(CHAMPS_REPRISE_REQUIS.PRECAUTION).not.toContain("NAISSANCE");
   });
 
+  it("offre les notes et le prélèvement d'origine aux seuls portages et précautions, hors gabarit (ST-54, CA-1, CA-7)", () => {
+    // Act
+    const origines = NATURES_REPRISE.map((nature) => CHAMPS_REPRISE[nature].filter((champ) => ["NOTES", "PRELEVEMENT", "RESULTAT"].includes(champ)));
+
+    // Assert
+    expect(origines).toEqual([["NOTES", "PRELEVEMENT", "RESULTAT"], ["NOTES", "PRELEVEMENT", "RESULTAT"], [], []]);
+    expect(GABARITS_REPRISE.PRECAUTION.colonnes.NOTES).toBeUndefined();
+  });
+
   it("propose les colonnes et le format du gabarit des cas, toutes obligatoires (ST-49, CA-1)", () => {
     // Act
     const proposees = CHAMPS_REPRISE_REQUIS.CAS.map((champ) => GABARITS_REPRISE.CAS.colonnes[champ]);

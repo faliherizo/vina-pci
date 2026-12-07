@@ -546,9 +546,11 @@
       "integration.reprise.valeur-manquante": "Row without a required data item (identifier, number, code or start date).",
       "integration.reprise.levee-incomplete": "Lift reason without lift date, or date without reason.",
       "integration.reprise.fin-anterieure": "The end or closing date precedes the start date.",
-      "integration.reprise.valeur-trop-longue": "A value exceeds the allowed length (identifier 64, number 30, facility 30, facility list 300, code 100, measure list 1,000, date 30 characters).",
+      "integration.reprise.valeur-trop-longue": "A value exceeds the allowed length (identifier 64, number 30, facility 30, facility list 300, code 100, measure list 1,000, date 30, name 100, notes 4,000 characters).",
       "integration.reprise.patient-introuvable": "No patient holds this identifier.",
       "integration.reprise.identite-incomplete": "Last name, first name and date of birth must be provided together to create the record.",
+      "integration.reprise.notes-invalides": "The notes contain a control character that is not allowed (only line breaks and tabs are).",
+      "integration.reprise.prelevement-incomplet": "The original specimen date and result must be provided together.",
       "integration.reprise.patient-ambigu": "Several patients hold this identifier.",
       "integration.reprise.type-identifiant-inconnu": "Choose an active identifier type.",
       "integration.reprise.depuis-future": "The \"Load from\" date cannot be later than today.",
@@ -591,6 +593,12 @@
     "indicateur": {
       "chargement": "…",
       "indisponible": "Not available"
+    },
+    "origineReprise": {
+      "titre": "Origin (legacy system)",
+      "notes": "Additional notes",
+      "prelevement": "Original specimen",
+      "prelevementValeur": "{{le}} — {{resultat}}"
     },
     "dossierOrigine": {
       "mention": "Source record: {{reference}} (merged record).",
@@ -1137,7 +1145,10 @@
         "CLOTURE": "closing date",
         "NOM": "patient last name (creates a missing record)",
         "PRENOM": "patient first name",
-        "NAISSANCE": "patient date of birth"
+        "NAISSANCE": "patient date of birth",
+        "NOTES": "additional notes",
+        "PRELEVEMENT": "original specimen date",
+        "RESULTAT": "original specimen result"
       },
       "formatDate": "Date format",
       "modale": {

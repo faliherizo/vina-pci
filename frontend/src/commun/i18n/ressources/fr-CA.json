@@ -546,9 +546,11 @@
       "integration.reprise.valeur-manquante": "Ligne sans une donnée obligatoire (identifiant, numéro, code ou date de début).",
       "integration.reprise.levee-incomplete": "Motif de levée sans date de levée, ou date sans motif.",
       "integration.reprise.fin-anterieure": "La date de fin ou de clôture précède la date de début.",
-      "integration.reprise.valeur-trop-longue": "Une valeur dépasse la longueur admise (identifiant 64, numéro 30, installation 30, liste d'installations 300, code 100, liste de mesures 1 000, date 30 caractères).",
+      "integration.reprise.valeur-trop-longue": "Une valeur dépasse la longueur admise (identifiant 64, numéro 30, installation 30, liste d'installations 300, code 100, liste de mesures 1 000, date 30, nom 100, notes 4 000 caractères).",
       "integration.reprise.patient-introuvable": "Aucun patient ne porte cet identifiant.",
       "integration.reprise.identite-incomplete": "Nom, prénom et date de naissance doivent être fournis ensemble pour créer le dossier.",
+      "integration.reprise.notes-invalides": "Les notes portent un caractère de contrôle non admis (seuls les sauts de ligne et tabulations le sont).",
+      "integration.reprise.prelevement-incomplet": "La date et le résultat du prélèvement d'origine doivent être fournis ensemble.",
       "integration.reprise.patient-ambigu": "Plusieurs patients portent cet identifiant.",
       "integration.reprise.type-identifiant-inconnu": "Choisissez un type d'identifiant actif.",
       "integration.reprise.depuis-future": "La date « Reprendre depuis » ne peut pas être postérieure à aujourd'hui.",
@@ -591,6 +593,12 @@
     "indicateur": {
       "chargement": "…",
       "indisponible": "Non disponible"
+    },
+    "origineReprise": {
+      "titre": "Origine (système maison)",
+      "notes": "Notes complémentaires",
+      "prelevement": "Prélèvement d'origine",
+      "prelevementValeur": "{{le}} — {{resultat}}"
     },
     "dossierOrigine": {
       "mention": "Dossier d'origine : {{reference}} (dossier absorbé).",
@@ -1137,7 +1145,10 @@
         "CLOTURE": "date de clôture",
         "NOM": "nom de l'usager (crée le dossier absent)",
         "PRENOM": "prénom de l'usager",
-        "NAISSANCE": "date de naissance de l'usager"
+        "NAISSANCE": "date de naissance de l'usager",
+        "NOTES": "notes complémentaires",
+        "PRELEVEMENT": "date du prélèvement d'origine",
+        "RESULTAT": "résultat du prélèvement d'origine"
       },
       "formatDate": "Format des dates",
       "modale": {

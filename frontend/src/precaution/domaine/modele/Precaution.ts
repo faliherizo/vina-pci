@@ -1,3 +1,4 @@
+import type { OrigineReprise } from "../../../commun/domaine/modele/OrigineReprise";
 /**
  * Précaution d'un patient (ST-04) ; `levee` nulle : active. Valeurs du tenant désignées par leur identifiant ; `patientId` : dossier
  * d'origine (vue consolidée, ST-38 b).
@@ -10,6 +11,8 @@ export interface Precaution {
   readonly motifId: string;
   readonly debut: string;
   readonly levee: { readonly fin: string; readonly motifLeveeId: string } | null;
+  /** Notes et prélèvement d'origine d'une précaution reprise du système maison (ST-54) ; null sinon. */
+  readonly origine: OrigineReprise | null;
 }
 
 export interface PagePrecautions {

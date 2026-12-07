@@ -602,6 +602,12 @@ facultatives — « nom de l'usager (crée le dossier absent) », « prénom de 
 elles permettent de créer le dossier d'un usager introuvable (fiche [ST-53](../05_stories/ST-53/01_story_et_analyse.md)). Le gabarit
 publié est inchangé ; le rapport ne montre aucune valeur d'identification.
 
+**ST-54 (7 décembre 2026)** : trois autres colonnes facultatives pour portages et précautions — « notes complémentaires », « date du
+prélèvement d'origine », « résultat du prélèvement d'origine ». Sur la fiche du patient (sections Statut porteur et Précautions), un
+portage ou une précaution repris avec ces données porte, sous son agent ou son type, un volet natif replié « Origine (système
+maison) » (résumé de 44 px, opérable au clavier) qui montre les notes (sauts de ligne conservés) et « date — résultat » du
+prélèvement (fiche [ST-54](../05_stories/ST-54/01_story_et_analyse.md)).
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,

@@ -17,7 +17,7 @@ public sealed interface LignePortageRepris permits LignePortageRepris.Lue, Ligne
      * Portage lu : identifiant du patient, code de l'agent, début, s'il est levé, sa levée et, si le fichier la porte, l'identification
      * de l'usager (ST-53).
      */
-    record Lue(int numero, String identifiant, String agent, LocalDate debut, Optional<Levee> levee, Optional<IdentiteReprise> identite)
+    record Lue(int numero, String identifiant, String agent, LocalDate debut, Optional<Levee> levee, ComplementsRepris complements)
             implements LignePortageRepris {
 
         public Lue {
@@ -25,7 +25,7 @@ public sealed interface LignePortageRepris permits LignePortageRepris.Lue, Ligne
             Objects.requireNonNull(agent, "agent");
             Objects.requireNonNull(debut, "debut");
             Objects.requireNonNull(levee, "levee");
-            Objects.requireNonNull(identite, "identite");
+            Objects.requireNonNull(complements, "complements");
         }
 
         @Override

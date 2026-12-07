@@ -1,3 +1,4 @@
+import type { OrigineReprise } from "../../../commun/domaine/modele/OrigineReprise";
 export interface ValeurCatalogue {
   readonly id: string;
   readonly code: string;
@@ -31,6 +32,8 @@ export interface Portage {
   readonly casId: string | null;
   readonly declarePar: string;
   readonly levee: { readonly fin: string; readonly motifFinId: string } | null;
+  /** Notes et prélèvement d'origine d'un portage repris du système maison (ST-54) ; null sinon. */
+  readonly origine: OrigineReprise | null;
 }
 
 /** Alerte porteur, sans donnée nominative ; `accuse` nul : en attente. */

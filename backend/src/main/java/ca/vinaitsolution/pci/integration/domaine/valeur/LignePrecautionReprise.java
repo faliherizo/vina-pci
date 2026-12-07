@@ -15,9 +15,9 @@ public sealed interface LignePrecautionReprise permits LignePrecautionReprise.Lu
 
     /**
      * Précaution lue : identifiant du patient, codes du système source, début, si elle est levée, sa levée et, si le fichier la porte,
-     * l'identification de l'usager (ST-53).
+     * l'identification de l'usager (ST-53) et l'origine (ST-54).
      */
-    record Lue(int numero, String identifiant, Codes codes, LocalDateTime debut, Optional<Levee> levee, Optional<IdentiteReprise> identite)
+    record Lue(int numero, String identifiant, Codes codes, LocalDateTime debut, Optional<Levee> levee, ComplementsRepris complements)
             implements LignePrecautionReprise {
 
         public Lue {
@@ -25,7 +25,7 @@ public sealed interface LignePrecautionReprise permits LignePrecautionReprise.Lu
             Objects.requireNonNull(codes, "codes");
             Objects.requireNonNull(debut, "debut");
             Objects.requireNonNull(levee, "levee");
-            Objects.requireNonNull(identite, "identite");
+            Objects.requireNonNull(complements, "complements");
         }
 
         @Override

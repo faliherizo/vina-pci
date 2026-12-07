@@ -1,4 +1,5 @@
 import type { Alerte, Contact, LeveePortage, NouveauPortage, ParametresAlerte, Portage, SuiviContacts } from "../../domaine/modele/Alerte";
+import { versOrigineReprise } from "../../../commun/infrastructure/mappeur/mappeurOrigineReprise";
 import type { AlerteDto, ContactDto, ParametresAlerteDto, PortageDto } from "../dto/AlerteDto";
 
 export function versParametres(dto: ParametresAlerteDto): ParametresAlerte {
@@ -8,7 +9,8 @@ export function versParametres(dto: ParametresAlerteDto): ParametresAlerte {
 /** Une levée n'est affichée que complète (fin et motif) : la base interdit l'une sans l'autre. */
 export function versPortage(dto: PortageDto): Portage {
   return { id: dto.id, patientId: dto.patientId, agentId: dto.agentId, debut: dto.debut, casId: dto.casId ?? null, declarePar: dto.declarePar,
-    levee: dto.fin != null && dto.motifFinId != null ? { fin: dto.fin, motifFinId: dto.motifFinId } : null };
+    levee: dto.fin != null && dto.motifFinId != null ? { fin: dto.fin, motifFinId: dto.motifFinId } : null,
+    origine: versOrigineReprise(dto.origine) };
 }
 
 /** Un accusé n'est affiché que complet (auteur et moment), comme l'impose la base. */

@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePortageRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.OrigineReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 
 import java.util.List;
@@ -47,9 +48,15 @@ public class ReprendrePortagesGestionnaire {
 
     private IssueLigneReprise reprendre(ReprendrePortagesCommande commande, LignePortageRepris.Lue lue) {
         return cadre.reprendre(commande.locataire(), commande.saisie().typeIdentifiant(),
-                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant(), lue.identite()),
+                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant(), lue.complements().identite()),
                 patient -> portages.reprendre(commande.locataire(), new PortageReprisVue(patient, new PortageReprisVue.Source(
                         commande.saisie().systemeSource().strip(), lue.agent()), lue.debut(),
-                        lue.levee().map(levee -> new PortageReprisVue.Levee(levee.fin(), levee.motif())), commande.auteur())).estDoublon());
+                        lue.levee().map(levee -> new PortageReprisVue.Levee(levee.fin(), levee.motif())), commande.auteur(),
+                        origine(lue.complements().origine()))).estDoublon());
+    }
+
+    private static PortageReprisVue.Origine origine(OrigineReprise origine) {
+        return new PortageReprisVue.Origine(origine.notes(), origine.prelevement().map(OrigineReprise.Prelevement::le),
+                origine.prelevement().map(OrigineReprise.Prelevement::resultat));
     }
 }

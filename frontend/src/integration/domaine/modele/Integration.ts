@@ -112,7 +112,8 @@ export type NatureReprise = "PORTAGE" | "PRECAUTION" | "CAS" | "ECLOSION";
 
 /** Donnée d'un fichier de reprise du système maison, toutes natures confondues (ST-47 à ST-50 ; identité de l'usager, ST-53). */
 export type ChampReprise = "IDENTIFIANT" | "AGENT" | "INSTALLATION" | "TYPE" | "MOTIF" | "DEBUT" | "FIN" | "MOTIF_FIN" | "MOTIF_LEVEE"
-  | "PROGRAMME" | "ETAT" | "NUMERO" | "INSTALLATIONS" | "CATEGORIE" | "MESURES" | "CLOTURE" | "NOM" | "PRENOM" | "NAISSANCE";
+  | "PROGRAMME" | "ETAT" | "NUMERO" | "INSTALLATIONS" | "CATEGORIE" | "MESURES" | "CLOTURE" | "NOM" | "PRENOM" | "NAISSANCE" | "NOTES"
+  | "PRELEVEMENT" | "RESULTAT";
 
 /** Description d'un fichier de reprise qui ne suit pas le gabarit (ST-47, CA-3) : séparateur, colonne de chaque donnée, format des dates. */
 export interface DescriptionReprise {

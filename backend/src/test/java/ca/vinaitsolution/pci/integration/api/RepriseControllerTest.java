@@ -235,6 +235,24 @@ class RepriseControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[0].code").value("patient.identifiant.installation-requise"));
     }
 
+    /** ST-54, CA-3 : les notes et le prélèvement d'origine accompagnent le portage repris, lu au dossier du patient. */
+    @Test
+    void doitMontrerLOrigineDUnPortageRepris() throws Exception {
+        // Arrange
+        Map<String, Object> description = Map.of("separateur", ";", "colonnes", Map.of("IDENTIFIANT", "id", "AGENT", "agent",
+                "DEBUT", "debut", "NOTES", "notes", "PRELEVEMENT", "preleve", "RESULTAT", "resultat"), "formatDate", "yyyy-MM-dd");
+        reprendre(Map.of("contenu", "id;agent;debut;notes;preleve;resultat\nH-123;SARM;" + LEVEE + ";Porteur connu;2025-03-10;POSITIF\n",
+                "typeIdentifiant", "DOSSIER", "systemeSource", "SPI", "description", description)).andExpect(jsonPath("$.reprises").value(1));
+
+        // Act
+        ResultActions portages = lire(administrateur, "/api/v1/patients/" + patient + "/portages");
+
+        // Assert
+        portages.andExpect(jsonPath("$.elements[0].origine.notes").value("Porteur connu"))
+                .andExpect(jsonPath("$.elements[0].origine.prelevementLe").value("2025-03-10"))
+                .andExpect(jsonPath("$.elements[0].origine.resultat").value("POSITIF"));
+    }
+
     private static Map<String, Object> avecIdentite(String type, String lignes) {
         Map<String, Object> description = Map.of("separateur", ";", "colonnes", Map.of("IDENTIFIANT", "id", "AGENT", "agent",
                 "DEBUT", "debut", "NOM", "nom", "PRENOM", "prenom", "NAISSANCE", "naissance"), "formatDate", "yyyy-MM-dd");
