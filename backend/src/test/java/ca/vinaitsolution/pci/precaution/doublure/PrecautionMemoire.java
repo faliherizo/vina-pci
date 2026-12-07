@@ -4,16 +4,19 @@ import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.precaution.application.port.PrecautionLecture;
+import ca.vinaitsolution.pci.precaution.application.port.StatutPrecautions;
 import ca.vinaitsolution.pci.precaution.application.vue.PrecautionVue;
 import ca.vinaitsolution.pci.precaution.domaine.entite.ParametresPrecaution;
 import ca.vinaitsolution.pci.precaution.domaine.entite.Precaution;
 import ca.vinaitsolution.pci.precaution.domaine.port.ParametresPrecautionRepository;
 import ca.vinaitsolution.pci.precaution.domaine.port.PrecautionRepository;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.Levee;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PrecautionId;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.ValeurRef;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -21,9 +24,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
-/** Doublure en mémoire des ports du module ; mêmes contrats que les adaptateurs JPA (PrecautionRepositoryContrat). */
-public final class PrecautionMemoire implements PrecautionRepository, ParametresPrecautionRepository, PrecautionLecture {
+/**
+ * Doublure en mémoire des ports du module ; mêmes contrats que les adaptateurs JPA (PrecautionRepositoryContrat,
+ * StatutPrecautionsContrat).
+ */
+public final class PrecautionMemoire implements PrecautionRepository, ParametresPrecautionRepository, PrecautionLecture,
+        StatutPrecautions {
 
     private final Map<PrecautionId, Precaution> precautions = new HashMap<>();
     private final Map<LocataireId, ParametresPrecaution> parametres = new HashMap<>();
@@ -87,5 +95,15 @@ public final class PrecautionMemoire implements PrecautionRepository, Parametres
 
     private static Precaution copie(Precaution precaution) {
         return new Precaution(precaution.id(), precaution.locataire(), precaution.declaration(), precaution.levee());
+    }
+
+    /** ST-51 : en vigueur pendant la journée — débutée avant sa fin, non levée ou levée depuis son début. */
+    @Override
+    public boolean estSousPrecautionsLe(LocataireId locataire, String patient, LocalDate jour) {
+        PatientRef recherche = new PatientRef(UUID.fromString(patient));
+        return precautions.values().stream().filter(precaution -> precaution.locataire().equals(locataire))
+                .filter(precaution -> precaution.declaration().patient().equals(recherche))
+                .filter(precaution -> precaution.declaration().debut().isBefore(jour.plusDays(1).atStartOfDay()))
+                .anyMatch(precaution -> precaution.levee().map(Levee::fin).filter(fin -> fin.isBefore(jour.atStartOfDay())).isEmpty());
     }
 }

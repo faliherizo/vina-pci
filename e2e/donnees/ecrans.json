@@ -212,6 +212,11 @@
       "titre": "Réadmissions"
     },
     {
+      "nom": "Porteurs attendus en clinique",
+      "chemin": "/parcours/rendez-vous-attendus",
+      "titre": "Porteurs attendus en clinique"
+    },
+    {
       "nom": "Rapport des événements",
       "chemin": "/analytique/evenements",
       "titre": "Rapport des événements"

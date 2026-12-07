@@ -5,7 +5,6 @@ import ca.vinaitsolution.pci.integration.application.commande.RecevoirMessageCom
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
-import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementActesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
@@ -14,6 +13,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Trait
 import ca.vinaitsolution.pci.integration.application.port.UniteDeTravail;
 import ca.vinaitsolution.pci.integration.application.vue.ReceptionVue;
 import ca.vinaitsolution.pci.integration.domaine.entite.Connecteur;
+import ca.vinaitsolution.pci.integration.doublure.ActivitesFabrique;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
 import ca.vinaitsolution.pci.integration.doublure.IntegrationFabrique;
 import ca.vinaitsolution.pci.integration.doublure.IntegrationMemoire;
@@ -46,7 +46,7 @@ class RecevoirFusionTest {
                             new TraitementDecesGestionnaire(voisins, voisins)),
                     new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins),
                     new TraitementFusionGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins),
-                    new TraitementActesGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins)), new ParTransaction());
+                    ActivitesFabrique.activites(voisins)), new ParTransaction());
 
     @BeforeEach
     void configurer() {

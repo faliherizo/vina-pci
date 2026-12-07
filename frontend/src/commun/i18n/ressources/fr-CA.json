@@ -79,7 +79,8 @@
     "alertesComplication": "Alertes de complication",
     "arrets": "Arrêts planifiés",
     "avis": "Avis",
-    "extraction": "Clés d'extraction (Excel, Power BI)"
+    "extraction": "Clés d'extraction (Excel, Power BI)",
+    "rendezVousAttendus": "Porteurs attendus en clinique"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -579,7 +580,11 @@
       "eclosion.reprise.agent-sans-correspondance": "Code d'agent sans correspondance pour ce système source.",
       "eclosion.reprise.mesure-sans-correspondance": "Code de mesure sans correspondance pour ce système source.",
       "eclosion.reprise.debut-futur": "Le début de l'éclosion est dans le futur.",
-      "eclosion.reprise.fin-future": "La clôture de l'éclosion est dans le futur."
+      "eclosion.reprise.fin-future": "La clôture de l'éclosion est dans le futur.",
+      "integration.patient-inconnu": "Aucun patient ne porte les identifiants transmis : le rendez-vous ne crée pas de dossier. Recevez d'abord l'admission du patient.",
+      "parcours.rendez-vous.autre-patient": "Le rendez-vous transmis appartient à un autre patient : vérification manuelle requise.",
+      "parcours.rendez-vous.reference-invalide": "Identifiant du rendez-vous absent ou trop long.",
+      "parcours.rendez-vous.clinique-invalide": "Code de clinique vide ou trop long."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1287,6 +1292,21 @@
       "jours_one": "{{count}} jour",
       "jours_other": "{{count}} jours",
       "horsPortee": "Hors de votre portée"
+    },
+    "rendezVousAttendus": {
+      "titre": "Porteurs attendus en clinique",
+      "explication": "Rendez-vous à venir reçus d'eRDV pour un usager porteur d'une bactérie multirésistante ou sous précautions additionnelles le jour de la réception. Prévenez la clinique avant la venue de l'usager. Un rendez-vous déplacé, annulé ou passé quitte la liste.",
+      "tableau": "Rendez-vous à venir, par date et heure",
+      "total_one": "{{count}} porteur attendu.",
+      "total_other": "{{count}} porteurs attendus.",
+      "aucun": "Aucun porteur attendu en clinique.",
+      "sansClinique": "Clinique non transmise",
+      "colonne": {
+        "debut": "Date et heure",
+        "clinique": "Clinique",
+        "installation": "Installation",
+        "patient": "Patient"
+      }
     }
   },
   "precaution": {
@@ -2191,13 +2211,15 @@
       "ALERTE_PORTEUR": "Nouvelle alerte de porteur",
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
       "EVENEMENT_SECURITE": "Événement de sécurité détecté",
-      "COMPLICATION": "Complication saisie"
+      "COMPLICATION": "Complication saisie",
+      "PORTEUR_ATTENDU": "Porteur attendu en clinique"
     },
     "aide": {
       "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte de porteur émise.",
       "MESSAGE_EN_EXCEPTION": "Une adresse par ligne, au plus 20. Prévenues à chaque message HL7 mis en exception.",
       "EVENEMENT_SECURITE": "Une adresse par ligne, au plus 20. Avisées immédiatement d'un accès anormal (CT-10.15.04).",
-      "COMPLICATION": "Une adresse par ligne, au plus 20. Prévenues à chaque saisie d'un formulaire désigné dans les alertes de complication."
+      "COMPLICATION": "Une adresse par ligne, au plus 20. Prévenues à chaque saisie d'un formulaire désigné dans les alertes de complication.",
+      "PORTEUR_ATTENDU": "Une adresse par ligne, au plus 20. Prévenues à chaque rendez-vous à venir d'un porteur ou d'un usager sous précautions."
     },
     "statut": {
       "EN_ATTENTE": "En attente",
@@ -3410,6 +3432,20 @@
         "Chaque lecture d'un flux est journalisée ; la dernière utilisation de la clé s'affiche dans la liste.",
         "Une clé ne permet rien d'autre que la lecture des flux : ni consultation de fiche, ni modification."
       ]
+    },
+    "rendezVousAttendus": {
+      "titre": "Porteurs attendus en clinique",
+      "objet": "Voir les usagers porteurs ou sous précautions additionnelles qui ont un rendez-vous à venir en clinique, pour prévenir la clinique avant leur venue.",
+      "etapes": [
+        "Ouvrez l'avis « Porteur attendu en clinique » ou cette page depuis le menu.",
+        "Repérez la date, l'heure et la clinique du rendez-vous.",
+        "Ouvrez la fiche du patient pour connaître son statut, puis prévenez la clinique."
+      ],
+      "notions": [
+        "Porteur attendu : usager dont le rendez-vous à venir a été reçu d'eRDV alors qu'il avait un portage actif ou une précaution additionnelle active.",
+        "Un rendez-vous déplacé produit un nouvel avis si l'usager a encore un statut ; annulé ou passé, il quitte la liste.",
+        "Seules les installations de votre portée sont affichées."
+      ]
     }
   },
   "mortalite": {
@@ -3514,7 +3550,8 @@
       "ALERTE_PORTEUR": "Nouvelle alerte de porteur",
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
       "EVENEMENT_SECURITE": "Événement de sécurité à traiter",
-      "COMPLICATION": "Complication saisie"
+      "COMPLICATION": "Complication saisie",
+      "PORTEUR_ATTENDU": "Porteur attendu en clinique"
     }
   },
   "extraction": {

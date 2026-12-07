@@ -6,7 +6,6 @@ import ca.vinaitsolution.pci.integration.application.commande.RecevoirMessageCom
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
-import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementActesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementDecesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
@@ -20,6 +19,7 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.ConnecteurId;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DefinitionConnecteur;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NomConnecteur;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ParametresConnecteur;
+import ca.vinaitsolution.pci.integration.doublure.ActivitesFabrique;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
 import ca.vinaitsolution.pci.integration.doublure.IntegrationMemoire;
 import ca.vinaitsolution.pci.integration.doublure.PortsVoisinsFixes;
@@ -49,7 +49,7 @@ class ConnecteurConsolideTest {
                             new TraitementDecesGestionnaire(voisins, voisins)),
                     new TraitementOruGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins, voisins),
                     new TraitementFusionGestionnaire(new RapprochementPatientGestionnaire(voisins), voisins),
-                    new TraitementActesGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins)), new Directe());
+                    ActivitesFabrique.activites(voisins)), new Directe());
 
     @BeforeEach
     void configurer() {

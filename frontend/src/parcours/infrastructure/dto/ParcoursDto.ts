@@ -82,3 +82,19 @@ export interface ReadmissionsDto {
   readonly totalPages: number;
   readonly total: number;
 }
+
+/** ST-51 : porteur attendu en clinique ; `clinique` absente ou nulle si non transmise. */
+export interface RendezVousAttenduDto {
+  readonly id: string;
+  readonly patientId: string;
+  readonly installationId: string;
+  readonly debut: string;
+  readonly clinique?: string | null;
+}
+
+export interface PageRendezVousAttendusDto {
+  readonly elements: readonly RendezVousAttenduDto[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+}

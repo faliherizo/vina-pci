@@ -101,6 +101,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `POST /api/v1/integration/connecteurs/{id}/reactivation` | E1 | 500 ms | à mesurer (ST-01, fin de semaine) |
 | `GET /api/v1/integration/ecouteurs` | L1 | 150 ms | à mesurer (ST-15, fin de semaine) — état en mémoire des écouteurs du tenant |
 | `GET /api/v1/parcours/readmissions` | L2 | 300 ms | à mesurer (ST-18, fin de semaine) — séjours sortis d'une période d'au plus 366 jours, détail paginé ; ST-33 : + 1 lecture des types d'admission distincts (≤ 200) et 1 résolution de correspondance par type |
+| `GET /api/v1/parcours/rendez-vous-attendus` | L2 | 300 ms | à mesurer (ST-51, fin de semaine) — une page de rendez-vous signalés à venir, index `(locataire_id, debut)`, filtrés par la portée ; un `SIU` reçu suit la ligne `POST …/messages` (+ 1 rapprochement, 2 lectures de statut, 1 écriture) |
 | `GET /api/v1/evenements/rapport` | L2 | 300 ms | à mesurer (ST-19, fin de semaine) — événements d'un formulaire, d'une installation et d'une période d'au plus 366 jours ; répartition bornée à 200 valeurs, détail paginé |
 | `GET /api/v1/evenements/alertes` | L1 | 150 ms | à mesurer (ST-23, fin de semaine) |
 | `POST /api/v1/evenements/alertes` | E1 | 500 ms | à mesurer (ST-23, fin de semaine) |

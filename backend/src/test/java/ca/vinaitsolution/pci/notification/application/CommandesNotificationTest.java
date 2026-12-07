@@ -72,7 +72,7 @@ class CommandesNotificationTest {
         assertThat(preparees).isZero();
         assertThat(new LireDestinatairesGestionnaire(destinataires).traiter(new LireDestinatairesRequete(locataire)))
                 .contains(new DestinatairesVue(Map.of(), List.of("ALERTE_PORTEUR", "MESSAGE_EN_EXCEPTION", "EVENEMENT_SECURITE",
-                        "COMPLICATION")));
+                        "COMPLICATION", "PORTEUR_ATTENDU")));
     }
 
     @Test

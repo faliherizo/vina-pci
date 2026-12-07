@@ -72,6 +72,7 @@ import st47 from "../donnees/st47-reprise.json" with { type: "json" };
 import st48 from "../donnees/st48-reprise-precautions.json" with { type: "json" };
 import st49 from "../donnees/st49-reprise-cas.json" with { type: "json" };
 import st50 from "../donnees/st50-reprise-eclosions.json" with { type: "json" };
+import st51 from "../donnees/st51-rendez-vous-attendus.json" with { type: "json" };
 import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
@@ -966,3 +967,17 @@ exiger(["surveillance.administrer", "referentiel.administrer", "laboratoire.admi
  * complète la définition de référence la plus simple (colonisation ERV, programme BMR).
  */
 export const ST31 = st31;
+
+valeursAuGabarit(st51.gabaritClinique);
+valeursAuGabarit(st51.gabaritRendezVous);
+exiger(st51.gabaritClinique.length <= 20, "ST-51 : clinique AIL-3.1 d'au plus 20 caractères");
+exiger(st51.messages.rendezVous[0]?.includes("SIU^{evenement}|{controle}|") === true, "ST-51 : SIU^{evenement} et {controle} en MSH-10");
+exiger(st51.messages.rendezVous.some((segment) => segment.startsWith("SCH||{rendezVous}^")), "ST-51 : identifiant du rendez-vous en SCH-2.1");
+
+/**
+ * ST-51 (D-101, ADR 0054) — rendez-vous eRDV en HL7 SIU d'un usager sous précautions : signalé parmi les porteurs attendus, retiré à
+ * l'annulation (S15). Catalogues de précaution repris de ST-04.
+ */
+export const ST51 = { ...st51, tenant: texte(st51.tenant, "tenant"),
+  admission: gabaritHl7({ evenement: "A01", segments: st51.messages.admission }, "admission"),
+  rendezVous: { evenement: "SIU", segments: st51.messages.rendezVous } as GabaritHl7 };

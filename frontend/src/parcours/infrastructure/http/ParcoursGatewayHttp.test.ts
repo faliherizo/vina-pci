@@ -128,4 +128,21 @@ describe("ParcoursGatewayHttp", () => {
         readmisLe: "2026-11-17T08:00:00", joursEcart: 12 }, { sejourIndex: "s2", visiteIndex: "V-2", sortiLe: "2026-11-06T10:00:00", patientId: "p2",
         installationReadmission: null, readmisLe: "2026-11-20T08:00:00", joursEcart: 14 }] });
   });
+
+  it("lit les porteurs attendus de la page demandée, clinique absente rendue null (ST-51)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/parcours/rendez-vous-attendus?page=2&taille=10": () => ({ page: 2, totalPages: 2, total: 12, elements: [
+        { id: "r-1", patientId: "p-1", installationId: "i-1", debut: "2026-11-10T09:00:00", clinique: "CLIN-ORTHO" },
+        { id: "r-2", patientId: "p-2", installationId: "i-1", debut: "2026-11-11T09:00:00" }] }),
+    });
+
+    // Act
+    const attendus = await new ParcoursGatewayHttp(http).listerRendezVousAttendus(2);
+
+    // Assert
+    expect(attendus).toEqual({ page: 2, totalPages: 2, total: 12, elements: [
+      { id: "r-1", patientId: "p-1", installationId: "i-1", debut: "2026-11-10T09:00:00", clinique: "CLIN-ORTHO" },
+      { id: "r-2", patientId: "p-2", installationId: "i-1", debut: "2026-11-11T09:00:00", clinique: null }] });
+  });
 });

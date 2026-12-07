@@ -1,5 +1,5 @@
-import { CLINIQUE_VIDE, type Clinique, type Readmissions, type Sejour } from "../../domaine/modele/Parcours";
-import type { CliniqueDto, ReadmissionsDto, SejourDto } from "../dto/ParcoursDto";
+import { CLINIQUE_VIDE, type Clinique, type PageRendezVousAttendus, type Readmissions, type Sejour } from "../../domaine/modele/Parcours";
+import type { CliniqueDto, PageRendezVousAttendusDto, ReadmissionsDto, SejourDto } from "../dto/ParcoursDto";
 
 /** Libellés lus de l'API (installations, unités) ; un identifiant inconnu (hors portée, supprimé) reste affiché tel quel. */
 export interface Libelles {
@@ -32,4 +32,10 @@ export function versReadmissions(dto: ReadmissionsDto): Readmissions {
     page: dto.page, totalPages: dto.totalPages, total: dto.total, elements: dto.elements.map((ligne) => ({ sejourIndex: ligne.sejourIndex,
       visiteIndex: ligne.visiteIndex, sortiLe: ligne.sortiLe, patientId: ligne.patientId, installationReadmission: ligne.installationReadmission ?? null,
       readmisLe: ligne.readmisLe, joursEcart: ligne.joursEcart })) };
+}
+
+/** ST-51 : porteurs attendus ; une clinique absente devient nulle. */
+export function versRendezVousAttendus(dto: PageRendezVousAttendusDto): PageRendezVousAttendus {
+  return { page: dto.page, totalPages: dto.totalPages, total: dto.total, elements: dto.elements.map((rendezVous) => ({ id: rendezVous.id,
+    patientId: rendezVous.patientId, installationId: rendezVous.installationId, debut: rendezVous.debut, clinique: rendezVous.clinique ?? null })) };
 }

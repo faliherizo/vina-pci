@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.integration.doublure;
 
+import ca.vinaitsolution.pci.commun.domaine.exception.RegleMetierViolee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.exposition.application.port.EnregistrementActes;
 import ca.vinaitsolution.pci.exposition.application.vue.ActesRecusVue;
@@ -11,11 +12,13 @@ import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallatio
 import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
+import ca.vinaitsolution.pci.parcours.application.port.EnregistrementRendezVous;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.pci.parcours.application.vue.AdmissionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.AnnulationVue;
 import ca.vinaitsolution.pci.parcours.application.vue.CompletionVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PassageVue;
+import ca.vinaitsolution.pci.parcours.application.vue.RendezVousRecuVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
 import ca.vinaitsolution.pci.patient.application.port.FusionsPatients;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
@@ -36,10 +39,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire, mortalite), observables par les tests. */
+/** Doublures des ports publiés des modules voisins (organisation, patient, parcours, laboratoire, mortalite, exposition), observables par les tests. */
 public final class PortsVoisinsFixes implements RepertoireInstallations, RepertoirePatients, EnregistrementParcours,
         TypeIdentifiantLecture, RepertoireSejours, ReceptionResultats, FusionsPatients, EnregistrementDeces,
-        EnregistrementActes {
+        EnregistrementActes, EnregistrementRendezVous {
 
     public static final String PATIENT_INSCRIT = UUID.randomUUID().toString();
 
@@ -61,6 +64,8 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private final List<ActesRecusVue> actesRecus = new ArrayList<>();
     private final Set<String> correspondancesActes = new HashSet<>();
     private final Set<String> actesEnregistres = new HashSet<>();
+    private final List<RendezVousRecuVue> rendezVousRecus = new ArrayList<>();
+    private final Map<String, RendezVousRecuVue> rendezVousConnus = new HashMap<>();
 
     /** ST-34 : réponse du module mortalite aux signalements suivants (vrai : décès créé ou modifié). */
     public void repondreAuxDeces(boolean estModifie) {
@@ -269,5 +274,33 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
                 .filter(acte -> correspondancesActes.contains(locataire + "/" + actes.systemeSource() + "/" + acte.code()))
                 .filter(acte -> actesEnregistres.add(locataire + "/" + actes.patientId() + "/" + acte.code() + "/" + acte.moment()))
                 .count();
+    }
+
+    public List<RendezVousRecuVue> rendezVousRecus() {
+        return List.copyOf(rendezVousRecus);
+    }
+
+    /**
+     * Comme le module parcours : création, nouvelle version si le rendez-vous change, annulation d'un rendez-vous connu et prévu ;
+     * refus pour un autre patient. Le signalement n'est qu'observé ({@link #rendezVousRecus()}).
+     */
+    @Override
+    public boolean recevoir(LocataireId locataire, RendezVousRecuVue recu) {
+        rendezVousRecus.add(recu);
+        String cle = locataire + "/" + recu.source().systeme() + "/" + recu.source().identifiant();
+        Optional<RendezVousRecuVue> connu = Optional.ofNullable(rendezVousConnus.get(cle));
+        if (connu.filter(precedent -> !precedent.patientId().equals(recu.patientId())).isPresent()) {
+            throw new RegleMetierViolee("parcours.rendez-vous.autre-patient");
+        }
+        if (connu.isEmpty() && recu.estAnnule() || connu.filter(precedent -> memeEtat(precedent, recu)).isPresent()) {
+            return false;
+        }
+        rendezVousConnus.put(cle, recu);
+        return true;
+    }
+
+    private static boolean memeEtat(RendezVousRecuVue precedent, RendezVousRecuVue recu) {
+        return precedent.estAnnule() == recu.estAnnule() && (recu.estAnnule() || precedent.debut().equals(recu.debut())
+                && precedent.installationId().equals(recu.installationId()) && precedent.clinique().equals(recu.clinique()));
     }
 }

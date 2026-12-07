@@ -4,6 +4,8 @@ import ca.vinaitsolution.pci.precaution.infrastructure.persistance.jpa.Precautio
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -24,4 +26,13 @@ public interface PrecautionDepot extends JpaRepository<PrecautionJpa, UUID> {
                                                                                              Collection<UUID> patientIds,
                                                                                              Collection<UUID> installations,
                                                                                              Pageable pagination);
+
+    /**
+     * ST-51 : une précaution du patient en vigueur pendant la journée {@code [debut, apres[} — débutée avant sa fin, non levée ou levée
+     * depuis son début (JPQL portable, ADR 0039).
+     */
+    @Query("SELECT COUNT(p) > 0 FROM PrecautionJpa p WHERE p.locataireId = :locataire AND p.patientId = :patient "
+            + "AND p.debut < :apres AND (p.fin IS NULL OR p.fin >= :debut)")
+    boolean estActivePendant(@Param("locataire") UUID locataire, @Param("patient") UUID patient, @Param("debut") LocalDateTime debut,
+                             @Param("apres") LocalDateTime apres);
 }

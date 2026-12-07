@@ -595,6 +595,12 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-91 (A) page « Reprise du système maison » (Interopérabilité, permission `integration.migrer`) : explication, par nature reprise (portages, précautions additionnelles de ST-48, cas de surveillance de ST-49, éclosions de ST-50) un bouton « Télécharger le gabarit des … » (CSV de données fictives, première rangée) et un bouton « Reprendre des … » (seconde rangée) ; un cas repris garde son état historique, ne déclenche ni alerte ni transmission et s'affiche « Repris de <système> » au registre des cas (ADR 0053) ; une éclosion reprise ne crée ni signal ni alerte, et sa fiche porte la rangée « Origine — Reprise de <système> » (ST-50, aucun cas rattaché, Q-108) ; rapport de la reprise (lues, reprises, hors profondeur, doublons, rejetées, taux de rejet) et tableau paginé des lignes rejetées (numéro de ligne et motif traduit, **jamais une valeur du fichier**) ; historique paginé des reprises, « Voir le rapport » par ligne ; (B) modale native `<dialog>`, titrée selon la nature : type d'identifiant du patient (absent pour les éclosions, qui ne désignent aucun patient), système source des codes, encodage, fichier, forme (au gabarit ou décrit) et, pour un fichier décrit, séparateur, colonne de chaque donnée de la nature (obligatoires signalées dans le libellé), format des dates, erreur reliée à la légende des colonnes ; installations et mesures d'une éclosion : codes séparés par `|` | `svg/UI-91_reprise_systeme_maison.svg` | C-28, Q-85, Q-104, Q-105, B.7.18, Q-108, Q-109 ; ADR 0050, ADR 0053 | `PageReprise`, `ModaleReprise`, `DescriptionFichierReprise`, `RapportReprise`, `TableauReprises`, `PageEclosion` |
 
+## Écran UI-92 — porteurs attendus en clinique (ST-51, 7 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-92 (A) page « Porteurs attendus en clinique » (`/parcours/rendez-vous-attendus`, groupe Patients, permission `parcours.lire`) : explication, total en `role="status"`, tableau légendé des rendez-vous eRDV à venir dont la version courante a été signalée (date et heure en en-tête de rangée, clinique `AIL-3` ou « Clinique non transmise », installation, lien « Fiche du patient » de 44 px), pagination serveur ; **aucun nom ni identifiant du patient** ; (B) avis `PORTEUR_ATTENDU` de ST-32 (type et moment) menant à (A) ; (C) état vide ; (D) erreur de lecture | `svg/UI-92_porteurs_attendus_en_clinique.svg` | D-101 (addenda 04), Q-116, devis (Interfaces) ; ADR 0054 | `PageRendezVousAttendus`, `TableauRendezVousAttendus`, `Pagination` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -642,4 +648,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-90 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-92 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

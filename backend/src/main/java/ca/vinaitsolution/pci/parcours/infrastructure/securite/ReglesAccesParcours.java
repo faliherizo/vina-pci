@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
-/** Matrice route × permission du module parcours (ST-01, ST-04). */
+/** Matrice route × permission du module parcours (ST-01, ST-04, ST-51). */
 @Component
 public class ReglesAccesParcours implements ReglesAcces {
 
@@ -24,6 +24,6 @@ public class ReglesAccesParcours implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, "/api/v1/patients/*/sejours", "/api/v1/parcours/sejours",
-                "/api/v1/parcours/readmissions").hasAuthority(LIRE);
+                "/api/v1/parcours/readmissions", "/api/v1/parcours/rendez-vous-attendus").hasAuthority(LIRE);
     }
 }

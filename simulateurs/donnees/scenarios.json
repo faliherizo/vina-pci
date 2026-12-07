@@ -38,13 +38,69 @@
       "PID|1||{dossier}^^^{etablissement}^MR||{nom}^{prenom}||{naissance}|{sexe}",
       "PV1|1|I|{unite}^^^{etablissement}||||||||||||||||{visite}|||||||||||||||||||||||||{moment}",
       "PR1|1|CCI|{acte}^Intervention^CCI||{moment}||||||{chirurgien}"
+    ],
+    "rendezVous": [
+      "MSH|^~\\&|ERDV|{etablissement}|PCI|SQO|{moment}||SIU^S12|{controle}|P|2.5",
+      "SCH||{rendezVous}^ERDV|||||Suivi^Suivi||||^^^{debutRendezVous}",
+      "PID|1||{dossier}^^^{etablissement}^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|{sexe}",
+      "AIL|1||{clinique}^^^{etablissement}"
+    ],
+    "deplacement": [
+      "MSH|^~\\&|ERDV|{etablissement}|PCI|SQO|{moment}||SIU^S13|{controle}|P|2.5",
+      "SCH||{rendezVous}^ERDV|||||Suivi^Suivi||||^^^{debutDeplace}",
+      "PID|1||{dossier}^^^{etablissement}^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|{sexe}",
+      "AIL|1||{clinique}^^^{etablissement}"
+    ],
+    "annulation": [
+      "MSH|^~\\&|ERDV|{etablissement}|PCI|SQO|{moment}||SIU^S15|{controle}|P|2.5",
+      "SCH||{rendezVous}^ERDV|||||Suivi^Suivi||||^^^{debutDeplace}",
+      "PID|1||{dossier}^^^{etablissement}^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|{sexe}",
+      "AIL|1||{clinique}^^^{etablissement}"
     ]
   },
   "scenarios": {
-    "eclinibase-admission": { "systeme": "eClinibase (ADT consolidé, B.7.5)", "messages": ["admission"] },
-    "eclinibase-sejour": { "systeme": "eClinibase : admission, transfert, sortie d'un même séjour", "messages": ["admission", "transfert", "sortie"] },
-    "medurge-urgence": { "systeme": "Medurge : inscription à l'urgence (Q-103)", "messages": ["urgence"] },
-    "silp-resultat": { "systeme": "SIL-P : culture positive, après admission du patient", "messages": ["admission", "resultat"] },
-    "bloc-acte": { "systeme": "Dossier opératoire : acte chirurgical BAR^P12 (ST-46), après admission du patient", "messages": ["admission", "acte"] }
+    "eclinibase-admission": {
+      "systeme": "eClinibase (ADT consolidé, B.7.5)",
+      "messages": [
+        "admission"
+      ]
+    },
+    "eclinibase-sejour": {
+      "systeme": "eClinibase : admission, transfert, sortie d'un même séjour",
+      "messages": [
+        "admission",
+        "transfert",
+        "sortie"
+      ]
+    },
+    "medurge-urgence": {
+      "systeme": "Medurge : inscription à l'urgence (Q-103)",
+      "messages": [
+        "urgence"
+      ]
+    },
+    "silp-resultat": {
+      "systeme": "SIL-P : culture positive, après admission du patient",
+      "messages": [
+        "admission",
+        "resultat"
+      ]
+    },
+    "bloc-acte": {
+      "systeme": "Dossier opératoire : acte chirurgical BAR^P12 (ST-46), après admission du patient",
+      "messages": [
+        "admission",
+        "acte"
+      ]
+    },
+    "erdv-rendez-vous": {
+      "systeme": "eRDV : rendez-vous en clinique SIU^S12, déplacé (S13) puis annulé (S15) (ST-51), après admission du patient",
+      "messages": [
+        "admission",
+        "rendezVous",
+        "deplacement",
+        "annulation"
+      ]
+    }
   }
 }

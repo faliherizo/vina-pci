@@ -30,7 +30,7 @@ PCI_E2E_SIMULATEURS=http://simulateurs:8080 docker compose --profile e2e --profi
 
 ## Systèmes sources émetteurs (MLLP)
 
-`npm run emettre -- <scénario> [--hote 127.0.0.1] [--port 25751] [--etablissement E2E-MLLP] [--unite URG] [--unite-destination MED] [--acte 1VG87LA] [--chirurgien CHIR-SIM]`
+`npm run emettre -- <scénario> [--hote 127.0.0.1] [--port 25751] [--etablissement E2E-MLLP] [--unite URG] [--unite-destination MED] [--acte 1VG87LA] [--chirurgien CHIR-SIM] [--clinique CLIN-SIM]`
 envoie à l'écouteur MLLP de la plateforme les messages fictifs d'un scénario ([donnees/scenarios.json](donnees/scenarios.json)) et
 affiche l'accusé de chacun. Sans scénario : la liste.
 
@@ -41,6 +41,7 @@ affiche l'accusé de chacun. Sans scénario : la liste.
 | `medurge-urgence` | Medurge (Q-103 : hypothèse du flux consolidé) | `ADT^A04` classe `E` |
 | `silp-resultat` | SIL-P | `A01` puis `ORU^R01` (culture positive) |
 | `bloc-acte` | Dossier opératoire | `A01` puis `BAR^P12` (un acte `PR1`, ST-46) |
+| `erdv-rendez-vous` | eRDV (D-101) | `A01`, puis `SIU^S12` (rendez-vous à J+7, clinique `AIL-3`), `S13` (déplacé à J+8) et `S15` (annulé), ST-51 |
 
 L'installation et le connecteur visés doivent exister dans le tenant (écran Intégration ; l'écouteur de la pile sert le connecteur
 `E2E-MLLP`). GIC et Renal insight (actes `PR1`) arrivent avec ST-46.

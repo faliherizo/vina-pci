@@ -1,8 +1,8 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { ParcoursGateway } from "../../application/port/ParcoursGateway";
-import type { CriteresReadmissions, CriteresSejours, InstallationParcours, PageSejours, Readmissions, Sejour } from "../../domaine/modele/Parcours";
-import type { InstallationDto, PageSejoursDto, ReadmissionsDto, SejourDto, UniteDto } from "../dto/ParcoursDto";
-import { versClinique, versReadmissions, versSejour } from "../mappeur/mappeurParcours";
+import type { CriteresReadmissions, CriteresSejours, InstallationParcours, PageRendezVousAttendus, PageSejours, Readmissions, Sejour } from "../../domaine/modele/Parcours";
+import type { InstallationDto, PageRendezVousAttendusDto, PageSejoursDto, ReadmissionsDto, SejourDto, UniteDto } from "../dto/ParcoursDto";
+import { versClinique, versReadmissions, versRendezVousAttendus, versSejour } from "../mappeur/mappeurParcours";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
 /** Séjours du patient, puis libellés des installations et des unités qu'ils mentionnent (référentiels bornés de MT-03). */
@@ -47,5 +47,10 @@ export class ParcoursGatewayHttp implements ParcoursGateway {
     const installations = await this.http.lire<readonly InstallationDto[]>("/api/v1/installations");
     return installations.filter((installation) => installation.estActive !== false)
       .map((installation) => ({ id: installation.id, code: installation.code, nom: installation.nom }));
+  }
+
+  async listerRendezVousAttendus(page: number): Promise<PageRendezVousAttendus> {
+    const parametres = new URLSearchParams({ page: String(page), taille: String(TAILLE_PAGE) });
+    return versRendezVousAttendus(await this.http.lire<PageRendezVousAttendusDto>(`/api/v1/parcours/rendez-vous-attendus?${parametres.toString()}`));
   }
 }
