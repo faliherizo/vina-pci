@@ -66,3 +66,7 @@ Analyse : [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md).
 - ST-52 — Portée de la reprise du système maison choisie par le pilote : date « Reprendre depuis » et agents retenus (D-99, Q-105, Q-119) — [fiche](ST-52/01_story_et_analyse.md).
 - ST-53 — Création du patient par la reprise du système maison : nom, prénom et date de naissance désignables pour les portages et les précautions (D-99, Q-118) — [fiche](ST-53/01_story_et_analyse.md).
 - ST-54 — Notes complémentaires et prélèvement d'origine des portages et précautions repris (D-99, Q-120, Q-121) — [fiche](ST-54/01_story_et_analyse.md).
+
+## Audit de conformité (7 décembre 2026)
+
+- ST-55 — Défi anti-robot accessible sur la page de connexion : preuve de travail résolue par le navigateur, vérifiée par Keycloak avant le mot de passe, sans service tiers ni casse-tête (B.10.19, Q-65, WCAG 2.2 3.3.8, ADR 0055) — [fiche](ST-55/01_story_et_analyse.md).

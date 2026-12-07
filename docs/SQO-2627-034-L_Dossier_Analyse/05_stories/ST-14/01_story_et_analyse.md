@@ -13,7 +13,7 @@ de session par inactivité et le verrouillage après des essais infructueux.
 - **B.8.5** et critère 6 : identifiant et mot de passe uniques **par LDAP et Active Directory** (valorisé à l'évaluation).
 - **B.8.3** : fin de session automatique après une inactivité **paramétrable par l'organisme**.
 - **B.8.6** : prévention des essais répétitifs après un nombre **paramétrable** d'échecs.
-- **B.10.19** (CAPTCHA des « services externes ») et MFA : portée inconnue → Q-65 ; fonctions de Keycloak, non activées.
+- **B.10.19** (CAPTCHA des « services externes ») et MFA : portée inconnue → Q-65 ; fonctions de Keycloak, non activées. CAPTCHA traité ensuite par [ST-55](../ST-55/01_story_et_analyse.md) (défi anti-robot maison, ADR 0055).
 - Arbitrage du 19 novembre 2026 ([ADR 0026](../../../adr/0026-authentification-par-annuaire-ldap.md)) : **Keycloak fédéré à l'AD en
   LDAP**, l'API reste un serveur de ressources OIDC ; aucune règle de sécurité exécutable n'est assouplie.
 

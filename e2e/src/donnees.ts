@@ -367,6 +367,8 @@ export const ST13BIS = { ...st13bis, tenant: texte(st13bis.tenant, "tenant"), ad
 
 exiger(st14.utilisatrice.identifiant !== st14.refus.identifiant, "st14 : l'utilisatrice refusée est distincte (le verrouillage d'un compte ne gêne pas l'autre)");
 exiger(Object.values(st14.fournisseur).every((selecteur) => selecteur.startsWith("#")), "st14 : sélecteurs d'identifiant de la page du fournisseur");
+exiger(st14.defi.termine.length === 2 && st14.defi.refusSansReponse.length === 2,
+  "st14 : messages du défi anti-robot en français et en anglais (la langue de la page suit le navigateur)");
 
 /** ST-14 — connexion par le compte de l'organisation : Keycloak de la pile, fédéré à l'annuaire LDAP fictif (ADR 0026). */
 export const ST14 = { ...st14, utilisatrice: { identifiant: texte(st14.utilisatrice.identifiant, "utilisatrice.identifiant"),

@@ -1,0 +1,7 @@
+# Contexte minimal : seuls les sources, le POM et le wrapper entrent dans l'image.
+target/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+*.log

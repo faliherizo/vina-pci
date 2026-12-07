@@ -30,7 +30,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0023](0023-lots-de-migration-hl7.md) | Migration des données historiques par lots HL7 rejoués dans la réception courante (à réviser avec Q-05) | Accepté |
 | [0024](0024-modes-d-installation.md) | Deux modes d'installation ; installation dédiée sur les serveurs de l'organisme retenue pour l'offre (B.5.1, B.6.1) | Accepté |
 | [0025](0025-contacts-suivis-comme-portages.md) | Contacts suivis comme portages ; acquisition du cas calculée à sa création | Accepté |
-| [0026](0026-authentification-par-annuaire-ldap.md) | Authentification par l'annuaire Active Directory via Keycloak fédéré en LDAP (OIDC) | Accepté (Q-65) |
+| [0026](0026-authentification-par-annuaire-ldap.md) | Authentification par l'annuaire Active Directory via Keycloak fédéré en LDAP (OIDC) | Accepté (Q-65) ; CAPTCHA précisé par l'ADR 0055 |
 | [0027](0027-contexte-clinique-du-sejour-et-rattachement-des-cas.md) | Contexte clinique du séjour en codes source traduits à la lecture ; cas rattaché à son séjour pour les taux ventilés (ST-16) | Accepté |
 | [0028](0028-bibliotheque-pdf-pdfbox.md) | Export PDF balisé (PDF/UA visé) produit par Apache PDFBox 3.0.8, police Noto Sans incorporée (ST-08 bis) | Accepté |
 | [0029](0029-aide-contextuelle-contenu-editeur-et-complement-du-tenant.md) | Aide contextuelle : contenu de l'éditeur dans les ressources du client, complément du tenant en configuration (MT-11) | Accepté |
@@ -58,6 +58,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0051](0051-actes-recus-par-pr1-en-expositions.md) | Actes reçus par interface (`BAR^P12`, segment `PR1`) traduits en expositions par les correspondances du tenant (ST-46, C-52, C-79) | Accepté (sous réserve de Q-101 et Q-102) |
 | [0052](0052-services-auxiliaires-des-gestionnaires.md) | Services auxiliaires des gestionnaires rangés dans `commande/gestionnaire`, réservés aux gestionnaires (règle ArchUnit) | Accepté |
 | [0053](0053-origine-reprise-du-cas-de-surveillance.md) | Origine « reprise » du cas de surveillance : cas repris dans son état historique, sans décision, sans événement, ni alerte ni transmission, non corrigeable (ST-49) | Accepté (sous réserve de Q-104, Q-105) |
+| [0055](0055-defi-anti-robot-a-la-connexion.md) | B.10.19 : défi anti-robot par preuve de travail sur le formulaire de connexion Keycloak (authentificateur et thème « pci » maison, sans service tiers, sans casse-tête — WCAG 2.2, 3.3.8) ; précise l'ADR 0026 pour le CAPTCHA (ST-55) | Accepté (sous réserve de Q-65) |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

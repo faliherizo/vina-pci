@@ -7,6 +7,17 @@
     "boutonConnexion": "#kc-login",
     "erreur": "#input-error-username"
   },
+  "defi": {
+    "formulaire": "#kc-form-login",
+    "champReponse": "#pci-defi-reponse",
+    "etat": "#pci-defi-etat",
+    "alerte": ".pf-v5-c-alert .kc-feedback-text",
+    "termine": ["Vérification anti-robot terminée.", "Anti-bot check complete."],
+    "refusSansReponse": [
+      "La vérification anti-robot n’a pas été faite : la connexion est refusée.",
+      "The anti-bot check was not done, so sign-in was refused."
+    ]
+  },
   "attendus": {
     "bouton": "Se connecter avec le compte de l'organisation",
     "accueil": "Tableau de bord"
