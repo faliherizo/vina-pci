@@ -7,7 +7,13 @@
 > 5 jours ouvrables ou moins avant le dépôt peut être
 > ignorée si elle n'entraîne pas d'addenda. Origine de chaque question : [validation de l'appel d'offres](../01_analyse/03_validation_appel_offres.md).
 
-## 0. État des questions (4 décembre 2026 : addenda 01, pièces reçues, addendas 02 et 03)
+## 0. État des questions (7 décembre 2026 : addenda 01, pièces reçues, addendas 02 à 04)
+
+**Addenda 04 (7 décembre 2026)**, analysé dans [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md) (réponses **D-n**) :
+4 réponses (questions 99 à 102 de Santé Québec) ; Q-85, Q-87, Q-104 et Q-105 deviennent **partielles** (contenu, format CSV et
+profondeur du système maison ≈ 2011 ; flux unique ou distincts acceptés) ; Q-07 / Q-32 précisées (eRDV en `SIU`) ; Q-108 à Q-115
+**sans objet probable** (ni cas ni éclosions dans le système maison, à confirmer par Q-117). Nouvelles questions Q-116 à Q-123
+(section 14). **La liste à envoyer est [03_questions_sans_reponse.md](03_questions_sans_reponse.md)** (et sa version PDF).
 
 **Addenda 03 (3 décembre 2026)**, analysé dans [06_analyse_addenda_03.md](../reponses/06_analyse_addenda_03.md) (réponses **C-n**,
 gabarit SQ-EXI02 transcrit) : 54 de nos questions reçoivent une réponse, complète ou partielle (correspondance détaillée à la
@@ -207,3 +213,18 @@ Détail, motifs et hypothèses : [questionnaire](04_questionnaire_dependances_ex
 | Q-113 | Reprise des cas (ST-49) : la **date de déclaration** d'origine d'un cas est-elle exportable ? À défaut, le cas repris porte la date de sa reprise et un délai de déclaration historique ne peut être calculé. | C-28, Q-104, ST-49 | Indicateurs de délai faussés sur l'historique | Basse |
 | Q-114 | Reprise des cas (ST-49) : un cas débuté dans une **installation fermée depuis** est admis (l'installation doit seulement être ouverte à la date du début). Ces installations seront-elles créées, puis fermées, dans la plateforme avant la reprise ? | C-28, Q-104, MT-03, ST-49 | Lignes rejetées (installation inconnue) | Basse |
 | Q-115 | Reprise des cas (ST-49) : l'**état** est obligatoire au gabarit (un cas repris n'entre pas dans le workflow). Le système maison a-t-il des cas **sans état** ? Si oui, quel état leur attribuer par défaut ? | C-28, Q-104, ST-02, ST-49 | Lignes rejetées (état sans correspondance) | Basse |
+
+## 14. Questions issues de l'addenda 04 (7 décembre 2026)
+
+Analyse : [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md), section 5 (hypothèse retenue sans réponse).
+
+| ID | Question | Origine | Impact si sans réponse | Priorité |
+|---|---|---|---|---|
+| Q-116 ★ | **eRDV** en `SIU` : usage attendu (alerte « porteur attendu en clinique » proposée), événements transmis (`S12` à `S15`, `S26`), version HL7, champ de la clinique (`AIL-3`) ? | D-101, devis (Interfaces) | Interface eRDV non livrable ou hors besoin | Haute |
+| Q-117 ★ | Le système maison ne contient-il **ni cas d'infection ni éclosions** ? | D-99, Q-85 | Reprises ST-49 et ST-50 chiffrées pour rien | Haute |
+| Q-118 ★ | La reprise **crée-t-elle le dossier** d'un porteur sans séjour récent (NAM, nom, prénom, date de naissance), sans adresse ni téléphone ? | D-99, B.7.11, ST-47 | Porteurs anciens rejetés, non reconnus à leur retour | Haute |
+| Q-119 | **Portée** : tous les statuts depuis 2011 ou porteurs de **BMR** seulement ; statuts levés repris ; agents composant « BMR » ? | D-99, Q-81, Q-105 | Volume et filtre de reprise mal calibrés | Moyenne |
+| Q-120 | **Notes complémentaires** : reprises, rattachées au statut ou à la précaution, visibles des seuls rôles PCI ? | D-99 | Suivi historique incomplet | Moyenne |
+| Q-121 | **Prélèvements et résultats** : repris comme résultats de laboratoire ou comme simple preuve du statut ? | D-99 | Résultats historiques absents ou en double | Moyenne |
+| Q-122 | **Épisodes de soins** du système maison : à reprendre au-delà des 2 ans de l'ADT ? | D-99, B.7.11 | Historique des séjours incomplet | Basse |
+| Q-123 | **Livraison** par installation avec une instance unique : répartition du prix entre les bons de commande ? | D-102 | Bordereau mal ventilé | Basse |
