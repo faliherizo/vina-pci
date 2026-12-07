@@ -196,12 +196,32 @@ class ReprendrePrecautionsTest {
     @Test
     void doitMasquerLIdentifiantDUneLigneARapprocher() {
         // Arrange
-        CadreRepriseGestionnaire.LigneDuPatient ligne = new CadreRepriseGestionnaire.LigneDuPatient(5, "NAM-SECRET");
+        CadreRepriseGestionnaire.LigneDuPatient ligne = new CadreRepriseGestionnaire.LigneDuPatient(5, "NAM-SECRET", Optional.empty());
 
         // Act
         String texte = ligne.toString();
 
         // Assert
         assertThat(texte).isEqualTo("LigneDuPatient[numero=5, identifiant=***]");
+    }
+
+    /** ST-53, CA-2 : précaution d'un usager absent dont l'identité est désignée → dossier créé, puis précaution confiée. */
+    @Test
+    void doitCreerLePatientAbsent() {
+        // Arrange
+        SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(",",
+                Map.of("IDENTIFIANT", "identifiant", "INSTALLATION", "installation", "TYPE", "type", "MOTIF", "motif", "DEBUT", "debut",
+                        "NOM", "nom", "PRENOM", "prenom", "NAISSANCE", "naissance"), "yyyy-MM-dd HH:mm")), SaisieRepriseVue.Portee.PAR_DEFAUT);
+        String fichier = "identifiant,installation,type,motif,debut,nom,prenom,naissance\n"
+                + "ABSENT-1,HULL,CONTACT,SARM,2025-03-14 08:30,Tremblay,Lise,1950-05-02\n";
+
+        // Act
+        RepriseVue vue = reprise.traiter(new ReprendrePrecautionsCommande(locataire, fichier, saisie, PILOTE));
+
+        // Assert
+        assertThat(vue.volumes()).isEqualTo(new RepriseVue.Volumes(1, 1, 0, 0, 0));
+        assertThat(voisins.inscrits()).singleElement().satisfies(inscrit -> assertThat(inscrit.dateNaissance()).isEqualTo(LocalDate.parse("1950-05-02")));
+        assertThat(confiees).singleElement().satisfies(precaution ->
+                assertThat(precaution.patient()).isEqualTo(UUID.fromString(PortsVoisinsFixes.PATIENT_INSCRIT)));
     }
 }

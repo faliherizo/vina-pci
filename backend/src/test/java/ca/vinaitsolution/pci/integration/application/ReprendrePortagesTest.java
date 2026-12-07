@@ -24,6 +24,7 @@ import ca.vinaitsolution.pci.integration.application.vue.RepriseVue;
 import ca.vinaitsolution.pci.integration.application.vue.SaisieRepriseVue;
 import ca.vinaitsolution.pci.integration.domaine.exception.RepriseIntrouvable;
 import ca.vinaitsolution.pci.integration.doublure.PortsVoisinsFixes;
+import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import ca.vinaitsolution.pci.integration.doublure.RepriseMemoire;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -206,5 +207,56 @@ class ReprendrePortagesTest {
 
         // Assert
         assertThat(texte).isEqualTo("ReprendrePortagesCommande[description=false, contenu=***]");
+    }
+
+    private RepriseVue reprendreAvecIdentite(String lignes) {
+        SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(";",
+                Map.of("IDENTIFIANT", "dossier", "AGENT", "agent", "DEBUT", "debut", "NOM", "nom", "PRENOM", "prenom",
+                        "NAISSANCE", "naissance"), "yyyy-MM-dd")), SaisieRepriseVue.Portee.PAR_DEFAUT);
+        return reprise.traiter(new ReprendrePortagesCommande(locataire, "dossier;agent;debut;nom;prenom;naissance\n" + lignes, saisie,
+                PILOTE));
+    }
+
+    /** ST-53, CA-2 : patient introuvable et identité complète → dossier créé sous le type choisi, puis portage confié. */
+    @Test
+    void doitCreerLePatientAbsent() {
+        // Act
+        RepriseVue vue = reprendreAvecIdentite("ABSENT-1;SARM;2025-03-14;Tremblay;Lise;1950-05-02\n");
+
+        // Assert
+        assertThat(vue.volumes()).isEqualTo(new RepriseVue.Volumes(1, 1, 0, 0, 0));
+        assertThat(voisins.inscrits()).singleElement().isEqualTo(new PatientSourceVue("Tremblay", "Lise", LocalDate.parse("1950-05-02"),
+                List.of(new PatientSourceVue.Identifiant("DOSSIER", Optional.empty(), "ABSENT-1")), Optional.empty()));
+        assertThat(confies).singleElement().satisfies(portage ->
+                assertThat(portage.patient()).isEqualTo(UUID.fromString(PortsVoisinsFixes.PATIENT_INSCRIT)));
+    }
+
+    /** ST-53, CA-5 : patient trouvé → aucun dossier créé ; ambigu ou introuvable sans identité → rejet comme avant. */
+    @Test
+    void doitPreferLePatientTrouve() {
+        // Act
+        RepriseVue vue = reprendreAvecIdentite("D-1;SARM;2025-03-14;Tremblay;Lise;1950-05-02\nD-2;SARM;2025-03-14;Roy;Paul;1960-01-01\n"
+                + "ABSENT-2;SARM;2025-03-14;;;\n");
+
+        // Assert
+        assertThat(vue.volumes()).isEqualTo(new RepriseVue.Volumes(3, 1, 0, 0, 2));
+        assertThat(voisins.inscrits()).isEmpty();
+        assertThat(confies).singleElement().satisfies(portage -> assertThat(portage.patient()).isEqualTo(UUID.fromString(PATIENT)));
+    }
+
+    /** ST-53, CA-6 : un refus du module patient rejette la ligne avec son code, sans confier le portage. */
+    @Test
+    void doitRejeterUnRefusDInscription() {
+        // Arrange
+        voisins.refuserLesInscriptions(() -> ValidationEchouee.surLeChamp("naissance", "patient.naissance-future"));
+
+        // Act
+        RepriseVue vue = reprendreAvecIdentite("ABSENT-1;SARM;2025-03-14;Tremblay;Lise;2030-05-02\n");
+
+        // Assert
+        Page<LigneRejeteeVue> rejets = new ListerRejetsRepriseGestionnaire(memoire).traiter(new ListerRejetsRepriseRequete(locataire,
+                vue.id(), new Pagination(1, 20)));
+        assertThat(rejets.elements()).containsExactly(new LigneRejeteeVue(2, "patient.naissance-future"));
+        assertThat(confies).isEmpty();
     }
 }

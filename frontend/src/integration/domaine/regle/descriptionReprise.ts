@@ -11,10 +11,13 @@ export function exigeTypeIdentifiant(nature: NatureReprise): boolean {
   return !NATURES_SANS_PATIENT.includes(nature);
 }
 
-/** Données de chaque nature, dans l'ordre de son gabarit (ST-47 à ST-50). */
+/**
+ * Données de chaque nature, dans l'ordre de son gabarit (ST-47 à ST-50), puis, pour les portages et les précautions, l'identité
+ * facultative de l'usager (ST-53) : hors gabarit, elle permet de créer le dossier d'un usager absent de la plateforme.
+ */
 export const CHAMPS_REPRISE: Readonly<Record<NatureReprise, readonly ChampReprise[]>> = {
-  PORTAGE: ["IDENTIFIANT", "AGENT", "DEBUT", "FIN", "MOTIF_FIN"],
-  PRECAUTION: ["IDENTIFIANT", "INSTALLATION", "TYPE", "MOTIF", "DEBUT", "FIN", "MOTIF_LEVEE"],
+  PORTAGE: ["IDENTIFIANT", "AGENT", "DEBUT", "FIN", "MOTIF_FIN", "NOM", "PRENOM", "NAISSANCE"],
+  PRECAUTION: ["IDENTIFIANT", "INSTALLATION", "TYPE", "MOTIF", "DEBUT", "FIN", "MOTIF_LEVEE", "NOM", "PRENOM", "NAISSANCE"],
   CAS: ["IDENTIFIANT", "INSTALLATION", "PROGRAMME", "ETAT", "DEBUT"],
   ECLOSION: ["NUMERO", "INSTALLATIONS", "CATEGORIE", "AGENT", "MESURES", "DEBUT", "CLOTURE"],
 };

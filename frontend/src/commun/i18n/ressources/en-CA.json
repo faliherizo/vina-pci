@@ -548,6 +548,7 @@
       "integration.reprise.fin-anterieure": "The end or closing date precedes the start date.",
       "integration.reprise.valeur-trop-longue": "A value exceeds the allowed length (identifier 64, number 30, facility 30, facility list 300, code 100, measure list 1,000, date 30 characters).",
       "integration.reprise.patient-introuvable": "No patient holds this identifier.",
+      "integration.reprise.identite-incomplete": "Last name, first name and date of birth must be provided together to create the record.",
       "integration.reprise.patient-ambigu": "Several patients hold this identifier.",
       "integration.reprise.type-identifiant-inconnu": "Choose an active identifier type.",
       "integration.reprise.depuis-future": "The \"Load from\" date cannot be later than today.",
@@ -1133,7 +1134,10 @@
         "INSTALLATIONS": "facility codes, separated by |",
         "CATEGORIE": "category code",
         "MESURES": "measure codes, separated by |",
-        "CLOTURE": "closing date"
+        "CLOTURE": "closing date",
+        "NOM": "patient last name (creates a missing record)",
+        "PRENOM": "patient first name",
+        "NAISSANCE": "patient date of birth"
       },
       "formatDate": "Date format",
       "modale": {

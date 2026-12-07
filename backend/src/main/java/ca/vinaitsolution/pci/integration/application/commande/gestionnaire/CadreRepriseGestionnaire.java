@@ -11,16 +11,19 @@ import ca.vinaitsolution.pci.integration.application.vue.SaisieRepriseVue;
 import ca.vinaitsolution.pci.integration.domaine.entite.Reprise;
 import ca.vinaitsolution.pci.integration.domaine.port.RepriseRepository;
 import ca.vinaitsolution.pci.integration.domaine.valeur.BilanReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.IdentiteReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.RepriseId;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
 import ca.vinaitsolution.pci.referentiel.application.vue.TypeIdentifiantVue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -29,7 +32,7 @@ import java.util.function.Predicate;
 /**
  * Cadre commun des reprises du système maison (ST-47 à ST-50, ADR 0050), quelle que soit la nature : provenance exigée (type
  * d'identifiant actif et système source ; système source seul pour une nature sans patient), patient rapproché par le type
- * d'identifiant (empreinte), issue d'une ligne confiée au module propriétaire, et rapport conservé — volumes et lignes rejetées par
+ * d'identifiant (empreinte) ou, absent, créé à partir de l'identification du fichier (ST-53), issue d'une ligne confiée au module propriétaire, et rapport conservé — volumes et lignes rejetées par
  * numéro et code, jamais la valeur d'un identifiant.
  */
 public class CadreRepriseGestionnaire {
@@ -53,8 +56,15 @@ public class CadreRepriseGestionnaire {
         this.outils = outils;
     }
 
-    /** Ligne lue à rapprocher : son numéro dans le fichier et la valeur de l'identifiant du patient. */
-    public record LigneDuPatient(int numero, String identifiant) {
+    /**
+     * Ligne lue à rapprocher : son numéro dans le fichier, la valeur de l'identifiant du patient et, si le fichier la porte,
+     * l'identification qui permet de créer son dossier (ST-53).
+     */
+    public record LigneDuPatient(int numero, String identifiant, Optional<IdentiteReprise> identite) {
+
+        public LigneDuPatient {
+            Objects.requireNonNull(identite, "identite");
+        }
 
         @Override
         public String toString() {
@@ -107,14 +117,24 @@ public class CadreRepriseGestionnaire {
      */
     public IssueLigneReprise reprendre(LocataireId locataire, String typeIdentifiant, LigneDuPatient ligne, Predicate<UUID> estDoublon) {
         List<String> trouves = patients.rapprocher(locataire, typeIdentifiant, ligne.identifiant());
-        if (trouves.isEmpty()) {
-            return IssueLigneReprise.rejetee(ligne.numero(), PATIENT_INTROUVABLE);
-        }
         if (trouves.size() > 1) {
             return IssueLigneReprise.rejetee(ligne.numero(), PATIENT_AMBIGU);
         }
-        UUID patient = UUID.fromString(trouves.getFirst());
-        return confier(ligne.numero(), () -> estDoublon.test(patient));
+        if (trouves.isEmpty() && ligne.identite().isEmpty()) {
+            return IssueLigneReprise.rejetee(ligne.numero(), PATIENT_INTROUVABLE);
+        }
+        return confier(ligne.numero(), () -> estDoublon.test(UUID.fromString(trouves.isEmpty()
+                ? inscrire(locataire, typeIdentifiant, ligne) : trouves.getFirst())));
+    }
+
+    /**
+     * Crée le dossier de l'usager absent (ST-53) : identifiant de la ligne sous le type choisi, sans installation, nom, prénom et date
+     * de naissance ; le module {@code patient} chiffre le nom (ADR 0040). Un refus métier rejette la ligne avec son code.
+     */
+    private String inscrire(LocataireId locataire, String typeIdentifiant, LigneDuPatient ligne) {
+        IdentiteReprise identite = ligne.identite().orElseThrow();
+        return patients.inscrire(locataire, new PatientSourceVue(identite.nom(), identite.prenom(), identite.naissance(),
+                List.of(new PatientSourceVue.Identifiant(typeIdentifiant, Optional.empty(), ligne.identifiant())), Optional.empty()));
     }
 
     /**
