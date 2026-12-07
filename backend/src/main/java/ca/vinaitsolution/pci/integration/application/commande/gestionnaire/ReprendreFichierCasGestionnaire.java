@@ -14,6 +14,7 @@ import ca.vinaitsolution.pci.surveillance.application.port.RepriseDeCas;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasReprisVue;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -48,7 +49,7 @@ public class ReprendreFichierCasGestionnaire {
 
     private IssueLigneReprise reprendre(ReprendreFichierCasCommande commande, LigneCasRepris.Lu lu) {
         return cadre.reprendre(commande.locataire(), commande.saisie().typeIdentifiant(),
-                new CadreRepriseGestionnaire.LigneDuPatient(lu.numero(), lu.identifiant()),
+                new CadreRepriseGestionnaire.LigneDuPatient(lu.numero(), lu.identifiant(), Optional.empty()),
                 patient -> cas.reprendre(commande.locataire(), vue(commande, lu, patient)).estDoublon());
     }
 

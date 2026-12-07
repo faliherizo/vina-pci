@@ -217,6 +217,31 @@ describe("PageReprise", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("transmet l'identité de l'usager désignée pour créer un dossier absent (ST-53, CA-8)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const doublure = integration();
+    const { container } = rendreRoute(CHEMIN, { integration: doublure });
+    await utilisateur.click(await screen.findByRole("button", { name: "Reprendre des portages" }, { timeout: 5000 }));
+    const modale = screen.getByRole("dialog");
+    await within(modale).findByRole("option", { name: "NAM" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Type d'identifiant du patient"), "NAM");
+    await utilisateur.click(within(modale).getByLabelText("Décrit ci-dessous"));
+    await utilisateur.type(within(modale).getByLabelText("Colonne : nom de l'usager (crée le dossier absent)"), "nom");
+    await utilisateur.type(within(modale).getByLabelText("Colonne : prénom de l'usager"), "prenom");
+    await utilisateur.type(within(modale).getByLabelText("Colonne : date de naissance de l'usager"), "naissance");
+    await utilisateur.upload(within(modale).getByLabelText("Fichier des portages"), new File(
+      ["identifiant,agent,debut,nom,prenom,naissance\nFICTIF-9,SARM,2025-03-14,Fictif,Lise,1950-05-02"], "portages.csv", { type: "text/csv" }));
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Lancer la reprise" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: /Rapport de la reprise du/ })).toBeInTheDocument();
+    expect(doublure.derniereReprise?.description?.colonnes).toMatchObject({ NOM: "nom", PRENOM: "prenom", NAISSANCE: "naissance" });
+  });
+
   it("rend conforme la modale des précautions remplie (ST-48, CA-9)", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

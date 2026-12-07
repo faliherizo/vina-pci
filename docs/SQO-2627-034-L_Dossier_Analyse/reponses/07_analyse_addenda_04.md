@@ -53,7 +53,7 @@ story proposée (section 4).
 |---|---|---|---|
 | **ST-51** | Réception des rendez-vous **eRDV** (`SIU^S12` à `S15`) et alerte « porteur attendu en clinique » dans l'application | D-101, devis (Interfaces) | Q-116 (hypothèse par défaut retenue sans réponse) |
 | **ST-52** | **Portée de reprise choisie par le pilote** à chaque reprise (date « Reprendre depuis », 2 ans proposés) et filtre d'agents facultatif pour les portages, en remplacement de la constante de 2 ans — **livrée le 7 décembre 2026** ([fiche](../05_stories/ST-52/01_story_et_analyse.md)) | D-99 | Q-119 |
-| **ST-53** | **Création du patient** par la reprise des portages et des précautions, à partir de l'identification du fichier (sans adresse ni téléphone) | D-99 | Q-118 |
+| **ST-53** | **Création du patient** par la reprise des portages et des précautions, à partir de l'identification du fichier (sans adresse ni téléphone) — **livrée le 7 décembre 2026** ([fiche](../05_stories/ST-53/01_story_et_analyse.md)) | D-99 | Q-118 |
 | **ST-54** | **Notes complémentaires** et **prélèvement d'origine** (date, micro-organisme, résultat) rattachés au portage ou à la précaution repris | D-99 | Q-120, Q-121 |
 
 ST-49 (cas) et ST-50 (éclosions) restent livrées : une autre organisation peut en avoir l'usage. Si Q-117 confirme leur absence du

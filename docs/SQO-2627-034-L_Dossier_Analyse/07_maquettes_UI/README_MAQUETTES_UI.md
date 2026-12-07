@@ -597,6 +597,11 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 
 **ST-52 (7 décembre 2026)** : la modale « Reprendre des … » ajoute, après le système source, le champ date « Reprendre depuis » (prérempli deux ans avant le jour, erreur « date future » sous le champ) et, pour les portages seulement, « Agents à reprendre (facultatif) » (codes séparés par des virgules). Le rapport ajoute « Repris depuis » (« Non consignée (deux ans) » pour une reprise antérieure) et « Agents repris » (« Tous » sans filtre) ; « Hors profondeur » devient « Hors portée ».
 
+**ST-53 (7 décembre 2026)** : pour un fichier décrit de portages ou de précautions, la liste des colonnes se termine par trois données
+facultatives — « nom de l'usager (crée le dossier absent) », « prénom de l'usager », « date de naissance de l'usager » ; désignées,
+elles permettent de créer le dossier d'un usager introuvable (fiche [ST-53](../05_stories/ST-53/01_story_et_analyse.md)). Le gabarit
+publié est inchangé ; le rapport ne montre aucune valeur d'identification.
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,

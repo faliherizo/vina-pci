@@ -47,7 +47,7 @@ public class ReprendrePortagesGestionnaire {
 
     private IssueLigneReprise reprendre(ReprendrePortagesCommande commande, LignePortageRepris.Lue lue) {
         return cadre.reprendre(commande.locataire(), commande.saisie().typeIdentifiant(),
-                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant()),
+                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant(), lue.identite()),
                 patient -> portages.reprendre(commande.locataire(), new PortageReprisVue(patient, new PortageReprisVue.Source(
                         commande.saisie().systemeSource().strip(), lue.agent()), lue.debut(),
                         lue.levee().map(levee -> new PortageReprisVue.Levee(levee.fin(), levee.motif())), commande.auteur())).estDoublon());

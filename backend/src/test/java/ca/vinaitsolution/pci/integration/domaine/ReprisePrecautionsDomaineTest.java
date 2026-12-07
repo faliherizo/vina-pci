@@ -8,6 +8,7 @@ import ca.vinaitsolution.pci.integration.domaine.service.LecturePrecautionsRepri
 import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampPrecautionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.IdentiteReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePrecautionReprise;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +16,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -58,10 +60,10 @@ class ReprisePrecautionsDomaineTest {
         // Assert
         assertThat(lignes).containsExactly(
                 new LignePrecautionReprise.Lue(2, "D-1", new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"),
-                        LocalDateTime.parse("2025-03-14T08:30"), Optional.empty()),
+                        LocalDateTime.parse("2025-03-14T08:30"), Optional.empty(), Optional.empty()),
                 new LignePrecautionReprise.Lue(3, "D-2", new LignePrecautionReprise.Codes("HULL", "GOUTTES", "GRIPPE"),
                         LocalDateTime.parse("2025-01-06T14:00"),
-                        Optional.of(new LignePrecautionReprise.Levee(LocalDateTime.parse("2025-01-13T09:00"), "FIN"))));
+                        Optional.of(new LignePrecautionReprise.Levee(LocalDateTime.parse("2025-01-13T09:00"), "FIN")), Optional.empty()));
     }
 
     /** R-1 : premier défaut de la ligne, dans l'ordre des contrôles. */
@@ -112,7 +114,7 @@ class ReprisePrecautionsDomaineTest {
 
         // Assert
         assertThat(lignes).singleElement().isEqualTo(new LignePrecautionReprise.Lue(2, "D-9",
-                new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"), LocalDateTime.parse("2025-03-14T00:00"), Optional.empty()));
+                new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"), LocalDateTime.parse("2025-03-14T00:00"), Optional.empty(), Optional.empty()));
     }
 
     @Test
@@ -169,7 +171,7 @@ class ReprisePrecautionsDomaineTest {
     void doitMasquerLIdentifiantDUnePrecautionLue() {
         // Arrange
         LignePrecautionReprise.Lue lue = new LignePrecautionReprise.Lue(4, "NAM-SECRET", new LignePrecautionReprise.Codes("HULL", "C", "S"),
-                AUJOURDHUI.atStartOfDay(), Optional.empty());
+                AUJOURDHUI.atStartOfDay(), Optional.empty(), Optional.empty());
 
         // Act
         String texte = lue.toString();
@@ -189,5 +191,27 @@ class ReprisePrecautionsDomaineTest {
 
         // Assert
         assertThat(texte).isEqualTo("Ligne[numero=3, valeurs=***]").doesNotContain("NAM-SECRET");
+    }
+
+    /** ST-53, CA-1 : avec le gabarit (dates avec heure), la naissance désignée se lit au format ISO ; identité partielle refusée. */
+    @Test
+    void doitLireLIdentiteDesignee() {
+        // Arrange
+        Map<ChampPrecautionReprise, String> colonnes = new HashMap<>(GABARIT.colonnes());
+        colonnes.putAll(Map.of(ChampPrecautionReprise.NOM, "nom", ChampPrecautionReprise.PRENOM, "prenom",
+                ChampPrecautionReprise.NAISSANCE, "naissance"));
+        DescriptionReprise<ChampPrecautionReprise> decrite = GABARIT.decrite(',', colonnes, "yyyy-MM-dd HH:mm");
+        String fichier = ENTETE + ",nom,prenom,naissance\nD-1,HULL,CONTACT,SARM,2025-03-14 08:30,,,Tremblay,Lise,1950-05-02\n"
+                + "D-2,HULL,CONTACT,SARM,2025-03-14 08:30,,,Tremblay,,\n";
+
+        // Act
+        List<LignePrecautionReprise> lignes = LecturePrecautionsReprises.lire(fichier, decrite, PORTEE);
+
+        // Assert
+        assertThat(lignes).containsExactly(
+                new LignePrecautionReprise.Lue(2, "D-1", new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"),
+                        LocalDateTime.parse("2025-03-14T08:30"), Optional.empty(),
+                        Optional.of(new IdentiteReprise("Tremblay", "Lise", LocalDate.parse("1950-05-02")))),
+                new LignePrecautionReprise.Refusee(3, "integration.reprise.identite-incomplete"));
     }
 }

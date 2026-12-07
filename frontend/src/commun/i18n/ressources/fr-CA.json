@@ -548,6 +548,7 @@
       "integration.reprise.fin-anterieure": "La date de fin ou de clôture précède la date de début.",
       "integration.reprise.valeur-trop-longue": "Une valeur dépasse la longueur admise (identifiant 64, numéro 30, installation 30, liste d'installations 300, code 100, liste de mesures 1 000, date 30 caractères).",
       "integration.reprise.patient-introuvable": "Aucun patient ne porte cet identifiant.",
+      "integration.reprise.identite-incomplete": "Nom, prénom et date de naissance doivent être fournis ensemble pour créer le dossier.",
       "integration.reprise.patient-ambigu": "Plusieurs patients portent cet identifiant.",
       "integration.reprise.type-identifiant-inconnu": "Choisissez un type d'identifiant actif.",
       "integration.reprise.depuis-future": "La date « Reprendre depuis » ne peut pas être postérieure à aujourd'hui.",
@@ -1133,7 +1134,10 @@
         "INSTALLATIONS": "codes des installations, séparés par |",
         "CATEGORIE": "code de la catégorie",
         "MESURES": "codes des mesures, séparés par |",
-        "CLOTURE": "date de clôture"
+        "CLOTURE": "date de clôture",
+        "NOM": "nom de l'usager (crée le dossier absent)",
+        "PRENOM": "prénom de l'usager",
+        "NAISSANCE": "date de naissance de l'usager"
       },
       "formatDate": "Format des dates",
       "modale": {

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
@@ -202,6 +203,43 @@ class RepriseControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.agents[0]").value("SARM")).andExpect(jsonPath("$.reprises").value(1))
                 .andExpect(jsonPath("$.horsProfondeur").value(1));
         lire(administrateur, REPRISES).andExpect(jsonPath("$.elements[0].depuis").value("2011-01-01"));
+    }
+
+    /** ST-53, CA-2 et CA-7 : l'usager absent (NAM de portée tenant) est créé, son portage repris ; le rapport ne cite aucune identité. */
+    @Test
+    void doitCreerLePatientAbsentPuisReprendreSonPortage() throws Exception {
+        // Arrange
+        envoyer(administrateur, "/api/v1/referentiels/types-identifiant", "{\"code\": \"NAM\", \"libelles\": {\"fr-CA\": \"NAM\"}, "
+                + "\"portee\": \"LOCATAIRE\", \"algorithmeValidation\": \"AUCUNE\", \"sensibilite\": \"MODEREE\", "
+                + "\"caracteresVisibles\": 4, \"estUnique\": true, \"exigeMotifDemasquage\": false}").andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = reprendre(avecIdentite("NAM", "FICT50050299;SARM;" + LEVEE + ";Fictif-Absent;Lise;1950-05-02\n"));
+
+        // Assert
+        reponse.andExpect(status().isCreated()).andExpect(jsonPath("$.reprises").value(1)).andExpect(jsonPath("$.rejetees").value(0));
+        reponse.andExpect(content().string(not(containsString("Fictif-Absent")))).andExpect(content().string(not(containsString("FICT5005"))));
+        assertThat(proprietaire().sql("SELECT count(*) FROM patient.patient WHERE locataire_id = :locataire").param("locataire", locataire)
+                .query(Long.class).single()).isEqualTo(2L);
+    }
+
+    /** ST-53, CA-6 : un type d'identifiant propre à une installation ne permet pas l'inscription : ligne rejetée avec le code du refus. */
+    @Test
+    void doitRejeterLaCreationRefuseeParLeModulePatient() throws Exception {
+        // Act
+        String rapport = reprendre(avecIdentite("DOSSIER", "H-ABSENT;SARM;" + LEVEE + ";Fictif-Absent;Lise;1950-05-02\n"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.rejetees").value(1)).andReturn().getResponse().getContentAsString();
+
+        // Assert
+        lire(administrateur, REPRISES + "/" + JsonPath.read(rapport, "$.id") + "/rejets")
+                .andExpect(jsonPath("$.elements[0].code").value("patient.identifiant.installation-requise"));
+    }
+
+    private static Map<String, Object> avecIdentite(String type, String lignes) {
+        Map<String, Object> description = Map.of("separateur", ";", "colonnes", Map.of("IDENTIFIANT", "id", "AGENT", "agent",
+                "DEBUT", "debut", "NOM", "nom", "PRENOM", "prenom", "NAISSANCE", "naissance"), "formatDate", "yyyy-MM-dd");
+        return Map.of("contenu", "id;agent;debut;nom;prenom;naissance\n" + lignes, "typeIdentifiant", type, "systemeSource", "SPI",
+                "description", description);
     }
 
     @Test

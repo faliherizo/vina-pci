@@ -49,7 +49,7 @@ public class ReprendrePrecautionsGestionnaire {
 
     private IssueLigneReprise reprendre(ReprendrePrecautionsCommande commande, LignePrecautionReprise.Lue lue) {
         return cadre.reprendre(commande.locataire(), commande.saisie().typeIdentifiant(),
-                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant()),
+                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant(), lue.identite()),
                 patient -> precautions.reprendre(commande.locataire(), vue(commande, lue, patient)).estDoublon());
     }
 

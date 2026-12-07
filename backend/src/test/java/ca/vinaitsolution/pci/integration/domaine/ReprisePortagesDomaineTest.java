@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.BilanReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampPortageRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.IdentiteReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePortageRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
@@ -44,6 +45,9 @@ class ReprisePortagesDomaineTest {
     private static final DescriptionReprise<ChampPortageRepris> GABARIT = DescriptionReprise.GABARIT_PORTAGES;
     private static final Map<ChampPortageRepris, String> REQUISES = Map.of(ChampPortageRepris.IDENTIFIANT, "id",
             ChampPortageRepris.AGENT, "agent", ChampPortageRepris.DEBUT, "debut");
+    private static final Map<ChampPortageRepris, String> AVEC_IDENTITE = Map.of(ChampPortageRepris.IDENTIFIANT, "id",
+            ChampPortageRepris.AGENT, "agent", ChampPortageRepris.DEBUT, "debut", ChampPortageRepris.NOM, "nom",
+            ChampPortageRepris.PRENOM, "prenom", ChampPortageRepris.NAISSANCE, "naissance");
 
     private static List<ErreurChamp> erreurs(Runnable action) {
         return assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(action::run).actual().erreurs();
@@ -73,9 +77,9 @@ class ReprisePortagesDomaineTest {
 
         // Assert
         assertThat(lignes.getFirst()).isEqualTo(new LignePortageRepris.Lue(2, "D-1", "SARM", LocalDate.parse("2025-03-14"),
-                Optional.empty()));
+                Optional.empty(), Optional.empty()));
         assertThat(lignes.get(1)).isEqualTo(new LignePortageRepris.Lue(3, "D-2", "ERV", LocalDate.parse("2025-01-06"),
-                Optional.of(new LignePortageRepris.Levee(LocalDate.parse("2025-06-30"), "NEG"))));
+                Optional.of(new LignePortageRepris.Levee(LocalDate.parse("2025-06-30"), "NEG")), Optional.empty()));
     }
 
     @ParameterizedTest
@@ -139,7 +143,7 @@ class ReprisePortagesDomaineTest {
 
         // Assert
         assertThat(lignes).singleElement().isEqualTo(new LignePortageRepris.Lue(2, "D-9", "SARM", LocalDate.parse("2025-03-14"),
-                Optional.empty()));
+                Optional.empty(), Optional.empty()));
     }
 
     @ParameterizedTest
@@ -217,7 +221,7 @@ class ReprisePortagesDomaineTest {
     @Test
     void doitMasquerLIdentifiantDUneLigneLue() {
         // Arrange
-        LignePortageRepris.Lue lue = new LignePortageRepris.Lue(4, "NAM-SECRET", "SARM", AUJOURDHUI, Optional.empty());
+        LignePortageRepris.Lue lue = new LignePortageRepris.Lue(4, "NAM-SECRET", "SARM", AUJOURDHUI, Optional.empty(), Optional.empty());
 
         // Act
         String texte = lue.toString();
@@ -306,5 +310,72 @@ class ReprisePortagesDomaineTest {
         // Assert
         assertThat(lignes).hasExactlyElementsOfTypes(LignePortageRepris.Lue.class, LignePortageRepris.HorsProfondeur.class,
                 LignePortageRepris.Lue.class);
+    }
+
+    /** ST-53, CA-1 : nom, prénom et naissance désignés par le pilote sont lus ; la naissance suit le format du fichier. */
+    @Test
+    void doitLireLIdentiteDesignee() {
+        // Arrange
+        DescriptionReprise<ChampPortageRepris> decrite = GABARIT.decrite(';', AVEC_IDENTITE, "dd/MM/yyyy");
+
+        // Act
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(
+                "id;agent;debut;nom;prenom;naissance\nD-9;SARM;14/03/2025;Tremblay;Lise;02/05/1950\nD-8;SARM;14/03/2025;;;\n", decrite, PORTEE);
+
+        // Assert
+        assertThat(lignes).containsExactly(
+                new LignePortageRepris.Lue(2, "D-9", "SARM", LocalDate.parse("2025-03-14"), Optional.empty(),
+                        Optional.of(new IdentiteReprise("Tremblay", "Lise", LocalDate.parse("1950-05-02")))),
+                new LignePortageRepris.Lue(3, "D-8", "SARM", LocalDate.parse("2025-03-14"), Optional.empty(), Optional.empty()));
+    }
+
+    /** ST-53, CA-3 et CA-4 : identité partielle ou naissance illisible → ligne rejetée avec son motif. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "D-9;SARM;14/03/2025;Tremblay;;           | integration.reprise.identite-incomplete",
+        "D-9;SARM;14/03/2025;Tremblay;Lise;       | integration.reprise.identite-incomplete",
+        "D-9;SARM;14/03/2025;;;02/05/1950         | integration.reprise.identite-incomplete",
+        "D-9;SARM;14/03/2025;Tremblay;Lise;1950-13-40 | integration.csv.date-illisible",
+        "D-9;SARM;99/99/2025;Tremblay;Lise;02/05/1950 | integration.csv.date-illisible"})
+    void doitRefuserUneIdentitePartielleOuUneNaissanceIllisible(String donnees, String motif) {
+        // Arrange
+        DescriptionReprise<ChampPortageRepris> decrite = GABARIT.decrite(';', AVEC_IDENTITE, "dd/MM/yyyy");
+
+        // Act
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire("id;agent;debut;nom;prenom;naissance\n" + donnees.strip() + "\n",
+                decrite, PORTEE);
+
+        // Assert
+        assertThat(lignes).singleElement().isEqualTo(new LignePortageRepris.Refusee(2, motif));
+    }
+
+    /** ST-53, CA-1 : la naissance au format ISO est acceptée quel que soit le format des dates du fichier. */
+    @Test
+    void doitAccepterUneNaissanceIso() {
+        // Arrange
+        DescriptionReprise<ChampPortageRepris> decrite = GABARIT.decrite(';', AVEC_IDENTITE, "dd/MM/yyyy");
+
+        // Act
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(
+                "id;agent;debut;nom;prenom;naissance\nD-9;SARM;14/03/2025;Tremblay;Lise;1950-05-02\n", decrite, PORTEE);
+
+        // Assert
+        assertThat(lignes).singleElement().extracting(ligne -> ((LignePortageRepris.Lue) ligne).identite())
+                .isEqualTo(Optional.of(new IdentiteReprise("Tremblay", "Lise", LocalDate.parse("1950-05-02"))));
+    }
+
+    /** ST-53, CA-7 : aucune valeur d'identification dans un toString(). */
+    @Test
+    void doitTaireLIdentite() {
+        // Arrange
+        IdentiteReprise identite = new IdentiteReprise("Tremblay", "Lise", LocalDate.parse("1950-05-02"));
+        LignePortageRepris.Lue lue = new LignePortageRepris.Lue(4, "NAM-SECRET", "SARM", AUJOURDHUI, Optional.empty(), Optional.of(identite));
+
+        // Act
+        String texte = lue.toString();
+
+        // Assert
+        assertThat(texte).doesNotContain("Tremblay", "Lise", "1950", "NAM-SECRET");
+        assertThat(identite).hasToString("IdentiteReprise[***]");
     }
 }
