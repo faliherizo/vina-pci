@@ -48,3 +48,64 @@ Outaouais (depuis 2011, ou les seuls porteurs de BMR) sans modification du code.
 
 ## Hors de cette story
 - Création du patient absent par la reprise : ST-53. Notes et prélèvement d'origine : ST-54.
+
+## Séquences
+**Nominal — reprise avec une portée saisie.**
+1. Le pilote ouvre la modale de reprise (UI-91) : « Reprendre depuis » est proposé à aujourd'hui moins deux ans ; pour les portages,
+   il peut saisir les agents retenus (codes du fichier, séparés par des virgules).
+2. `POST /reprises/{nature}` `{…, depuis?, agents?}` → `CadreRepriseGestionnaire#portee` construit `PorteeReprise.de(depuis, agents,
+   aujourd'hui)` (horloge injectée) ; une saisie invalide lève `ValidationEchouee` (400) avant toute lecture.
+3. La lecture de la nature applique la portée **à chaque ligne, avant le rapprochement du patient** : ligne levée ou clôturée avant
+   `depuis`, ou agent non retenu → `HorsProfondeur` (comptée « Hors portée », jamais traitée, même si son patient est inconnu).
+4. Le rapport conserve `depuis` et `agents` (liste et détail).
+
+**Erreurs.**
+| Cas | Où | Réponse |
+|---|---|---|
+| `depuis` postérieure au jour | `PorteeReprise.de` | 400, champ `depuis`, `integration.reprise.depuis-future` |
+| Plus de 50 agents, code vide ou de plus de 100 caractères | `PorteeReprise.de` | 400, champ `agents`, `integration.reprise.agents-invalides` |
+| Sans `integration.migrer` | `ReglesAccesIntegration` | 403 |
+
+## MCD local
+- `integration.reprise` : colonnes facultatives `depuis DATE` et `agents VARCHAR(5100)` (codes séparés par un saut de ligne, vide =
+  tous), changeset `pci:integration:reprise-005`, rollback fourni. Une reprise antérieure n'a pas de portée consignée (deux ans
+  implicites). Aucune nouvelle table ; RLS inchangée.
+
+## Contrat d'API
+| Opération | Permission | Changement |
+|---|---|---|
+| `POST /api/v1/integration/reprises/{portages,precautions,cas,eclosions}` | `integration.migrer` | `RepriseDemande` reçoit `depuis?` (date) et `agents?` (liste, portages seulement) ; 400 sur portée invalide |
+| `GET /api/v1/integration/reprises` | `integration.migrer` | `RepriseReponse` rend `depuis` et `agents` |
+
+Détail : [`docs/api/openapi.json`](../../../api/openapi.json).
+
+## Grille OWASP
+| Risque | Statut | Contrôle | Test |
+|---|---|---|---|
+| API1 Autorisation au niveau objet | Inchangé | La portée ne désigne aucun objet ; rapports lus dans le tenant (RLS) | `RepriseContrat` |
+| API3 Propriétés | Applicable | `depuis` et `agents` sont des codes du système source, sans renseignement personnel ; DTO explicites | `RepriseControllerTest#doitRendreLaPorteeAuRapport` |
+| API4 Ressources | Applicable | Liste d'agents bornée (50 codes de 100 caractères) ; bornes de fichier de ST-47 inchangées | `PorteeRepriseTest#doitRefuserUneListeDAgentsInvalide` |
+| API5 Autorisation par fonction | Inchangé | Mêmes routes sous `integration.migrer` | `RepriseControllerTest` |
+| Injection (A03) | Applicable | Date typée, codes comparés en mémoire, aucun SQL composé | `PorteeRepriseTest` |
+| API7, API10 | Non applicable | Aucun appel sortant | — |
+
+## Plan de tests
+- **Domaine (100 %)** : `PorteeRepriseTest` ; lectures des quatre natures (`ReprisePortagesDomaineTest`, `ReprisePrecautionsDomaineTest`,
+  `RepriseCasDomaineTest`, `RepriseEclosionsDomaineTest`).
+- **Contrat** : `RepriseContrat#doitConserverLaPortee` (doublure et PostgreSQL).
+- **Intégration** : `RepriseControllerTest` (portée au rapport, date future refusée).
+- **Client** : `porteeReprise.test.ts`, `PageReprise.test.tsx` (axe-core dans chaque état).
+- **E2E** : `st47-reprise.spec.ts` (« Reprendre depuis » 2011, agent non retenu), quatre largeurs.
+
+## Statut
+Livrée le 7 décembre 2026 (branche `story/st-52-portee-reprise`, commit eab9608), vérifiée avec ST-53 et ST-54 :
+- **Suite serveur complète** (`./mvnw verify`, branche ST-54 qui contient ST-52 et ST-53, 7 décembre 2026) : 4 783 tests verts,
+  ArchUnit, Checkstyle et `ContratApiDocumentationTest` verts ; portes JaCoCo vertes après l'ajout des tests des types « origine »
+  (commit 22fd19a, revérifiées par `jacoco:check`).
+- **Client** (`npm run verifier`) : 1 250 tests verts, 100 % des lignes ; porte de branches par fichier verte (commit 969957d).
+- **E2E ciblés aux quatre largeurs** : `st47` à `st50` et `ecrans.spec.ts`, 588 tests verts. Seul `st47` « agent non retenu »
+  échouait, sur une attente fausse (2 lignes hors portée au lieu de 3 : la ligne au dossier inconnu porte aussi l'agent écarté) ;
+  l'attente est corrigée.
+- **Revue `gardien-architecture` du 7 décembre 2026** : non conforme (fiches incomplètes, ADR 0050, contrat de port, MCD,
+  glossaire, E2E, SLO), corrigée le jour même.
+- **Non exécutés** (cadence des tests lourds) : suite E2E complète, PIT, Stryker, tir JMeter des reprises.

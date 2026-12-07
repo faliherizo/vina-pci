@@ -1,4 +1,5 @@
 import { LectureSeuleDossierOrigine, MentionDossierOrigine } from "../../../commun/ui/composant/MentionDossierOrigine";
+import { OrigineReprise } from "../../../commun/ui/composant/OrigineReprise";
 import { estDossierAbsorbe } from "../../../commun/domaine/regle/dossierOrigine";
 import { useTranslation } from "react-i18next";
 import type { ParametresAlerte, Portage } from "../../domaine/modele/Alerte";
@@ -39,7 +40,10 @@ export function TableauPortages({ portages, parametres, onLever, patient }: Prop
           const agent = libelleValeur(parametres.agents, portage.agentId, i18n.language);
           return (
             <tr key={portage.id}>
-              <td>{agent} <MentionDossierOrigine patient={patient} origine={portage.patientId} /></td>
+              <td>
+                {agent} <MentionDossierOrigine patient={patient} origine={portage.patientId} />
+                <OrigineReprise origine={portage.origine} />
+              </td>
               <td>{portage.debut}</td>
               <td>{portage.declarePar}</td>
               <td>

@@ -159,9 +159,15 @@ export function envoyerHl7(api: APIRequestContext, tenant: string, connecteur: s
 }
 
 /** Identifiant du patient portant ce numéro de dossier (recherche par empreinte), s'il existe. */
-export async function patientDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<string | undefined> {
+export function patientDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<string | undefined> {
+  return patientDeLIdentifiant(api, tenant, { codeType: "DOSSIER", valeur: dossier });
+}
+
+/** Identifiant du patient portant cet identifiant d'un type donné (recherche par empreinte), s'il existe. */
+export async function patientDeLIdentifiant(api: APIRequestContext, tenant: string,
+  identifiant: { readonly codeType: string; readonly valeur: string }): Promise<string | undefined> {
   const recherche = await api.post(`${ADRESSE_API}/api/v1/patients/recherches`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { identifiant: { codeType: "DOSSIER", valeur: dossier } },
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { identifiant },
   });
   return ((await recherche.json()) as { elements: { id: string }[] }).elements[0]?.id;
 }

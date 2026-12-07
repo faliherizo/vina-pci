@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.api.dto.PageReponse;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.precaution.api.dto.CataloguePrecautionReponse;
 import ca.vinaitsolution.pci.precaution.api.dto.ParametresPrecautionReponse;
+import ca.vinaitsolution.pci.precaution.api.dto.OriginePrecautionReponse;
 import ca.vinaitsolution.pci.precaution.api.dto.PrecautionReponse;
 import ca.vinaitsolution.pci.precaution.api.dto.ValeurPrecautionReponse;
 import ca.vinaitsolution.pci.precaution.application.vue.ParametresPrecautionVue;
@@ -20,8 +21,13 @@ public final class PrecautionMappeur {
     public static PageReponse<PrecautionReponse> precautions(Page<PrecautionVue> page) {
         return new PageReponse<>(page.elements().stream().map(vue -> new PrecautionReponse(vue.id(), vue.patientId(), vue.installationId(),
                 vue.typeId(), vue.motifId(), vue.debut(), vue.levee().map(PrecautionVue.LeveeVue::fin).orElse(null),
-                vue.levee().map(PrecautionVue.LeveeVue::motifLeveeId).orElse(null))).toList(), page.page(), page.taille(),
-                page.total(), page.totalPages());
+                vue.levee().map(PrecautionVue.LeveeVue::motifLeveeId).orElse(null), vue.origine().map(PrecautionMappeur::origine).orElse(null)))
+                .toList(), page.page(), page.taille(), page.total(), page.totalPages());
+    }
+
+    private static OriginePrecautionReponse origine(PrecautionVue.Origine origine) {
+        return new OriginePrecautionReponse(origine.notes().orElse(null), origine.prelevementLe().orElse(null),
+                origine.resultat().orElse(null));
     }
 
     public static ParametresPrecautionReponse parametres(ParametresPrecautionVue vue) {

@@ -8,7 +8,9 @@ import ca.vinaitsolution.pci.integration.domaine.service.LecturePrecautionsRepri
 import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampPrecautionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.ComplementsRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IdentiteReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.OrigineReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePrecautionReprise;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -60,10 +62,10 @@ class ReprisePrecautionsDomaineTest {
         // Assert
         assertThat(lignes).containsExactly(
                 new LignePrecautionReprise.Lue(2, "D-1", new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"),
-                        LocalDateTime.parse("2025-03-14T08:30"), Optional.empty(), Optional.empty()),
+                        LocalDateTime.parse("2025-03-14T08:30"), Optional.empty(), ComplementsRepris.AUCUN),
                 new LignePrecautionReprise.Lue(3, "D-2", new LignePrecautionReprise.Codes("HULL", "GOUTTES", "GRIPPE"),
                         LocalDateTime.parse("2025-01-06T14:00"),
-                        Optional.of(new LignePrecautionReprise.Levee(LocalDateTime.parse("2025-01-13T09:00"), "FIN")), Optional.empty()));
+                        Optional.of(new LignePrecautionReprise.Levee(LocalDateTime.parse("2025-01-13T09:00"), "FIN")), ComplementsRepris.AUCUN));
     }
 
     /** R-1 : premier défaut de la ligne, dans l'ordre des contrôles. */
@@ -114,7 +116,7 @@ class ReprisePrecautionsDomaineTest {
 
         // Assert
         assertThat(lignes).singleElement().isEqualTo(new LignePrecautionReprise.Lue(2, "D-9",
-                new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"), LocalDateTime.parse("2025-03-14T00:00"), Optional.empty(), Optional.empty()));
+                new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"), LocalDateTime.parse("2025-03-14T00:00"), Optional.empty(), ComplementsRepris.AUCUN));
     }
 
     @Test
@@ -171,7 +173,7 @@ class ReprisePrecautionsDomaineTest {
     void doitMasquerLIdentifiantDUnePrecautionLue() {
         // Arrange
         LignePrecautionReprise.Lue lue = new LignePrecautionReprise.Lue(4, "NAM-SECRET", new LignePrecautionReprise.Codes("HULL", "C", "S"),
-                AUJOURDHUI.atStartOfDay(), Optional.empty(), Optional.empty());
+                AUJOURDHUI.atStartOfDay(), Optional.empty(), ComplementsRepris.AUCUN);
 
         // Act
         String texte = lue.toString();
@@ -211,7 +213,30 @@ class ReprisePrecautionsDomaineTest {
         assertThat(lignes).containsExactly(
                 new LignePrecautionReprise.Lue(2, "D-1", new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"),
                         LocalDateTime.parse("2025-03-14T08:30"), Optional.empty(),
-                        Optional.of(new IdentiteReprise("Tremblay", "Lise", LocalDate.parse("1950-05-02")))),
+                                new ComplementsRepris(Optional.of(new IdentiteReprise("Tremblay", "Lise", LocalDate.parse("1950-05-02"))), OrigineReprise.AUCUNE)),
                 new LignePrecautionReprise.Refusee(3, "integration.reprise.identite-incomplete"));
+    }
+
+    /** ST-54, CA-1 : notes (sur plusieurs lignes) et prélèvement d'origine désignés sont lus ; un prélèvement incomplet est refusé. */
+    @Test
+    void doitLireLOrigineDesignee() {
+        // Arrange
+        Map<ChampPrecautionReprise, String> colonnes = new HashMap<>(GABARIT.colonnes());
+        colonnes.putAll(Map.of(ChampPrecautionReprise.NOTES, "notes", ChampPrecautionReprise.PRELEVEMENT, "preleve",
+                ChampPrecautionReprise.RESULTAT, "resultat"));
+        DescriptionReprise<ChampPrecautionReprise> decrite = GABARIT.decrite(',', colonnes, "yyyy-MM-dd HH:mm");
+        String fichier = ENTETE + ",notes,preleve,resultat\nD-1,HULL,CONTACT,SARM,2025-03-14 08:30,,,\"Isolement maintenu.\nSuivi\","
+                + "2025-03-10 00:00,SARM détecté\nD-2,HULL,CONTACT,SARM,2025-03-14 08:30,,,,2025-03-10 00:00,\n";
+
+        // Act
+        List<LignePrecautionReprise> lignes = LecturePrecautionsReprises.lire(fichier, decrite, PORTEE);
+
+        // Assert
+        assertThat(lignes).containsExactly(
+                new LignePrecautionReprise.Lue(2, "D-1", new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"),
+                        LocalDateTime.parse("2025-03-14T08:30"), Optional.empty(), new ComplementsRepris(Optional.empty(),
+                        new OrigineReprise(Optional.of("Isolement maintenu.\nSuivi"), Optional.of(new OrigineReprise.Prelevement(
+                                LocalDate.parse("2025-03-10"), "SARM détecté"))))),
+                new LignePrecautionReprise.Refusee(3, "integration.reprise.prelevement-incomplet"));
     }
 }

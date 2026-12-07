@@ -12,6 +12,7 @@ import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PrecautionId;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.precaution.infrastructure.persistance.jpa.ParametresPrecautionJpa;
+import ca.vinaitsolution.pci.precaution.infrastructure.persistance.jpa.OrigineRepriseJpa;
 import ca.vinaitsolution.pci.precaution.infrastructure.persistance.jpa.PrecautionJpa;
 
 import java.util.Optional;
@@ -30,7 +31,14 @@ public final class PrecautionPersistanceMappeur {
 
     public static PrecautionVue vue(PrecautionJpa jpa) {
         return new PrecautionVue(jpa.id(), jpa.patientId(), jpa.installationId(), jpa.typeId(), jpa.motifId(), jpa.debut(),
-                Optional.ofNullable(jpa.fin()).map(fin -> new PrecautionVue.LeveeVue(fin, jpa.motifLeveeId())));
+                Optional.ofNullable(jpa.fin()).map(fin -> new PrecautionVue.LeveeVue(fin, jpa.motifLeveeId())), Optional.empty());
+    }
+
+    /** Vue d'une précaution accompagnée de son origine de reprise, s'il en a une (ST-54). */
+    public static PrecautionVue vue(PrecautionJpa jpa, Optional<OrigineRepriseJpa> origine) {
+        PrecautionVue vue = vue(jpa);
+        return new PrecautionVue(vue.id(), vue.patientId(), vue.installationId(), vue.typeId(), vue.motifId(), vue.debut(), vue.levee(),
+                origine.map(OrigineRepriseJpa::origine).map(lue -> new PrecautionVue.Origine(lue.notes(), lue.prelevementLe(), lue.resultat())));
     }
 
     public static ParametresPrecaution parametres(ParametresPrecautionJpa jpa) {

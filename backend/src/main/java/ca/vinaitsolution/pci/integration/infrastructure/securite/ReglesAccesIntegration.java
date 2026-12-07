@@ -22,8 +22,8 @@ public class ReglesAccesIntegration implements ReglesAcces {
      * Charger un lot de migration (ST-27) et reprendre le système maison (ST-47 à ST-50, ADR 0050) : crée des portages, données
      * cliniques qui déclenchent l'alerte à l'admission, sans {@code alerte.gerer}, des précautions additionnelles sans
      * {@code precaution.gerer}, des cas de surveillance historiques sans permission de déclaration (ADR 0053), et des éclosions
-     * historiques sans {@code eclosion.gerer} ni portée d'installation (ST-50). Le tenant ne la
-     * confie qu'au pilote de la reprise.
+     * historiques sans {@code eclosion.gerer} ni portée d'installation (ST-50), et les dossiers des usagers absents sans
+     * {@code patient.creer} (ST-53, ADR 0050). Le tenant ne la confie qu'au pilote de la reprise.
      */
     public static final String MIGRER = "integration.migrer";
     static final String CHEMIN = "/api/v1/integration";

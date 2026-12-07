@@ -276,3 +276,10 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
  * texte secondaire (≥ 4,5:1 sur --fond et --surface, thèmes clair et sombre) ; le lien garde sa cible de 44 px et passe à la ligne.
  */
 .mention-origine { display: block; color: var(--secondaire); font-size: 0.875rem; overflow-wrap: anywhere; }
+
+/* ST-54 : origine d'une donnée reprise du système maison, repliée sous la donnée ; cible du résumé ≥ 44 px. */
+.origine-reprise { margin-top: 0.25rem; overflow-wrap: anywhere; }
+.origine-reprise summary { display: flex; align-items: center; min-height: var(--cible); cursor: pointer; }
+.origine-reprise dl { margin: 0.25rem 0 0; }
+.origine-reprise dd { margin: 0 0 0.25rem; }
+.origine-reprise-notes { white-space: pre-line; }

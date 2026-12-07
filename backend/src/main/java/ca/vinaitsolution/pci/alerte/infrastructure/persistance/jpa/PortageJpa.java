@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.alerte.infrastructure.persistance.jpa;
 
 import ca.vinaitsolution.pci.alerte.domaine.entite.Portage;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.CasRef;
+import ca.vinaitsolution.pci.alerte.domaine.valeur.OriginePortage;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -9,6 +10,7 @@ import jakarta.persistence.Table;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Entité JPA de {@code alerte.portage} : déclaration figée, levée renseignée une seule fois (règle 6). */
@@ -51,6 +53,15 @@ public class PortageJpa {
     @Column(name = "leve_le")
     private Instant leveLe;
 
+    @Column(name = "origine_notes")
+    private String origineNotes;
+
+    @Column(name = "origine_prelevement_le")
+    private LocalDate originePrelevementLe;
+
+    @Column(name = "origine_resultat")
+    private String origineResultat;
+
     protected PortageJpa() {
     }
 
@@ -75,6 +86,18 @@ public class PortageJpa {
             this.levePar = levee.signature().auteur().sujet();
             this.leveLe = levee.signature().le();
         });
+    }
+
+    /** Conserve l'origine d'un portage repris (ST-54). */
+    public void annoter(OriginePortage origine) {
+        this.origineNotes = origine.notes().orElse(null);
+        this.originePrelevementLe = origine.prelevementLe().orElse(null);
+        this.origineResultat = origine.resultat().orElse(null);
+    }
+
+    public OriginePortage origine() {
+        return new OriginePortage(Optional.ofNullable(origineNotes), Optional.ofNullable(originePrelevementLe),
+                Optional.ofNullable(origineResultat));
     }
 
     public UUID id() {

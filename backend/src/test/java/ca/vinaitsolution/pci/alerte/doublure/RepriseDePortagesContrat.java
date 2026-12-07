@@ -41,7 +41,7 @@ public interface RepriseDePortagesContrat {
 
     private static PortageReprisVue portage(Tenant tenant) {
         return new PortageReprisVue(tenant.patient(), new PortageReprisVue.Source(SYSTEME, AGENT), DEBUT, Optional.empty(),
-                new Acteur("pilote-contrat"));
+                new Acteur("pilote-contrat"), PortageReprisVue.Origine.AUCUNE);
     }
 
     @Test

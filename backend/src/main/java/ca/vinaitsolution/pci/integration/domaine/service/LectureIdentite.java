@@ -52,11 +52,15 @@ public final class LectureIdentite {
         if (presentes < valeurs.size()) {
             return Issue.refusee(IDENTITE_INCOMPLETE);
         }
-        String texte = valeurs.get(2).orElseThrow();
-        return date(texte, format).or(() -> date(texte, DateTimeFormatter.ISO_LOCAL_DATE))
+        return jour(valeurs.get(2).orElseThrow(), format)
                 .map(naissance -> new Issue(Optional.of(new IdentiteReprise(valeurs.get(0).orElseThrow(), valeurs.get(1).orElseThrow(),
                         naissance)), Optional.empty()))
                 .orElseGet(() -> Issue.refusee(ConversionCsvAdt.DATE_ILLISIBLE));
+    }
+
+    /** Jour au format des dates du fichier, ou à défaut au format ISO (AAAA-MM-JJ) ; vide si illisible. */
+    static Optional<LocalDate> jour(String texte, DateTimeFormatter format) {
+        return date(texte, format).or(() -> date(texte, DateTimeFormatter.ISO_LOCAL_DATE));
     }
 
     private static Optional<LocalDate> date(String texte, DateTimeFormatter format) {

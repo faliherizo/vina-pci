@@ -1,3 +1,5 @@
+import type { OrigineRepriseDto } from "../../../commun/infrastructure/dto/OrigineRepriseDto";
+
 export interface ValeurDto {
   readonly id: string;
   readonly code: string;
@@ -22,6 +24,7 @@ export interface PortageDto {
   readonly declarePar: string;
   readonly fin?: string | null;
   readonly motifFinId?: string | null;
+  readonly origine?: OrigineRepriseDto | null;
 }
 
 export interface AlerteDto {

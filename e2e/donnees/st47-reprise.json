@@ -45,12 +45,40 @@
     },
     "agentNonRetenu": {
       "reprises": "0",
-      "horsProfondeur": "2",
+      "horsProfondeur": "3",
+      "rejetees": "0",
       "agentsAffiches": "AUTRE-SPI-E2E"
     }
   },
   "portee": {
     "depuis": "2011-01-01",
     "agentNonRetenu": "AUTRE-SPI-E2E"
+  },
+  "creation": {
+    "typeIdentifiant": "NAM",
+    "gabaritNam": "REPR########",
+    "nom": "Reprise",
+    "prenom": "Lise",
+    "naissance": "1950-05-02",
+    "entete": "identifiant,agent,debut,fin,motif_fin,nom,prenom,naissance,notes,preleve,resultat",
+    "colonnes": {
+      "nom de l'usager (crée le dossier absent)": "nom",
+      "prénom de l'usager": "prenom",
+      "date de naissance de l'usager": "naissance",
+      "notes complémentaires": "notes",
+      "date du prélèvement d'origine": "preleve",
+      "résultat du prélèvement d'origine": "resultat"
+    },
+    "noteRepetee": "Suivi fictif du porteur, dépistage hebdomadaire. ",
+    "repetitions": 75,
+    "prelevement": "2025-03-10",
+    "resultat": "POSITIF",
+    "attendus": {
+      "reprises": "1",
+      "rejetees": "0",
+      "prelevementAffiche": "2025-03-10 — POSITIF",
+      "tableau": "Statut porteur",
+      "origine": "Origine (système maison)"
+    }
   }
 }

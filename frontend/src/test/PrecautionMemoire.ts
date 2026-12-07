@@ -31,7 +31,7 @@ export class PrecautionMemoire implements PrecautionGateway {
     this.compteur += 1;
     const id = `p-${String(this.compteur)}`;
     this.precautions = [{ id, patientId: patient, installationId: nouvelle.installationId, typeId: nouvelle.typeId, motifId: nouvelle.motifId,
-      debut: nouvelle.debut, levee: null }, ...this.precautions];
+      debut: nouvelle.debut, levee: null, origine: null }, ...this.precautions];
     return Promise.resolve(id);
   }
 

@@ -53,7 +53,9 @@ public final class AlertePersistanceMappeur {
     public static PortageVue vue(PortageJpa jpa) {
         return new PortageVue(jpa.id(), jpa.patientId(), jpa.agentId(), jpa.debut(), Optional.ofNullable(jpa.casId()),
                 new PortageVue.Declaration(jpa.declarePar(), jpa.declareLe()),
-                Optional.ofNullable(jpa.fin()).map(fin -> new PortageVue.Levee(fin, jpa.motifFinId(), jpa.levePar())));
+                Optional.ofNullable(jpa.fin()).map(fin -> new PortageVue.Levee(fin, jpa.motifFinId(), jpa.levePar())),
+                Optional.of(jpa.origine()).filter(origine -> !origine.estVide())
+                        .map(origine -> new PortageVue.Origine(origine.notes(), origine.prelevementLe(), origine.resultat())));
     }
 
     public static Alerte alerte(AlerteJpa jpa) {

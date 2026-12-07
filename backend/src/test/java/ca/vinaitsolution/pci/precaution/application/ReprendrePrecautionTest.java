@@ -198,4 +198,37 @@ class ReprendrePrecautionTest {
         assertThat(memoire.precautions(locataire, List.of(new PatientRef(etranger.patient())), Optional.empty(), new Pagination(1, 10))
                 .total()).isZero();
     }
+
+    /** ST-54, CA-4 : la précaution reprise conserve ses notes et son prélèvement, rendus à la lecture. */
+    @Test
+    void doitConserverLOrigine() {
+        // Arrange
+        PrecautionReprisVue.Origine origine = new PrecautionReprisVue.Origine(Optional.of("Isolement prolongé"),
+                Optional.of(LocalDate.parse("2025-03-10")), Optional.of("POSITIF"));
+        PrecautionReprisVue precaution = new PrecautionReprisVue(patient, new PrecautionReprisVue.Source(SPI, "HULL", "C", "S"), DEBUT,
+                Optional.empty(), origine);
+
+        // Act
+        gestionnaire.traiter(new ReprendrePrecautionCommande(locataire, precaution));
+
+        // Assert
+        Page<PrecautionVue> page = memoire.precautions(locataire, List.of(new PatientRef(patient)), Optional.empty(), new Pagination(1, 10));
+        assertThat(page.elements()).singleElement().extracting(PrecautionVue::origine).isEqualTo(Optional.of(new PrecautionVue.Origine(
+                Optional.of("Isolement prolongé"), Optional.of(LocalDate.parse("2025-03-10")), Optional.of("POSITIF"))));
+    }
+
+    /** ST-54 : une précaution reprise sans notes ni prélèvement n'a pas d'origine. */
+    @Test
+    void doitNeConserverAucuneOrigineVide() {
+        // Arrange
+        PrecautionReprisVue precaution = new PrecautionReprisVue(patient, new PrecautionReprisVue.Source(SPI, "HULL", "C", "S"), DEBUT,
+                Optional.empty());
+
+        // Act
+        gestionnaire.traiter(new ReprendrePrecautionCommande(locataire, precaution));
+
+        // Assert
+        Page<PrecautionVue> page = memoire.precautions(locataire, List.of(new PatientRef(patient)), Optional.empty(), new Pagination(1, 10));
+        assertThat(page.elements()).singleElement().extracting(PrecautionVue::origine).isEqualTo(Optional.empty());
+    }
 }

@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePrecautionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.OrigineReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.precaution.application.port.RepriseDePrecautions;
 import ca.vinaitsolution.pci.precaution.application.vue.PrecautionReprisVue;
@@ -49,7 +50,7 @@ public class ReprendrePrecautionsGestionnaire {
 
     private IssueLigneReprise reprendre(ReprendrePrecautionsCommande commande, LignePrecautionReprise.Lue lue) {
         return cadre.reprendre(commande.locataire(), commande.saisie().typeIdentifiant(),
-                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant(), lue.identite()),
+                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant(), lue.complements().identite()),
                 patient -> precautions.reprendre(commande.locataire(), vue(commande, lue, patient)).estDoublon());
     }
 
@@ -57,6 +58,11 @@ public class ReprendrePrecautionsGestionnaire {
         LignePrecautionReprise.Codes codes = lue.codes();
         return new PrecautionReprisVue(patient, new PrecautionReprisVue.Source(commande.saisie().systemeSource().strip(),
                 codes.installation(), codes.type(), codes.motif()), lue.debut(),
-                lue.levee().map(levee -> new PrecautionReprisVue.Levee(levee.fin(), levee.motif())));
+                lue.levee().map(levee -> new PrecautionReprisVue.Levee(levee.fin(), levee.motif())), origine(lue.complements().origine()));
+    }
+
+    private static PrecautionReprisVue.Origine origine(OrigineReprise origine) {
+        return new PrecautionReprisVue.Origine(origine.notes(), origine.prelevement().map(OrigineReprise.Prelevement::le),
+                origine.prelevement().map(OrigineReprise.Prelevement::resultat));
     }
 }

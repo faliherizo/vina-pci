@@ -2,7 +2,7 @@ package ca.vinaitsolution.pci.integration.domaine.service;
 
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampPrecautionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
-import ca.vinaitsolution.pci.integration.domaine.valeur.IdentiteReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.ComplementsRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePrecautionReprise;
 
@@ -33,6 +33,10 @@ public final class LecturePrecautionsReprises {
         return LectureReprise.lire(contenu, description).stream().map(lecteur::lire).toList();
     }
 
+    /** Origine facultative (ST-54). */
+    private static final LectureOrigine.Champs<ChampPrecautionReprise> ORIGINE = new LectureOrigine.Champs<>(ChampPrecautionReprise.NOTES,
+            ChampPrecautionReprise.PRELEVEMENT, ChampPrecautionReprise.RESULTAT);
+
     /** Données d'identification facultatives de l'usager (ST-53). */
     private static final LectureIdentite.Champs<ChampPrecautionReprise> IDENTITE = new LectureIdentite.Champs<>(ChampPrecautionReprise.NOM,
             ChampPrecautionReprise.PRENOM, ChampPrecautionReprise.NAISSANCE);
@@ -41,10 +45,11 @@ public final class LecturePrecautionsReprises {
     private record Lecteur(List<ChampPrecautionReprise> donnees, DateTimeFormatter format, LocalDateTime limite) {
 
         LignePrecautionReprise lire(LectureReprise.Ligne<ChampPrecautionReprise> ligne) {
-            Optional<String> defaut = ligne.defaut(donnees);
             LectureIdentite.Issue identite = LectureIdentite.lire(ligne, IDENTITE, format);
-            if (defaut.or(identite::defaut).isPresent()) {
-                return new LignePrecautionReprise.Refusee(ligne.numero(), defaut.or(identite::defaut).orElseThrow());
+            LectureOrigine.Issue origine = LectureOrigine.lire(ligne, ORIGINE, format);
+            Optional<String> defaut = ligne.defaut(donnees).or(identite::defaut).or(origine::defaut);
+            if (defaut.isPresent()) {
+                return new LignePrecautionReprise.Refusee(ligne.numero(), defaut.orElseThrow());
             }
             Optional<LocalDateTime> debut = moment(ligne.valeur(ChampPrecautionReprise.DEBUT));
             Optional<String> finLue = ligne.valeur(ChampPrecautionReprise.FIN);
@@ -57,11 +62,11 @@ public final class LecturePrecautionsReprises {
                 return new LignePrecautionReprise.Refusee(ligne.numero(), LectureReprise.LEVEE_INCOMPLETE);
             }
             return periode(ligne, debut.get(), fin.map(moment -> new LignePrecautionReprise.Levee(moment, motif.orElseThrow())),
-                    identite.identite());
+                    new ComplementsRepris(identite.identite(), origine.origine()));
         }
 
         private LignePrecautionReprise periode(LectureReprise.Ligne<ChampPrecautionReprise> ligne, LocalDateTime debut,
-                                               Optional<LignePrecautionReprise.Levee> levee, Optional<IdentiteReprise> identite) {
+                                               Optional<LignePrecautionReprise.Levee> levee, ComplementsRepris complements) {
             if (levee.filter(fin -> fin.fin().isBefore(debut)).isPresent()) {
                 return new LignePrecautionReprise.Refusee(ligne.numero(), LectureReprise.FIN_ANTERIEURE);
             }
@@ -71,7 +76,7 @@ public final class LecturePrecautionsReprises {
             return new LignePrecautionReprise.Lue(ligne.numero(), ligne.valeur(ChampPrecautionReprise.IDENTIFIANT).orElseThrow(),
                     new LignePrecautionReprise.Codes(ligne.valeur(ChampPrecautionReprise.INSTALLATION).orElseThrow(),
                             ligne.valeur(ChampPrecautionReprise.TYPE).orElseThrow(), ligne.valeur(ChampPrecautionReprise.MOTIF).orElseThrow()),
-                    debut, levee, identite);
+                    debut, levee, complements);
         }
 
         private Optional<LocalDateTime> moment(Optional<String> texte) {

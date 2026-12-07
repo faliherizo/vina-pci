@@ -16,8 +16,9 @@ export function exigeTypeIdentifiant(nature: NatureReprise): boolean {
  * facultative de l'usager (ST-53) : hors gabarit, elle permet de créer le dossier d'un usager absent de la plateforme.
  */
 export const CHAMPS_REPRISE: Readonly<Record<NatureReprise, readonly ChampReprise[]>> = {
-  PORTAGE: ["IDENTIFIANT", "AGENT", "DEBUT", "FIN", "MOTIF_FIN", "NOM", "PRENOM", "NAISSANCE"],
-  PRECAUTION: ["IDENTIFIANT", "INSTALLATION", "TYPE", "MOTIF", "DEBUT", "FIN", "MOTIF_LEVEE", "NOM", "PRENOM", "NAISSANCE"],
+  PORTAGE: ["IDENTIFIANT", "AGENT", "DEBUT", "FIN", "MOTIF_FIN", "NOM", "PRENOM", "NAISSANCE", "NOTES", "PRELEVEMENT", "RESULTAT"],
+  PRECAUTION: ["IDENTIFIANT", "INSTALLATION", "TYPE", "MOTIF", "DEBUT", "FIN", "MOTIF_LEVEE", "NOM", "PRENOM", "NAISSANCE", "NOTES", "PRELEVEMENT",
+    "RESULTAT"],
   CAS: ["IDENTIFIANT", "INSTALLATION", "PROGRAMME", "ETAT", "DEBUT"],
   ECLOSION: ["NUMERO", "INSTALLATIONS", "CATEGORIE", "AGENT", "MESURES", "DEBUT", "CLOTURE"],
 };

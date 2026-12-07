@@ -1,5 +1,9 @@
 package ca.vinaitsolution.pci.precaution.doublure;
 
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import java.time.LocalDate;
+import ca.vinaitsolution.pci.precaution.domaine.exception.PrecautionIntrouvable;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.OriginePrecaution;
 import java.util.List;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
@@ -204,5 +208,36 @@ public interface PrecautionRepositoryContrat {
 
         // Assert
         assertThat(page.elements()).extracting(PrecautionVue::patientId).containsExactlyInAnyOrder(survivant.valeur(), absorbe.valeur());
+    }
+
+    /** ST-54, CA-4 : l'origine d'une précaution reprise est relue, et survit à la levée de la précaution. */
+    @Test
+    default void doitConserverLOrigineApresLaLevee() {
+        // Arrange
+        Precaution precaution = PrecautionFabrique.precaution(new LocataireId(UUID.randomUUID()),
+                new PatientRef(UUID.randomUUID()), new InstallationRef(UUID.randomUUID()));
+        precautions().ajouter(precaution);
+        precautions().annoter(precaution.locataire(), precaution.id(), new OriginePrecaution(Optional.of("Notes"),
+                Optional.of(LocalDate.parse("2025-03-10")), Optional.of("POSITIF")));
+        precaution.lever(new Levee(PrecautionFabrique.DEBUT.plusDays(3), PrecautionFabrique.NEGATIVATION));
+
+        // Act
+        precautions().mettreAJour(precaution);
+
+        // Assert
+        assertThat(lecture().precautions(precaution.locataire(), List.of(precaution.declaration().patient()), Optional.empty(),
+                new Pagination(1, 10)).elements()).singleElement().extracting(PrecautionVue::origine).isEqualTo(Optional.of(
+                new PrecautionVue.Origine(Optional.of("Notes"), Optional.of(LocalDate.parse("2025-03-10")), Optional.of("POSITIF"))));
+    }
+
+    /** ST-54 : annoter une précaution absente du tenant est refusé (introuvable). */
+    @Test
+    default void doitRefuserLAnnotationDUnePrecautionAbsente() {
+        // Arrange
+        OriginePrecaution origine = new OriginePrecaution(Optional.of("Notes"), Optional.empty(), Optional.empty());
+
+        // Act & Assert
+        assertThatExceptionOfType(PrecautionIntrouvable.class).isThrownBy(() -> precautions().annoter(new LocataireId(UUID.randomUUID()),
+                new PrecautionId(UUID.randomUUID()), origine));
     }
 }

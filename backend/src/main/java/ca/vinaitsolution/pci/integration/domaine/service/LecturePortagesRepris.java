@@ -2,7 +2,7 @@ package ca.vinaitsolution.pci.integration.domaine.service;
 
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampPortageRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
-import ca.vinaitsolution.pci.integration.domaine.valeur.IdentiteReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.ComplementsRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePortageRepris;
 
@@ -31,6 +31,10 @@ public final class LecturePortagesRepris {
         return LectureReprise.lire(contenu, description).stream().map(lecteur::lire).toList();
     }
 
+    /** Origine facultative (ST-54). */
+    private static final LectureOrigine.Champs<ChampPortageRepris> ORIGINE = new LectureOrigine.Champs<>(ChampPortageRepris.NOTES,
+            ChampPortageRepris.PRELEVEMENT, ChampPortageRepris.RESULTAT);
+
     /** Données d'identification facultatives de l'usager (ST-53). */
     private static final LectureIdentite.Champs<ChampPortageRepris> IDENTITE = new LectureIdentite.Champs<>(ChampPortageRepris.NOM,
             ChampPortageRepris.PRENOM, ChampPortageRepris.NAISSANCE);
@@ -39,10 +43,11 @@ public final class LecturePortagesRepris {
     private record Lecteur(List<ChampPortageRepris> donnees, DateTimeFormatter format, PorteeReprise portee) {
 
         LignePortageRepris lire(LectureReprise.Ligne<ChampPortageRepris> ligne) {
-            Optional<String> defaut = ligne.defaut(donnees);
             LectureIdentite.Issue identite = LectureIdentite.lire(ligne, IDENTITE, format);
-            if (defaut.or(identite::defaut).isPresent()) {
-                return new LignePortageRepris.Refusee(ligne.numero(), defaut.or(identite::defaut).orElseThrow());
+            LectureOrigine.Issue origine = LectureOrigine.lire(ligne, ORIGINE, format);
+            Optional<String> defaut = ligne.defaut(donnees).or(identite::defaut).or(origine::defaut);
+            if (defaut.isPresent()) {
+                return new LignePortageRepris.Refusee(ligne.numero(), defaut.orElseThrow());
             }
             Optional<LocalDate> debut = date(ligne.valeur(ChampPortageRepris.DEBUT));
             Optional<String> finLue = ligne.valeur(ChampPortageRepris.FIN);
@@ -55,11 +60,11 @@ public final class LecturePortagesRepris {
                 return new LignePortageRepris.Refusee(ligne.numero(), LectureReprise.LEVEE_INCOMPLETE);
             }
             return levee(ligne, debut.get(), fin.map(jour -> new LignePortageRepris.Levee(jour, motif.orElseThrow())),
-                    identite.identite());
+                    new ComplementsRepris(identite.identite(), origine.origine()));
         }
 
         private LignePortageRepris levee(LectureReprise.Ligne<ChampPortageRepris> ligne, LocalDate debut,
-                                         Optional<LignePortageRepris.Levee> levee, Optional<IdentiteReprise> identite) {
+                                         Optional<LignePortageRepris.Levee> levee, ComplementsRepris complements) {
             if (levee.filter(fin -> fin.fin().isBefore(debut)).isPresent()) {
                 return new LignePortageRepris.Refusee(ligne.numero(), LectureReprise.FIN_ANTERIEURE);
             }
@@ -68,7 +73,7 @@ public final class LecturePortagesRepris {
                 return new LignePortageRepris.HorsProfondeur(ligne.numero());
             }
             return new LignePortageRepris.Lue(ligne.numero(), ligne.valeur(ChampPortageRepris.IDENTIFIANT).orElseThrow(),
-                    agent, debut, levee, identite);
+                    agent, debut, levee, complements);
         }
 
         private Optional<LocalDate> date(Optional<String> texte) {
