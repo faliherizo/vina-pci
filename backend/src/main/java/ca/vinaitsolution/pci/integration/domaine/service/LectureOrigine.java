@@ -17,6 +17,9 @@ public final class LectureOrigine {
     static final String NOTES_INVALIDES = "integration.reprise.notes-invalides";
     static final String PRELEVEMENT_INCOMPLET = "integration.reprise.prelevement-incomplet";
 
+    /** Sauts de ligne (Unix ou Windows) et tabulation : seuls caractères de contrôle admis dans des notes. */
+    private static final String CONTROLES_ADMIS = "\n\r\t";
+
     private LectureOrigine() {
     }
 
@@ -57,7 +60,6 @@ public final class LectureOrigine {
     }
 
     private static boolean porteUnControleInterdit(String texte) {
-        return texte.chars().anyMatch(caractere -> Character.isISOControl(caractere) && caractere != '\n' && caractere != '\r'
-                && caractere != '\t');
+        return texte.chars().anyMatch(caractere -> Character.isISOControl(caractere) && CONTROLES_ADMIS.indexOf(caractere) < 0);
     }
 }

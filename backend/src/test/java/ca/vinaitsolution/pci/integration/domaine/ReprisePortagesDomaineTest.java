@@ -394,12 +394,12 @@ class ReprisePortagesDomaineTest {
     @Test
     void doitLireLOrigineDesignee() {
         // Act
-        List<LignePortageRepris> lignes = lireAvecOrigine("D-1,SARM,2025-03-14,\"Porteur connu.\nSuivi\tannuel\",2025-03-10,POSITIF\n"
+        List<LignePortageRepris> lignes = lireAvecOrigine("D-1,SARM,2025-03-14,\"Porteur connu.\r\nSuivi\tannuel\",2025-03-10,POSITIF\n"
                 + "D-2,SARM,2025-03-14,Notes seules,,");
 
         // Assert
         assertThat(lignes).extracting(ligne -> ((LignePortageRepris.Lue) ligne).complements().origine()).containsExactly(
-                new OrigineReprise(Optional.of("Porteur connu.\nSuivi\tannuel"),
+                new OrigineReprise(Optional.of("Porteur connu.\r\nSuivi\tannuel"),
                         Optional.of(new OrigineReprise.Prelevement(LocalDate.parse("2025-03-10"), "POSITIF"))),
                 new OrigineReprise(Optional.of("Notes seules"), Optional.empty()));
     }
