@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from "../src/session";
-import { catalogueFixe, envoyerHl7, installationFixe, nomUnique, valeurFixe, valeurUnique } from "../src/api";
+import { catalogueFixe, envoyerHl7, installationFixe, nomUnique, patientDeLIdentifiant, valeurFixe, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST04, ST05, ST47 } from "../src/donnees";
 
@@ -48,12 +48,20 @@ function fichierAuGabarit(dossier: string) {
 
 const volume = (rapport: Locator, terme: string) => rapport.getByText(terme, { exact: true }).locator("xpath=following-sibling::dd");
 
-/** Ouvre la modale, renseigne le type d'identifiant et le système source, joint le fichier, contrôle la modale et lance la reprise. */
-async function reprendre(page: Page, fichier: ReturnType<typeof fichierAuGabarit>): Promise<void> {
+/** Portée saisie dans la modale (ST-52) : date « Reprendre depuis » et agents retenus ; absente, celle proposée (deux ans). */
+interface PorteeSaisie {
+  readonly depuis?: string;
+  readonly agents?: string;
+}
+
+/** Ouvre la modale, renseigne le type d'identifiant, le système source et la portée, joint le fichier, contrôle la modale et lance la reprise. */
+async function reprendre(page: Page, fichier: ReturnType<typeof fichierAuGabarit>, portee: PorteeSaisie = {}): Promise<void> {
   await page.getByRole("button", { name: "Reprendre des portages" }).click();
   const modale = page.getByRole("dialog");
   await modale.getByLabel("Type d'identifiant du patient").selectOption(ST47.typeIdentifiant);
   await modale.getByLabel("Système source des codes").fill(ST47.systemeSource);
+  if (portee.depuis !== undefined) await modale.getByLabel("Reprendre depuis").fill(portee.depuis);
+  if (portee.agents !== undefined) await modale.getByLabel("Agents à reprendre (facultatif)").fill(portee.agents);
   await modale.getByLabel("Fichier des portages").setInputFiles(fichier);
   await verifierConformite(page);
   await modale.getByRole("button", { name: "Lancer la reprise" }).click();
@@ -68,6 +76,31 @@ async function preparer(page: Page, request: APIRequestContext): Promise<ReturnT
   await page.goto("/administration/reprise");
   await verifierConformite(page);
   return fichier;
+}
+
+/** ST-53, ST-54 : fichier décrit (identité et origine désignées) d'un usager absent de la plateforme ; données fictives seulement. */
+function fichierDecrit(nam: string) {
+  const { creation } = ST47;
+  const notes = `"${creation.noteRepetee.repeat(creation.repetitions).trim()}"`;
+  const ligne = [nam, ST47.agent.codeSource, ST47.portages.actif.debut, "", "", nomUnique(creation.nom), creation.prenom,
+    creation.naissance, notes, creation.prelevement, creation.resultat];
+  return { name: ST47.fichier, mimeType: "text/csv", buffer: Buffer.from([creation.entete, ligne.join(",")].join("\r\n"), "utf-8") };
+}
+
+/** Reprise d'un fichier décrit : type NAM (portée du tenant, ST-53), identité et origine désignées colonne par colonne. */
+async function reprendreDecrit(page: Page, fichier: ReturnType<typeof fichierDecrit>): Promise<void> {
+  await page.getByRole("button", { name: "Reprendre des portages" }).click();
+  const modale = page.getByRole("dialog");
+  await modale.getByLabel("Type d'identifiant du patient").selectOption(ST47.creation.typeIdentifiant);
+  await modale.getByLabel("Système source des codes").fill(ST47.systemeSource);
+  await modale.getByRole("radio", { name: "Décrit ci-dessous" }).check();
+  for (const [donnee, colonne] of Object.entries(ST47.creation.colonnes)) {
+    await modale.getByLabel(`Colonne : ${donnee}`, { exact: true }).fill(colonne);
+  }
+  await modale.getByLabel("Fichier des portages").setInputFiles(fichier);
+  await verifierConformite(page);
+  await modale.getByRole("button", { name: "Lancer la reprise" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
 }
 
 const rapportDeReprise = (page: Page) => page.getByRole("region", { name: /Rapport de la reprise du/ });
@@ -87,7 +120,7 @@ test.describe("ST-47 — reprise du système maison « Service de protection des
     const rapport = rapportDeReprise(page);
     await expect(volume(rapport, "Lignes lues")).toHaveText(ST47.attendus.premiere.lues);
     await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.premiere.reprises);
-    await expect(volume(rapport, "Hors profondeur")).toHaveText(ST47.attendus.premiere.horsProfondeur);
+    await expect(volume(rapport, "Hors portée")).toHaveText(ST47.attendus.premiere.horsProfondeur);
     await expect(volume(rapport, "Rejetées")).toHaveText(ST47.attendus.premiere.rejetees);
     const rejets = rapport.getByRole("table", { name: "Lignes rejetées" });
     await expect(rejets.getByRole("cell", { name: ST47.attendus.motifPatientIntrouvable })).toBeVisible();
@@ -111,6 +144,72 @@ test.describe("ST-47 — reprise du système maison « Service de protection des
     await expect(volume(rapport, "Doublons")).toHaveText(ST47.attendus.relance.doublons);
     await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.relance.reprises);
     await expect(page.getByRole("table", { name: "Reprises effectuées" })).toBeVisible();
+    await verifierConformite(page);
+  });
+
+  test("ST-52 : une date « Reprendre depuis » antérieure reprend la levée ancienne et figure au rapport (CA-2, CA-6, CA-7)", async ({ page,
+    request }) => {
+    // Parcours long (préparation, désignation, reprise, contrôles axe-core) : délai triplé.
+    test.slow();
+
+    // Arrange
+    const fichier = await preparer(page, request);
+
+    // Act
+    await reprendre(page, fichier, { depuis: ST47.portee.depuis });
+
+    // Assert
+    const rapport = rapportDeReprise(page);
+    await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.depuis2011.reprises);
+    await expect(volume(rapport, "Hors portée")).toHaveText(ST47.attendus.depuis2011.horsProfondeur);
+    await expect(volume(rapport, "Rejetées")).toHaveText(ST47.attendus.depuis2011.rejetees);
+    await expect(volume(rapport, "Repris depuis")).toContainText(ST47.attendus.depuis2011.depuisAffiche);
+    await verifierConformite(page);
+  });
+
+  test("ST-52 : un agent non retenu place ses portages hors portée (CA-4, CA-7)", async ({ page, request }) => {
+    // Parcours long (préparation, désignation, reprise, contrôles axe-core) : délai triplé.
+    test.slow();
+
+    // Arrange
+    const fichier = await preparer(page, request);
+
+    // Act
+    await reprendre(page, fichier, { depuis: ST47.portee.depuis, agents: ST47.portee.agentNonRetenu });
+
+    // Assert
+    const rapport = rapportDeReprise(page);
+    await expect(volume(rapport, "Reprises")).toHaveText(ST47.attendus.agentNonRetenu.reprises);
+    await expect(volume(rapport, "Hors portée")).toHaveText(ST47.attendus.agentNonRetenu.horsProfondeur);
+    await expect(volume(rapport, "Rejetées")).toHaveText(ST47.attendus.agentNonRetenu.rejetees);
+    await expect(volume(rapport, "Agents repris")).toHaveText(ST47.attendus.agentNonRetenu.agentsAffiches);
+    await verifierConformite(page);
+  });
+
+  test("ST-53, ST-54 : l'usager absent est créé et l'origine figure, repliée, sous son portage (CA-3)", async ({ page, request }) => {
+    // Parcours long (préparation, reprise décrite, fiche, contrôles axe-core dans deux états) : délai triplé.
+    test.slow();
+
+    // Arrange
+    await preparer(page, request);
+    const nam = valeurUnique(ST47.creation.gabaritNam);
+    await reprendreDecrit(page, fichierDecrit(nam));
+    const rapport = rapportDeReprise(page);
+    await expect(volume(rapport, "Reprises")).toHaveText(ST47.creation.attendus.reprises);
+    await expect(volume(rapport, "Rejetées")).toHaveText(ST47.creation.attendus.rejetees);
+    const patient = await patientDeLIdentifiant(request, ST47.tenant, { codeType: ST47.creation.typeIdentifiant, valeur: nam });
+    await page.goto(`/patients/${patient ?? "absent"}`);
+    const tableau = page.getByRole("table", { name: ST47.creation.attendus.tableau });
+    await verifierConformite(page);
+
+    // Act
+    await tableau.getByText(ST47.creation.attendus.origine).click();
+
+    // Assert
+    await expect(tableau.getByText(ST47.creation.attendus.prelevementAffiche)).toBeVisible();
+    const cellule = tableau.locator("details[open]").locator("xpath=ancestor::td");
+    const largeurs = await cellule.evaluate((td) => ({ cellule: td.getBoundingClientRect().width, contenu: td.scrollWidth }));
+    expect(largeurs.contenu).toBeLessThanOrEqual(Math.ceil(largeurs.cellule));
     await verifierConformite(page);
   });
 });

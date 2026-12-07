@@ -19,6 +19,7 @@ import ca.vinaitsolution.pci.precaution.domaine.port.PrecautionRepository;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.Declaration;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.Levee;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.OriginePrecaution;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PrecautionId;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.RolePrecaution;
@@ -86,8 +87,18 @@ public class ReprendrePrecautionGestionnaire {
         Declaration declaration = new Declaration(patient, new InstallationRef(traduction.installation().orElseThrow().id()),
                 new Declaration.Motivation(type, new ValeurRef(traduction.motif().orElseThrow())), reprise.debut());
         Optional<Levee> levee = reprise.levee().map(fin -> new Levee(fin.fin(), new ValeurRef(traduction.motifLevee().orElseThrow())));
-        precautions.ajouter(new Precaution(new PrecautionId(outils.generateur().nouveau()), locataire, declaration, levee));
+        PrecautionId id = new PrecautionId(outils.generateur().nouveau());
+        precautions.ajouter(new Precaution(id, locataire, declaration, levee));
+        annoter(locataire, id, reprise.origine());
         return IssueReprisePrecautionVue.REPRISE;
+    }
+
+    /** Conserve les notes et le prélèvement d'origine d'une précaution reprise (ST-54), s'il y en a. */
+    private void annoter(LocataireId locataire, PrecautionId id, PrecautionReprisVue.Origine lue) {
+        OriginePrecaution origine = new OriginePrecaution(lue.notes(), lue.prelevementLe(), lue.resultat());
+        if (!origine.estVide()) {
+            precautions.annoter(locataire, id, origine);
+        }
     }
 
     private Traduction traduire(LocataireId locataire, PrecautionReprisVue reprise) {

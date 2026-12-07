@@ -10,6 +10,7 @@ import { useTypesIdentifiant } from "../../application/cas-utilisation/useLectur
 import type { NatureReprise, Reprise } from "../../domaine/modele/Integration";
 import { ENCODAGES_CSV } from "../../domaine/regle/descriptionCsv";
 import { descriptionRepriseSaisie, exigeTypeIdentifiant } from "../../domaine/regle/descriptionReprise";
+import { agentsSaisis, depuisParDefaut, filtreAgents } from "../../domaine/regle/porteeReprise";
 import { DescriptionFichierReprise } from "../composant/DescriptionFichierReprise";
 
 interface Proprietes {
@@ -42,6 +43,22 @@ function ChoixForme({ estDecrit, onChanger }: { readonly estDecrit: boolean; rea
   );
 }
 
+/** Portée de la reprise (ST-52) : date « Reprendre depuis » proposée deux ans avant le jour ; codes d'agent pour les portages. */
+function ChampsPortee({ nature, erreur }: { readonly nature: NatureReprise; readonly erreur: unknown }) {
+  const { t } = useTranslation();
+  const [depuis] = useState(() => depuisParDefaut(new Date()));
+  return (
+    <>
+      <ChampFormulaire libelle={t("integration.reprise.depuisSaisie")} aide={t("integration.reprise.aideDepuis")} nom="depuis" type="date"
+        valeurInitiale={depuis} erreur={erreur} />
+      {filtreAgents(nature) && (
+        <ChampFormulaire libelle={t("integration.reprise.agentsSaisie")} aide={t("integration.reprise.aideAgents")} nom="agents"
+          erreur={erreur} />
+      )}
+    </>
+  );
+}
+
 /** Champ du fichier : son erreur vient du serveur (fichier vide, trop volumineux, colonne absente). */
 function ChampFichierReprise({ nature, erreur }: { readonly nature: NatureReprise; readonly erreur: unknown }) {
   const { t } = useTranslation();
@@ -59,7 +76,8 @@ function ChampFichierReprise({ nature, erreur }: { readonly nature: NatureRepris
 
 /**
  * Reprise d'une nature du système maison — portages (ST-47), précautions (ST-48), cas (ST-49) ou éclosions (ST-50), UI-91 : type d'identifiant
- * du patient (sauf pour les éclosions, qui n'en désignent aucun), système source des codes, encodage, fichier au gabarit ou décrit. Le fichier
+ * du patient (sauf pour les éclosions, qui n'en désignent aucun), système source des codes, portée (ST-52), encodage, fichier au gabarit ou
+ * décrit. Le fichier
  * est lu dans le navigateur ; seul son rapport est conservé.
  */
 export function ModaleReprise({ nature, onFermer, onReprise }: Proprietes) {
@@ -72,7 +90,9 @@ export function ModaleReprise({ nature, onFermer, onReprise }: Proprietes) {
     const donnees = new FormData(evenement.currentTarget);
     const contenu = await lireTexte(evenement.currentTarget.elements.namedItem("fichier"), valeurDuChamp(donnees, "encodage"));
     reprise.mutate({ contenu, typeIdentifiant: valeurDuChamp(donnees, "typeIdentifiant"), systemeSource: valeurDuChamp(donnees, "systemeSource"),
-      description: estDecrit ? descriptionRepriseSaisie(donnees, nature) : null }, { onSuccess: onReprise });
+      description: estDecrit ? descriptionRepriseSaisie(donnees, nature) : null,
+      depuis: valeurDuChamp(donnees, "depuis") === "" ? null : valeurDuChamp(donnees, "depuis"),
+      agents: filtreAgents(nature) ? agentsSaisis(valeurDuChamp(donnees, "agents")) : [] }, { onSuccess: onReprise });
   };
   return (
     <ModaleDialogue titre={t(`integration.reprise.reprendre.${nature}`)} onFermer={onFermer}>
@@ -84,6 +104,7 @@ export function ModaleReprise({ nature, onFermer, onReprise }: Proprietes) {
         )}
         <ChampFormulaire libelle={t("integration.reprise.systemeSource")} aide={t("integration.reprise.aideSystemeSource")}
           nom="systemeSource" erreur={reprise.error} />
+        <ChampsPortee nature={nature} erreur={reprise.error} />
         <ChampSelection libelle={t("integration.migration.csv.encodage")} nom="encodage" erreur={null} valeurInitiale="utf-8"
           options={ENCODAGES_CSV.map((encodage) => ({ valeur: encodage, libelle: t(`integration.migration.csv.encodages.${encodage}`) }))} />
         <ChoixForme estDecrit={estDecrit} onChanger={setEstDecrit} />

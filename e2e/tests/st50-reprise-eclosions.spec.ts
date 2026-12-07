@@ -94,7 +94,7 @@ test.describe("ST-50 — reprise des éclosions du système maison", () => {
       const rapport = rapportDeReprise(page);
       await expect(volume(rapport, "Lignes lues")).toHaveText(ST50.attendus.premiere.lues);
       await expect(volume(rapport, "Reprises")).toHaveText(ST50.attendus.premiere.reprises);
-      await expect(volume(rapport, "Hors profondeur")).toHaveText(ST50.attendus.premiere.horsProfondeur);
+      await expect(volume(rapport, "Hors portée")).toHaveText(ST50.attendus.premiere.horsProfondeur);
       await expect(volume(rapport, "Rejetées")).toHaveText(ST50.attendus.premiere.rejetees);
       const rejets = rapport.getByRole("table", { name: "Lignes rejetées" });
       await expect(rejets.getByRole("cell", { name: ST50.attendus.motifCategorieInconnue })).toBeVisible();

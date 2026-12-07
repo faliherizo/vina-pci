@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.alerte.domaine.entite.ParametresAlerte;
 import ca.vinaitsolution.pci.alerte.domaine.evenement.PortageSignale;
 import ca.vinaitsolution.pci.alerte.domaine.exception.PatientInconnu;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.CatalogueRef;
+import ca.vinaitsolution.pci.alerte.domaine.valeur.OriginePortage;
 import ca.vinaitsolution.pci.alerte.doublure.AlerteMemoire;
 import ca.vinaitsolution.pci.alerte.doublure.CorrespondancesFixes;
 import ca.vinaitsolution.pci.alerte.doublure.PatientsDuTenant;
@@ -41,6 +42,8 @@ class ReprendrePortageTest {
     private static final LocalDate DEBUT = LocalDate.parse("2025-03-14");
     private static final Acteur PILOTE = new Acteur("pilote-1");
     private static final String SPI = "SPI";
+    private static final PortageReprisVue.Origine ORIGINE = new PortageReprisVue.Origine(Optional.of("Porteur connu"),
+            Optional.of(LocalDate.parse("2025-03-10")), Optional.of("POSITIF"));
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final AlerteMemoire memoire = new AlerteMemoire();
@@ -82,7 +85,7 @@ class ReprendrePortageTest {
     }
 
     private PortageReprisVue repris(String agent, LocalDate debut, Optional<PortageReprisVue.Levee> levee) {
-        return new PortageReprisVue(patient, new PortageReprisVue.Source(SPI, agent), debut, levee, PILOTE);
+        return new PortageReprisVue(patient, new PortageReprisVue.Source(SPI, agent), debut, levee, PILOTE, PortageReprisVue.Origine.AUCUNE);
     }
 
     private IssueReprisePortageVue reprendre(PortageReprisVue portage) {
@@ -213,7 +216,7 @@ class ReprendrePortageTest {
     void doitRefuserUnPatientInconnuDuTenantAvantToutEcriture() {
         // Arrange
         PortageReprisVue etranger = new PortageReprisVue(UUID.randomUUID(), new PortageReprisVue.Source(SPI, "SARM"), DEBUT,
-                Optional.empty(), PILOTE);
+                Optional.empty(), PILOTE, PortageReprisVue.Origine.AUCUNE);
 
         // Act
         Throwable refus = catchThrowable(() -> reprendre(etranger));
@@ -223,5 +226,35 @@ class ReprendrePortageTest {
                 metier -> assertThat(metier.code()).isEqualTo("alerte.patient.introuvable"));
         assertThat(memoire.portages()).isEmpty();
         assertThat(signales).isEmpty();
+    }
+
+    /** ST-54, CA-3 : le portage repris conserve ses notes et son prélèvement d'origine. */
+    @Test
+    void doitConserverLOrigine() {
+        // Arrange
+        PortageReprisVue portage = new PortageReprisVue(patient, new PortageReprisVue.Source(SPI, "SARM"), DEBUT, Optional.empty(), PILOTE,
+                ORIGINE);
+
+        // Act
+        reprendre(portage);
+
+        // Assert
+        assertThat(memoire.origine(memoire.portages().getFirst().id())).contains(new OriginePortage(Optional.of("Porteur connu"),
+                Optional.of(LocalDate.parse("2025-03-10")), Optional.of("POSITIF")));
+    }
+
+    /** ST-54, CA-5 : un doublon ne modifie pas l'origine déjà conservée ; un portage sans origine n'en reçoit pas. */
+    @Test
+    void doitIgnorerLOrigineDUnDoublon() {
+        // Arrange
+        reprendre(repris("SARM", DEBUT, Optional.empty()));
+
+        // Act
+        IssueReprisePortageVue issue = reprendre(new PortageReprisVue(patient, new PortageReprisVue.Source(SPI, "SARM"), DEBUT,
+                Optional.empty(), PILOTE, ORIGINE));
+
+        // Assert
+        assertThat(issue.estDoublon()).isTrue();
+        assertThat(memoire.origine(memoire.portages().getFirst().id())).isEmpty();
     }
 }

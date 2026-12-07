@@ -128,10 +128,10 @@ describe("IntegrationGatewayHttp", () => {
     const integration = new IntegrationGatewayHttp(http);
 
     // Act
-    await integration.reprendre("PORTAGE", { contenu: "identifiant", typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null });
+    await integration.reprendre("PORTAGE", { contenu: "identifiant", typeIdentifiant: "DOSSIER", systemeSource: "SPI", description: null, depuis: null, agents: [] });
 
     // Assert
-    expect(http.appels[0]?.corps).toEqual({ contenu: "identifiant", typeIdentifiant: "DOSSIER", systemeSource: "SPI" });
+    expect(http.appels[0]?.corps).toEqual({ contenu: "identifiant", typeIdentifiant: "DOSSIER", systemeSource: "SPI", depuis: null, agents: [] });
   });
 
   it("reprend des portages décrits avec leur description (ST-47, CA-3)", async () => {
@@ -139,7 +139,8 @@ describe("IntegrationGatewayHttp", () => {
     const http = new ClientHttpFactice({ [`${INTEGRATION}/reprises/portages`]: () => ({ id: "r-1" }) });
     const integration = new IntegrationGatewayHttp(http);
     const demande = { contenu: "dossier", typeIdentifiant: "DOSSIER", systemeSource: "SPI",
-      description: { separateur: ";", colonnes: { IDENTIFIANT: "dossier" }, formatDate: "dd/MM/yyyy" } };
+      description: { separateur: ";", colonnes: { IDENTIFIANT: "dossier" }, formatDate: "dd/MM/yyyy" }, depuis: "2011-01-01",
+      agents: ["SARM"] };
 
     // Act
     await integration.reprendre("PORTAGE", demande);
@@ -178,7 +179,7 @@ describe("IntegrationGatewayHttp", () => {
 
     // Act
     const [reprise, gabarit] = await Promise.all([integration.reprendre("CAS", { contenu: "identifiant", typeIdentifiant: "DOSSIER",
-      systemeSource: "SPI", description: null }), integration.telechargerGabaritReprise("CAS")]);
+      systemeSource: "SPI", description: null, depuis: null, agents: [] }), integration.telechargerGabaritReprise("CAS")]);
 
     // Assert
     expect(reprise.id).toBe("r-3");
@@ -196,7 +197,7 @@ describe("IntegrationGatewayHttp", () => {
 
     // Act
     const [reprise, gabarit] = await Promise.all([integration.reprendre("ECLOSION", { contenu: "numero", typeIdentifiant: "",
-      systemeSource: "SPI", description: null }), integration.telechargerGabaritReprise("ECLOSION")]);
+      systemeSource: "SPI", description: null, depuis: null, agents: [] }), integration.telechargerGabaritReprise("ECLOSION")]);
 
     // Assert
     expect(reprise.id).toBe("r-4");
@@ -215,7 +216,7 @@ describe("IntegrationGatewayHttp", () => {
 
     // Act
     const [reprise, gabarit] = await Promise.all([integration.reprendre("PRECAUTION", { contenu: "identifiant", typeIdentifiant: "DOSSIER",
-      systemeSource: "SPI", description: null }), integration.telechargerGabaritReprise("PRECAUTION")]);
+      systemeSource: "SPI", description: null, depuis: null, agents: [] }), integration.telechargerGabaritReprise("PRECAUTION")]);
 
     // Assert
     expect(reprise.id).toBe("r-2");

@@ -1,4 +1,5 @@
 import { LectureSeuleDossierOrigine, MentionDossierOrigine } from "../../../commun/ui/composant/MentionDossierOrigine";
+import { OrigineReprise } from "../../../commun/ui/composant/OrigineReprise";
 import { estDossierAbsorbe } from "../../../commun/domaine/regle/dossierOrigine";
 import { useTranslation } from "react-i18next";
 import type { InstallationGeree, ParametresPrecaution, Precaution } from "../../domaine/modele/Precaution";
@@ -31,7 +32,10 @@ function LignePrecaution({ precaution, parametres, installations, onLever, patie
   const { levee } = precaution;
   return (
     <tr>
-      <td>{libelle} <MentionDossierOrigine patient={patient} origine={precaution.patientId} /></td>
+      <td>
+        {libelle} <MentionDossierOrigine patient={patient} origine={precaution.patientId} />
+        <OrigineReprise origine={precaution.origine} />
+      </td>
       <td>{libelleValeur(parametres.motifs, precaution.motifId, i18n.language)}</td>
       <td>{installations.find((installation) => installation.id === precaution.installationId)?.code ?? precaution.installationId}</td>
       <td>{date.format(new Date(precaution.debut))}</td>

@@ -12,7 +12,8 @@ const PATIENT = { id: "p-1", nom: "Tremblay", prenom: "Jeanne", dateNaissance: "
 const valeur = (id: string, code: string, estEnVigueur = true) => ({ id, code, libelles: { "fr-CA": code }, estEnVigueur });
 const PARAMETRES: ParametresAlerte = { catalogueAgentsId: "k-a", catalogueMotifsFinId: "k-m", catalogues: [],
   agents: [valeur("g-epc", "EPC"), valeur("g-vieux", "VIEUX", false)], motifsFin: [valeur("m-neg", "NEGATIVATION")] };
-const ACTIF: Portage = { id: "po-1", patientId: "p-1", agentId: "g-epc", debut: "2026-10-01", casId: null, declarePar: "conseillere-1", levee: null };
+const ACTIF: Portage = { id: "po-1", patientId: "p-1", agentId: "g-epc", debut: "2026-10-01", casId: null, declarePar: "conseillere-1", levee: null,
+  origine: null };
 
 function memoire(...portages: Portage[]): AlerteMemoire {
   const alerte = new AlerteMemoire(PARAMETRES);
@@ -33,6 +34,17 @@ describe("PagePortagesPatient", () => {
     const tableau = await screen.findByRole("table", { name: "Statut porteur" });
     expect(within(tableau).getAllByRole("button", { name: "Lever le portage EPC — EPC" })).toHaveLength(1);
     expect(within(tableau).getByText("Levé le 2026-10-20 (NEGATIVATION — NEGATIVATION)")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("montre sous un portage repris ses notes et son prélèvement d'origine (ST-54, CA-3)", async () => {
+    // Act
+    const { container } = rendre(memoire({ ...ACTIF, origine: { notes: "Porteur connu", prelevementLe: "2025-03-10", resultat: "POSITIF" } }));
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Statut porteur" });
+    expect(within(tableau).getByText("Origine (système maison)")).toBeInTheDocument();
+    expect(within(tableau).getByText("Porteur connu")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 

@@ -57,6 +57,7 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
     private final List<CompletionVue> completions = new ArrayList<>();
     private final Map<String, TypeIdentifiantVue> types = new HashMap<>();
     private Optional<Supplier<RuntimeException>> refusParcours = Optional.empty();
+    private Optional<Supplier<RuntimeException>> refusInscription = Optional.empty();
     private final Map<String, SejourRefVue> sejours = new HashMap<>();
     private final List<ResultatRecuVue> resultats = new ArrayList<>();
     private final List<DecesSignaleVue> decesSignales = new ArrayList<>();
@@ -144,6 +145,11 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
         patients.put(codeType + "/" + valeur, List.of(identifiants));
     }
 
+    /** Le module patient refuse toute inscription (ST-53, CA-6). */
+    public void refuserLesInscriptions(Supplier<RuntimeException> refus) {
+        refusInscription = Optional.of(refus);
+    }
+
     public void refuserLeParcours(Supplier<RuntimeException> refus) {
         refusParcours = Optional.of(refus);
     }
@@ -190,6 +196,9 @@ public final class PortsVoisinsFixes implements RepertoireInstallations, Reperto
 
     @Override
     public String inscrire(LocataireId locataire, PatientSourceVue patient) {
+        refusInscription.ifPresent(refus -> {
+            throw refus.get();
+        });
         inscrits.add(patient);
         return PATIENT_INSCRIT;
     }

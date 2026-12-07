@@ -547,10 +547,15 @@
       "integration.reprise.valeur-manquante": "Ligne sans une donnée obligatoire (identifiant, numéro, code ou date de début).",
       "integration.reprise.levee-incomplete": "Motif de levée sans date de levée, ou date sans motif.",
       "integration.reprise.fin-anterieure": "La date de fin ou de clôture précède la date de début.",
-      "integration.reprise.valeur-trop-longue": "Une valeur dépasse la longueur admise (identifiant 64, numéro 30, installation 30, liste d'installations 300, code 100, liste de mesures 1 000, date 30 caractères).",
+      "integration.reprise.valeur-trop-longue": "Une valeur dépasse la longueur admise (identifiant 64, numéro 30, installation 30, liste d'installations 300, code 100, liste de mesures 1 000, date 30, nom 100, notes 4 000 caractères).",
       "integration.reprise.patient-introuvable": "Aucun patient ne porte cet identifiant.",
+      "integration.reprise.identite-incomplete": "Nom, prénom et date de naissance doivent être fournis ensemble pour créer le dossier.",
+      "integration.reprise.notes-invalides": "Les notes portent un caractère de contrôle non admis (seuls les sauts de ligne et tabulations le sont).",
+      "integration.reprise.prelevement-incomplet": "La date et le résultat du prélèvement d'origine doivent être fournis ensemble.",
       "integration.reprise.patient-ambigu": "Plusieurs patients portent cet identifiant.",
       "integration.reprise.type-identifiant-inconnu": "Choisissez un type d'identifiant actif.",
+      "integration.reprise.depuis-future": "La date « Reprendre depuis » ne peut pas être postérieure à aujourd'hui.",
+      "integration.reprise.agents-invalides": "Indiquez au plus 50 codes d'agent, chacun de 1 à 100 caractères.",
       "integration.reprise.systeme-source-invalide": "Indiquez le système source (au plus 30 caractères).",
       "integration.reprise.introuvable": "Cette reprise n'existe pas.",
       "alerte.reprise.agent-sans-correspondance": "Code d'agent sans correspondance pour ce système source.",
@@ -593,6 +598,12 @@
     "indicateur": {
       "chargement": "…",
       "indisponible": "Non disponible"
+    },
+    "origineReprise": {
+      "titre": "Origine (système maison)",
+      "notes": "Notes complémentaires",
+      "prelevement": "Prélèvement d'origine",
+      "prelevementValeur": "{{le}} — {{resultat}}"
     },
     "dossierOrigine": {
       "mention": "Dossier d'origine : {{reference}} (dossier absorbé).",
@@ -1107,6 +1118,10 @@
       "typeIdentifiant": "Type d'identifiant du patient",
       "systemeSource": "Système source des codes",
       "aideSystemeSource": "Nom du système déclaré dans les correspondances de codes (au plus 30 caractères), par exemple SPI.",
+      "depuisSaisie": "Reprendre depuis",
+      "aideDepuis": "Les données levées, clôturées ou débutées avant cette date ne sont pas reprises. Proposée : deux ans avant aujourd'hui.",
+      "agentsSaisie": "Agents à reprendre (facultatif)",
+      "aideAgents": "Codes d'agent du fichier séparés par des virgules, par exemple SARM, ERV. Vide : tous les agents.",
       "forme": "Forme du fichier",
       "formes": {
         "gabarit": "Au gabarit publié",
@@ -1132,16 +1147,26 @@
         "INSTALLATIONS": "codes des installations, séparés par |",
         "CATEGORIE": "code de la catégorie",
         "MESURES": "codes des mesures, séparés par |",
-        "CLOTURE": "date de clôture"
+        "CLOTURE": "date de clôture",
+        "NOM": "nom de l'usager (crée le dossier absent)",
+        "PRENOM": "prénom de l'usager",
+        "NAISSANCE": "date de naissance de l'usager",
+        "NOTES": "notes complémentaires",
+        "PRELEVEMENT": "date du prélèvement d'origine",
+        "RESULTAT": "résultat du prélèvement d'origine"
       },
       "formatDate": "Format des dates",
       "modale": {
         "reprendre": "Lancer la reprise"
       },
       "rapport": "Rapport de la reprise du {{date}}",
+      "depuis": "Repris depuis",
+      "depuisNonConsignee": "Non consignée (deux ans)",
+      "agents": "Agents repris",
+      "tousAgents": "Tous",
       "lues": "Lignes lues",
       "reprises": "Reprises",
-      "horsProfondeur": "Hors profondeur",
+      "horsProfondeur": "Hors portée",
       "doublons": "Doublons",
       "rejetees": "Rejetées",
       "tauxRejet": "Taux de rejet",

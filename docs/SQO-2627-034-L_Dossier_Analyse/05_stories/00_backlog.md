@@ -58,4 +58,11 @@ Stories ST-31 à ST-42 : voir l'[analyse de l'addenda 03](../reponses/06_analyse
 - ST-48 — Reprise des précautions additionnelles (isolements) du système maison, au gabarit des précautions ou décrites par le pilote (C-28, Q-85, Q-104, ADR 0050) — [fiche](ST-48/01_story_et_analyse.md).
 - ST-49 — Reprise des cas de surveillance du système maison, au gabarit des cas ou décrits par le pilote ; cas historiques d'origine « reprise », sans décision ni transmission (C-28, Q-85, Q-104, Q-105, ADR 0050, ADR 0053) — [fiche](ST-49/01_story_et_analyse.md).
 - ST-50 — Reprise des éclosions du système maison, au gabarit des éclosions ou décrites par le pilote ; éclosions historiques d'origine « reprise », sans signal, alerte, notification ni transmission ; liaison des cas non reprise (C-28, Q-85, Q-104, Q-105, Q-108, Q-109, ADR 0050) — [fiche](ST-50/01_story_et_analyse.md).
+
+## Addenda 04 (7 décembre 2026)
+
+Analyse : [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md).
 - ST-51 — Rendez-vous eRDV reçus en HL7 SIU (`S12` à `S15`) et avis « porteur attendu en clinique » pour un porteur ou un usager sous précautions ; liste UI-92 (D-101, Q-116, ADR 0054) — [fiche](ST-51/01_story_et_analyse.md).
+- ST-52 — Portée de la reprise du système maison choisie par le pilote : date « Reprendre depuis » et agents retenus (D-99, Q-105, Q-119) — [fiche](ST-52/01_story_et_analyse.md).
+- ST-53 — Création du patient par la reprise du système maison : nom, prénom et date de naissance désignables pour les portages et les précautions (D-99, Q-118) — [fiche](ST-53/01_story_et_analyse.md).
+- ST-54 — Notes complémentaires et prélèvement d'origine des portages et précautions repris (D-99, Q-120, Q-121) — [fiche](ST-54/01_story_et_analyse.md).

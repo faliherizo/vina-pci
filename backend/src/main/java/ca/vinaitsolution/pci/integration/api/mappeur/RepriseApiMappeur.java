@@ -15,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 
 /** DTO ↔ vues des reprises du système maison (ST-47 à ST-50). */
@@ -31,7 +32,8 @@ public final class RepriseApiMappeur {
 
     public static SaisieRepriseVue saisie(RepriseDemande demande) {
         return new SaisieRepriseVue(demande.typeIdentifiant(), demande.systemeSource(), Optional.ofNullable(demande.description())
-                .map(RepriseApiMappeur::description));
+                .map(RepriseApiMappeur::description), new SaisieRepriseVue.Portee(Optional.ofNullable(demande.depuis()),
+                Optional.ofNullable(demande.agents()).orElse(List.of())));
     }
 
     /** Contenu du fichier ; absent, un texte vide que la lecture refuse comme fichier vide. */
@@ -41,8 +43,8 @@ public final class RepriseApiMappeur {
 
     public static RepriseReponse reprise(RepriseVue vue) {
         RepriseVue.Volumes volumes = vue.volumes();
-        return new RepriseReponse(vue.id(), vue.nature(), vue.chargeLe(), volumes.lues(), volumes.reprises(), volumes.horsProfondeur(),
-                volumes.doublons(), volumes.rejetees(), vue.tauxRejet());
+        return new RepriseReponse(vue.id(), vue.nature(), vue.chargeLe(), vue.portee().depuis().orElse(null), vue.portee().agents(),
+                volumes.lues(), volumes.reprises(), volumes.horsProfondeur(), volumes.doublons(), volumes.rejetees(), vue.tauxRejet());
     }
 
     public static PageReponse<RepriseReponse> reprises(Page<RepriseVue> page) {

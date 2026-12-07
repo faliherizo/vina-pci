@@ -11,16 +11,19 @@ import ca.vinaitsolution.pci.integration.application.vue.SaisieRepriseVue;
 import ca.vinaitsolution.pci.integration.domaine.entite.Reprise;
 import ca.vinaitsolution.pci.integration.domaine.port.RepriseRepository;
 import ca.vinaitsolution.pci.integration.domaine.valeur.BilanReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.IdentiteReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.RepriseId;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
+import ca.vinaitsolution.pci.patient.application.vue.PatientSourceVue;
 import ca.vinaitsolution.pci.referentiel.application.port.TypeIdentifiantLecture;
 import ca.vinaitsolution.pci.referentiel.application.vue.TypeIdentifiantVue;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -29,7 +32,7 @@ import java.util.function.Predicate;
 /**
  * Cadre commun des reprises du système maison (ST-47 à ST-50, ADR 0050), quelle que soit la nature : provenance exigée (type
  * d'identifiant actif et système source ; système source seul pour une nature sans patient), patient rapproché par le type
- * d'identifiant (empreinte), issue d'une ligne confiée au module propriétaire, et rapport conservé — volumes et lignes rejetées par
+ * d'identifiant (empreinte) ou, absent, créé à partir de l'identification du fichier (ST-53), issue d'une ligne confiée au module propriétaire, et rapport conservé — volumes et lignes rejetées par
  * numéro et code, jamais la valeur d'un identifiant.
  */
 public class CadreRepriseGestionnaire {
@@ -53,8 +56,15 @@ public class CadreRepriseGestionnaire {
         this.outils = outils;
     }
 
-    /** Ligne lue à rapprocher : son numéro dans le fichier et la valeur de l'identifiant du patient. */
-    public record LigneDuPatient(int numero, String identifiant) {
+    /**
+     * Ligne lue à rapprocher : son numéro dans le fichier, la valeur de l'identifiant du patient et, si le fichier la porte,
+     * l'identification qui permet de créer son dossier (ST-53).
+     */
+    public record LigneDuPatient(int numero, String identifiant, Optional<IdentiteReprise> identite) {
+
+        public LigneDuPatient {
+            Objects.requireNonNull(identite, "identite");
+        }
 
         @Override
         public String toString() {
@@ -92,9 +102,13 @@ public class CadreRepriseGestionnaire {
         return estValide ? Optional.empty() : Optional.of(new ErreurChamp("systemeSource", SYSTEME_SOURCE_INVALIDE));
     }
 
-    /** Jour de l'horloge, qui fixe la profondeur reprise. */
-    public LocalDate aujourdhui() {
-        return outils.horloge().aujourdhui();
+    /** Portée choisie par le pilote (ST-52), validée au jour de l'horloge ; sans date saisie, 2 ans avant ce jour. */
+    public PorteeReprise portee(SaisieRepriseVue saisie) {
+        return PorteeReprise.de(saisie.portee().depuis(), saisie.portee().agents(), outils.horloge().aujourdhui());
+    }
+
+    /** Nature reprise et portée appliquée, consignées au rapport. */
+    public record Nature(NatureReprise nature, PorteeReprise portee) {
     }
 
     /**
@@ -103,14 +117,24 @@ public class CadreRepriseGestionnaire {
      */
     public IssueLigneReprise reprendre(LocataireId locataire, String typeIdentifiant, LigneDuPatient ligne, Predicate<UUID> estDoublon) {
         List<String> trouves = patients.rapprocher(locataire, typeIdentifiant, ligne.identifiant());
-        if (trouves.isEmpty()) {
-            return IssueLigneReprise.rejetee(ligne.numero(), PATIENT_INTROUVABLE);
-        }
         if (trouves.size() > 1) {
             return IssueLigneReprise.rejetee(ligne.numero(), PATIENT_AMBIGU);
         }
-        UUID patient = UUID.fromString(trouves.getFirst());
-        return confier(ligne.numero(), () -> estDoublon.test(patient));
+        if (trouves.isEmpty() && ligne.identite().isEmpty()) {
+            return IssueLigneReprise.rejetee(ligne.numero(), PATIENT_INTROUVABLE);
+        }
+        return confier(ligne.numero(), () -> estDoublon.test(UUID.fromString(trouves.isEmpty()
+                ? inscrire(locataire, typeIdentifiant, ligne) : trouves.getFirst())));
+    }
+
+    /**
+     * Crée le dossier de l'usager absent (ST-53) : identifiant de la ligne sous le type choisi, sans installation, nom, prénom et date
+     * de naissance ; le module {@code patient} chiffre le nom (ADR 0040). Un refus métier rejette la ligne avec son code.
+     */
+    private String inscrire(LocataireId locataire, String typeIdentifiant, LigneDuPatient ligne) {
+        IdentiteReprise identite = ligne.identite().orElseThrow();
+        return patients.inscrire(locataire, new PatientSourceVue(identite.nom(), identite.prenom(), identite.naissance(),
+                List.of(new PatientSourceVue.Identifiant(typeIdentifiant, Optional.empty(), ligne.identifiant())), Optional.empty()));
     }
 
     /**
@@ -126,10 +150,10 @@ public class CadreRepriseGestionnaire {
     }
 
     /** Enregistre le rapport de la reprise, signé du pilote, et le rend. */
-    public RepriseVue conclure(LocataireId locataire, NatureReprise nature, Acteur auteur, List<IssueLigneReprise> issues) {
-        Reprise reprise = new Reprise(new RepriseId(outils.generateur().nouveau()), locataire, nature,
-                new Reprise.Chargement(outils.horloge().maintenant(), auteur), BilanReprise.de(issues));
+    public RepriseVue conclure(LocataireId locataire, Nature nature, Acteur auteur, List<IssueLigneReprise> issues) {
+        Reprise reprise = new Reprise(new RepriseId(outils.generateur().nouveau()), locataire, nature.nature(),
+                new Reprise.Chargement(outils.horloge().maintenant(), auteur), nature.portee(), BilanReprise.de(issues));
         reprises.ajouter(reprise);
-        return RepriseMappeur.vue(reprise.id().valeur(), reprise.nature(), reprise.chargement().le(), reprise.bilan().volumes());
+        return RepriseMappeur.vue(reprise);
     }
 }

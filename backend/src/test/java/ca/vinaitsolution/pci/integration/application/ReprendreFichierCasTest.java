@@ -83,7 +83,7 @@ class ReprendreFichierCasTest {
     }
 
     private RepriseVue reprendre(String fichier) {
-        return reprise.traiter(new ReprendreFichierCasCommande(locataire, fichier, new SaisieRepriseVue("DOSSIER", " SPI ", Optional.empty()),
+        return reprise.traiter(new ReprendreFichierCasCommande(locataire, fichier, new SaisieRepriseVue("DOSSIER", " SPI ", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT),
                 PILOTE));
     }
 
@@ -134,7 +134,7 @@ class ReprendreFichierCasTest {
         // Arrange
         SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(";",
                 Map.of("IDENTIFIANT", "dossier", "INSTALLATION", "site", "PROGRAMME", "prog", "ETAT", "statut", "DEBUT", "depuis"),
-                "dd/MM/yyyy")));
+                "dd/MM/yyyy")), SaisieRepriseVue.Portee.PAR_DEFAUT);
 
         // Act
         RepriseVue vue = reprise.traiter(new ReprendreFichierCasCommande(locataire, "statut;dossier;site;prog;depuis\n"
@@ -149,7 +149,7 @@ class ReprendreFichierCasTest {
     void doitRefuserUneDonneeQuiNAppartientPasAuxCas() {
         // Arrange
         SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(",",
-                Map.of("AGENT", "germe"), "yyyy-MM-dd")));
+                Map.of("AGENT", "germe"), "yyyy-MM-dd")), SaisieRepriseVue.Portee.PAR_DEFAUT);
         ReprendreFichierCasCommande commande = new ReprendreFichierCasCommande(locataire, ENTETE, saisie, PILOTE);
 
         // Act
@@ -164,7 +164,7 @@ class ReprendreFichierCasTest {
     void doitExigerLaProvenanceAvantDeLireLeFichier() {
         // Arrange
         ReprendreFichierCasCommande commande = new ReprendreFichierCasCommande(locataire, "", new SaisieRepriseVue("DOSSIER", " ",
-                Optional.empty()), PILOTE);
+                Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         List<ErreurChamp> refus = assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> reprise.traiter(commande))
@@ -179,7 +179,7 @@ class ReprendreFichierCasTest {
     void doitMasquerLeContenuDeLaCommande() {
         // Arrange
         ReprendreFichierCasCommande commande = new ReprendreFichierCasCommande(locataire, "NAM-SECRET", new SaisieRepriseVue("DOSSIER",
-                "SPI", Optional.empty()), PILOTE);
+                "SPI", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         String texte = commande.toString();

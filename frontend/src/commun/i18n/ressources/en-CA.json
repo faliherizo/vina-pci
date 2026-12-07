@@ -547,10 +547,15 @@
       "integration.reprise.valeur-manquante": "Row without a required data item (identifier, number, code or start date).",
       "integration.reprise.levee-incomplete": "Lift reason without lift date, or date without reason.",
       "integration.reprise.fin-anterieure": "The end or closing date precedes the start date.",
-      "integration.reprise.valeur-trop-longue": "A value exceeds the allowed length (identifier 64, number 30, facility 30, facility list 300, code 100, measure list 1,000, date 30 characters).",
+      "integration.reprise.valeur-trop-longue": "A value exceeds the allowed length (identifier 64, number 30, facility 30, facility list 300, code 100, measure list 1,000, date 30, name 100, notes 4,000 characters).",
       "integration.reprise.patient-introuvable": "No patient holds this identifier.",
+      "integration.reprise.identite-incomplete": "Last name, first name and date of birth must be provided together to create the record.",
+      "integration.reprise.notes-invalides": "The notes contain a control character that is not allowed (only line breaks and tabs are).",
+      "integration.reprise.prelevement-incomplet": "The original specimen date and result must be provided together.",
       "integration.reprise.patient-ambigu": "Several patients hold this identifier.",
       "integration.reprise.type-identifiant-inconnu": "Choose an active identifier type.",
+      "integration.reprise.depuis-future": "The \"Load from\" date cannot be later than today.",
+      "integration.reprise.agents-invalides": "Enter at most 50 agent codes, each 1 to 100 characters long.",
       "integration.reprise.systeme-source-invalide": "Enter the source system (at most 30 characters).",
       "integration.reprise.introuvable": "This takeover does not exist.",
       "alerte.reprise.agent-sans-correspondance": "Organism code without mapping for this source system.",
@@ -593,6 +598,12 @@
     "indicateur": {
       "chargement": "…",
       "indisponible": "Not available"
+    },
+    "origineReprise": {
+      "titre": "Origin (legacy system)",
+      "notes": "Additional notes",
+      "prelevement": "Original specimen",
+      "prelevementValeur": "{{le}} — {{resultat}}"
     },
     "dossierOrigine": {
       "mention": "Source record: {{reference}} (merged record).",
@@ -1107,6 +1118,10 @@
       "typeIdentifiant": "Patient identifier type",
       "systemeSource": "Source system of the codes",
       "aideSystemeSource": "Name of the system declared in the code mappings (at most 30 characters), for example SPI.",
+      "depuisSaisie": "Load from",
+      "aideDepuis": "Data cleared, closed or started before this date is not loaded. Suggested: two years before today.",
+      "agentsSaisie": "Agents to load (optional)",
+      "aideAgents": "Agent codes from the file, separated by commas, for example SARM, ERV. Empty: all agents.",
       "forme": "File layout",
       "formes": {
         "gabarit": "Published template",
@@ -1132,16 +1147,26 @@
         "INSTALLATIONS": "facility codes, separated by |",
         "CATEGORIE": "category code",
         "MESURES": "measure codes, separated by |",
-        "CLOTURE": "closing date"
+        "CLOTURE": "closing date",
+        "NOM": "patient last name (creates a missing record)",
+        "PRENOM": "patient first name",
+        "NAISSANCE": "patient date of birth",
+        "NOTES": "additional notes",
+        "PRELEVEMENT": "original specimen date",
+        "RESULTAT": "original specimen result"
       },
       "formatDate": "Date format",
       "modale": {
         "reprendre": "Run the takeover"
       },
       "rapport": "Report of the takeover of {{date}}",
+      "depuis": "Loaded from",
+      "depuisNonConsignee": "Not recorded (two years)",
+      "agents": "Agents loaded",
+      "tousAgents": "All",
       "lues": "Lines read",
       "reprises": "Taken over",
-      "horsProfondeur": "Beyond depth",
+      "horsProfondeur": "Out of scope",
       "doublons": "Duplicates",
       "rejetees": "Rejected",
       "tauxRejet": "Rejection rate",

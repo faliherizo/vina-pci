@@ -10848,6 +10848,36 @@
           }
         }
       },
+      "OriginePortageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "notes" : {
+            "type" : "string"
+          },
+          "prelevementLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "resultat" : {
+            "type" : "string"
+          }
+        }
+      },
+      "OriginePrecautionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "notes" : {
+            "type" : "string"
+          },
+          "prelevementLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "resultat" : {
+            "type" : "string"
+          }
+        }
+      },
       "OrigineReponse" : {
         "type" : "object",
         "properties" : {
@@ -12246,6 +12276,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "origine" : {
+            "$ref" : "#/components/schemas/OriginePortageReponse"
+          },
           "patientId" : {
             "type" : "string",
             "format" : "uuid"
@@ -12278,6 +12311,9 @@
           "motifLeveeId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "origine" : {
+            "$ref" : "#/components/schemas/OriginePrecautionReponse"
           },
           "patientId" : {
             "type" : "string",
@@ -12702,8 +12738,18 @@
       "RepriseDemande" : {
         "type" : "object",
         "properties" : {
+          "agents" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "contenu" : {
             "type" : "string"
+          },
+          "depuis" : {
+            "type" : "string",
+            "format" : "date"
           },
           "description" : {
             "$ref" : "#/components/schemas/DescriptionRepriseDemande"
@@ -12719,9 +12765,19 @@
       "RepriseReponse" : {
         "type" : "object",
         "properties" : {
+          "agents" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "chargeLe" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "depuis" : {
+            "type" : "string",
+            "format" : "date"
           },
           "doublons" : {
             "type" : "integer",

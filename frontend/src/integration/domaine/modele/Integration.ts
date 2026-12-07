@@ -110,9 +110,10 @@ export interface Ecouteur {
 /** Nature des données reprises du système maison : portages (ST-47), précautions additionnelles (ST-48), cas de surveillance (ST-49), éclosions (ST-50). */
 export type NatureReprise = "PORTAGE" | "PRECAUTION" | "CAS" | "ECLOSION";
 
-/** Donnée d'un fichier de reprise du système maison, toutes natures confondues (ST-47 à ST-50). */
+/** Donnée d'un fichier de reprise du système maison, toutes natures confondues (ST-47 à ST-50 ; identité de l'usager, ST-53). */
 export type ChampReprise = "IDENTIFIANT" | "AGENT" | "INSTALLATION" | "TYPE" | "MOTIF" | "DEBUT" | "FIN" | "MOTIF_FIN" | "MOTIF_LEVEE"
-  | "PROGRAMME" | "ETAT" | "NUMERO" | "INSTALLATIONS" | "CATEGORIE" | "MESURES" | "CLOTURE";
+  | "PROGRAMME" | "ETAT" | "NUMERO" | "INSTALLATIONS" | "CATEGORIE" | "MESURES" | "CLOTURE" | "NOM" | "PRENOM" | "NAISSANCE" | "NOTES"
+  | "PRELEVEMENT" | "RESULTAT";
 
 /** Description d'un fichier de reprise qui ne suit pas le gabarit (ST-47, CA-3) : séparateur, colonne de chaque donnée, format des dates. */
 export interface DescriptionReprise {
@@ -123,20 +124,24 @@ export interface DescriptionReprise {
 
 /**
  * Reprise demandée par le pilote : contenu lu dans le navigateur, type d'identifiant (vide pour les éclosions, qui ne désignent aucun patient),
- * système source et, hors gabarit, description.
+ * système source, hors gabarit, description, et portée (ST-52) : date « depuis » (nulle : deux ans) et codes d'agent retenus (aucun : tous).
  */
 export interface DemandeReprise {
   readonly contenu: string;
   readonly typeIdentifiant: string;
   readonly systemeSource: string;
   readonly description: DescriptionReprise | null;
+  readonly depuis: string | null;
+  readonly agents: readonly string[];
 }
 
-/** Rapport d'une reprise (ST-47, CA-5) : volumes seulement, aucune valeur du fichier. */
+/** Rapport d'une reprise (ST-47, CA-5) : portée appliquée (ST-52 ; date nulle avant ST-52) et volumes, aucune valeur du fichier. */
 export interface Reprise {
   readonly id: string;
   readonly nature: string;
   readonly chargeLe: string;
+  readonly depuis: string | null;
+  readonly agents: readonly string[];
   readonly lues: number;
   readonly reprises: number;
   readonly horsProfondeur: number;

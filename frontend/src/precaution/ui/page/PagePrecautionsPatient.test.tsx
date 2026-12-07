@@ -17,7 +17,7 @@ const PARAMETRES: ParametresPrecaution = { catalogueTypesId: "k-t", catalogueMot
   motifs: [valeur("v-colo", "COLO", "Colonisation")], motifsLevee: [valeur("v-nega", "NEGA", "Négativation")] };
 const HULL = { id: "i-hull", code: "HULL", nom: "Hôpital de Hull" };
 const ACTIVE: Precaution = { id: "pr-1", patientId: "p-1", installationId: "i-hull", typeId: "v-contact", motifId: "v-colo",
-  debut: "2026-11-02T09:00:00", levee: null };
+  debut: "2026-11-02T09:00:00", levee: null, origine: null };
 
 function memoire(...precautions: Precaution[]): PrecautionMemoire {
   const precaution = new PrecautionMemoire(PARAMETRES, [HULL]);
@@ -49,6 +49,18 @@ describe("PagePrecautionsPatient", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("montre sous une précaution reprise ses notes et son prélèvement d'origine (ST-54, CA-4)", async () => {
+    // Act
+    const { container } = rendre(memoire({ ...ACTIVE, origine: { notes: "Isolement prolongé", prelevementLe: "2025-03-10",
+      resultat: "POSITIF" } }));
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Précautions" });
+    expect(within(tableau).getByText("Origine (système maison)")).toBeInTheDocument();
+    expect(within(tableau).getByText("2025-03-10 — POSITIF")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("indique l'absence de précaution", async () => {
     // Act
     rendre(memoire());
@@ -76,7 +88,7 @@ describe("PagePrecautionsPatient", () => {
     // Assert
     await waitFor(() => { expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); });
     expect(precaution.precautions).toEqual([{ id: "p-1", patientId: "p-1", installationId: "i-hull", typeId: "v-contact", motifId: "v-colo",
-      debut: "2026-11-02T09:00", levee: null }]);
+      debut: "2026-11-02T09:00", levee: null, origine: null }]);
     expect(await screen.findByRole("button", { name: "Lever CONTACT — Contact" })).toBeInTheDocument();
   });
 

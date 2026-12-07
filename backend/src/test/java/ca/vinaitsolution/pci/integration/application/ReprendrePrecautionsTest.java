@@ -84,7 +84,7 @@ class ReprendrePrecautionsTest {
     }
 
     private RepriseVue reprendre(String fichier) {
-        return reprise.traiter(new ReprendrePrecautionsCommande(locataire, fichier, new SaisieRepriseVue("DOSSIER", " SPI ", Optional.empty()),
+        return reprise.traiter(new ReprendrePrecautionsCommande(locataire, fichier, new SaisieRepriseVue("DOSSIER", " SPI ", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT),
                 PILOTE));
     }
 
@@ -138,7 +138,7 @@ class ReprendrePrecautionsTest {
         // Arrange
         SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(";",
                 Map.of("IDENTIFIANT", "dossier", "INSTALLATION", "site", "TYPE", "isolement", "MOTIF", "raison", "DEBUT", "depuis"),
-                "dd/MM/yyyy")));
+                "dd/MM/yyyy")), SaisieRepriseVue.Portee.PAR_DEFAUT);
 
         // Act
         RepriseVue vue = reprise.traiter(new ReprendrePrecautionsCommande(locataire, "isolement;dossier;site;raison;depuis\n"
@@ -154,7 +154,7 @@ class ReprendrePrecautionsTest {
     void doitRefuserUneDonneeQuiNAppartientPasAuxPrecautions() {
         // Arrange
         SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(",",
-                Map.of("AGENT", "germe"), "yyyy-MM-dd")));
+                Map.of("AGENT", "germe"), "yyyy-MM-dd")), SaisieRepriseVue.Portee.PAR_DEFAUT);
         ReprendrePrecautionsCommande commande = new ReprendrePrecautionsCommande(locataire, ENTETE, saisie, PILOTE);
 
         // Act
@@ -169,7 +169,7 @@ class ReprendrePrecautionsTest {
     void doitExigerLaProvenanceAvantDeLireLeFichier() {
         // Arrange
         ReprendrePrecautionsCommande commande = new ReprendrePrecautionsCommande(locataire, "", new SaisieRepriseVue("NAS", "SPI",
-                Optional.empty()), PILOTE);
+                Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         List<ErreurChamp> refus = assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> reprise.traiter(commande))
@@ -184,7 +184,7 @@ class ReprendrePrecautionsTest {
     void doitMasquerLeContenuDeLaCommande() {
         // Arrange
         ReprendrePrecautionsCommande commande = new ReprendrePrecautionsCommande(locataire, "NAM-SECRET", new SaisieRepriseVue("DOSSIER",
-                "SPI", Optional.empty()), PILOTE);
+                "SPI", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         String texte = commande.toString();
@@ -196,12 +196,32 @@ class ReprendrePrecautionsTest {
     @Test
     void doitMasquerLIdentifiantDUneLigneARapprocher() {
         // Arrange
-        CadreRepriseGestionnaire.LigneDuPatient ligne = new CadreRepriseGestionnaire.LigneDuPatient(5, "NAM-SECRET");
+        CadreRepriseGestionnaire.LigneDuPatient ligne = new CadreRepriseGestionnaire.LigneDuPatient(5, "NAM-SECRET", Optional.empty());
 
         // Act
         String texte = ligne.toString();
 
         // Assert
         assertThat(texte).isEqualTo("LigneDuPatient[numero=5, identifiant=***]");
+    }
+
+    /** ST-53, CA-2 : précaution d'un usager absent dont l'identité est désignée → dossier créé, puis précaution confiée. */
+    @Test
+    void doitCreerLePatientAbsent() {
+        // Arrange
+        SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(",",
+                Map.of("IDENTIFIANT", "identifiant", "INSTALLATION", "installation", "TYPE", "type", "MOTIF", "motif", "DEBUT", "debut",
+                        "NOM", "nom", "PRENOM", "prenom", "NAISSANCE", "naissance"), "yyyy-MM-dd HH:mm")), SaisieRepriseVue.Portee.PAR_DEFAUT);
+        String fichier = "identifiant,installation,type,motif,debut,nom,prenom,naissance\n"
+                + "ABSENT-1,HULL,CONTACT,SARM,2025-03-14 08:30,Tremblay,Lise,1950-05-02\n";
+
+        // Act
+        RepriseVue vue = reprise.traiter(new ReprendrePrecautionsCommande(locataire, fichier, saisie, PILOTE));
+
+        // Assert
+        assertThat(vue.volumes()).isEqualTo(new RepriseVue.Volumes(1, 1, 0, 0, 0));
+        assertThat(voisins.inscrits()).singleElement().satisfies(inscrit -> assertThat(inscrit.dateNaissance()).isEqualTo(LocalDate.parse("1950-05-02")));
+        assertThat(confiees).singleElement().satisfies(precaution ->
+                assertThat(precaution.patient()).isEqualTo(UUID.fromString(PortsVoisinsFixes.PATIENT_INSCRIT)));
     }
 }

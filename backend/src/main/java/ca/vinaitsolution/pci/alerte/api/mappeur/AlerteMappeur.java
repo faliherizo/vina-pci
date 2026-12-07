@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.alerte.api.mappeur;
 import ca.vinaitsolution.pci.alerte.api.dto.AlerteReponse;
 import ca.vinaitsolution.pci.alerte.api.dto.CatalogueAlerteReponse;
 import ca.vinaitsolution.pci.alerte.api.dto.ParametresAlerteReponse;
+import ca.vinaitsolution.pci.alerte.api.dto.OriginePortageReponse;
 import ca.vinaitsolution.pci.alerte.api.dto.PortageReponse;
 import ca.vinaitsolution.pci.alerte.api.dto.ValeurAlerteReponse;
 import ca.vinaitsolution.pci.alerte.application.vue.AlerteVue;
@@ -31,8 +32,14 @@ public final class AlerteMappeur {
     public static PageReponse<PortageReponse> portages(Page<PortageVue> page) {
         return new PageReponse<>(page.elements().stream().map(vue -> new PortageReponse(vue.id(), vue.patientId(), vue.agentId(), vue.debut(),
                 vue.casId().orElse(null), vue.declaration().auteur(), vue.declaration().le(),
-                vue.levee().map(PortageVue.Levee::fin).orElse(null), vue.levee().map(PortageVue.Levee::motifId).orElse(null)))
+                vue.levee().map(PortageVue.Levee::fin).orElse(null), vue.levee().map(PortageVue.Levee::motifId).orElse(null),
+                vue.origine().map(AlerteMappeur::origine).orElse(null)))
                 .toList(), page.page(), page.taille(), page.total(), page.totalPages());
+    }
+
+    private static OriginePortageReponse origine(PortageVue.Origine origine) {
+        return new OriginePortageReponse(origine.notes().orElse(null), origine.prelevementLe().orElse(null),
+                origine.resultat().orElse(null));
     }
 
     public static ParametresAlerteReponse parametres(ParametresAlerteVue vue) {

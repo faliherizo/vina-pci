@@ -67,3 +67,12 @@ ALTER TABLE integration.reprise ADD CONSTRAINT reprise_nature_ck CHECK (nature I
 --rollback DELETE FROM integration.reprise WHERE nature = 'ECLOSION';
 --rollback ALTER TABLE integration.reprise DROP CONSTRAINT reprise_nature_ck;
 --rollback ALTER TABLE integration.reprise ADD CONSTRAINT reprise_nature_ck CHECK (nature IN ('PORTAGE', 'PRECAUTION', 'CAS'));
+
+--changeset pci:integration:reprise-005
+-- ST-52 (réponse D-99) : le rapport consigne la portée choisie par le pilote — date à partir de laquelle les données sont reprises et
+-- codes d'agent retenus (séparés par un saut de ligne ; vide : tous). Colonnes facultatives : une reprise antérieure n'a pas de portée
+-- consignée (2 ans implicites). SQL portable (ADR 0039).
+ALTER TABLE integration.reprise ADD COLUMN depuis DATE;
+ALTER TABLE integration.reprise ADD COLUMN agents VARCHAR(5100);
+--rollback ALTER TABLE integration.reprise DROP COLUMN agents;
+--rollback ALTER TABLE integration.reprise DROP COLUMN depuis;

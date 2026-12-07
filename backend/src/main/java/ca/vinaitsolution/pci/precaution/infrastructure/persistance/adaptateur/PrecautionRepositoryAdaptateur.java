@@ -3,11 +3,14 @@ package ca.vinaitsolution.pci.precaution.infrastructure.persistance.adaptateur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.precaution.domaine.entite.Precaution;
+import ca.vinaitsolution.pci.precaution.domaine.exception.PrecautionIntrouvable;
 import ca.vinaitsolution.pci.precaution.domaine.port.PrecautionRepository;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.OriginePrecaution;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PrecautionId;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.ValeurRef;
 import ca.vinaitsolution.pci.precaution.infrastructure.persistance.depot.PrecautionDepot;
+import ca.vinaitsolution.pci.precaution.infrastructure.persistance.jpa.OrigineRepriseJpa;
 import ca.vinaitsolution.pci.precaution.infrastructure.persistance.jpa.PrecautionJpa;
 import ca.vinaitsolution.pci.precaution.infrastructure.persistance.mappeur.PrecautionPersistanceMappeur;
 import jakarta.persistence.EntityManager;
@@ -36,6 +39,14 @@ public class PrecautionRepositoryAdaptateur implements PrecautionRepository {
     public void ajouter(Precaution precaution) {
         portee.appliquer(precaution.locataire());
         entites.persist(new PrecautionJpa(precaution));
+    }
+
+    @Override
+    @Transactional
+    public void annoter(LocataireId locataire, PrecautionId precaution, OriginePrecaution origine) {
+        portee.appliquer(locataire);
+        depot.findByLocataireIdAndId(locataire.valeur(), precaution.valeur()).orElseThrow(PrecautionIntrouvable::new);
+        entites.persist(new OrigineRepriseJpa(locataire.valeur(), precaution.valeur(), origine));
     }
 
     @Override

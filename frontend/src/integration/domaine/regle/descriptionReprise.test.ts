@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  CHAMPS_REPRISE_REQUIS, GABARITS_REPRISE, colonneDuGabarit, descriptionRepriseSaisie, exigeTypeIdentifiant,
+  CHAMPS_REPRISE, CHAMPS_REPRISE_REQUIS, GABARITS_REPRISE, NATURES_REPRISE, colonneDuGabarit, descriptionRepriseSaisie,
+  exigeTypeIdentifiant,
 } from "./descriptionReprise";
 
 describe("descriptionReprise", () => {
@@ -49,6 +50,25 @@ describe("descriptionReprise", () => {
     // Assert
     expect(proposees).toEqual(["identifiant", "installation", "type", "motif", "debut"]);
     expect(GABARITS_REPRISE.PRECAUTION.formatDate).toBe("yyyy-MM-dd HH:mm");
+  });
+
+  it("offre l'identité facultative de l'usager aux seuls portages et précautions, hors gabarit (ST-53, CA-1, CA-8)", () => {
+    // Act
+    const identites = NATURES_REPRISE.map((nature) => CHAMPS_REPRISE[nature].filter((champ) => ["NOM", "PRENOM", "NAISSANCE"].includes(champ)));
+
+    // Assert
+    expect(identites).toEqual([["NOM", "PRENOM", "NAISSANCE"], ["NOM", "PRENOM", "NAISSANCE"], [], []]);
+    expect(GABARITS_REPRISE.PORTAGE.colonnes.NOM).toBeUndefined();
+    expect(CHAMPS_REPRISE_REQUIS.PRECAUTION).not.toContain("NAISSANCE");
+  });
+
+  it("offre les notes et le prélèvement d'origine aux seuls portages et précautions, hors gabarit (ST-54, CA-1, CA-7)", () => {
+    // Act
+    const origines = NATURES_REPRISE.map((nature) => CHAMPS_REPRISE[nature].filter((champ) => ["NOTES", "PRELEVEMENT", "RESULTAT"].includes(champ)));
+
+    // Assert
+    expect(origines).toEqual([["NOTES", "PRELEVEMENT", "RESULTAT"], ["NOTES", "PRELEVEMENT", "RESULTAT"], [], []]);
+    expect(GABARITS_REPRISE.PRECAUTION.colonnes.NOTES).toBeUndefined();
   });
 
   it("propose les colonnes et le format du gabarit des cas, toutes obligatoires (ST-49, CA-1)", () => {

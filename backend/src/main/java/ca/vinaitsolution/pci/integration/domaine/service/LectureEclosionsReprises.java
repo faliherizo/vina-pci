@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.integration.domaine.service;
 
 import ca.vinaitsolution.pci.integration.domaine.valeur.ChampEclosionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LigneEclosionReprise;
 
 import java.time.DateTimeException;
@@ -17,7 +18,7 @@ import java.util.regex.Pattern;
  * un format qui porte aussi l'heure est admis, l'heure est ignorée. Installations et mesures sont des listes de codes séparés par
  * {@value #SEPARATEUR_CODES} (blancs retirés, codes vides ignorés, doublons fusionnés). Une ligne est refusée pour son premier défaut
  * (valeur obligatoire vide ou liste d'installations sans code, valeur trop longue, date illisible, clôture antérieure au début) ; une
- * éclosion clôturée avant la profondeur reprise (2 ans, hypothèse Q-105) est hors profondeur, une éclosion ouverte ne l'est jamais.
+ * éclosion clôturée avant la date de la portée choisie par le pilote (ST-52) est hors portée, une éclosion ouverte ne l'est jamais.
  */
 public final class LectureEclosionsReprises {
 
@@ -28,8 +29,8 @@ public final class LectureEclosionsReprises {
     }
 
     public static List<LigneEclosionReprise> lire(String contenu, DescriptionReprise<ChampEclosionReprise> description,
-                                                  LocalDate aujourdhui) {
-        Lecteur lecteur = new Lecteur(description.donnees(), description.formatDates(), aujourdhui.minus(LectureReprise.PROFONDEUR));
+                                                  PorteeReprise portee) {
+        Lecteur lecteur = new Lecteur(description.donnees(), description.formatDates(), portee.depuis());
         return LectureReprise.lire(contenu, description).stream().map(lecteur::lire).toList();
     }
 

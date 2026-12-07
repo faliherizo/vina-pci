@@ -187,6 +187,7 @@ erDiagram
   PATIENT ||--o{ PRECAUTION : "fait l'objet"
   SEJOUR |o--o{ PRECAUTION : contexte
   PATIENT ||--o{ PORTAGE : "est porteur"
+  PRECAUTION ||--o| ORIGINE_REPRISE : "reprise avec (ST-54)"
   PATIENT ||--o{ RESULTAT_LABO : possede
   SEJOUR |o--o{ RESULTAT_LABO : "preleve pendant"
 
@@ -262,6 +263,15 @@ erDiagram
     date debut
     date fin
     uuid cas_origine_id FK
+    string origine_notes "ST-54, repris du systeme maison, 4000"
+    date origine_prelevement_le "ST-54"
+    string origine_resultat "ST-54, 100"
+  }
+  ORIGINE_REPRISE {
+    uuid id PK "= id de la precaution reprise"
+    string notes "4000, texte libre de sante"
+    date prelevement_le
+    string resultat "100"
   }
   RESULTAT_LABO {
     uuid id PK
@@ -389,6 +399,7 @@ erDiagram
   MESSAGE_ENTRANT ||--o| EXCEPTION_INTEGRATION : "peut produire"
   CONNECTEUR ||--o{ TRANSMISSION_SORTANTE : emet
   CAS ||--o{ TRANSMISSION_SORTANTE : "declare (SI-SPIN)"
+  REPRISE ||--o{ LIGNE_REJETEE_REPRISE : "rapporte"
 
   CONNECTEUR {
     uuid id PK
@@ -424,6 +435,23 @@ erDiagram
     string accuse
     datetime emise_le
   }
+  REPRISE {
+    uuid id PK
+    string nature "PORTAGE, PRECAUTION, CAS, ECLOSION"
+    datetime charge_le
+    string charge_par "sujet du pilote"
+    int reprises
+    int hors_profondeur "affiche Hors portee (ST-52)"
+    int doublons
+    int rejetees
+    date depuis "ST-52, portee choisie, nulle avant ST-52"
+    string agents "ST-52, codes retenus, vide = tous"
+  }
+  LIGNE_REJETEE_REPRISE {
+    uuid reprise_id FK
+    int ligne "numero de ligne, jamais la valeur"
+    string cause "code stable"
+  }
   JOURNAL_AUDIT {
     uuid id PK
     uuid acteur_id
@@ -457,6 +485,7 @@ aucune suppression hors purge de rétention. Ils ne contiennent jamais la valeur
 | Valeur d'identifiant `FAIBLE` | Identifiant technique | Chiffrée + empreinte | En clair | Non |
 | Nom, prénom, date de naissance | Renseignement de santé | En clair sous RLS, disque chiffré | Selon permission `patient.lire` | Consultation du dossier |
 | Résultats, cas, précautions, portage | Renseignement de santé | En clair sous RLS | Selon permission et portée | Consultation du dossier |
+| Notes et prélèvement d'origine d'un portage ou d'une précaution repris (ST-54) | Renseignement de santé (texte libre) | En clair sous RLS forcée, disque chiffré ; jamais au journal ni au rapport de reprise | Replié sous le portage ou la précaution, selon `alerte.lire` / `precaution.lire` et la portée | Consultation du dossier |
 | Contenu d'un message HL7 | Renseignement de santé | Conservé chiffré le temps de la rétention technique | Résumé masqué | Oui |
 
 ## 7. Contraintes d'intégrité (implantées en base)
@@ -484,13 +513,13 @@ aucune suppression hors purge de rétention. Ils ne contiennent jamais la valeur
 | `configuration` | CONFIGURATION, VERSION_CONFIGURATION, DEFINITION_CHAMP |
 | `patient` | PATIENT, IDENTIFIANT_PATIENT, VALEUR_CHAMP (patient), FUSION_PATIENT |
 | `parcours` | SEJOUR, MOUVEMENT |
-| `precaution` | PRECAUTION, PORTAGE |
+| `precaution` | PRECAUTION, ORIGINE_REPRISE (ST-54) |
 | `laboratoire` | RESULTAT_LABO |
 | `surveillance` | DEFINITION_SURVEILLANCE, VERSION_DEFINITION, CAS, DECISION_CAS |
 | `exposition` | EXPOSITION, PARAMETRES_EXPOSITION (ADR de ST-03 bis) |
 | `eclosion` | ECLOSION, CAS_ECLOSION, LIEU_ECLOSION, MESURE_ECLOSION |
-| `alerte` | ALERTE |
-| `integration` | CONNECTEUR, MESSAGE_ENTRANT, EXCEPTION_INTEGRATION, TRANSMISSION_SORTANTE |
+| `alerte` | PORTAGE (origine reprise comprise, ST-54), ALERTE |
+| `integration` | CONNECTEUR, MESSAGE_ENTRANT, EXCEPTION_INTEGRATION, TRANSMISSION_SORTANTE, REPRISE et LIGNE_REJETEE_REPRISE (tables `reprise`, `reprise_rejet` ; ST-47 à ST-52, ADR 0050) |
 | `audit` | JOURNAL_AUDIT, CONSULTATION_SENSIBLE |
 | `mortalite` | DECES (ST-22, ST-34) |
 | `extraction` | CLE_EXTRACTION (ST-45, ADR 0049) : clé d'extraction personnelle, seule l'empreinte du secret est conservée |

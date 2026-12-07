@@ -8,6 +8,22 @@ import type {
 import { CHAMPS_REPRISE_REQUIS, exigeTypeIdentifiant } from "../integration/domaine/regle/descriptionReprise";
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 409) ; exceptions paginées par deux. */
+/** Jour de la doublure : une date « depuis » postérieure est refusée comme par le serveur (ST-52, CA-3). */
+const AUJOURDHUI_REPRISE = "2026-12-05";
+
+/** Refus du serveur simulés : type d'identifiant, colonne obligatoire, fichier vide, date « depuis » future (ST-47 à ST-52). */
+function erreursReprise(nature: NatureReprise, demande: DemandeReprise): readonly { champ: string; code: string }[] {
+  const premiere = CHAMPS_REPRISE_REQUIS[nature][0] ?? "IDENTIFIANT";
+  return [
+    ...(exigeTypeIdentifiant(nature) && demande.typeIdentifiant === ""
+      ? [{ champ: "typeIdentifiant", code: "integration.reprise.type-identifiant-inconnu" }] : []),
+    ...(demande.description !== null && demande.description.colonnes[premiere] === undefined
+      ? [{ champ: "description.colonnes", code: "integration.reprise.colonne-requise" }] : []),
+    ...(demande.contenu === "" ? [{ champ: "contenu", code: "integration.reprise.vide" }] : []),
+    ...(demande.depuis !== null && demande.depuis > AUJOURDHUI_REPRISE ? [{ champ: "depuis", code: "integration.reprise.depuis-future" }] : []),
+  ];
+}
+
 export class IntegrationMemoire implements IntegrationGateway {
   private connecteurs: Connecteur[];
   private compteur = 0;
@@ -124,14 +140,7 @@ export class IntegrationMemoire implements IntegrationGateway {
   reprendre(nature: NatureReprise, demande: DemandeReprise): Promise<Reprise> {
     this.derniereReprise = demande;
     this.derniereNature = nature;
-    const premiere = CHAMPS_REPRISE_REQUIS[nature][0] ?? "IDENTIFIANT";
-    const erreurs = [
-      ...(exigeTypeIdentifiant(nature) && demande.typeIdentifiant === ""
-        ? [{ champ: "typeIdentifiant", code: "integration.reprise.type-identifiant-inconnu" }] : []),
-      ...(demande.description !== null && demande.description.colonnes[premiere] === undefined
-        ? [{ champ: "description.colonnes", code: "integration.reprise.colonne-requise" }] : []),
-      ...(demande.contenu === "" ? [{ champ: "contenu", code: "integration.reprise.vide" }] : []),
-    ];
+    const erreurs = erreursReprise(nature, demande);
     if (erreurs.length > 0) return Promise.reject(new ErreurApi(400, "commun.validation.invalide", erreurs));
     const lignes = demande.contenu.split(/\r?\n/).slice(1).filter((ligne) => ligne !== "");
     const dejaReprises = new Set(this.reprises.flatMap((reprise) => this.lignesReprises.get(reprise.id) ?? []));
@@ -140,6 +149,7 @@ export class IntegrationMemoire implements IntegrationGateway {
     const acceptees = lignes.filter((ligne) => !ligne.includes("INCONNU"));
     const doublons = acceptees.filter((ligne) => dejaReprises.has(ligne)).length;
     const reprise: Reprise = { id: `r-${String(this.reprises.length + 1)}`, nature, chargeLe: "2026-12-05T14:00:00Z",
+      depuis: demande.depuis ?? "2024-12-05", agents: [...demande.agents].map((code) => code.toUpperCase()).sort(),
       lues: lignes.length, reprises: acceptees.length - doublons, horsProfondeur: 0, doublons, rejetees: rejets.length,
       tauxRejet: Math.round((rejets.length * 10000) / Math.max(lignes.length, 1)) / 100 };
     this.reprises.unshift(reprise);

@@ -15,9 +15,11 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
@@ -175,6 +177,87 @@ class RepriseControllerTest extends IntegrationPostgres {
         // Assert
         inconnu.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("typeIdentifiant"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("integration.reprise.type-identifiant-inconnu"));
+    }
+
+    /** ST-52, CA-3 : une date « depuis » future est refusée sur son champ. */
+    @Test
+    void doitRefuserUneProfondeurFuture() throws Exception {
+        // Act
+        ResultActions future = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2025-03-14,,", "typeIdentifiant", "DOSSIER",
+                "systemeSource", "SPI", "depuis", LocalDate.now().plusDays(2).toString()));
+
+        // Assert
+        future.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("depuis"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("integration.reprise.depuis-future"));
+    }
+
+    /** ST-52, CA-4 et CA-6 : un agent non retenu est hors portée ; la portée figure au rapport et à la liste. */
+    @Test
+    void doitRendreLaPorteeAuRapport() throws Exception {
+        // Act
+        ResultActions reponse = reprendre(Map.of("contenu", ENTETE + "H-123,SARM,2012-03-14,,\r\nH-123,ERV,2012-03-14,,\r\n",
+                "typeIdentifiant", "DOSSIER", "systemeSource", "SPI", "depuis", "2011-01-01", "agents", List.of("sarm")));
+
+        // Assert
+        reponse.andExpect(status().isCreated()).andExpect(jsonPath("$.depuis").value("2011-01-01"))
+                .andExpect(jsonPath("$.agents[0]").value("SARM")).andExpect(jsonPath("$.reprises").value(1))
+                .andExpect(jsonPath("$.horsProfondeur").value(1));
+        lire(administrateur, REPRISES).andExpect(jsonPath("$.elements[0].depuis").value("2011-01-01"));
+    }
+
+    /** ST-53, CA-2 et CA-7 : l'usager absent (NAM de portée tenant) est créé, son portage repris ; le rapport ne cite aucune identité. */
+    @Test
+    void doitCreerLePatientAbsentPuisReprendreSonPortage() throws Exception {
+        // Arrange
+        envoyer(administrateur, "/api/v1/referentiels/types-identifiant", "{\"code\": \"NAM\", \"libelles\": {\"fr-CA\": \"NAM\"}, "
+                + "\"portee\": \"LOCATAIRE\", \"algorithmeValidation\": \"AUCUNE\", \"sensibilite\": \"MODEREE\", "
+                + "\"caracteresVisibles\": 4, \"estUnique\": true, \"exigeMotifDemasquage\": false}").andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = reprendre(avecIdentite("NAM", "FICT50050299;SARM;" + LEVEE + ";Fictif-Absent;Lise;1950-05-02\n"));
+
+        // Assert
+        reponse.andExpect(status().isCreated()).andExpect(jsonPath("$.reprises").value(1)).andExpect(jsonPath("$.rejetees").value(0));
+        reponse.andExpect(content().string(not(containsString("Fictif-Absent")))).andExpect(content().string(not(containsString("FICT5005"))));
+        assertThat(proprietaire().sql("SELECT count(*) FROM patient.patient WHERE locataire_id = :locataire").param("locataire", locataire)
+                .query(Long.class).single()).isEqualTo(2L);
+    }
+
+    /** ST-53, CA-6 : un type d'identifiant propre à une installation ne permet pas l'inscription : ligne rejetée avec le code du refus. */
+    @Test
+    void doitRejeterLaCreationRefuseeParLeModulePatient() throws Exception {
+        // Act
+        String rapport = reprendre(avecIdentite("DOSSIER", "H-ABSENT;SARM;" + LEVEE + ";Fictif-Absent;Lise;1950-05-02\n"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.rejetees").value(1)).andReturn().getResponse().getContentAsString();
+
+        // Assert
+        lire(administrateur, REPRISES + "/" + JsonPath.read(rapport, "$.id") + "/rejets")
+                .andExpect(jsonPath("$.elements[0].code").value("patient.identifiant.installation-requise"));
+    }
+
+    /** ST-54, CA-3 : les notes et le prélèvement d'origine accompagnent le portage repris, lu au dossier du patient. */
+    @Test
+    void doitMontrerLOrigineDUnPortageRepris() throws Exception {
+        // Arrange
+        Map<String, Object> description = Map.of("separateur", ";", "colonnes", Map.of("IDENTIFIANT", "id", "AGENT", "agent",
+                "DEBUT", "debut", "NOTES", "notes", "PRELEVEMENT", "preleve", "RESULTAT", "resultat"), "formatDate", "yyyy-MM-dd");
+        reprendre(Map.of("contenu", "id;agent;debut;notes;preleve;resultat\nH-123;SARM;" + LEVEE + ";Porteur connu;2025-03-10;POSITIF\n",
+                "typeIdentifiant", "DOSSIER", "systemeSource", "SPI", "description", description)).andExpect(jsonPath("$.reprises").value(1));
+
+        // Act
+        ResultActions portages = lire(administrateur, "/api/v1/patients/" + patient + "/portages");
+
+        // Assert
+        portages.andExpect(jsonPath("$.elements[0].origine.notes").value("Porteur connu"))
+                .andExpect(jsonPath("$.elements[0].origine.prelevementLe").value("2025-03-10"))
+                .andExpect(jsonPath("$.elements[0].origine.resultat").value("POSITIF"));
+    }
+
+    private static Map<String, Object> avecIdentite(String type, String lignes) {
+        Map<String, Object> description = Map.of("separateur", ";", "colonnes", Map.of("IDENTIFIANT", "id", "AGENT", "agent",
+                "DEBUT", "debut", "NOM", "nom", "PRENOM", "prenom", "NAISSANCE", "naissance"), "formatDate", "yyyy-MM-dd");
+        return Map.of("contenu", "id;agent;debut;nom;prenom;naissance\n" + lignes, "typeIdentifiant", type, "systemeSource", "SPI",
+                "description", description);
     }
 
     @Test

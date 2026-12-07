@@ -8,6 +8,7 @@ import ca.vinaitsolution.pci.alerte.domaine.port.AlerteRepository;
 import ca.vinaitsolution.pci.alerte.domaine.port.PortageRepository;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.AlerteId;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.MouvementRef;
+import ca.vinaitsolution.pci.alerte.domaine.valeur.OriginePortage;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PortageId;
 import ca.vinaitsolution.pci.alerte.infrastructure.persistance.depot.AlerteDepot;
@@ -61,6 +62,13 @@ public class AlerteRepositoryAdaptateur implements PortageRepository, AlerteRepo
         portee.appliquer(portage.locataire());
         portages.findByLocataireIdAndId(portage.locataire().valeur(), portage.id().valeur()).orElseThrow(PortageIntrouvable::new)
                 .appliquer(portage);
+    }
+
+    @Override
+    @Transactional
+    public void annoter(LocataireId locataire, PortageId portage, OriginePortage origine) {
+        portee.appliquer(locataire);
+        portages.findByLocataireIdAndId(locataire.valeur(), portage.valeur()).orElseThrow(PortageIntrouvable::new).annoter(origine);
     }
 
     @Override

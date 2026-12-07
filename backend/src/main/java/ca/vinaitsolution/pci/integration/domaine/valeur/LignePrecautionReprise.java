@@ -13,14 +13,19 @@ public sealed interface LignePrecautionReprise permits LignePrecautionReprise.Lu
 
     int numero();
 
-    /** Précaution lue : identifiant du patient, codes du système source, début et, si elle est levée, sa levée. */
-    record Lue(int numero, String identifiant, Codes codes, LocalDateTime debut, Optional<Levee> levee) implements LignePrecautionReprise {
+    /**
+     * Précaution lue : identifiant du patient, codes du système source, début, si elle est levée, sa levée et, si le fichier la porte,
+     * l'identification de l'usager (ST-53) et l'origine (ST-54).
+     */
+    record Lue(int numero, String identifiant, Codes codes, LocalDateTime debut, Optional<Levee> levee, ComplementsRepris complements)
+            implements LignePrecautionReprise {
 
         public Lue {
             Objects.requireNonNull(identifiant, "identifiant");
             Objects.requireNonNull(codes, "codes");
             Objects.requireNonNull(debut, "debut");
             Objects.requireNonNull(levee, "levee");
+            Objects.requireNonNull(complements, "complements");
         }
 
         @Override

@@ -47,7 +47,7 @@ export class AlerteMemoire implements AlerteGateway {
     if (erreurs.length > 0) return refus(erreurs);
     this.compteur += 1;
     const id = `po-${String(this.compteur)}`;
-    this.portages.push({ id, patientId: patient, ...nouveau, casId: null, declarePar: "moi", levee: null });
+    this.portages.push({ id, patientId: patient, ...nouveau, casId: null, declarePar: "moi", levee: null, origine: null });
     return Promise.resolve(id);
   }
 

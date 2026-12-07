@@ -1,3 +1,5 @@
+import type { OrigineRepriseDto } from "../../../commun/infrastructure/dto/OrigineRepriseDto";
+
 export interface PrecautionDto {
   readonly id: string;
   readonly patientId: string;
@@ -7,6 +9,7 @@ export interface PrecautionDto {
   readonly debut: string;
   readonly fin?: string | null;
   readonly motifLeveeId?: string | null;
+  readonly origine?: OrigineRepriseDto | null;
 }
 
 export interface PagePrecautionsDto {

@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.alerte.domaine.port;
 
 import ca.vinaitsolution.pci.alerte.domaine.entite.Portage;
+import ca.vinaitsolution.pci.alerte.domaine.valeur.OriginePortage;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PortageId;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -16,6 +17,9 @@ public interface PortageRepository {
     Optional<Portage> charger(LocataireId locataire, PortageId portage);
 
     void mettreAJour(Portage portage);
+
+    /** Conserve l'origine d'un portage repris (ST-54) ; un portage absent du tenant est introuvable. */
+    void annoter(LocataireId locataire, PortageId portage, OriginePortage origine);
 
     /** Portages du patient actifs ce jour (règle 2) ; un patient n'en porte qu'une poignée. */
     List<Portage> actifsLe(LocataireId locataire, PatientRef patient, LocalDate jour);

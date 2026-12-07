@@ -34,7 +34,7 @@ par rejeu de messages ADT dans la réception (ADR 0023, ST-29), ce qui n'a pas d
 - **Idempotence métier**, sans table de correspondance : un portage du même patient, du même agent et du même début est un doublon,
   qu'il ait été repris ou saisi.
 - **Signalement** : seul un portage actif est signalé (`PortageSignale`, ST-28) ; un portage historique levé ne l'est pas.
-- **Profondeur** : 2 ans (hypothèse Q-105), constante de la lecture, à rendre paramétrable si la réponse l'exige.
+- **Profondeur** : 2 ans (hypothèse Q-105) à l'origine ; **remplacée par la portée choisie par le pilote** (complément ST-52 ci-dessous).
 - **Suite** : chaque nature suivante (cas, éclosions, précautions) ajoute un gabarit, une valeur de `NatureReprise` et un port publié
   du module propriétaire, sans changer le schéma du rapport.
 
@@ -132,3 +132,28 @@ existant, il en ajoute un champ facultatif.
 - **Liaison des cas non reprise** en phase 1 (Q-108) : une éclosion reprise clôturée n'a ni ligne du temps ni courbe épidémique.
 - (−) Le **rollback** de `integration:reprise-004` supprime d'abord les rapports de nature `ECLOSION` ; celui de
   `eclosion:003-eclosion-reprise` efface l'origine des éclosions reprises. Les exporter avant un retour arrière en production.
+
+## Complément ST-52, ST-53, ST-54 — portée, dossier créé, origine (7 décembre 2026, addenda 04)
+- **Portée saisie (ST-52, réponse D-99)** : la constante de deux ans disparaît. Le pilote choisit la date « Reprendre depuis »
+  (proposée à aujourd'hui moins deux ans, jamais future) et, pour les portages, la liste des agents retenus (vide : tous).
+  `PorteeReprise` est un objet valeur du domaine, appliqué **à la lecture**, avant le rapprochement du patient : une ligne hors portée
+  est comptée (« Hors portée ») et jamais traitée, même si son patient est inconnu. La portée est conservée au rapport (`depuis`,
+  `agents`, changeset `integration:reprise-005`).
+- **Dossier créé par la reprise (ST-53)** : quand le fichier désigne le nom, le prénom et la date de naissance, un usager introuvable
+  est inscrit par le port publié `patient.application.port.RepertoirePatients#inscrire` (le module `patient` chiffre le nom,
+  ADR 0040, et applique ses règles de type d'identifiant ; un refus rejette la ligne avec son code). Une identité partielle est
+  refusée (`integration.reprise.identite-incomplete`). Sans identité, le comportement de ST-47 demeure (ligne rejetée).
+- **Origine conservée (ST-54)** : notes complémentaires (4 000 caractères, sauts de ligne admis) et prélèvement d'origine (date et
+  résultat ensemble) sont transmis en types neutres et conservés par le module propriétaire, **seulement pour une ligne reprise**
+  (jamais pour un doublon). Portage : colonnes `origine_*` de `alerte.portage` (`alerte:003-origine-reprise`), sûres car la levée
+  modifie l'entité gérée champ par champ. Précaution : **table distincte** `precaution.origine_reprise` (`precaution:003-origine-reprise`,
+  RLS forcée, `SELECT, INSERT` seulement), car la mise à jour d'une précaution réécrit sa ligne entière (`merge`) et aurait effacé
+  des colonnes d'origine. L'invariant « origine écrite une fois » est tenu côté portage par le gestionnaire (l'annotation suit
+  l'ajout), côté précaution par la table (aucun `UPDATE` accordé).
+- (−) **Extension de privilège assumée (OWASP API5)** : le détenteur d'`integration.migrer` **crée des dossiers patients** (nom,
+  prénom, naissance, identifiant) sans détenir `patient.creer`. Comme pour les portages et précautions, c'est l'acte de mise en
+  service, signé de son sujet et conservé dans le rapport ; le tenant ne confie `integration.migrer` qu'au pilote de la reprise. Le
+  contrôle d'unicité et de format reste celui du module `patient`.
+- (−) Les notes sont un **texte libre de santé** renvoyé par l'API de lecture des portages et précautions (OWASP API3) : elles ne sont
+  lues que sous `alerte.lire` / `precaution.lire`, dans la portée de l'utilisateur, et n'apparaissent dans aucun journal, rapport ni
+  `toString()`.

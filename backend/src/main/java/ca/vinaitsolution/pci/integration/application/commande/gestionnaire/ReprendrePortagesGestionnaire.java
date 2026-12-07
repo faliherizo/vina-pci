@@ -11,6 +11,8 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePortageRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.OrigineReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 
 import java.util.List;
 
@@ -33,20 +35,28 @@ public class ReprendrePortagesGestionnaire {
         cadre.exigerProvenance(commande.locataire(), commande.saisie());
         DescriptionReprise<ChampPortageRepris> description = DescriptionRepriseMappeur.description(commande.saisie().description(),
                 DescriptionReprise.GABARIT_PORTAGES);
-        List<IssueLigneReprise> issues = LecturePortagesRepris.lire(commande.contenu(), description, cadre.aujourdhui()).stream()
+        PorteeReprise portee = cadre.portee(commande.saisie());
+        List<IssueLigneReprise> issues = LecturePortagesRepris.lire(commande.contenu(), description, portee).stream()
                 .map(ligne -> switch (ligne) {
                     case LignePortageRepris.Lue lue -> reprendre(commande, lue);
                     case LignePortageRepris.HorsProfondeur hors -> IssueLigneReprise.de(hors.numero(), IssueLigneReprise.Sort.HORS_PROFONDEUR);
                     case LignePortageRepris.Refusee refusee -> IssueLigneReprise.rejetee(refusee.numero(), refusee.motif());
                 }).toList();
-        return cadre.conclure(commande.locataire(), NatureReprise.PORTAGE, commande.auteur(), issues);
+        return cadre.conclure(commande.locataire(), new CadreRepriseGestionnaire.Nature(NatureReprise.PORTAGE, portee), commande.auteur(),
+                issues);
     }
 
     private IssueLigneReprise reprendre(ReprendrePortagesCommande commande, LignePortageRepris.Lue lue) {
         return cadre.reprendre(commande.locataire(), commande.saisie().typeIdentifiant(),
-                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant()),
+                new CadreRepriseGestionnaire.LigneDuPatient(lue.numero(), lue.identifiant(), lue.complements().identite()),
                 patient -> portages.reprendre(commande.locataire(), new PortageReprisVue(patient, new PortageReprisVue.Source(
                         commande.saisie().systemeSource().strip(), lue.agent()), lue.debut(),
-                        lue.levee().map(levee -> new PortageReprisVue.Levee(levee.fin(), levee.motif())), commande.auteur())).estDoublon());
+                        lue.levee().map(levee -> new PortageReprisVue.Levee(levee.fin(), levee.motif())), commande.auteur(),
+                        origine(lue.complements().origine()))).estDoublon());
+    }
+
+    private static PortageReprisVue.Origine origine(OrigineReprise origine) {
+        return new PortageReprisVue.Origine(origine.notes(), origine.prelevement().map(OrigineReprise.Prelevement::le),
+                origine.prelevement().map(OrigineReprise.Prelevement::resultat));
     }
 }

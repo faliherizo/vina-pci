@@ -8,10 +8,12 @@ import ca.vinaitsolution.pci.precaution.application.port.StatutPrecautions;
 import ca.vinaitsolution.pci.precaution.application.vue.PrecautionVue;
 import ca.vinaitsolution.pci.precaution.domaine.entite.ParametresPrecaution;
 import ca.vinaitsolution.pci.precaution.domaine.entite.Precaution;
+import ca.vinaitsolution.pci.precaution.domaine.exception.PrecautionIntrouvable;
 import ca.vinaitsolution.pci.precaution.domaine.port.ParametresPrecautionRepository;
 import ca.vinaitsolution.pci.precaution.domaine.port.PrecautionRepository;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.Levee;
+import ca.vinaitsolution.pci.precaution.domaine.valeur.OriginePrecaution;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.PrecautionId;
 import ca.vinaitsolution.pci.precaution.domaine.valeur.ValeurRef;
@@ -34,6 +36,7 @@ public final class PrecautionMemoire implements PrecautionRepository, Parametres
         StatutPrecautions {
 
     private final Map<PrecautionId, Precaution> precautions = new HashMap<>();
+    private final Map<PrecautionId, OriginePrecaution> origines = new HashMap<>();
     private final Map<LocataireId, ParametresPrecaution> parametres = new HashMap<>();
 
     @Override
@@ -44,6 +47,12 @@ public final class PrecautionMemoire implements PrecautionRepository, Parametres
     @Override
     public void mettreAJour(Precaution precaution) {
         precautions.put(precaution.id(), copie(precaution));
+    }
+
+    @Override
+    public void annoter(LocataireId locataire, PrecautionId id, OriginePrecaution origine) {
+        charger(locataire, id).orElseThrow(PrecautionIntrouvable::new);
+        origines.put(id, origine);
     }
 
     @Override
@@ -81,16 +90,18 @@ public final class PrecautionMemoire implements PrecautionRepository, Parametres
                         .orElse(true))
                 .sorted(Comparator.comparing((Precaution precaution) -> precaution.declaration().debut()).reversed()
                         .thenComparing(precaution -> precaution.id().valeur()))
-                .map(PrecautionMemoire::vue).toList();
+                .map(this::vue).toList();
         return new Page<>(toutes.stream().skip(pagination.decalage()).limit(pagination.taille()).toList(), pagination.page(),
                 pagination.taille(), toutes.size());
     }
 
-    private static PrecautionVue vue(Precaution precaution) {
+    private PrecautionVue vue(Precaution precaution) {
         return new PrecautionVue(precaution.id().valeur(), precaution.declaration().patient().valeur(),
                 precaution.declaration().installation().valeur(), precaution.declaration().motivation().type().valeur(),
                 precaution.declaration().motivation().motif().valeur(), precaution.declaration().debut(),
-                precaution.levee().map(levee -> new PrecautionVue.LeveeVue(levee.fin(), levee.motif().valeur())));
+                precaution.levee().map(levee -> new PrecautionVue.LeveeVue(levee.fin(), levee.motif().valeur())),
+                Optional.ofNullable(origines.get(precaution.id()))
+                        .map(origine -> new PrecautionVue.Origine(origine.notes(), origine.prelevementLe(), origine.resultat())));
     }
 
     private static Precaution copie(Precaution precaution) {

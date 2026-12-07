@@ -30,7 +30,7 @@ describe("PrecautionGatewayHttp", () => {
 
     // Assert
     expect(page).toEqual({ elements: [{ id: "p", installationId: "i", typeId: "t", motifId: "m", debut: "2026-11-02T09:00:00",
-      levee: null }], page: 2, totalPages: 2 });
+      levee: null, origine: null }], page: 2, totalPages: 2 });
   });
 
   it("déclare une précaution avec des moments complétés à la seconde", async () => {

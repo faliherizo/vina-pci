@@ -9,10 +9,12 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LigneCasRepris;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.surveillance.application.port.RepriseDeCas;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasReprisVue;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -34,18 +36,20 @@ public class ReprendreFichierCasGestionnaire {
         cadre.exigerProvenance(commande.locataire(), commande.saisie());
         DescriptionReprise<ChampCasRepris> description = DescriptionRepriseMappeur.description(commande.saisie().description(),
                 DescriptionReprise.GABARIT_CAS);
-        List<IssueLigneReprise> issues = LectureCasRepris.lire(commande.contenu(), description, cadre.aujourdhui()).stream()
+        PorteeReprise portee = cadre.portee(commande.saisie());
+        List<IssueLigneReprise> issues = LectureCasRepris.lire(commande.contenu(), description, portee).stream()
                 .map(ligne -> switch (ligne) {
                     case LigneCasRepris.Lu lu -> reprendre(commande, lu);
                     case LigneCasRepris.HorsProfondeur hors -> IssueLigneReprise.de(hors.numero(), IssueLigneReprise.Sort.HORS_PROFONDEUR);
                     case LigneCasRepris.Refusee refusee -> IssueLigneReprise.rejetee(refusee.numero(), refusee.motif());
                 }).toList();
-        return cadre.conclure(commande.locataire(), NatureReprise.CAS, commande.auteur(), issues);
+        return cadre.conclure(commande.locataire(), new CadreRepriseGestionnaire.Nature(NatureReprise.CAS, portee), commande.auteur(),
+                issues);
     }
 
     private IssueLigneReprise reprendre(ReprendreFichierCasCommande commande, LigneCasRepris.Lu lu) {
         return cadre.reprendre(commande.locataire(), commande.saisie().typeIdentifiant(),
-                new CadreRepriseGestionnaire.LigneDuPatient(lu.numero(), lu.identifiant()),
+                new CadreRepriseGestionnaire.LigneDuPatient(lu.numero(), lu.identifiant(), Optional.empty()),
                 patient -> cas.reprendre(commande.locataire(), vue(commande, lu, patient)).estDoublon());
     }
 

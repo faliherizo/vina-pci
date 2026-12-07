@@ -595,6 +595,19 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 |---|---|---|---|
 | UI-91 (A) page « Reprise du système maison » (Interopérabilité, permission `integration.migrer`) : explication, par nature reprise (portages, précautions additionnelles de ST-48, cas de surveillance de ST-49, éclosions de ST-50) un bouton « Télécharger le gabarit des … » (CSV de données fictives, première rangée) et un bouton « Reprendre des … » (seconde rangée) ; un cas repris garde son état historique, ne déclenche ni alerte ni transmission et s'affiche « Repris de <système> » au registre des cas (ADR 0053) ; une éclosion reprise ne crée ni signal ni alerte, et sa fiche porte la rangée « Origine — Reprise de <système> » (ST-50, aucun cas rattaché, Q-108) ; rapport de la reprise (lues, reprises, hors profondeur, doublons, rejetées, taux de rejet) et tableau paginé des lignes rejetées (numéro de ligne et motif traduit, **jamais une valeur du fichier**) ; historique paginé des reprises, « Voir le rapport » par ligne ; (B) modale native `<dialog>`, titrée selon la nature : type d'identifiant du patient (absent pour les éclosions, qui ne désignent aucun patient), système source des codes, encodage, fichier, forme (au gabarit ou décrit) et, pour un fichier décrit, séparateur, colonne de chaque donnée de la nature (obligatoires signalées dans le libellé), format des dates, erreur reliée à la légende des colonnes ; installations et mesures d'une éclosion : codes séparés par `|` | `svg/UI-91_reprise_systeme_maison.svg` | C-28, Q-85, Q-104, Q-105, B.7.18, Q-108, Q-109 ; ADR 0050, ADR 0053 | `PageReprise`, `ModaleReprise`, `DescriptionFichierReprise`, `RapportReprise`, `TableauReprises`, `PageEclosion` |
 
+**ST-52 (7 décembre 2026)** : la modale « Reprendre des … » ajoute, après le système source, le champ date « Reprendre depuis » (prérempli deux ans avant le jour, erreur « date future » sous le champ) et, pour les portages seulement, « Agents à reprendre (facultatif) » (codes séparés par des virgules). Le rapport ajoute « Repris depuis » (« Non consignée (deux ans) » pour une reprise antérieure) et « Agents repris » (« Tous » sans filtre) ; « Hors profondeur » devient « Hors portée ».
+
+**ST-53 (7 décembre 2026)** : pour un fichier décrit de portages ou de précautions, la liste des colonnes se termine par trois données
+facultatives — « nom de l'usager (crée le dossier absent) », « prénom de l'usager », « date de naissance de l'usager » ; désignées,
+elles permettent de créer le dossier d'un usager introuvable (fiche [ST-53](../05_stories/ST-53/01_story_et_analyse.md)). Le gabarit
+publié est inchangé ; le rapport ne montre aucune valeur d'identification.
+
+**ST-54 (7 décembre 2026)** : trois autres colonnes facultatives pour portages et précautions — « notes complémentaires », « date du
+prélèvement d'origine », « résultat du prélèvement d'origine ». Sur la fiche du patient (sections Statut porteur et Précautions), un
+portage ou une précaution repris avec ces données porte, sous son agent ou son type, un volet natif replié « Origine (système
+maison) » (résumé de 44 px, opérable au clavier) qui montre les notes (sauts de ligne conservés) et « date — résultat » du
+prélèvement (fiche [ST-54](../05_stories/ST-54/01_story_et_analyse.md)).
+
 ## Écran UI-92 — porteurs attendus en clinique (ST-51, 7 décembre 2026)
 
 | Écran | Fichier | Exigence | Composants |

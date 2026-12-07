@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.alerte.domaine.port.ParametresAlerteRepository;
 import ca.vinaitsolution.pci.alerte.domaine.port.PortageRepository;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.AlerteId;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.MouvementRef;
+import ca.vinaitsolution.pci.alerte.domaine.valeur.OriginePortage;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PortageId;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -27,6 +28,7 @@ public final class AlerteMemoire implements PortageRepository, AlerteRepository,
 
     private final Map<PortageId, Portage> portages = new LinkedHashMap<>();
     private final Map<AlerteId, Alerte> alertes = new LinkedHashMap<>();
+    private final Map<PortageId, OriginePortage> origines = new HashMap<>();
     private final Map<LocataireId, ParametresAlerte.Designation> parametres = new HashMap<>();
 
     @Override
@@ -44,6 +46,17 @@ public final class AlerteMemoire implements PortageRepository, AlerteRepository,
     public void mettreAJour(Portage portage) {
         charger(portage.locataire(), portage.id()).orElseThrow(PortageIntrouvable::new);
         portages.put(portage.id(), copie(portage));
+    }
+
+    @Override
+    public void annoter(LocataireId locataire, PortageId portage, OriginePortage origine) {
+        charger(locataire, portage).orElseThrow(PortageIntrouvable::new);
+        origines.put(portage, origine);
+    }
+
+    /** Origine conservée d'un portage repris (ST-54). */
+    public Optional<OriginePortage> origine(PortageId portage) {
+        return Optional.ofNullable(origines.get(portage));
     }
 
     @Override

@@ -15,13 +15,70 @@
   "fichier": "portages-spi-fictifs.csv",
   "entete": "identifiant,agent,debut,fin,motif_fin",
   "portages": {
-    "actif": { "debut": "2025-12-01" },
-    "anciennementLeve": { "debut": "2022-02-01", "fin": "2023-01-15" }
+    "actif": {
+      "debut": "2025-12-01"
+    },
+    "anciennementLeve": {
+      "debut": "2022-02-01",
+      "fin": "2023-01-15"
+    }
   },
   "dossierInconnu": "FICTIF-INCONNU-0000",
   "attendus": {
-    "premiere": { "lues": "3", "reprises": "1", "horsProfondeur": "1", "rejetees": "1", "doublons": "0" },
-    "relance": { "reprises": "0", "doublons": "1" },
-    "motifPatientIntrouvable": "Aucun patient ne porte cet identifiant."
+    "premiere": {
+      "lues": "3",
+      "reprises": "1",
+      "horsProfondeur": "1",
+      "rejetees": "1",
+      "doublons": "0"
+    },
+    "relance": {
+      "reprises": "0",
+      "doublons": "1"
+    },
+    "motifPatientIntrouvable": "Aucun patient ne porte cet identifiant.",
+    "depuis2011": {
+      "reprises": "2",
+      "horsProfondeur": "0",
+      "rejetees": "1",
+      "depuisAffiche": "2011"
+    },
+    "agentNonRetenu": {
+      "reprises": "0",
+      "horsProfondeur": "3",
+      "rejetees": "0",
+      "agentsAffiches": "AUTRE-SPI-E2E"
+    }
+  },
+  "portee": {
+    "depuis": "2011-01-01",
+    "agentNonRetenu": "AUTRE-SPI-E2E"
+  },
+  "creation": {
+    "typeIdentifiant": "NAM",
+    "gabaritNam": "REPR########",
+    "nom": "Reprise",
+    "prenom": "Lise",
+    "naissance": "1950-05-02",
+    "entete": "identifiant,agent,debut,fin,motif_fin,nom,prenom,naissance,notes,preleve,resultat",
+    "colonnes": {
+      "nom de l'usager (crée le dossier absent)": "nom",
+      "prénom de l'usager": "prenom",
+      "date de naissance de l'usager": "naissance",
+      "notes complémentaires": "notes",
+      "date du prélèvement d'origine": "preleve",
+      "résultat du prélèvement d'origine": "resultat"
+    },
+    "noteRepetee": "Suivi fictif du porteur, dépistage hebdomadaire. ",
+    "repetitions": 75,
+    "prelevement": "2025-03-10",
+    "resultat": "POSITIF",
+    "attendus": {
+      "reprises": "1",
+      "rejetees": "0",
+      "prelevementAffiche": "2025-03-10 — POSITIF",
+      "tableau": "Statut porteur",
+      "origine": "Origine (système maison)"
+    }
   }
 }

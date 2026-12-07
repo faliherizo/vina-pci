@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.alerte.domaine.port.AlerteRepository;
 import ca.vinaitsolution.pci.alerte.domaine.port.ParametresAlerteRepository;
 import ca.vinaitsolution.pci.alerte.domaine.port.PortageRepository;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.alerte.domaine.valeur.OriginePortage;
 import ca.vinaitsolution.pci.alerte.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.alerte.doublure.AlerteFabrique;
 import ca.vinaitsolution.pci.alerte.doublure.AlerteRepositoryContrat;
@@ -58,6 +59,13 @@ class AlerteAdaptateursTest extends IntegrationPostgres implements AlerteReposit
     @Override
     public ParametresAlerteRepository parametres() {
         return parametres;
+    }
+
+    @Override
+    public Optional<OriginePortage> origineRelue(Portage portage) {
+        return lecture.portages(portage.locataire(), List.of(portage.declaration().patient()), PREMIERE).elements().stream()
+                .filter(vue -> vue.id().equals(portage.id().valeur())).findFirst().flatMap(PortageVue::origine)
+                .map(origine -> new OriginePortage(origine.notes(), origine.prelevementLe(), origine.resultat()));
     }
 
     @Test
