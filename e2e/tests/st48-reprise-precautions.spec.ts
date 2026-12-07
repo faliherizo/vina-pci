@@ -98,7 +98,7 @@ test.describe("ST-48 — reprise des précautions additionnelles du système mai
       const rapport = rapportDeReprise(page);
       await expect(volume(rapport, "Lignes lues")).toHaveText(ST48.attendus.premiere.lues);
       await expect(volume(rapport, "Reprises")).toHaveText(ST48.attendus.premiere.reprises);
-      await expect(volume(rapport, "Hors profondeur")).toHaveText(ST48.attendus.premiere.horsProfondeur);
+      await expect(volume(rapport, "Hors portée")).toHaveText(ST48.attendus.premiere.horsProfondeur);
       await expect(volume(rapport, "Rejetées")).toHaveText(ST48.attendus.premiere.rejetees);
       const rejets = rapport.getByRole("table", { name: "Lignes rejetées" });
       await expect(rejets.getByRole("cell", { name: ST48.attendus.motifInstallationInconnue })).toBeVisible();

@@ -91,7 +91,7 @@ class ReprendrePortagesTest {
     }
 
     private RepriseVue reprendre(String fichier) {
-        return reprise.traiter(new ReprendrePortagesCommande(locataire, fichier, new SaisieRepriseVue("DOSSIER", " SPI ", Optional.empty()),
+        return reprise.traiter(new ReprendrePortagesCommande(locataire, fichier, new SaisieRepriseVue("DOSSIER", " SPI ", Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT),
                 PILOTE));
     }
 
@@ -140,7 +140,7 @@ class ReprendrePortagesTest {
     void doitRefuserUnTypeDIdentifiantInactifEtUnSystemeSourceInvalide() {
         // Arrange
         ReprendrePortagesCommande commande = new ReprendrePortagesCommande(locataire, ENTETE + "D-1,SARM,2025-03-14,,",
-                new SaisieRepriseVue("ANCIEN", "S".repeat(31), Optional.empty()), PILOTE);
+                new SaisieRepriseVue("ANCIEN", "S".repeat(31), Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         List<ErreurChamp> refus = erreurs(() -> reprise.traiter(commande));
@@ -157,7 +157,7 @@ class ReprendrePortagesTest {
     void doitExigerLeTypeDIdentifiantEtLeSystemeSource(String absent) {
         // Arrange
         ReprendrePortagesCommande commande = new ReprendrePortagesCommande(locataire, ENTETE + "D-1,SARM,2025-03-14,,",
-                new SaisieRepriseVue(absent, absent, Optional.empty()), PILOTE);
+                new SaisieRepriseVue(absent, absent, Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         List<ErreurChamp> refus = erreurs(() -> reprise.traiter(commande));
@@ -170,7 +170,7 @@ class ReprendrePortagesTest {
     void doitLireUnFichierSelonLaDescriptionDuPilote() {
         // Arrange
         SaisieRepriseVue saisie = new SaisieRepriseVue("DOSSIER", "SPI", Optional.of(new SaisieRepriseVue.Description(";",
-                Map.of("IDENTIFIANT", "dossier", "AGENT", "germe", "DEBUT", "depuis"), "dd/MM/yyyy")));
+                Map.of("IDENTIFIANT", "dossier", "AGENT", "germe", "DEBUT", "depuis"), "dd/MM/yyyy")), SaisieRepriseVue.Portee.PAR_DEFAUT);
 
         // Act
         RepriseVue vue = reprise.traiter(new ReprendrePortagesCommande(locataire, "germe;dossier;depuis\nSARM;D-1;14/03/2025", saisie, PILOTE));
@@ -199,7 +199,7 @@ class ReprendrePortagesTest {
     void doitMasquerLeContenuDeLaCommande() {
         // Arrange
         ReprendrePortagesCommande commande = new ReprendrePortagesCommande(locataire, "NAM-SECRET", new SaisieRepriseVue("DOSSIER", "SPI",
-                Optional.empty()), PILOTE);
+                Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
 
         // Act
         String texte = commande.toString();

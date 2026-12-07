@@ -123,20 +123,24 @@ export interface DescriptionReprise {
 
 /**
  * Reprise demandée par le pilote : contenu lu dans le navigateur, type d'identifiant (vide pour les éclosions, qui ne désignent aucun patient),
- * système source et, hors gabarit, description.
+ * système source, hors gabarit, description, et portée (ST-52) : date « depuis » (nulle : deux ans) et codes d'agent retenus (aucun : tous).
  */
 export interface DemandeReprise {
   readonly contenu: string;
   readonly typeIdentifiant: string;
   readonly systemeSource: string;
   readonly description: DescriptionReprise | null;
+  readonly depuis: string | null;
+  readonly agents: readonly string[];
 }
 
-/** Rapport d'une reprise (ST-47, CA-5) : volumes seulement, aucune valeur du fichier. */
+/** Rapport d'une reprise (ST-47, CA-5) : portée appliquée (ST-52 ; date nulle avant ST-52) et volumes, aucune valeur du fichier. */
 export interface Reprise {
   readonly id: string;
   readonly nature: string;
   readonly chargeLe: string;
+  readonly depuis: string | null;
+  readonly agents: readonly string[];
   readonly lues: number;
   readonly reprises: number;
   readonly horsProfondeur: number;

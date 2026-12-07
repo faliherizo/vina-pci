@@ -8,6 +8,8 @@ import jakarta.persistence.Table;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 /** Rapport d'une reprise du système maison (ST-47) : clé (tenant, identifiant), ajout seul. */
@@ -15,6 +17,9 @@ import java.util.UUID;
 @Table(schema = "integration", name = "reprise")
 @IdClass(RepriseJpa.Cle.class)
 public class RepriseJpa {
+
+    /** Séparateur des codes d'agent consignés ; un code ne contient aucun caractère de contrôle (ST-52). */
+    static final String SEPARATEUR_AGENTS = "\n";
 
     @Id
     @Column(name = "locataire_id")
@@ -40,6 +45,10 @@ public class RepriseJpa {
 
     @Column(nullable = false, updatable = false)
     private int doublons;
+    @Column(updatable = false)
+    private LocalDate depuis;
+    @Column(updatable = false, length = 5100)
+    private String agents;
 
     @Column(nullable = false, updatable = false)
     private int rejetees;
@@ -57,6 +66,14 @@ public class RepriseJpa {
         this.horsProfondeur = volumes.horsProfondeur();
         this.doublons = volumes.doublons();
         this.rejetees = volumes.rejetees();
+        this.depuis = chargement.portee().depuis();
+        this.agents = String.join(SEPARATEUR_AGENTS, chargement.portee().agents());
+    }
+
+    /** Portée consignée ; une reprise antérieure à ST-52 n'a ni date ni agents. */
+    public Portee portee() {
+        List<String> codes = agents == null || agents.isEmpty() ? List.of() : List.of(agents.split(SEPARATEUR_AGENTS));
+        return new Portee(depuis, codes);
     }
 
     public UUID id() {
@@ -79,8 +96,12 @@ public class RepriseJpa {
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
 
-    /** Moment du chargement et sujet du pilote. */
-    public record Chargement(Instant le, String par) {
+    /** Moment du chargement, sujet du pilote et portée qu'il a choisie (ST-52). */
+    public record Chargement(Instant le, String par, Portee portee) {
+    }
+
+    /** Portée du rapport : date « depuis » (nulle avant ST-52) et codes d'agent retenus. */
+    public record Portee(LocalDate depuis, List<String> agents) {
     }
 
     /** Volumes du rapport. */

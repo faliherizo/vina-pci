@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.integration.domaine.valeur.DescriptionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.IssueLigneReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.LignePrecautionReprise;
 import ca.vinaitsolution.pci.integration.domaine.valeur.NatureReprise;
+import ca.vinaitsolution.pci.integration.domaine.valeur.PorteeReprise;
 import ca.vinaitsolution.pci.precaution.application.port.RepriseDePrecautions;
 import ca.vinaitsolution.pci.precaution.application.vue.PrecautionReprisVue;
 
@@ -34,14 +35,16 @@ public class ReprendrePrecautionsGestionnaire {
         cadre.exigerProvenance(commande.locataire(), commande.saisie());
         DescriptionReprise<ChampPrecautionReprise> description = DescriptionRepriseMappeur.description(commande.saisie().description(),
                 DescriptionReprise.GABARIT_PRECAUTIONS);
-        List<IssueLigneReprise> issues = LecturePrecautionsReprises.lire(commande.contenu(), description, cadre.aujourdhui()).stream()
+        PorteeReprise portee = cadre.portee(commande.saisie());
+        List<IssueLigneReprise> issues = LecturePrecautionsReprises.lire(commande.contenu(), description, portee).stream()
                 .map(ligne -> switch (ligne) {
                     case LignePrecautionReprise.Lue lue -> reprendre(commande, lue);
                     case LignePrecautionReprise.HorsProfondeur hors ->
                             IssueLigneReprise.de(hors.numero(), IssueLigneReprise.Sort.HORS_PROFONDEUR);
                     case LignePrecautionReprise.Refusee refusee -> IssueLigneReprise.rejetee(refusee.numero(), refusee.motif());
                 }).toList();
-        return cadre.conclure(commande.locataire(), NatureReprise.PRECAUTION, commande.auteur(), issues);
+        return cadre.conclure(commande.locataire(), new CadreRepriseGestionnaire.Nature(NatureReprise.PRECAUTION, portee), commande.auteur(),
+                issues);
     }
 
     private IssueLigneReprise reprendre(ReprendrePrecautionsCommande commande, LignePrecautionReprise.Lue lue) {

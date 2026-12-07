@@ -800,6 +800,9 @@ exiger([st47.portages.actif.debut, st47.portages.anciennementLeve.debut, st47.po
 exiger(st47.portages.anciennementLeve.fin < "2024-12-01", "ST-47 : la levée ancienne dépasse la profondeur de deux ans");
 exiger(st47.dossierInconnu.startsWith("FICTIF-"), "ST-47 : identifiant inconnu manifestement fictif");
 exiger(st47.entete === "identifiant,agent,debut,fin,motif_fin", "ST-47 : en-tête du gabarit publié");
+exiger(DATE_ISO.test(st47.portee.depuis) && st47.portee.depuis < st47.portages.anciennementLeve.fin,
+  "ST-52 : la date « depuis » précède la levée ancienne, qui devient reprise");
+exiger(st47.portee.agentNonRetenu !== st47.agent.codeSource, "ST-52 : l'agent retenu diffère de celui du fichier");
 
 /** ST-47 (B.7.18) — reprise des portages du système maison au gabarit : rapport sans valeur d'identifiant, relance sans doublon. */
 export const ST47 = { ...st47, tenant: texte(st47.tenant, "tenant"), systemeSource: texte(st47.systemeSource, "systemeSource") };

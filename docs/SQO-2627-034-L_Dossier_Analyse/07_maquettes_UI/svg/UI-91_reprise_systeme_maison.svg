@@ -17,7 +17,7 @@
 <text x="28" y="328" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Reprise du système maison</text>
 <text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Interopérabilité › Reprise du système maison</text>
 <text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Reprise du système maison</text>
-<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">(A) Portages, précautions (ST-48), cas (ST-49) et éclosions (ST-50, sans patient, sans signal ni alerte), de moins de deux ans ; patient retrouvé par l'identifiant choisi ;</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">(A) Portages, précautions (ST-48), cas (ST-49) et éclosions (ST-50, sans patient, sans signal ni alerte), depuis la date choisie (ST-52 : deux ans proposés, agents filtrables) ; patient retrouvé par l'identifiant choisi ;</text>
 <text x="288" y="174" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">codes traduits par les correspondances ; relance sans doublon ; contenu du fichier jamais conservé : le rapport ne donne que le numéro de ligne et le motif.</text>
 <rect x="288" y="190" width="300" height="44" rx="6" fill="#ffffff" stroke="#1d5fa8"/>
 <text x="304" y="217" fill="#1d5fa8" font-size="14" font-family="Arial" font-weight="700">Télécharger le gabarit des portages</text>
@@ -40,7 +40,7 @@
 <text x="312" y="392" fill="#1b2a3a" font-size="16" font-family="Arial" font-weight="400">1 240</text>
 <text x="492" y="370" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Reprises</text>
 <text x="492" y="392" fill="#1b2a3a" font-size="16" font-family="Arial" font-weight="400">1 180</text>
-<text x="672" y="370" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Hors profondeur</text>
+<text x="672" y="370" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Hors portée</text>
 <text x="672" y="392" fill="#1b2a3a" font-size="16" font-family="Arial" font-weight="400">35</text>
 <text x="852" y="370" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Doublons</text>
 <text x="852" y="392" fill="#1b2a3a" font-size="16" font-family="Arial" font-weight="400">0</text>
