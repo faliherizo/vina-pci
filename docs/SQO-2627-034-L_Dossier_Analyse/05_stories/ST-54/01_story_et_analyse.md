@@ -52,3 +52,70 @@ nouvel épisode de soins sans rouvrir l'ancien système.
 
 ## Hors de cette story
 - Saisie ou modification de notes dans la plateforme (les formulaires configurables de MT-04 couvrent la documentation courante).
+
+## Séquences
+**Nominal — portage repris avec son origine.**
+1. Le pilote désigne les colonnes des notes, de la date et du résultat du prélèvement d'origine.
+2. `LectureOrigine` lit `OrigineReprise` (notes ; prélèvement = date et résultat ensemble) ou refuse la ligne ; avec l'identité, elle
+   forme les `ComplementsRepris` de la ligne lue.
+3. Le gestionnaire transmet `PortageReprisVue.Origine` (types neutres) ; `ReprendrePortageGestionnaire` ajoute le portage, puis,
+   **seulement s'il est repris** (pas un doublon) et si l'origine porte une donnée, appelle `PortageRepository#annoter`.
+4. La fiche du patient lit `PortageVue.origine` et l'affiche repliée sous l'agent (`<details>` « Origine (système maison) »).
+   Précautions : même parcours, `PrecautionRepository#annoter` écrit dans `precaution.origine_reprise`.
+
+**Erreurs.**
+| Cas | Où | Réponse |
+|---|---|---|
+| Notes de plus de 4 000 caractères, résultat de plus de 100 | `LectureReprise` | 201, ligne rejetée `integration.reprise.valeur-trop-longue` |
+| Caractère de contrôle autre que saut de ligne ou tabulation | `LectureOrigine` | 201, ligne rejetée `integration.reprise.notes-invalides` |
+| Date sans résultat ou l'inverse | `LectureOrigine` | 201, ligne rejetée `integration.reprise.prelevement-incomplet` |
+| Annotation d'un portage ou d'une précaution absents | adaptateurs | `PortageIntrouvable`, `PrecautionIntrouvable` |
+
+## MCD local
+- `alerte.portage` : colonnes `origine_notes VARCHAR(4000)`, `origine_prelevement_le DATE`, `origine_resultat VARCHAR(100)`, nulles
+  pour un portage saisi (`pci:alerte:003-origine-reprise`, rollback fourni).
+- `precaution.origine_reprise` : `(locataire_id, id)` clé primaire et clé étrangère vers `precaution.precaution`, mêmes trois
+  colonnes, RLS activée et **forcée**, `GRANT SELECT, INSERT` au rôle applicatif (`pci:precaution:003-origine-reprise`, rollback
+  fourni). Table distincte : la mise à jour d'une précaution réécrit sa ligne (`merge`).
+
+## Contrat d'API
+| Opération | Permission | Changement |
+|---|---|---|
+| `POST /api/v1/integration/reprises/{portages,precautions}` | `integration.migrer` | colonnes `NOTES`, `PRELEVEMENT`, `RESULTAT` désignables (facultatives) |
+| `GET /api/v1/patients/{patient}/portages` | `alerte.lire` | `PortageReponse.origine` (`OriginePortageReponse`, nulle sinon) |
+| `GET /api/v1/patients/{id}/precautions` | `precaution.lire` | `PrecautionReponse.origine` (`OriginePrecautionReponse`, nulle sinon) |
+
+## Grille OWASP
+| Risque | Statut | Contrôle | Test |
+|---|---|---|---|
+| API1 Autorisation au niveau objet | Applicable | Annotation et lecture dans le tenant (RLS forcée sur `precaution.origine_reprise`, `PorteeLocataire`) ; objet absent → introuvable | `AlerteRepositoryContrat#doitRefuserLAnnotationDUnPortageAbsent`, `PrecautionRepositoryContrat#doitRefuserLAnnotationDUnePrecautionAbsente` (doublure et PostgreSQL) |
+| **API3 Propriétés** | **Applicable** | Les notes sont un texte libre de santé renvoyé par l'API : lu sous `alerte.lire` / `precaution.lire`, dans la portée de l'utilisateur ; jamais au rapport de reprise, au journal ni dans un `toString()` (réponses et vues masquées) | `OriginePortageTest#doitMasquerLOrigine`, `OriginePrecautionTest#doitMasquerLOrigine`, `ReprisePortagesDomaineTest#doitTaireLOrigine` |
+| API4 Ressources | Applicable | Notes bornées à 4 000 caractères, résultat à 100 | `ReprisePortagesDomaineTest#doitBornerLesNotesA4000Caracteres` |
+| API5 Autorisation par fonction | Inchangé | Aucune route nouvelle | — |
+| Injection (A03), XSS | Applicable | Notes rendues comme texte par React (aucun HTML interprété) ; caractères de contrôle refusés | `OrigineReprise.test.tsx`, `ReprisePortagesDomaineTest#doitRefuserUneOrigineInvalide` |
+| API7, API10 | Non applicable | Aucun appel sortant | — |
+
+## Plan de tests
+- **Domaine (100 %)** : `ReprisePortagesDomaineTest` (origine désignée, invalide, bornée, masquée), `ReprisePrecautionsDomaineTest#doitLireLOrigineDesignee`,
+  `OriginePortageTest`, `OriginePrecautionTest` (vide, masquage à toutes les couches).
+- **Application** : `ReprendrePortageTest` (origine conservée, doublon ignoré), `ReprendrePrecautionTest` (origine conservée, vide non écrite).
+- **Contrat** : `AlerteRepositoryContrat#doitConserverLOrigineApresLaLevee`, `PrecautionRepositoryContrat#doitConserverLOrigineApresLaLevee`
+  (doublure et PostgreSQL), annotations d'objets absents.
+- **Intégration** : `RepriseControllerTest#doitMontrerLOrigineDUnPortageRepris`, `ReprisePrecautionsControllerTest#doitMontrerLOrigineDUnePrecautionReprise`.
+- **Client** : `OrigineReprise.test.tsx` (axe-core replié et déplié, clavier), `mappeurOrigineReprise.test.ts`, `PagePortagesPatient.test.tsx`,
+  `PagePrecautionsPatient.test.tsx`, `descriptionReprise.test.ts`.
+- **E2E** : `st47-reprise.spec.ts` « ST-53, ST-54 » (note de 3 600 caractères dépliée sans débordement de sa cellule, axe-core replié et
+  déplié), quatre largeurs.
+
+## Statut
+Livrée le 7 décembre 2026 (branche `story/st-54-notes-prelevement-reprise`, commits dab24e4, 22fd19a, 969957d et corrections de la revue) :
+- **Suite serveur complète** (`./mvnw verify`, branche ST-54 qui contient ST-52 et ST-53, 7 décembre 2026) : 4 783 tests verts,
+  ArchUnit, Checkstyle et `ContratApiDocumentationTest` verts ; portes JaCoCo vertes après l'ajout des tests des types « origine »
+  (commit 22fd19a, revérifiées par `jacoco:check`).
+- **Client** (`npm run verifier`) : 1 250 tests verts, 100 % des lignes ; porte de branches par fichier verte (commit 969957d).
+- **E2E ciblés aux quatre largeurs** : `st47` à `st50` et `ecrans.spec.ts`, 588 tests verts. Seul `st47` « agent non retenu »
+  échouait, sur une attente fausse (2 lignes hors portée au lieu de 3 : la ligne au dossier inconnu porte aussi l'agent écarté) ;
+  l'attente est corrigée.
+- **Revue `gardien-architecture` du 7 décembre 2026** : non conforme (fiches incomplètes, ADR 0050, contrat de port, MCD,
+  glossaire, E2E, SLO), corrigée le jour même.
+- **Non exécutés** (cadence des tests lourds) : suite E2E complète, PIT, Stryker, tir JMeter des reprises.

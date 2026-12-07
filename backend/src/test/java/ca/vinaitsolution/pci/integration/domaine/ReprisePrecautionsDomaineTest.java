@@ -216,4 +216,27 @@ class ReprisePrecautionsDomaineTest {
                                 new ComplementsRepris(Optional.of(new IdentiteReprise("Tremblay", "Lise", LocalDate.parse("1950-05-02"))), OrigineReprise.AUCUNE)),
                 new LignePrecautionReprise.Refusee(3, "integration.reprise.identite-incomplete"));
     }
+
+    /** ST-54, CA-1 : notes (sur plusieurs lignes) et prélèvement d'origine désignés sont lus ; un prélèvement incomplet est refusé. */
+    @Test
+    void doitLireLOrigineDesignee() {
+        // Arrange
+        Map<ChampPrecautionReprise, String> colonnes = new HashMap<>(GABARIT.colonnes());
+        colonnes.putAll(Map.of(ChampPrecautionReprise.NOTES, "notes", ChampPrecautionReprise.PRELEVEMENT, "preleve",
+                ChampPrecautionReprise.RESULTAT, "resultat"));
+        DescriptionReprise<ChampPrecautionReprise> decrite = GABARIT.decrite(',', colonnes, "yyyy-MM-dd HH:mm");
+        String fichier = ENTETE + ",notes,preleve,resultat\nD-1,HULL,CONTACT,SARM,2025-03-14 08:30,,,\"Isolement maintenu.\nSuivi\","
+                + "2025-03-10 00:00,SARM détecté\nD-2,HULL,CONTACT,SARM,2025-03-14 08:30,,,,2025-03-10 00:00,\n";
+
+        // Act
+        List<LignePrecautionReprise> lignes = LecturePrecautionsReprises.lire(fichier, decrite, PORTEE);
+
+        // Assert
+        assertThat(lignes).containsExactly(
+                new LignePrecautionReprise.Lue(2, "D-1", new LignePrecautionReprise.Codes("HULL", "CONTACT", "SARM"),
+                        LocalDateTime.parse("2025-03-14T08:30"), Optional.empty(), new ComplementsRepris(Optional.empty(),
+                        new OrigineReprise(Optional.of("Isolement maintenu.\nSuivi"), Optional.of(new OrigineReprise.Prelevement(
+                                LocalDate.parse("2025-03-10"), "SARM détecté"))))),
+                new LignePrecautionReprise.Refusee(3, "integration.reprise.prelevement-incomplet"));
+    }
 }

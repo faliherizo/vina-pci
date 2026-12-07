@@ -33,6 +33,9 @@ public interface AlerteRepositoryContrat {
 
     ParametresAlerteRepository parametres();
 
+    /** Origine relue d'un portage par le moyen de lecture de l'implémentation (vue pour l'adaptateur, mémoire pour la doublure). */
+    Optional<OriginePortage> origineRelue(Portage portage);
+
     @Test
     default void doitRelireUnPortageLeveDansSonTenantSeulement() {
         // Arrange
@@ -77,6 +80,24 @@ public interface AlerteRepositoryContrat {
 
         // Act & Assert
         assertThatExceptionOfType(PortageIntrouvable.class).isThrownBy(() -> portages().mettreAJour(absent));
+    }
+
+    /** ST-54, CA-3 : l'origine annotée survit à la levée du portage (colonnes de alerte.portage, entité gérée champ par champ). */
+    @Test
+    default void doitConserverLOrigineApresLaLevee() {
+        // Arrange
+        Portage portage = AlerteFabrique.portage(new LocataireId(UUID.randomUUID()), new PatientRef(UUID.randomUUID()));
+        portages().ajouter(portage);
+        OriginePortage origine = new OriginePortage(Optional.of("Notes"), Optional.of(LocalDate.parse("2025-03-10")),
+                Optional.of("POSITIF"));
+        portages().annoter(portage.locataire(), portage.id(), origine);
+        portage.lever(AlerteFabrique.levee(LocalDate.parse("2026-10-20")));
+
+        // Act
+        portages().mettreAJour(portage);
+
+        // Assert
+        assertThat(origineRelue(portage)).contains(origine);
     }
 
     /** ST-54 : annoter un portage absent du tenant est refusé (introuvable). */
