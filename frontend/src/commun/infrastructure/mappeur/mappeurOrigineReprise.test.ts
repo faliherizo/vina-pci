@@ -10,6 +10,17 @@ describe("versOrigineReprise", () => {
     expect(origine).toEqual({ notes: "Notes", prelevementLe: null, resultat: null });
   });
 
+  it("rend le prélèvement reçu, sans notes (ST-54)", () => {
+    // Arrange
+    const dto = { prelevementLe: "2025-03-10", resultat: "POSITIF" };
+
+    // Act
+    const origine = versOrigineReprise(dto);
+
+    // Assert
+    expect(origine).toEqual({ notes: null, prelevementLe: "2025-03-10", resultat: "POSITIF" });
+  });
+
   it("ne rend aucune origine pour un objet absent ou nul", () => {
     // Act
     const origines = [versOrigineReprise(undefined), versOrigineReprise(null)];
