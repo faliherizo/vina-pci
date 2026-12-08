@@ -33,7 +33,9 @@ test.describe("ST-07 a — transmissions vers SI-SPIN", () => {
       expect(decision.status()).toBe(204);
       expect(await transmissionsDuCas(request, ST07A.tenant, cas)).toEqual([expect.objectContaining({ statut: "EN_ATTENTE", destination: "SI_SPIN" })]);
       await page.reload();
-      const premiere = page.getByRole("table", { name: ST07A.attendus.tableau }).getByRole("row").nth(1);
+      // La file mêle décisions de cas et statuts de porteur (ST-28) préparés en parallèle : la plus récente décision de cas est la nôtre.
+      const premiere = page.getByRole("table", { name: ST07A.attendus.tableau }).getByRole("row").filter({ hasText: ST07A.attendus.nature })
+        .first();
       await expect(premiere.getByRole("cell", { name: ST07A.attendus.statut })).toBeVisible();
       await expect(premiere.getByRole("cell", { name: ST07A.attendus.destination })).toBeVisible();
       await expect(premiere.getByRole("cell", { name: ST07A.attendus.nature })).toBeVisible();

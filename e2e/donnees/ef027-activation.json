@@ -1,0 +1,21 @@
+{
+  "_description": "EF-027 — principe de nécessité, cas nominal : un type d'identifiant de sensibilité élevée inactif s'active avec une justification enregistrée et s'affiche « Actif » dans la console ; une justification trop courte est refusée sur son champ. Un type fixe par projet Playwright (le référentiel des types est borné à 200 lignes, triées par code), désactivé avant et après chaque test : le NAS de démonstration n'est jamais touché.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "type": {
+    "prefixeCode": "E2E-SENS-",
+    "libelle": "Pièce sensible (E2E)",
+    "portee": "LOCATAIRE",
+    "algorithmeValidation": "AUCUNE",
+    "sensibilite": "ELEVEE",
+    "caracteresVisibles": 2,
+    "estUnique": true,
+    "exigeMotifDemasquage": true
+  },
+  "justification": "Finalité : rapprocher les dossiers d'un usager sans NAM, approuvée par la responsable de la protection des renseignements.",
+  "justificationTropCourte": "Parce que",
+  "attendus": {
+    "actif": "Actif",
+    "champ": "justification",
+    "code": "referentiel.type-identifiant.justification-invalide"
+  }
+}

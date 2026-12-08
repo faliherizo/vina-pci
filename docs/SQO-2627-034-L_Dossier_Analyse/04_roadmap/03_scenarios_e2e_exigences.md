@@ -7,9 +7,9 @@
 > inexistant 404, conflit 409/422), avec la spécification Playwright (`e2e/tests/`) et son jeu de données JSON (`e2e/donnees/`, validé
 > au chargement par `e2e/src/donnees.ts`) : aucun littéral métier dans les tests. Les écrans traversés sont contrôlés aux quatre
 > largeurs (390, 768, 1280, 1680 px) par `verifierConformite` (axe-core, débordement, cibles ≥ 44 px), y compris dans leur état
-> d'erreur. Mise à jour : **26 novembre 2026**.
+> d'erreur. Mise à jour : **8 décembre 2026** (ST-62 : [scénarios ajoutés](../../../e2e/scenarios/exigences-st62.md)).
 
-**Statuts** — ✅ automatisé · 🆕 automatisé le 26 novembre 2026 (refus et cas limites, [scénarios](../../../e2e/scenarios/refus-par-exigence.md)) ·
+**Statuts** — ✅ automatisé · 🆕 automatisé le 26 novembre 2026 (refus et cas limites, [scénarios](../../../e2e/scenarios/refus-par-exigence.md)) · 🆕² automatisé le 8 décembre 2026 (ST-62, [scénarios](../../../e2e/scenarios/exigences-st62.md)) ·
 ◐ partiel (écart nommé) · ⛔ bloqué par une question au client (nommée) · ➖ prouvé hors E2E (BDD, intégration, architecture).
 
 **Nature du cas** — **N** nominal · **L** limite · **R** refus.
@@ -25,6 +25,7 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | Avant le 26 novembre | 27 | 27 exigences (◐ nommés ci-dessous) | refus ponctuels (EF-001, EF-004, EF-009, EF-014, EF-016, EF-017, EF-025, EF-027) |
 | Au 26 novembre | 27 | inchangés | **+ 81 cas** dans 5 nouvelles spécifications (77 refus d'API, 4 états d'erreur à l'écran) : chaque exigence dont l'API existe a désormais au moins un refus automatisé |
 | Exécution du 26 novembre | | | 81 tests verts à 1 280 px contre la pile conteneurisée ; 4 tests d'écran verts à 390 px |
+| Au 8 décembre (ST-62) | 27 + 8 EFT | **+ 15 tests** dans 6 nouvelles spécifications pour les fonctions livrées depuis sans E2E (ST-24, ST-28, ST-30, ST-46, activation justifiée, simulation et date d'effet future) ; statuts ⛔ et ◐ levés par ST-28, ST-44, ST-46, ST-47 à ST-54, ST-51 | 96 tests verts aux 4 largeurs, avec A.5.1, ST-07 a et EF-027 existantes ; ST-44 non exécutée (profil `simulateurs` absent) |
 
 ## 1. Surveillance
 
@@ -43,12 +44,14 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | **EF-003** Procédures de soins (PAV, cathéter d'hémodialyse, sonde urinaire, ISO) | N | Pour **chacune des quatre procédures** · déclarée dans la fiche · exposition active listée, retirable. | `ef003-procedures` · `ef003-procedures.json` | ✅ |
 | EF-003 | N | Ventilation déclarée puis retirée · dénominateurs de la période non nuls ; intervention avec chirurgien et type de chirurgie. | `st03bis-expositions`, `st21-interventions` | ✅ |
 | EF-003 | R | Exposition sans type, installation ni début → 400 (trois champs) ; déclarée par l'approbateur → 403 ; expositions lues depuis l'organisation voisine → 404 ; retrait d'une exposition inexistante → 404. | `ef004-parcours-refus` · `ef004-parcours-refus.json` | 🆕 |
-| EF-003 | — | Interventions et hémodialyses reçues des systèmes GIC / Renal insight. | — | ⛔ Q-60 (interfaces souhaitables : valorisation et phase) |
+| EF-003 | N, R | Acte `BAR^P12` du bloc (GIC) et de l'hémodialyse (Renal insight) · exposition de provenance « Interface » dans la fiche ; même acte reçu de nouveau · sans effet, une seule exposition ; code sans correspondance · aucune exposition. | `ef003-actes` · `ef003-actes.json` | 🆕² (ST-46) |
 | **EF-016** Pratiques uniformisées | N, R | Catalogue créé, valeur en vigueur, correspondance de code source ; seconde correspondance refusée (409/422) puis remplacée ; catalogue d'un autre tenant → 404. | `mt04-catalogues` · `mt04-catalogues.json` | ✅ |
 | EF-016 | R | Catalogue sans code ni libellé français → 400 (deux champs) ; créé par l'approbateur → 403. | `ef012-referentiels-refus` · `ef012-referentiels-refus.json` | 🆕 |
 | **EF-019** Règles configurables et évolutives | N | Définition rédigée, publiée par un approbateur, effective sans redéploiement ; indicateur révisé (version 2) ; formulaire publié par un autre que son auteur ; nouveau programme surveillé sans redéploiement. | `st03-surveillance`, `st08-indicateurs`, `mt06b-formulaires`, `a51-surveillance-programmes` | ✅ |
 | EF-019 | R | Définition sans programme → 400 `programmeId` ; rédigée par l'approbateur → 403 ; publication d'une définition inexistante → 404. | `ef001-surveillance-refus` | 🆕 |
-| EF-019 | L | Version publiée avec une date d'effet future, appliquée à partir de cette date. | BDD `01-surveillance` « Révision d'une définition » | ➖ |
+| EF-019 | L | Version publiée avec une date d'effet future · résultat reçu avant cette date · aucun cas ; l'écran affiche la date d'effet. | `ef019-regles` · `ef019-regles.json` | 🆕² |
+| EF-019 | L | La même version appliquée **à partir** de sa date d'effet. | BDD `01-surveillance` « Révision d'une définition » | ➖ |
+| EF-019 | N | Brouillon simulé dans sa modale sur 7 jours de résultats d'un organisme dédié · « N résultats évalués, M cas candidats. » (M ≥ 1) · aucun cas créé pour la définition (EFT-004). | `ef019-regles` | 🆕² |
 
 ## 2. Parcours, isolements, porteurs, éclosions
 
@@ -61,7 +64,8 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | **EF-006** Porteurs de BMR suivis tout au long du parcours | N | Portage déclaré · transfert rejoué · une seule alerte, accusée dans la file ; nouvel agent ajouté au catalogue · ses alertes. | `st05-portages`, `a77-nouvel-agent` | ✅ |
 | EF-006 | N | Message en exception · notification préparée par adresse désignée. | `mt08-notifications` · `mt08-notifications.json` | ✅ |
 | EF-006 | R | Portage sans agent ni début → 400 (deux champs) ; déclaré par l'approbateur → 403 ; portages déclarés ou lus depuis l'organisation voisine → 404 ; levée d'un portage inexistant → 404. | `ef004-parcours-refus` | 🆕 |
-| EF-006 | — | Marquage porteur renvoyé au système d'admission (A.4.3, souhaitable). | — | ⛔ Q-60 (flux sortant vers l'admission) |
+| EF-006 | N | Marquage porteur renvoyé au système d'admission (A.4.3, ST-28) : portage déclaré pendant le séjour · transmission « Statut de porteur » préparée vers l'admission (lue à l'API : la file à l'écran ne nomme pas l'élément visé) ; levée · seconde transmission. Case du renvoi et file à l'écran : `st07a` (CA-5). Distribution et accusé de l'admission : contre le simulateur, de nuit. | `ef006-statut-porteur` · `ef006-statut-porteur.json` | 🆕² |
+| EF-006 | N | Porteur sous précautions attendu en clinique : rendez-vous eRDV `SIU^S12` signalé, retiré à l'annulation `S15`. | `st51-rendez-vous-attendus` · `st51-rendez-vous-attendus.json` | ✅ (ST-51) |
 | **EF-005** Éclosions (courte et longue durée) | N, R | Signal de regroupement · investigation, éclosion ouverte, cas rattaché avec justification · clôture refusée avant le dernier cas. | `st06-eclosions` · `st06-eclosions.json` | ✅ |
 | EF-005 | R | Éclosion sans numéro, catégorie, début ni lieux → 400 (quatre champs) ; déclarée par l'approbateur → 403 ; éclosion inexistante (lecture, clôture) → 404. | `ef001-surveillance-refus` | 🆕 |
 | EF-005 | N | Même parcours dans un milieu de vie (CHSLD, catégorie « soins de longue durée ») : signal, éclosion ouverte, cas rattaché, clôture prématurée refusée. | `st06-eclosions` · `st06-eclosions.json` (`milieux`) | 🆕 |
@@ -75,6 +79,7 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | **EF-007** Répartition par installation, secteur, unité | N, R | Installations et unités créées dans la console ; unité d'un autre tenant introuvable. | `mt03-installations` · `mt03-installations.json` | ✅ |
 | EF-007 | N | Courbe hebdomadaire, ventilation des cas par installation ; taux ventilé par unité, médecin, spécialité. | `st08-indicateurs`, `st16-taux-ventiles`, `a15-ventilation-specialite` | ✅ |
 | EF-007 | R | Installation ou unité sans code ni nom → 400 (deux champs) ; unité dans une installation inexistante ou de l'organisation voisine → 404. | `ef012-referentiels-refus` | 🆕 |
+| EF-007 | N | Taux ventilé par **pathogène** (A.4.7, ST-24) : ligne de l'organisme (« SARM ») et ligne « non attribué » présentes après un cas détecté et un cas déclaré sans résultat (présence, non compte : l'installation est partagée). | `ef007-pathogene` · `ef007-pathogene.json` | 🆕² |
 | **EF-008** Rapports à jour (courbes, lignes du temps, taux) | N | Indicateur révisé, taux recalculé avec version, période et périmètre ; ligne du temps et courbe d'une éclosion ; deux courbes comparées. | `st08-indicateurs`, `st06-eclosions`, `a74-comparaison-courbes` | ✅ |
 | EF-008 | R | Courbe sans programme → 400 ; indicateur sans code, libellé, programme, dénominateur ni multiplicateur → 400 (cinq champs) ; résultat sans installation → 400 ; rapport des événements sans formulaire, champ ni installation → 400 (quatre champs) ; mortalité sans début → 400. | `ef008-rapports-refus` · `ef008-rapports-refus.json` | 🆕 |
 | EF-008 | L | Fin avant le début (courbe, mortalité, réadmissions, événements) → 400 ; courbe de deux ans (> 366 jours) → 400 `fin` ; délai de réadmission de 0 jour → 400 `delaiJours`. | `ef008-rapports-refus` | 🆕 |
@@ -91,10 +96,14 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | EF-012 | N, R | Connecteur créé dans l'interface · admission, doublon, sortie ; unité inconnue → file des exceptions, rien d'enregistré. | `st01-adt` · `st01-messages.json` | ✅ |
 | EF-012 | N, R | Résultat SIL-P (ORU^R01) traduit puis corrigé ; organisme sans correspondance → exception ; réception MLLP. | `st01bis-oru`, `st15-mllp` | ✅ |
 | EF-012 | R | Connecteur sans code, nom ni installation → 400 (trois champs) ; créé par l'approbateur → 403 ; message HL7 adressé à un connecteur inconnu → 404 `integration.connecteur.introuvable`. | `ef012-referentiels-refus` | 🆕 |
-| EF-012 | — | eClinibase / ERDV (rendez-vous), Radimage (imagerie). | — | ⛔ Q-60 (flux souhaitables à confirmer) |
+| EF-012 | N, R | Flux d'admission consolidé (ST-30) : case cochée dans la modale · enregistrée, colonne « (flux consolidé) » ; connecteur consolidé · séjour ouvert dans l'installation reçue en `PV1-3.4` ; établissement inconnu → exception motivée ; sans l'option, `PV1-3.4` ignoré. | `ef012-flux-consolide` · `ef012-flux-consolide.json` | 🆕² |
+| EF-012 | N | eRDV (rendez-vous `SIU`, ST-51) ; GIC et Renal insight (actes `BAR^P12`, ST-46). | `st51-rendez-vous-attendus`, `ef003-actes` | ✅ 🆕² |
+| EF-012 | — | Radimage (imagerie). | — | ⛔ Q-60 (aucun flux livré) |
 | **EF-010** SI-SPIN | N | Déclencheur désigné · cas décidé dans l'état désigné · transmission « en attente », sans tentative perdue. | `st07a-transmissions` · `st07a-transmissions.json` | ✅ |
-| EF-010 / **EF-011** | — | Format SI-SPIN, échanges ESV2 et accusés de réception. | — | ⛔ Q-51 (version HL7, message, transport, accusé ESV2) |
-| **EF-013** Chargement initial de l'outil maison | N | Lot HL7 rejoué dans la réception courante · rapport de réconciliation. | `st10-migration` · `st10-migration.json` | ◐ lot de démonstration ; extraction réelle de l'outil maison selon Q-05 |
+| EF-010 | N, R | Transmission distribuée au simulateur SI-SPIN : accusé `MSA AA` → « TRANSMISE » ; refus `MSA AE` → exception avec le motif reçu (ADR 0022). | `st44-simulateurs` · `st44-simulateurs.json` | ✅ (ST-44 ; pile avec le profil `simulateurs`, de nuit) |
+| **EF-011** ESV2 | — | Transport ESV2 et ses accusés (le canal provisoire HTTP est prouvé par `st44-simulateurs`). | — | ⛔ Q-51 (version HL7, message, transport, accusé ESV2) |
+| **EF-013** Chargement initial de l'outil maison | N | Lot HL7 rejoué dans la réception courante · rapport de réconciliation ; CSV d'admissions décrit dans l'écran (ST-29). | `st10-migration` · `st10-migration.json` | ✅ |
+| EF-013 | N, R | Reprise au gabarit CSV des portages, précautions, cas et éclosions du système maison : ligne fautive rapportée sans sa valeur, relance sans doublon, portée choisie (profondeur, agents), dossier créé, origine affichée (ST-47 à ST-54). | `st47-reprise`, `st48-reprise-precautions`, `st49-reprise-cas`, `st50-reprise-eclosions` · JSON homonymes | ✅ |
 
 ## 5. Patients, identifiants, recherche
 
@@ -118,7 +127,7 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | EF-026 | L | Motif de quatre caractères (minimum : cinq) → 400 `motif` (`patient.demasquage.motif-invalide`) ; dans la modale : refus annoncé, champ « motif » marqué invalide avec son message, aucune valeur affichée, axe-core à 0. | `ef023-patient-refus` | 🆕 (D-01 corrigé) |
 | **EF-027** Type de sensibilité élevée | R | NAS inactif · activation sans justification → 400 `justification`, état inchangé. | `ef027-sensibilite` · `ef027-sensibilite.json` | ✅ |
 | EF-027 | R | NAS inactif employé pour un patient → 400 `identifiants[0].codeType` ; activation par l'approbateur → 403. | `ef023-patient-refus` | 🆕 |
-| EF-027 | N | Activation **avec** justification. | BDD `04-parcours-patients` « Sensibilité élevée » | ➖ (l'E2E garde le NAS de démonstration inactif pour les autres scénarios) |
+| EF-027 | N, L | Type de sensibilité élevée inactif · activé **avec** justification, enregistrée, « Actif » dans la console ; justification trop courte → 400 `justification`, type inactif. Type fixe par largeur, désactivé avant et après chaque test (le NAS n'est pas touché). | `ef027-activation` · `ef027-activation.json` | 🆕² |
 
 ## 6. Droits, ergonomie, traçabilité
 
@@ -143,7 +152,7 @@ en fin de semaine ou de nuit (cadence du dépôt).
 | **EFT-001** Isolation | Installation, catalogue, patient d'un autre tenant introuvables ; attestation d'isolement ; **+ 12 refus 404 depuis l'organisation voisine** (11 à l'API, 1 à l'écran) (patient, identifiant, précautions, séjours, portages, expositions, cas, unité). | `mt03-installations`, `mt04-catalogues`, `st13-identifiants`, `mt09c-preuves`, `ef023`, `ef004`, `ef001`, `ef012-referentiels-refus` | ✅ 🆕 |
 | **EFT-002** Tenant résolu côté serveur | Tenant non inscrit ou suspendu refusé ; jeton de tenant refusé à la console. | `mt01-locataires` · `mt01-locataires.json` | ✅ |
 | **EFT-003** Console d'administration du tenant | Catalogues, règles, tableaux de bord, formulaires, rôles, notifications, rétention, transmissions paramétrés dans l'interface. | `mt04`, `st03`, `mt06`, `mt06b`, `mt07`, `mt08`, `mt08b-retention`, `st07a` | ✅ |
-| **EFT-004** Configuration versionnée, auditée, approuvée | Publication par une autre personne ; version au journal ; chaîne vérifiée. | `st03-surveillance`, `mt05-journal`, `mt06b-formulaires` | ✅ |
+| **EFT-004** Configuration versionnée, auditée, testable, approuvée | Publication par une autre personne ; version au journal ; chaîne vérifiée ; **brouillon simulé avant publication** ; date d'effet future. | `st03-surveillance`, `mt05-journal`, `mt06b-formulaires`, `ef019-regles` | ✅ 🆕² |
 | **EFT-005** Appliquée sans redéploiement | Définition publiée → effective sur le résultat suivant ; déclencheur désigné → effectif à la décision suivante. | `st03-surveillance`, `st07a-transmissions` | ✅ |
 | **EFT-006** Utilisateur dans plusieurs tenants | Le même sujet connecté à deux organisations ne voit que les données de chacune. | `eft006-multi-tenant` · `eft006-multi-tenant.json` | ✅ |
 | **EFT-007** Traitements asynchrones dans le contexte du tenant | Notification préparée par le traitement planifié ; transmission distribuée ; export complet téléchargé. | `mt08-notifications`, `st07a-transmissions`, `mt09-export` | ✅ |
@@ -158,11 +167,11 @@ Les critères A.x de la [grille de conformité](04_scenarios_exigences/01_grille
 | A.3.1 Normes et nomenclature SPIN | Nomenclature officielle à charger dans les catalogues. | ⛔ Q-51 |
 | A.3.2, A.3.3 Classification et interface SPIN testée | Format et transport SI-SPIN (la préparation de la transmission est couverte par `st07a-transmissions`). | ⛔ Q-51 |
 | A.3.4, A.5.3 Cadre de référence, exemples de règles | Livrables documentaires. | 📄 |
-| A.3.5 Mises à jour INSPQ avant leur entrée en vigueur | Date d'effet future d'une version de définition. | ➖ BDD `01-surveillance` |
+| A.3.5 Mises à jour INSPQ avant leur entrée en vigueur | Date d'effet future d'une version de définition. | 🆕² `ef019-regles` ; jeu de référence : `st31-jeu-reference` |
 | A.4.1, A.4.4, A.4.9 Comptes et taux d'organismes résistants | Calcul du taux d'indicateur (le parcours d'écran est celui de `st08-indicateurs`). | ➖ BDD `02-indicateurs` |
-| A.4.3 Synchronisation bidirectionnelle avec l'admission | Flux sortant vers l'admission. | ⛔ Q-60 |
+| A.4.3 Synchronisation bidirectionnelle avec l'admission | Flux sortant vers l'admission : transmission préparée prouvée ; distribution et accusé contre le simulateur d'admission pas encore en E2E. | ◐ `ef006-statut-porteur` (ST-28) |
 | A.5.2 Adapter les règles (version 2 d'une définition) | Révision publiée. | ➖ BDD `01-surveillance` |
-| A.7.5 Croiser les domaines (corrélations) | Ventilation par axe seulement. | ◐ `a15-ventilation-specialite` |
+| A.7.5 Croiser les domaines (corrélations) | Axe croisé avec les périodes financières (ST-27, `st27-ventilation-par-periode` existante) ; dix axes de ventilation dont le pathogène (ST-62). | ✅ `st27-ventilation-par-periode`, `ef007-pathogene` |
 
 ## 9. Écarts restants
 
@@ -171,6 +180,6 @@ Les critères A.x de la [grille de conformité](04_scenarios_exigences/01_grille
 | **D-01** La modale de démasquage n'affiche que « Certaines valeurs sont invalides. » quand le motif est refusé ; le message du champ (« Le motif doit compter de 5 à 500 caractères. ») existe dans `fr-CA.json` mais n'est pas affiché, et la zone n'est pas marquée `aria-invalid` (WCAG 3.3.1, 3.3.3). | EF-026 | **Corrigé le 26 novembre 2026** : erreur par champ dans `ModaleDemasquage` ; `ef023-patient-refus` exige le texte du champ. |
 | **D-02** `GET /parcours/sejours` et `/parcours/readmissions` sans `installationId` répondent `400 commun.http.400` sans liste `erreurs`. | EF-004, EF-008 | **Corrigé le 26 novembre 2026** : un paramètre obligatoire absent est refusé sur son champ (`commun.validation.requis`). |
 | Champs patient configurables (langue, code postal) | EF-023 | Non requis : Q-13 répondue (A-15) ; sexe, date de naissance, dossier et décès livrés. |
-| Interfaces GIC, Renal insight, eClinibase, ERDV, Radimage ; synchronisation vers l'admission | EF-003, EF-006, EF-012 | Q-60. |
-| SI-SPIN / ESV2 | EF-010, EF-011 | Q-51. |
-| Extraction de l'outil maison | EF-013 | Q-05 (volumes et historique à charger). |
+| Interfaces GIC, Renal insight, eRDV, synchronisation vers l'admission | EF-003, EF-006, EF-012 | **Levé** : ST-46, ST-51, ST-28, prouvés en E2E (`ef003-actes`, `st51`, `ef006-statut-porteur`). Reste Radimage (Q-60). |
+| SI-SPIN / ESV2 | EF-010, EF-011 | SI-SPIN prouvé contre le simulateur (`st44-simulateurs`) ; ESV2 : Q-51. |
+| Extraction de l'outil maison | EF-013 | **Levé** : reprise au gabarit CSV (ST-47 à ST-54), prouvée en E2E ; volumes réels selon Q-05. |

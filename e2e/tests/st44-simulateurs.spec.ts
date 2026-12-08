@@ -1,10 +1,10 @@
 import { expect, test, type APIRequestContext } from "../src/session";
 import {
-  ADRESSE_API, casDeclaresDuPatient, catalogueFixe, deciderCas, declarerCas, envoyerHl7, installationFixe, jeton, nomUnique, patientDuDossier,
+  casDeclaresDuPatient, catalogueFixe, deciderCas, declarerCas, envoyerHl7, installationFixe, nomUnique, patientDuDossier,
   valeurFixe, valeurUnique,
 } from "../src/api";
 import { messageHl7, ST01BIS, ST44 } from "../src/donnees";
-import { preparerWorkflow, transmissionsDuCas, type Workflow } from "../src/transmissions";
+import { designerDeclencheur, preparerWorkflow, transmissionsDuCas, type Workflow } from "../src/transmissions";
 
 const SIMULATEURS = ST44.simulateurs ?? "";
 
@@ -37,13 +37,6 @@ async function casConfirme(api: APIRequestContext, workflow: Workflow): Promise<
   return cas;
 }
 
-/** Déclencheur de ST-07 a (état confirmé, programme de ST-02), le même que celui que pose st07a-transmissions : aucun conflit. */
-async function designer(api: APIRequestContext, workflow: Workflow): Promise<void> {
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/transmissions/designation`, { headers: { Authorization: `Bearer ${jeton(ST44.tenant)}` },
-    data: { etatDeclencheur: workflow.confirme, programmes: [workflow.programme], portagesVersAdmission: true } });
-  expect(reponse.status()).toBe(204);
-}
-
 test.describe("ST-44 — simulateur SI-SPIN : la décision d'un cas est transmise et accusée", () => {
   test.describe.configure({ mode: "serial", timeout: ST44.delaiDistributionMs + 60_000 });
   test.skip(SIMULATEURS === "", "pile lancée sans le profil « simulateurs » (PCI_E2E_SIMULATEURS absent)");
@@ -57,7 +50,7 @@ test.describe("ST-44 — simulateur SI-SPIN : la décision d'un cas est transmis
     // Arrange
     await modeSiSpin(request, "accepter");
     const workflow = await preparerWorkflow(request, ST44.tenant);
-    await designer(request, workflow);
+    await designerDeclencheur(request, ST44.tenant, workflow);
 
     // Act
     const cas = await casConfirme(request, workflow);
@@ -74,7 +67,7 @@ test.describe("ST-44 — simulateur SI-SPIN : la décision d'un cas est transmis
     // Arrange
     await modeSiSpin(request, "refuser");
     const workflow = await preparerWorkflow(request, ST44.tenant);
-    await designer(request, workflow);
+    await designerDeclencheur(request, ST44.tenant, workflow);
 
     // Act
     const cas = await casConfirme(request, workflow);

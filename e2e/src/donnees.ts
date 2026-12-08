@@ -39,6 +39,12 @@ import st07a from "../donnees/st07a-transmissions.json" with { type: "json" };
 import mt02ter from "../donnees/mt02ter-connexion.json" with { type: "json" };
 import ef002 from "../donnees/ef002-programmes.json" with { type: "json" };
 import ef003 from "../donnees/ef003-procedures.json" with { type: "json" };
+import ef003actes from "../donnees/ef003-actes.json" with { type: "json" };
+import ef006 from "../donnees/ef006-statut-porteur.json" with { type: "json" };
+import ef007 from "../donnees/ef007-pathogene.json" with { type: "json" };
+import ef012consolide from "../donnees/ef012-flux-consolide.json" with { type: "json" };
+import ef019 from "../donnees/ef019-regles.json" with { type: "json" };
+import ef027activation from "../donnees/ef027-activation.json" with { type: "json" };
 import ef009 from "../donnees/ef009-formats.json" with { type: "json" };
 import ef012 from "../donnees/ef012-sources.json" with { type: "json" };
 import ef014 from "../donnees/ef014-droits.json" with { type: "json" };
@@ -1015,3 +1021,88 @@ export const B111 = { ...b111, breach: { ...b111.breach, tenant: texte(b111.brea
 exiger(mesureCollisions.cas.length > 0 && mesureCollisions.ecart > 0, "mesure-collisions : au moins un cas, écart positif");
 export const MESURE_COLLISIONS = { ecart: mesureCollisions.ecart, cas: mesureCollisions.cas.map((cas) => ({ nom: texte(cas.nom, "cas[].nom"),
   html: texte(cas.html, "cas[].html"), constats: cas.constats.map((constat) => texte(constat, "cas[].constats[]")) })) };
+
+/** Programme du jeu A.5.1 désigné par sa clé (EF-007, EF-019 : mêmes catalogues, installation et définition). */
+function programmeA51(cle: string, jeu: string): ProgrammeSpin {
+  const programme = a51.programmes.find((candidat) => candidat.cle === cle);
+  exiger(programme !== undefined, `${jeu} : programme « ${cle} » absent du jeu A.5.1`);
+  return programme as ProgrammeSpin;
+}
+
+codesDistincts(ef003actes.sources.map((source) => source.type), "EF-003 actes : types");
+codesDistincts(ef003actes.sources.map((source) => source.connecteur), "EF-003 actes : connecteurs");
+exiger(ef003actes.sources.every((source) => source.type.codeSource !== ef003actes.codeSansCorrespondance),
+  "EF-003 actes : le code sans correspondance n'est le code d'aucune source");
+exiger(ef003actes.messages.actes.some((segment) => segment.startsWith("PR1|1|CCI|{code}^")), "EF-003 actes : code de l'acte en PR1-3");
+exiger(ef003actes.messages.actes[0]?.includes("BAR^P12|{controle}|") === true, "EF-003 actes : BAR^P12 et {controle} en MSH-10");
+exiger(ef003actes.joursDepuisAdmission > ef003actes.joursDepuisActe, "EF-003 actes : l'acte suit l'admission");
+valeursAuGabarit(ef003actes.patient.gabaritDossier);
+structureFixe(ef003actes.installation, "installation");
+ef003actes.sources.forEach((source) => { structureFixe(source.connecteur, "sources[].connecteur"); });
+
+/** EF-003, EF-012 (ST-46) — actes BAR^P12 du bloc opératoire et de l'hémodialyse reçus en expositions de provenance « Interface ». */
+export const EF003_ACTES = { ...ef003actes, tenant: texte(ef003actes.tenant, "tenant"),
+  attendus: Object.fromEntries(Object.entries(ef003actes.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    typeof ef003actes.attendus,
+  admission: gabaritHl7({ evenement: "A01", segments: ef003actes.messages.admission }, "admission"),
+  actes: { evenement: "P12", segments: ef003actes.messages.actes } as GabaritHl7 };
+
+structureFixe(ef012consolide.installations.emettrice, "installations.emettrice");
+structureFixe(ef012consolide.installations.designee, "installations.designee");
+exiger(ef012consolide.installations.emettrice.code !== ef012consolide.installations.designee.code, "EF-012 consolidé : deux installations");
+exiger(ef012consolide.messages.admission.some((segment) => segment.startsWith("PV1|1|I|{unite}^^^{etablissement}|")),
+  "EF-012 consolidé : établissement en PV1-3.4");
+valeursAuGabarit(ef012consolide.connecteur.gabaritCode);
+
+/** EF-012 (ST-30) — flux d'admission consolidé : installation déterminée par PV1-3.4, code inconnu en exception, option absente ignorée. */
+exiger(ef012consolide.attendus.systemeConsolide.startsWith(ef012consolide.connecteur.systemeSource),
+  "EF-012 consolidé : la colonne nomme le système source");
+
+export const EF012_CONSOLIDE = { ...ef012consolide, tenant: texte(ef012consolide.tenant, "tenant"),
+  admission: gabaritHl7({ evenement: "A01", segments: ef012consolide.messages.admission }, "admission"),
+  attendus: Object.fromEntries(Object.entries(ef012consolide.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    typeof ef012consolide.attendus };
+
+exiger(ef027activation.type.sensibilite === "ELEVEE", "EF-027 activation : type de sensibilité élevée");
+exiger(ef027activation.justification.length >= 10 && ef027activation.justificationTropCourte.trim().length < 10,
+  "EF-027 activation : justification d'au moins 10 caractères, l'autre trop courte");
+exiger(/^[A-Z][A-Z0-9_-]*-$/.test(ef027activation.type.prefixeCode), "EF-027 activation : préfixe de code « ABC- » (suffixé du projet)");
+
+/** EF-027 — type de sensibilité élevée fixe par projet, activé avec sa justification ; justification trop courte refusée sur son champ. */
+export const EF027_ACTIVATION = { ...ef027activation, tenant: texte(ef027activation.tenant, "tenant"), attendus: {
+  actif: texte(ef027activation.attendus.actif, "attendus.actif"), champ: texte(ef027activation.attendus.champ, "attendus.champ"),
+  code: texte(ef027activation.attendus.code, "attendus.code") } };
+
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(ef019.effetFutur) && ef019.effetFutur > new Date().toISOString().slice(0, 10),
+  "EF-019 : date d'effet AAAA-MM-JJ encore future (à repousser)");
+exiger(ef019.attendus.publiee.endsWith(ef019.effetFutur), "EF-019 : l'état attendu nomme la date d'effet");
+exiger(ef019.valeurObservation.startsWith(`${ef019.organisme.codeSource}^`), "EF-019 : l'observation porte l'organisme dédié");
+exiger(ef019.organisme.code !== programmeA51(ef019.programme, "EF-019").organisme.code, "EF-019 : organisme dédié, distinct du jeu A.5.1");
+
+/** Programme SARM du jeu A.5.1 sur l'organisme dédié d'EF-019 : ses résultats ne touchent que les définitions de ce jeu. */
+const programmeEf019 = ((base: ProgrammeSpin): ProgrammeSpin => ({ ...base, organisme: ef019.organisme,
+  observation: { ...base.observation, valeur: ef019.valeurObservation } }))(programmeA51(ef019.programme, "EF-019"));
+
+/** EF-019, EFT-004 — brouillon simulé avant publication ; version publiée pour une date d'effet future, sans effet avant elle. */
+export const EF019 = { ...ef019, tenant: texte(ef019.tenant, "tenant"), programme: programmeEf019,
+  attendus: { publiee: texte(ef019.attendus.publiee, "attendus.publiee"),
+    resultatSimulation: new RegExp(ef019.attendus.resultatSimulation, "u") } };
+
+exiger(ef007.joursPeriode > ef007.joursDepuisCasDeclare, "EF-007 : le cas déclaré tombe dans la période");
+valeursAuGabarit(ef007.indicateur.gabaritCode);
+valeursAuGabarit(ef007.patientDeclare.gabaritNam);
+
+/** EF-007, EF-008 (ST-24) — taux ventilé par pathogène : organisme du résultat, cas déclaré sans résultat « non attribué ». */
+export const EF007 = { ...ef007, tenant: texte(ef007.tenant, "tenant"), programme: programmeA51(ef007.programme, "EF-007"),
+  axe: texte(ef007.axe, "axe"),
+  attendus: Object.fromEntries(Object.entries(ef007.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    typeof ef007.attendus };
+
+exiger(Number.isInteger(ef006.joursDepuisPortage) && ef006.joursDepuisPortage >= 0, "EF-006 : début du portage jamais futur");
+
+/** EF-006, A.4.3 (ST-28) — statut de porteur renvoyé au système d'admission, à la déclaration puis à la levée du portage. */
+exiger(ef006.attendus.statuts.length > 0, "EF-006 : au moins un statut admis");
+
+export const EF006 = { ...ef006, tenant: texte(ef006.tenant, "tenant"), attendus: { nature: texte(ef006.attendus.nature, "attendus.nature"),
+  destination: texte(ef006.attendus.destination, "attendus.destination"),
+  statut: new RegExp(`^(?:${ef006.attendus.statuts.map((statut) => texte(statut, "attendus.statuts[]")).join("|")})$`, "u") } };

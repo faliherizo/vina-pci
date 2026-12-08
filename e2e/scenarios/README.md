@@ -22,6 +22,7 @@ Chaque scénario s'exécute aux quatre largeurs (390, 768, 1280, 1680 px), avec 
 | [st22-mortalite.md](st22-mortalite.md) | A.4.6, A.4.8 (ST-22, 24 novembre 2026) | `st22-mortalite` · `st22-mortalite.json` |
 | [st23-alerte-complication.md](st23-alerte-complication.md) | A.4.12 (ST-23, 24 novembre 2026) | `st23-alerte-complication` · `st23-alerte-complication.json` |
 | [refus-par-exigence.md](refus-par-exigence.md) | refus et cas limites de EF-001 à EF-027 (26 novembre 2026) | `ef023-patient-refus`, `ef001-surveillance-refus`, `ef004-parcours-refus`, `ef008-rapports-refus`, `ef012-referentiels-refus` · JSON homonymes |
+| [exigences-st62.md](exigences-st62.md) | EF-003, EF-006, EF-007, EF-008, EF-012, EF-019, EF-027, EFT-004, A.3.5, A.4.3, A.4.7 (ST-62, 8 décembre 2026) | `ef003-actes`, `ef012-flux-consolide`, `ef027-activation`, `ef019-regles`, `ef007-pathogene`, `ef006-statut-porteur` · JSON homonymes |
 
 ## Exécution
 
@@ -34,6 +35,9 @@ cd e2e && npx playwright test tests/ef025-recherche-identifiant.spec.ts tests/ef
 
 ## Restent hors E2E
 
-Bloqués par une réponse du client : Q-04 (GIC, Renal insight, eClinibase, ERDV, Radimage ; synchronisation vers l'admission), Q-05
-(chargement historique), Q-07 (format SI-SPIN), Q-13 (sexe, âge, décès : mortalité A.4.6 et A.4.8), Q-51 (ESV2). Ils n'ont pas de
-scénario E2E tant que le flux ou le champ n'existe pas.
+Au 8 décembre 2026, après ST-62 : ESV2 (Q-51) et Radimage (Q-60). Ont désormais leurs scénarios E2E :
+- GIC et Renal insight (ST-46), et le renvoi vers l'admission (ST-28) : [exigences-st62.md](exigences-st62.md) ;
+- eRDV : `st51-rendez-vous-attendus` ;
+- chargement historique : `st47` à `st50` ;
+- SI-SPIN par simulateur : `st44-simulateurs` ;
+- sexe et décès : `st13bis-sexe`, `st22-mortalite`.
