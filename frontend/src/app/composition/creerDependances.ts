@@ -141,9 +141,11 @@ export function creerDependances(session: Session, langue: () => string, transpo
 function fournisseurIdentite(): FournisseurIdentite {
   const royaume: unknown = import.meta.env["VITE_OIDC_ROYAUME"];
   const client: unknown = import.meta.env["VITE_OIDC_CLIENT"];
+  const parDefaut: unknown = import.meta.env["VITE_CONNEXION_PAR_DEFAUT"];
   return new FournisseurIdentiteHttp(window.location.origin, typeof royaume === "string" ? royaume : "pci-demo",
     typeof client === "string" ? client : "pci-web", { stockage: sessionStorage, transport: (adresse, options) => fetch(adresse, options),
       crypto: { aleatoire: (octets) => crypto.getRandomValues(new Uint8Array(octets)),
         sha256: (texte) => Promise.resolve(sha256(texte)) },
-      domaineOrganisations: document.querySelector('meta[name="pci-domaine-organisations"]')?.getAttribute("content") ?? "" });
+      domaineOrganisations: document.querySelector('meta[name="pci-domaine-organisations"]')?.getAttribute("content") ?? "",
+      estConsoleParDefaut: parDefaut === "console" });
 }

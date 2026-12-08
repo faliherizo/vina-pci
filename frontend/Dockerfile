@@ -14,6 +14,9 @@ FROM dependances AS construction
 # Royaume du bouton de connexion par défaut (ST-64) : celui de l'éditeur dans les images de la chaîne de livraison ; pci-demo sinon.
 ARG VITE_OIDC_ROYAUME=pci-demo
 ENV VITE_OIDC_ROYAUME=$VITE_OIDC_ROYAUME
+# « console » : le bouton par défaut est présenté comme la connexion à la console de l'éditeur, pas comme un compte d'organisation.
+ARG VITE_CONNEXION_PAR_DEFAUT=organisation
+ENV VITE_CONNEXION_PAR_DEFAUT=$VITE_CONNEXION_PAR_DEFAUT
 COPY . .
 RUN npm run build
 

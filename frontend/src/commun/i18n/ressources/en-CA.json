@@ -2777,6 +2777,11 @@
       "indisponible": "Your organization's identity provider is not responding. Try again in a few minutes.",
       "introuvable": "Organization not found: check the link you received from your administrator."
     },
+    "console": {
+      "titre": "Publisher console",
+      "explication": "Reserved for the Vina IT Solution team operating the platform (tenant management). Staff of an organization should choose their organization above instead.",
+      "bouton": "Sign in to the publisher console"
+    },
     "compte": {
       "titre": "No account in the application",
       "explication": "Your organization recognized you, but no application account is linked to you: you have no access. Enter the invitation code you received from your administrator, or contact them.",

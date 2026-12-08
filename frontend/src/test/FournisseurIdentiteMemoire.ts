@@ -16,6 +16,8 @@ export class FournisseurIdentiteMemoire implements FournisseurIdentite {
   estAdresseRefusee = false;
   /** Organisation désignée par le sous-domaine (ST-64). */
   organisationAdresse: string | null = null;
+  /** Le fournisseur par défaut est celui de la console de l'éditeur (ST-64). */
+  consoleParDefaut = false;
 
   estDisponible(): Promise<boolean> {
     return Promise.resolve(this.disponible);
@@ -43,6 +45,10 @@ export class FournisseurIdentiteMemoire implements FournisseurIdentite {
 
   organisationDeLAdresse(): string | null {
     return this.organisationAdresse;
+  }
+
+  estConsoleParDefaut(): boolean {
+    return this.consoleParDefaut;
   }
 
   oublier(): void {

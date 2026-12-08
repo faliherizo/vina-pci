@@ -148,6 +148,22 @@ describe("FournisseurIdentiteHttp", () => {
     expect(organisation).toBe(attendue);
   });
 
+  it.each([
+    ["console de l'éditeur", true, true],
+    ["non précisé", undefined, false],
+  ] as const)("fournisseur par défaut : %s", (_cas, estConsoleParDefaut, attendu) => {
+    // Arrange
+    const oidc = new FournisseurIdentiteHttp("https://pci.exemple.ca", "pci-plateforme", "pci-web", { stockage: new StockageMemoire(),
+      crypto: { aleatoire: (octets: number) => new Uint8Array(octets), sha256: () => Promise.resolve(new Uint8Array()) },
+      transport: () => Promise.reject(new Error("aucun appel attendu")), ...(estConsoleParDefaut === undefined ? {} : { estConsoleParDefaut }) });
+
+    // Act
+    const estConsole = oidc.estConsoleParDefaut();
+
+    // Assert
+    expect(estConsole).toBe(attendu);
+  });
+
   it("se dit disponible quand la configuration publique répond", async () => {
     // Act
     const disponible = await fournisseur().oidc.estDisponible();
