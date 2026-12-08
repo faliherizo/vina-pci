@@ -1,4 +1,5 @@
-# Gabarit nginx du client PCI (envsubst au démarrage : ${PCI_API_AMONT}, ${PCI_OIDC_AMONT}, ${PCI_OIDC_ROYAUME} et ${PCI_CSP_CONNEXION}).
+# Gabarit nginx du client PCI (envsubst au démarrage : ${PCI_API_AMONT}, ${PCI_OIDC_AMONT}, ${PCI_OIDC_ROYAUME}, ${PCI_CSP_CONNEXION},
+# ${PCI_DOMAINE_ORGANISATIONS} et ${PCI_RELAIS_DE_CONFIANCE}).
 
 # Origines des fournisseurs d'identité des organisations (MT-12 a, ADR 0036), séparées par des espaces : la CSP les autorise en
 # connect-src, sans quoi le navigateur ne pourrait pas échanger le code de connexion. Vide : la seule origine du client.
@@ -15,6 +16,12 @@ server {
     root /usr/share/nginx/html;
     server_tokens off;
     client_max_body_size 1m;
+
+    # Derrière un relais (nginx central d'un serveur partagé, ST-64), l'adresse du visiteur est celle que CE relais transmet : sans
+    # elle, toutes les requêtes partageraient l'adresse du relais, et la limite de débit ci-dessous les bloquerait ensemble. Seule
+    # l'adresse du relais déclaré est crue (par défaut, aucune autre que la boucle locale).
+    set_real_ip_from ${PCI_RELAIS_DE_CONFIANCE};
+    real_ip_header X-Forwarded-For;
 
     # En-têtes de sécurité (pci-en-tetes-securite.conf), repris dans chaque location qui ajoute ses propres en-têtes.
     include /etc/nginx/snippets/pci-en-tetes-securite.conf;
@@ -100,6 +107,9 @@ server {
     # Routes du client (React Router) : toujours la dernière version de index.html.
     location / {
         add_header Cache-Control "no-cache" always;
+        # Domaine des organisations du palier (ST-64) : une valeur du serveur, pas de la construction de l'image.
+        sub_filter 'name="pci-domaine-organisations" content=""' 'name="pci-domaine-organisations" content="${PCI_DOMAINE_ORGANISATIONS}"';
+        sub_filter_once on;
         include /etc/nginx/snippets/pci-en-tetes-securite.conf;
         include /etc/nginx/snippets/pci-compression.conf;
         try_files $uri /index.html;

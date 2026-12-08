@@ -14,6 +14,8 @@ export class FournisseurIdentiteMemoire implements FournisseurIdentite {
   oublis = 0;
   /** Le fournisseur ne répond pas : sa configuration publique est illisible. */
   estAdresseRefusee = false;
+  /** Organisation désignée par le sous-domaine (ST-64). */
+  organisationAdresse: string | null = null;
 
   estDisponible(): Promise<boolean> {
     return Promise.resolve(this.disponible);
@@ -37,6 +39,10 @@ export class FournisseurIdentiteMemoire implements FournisseurIdentite {
 
   inactivite(): number | null {
     return this.delaiInactivite;
+  }
+
+  organisationDeLAdresse(): string | null {
+    return this.organisationAdresse;
   }
 
   oublier(): void {

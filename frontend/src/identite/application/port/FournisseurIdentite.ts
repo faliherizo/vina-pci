@@ -20,4 +20,6 @@ export interface FournisseurIdentite {
   inactivite(): number | null;
   /** Oublie le jeton de renouvellement et le délai (déconnexion de l'onglet). */
   oublier(): void;
+  /** Organisation désignée par le sous-domaine où le client est servi (ST-64) ; `null` hors d'un sous-domaine d'organisation. */
+  organisationDeLAdresse(): string | null;
 }

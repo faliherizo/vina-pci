@@ -4,7 +4,7 @@ import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  DeploiementEchoue, FICHIERS, deployer, etapeFumee, etapeRetourArriere, etapeSauvegarde, etapeTirage, etapesDeploiement, palierOvh,
+  DeploiementEchoue, FICHIERS, deployer, etapeAmorcage, etapeFumee, etapeRetourArriere, etapeSauvegarde, etapeTirage, etapesDeploiement, palierOvh,
 } from "./ovh.mjs";
 import { creerExecuteur } from "./executeur.mjs";
 import { creerManifeste } from "./manifeste.mjs";
@@ -60,9 +60,13 @@ describe("etapesDeploiement", () => {
       "sauvegarde des bases",
       "composition : docker-compose.yml",
       "composition : initdb/01-roles.sh",
+      "composition : keycloak/pci-plateforme-realm.json",
+      "composition : keycloak/pci-demo-realm.json",
+      "composition : amorcage/demonstration.sql",
       "images develop-0123456",
       "tirage des images",
       "bascule et santé",
+      "amorçage de la démonstration",
       "essai de fumée",
       "version validée",
     ]);
@@ -74,7 +78,7 @@ describe("etapesDeploiement", () => {
 
     // Assert
     assert.equal(etapes[2].entree, "contenu de docker-compose.yml");
-    assert.match(etapes[4].entree, /^PCI_IMAGE_API=ghcr\.io\/faliherizo\/pci-api@sha256:a{64}$/mu);
+    assert.match(etapes[7].entree, /^PCI_IMAGE_API=ghcr\.io\/faliherizo\/pci-api@sha256:a{64}$/mu);
   });
 
   it("bascule sans construire, en attendant la santé des services", () => {
@@ -92,7 +96,39 @@ describe("etapesDeploiement", () => {
 
     // Assert
     assert.equal(validee.commande, "cd ~/pci-dev && rm -rf valide.tmp && mkdir valide.tmp"
-      + " && cp -R docker-compose.yml initdb .env.images valide.tmp/ && rm -rf valide && mv valide.tmp valide");
+      + " && cp -R docker-compose.yml initdb keycloak amorcage .env.images valide.tmp/ && rm -rf valide && mv valide.tmp valide");
+  });
+});
+
+describe("etapeAmorcage", () => {
+  it("passe le domaine du .env à psql comme variable, jamais dans le texte de la commande SQL", () => {
+    // Act
+    const { commande } = etapeAmorcage(PALIER);
+
+    // Assert
+    assert.match(commande, /^domaine=\$\(sed -n 's\/\^PCI_DOMAINE=\/\/p' ~\/pci-dev\/\.env\) && test -n "\$domaine" && /u);
+    assert.match(commande, / exec -T -e PCI_DOMAINE_AMORCAGE="\$domaine" postgres sh -c 'psql -q -X -v ON_ERROR_STOP=1 /u);
+    assert.match(commande, /-v domaine="\$PCI_DOMAINE_AMORCAGE"' < amorcage\/demonstration\.sql$/u);
+  });
+});
+
+describe("fichiers de la composition", () => {
+  it("rend lisibles par les conteneurs les fichiers montés, sans toucher au répertoire du palier", () => {
+    // Act
+    const commandes = etapesDeploiement(PALIER, MANIFESTE, CONTENUS).filter((etape) => etape.nom.startsWith("composition : "))
+      .map((etape) => etape.commande);
+
+    // Assert
+    assert.deepEqual(commandes, [
+      "cat > ~/pci-dev/docker-compose.yml",
+      "mkdir -p ~/pci-dev/initdb && chmod 755 ~/pci-dev/initdb && cat > ~/pci-dev/initdb/01-roles.sh && chmod 644 ~/pci-dev/initdb/01-roles.sh",
+      "mkdir -p ~/pci-dev/keycloak && chmod 755 ~/pci-dev/keycloak && cat > ~/pci-dev/keycloak/pci-plateforme-realm.json"
+        + " && chmod 644 ~/pci-dev/keycloak/pci-plateforme-realm.json",
+      "mkdir -p ~/pci-dev/keycloak && chmod 755 ~/pci-dev/keycloak && cat > ~/pci-dev/keycloak/pci-demo-realm.json"
+        + " && chmod 644 ~/pci-dev/keycloak/pci-demo-realm.json",
+      "mkdir -p ~/pci-dev/amorcage && chmod 755 ~/pci-dev/amorcage && cat > ~/pci-dev/amorcage/demonstration.sql"
+        + " && chmod 644 ~/pci-dev/amorcage/demonstration.sql",
+    ]);
   });
 });
 
@@ -200,7 +236,7 @@ describe("deployer", () => {
     const journal = await deployer(executer, PALIER, MANIFESTE, { contenus: CONTENUS });
 
     // Assert
-    assert.deepEqual(journal.map((ligne) => ligne.code), Array(9).fill(0));
+    assert.deepEqual(journal.map((ligne) => ligne.code), Array(13).fill(0));
   });
 
   it("un palier non préparé arrête tout, sans retour arrière", async () => {
@@ -291,7 +327,7 @@ describe("etapeRetourArriere", () => {
     const { commande } = etapeRetourArriere(PALIER);
 
     // Assert
-    assert.match(commande, /^cd ~\/pci-dev && if \[ -d valide \]; then cp -R valide\/docker-compose\.yml valide\/initdb valide\/\.env\.images \. && /u);
+    assert.match(commande, /^cd ~\/pci-dev && if \[ -d valide \]; then cp -R valide\/\. \. && /u);
     assert.match(commande, /else echo "Premier déploiement : aucune version validée à rétablir" >&2; exit 4; fi$/u);
   });
 });

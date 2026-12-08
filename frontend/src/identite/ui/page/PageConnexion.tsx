@@ -7,6 +7,7 @@ import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import { retourApresConnexion } from "../../../commun/domaine/regle/cheminConnexion";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useOrganisationConnexion, useOuvrirSession, useProfilsConnexion } from "../../application/cas-utilisation/useConnexion";
+import { useCodeOrganisation } from "../../application/cas-utilisation/useCodeOrganisation";
 
 /** Fournisseur de l'organisation du lien direct (MT-12 a), sinon celui de démonstration. */
 function ConnexionParOrganisation({ code, retour }: { readonly code: string | null; readonly retour: string }) {
@@ -21,7 +22,8 @@ function ConnexionParOrganisation({ code, retour }: { readonly code: string | nu
 /**
  * Connexion (MT-02 ter, UI-53) : motif de la fermeture précédente, puis un bouton par profil de démonstration (ADR 0018). Par le lien
  * direct d'une organisation (`?organisation=<code>`, MT-12 a), la connexion passe par le fournisseur d'identité que l'éditeur lui a
- * inscrit ; un code inconnu reçoit la même réponse qu'une organisation suspendue. Une fois la session
+ * inscrit ; un code inconnu reçoit la même réponse qu'une organisation suspendue. Servie depuis le sous-domaine d'une organisation
+ * (`<code>.<domaine>`, ST-64), la page la choisit de même, sauf lien direct vers une autre. Une fois la session
  * ouverte, retour à la page demandée.
  */
 export function PageConnexion() {
@@ -30,6 +32,7 @@ export function PageConnexion() {
   const session = useSessionObservee();
   const profils = useProfilsConnexion();
   const ouverture = useOuvrirSession();
+  const organisation = useCodeOrganisation(parametres.get("organisation"));
 
   if (ouverture.isSuccess && session.estOuverte()) return <Navigate to={retourApresConnexion(parametres.get("retour"))} replace />;
   const motif = parametres.get("motif");
@@ -40,7 +43,7 @@ export function PageConnexion() {
         <h1>{t("connexion.titre")}</h1>
         {motif === "expiree" && <p role="status" className="avis">{t("connexion.expiree")}</p>}
         {motif === "deconnexion" && <p role="status" className="avis">{t("connexion.deconnectee")}</p>}
-        <ConnexionParOrganisation code={parametres.get("organisation")} retour={parametres.get("retour") ?? "/"} />
+        <ConnexionParOrganisation code={organisation} retour={parametres.get("retour") ?? "/"} />
         {profils.isPending && <p role="status">{t("commun.chargement")}</p>}
         {profils.isError && <p>{t("connexion.fournisseur")}</p>}
         {ouverture.isError && <AlerteErreur erreur={ouverture.error} />}

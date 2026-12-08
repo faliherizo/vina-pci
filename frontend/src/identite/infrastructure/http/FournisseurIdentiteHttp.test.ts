@@ -131,6 +131,23 @@ describe("FournisseurIdentiteHttp", () => {
     expect(disponible).toBe(false);
   });
 
+  it.each([
+    ["sous-domaine d'une organisation", "https://demo.pci.exemple.ca", "pci.exemple.ca", "demo"],
+    ["domaine principal", "https://pci.exemple.ca", "pci.exemple.ca", null],
+    ["domaine des organisations non configuré", "https://demo.pci.exemple.ca", "", null],
+  ] as const)("organisation de l'adresse : %s", (_cas, origine, domaineOrganisations, attendue) => {
+    // Arrange
+    const oidc = new FournisseurIdentiteHttp(origine, "pci-plateforme", "pci-web", { stockage: new StockageMemoire(),
+      crypto: { aleatoire: (octets: number) => new Uint8Array(octets), sha256: () => Promise.resolve(new Uint8Array()) },
+      transport: () => Promise.reject(new Error("aucun appel attendu")), domaineOrganisations });
+
+    // Act
+    const organisation = oidc.organisationDeLAdresse();
+
+    // Assert
+    expect(organisation).toBe(attendue);
+  });
+
   it("se dit disponible quand la configuration publique répond", async () => {
     // Act
     const disponible = await fournisseur().oidc.estDisponible();

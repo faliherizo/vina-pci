@@ -11,6 +11,9 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
 FROM dependances AS construction
 # Aucun jeton en production : l'authentification OIDC du tenant remplacera la session de développement (MT-02).
+# Royaume du bouton de connexion par défaut (ST-64) : celui de l'éditeur dans les images de la chaîne de livraison ; pci-demo sinon.
+ARG VITE_OIDC_ROYAUME=pci-demo
+ENV VITE_OIDC_ROYAUME=$VITE_OIDC_ROYAUME
 COPY . .
 RUN npm run build
 
@@ -29,6 +32,8 @@ ENV PCI_API_AMONT=http://api:8091
 ENV PCI_OIDC_AMONT=http://identite-oidc:8080
 ENV PCI_OIDC_ROYAUME=pci-demo
 ENV PCI_CSP_CONNEXION=""
+ENV PCI_DOMAINE_ORGANISATIONS=""
+ENV PCI_RELAIS_DE_CONFIANCE=127.0.0.1/32
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/sante || exit 1
 

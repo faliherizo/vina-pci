@@ -33,8 +33,15 @@ describe("preparer-le-palier.sh", () => {
     assert.match(env, /^PCI_PROJET=pci-dev$/mu);
     assert.match(env, /^PCI_DB_MOT_DE_PASSE=[0-9a-f]{64}$/mu);
     assert.match(env, /^PCI_CHIFFREMENT_CLE_MAITRESSE=[A-Za-z0-9+/]{43}=$/mu);
+    assert.match(env, /^PCI_LIQUIBASE_CONTEXTES=production,demo$/mu);
+    assert.match(env, /^PCI_DEMO_MDP_OPERATEUR=[0-9a-f]{20}$/mu);
+    assert.match(env, /^PCI_DEMO_MDP_APPROBATRICE=[0-9a-f]{20}$/mu);
+    assert.match(env, /^PCI_DEMO_MDP_ADMINISTRATRICE=[0-9a-f]{20}$/mu);
     assert.equal((await stat(join(repertoire, ".env"))).mode & 0o777, 0o600);
     assert.equal((await stat(repertoire)).mode & 0o777, 0o700);
+    assert.equal((await stat(join(repertoire, "initdb"))).mode & 0o777, 0o755);
+    assert.equal((await stat(join(repertoire, "keycloak"))).mode & 0o777, 0o755);
+    assert.equal((await stat(join(repertoire, "amorcage"))).mode & 0o777, 0o755);
   });
 
   it("deux paliers ne partagent aucun secret", async () => {

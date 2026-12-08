@@ -41,6 +41,41 @@ describe("Connexion par le lien direct d'une organisation (MT-12 a)", () => {
     expect(identite.demandes).toEqual(["/alertes"]);
   });
 
+  it("servie depuis le sous-domaine d'une organisation, propose son fournisseur sans lien direct (ST-64)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    vi.stubGlobal("location", { assign: vi.fn() });
+    const connexion = new ConnexionMemoire();
+    connexion.organisationsConnues = [{ code: "cisss", nom: "CISSS de l'Outaouais", cible: CIBLE }];
+    const identite = new FournisseurIdentiteMemoire();
+    identite.organisationAdresse = "cisss";
+    const { container } = rendreRoute("/connexion", { session: sessionOnglet(""), connexion, fournisseurIdentite: identite });
+    const bouton = await screen.findByRole("button", { name: "Se connecter avec le compte de l'organisation" }, ATTENTE);
+
+    // Act
+    await utilisateur.click(bouton);
+
+    // Assert
+    expect(identite.cibles).toEqual([CIBLE]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("préfère le lien direct d'une autre organisation au sous-domaine (ST-64)", async () => {
+    // Arrange
+    const connexion = new ConnexionMemoire();
+    connexion.organisationsConnues = [{ code: "cisss", nom: "CISSS de l'Outaouais", cible: CIBLE },
+      { code: "autre", nom: "Autre organisation", cible: CIBLE }];
+    const identite = new FournisseurIdentiteMemoire();
+    identite.organisationAdresse = "cisss";
+
+    // Act
+    rendreRoute("/connexion?organisation=autre", { session: sessionOnglet(""), connexion, fournisseurIdentite: identite });
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 2, name: "Autre organisation" }, ATTENTE)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 2, name: "CISSS de l'Outaouais" })).not.toBeInTheDocument();
+  });
+
   it("répond de même à un code inconnu, sans rien proposer", async () => {
     // Act
     rendreRoute("/connexion?organisation=inconnue", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),

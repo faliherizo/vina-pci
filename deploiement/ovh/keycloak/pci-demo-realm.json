@@ -1,0 +1,139 @@
+{
+  "realm": "pci-demo",
+  "displayName": "Plateforme PCI — organisation de démonstration",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fr",
+    "en"
+  ],
+  "defaultLocale": "fr",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 900,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "loginTheme": "pci",
+  "browserFlow": "pci-navigateur",
+  "authenticatorConfig": [
+    {
+      "alias": "pci-defi-anti-robot",
+      "config": {
+        "pci.defi.borne": "100000",
+        "pci.defi.validite-secondes": "600"
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "pci-navigateur",
+      "description": "ST-55 (ADR 0055) : flux navigateur de la plateforme — session existante, sinon formulaire de connexion gardé par le défi anti-robot (B.10.19)",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "autheticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "autheticatorFlow": true,
+          "flowAlias": "pci-navigateur formulaires",
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "pci-navigateur formulaires",
+      "description": "Identifiant et mot de passe de l'annuaire, après la vérification anti-robot",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "pci-defi-anti-robot",
+          "authenticator": "pci-formulaire-connexion-anti-robot",
+          "authenticatorFlow": false,
+          "autheticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "pci-web",
+      "name": "Plateforme PCI (client web)",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "https://demo.${PCI_DOMAINE}/*",
+        "https://${PCI_DOMAINE}/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "pci-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "5c1f0e10-0000-4000-8000-0000000064a3",
+      "username": "administratrice-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Administratrice",
+      "lastName": "Démonstration",
+      "email": "administratrice-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_ADMINISTRATRICE}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
+    }
+  ]
+}
