@@ -5,6 +5,8 @@ import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { useComplementsAide, useRetirerComplementAide } from "../../application/cas-utilisation/useAide";
 import type { ComplementAide } from "../../domaine/modele/Aide";
 import { ModaleComplementAide } from "../modale/ModaleComplementAide";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 /** Confirmation du retrait d'un complément : l'aide de l'éditeur reste. */
 function ModaleRetrait({ cle, titre, onFermer }: { readonly cle: string; readonly titre: string; readonly onFermer: () => void }) {
@@ -29,29 +31,33 @@ function TableauComplements({ complements, cles, onModifier, onRetirer }: { read
   readonly onRetirer: (complement: ComplementAide) => void }) {
   const { t } = useTranslation();
   const titre = (cle: string) => (cles.includes(cle) ? t(`aide.${cle}.titre`) : `${cle} — ${t("aide.ui.tenant.orphelin")}`);
+  const pages = useListePaginee(complements, SANS_FILTRE);
   return (
-    <table>
-      <caption>{t("aide.ui.tenant.tableau")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t("aide.ui.tenant.ecran")}</th>
-          <th scope="col">{t("aide.ui.tenant.blocs")}</th>
-          <th scope="col">{t("aide.ui.tenant.actions")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {complements.map((complement) => (
-          <tr key={complement.cle}>
-            <th scope="row">{titre(complement.cle)}</th>
-            <td>{Object.values(complement.blocs).reduce((total, blocs) => total + blocs.length, 0)}</td>
-            <td>
-              <button type="button" onClick={() => { onModifier(complement); }}>{t("aide.ui.tenant.modifier", { titre: titre(complement.cle) })}</button>
-              <button type="button" onClick={() => { onRetirer(complement); }}>{t("aide.ui.tenant.retirer", { titre: titre(complement.cle) })}</button>
-            </td>
+    <>
+      <table>
+        <caption>{t("aide.ui.tenant.tableau")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("aide.ui.tenant.ecran")}</th>
+            <th scope="col">{t("aide.ui.tenant.blocs")}</th>
+            <th scope="col">{t("aide.ui.tenant.actions")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {pages.visibles.map((complement) => (
+            <tr key={complement.cle}>
+              <th scope="row">{titre(complement.cle)}</th>
+              <td>{Object.values(complement.blocs).reduce((total, blocs) => total + blocs.length, 0)}</td>
+              <td>
+                <button type="button" onClick={() => { onModifier(complement); }}>{t("aide.ui.tenant.modifier", { titre: titre(complement.cle) })}</button>
+                <button type="button" onClick={() => { onRetirer(complement); }}>{t("aide.ui.tenant.retirer", { titre: titre(complement.cle) })}</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <PaginationSiLongue liste={pages} />
+    </>
   );
 }
 

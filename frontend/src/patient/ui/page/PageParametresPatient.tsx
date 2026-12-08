@@ -5,11 +5,14 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useParametresPatient } from "../../application/cas-utilisation/useParametresPatient";
 import type { ParametresPatient } from "../../domaine/modele/Patient";
 import { ModaleParametresPatient } from "../modale/ModaleParametresPatient";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 /** Catalogue désigné et ses valeurs, telles que reçues par HL7 (PID-8) ou proposées à la saisie. */
 function Designation({ parametres }: { readonly parametres: ParametresPatient }) {
   const { t, i18n } = useTranslation();
   const designe = parametres.catalogues.find((catalogue) => catalogue.id === parametres.catalogueSexesId);
+  const pages = useListePaginee(parametres.sexes, SANS_FILTRE);
   return (
     <>
       <dl>
@@ -20,25 +23,28 @@ function Designation({ parametres }: { readonly parametres: ParametresPatient })
         </div>
       </dl>
       {parametres.sexes.length > 0 && (
-        <table>
-          <caption>{t("patient.parametres.valeurs")}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t("patient.parametres.colonne.code")}</th>
-              <th scope="col">{t("patient.parametres.colonne.libelle")}</th>
-              <th scope="col">{t("patient.parametres.colonne.vigueur")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {parametres.sexes.map((sexe) => (
-              <tr key={sexe.id}>
-                <td>{sexe.code}</td>
-                <td>{libelleTraduit(sexe.libelles, i18n.language, sexe.code)}</td>
-                <td>{sexe.estEnVigueur ? t("patient.parametres.enVigueur") : t("patient.parametres.retire")}</td>
+        <>
+          <table>
+            <caption>{t("patient.parametres.valeurs")}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t("patient.parametres.colonne.code")}</th>
+                <th scope="col">{t("patient.parametres.colonne.libelle")}</th>
+                <th scope="col">{t("patient.parametres.colonne.vigueur")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {pages.visibles.map((sexe) => (
+                <tr key={sexe.id}>
+                  <td>{sexe.code}</td>
+                  <td>{libelleTraduit(sexe.libelles, i18n.language, sexe.code)}</td>
+                  <td>{sexe.estEnVigueur ? t("patient.parametres.enVigueur") : t("patient.parametres.retire")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <PaginationSiLongue liste={pages} />
+        </>
       )}
     </>
   );

@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { PointCourbe } from "../../domaine/modele/Eclosion";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 interface Proprietes {
   readonly points: readonly PointCourbe[];
@@ -15,6 +17,7 @@ const LARGEUR_BARRE = 24;
  */
 export function CourbeEpidemique({ points }: Proprietes) {
   const { t } = useTranslation();
+  const pages = useListePaginee(points, SANS_FILTRE);
   if (points.length === 0) return <p>{t("eclosion.courbe.vide")}</p>;
   const maximum = Math.max(...points.map((point) => point.nombre));
   return (
@@ -36,7 +39,7 @@ export function CourbeEpidemique({ points }: Proprietes) {
           </tr>
         </thead>
         <tbody>
-          {points.map((point) => (
+          {pages.visibles.map((point) => (
             <tr key={point.jour}>
               <td>{point.jour}</td>
               <td>{point.nombre}</td>
@@ -44,6 +47,7 @@ export function CourbeEpidemique({ points }: Proprietes) {
           ))}
         </tbody>
       </table>
+      <PaginationSiLongue liste={pages} />
     </figure>
   );
 }

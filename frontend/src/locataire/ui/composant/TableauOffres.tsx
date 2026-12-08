@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { Offre } from "../../domaine/modele/Locataire";
 import { useFormatMontant } from "./useFormatMontant";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 interface Proprietes {
   readonly offres: readonly Offre[];
@@ -38,24 +40,28 @@ function LigneOffre({ offre, onModifier, onTarifer }: Omit<Proprietes, "offres">
 /** Catalogue des offres (MT-10 b, UI-55) : modules inclus et optionnels, licences ; la modification passe par une modale. */
 export function TableauOffres({ offres, onModifier, onTarifer }: Proprietes) {
   const { t } = useTranslation();
+  const pages = useListePaginee(offres, SANS_FILTRE);
   return (
-    <table>
-      <caption>{t("plateforme.offres.tableau")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t("plateforme.offres.code")}</th>
-          <th scope="col">{t("plateforme.offres.nom")}</th>
-          <th scope="col">{t("plateforme.offres.inclus")}</th>
-          <th scope="col">{t("plateforme.offres.optionnels")}</th>
-          <th scope="col">{t("plateforme.offres.licencesIncluses")}</th>
-          <th scope="col">{t("plateforme.offres.plafond")}</th>
-          <th scope="col">{t("plateforme.tarif.abonnement")}</th>
-          <th scope="col">{t("plateforme.offres.actions")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {offres.map((offre) => <LigneOffre key={offre.id} offre={offre} onModifier={onModifier} onTarifer={onTarifer} />)}
-      </tbody>
-    </table>
+    <>
+      <table>
+        <caption>{t("plateforme.offres.tableau")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("plateforme.offres.code")}</th>
+            <th scope="col">{t("plateforme.offres.nom")}</th>
+            <th scope="col">{t("plateforme.offres.inclus")}</th>
+            <th scope="col">{t("plateforme.offres.optionnels")}</th>
+            <th scope="col">{t("plateforme.offres.licencesIncluses")}</th>
+            <th scope="col">{t("plateforme.offres.plafond")}</th>
+            <th scope="col">{t("plateforme.tarif.abonnement")}</th>
+            <th scope="col">{t("plateforme.offres.actions")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pages.visibles.map((offre) => <LigneOffre key={offre.id} offre={offre} onModifier={onModifier} onTarifer={onTarifer} />)}
+        </tbody>
+      </table>
+      <PaginationSiLongue liste={pages} />
+    </>
   );
 }

@@ -293,5 +293,7 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
   header.bandeau { gap: 0.5rem; }
   header.bandeau > p { order: 1; flex-basis: 100%; font-size: 0.9375rem; }
   table { display: block; max-width: 100%; overflow-x: auto; table-layout: auto; }
+  /* Dans une région défilante nommée (ST-27), seule la région défile : un tableau défilant imbriqué ne serait pas focalisable. */
+  .defilement-horizontal table { display: table; max-width: none; overflow-x: visible; }
   th, td { overflow-wrap: normal; }
 }

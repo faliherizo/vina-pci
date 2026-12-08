@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { Prefacture } from "../../domaine/modele/Locataire";
 import { useFormatMontant } from "./useFormatMontant";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 interface Proprietes {
   readonly prefactures: readonly Prefacture[];
@@ -24,33 +26,37 @@ function Detail({ prefacture }: { readonly prefacture: Prefacture }) {
 export function TableauPrefactures({ prefactures, onValider }: Proprietes) {
   const { t } = useTranslation();
   const montant = useFormatMontant();
+  const pages = useListePaginee(prefactures, SANS_FILTRE);
   return (
-    <table>
-      <caption>{t("plateforme.prefactures.tableau")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t("plateforme.prefactures.colonne.tenant")}</th>
-          <th scope="col">{t("plateforme.prefactures.colonne.detail")}</th>
-          <th scope="col">{t("plateforme.prefactures.colonne.sousTotal")}</th>
-          <th scope="col">{t("plateforme.prefactures.colonne.total")}</th>
-          <th scope="col">{t("plateforme.prefactures.colonne.statut")}</th>
-          <th scope="col">{t("plateforme.prefactures.colonne.actions")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {prefactures.map((prefacture) => (
-          <tr key={prefacture.id}>
-            <td>{`${prefacture.nomLocataire} (${prefacture.codeLocataire})`}</td>
-            <td><Detail prefacture={prefacture} /></td>
-            <td>{montant(prefacture.sousTotal)}</td>
-            <td>{montant(prefacture.total)}</td>
-            <td>{prefacture.valideePar === null ? t("plateforme.prefactures.brouillon") : t("plateforme.prefactures.validee", { par: prefacture.valideePar })}</td>
-            <td>{prefacture.valideePar === null && (
-              <button type="button" onClick={() => { onValider(prefacture); }}
-                aria-label={t("plateforme.prefactures.validerNommee", { nom: prefacture.nomLocataire })}>{t("plateforme.prefactures.valider")}</button>)}</td>
+    <>
+      <table>
+        <caption>{t("plateforme.prefactures.tableau")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("plateforme.prefactures.colonne.tenant")}</th>
+            <th scope="col">{t("plateforme.prefactures.colonne.detail")}</th>
+            <th scope="col">{t("plateforme.prefactures.colonne.sousTotal")}</th>
+            <th scope="col">{t("plateforme.prefactures.colonne.total")}</th>
+            <th scope="col">{t("plateforme.prefactures.colonne.statut")}</th>
+            <th scope="col">{t("plateforme.prefactures.colonne.actions")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {pages.visibles.map((prefacture) => (
+            <tr key={prefacture.id}>
+              <td>{`${prefacture.nomLocataire} (${prefacture.codeLocataire})`}</td>
+              <td><Detail prefacture={prefacture} /></td>
+              <td>{montant(prefacture.sousTotal)}</td>
+              <td>{montant(prefacture.total)}</td>
+              <td>{prefacture.valideePar === null ? t("plateforme.prefactures.brouillon") : t("plateforme.prefactures.validee", { par: prefacture.valideePar })}</td>
+              <td>{prefacture.valideePar === null && (
+                <button type="button" onClick={() => { onValider(prefacture); }}
+                  aria-label={t("plateforme.prefactures.validerNommee", { nom: prefacture.nomLocataire })}>{t("plateforme.prefactures.valider")}</button>)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <PaginationSiLongue liste={pages} />
+    </>
   );
 }

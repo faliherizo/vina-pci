@@ -1,7 +1,9 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { LigneVentilee, VentilationParPeriode } from "../../domaine/modele/Analytique";
-import { rangeesCroisees } from "../../domaine/regle/rangeesCroisees";
+import { rangeesCroisees, type RangeeCroisee } from "../../domaine/regle/rangeesCroisees";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import { useLibelleLigne } from "./TableauTauxVentiles";
 
 /** Contenu d'une cellule : taux et nombre de cas, « non calculable » sans dénominateur, « aucune donnée » sans ligne (H-2). */
@@ -30,12 +32,25 @@ function EnTete({ croisement }: { readonly croisement: VentilationParPeriode }) 
   );
 }
 
-/** Corps : une rangée par valeur de l'axe ; pied : le taux global de l'exercice et de chaque période. */
-function Rangees({ croisement }: { readonly croisement: VentilationParPeriode }) {
+/** Pied : le taux global de l'exercice puis de chaque période, sur toutes les rangées et non sur la seule page affichée. */
+function PiedGlobal({ globaux }: { readonly globaux: readonly VentilationParPeriode["exercice"]["global"][] }) {
+  const { t } = useTranslation();
+  const cellule = useCellule();
+  return (
+    <tfoot>
+      <tr>
+        <th scope="row">{t("analytique.ventilation.tauxGlobal")}</th>
+        {globaux.map((global) => <td key={`${global.debut}-${global.fin}`}>{cellule(global)}</td>)}
+      </tr>
+    </tfoot>
+  );
+}
+
+/** Corps : une rangée par valeur de l'axe de la page affichée ; pied : le taux global de l'exercice et de chaque période. */
+function Rangees({ croisement, rangees }: { readonly croisement: VentilationParPeriode; readonly rangees: readonly RangeeCroisee[] }) {
   const { t } = useTranslation();
   const libelle = useLibelleLigne(croisement.exercice.axe);
   const cellule = useCellule();
-  const rangees = rangeesCroisees(croisement);
   const globaux = [croisement.exercice.global, ...croisement.periodes.map((colonne) => colonne.ventilation.global)];
   return (
     <>
@@ -49,12 +64,7 @@ function Rangees({ croisement }: { readonly croisement: VentilationParPeriode })
           </tr>
         ))}
       </tbody>
-      <tfoot>
-        <tr>
-          <th scope="row">{t("analytique.ventilation.tauxGlobal")}</th>
-          {globaux.map((global) => <td key={`${global.debut}-${global.fin}`}>{cellule(global)}</td>)}
-        </tr>
-      </tfoot>
+      <PiedGlobal globaux={globaux} />
     </>
   );
 }
@@ -66,18 +76,24 @@ function Rangees({ croisement }: { readonly croisement: VentilationParPeriode })
 export function TableauVentilationParPeriode({ croisement }: { readonly croisement: VentilationParPeriode }) {
   const { t } = useTranslation();
   const titre = useId();
+  const pages = useListePaginee(rangeesCroisees(croisement), SANS_FILTRE);
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- région défilable : focalisable pour défiler au clavier (WCAG 2.1.1)
-    <div className="defilement-horizontal" role="region" aria-labelledby={titre} tabIndex={0}>
-      <table>
-        <caption id={titre}>
-          {t("analytique.ventilation.titreCroise", { axe: t(`analytique.ventilation.axes.${croisement.exercice.axe}`) })}
-          {" "}
-          {t("analytique.ventilation.lectureCellule", { multiplicateur: croisement.exercice.global.indicateur.formule.multiplicateur })}
-        </caption>
-        <EnTete croisement={croisement} />
-        <Rangees croisement={croisement} />
-      </table>
-    </div>
+    <>
+      {/* La pagination reste hors de la région défilante : elle ne défile pas avec les colonnes. */}
+      <div className="defilement-horizontal" role="region" aria-labelledby={titre}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- région défilable : focalisable pour défiler au clavier (WCAG 2.1.1)
+        tabIndex={0}>
+        <table>
+          <caption id={titre}>
+            {t("analytique.ventilation.titreCroise", { axe: t(`analytique.ventilation.axes.${croisement.exercice.axe}`) })}
+            {" "}
+            {t("analytique.ventilation.lectureCellule", { multiplicateur: croisement.exercice.global.indicateur.formule.multiplicateur })}
+          </caption>
+          <EnTete croisement={croisement} />
+          <Rangees croisement={croisement} rangees={pages.visibles} />
+        </table>
+      </div>
+      <PaginationSiLongue liste={pages} />
+    </>
   );
 }

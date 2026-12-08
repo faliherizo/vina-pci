@@ -1,5 +1,37 @@
 import { useTranslation } from "react-i18next";
-import type { LotMigration } from "../../domaine/modele/Integration";
+import type { CauseRejet, LotMigration } from "../../domaine/modele/Integration";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
+
+/** Rejets par cause avec échantillons, dix causes par page. */
+function TableauCauses({ causes }: { readonly causes: readonly CauseRejet[] }) {
+  const { t } = useTranslation();
+  const pages = useListePaginee(causes, SANS_FILTRE);
+  return (
+    <>
+      <table>
+        <caption>{t("integration.migration.causes")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("integration.migration.cause")}</th>
+            <th scope="col">{t("integration.migration.nombre")}</th>
+            <th scope="col">{t("integration.migration.echantillons")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pages.visibles.map((cause) => (
+            <tr key={cause.code}>
+              <td>{t(`commun.erreur.${cause.code}`, { defaultValue: cause.code })}</td>
+              <td>{cause.nombre}</td>
+              <td>{cause.echantillons.join(", ")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <PaginationSiLongue liste={pages} />
+    </>
+  );
+}
 
 /** Rapport de réconciliation d'un lot (ST-10, CA-1, UI-59) : volumes, taux de rejet, rejets par cause avec échantillons. */
 export function RapportLot({ lot }: { readonly lot: LotMigration }) {
@@ -15,27 +47,7 @@ export function RapportLot({ lot }: { readonly lot: LotMigration }) {
         <div><dt>{t("integration.migration.rejetes")}</dt><dd>{lot.rejetes}</dd></div>
         <div><dt>{t("integration.migration.tauxRejet")}</dt><dd>{`${String(lot.tauxRejet)} %`}</dd></div>
       </dl>
-      {lot.causes.length > 0 && (
-        <table>
-          <caption>{t("integration.migration.causes")}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t("integration.migration.cause")}</th>
-              <th scope="col">{t("integration.migration.nombre")}</th>
-              <th scope="col">{t("integration.migration.echantillons")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lot.causes.map((cause) => (
-              <tr key={cause.code}>
-                <td>{t(`commun.erreur.${cause.code}`, { defaultValue: cause.code })}</td>
-                <td>{cause.nombre}</td>
-                <td>{cause.echantillons.join(", ")}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {lot.causes.length > 0 && <TableauCauses causes={lot.causes} />}
     </section>
   );
 }

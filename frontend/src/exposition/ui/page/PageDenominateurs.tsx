@@ -8,34 +8,40 @@ import {
 } from "../../application/cas-utilisation/useLecturesExposition";
 import type { DemandeDenominateurs, Denominateurs, ParametresExposition } from "../../domaine/modele/Exposition";
 import { libelleValeur } from "../../domaine/regle/libelleValeur";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 function Resultats({ denominateurs, parametres }: { readonly denominateurs: Denominateurs; readonly parametres: ParametresExposition }) {
   const { t, i18n } = useTranslation();
+  const pages = useListePaginee(denominateurs.valeurs, SANS_FILTRE);
   return (
-    <table>
-      <caption>{t("exposition.denominateurs.resultats")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t("exposition.denominateurs.denominateur")}</th>
-          <th scope="col">{t("exposition.denominateurs.mode")}</th>
-          <th scope="col">{t("exposition.denominateurs.valeur")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>{t("exposition.denominateurs.patientsJours")}</td>
-          <td>{t("exposition.mode.JOURS")}</td>
-          <td>{denominateurs.patientsJours}</td>
-        </tr>
-        {denominateurs.valeurs.map((valeur) => (
-          <tr key={valeur.typeId}>
-            <td>{libelleValeur(parametres.types, valeur.typeId, i18n.language)}</td>
-            <td>{t(`exposition.mode.${valeur.mode}`)}</td>
-            <td>{valeur.valeur}</td>
+    <>
+      <table>
+        <caption>{t("exposition.denominateurs.resultats")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("exposition.denominateurs.denominateur")}</th>
+            <th scope="col">{t("exposition.denominateurs.mode")}</th>
+            <th scope="col">{t("exposition.denominateurs.valeur")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{t("exposition.denominateurs.patientsJours")}</td>
+            <td>{t("exposition.mode.JOURS")}</td>
+            <td>{denominateurs.patientsJours}</td>
+          </tr>
+          {pages.visibles.map((valeur) => (
+            <tr key={valeur.typeId}>
+              <td>{libelleValeur(parametres.types, valeur.typeId, i18n.language)}</td>
+              <td>{t(`exposition.mode.${valeur.mode}`)}</td>
+              <td>{valeur.valeur}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <PaginationSiLongue liste={pages} />
+    </>
   );
 }
 

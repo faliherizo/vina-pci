@@ -5,36 +5,41 @@ import { useExercices } from "../../application/cas-utilisation/useLecturesAnaly
 import type { Exercice } from "../../domaine/modele/Analytique";
 import { bornesExercice } from "../../domaine/regle/libelleAnalytique";
 import { ModaleExercice } from "../modale/ModaleExercice";
+import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
+import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
-/** Exercices du tenant : nom, nombre de périodes, bornes, correction des périodes. */
+/** Exercices du tenant : nom, nombre de périodes, bornes, correction des périodes ; filtrés par nom et paginés au-delà de dix (ST-58). */
 function TableauExercices({ exercices, onCorriger }: { readonly exercices: readonly Exercice[];
   readonly onCorriger: (exercice: Exercice) => void }) {
   const { t } = useTranslation();
+  const pages = useListePaginee(exercices, (exercice) => exercice.nom);
   return (
-    <table>
-      <caption>{t("analytique.calendrier.exercices")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t("analytique.calendrier.nom")}</th>
-          <th scope="col">{t("analytique.calendrier.nombrePeriodes")}</th>
-          <th scope="col">{t("analytique.resultat.periode")}</th>
-          <th scope="col">{t("analytique.calendrier.actions")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {exercices.map((exercice) => (
-          <tr key={exercice.id}>
-            <th scope="row">{exercice.nom}</th>
-            <td>{exercice.periodes.length}</td>
-            <td>{t("analytique.resultat.duAu", bornesExercice(exercice))}</td>
-            <td>
-              <button type="button" onClick={() => { onCorriger(exercice); }}
-                aria-label={t("analytique.calendrier.corriger", { nom: exercice.nom })}>{t("analytique.calendrier.corrigerCourt")}</button>
-            </td>
+    <NavigationListe liste={pages} total={exercices.length}>
+      <table>
+        <caption>{t("analytique.calendrier.exercices")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("analytique.calendrier.nom")}</th>
+            <th scope="col">{t("analytique.calendrier.nombrePeriodes")}</th>
+            <th scope="col">{t("analytique.resultat.periode")}</th>
+            <th scope="col">{t("analytique.calendrier.actions")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {pages.visibles.map((exercice) => (
+            <tr key={exercice.id}>
+              <th scope="row">{exercice.nom}</th>
+              <td>{exercice.periodes.length}</td>
+              <td>{t("analytique.resultat.duAu", bornesExercice(exercice))}</td>
+              <td>
+                <button type="button" onClick={() => { onCorriger(exercice); }}
+                  aria-label={t("analytique.calendrier.corriger", { nom: exercice.nom })}>{t("analytique.calendrier.corrigerCourt")}</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </NavigationListe>
   );
 }
 

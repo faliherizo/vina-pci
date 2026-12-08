@@ -2,28 +2,34 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { ChampSaisie, CompteValeur, EvenementRapporte, InstallationEvenement } from "../../domaine/modele/Evenement";
 import { libelleValeurRapport } from "../../domaine/regle/libelleEvenement";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 /** Répartition des événements par valeur du champ (ST-19, règle 3), du plus fréquent au moins fréquent. */
 export function TableauRepartition({ repartition, champ }: { readonly repartition: readonly CompteValeur[]; readonly champ: ChampSaisie | undefined }) {
   const { t, i18n } = useTranslation();
+  const pages = useListePaginee(repartition, SANS_FILTRE);
   return (
-    <table>
-      <caption>{t("evenement.rapport.repartition")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t("evenement.rapport.colonne.valeur")}</th>
-          <th scope="col">{t("evenement.rapport.colonne.nombre")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {repartition.map((compte) => (
-          <tr key={compte.valeur ?? "∅"}>
-            <th scope="row">{compte.valeur === null ? t("evenement.rapport.nonRenseigne") : libelleValeurRapport(champ, compte.valeur, i18n.language)}</th>
-            <td>{compte.nombre}</td>
+    <>
+      <table>
+        <caption>{t("evenement.rapport.repartition")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("evenement.rapport.colonne.valeur")}</th>
+            <th scope="col">{t("evenement.rapport.colonne.nombre")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {pages.visibles.map((compte) => (
+            <tr key={compte.valeur ?? "∅"}>
+              <th scope="row">{compte.valeur === null ? t("evenement.rapport.nonRenseigne") : libelleValeurRapport(champ, compte.valeur, i18n.language)}</th>
+              <td>{compte.nombre}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <PaginationSiLongue liste={pages} />
+    </>
   );
 }
 
