@@ -29,10 +29,8 @@ function ElementFusion({ patient, fusion, onDefaire }: ProprietesFusion) {
   const autre = estSurvivant ? fusion.absorbeId : fusion.survivantId;
   return (
     <li>
-      <p>
-        {t(estSurvivant ? "patient.fusion.aAbsorbe" : "patient.fusion.aEteAbsorbe")}{" "}
-        <Link to={lien(autre)}>{t(estSurvivant ? "patient.fusion.dossierAbsorbe" : "patient.fusion.dossierSurvivant")}</Link>
-      </p>
+      <p>{t(estSurvivant ? "patient.fusion.aAbsorbe" : "patient.fusion.aEteAbsorbe")}</p>
+      <Link to={lien(autre)}>{t(estSurvivant ? "patient.fusion.dossierAbsorbe" : "patient.fusion.dossierSurvivant")}</Link>
       <p>{t("patient.fusion.appliquee", { le: moment.format(new Date(fusion.appliqueeLe)), origine: fusion.origine })}</p>
       {fusion.defusion === null ? (
         <button type="button" onClick={() => onDefaire(fusion.id)}>{t("patient.fusion.defaire")}</button>
@@ -54,9 +52,11 @@ export function FusionsDossiers({ patient, onDefaire }: Proprietes) {
       <h3 id="titre-fusions">{t("patient.fusion.titre")}</h3>
       {fusions.isError && <AlerteErreur erreur={fusions.error} />}
       {survivant !== null && (
-        <p role="note">
-          {t("patient.fusion.absorbe")} <Link to={lien(survivant)}>{t("patient.fusion.dossierSurvivant")}</Link>
-        </p>
+        <div role="note">
+          {/* Lien sur sa propre ligne : à la suite d'un texte qui passe à la ligne, sa cible de 44 px recouvrirait ce texte. */}
+          <p>{t("patient.fusion.absorbe")}</p>
+          <Link to={lien(survivant)}>{t("patient.fusion.dossierSurvivant")}</Link>
+        </div>
       )}
       {fusions.data?.length === 0 && <p>{t("patient.fusion.aucune")}</p>}
       {fusions.data !== undefined && fusions.data.length > 0 && (
