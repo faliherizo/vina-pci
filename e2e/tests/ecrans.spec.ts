@@ -58,7 +58,7 @@ test("tableau plus large qu'un écran étroit : focalisable et nommé par le tit
   await expect(page.getByRole("heading", { level: 1, name: TABLEAU_DEBORDANT.titre })).toBeVisible();
 
   // Act
-  const tableau = page.getByRole("table", { name: TABLEAU_DEBORDANT.tableau });
+  const tableau = page.getByRole("table", { name: TABLEAU_DEBORDANT.tableau, exact: true });
 
   // Assert
   await expect(tableau).toHaveAttribute("tabindex", "0");
