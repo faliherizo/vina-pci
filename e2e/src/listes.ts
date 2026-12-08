@@ -4,11 +4,12 @@ import { expect, type Locator, type Page } from "./session";
  * Restreint une liste référentielle (filtrée et paginée par dix) à l'élément cherché : le champ de filtre n'existe qu'au-delà
  * d'une page, d'où l'attente de la fin du chargement avant de savoir s'il faut l'utiliser.
  */
-export async function filtrerListe(page: Page, texte: string): Promise<void> {
+export async function filtrerListe(page: Page, texte: string, liste?: string): Promise<void> {
   // Une modale <dialog> ouverte rend la page inerte : le champ de filtre n'y serait pas trouvé.
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveCount(0);
-  const filtre = page.getByRole("searchbox", { name: "Filtrer la liste" });
+  // Le champ porte le nom de sa liste (« Filtrer la liste : Taxes… ») ; `liste` choisit parmi plusieurs listes d'un même écran.
+  const filtre = page.getByRole("searchbox", { name: liste === undefined ? /^Filtrer la liste/u : `Filtrer la liste : ${liste}` });
   if (await filtre.count() > 0) await filtre.fill(texte);
 }
 

@@ -592,7 +592,7 @@
       "parcours.rendez-vous.clinique-invalide": "Clinic code empty or too long."
     },
     "liste": {
-      "filtrer": "Filter the list",
+      "filtrer": "Filter the list: {{liste}}",
       "aucunResultat": "No item matches the filter."
     },
     "indicateur": {

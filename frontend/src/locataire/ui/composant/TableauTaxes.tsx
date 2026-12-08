@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { Taxe } from "../../domaine/modele/Locataire";
-import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
-import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
+import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
+import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 interface Proprietes {
   readonly taxes: readonly Taxe[];
@@ -11,9 +11,9 @@ interface Proprietes {
 /** Taxes de la plateforme (MT-10 c, UI-58) : code, libellé, taux, rang, état. */
 export function TableauTaxes({ taxes, onModifier }: Proprietes) {
   const { t } = useTranslation();
-  const pages = useListePaginee(taxes, SANS_FILTRE);
+  const pages = useListePaginee(taxes, (taxe) => `${taxe.code} ${taxe.libelle}`);
   return (
-    <>
+    <NavigationListe libelle={t("plateforme.taxes.tableau")} liste={pages} total={taxes.length}>
       <table>
         <caption>{t("plateforme.taxes.tableau")}</caption>
         <thead>
@@ -37,7 +37,6 @@ export function TableauTaxes({ taxes, onModifier }: Proprietes) {
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue libelle={t("plateforme.taxes.tableau")} liste={pages} />
-    </>
+    </NavigationListe>
   );
 }

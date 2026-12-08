@@ -39,7 +39,7 @@ describe("NavigationListe", () => {
     await utilisateur.click(screen.getByRole("button", { name: "Page suivante" }));
 
     // Act
-    await utilisateur.type(screen.getByRole("searchbox", { name: "Filtrer la liste" }), "hopital");
+    await utilisateur.type(screen.getByRole("searchbox", { name: "Filtrer la liste : Lignes" }), "hopital");
 
     // Assert
     expect(screen.getAllByRole("listitem").map((element) => element.textContent)).toEqual(["Hôpital de Hull"]);
@@ -52,7 +52,7 @@ describe("NavigationListe", () => {
     rendreAvecTraductions(<Liste elements={INSTALLATIONS} />);
 
     // Act
-    await utilisateur.type(screen.getByRole("searchbox", { name: "Filtrer la liste" }), "zzz");
+    await utilisateur.type(screen.getByRole("searchbox", { name: "Filtrer la liste : Lignes" }), "zzz");
 
     // Assert
     expect(screen.getByText("Aucun élément ne correspond au filtre.")).toBeInTheDocument();
