@@ -77,3 +77,4 @@ Analyse : [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md).
 - ST-58 — Pagination des tableaux pouvant dépasser dix lignes : 21 tableaux paginés côté client, règle vérifiée par un test de garde — [fiche](ST-58/01_story_et_analyse.md).
 - ST-59 — Pagination accessible : navigation nommée d'après sa liste, focus conservé aux bornes, retour en première page quand la liste change — [fiche](ST-59/01_story_et_analyse.md).
 - ST-60 — Espacement des boutons : aucun bouton collé à la boîte voisine, mesuré par chaque contrôle de conformité E2E ; listes de la console filtrables — [fiche](ST-60/01_story_et_analyse.md).
+- ST-61 — Espacement partout : aucune commande, case, champ, lien, texte ni boîte collé à un autre élément du même plan, mesuré par chaque contrôle de conformité E2E — [fiche](ST-61/01_story_et_analyse.md).

@@ -41,6 +41,8 @@ test.describe("MT-10 c — préfacturation des tenants", () => {
     await expect(page.getByRole("dialog")).toBeHidden();
     await page.getByRole("textbox", { name: "Période", exact: true }).fill(MT10C.periode);
     await page.getByRole("button", { name: "Calculer la période" }).click();
+    // Le calcul remplace la liste : filtrer avant sa réponse perdrait le filtre (ST-61).
+    await expect(page.getByRole("status").filter({ hasText: MT10C.attendus.calcul })).toBeVisible();
     await filtrerListe(page, nom, "Préfactures de la période");
     const ligne = page.getByRole("row", { name: new RegExp(nom) });
     await expect(ligne).toContainText(MT10C.attendus.abonnement);

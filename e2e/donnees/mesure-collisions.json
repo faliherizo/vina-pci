@@ -1,0 +1,35 @@
+{
+  "ecart": 4,
+  "cas": [
+    {
+      "nom": "deux boutons collés sont signalés avec l'écart mesuré",
+      "html": "<main><div style='display:flex'><button style='margin:0'>Un</button><button style='margin:0'>Deux</button></div></main>",
+      "constats": ["button « Deux » ↔ button « Un » : 0 px"]
+    },
+    {
+      "nom": "deux boutons espacés passent",
+      "html": "<main><div style='display:flex;gap:8px'><button style='margin:0'>Un</button><button style='margin:0'>Deux</button></div></main>",
+      "constats": []
+    },
+    {
+      "nom": "une case à cocher collée au texte de son libellé est signalée",
+      "html": "<main><label><input type='checkbox' style='margin:0'>Libellé</label></main>",
+      "constats": ["input «  » ↔ texte « Libellé » : 0 px"]
+    },
+    {
+      "nom": "un bouton qui touche le bord de sa carte est signalé",
+      "html": "<main><section style='border:1px solid black;padding:0'><button style='margin:0'>Ouvrir</button></section></main>",
+      "constats": ["button « Ouvrir » touche le bord de section « Ouvrir » : 0 px"]
+    },
+    {
+      "nom": "deux cartes collées sont signalées, un filet séparateur ne l'est pas",
+      "html": "<main><section style='border:1px solid black;padding:8px'>A</section><section style='border:1px solid black;padding:8px'>B</section><ul><li style='border-bottom:1px solid black'>x</li><li style='border-bottom:1px solid black'>y</li></ul></main>",
+      "constats": ["section « A » ↔ section « B » : 0 px"]
+    },
+    {
+      "nom": "une page sans plan mesurable est signalée",
+      "html": "<div>Sans main</div>",
+      "constats": ["aucun plan mesuré : ni <main> ni boîte de dialogue ouverte"]
+    }
+  ]
+}
