@@ -61,7 +61,7 @@ export function TableauOffres({ offres, onModifier, onTarifer }: Proprietes) {
           {pages.visibles.map((offre) => <LigneOffre key={offre.id} offre={offre} onModifier={onModifier} onTarifer={onTarifer} />)}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("plateforme.offres.tableau")} liste={pages} />
     </>
   );
 }

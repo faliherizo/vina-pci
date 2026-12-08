@@ -8,6 +8,8 @@ interface Proprietes {
   readonly liste: ListePaginee<unknown>;
   /** Nombre total d'éléments avant filtre : le champ de filtre n'est proposé qu'au-delà d'une page. */
   readonly total: number;
+  /** Nom de la liste, repris par le champ de filtre et la pagination. */
+  readonly libelle: string;
   readonly children: ReactNode;
 }
 
@@ -15,7 +17,7 @@ interface Proprietes {
  * Liste référentielle filtrée et paginée (dix par page) : champ de filtre libellé et pagination proposés seulement quand la liste
  * dépasse une page ; aucun résultat : message explicite plutôt qu'un tableau vide.
  */
-export function NavigationListe({ liste, total, children }: Proprietes) {
+export function NavigationListe({ liste, total, libelle, children }: Proprietes) {
   const { t } = useTranslation();
   const id = useId();
   const estLongue = total > TAILLE_PAGE;
@@ -28,7 +30,7 @@ export function NavigationListe({ liste, total, children }: Proprietes) {
         </div>
       )}
       {liste.visibles.length === 0 ? <p>{t("commun.liste.aucunResultat")}</p> : children}
-      {liste.totalPages > 1 && <Pagination page={liste.page} totalPages={liste.totalPages} onChanger={liste.changerPage} />}
+      {liste.totalPages > 1 && <Pagination libelle={libelle} page={liste.page} totalPages={liste.totalPages} onChanger={liste.changerPage} />}
     </>
   );
 }

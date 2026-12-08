@@ -56,7 +56,7 @@ export function RapportReprise({ reprise }: { readonly reprise: Reprise }) {
       {rejets.data !== undefined && (
         <>
           <TableauRejets lignes={rejets.data.elements} />
-          <Pagination page={rejets.data.page} totalPages={rejets.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("integration.reprise.rapport", { date })} page={rejets.data.page} totalPages={rejets.data.totalPages} onChanger={setPage} />
         </>
       )}
     </section>

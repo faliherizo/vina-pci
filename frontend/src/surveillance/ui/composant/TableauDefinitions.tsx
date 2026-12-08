@@ -58,7 +58,7 @@ export function TableauDefinitions({ definitions, parametres, onAction }: Propri
   const liste = useListePaginee(definitions, (definition) => `${definition.code} ${libelleTraduit(definition.libelles, i18n.language, definition.code)}`);
   const programme = (id: string) => parametres.programmes.find((valeur) => valeur.id === id)?.code ?? id;
   return (
-    <NavigationListe liste={liste} total={definitions.length}>
+    <NavigationListe libelle={t("surveillance.definitions.titre")} liste={liste} total={definitions.length}>
       <table>
         <caption>{t("surveillance.definitions.titre")}</caption>
         <thead>

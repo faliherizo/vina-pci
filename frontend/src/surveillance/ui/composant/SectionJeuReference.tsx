@@ -15,7 +15,7 @@ function TableauJeu({ jeu }: { readonly jeu: JeuReference }) {
   const liste = useListePaginee(jeu.definitions, (definition) =>
     `${definition.code} ${libelleTraduit(definition.libelles, i18n.language, definition.code)}`);
   return (
-    <NavigationListe liste={liste} total={jeu.definitions.length}>
+    <NavigationListe libelle={t("surveillance.jeuReference.tableau")} liste={liste} total={jeu.definitions.length}>
       <table>
         <caption>{t("surveillance.jeuReference.tableau")}</caption>
         <thead>

@@ -56,7 +56,7 @@ function TableauComplements({ complements, cles, onModifier, onRetirer }: { read
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("aide.ui.tenant.tableau")} liste={pages} />
     </>
   );
 }

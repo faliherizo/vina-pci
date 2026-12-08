@@ -47,7 +47,7 @@ export function CourbeEpidemique({ points }: Proprietes) {
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("eclosion.courbe.tableau")} liste={pages} />
     </figure>
   );
 }

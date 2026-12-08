@@ -48,7 +48,7 @@ export function PageRecherchePatients() {
       {resultats.data !== undefined && resultats.data.elements.length > 0 && (
         <>
           <TableauPatients patients={resultats.data.elements} />
-          <Pagination page={resultats.data.page} totalPages={resultats.data.totalPages} onChanger={changerPage} />
+          <Pagination libelle={t("patient.recherche.titre")} page={resultats.data.page} totalPages={resultats.data.totalPages} onChanger={changerPage} />
         </>
       )}
       <RechercheParIdentifiant />

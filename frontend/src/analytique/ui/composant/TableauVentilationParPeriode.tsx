@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { LigneVentilee, VentilationParPeriode } from "../../domaine/modele/Analytique";
 import { rangeesCroisees, type RangeeCroisee } from "../../domaine/regle/rangeesCroisees";
@@ -76,7 +76,8 @@ function Rangees({ croisement, rangees }: { readonly croisement: VentilationParP
 export function TableauVentilationParPeriode({ croisement }: { readonly croisement: VentilationParPeriode }) {
   const { t } = useTranslation();
   const titre = useId();
-  const pages = useListePaginee(rangeesCroisees(croisement), SANS_FILTRE);
+  const rangees = useMemo(() => rangeesCroisees(croisement), [croisement]);
+  const pages = useListePaginee(rangees, SANS_FILTRE);
   return (
     <>
       {/* La pagination reste hors de la région défilante : elle ne défile pas avec les colonnes. */}
@@ -93,7 +94,8 @@ export function TableauVentilationParPeriode({ croisement }: { readonly croiseme
           <Rangees croisement={croisement} rangees={pages.visibles} />
         </table>
       </div>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue liste={pages}
+        libelle={t("analytique.ventilation.listeCroisee", { axe: t(`analytique.ventilation.axes.${croisement.exercice.axe}`) })} />
     </>
   );
 }

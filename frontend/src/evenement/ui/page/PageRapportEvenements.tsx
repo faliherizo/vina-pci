@@ -37,7 +37,7 @@ function Rapport({ criteres, formulaire, installations, onPage }: { readonly cri
         <>
           <TableauRepartition repartition={rapport.data.repartition} champ={champ} />
           <TableauDetailRapport elements={rapport.data.elements} champ={champ} installations={installations} />
-          <Pagination page={rapport.data.page} totalPages={rapport.data.totalPages} onChanger={onPage} />
+          <Pagination libelle={t("evenement.rapport.titre")} page={rapport.data.page} totalPages={rapport.data.totalPages} onChanger={onPage} />
         </>
       )}
     </section>

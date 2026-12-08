@@ -39,7 +39,7 @@ function ListeRoles() {
   if (roles.isError) return <AlerteErreur erreur={roles.error} />;
   if (roles.data.length === 0) return <p>{t("identite.roles.aucun")}</p>;
   return (
-    <NavigationListe liste={liste} total={roles.data.length}>
+    <NavigationListe libelle={t("identite.roles.titre")} liste={liste} total={roles.data.length}>
       <ul aria-label={t("identite.roles.titre")}>
         {liste.visibles.map((role) => <li key={role.id}>{`${role.code} — ${role.nom} : ${role.permissions.join(", ")}`}</li>)}
       </ul>
@@ -62,7 +62,7 @@ function ListeUtilisateurs({ onAcces, onIdentites }: { readonly onAcces: (utilis
       {etat.isError && <AlerteErreur erreur={etat.error} />}
       <TableauUtilisateurs utilisateurs={utilisateurs.data.elements} onAcces={onAcces} onIdentites={onIdentites}
         onChangerEtat={(utilisateur) => etat.mutate({ utilisateur: utilisateur.id, actif: !utilisateur.estActif })} />
-      <Pagination page={utilisateurs.data.page} totalPages={utilisateurs.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("identite.utilisateurs.titre")} page={utilisateurs.data.page} totalPages={utilisateurs.data.totalPages} onChanger={setPage} />
     </>
   );
 }

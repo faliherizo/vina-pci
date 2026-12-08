@@ -28,7 +28,7 @@ function File({ parametres, installations, enAttente }: Proprietes) {
       {accuse.isError && <AlerteErreur erreur={accuse.error} />}
       <TableauAlertes alertes={alertes.data.elements} parametres={parametres} installations={installations}
         onAccuser={(alerte) => accuse.mutate(alerte.id)} />
-      <Pagination page={alertes.data.page} totalPages={alertes.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("alerte.titre")} page={alertes.data.page} totalPages={alertes.data.totalPages} onChanger={setPage} />
     </>
   );
 }

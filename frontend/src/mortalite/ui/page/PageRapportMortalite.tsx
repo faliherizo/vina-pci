@@ -28,7 +28,7 @@ function Resultat({ rapport, installations, onPage }: ProprietesResultat) {
       {rapport.elements.length === 0 ? <p role="status">{t("mortalite.rapport.vide")}</p> : (
         <>
           <TableauRapportMortalite lignes={rapport.elements} installations={installations} agents={agents} programmes={programmes} />
-          <Pagination page={rapport.page} totalPages={rapport.totalPages} onChanger={onPage} />
+          <Pagination libelle={t("mortalite.rapport.titre")} page={rapport.page} totalPages={rapport.totalPages} onChanger={onPage} />
         </>
       )}
     </section>

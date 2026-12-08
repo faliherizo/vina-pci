@@ -72,7 +72,7 @@ export function PageArchives() {
       {archives.data !== undefined && archives.data.total > 0 && (
         <>
           <TableauArchives documents={archives.data.elements} onConsulter={setConsulte} />
-          <Pagination page={archives.data.page} totalPages={archives.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("retention.archive.titre")} page={archives.data.page} totalPages={archives.data.totalPages} onChanger={setPage} />
         </>
       )}
       {consulte !== null && <ModaleArchive document={consulte} onFermer={() => { setConsulte(null); }} />}

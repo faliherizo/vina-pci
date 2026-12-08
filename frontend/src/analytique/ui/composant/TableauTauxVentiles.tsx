@@ -79,7 +79,7 @@ export function TableauTauxVentiles({ ventile }: { readonly ventile: ResultatVen
         </tbody>
         {ventile.nonAttribues > 0 && <PiedNonAttribues nombre={ventile.nonAttribues} />}
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue liste={pages} libelle={t("analytique.ventilation.titre", { axe: t(`analytique.ventilation.axes.${ventile.axe}`) })} />
     </>
   );
 }

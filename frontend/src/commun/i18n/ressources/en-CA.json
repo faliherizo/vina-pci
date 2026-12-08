@@ -85,7 +85,7 @@
   "commun": {
     "chargement": "Loading…",
     "pagination": {
-      "libelle": "Pagination",
+      "libelle": "Pagination: {{liste}}",
       "precedente": "Previous page",
       "suivante": "Next page",
       "position": "Page {{page}} of {{total}}"
@@ -1737,6 +1737,7 @@
       "enregistrer": "Save"
     },
     "rattachement": {
+      "candidats": "Candidate cases",
       "titre": "Link a case",
       "cas": "Surveillance case",
       "justification": "Justification",
@@ -1980,6 +1981,7 @@
       "sansTaux": "No rate: no denominator applies",
       "croiser": "Cross with the fiscal year's financial periods",
       "titreCroise": "Rate by {{axe}} and by financial period.",
+      "listeCroisee": "Rate by {{axe}} and by financial period",
       "lectureCellule": "Each cell: rate per {{multiplicateur}}, then the number of cases.",
       "colonneExercice": "Fiscal year",
       "colonnePeriode": "Period {{numero}}",

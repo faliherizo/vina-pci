@@ -43,7 +43,7 @@ function Designation({ parametres }: { readonly parametres: ParametresPatient })
               ))}
             </tbody>
           </table>
-          <PaginationSiLongue liste={pages} />
+          <PaginationSiLongue libelle={t("patient.parametres.valeurs")} liste={pages} />
         </>
       )}
     </>

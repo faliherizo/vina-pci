@@ -13,7 +13,7 @@ export function TableauConnecteurs({ connecteurs, onChangerEtat }: Proprietes) {
   const { t } = useTranslation();
   const liste = useListePaginee(connecteurs, (connecteur) => `${connecteur.code} ${connecteur.nom}`);
   return (
-    <NavigationListe liste={liste} total={connecteurs.length}>
+    <NavigationListe libelle={t("integration.connecteurs.titre")} liste={liste} total={connecteurs.length}>
       <table>
       <thead>
         <tr>

@@ -41,7 +41,7 @@ function ListeExceptions() {
   return (
     <>
       <TableauExceptions messages={exceptions.data.elements} connecteurs={connecteurs} />
-      <Pagination page={exceptions.data.page} totalPages={exceptions.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("integration.exceptions.titre")} page={exceptions.data.page} totalPages={exceptions.data.totalPages} onChanger={setPage} />
     </>
   );
 }

@@ -27,7 +27,7 @@ function ListeValeurs({ catalogue, onAction }: Omit<Proprietes, "onFermer">) {
   return (
     <>
       <TableauValeurs valeurs={valeurs.data.elements} onAction={onAction} />
-      <Pagination page={valeurs.data.page} totalPages={valeurs.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("referentiel.valeurs.titre", { code: catalogue.code })} page={valeurs.data.page} totalPages={valeurs.data.totalPages} onChanger={setPage} />
     </>
   );
 }

@@ -33,7 +33,7 @@ export function TableauVentilation({ ventilation, installations }: Proprietes) {
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("analytique.courbe.ventilation")} liste={pages} />
     </>
   );
 }

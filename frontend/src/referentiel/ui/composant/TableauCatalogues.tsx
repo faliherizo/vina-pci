@@ -16,7 +16,7 @@ export function TableauCatalogues({ catalogues, onModifier, onValeurs, onCorresp
   const { t, i18n } = useTranslation();
   const liste = useListePaginee(catalogues, (catalogue) => `${catalogue.code} ${libelleTraduit(catalogue.libelles, i18n.language, catalogue.code)}`);
   return (
-    <NavigationListe liste={liste} total={catalogues.length}>
+    <NavigationListe libelle={t("referentiel.catalogues.titre")} liste={liste} total={catalogues.length}>
       <table>
       <thead>
         <tr>

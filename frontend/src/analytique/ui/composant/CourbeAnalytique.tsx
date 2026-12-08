@@ -49,7 +49,7 @@ export function CourbeAnalytique({ courbe, installations }: Proprietes) {
             ))}
           </tbody>
         </table>
-        <PaginationSiLongue liste={pages} />
+        <PaginationSiLongue libelle={t("analytique.courbe.tableau")} liste={pages} />
       </figure>
       <TableauVentilation ventilation={courbe.ventilation} installations={installations} />
     </>

@@ -26,7 +26,7 @@ export function PageSecurite() {
         {registre.data !== undefined && registre.data.total > 0 && (
           <>
             <TableauEvenements evenements={registre.data.elements} />
-            <Pagination page={registre.data.page} totalPages={registre.data.totalPages} onChanger={setPage} />
+            <Pagination libelle={t("incident.registre.titre")} page={registre.data.page} totalPages={registre.data.totalPages} onChanger={setPage} />
           </>
         )}
       </section>

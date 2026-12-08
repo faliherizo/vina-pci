@@ -28,7 +28,7 @@ function TableauCauses({ causes }: { readonly causes: readonly CauseRejet[] }) {
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("integration.migration.causes")} liste={pages} />
     </>
   );
 }

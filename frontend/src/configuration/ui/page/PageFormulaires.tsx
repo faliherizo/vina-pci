@@ -40,7 +40,7 @@ function TableauFormulaires({ formulaires, onRediger }: { readonly formulaires: 
           <th scope="col">{t("configuration.formulaire.actions")}</th></tr></thead>
         <tbody>{pages.visibles.map((formulaire) => <Ligne key={formulaire.id} formulaire={formulaire} onRediger={onRediger} />)}</tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("configuration.formulaire.liste")} liste={pages} />
     </>
   );
 }

@@ -97,7 +97,7 @@ export function PageMigration() {
         {lots.data !== undefined && lots.data.total > 0 && (
           <>
             <TableauLots lots={lots.data.elements} />
-            <Pagination page={lots.data.page} totalPages={lots.data.totalPages} onChanger={setPage} />
+            <Pagination libelle={t("integration.migration.historique")} page={lots.data.page} totalPages={lots.data.totalPages} onChanger={setPage} />
           </>
         )}
       </section>

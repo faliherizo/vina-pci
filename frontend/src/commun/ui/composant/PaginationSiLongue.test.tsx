@@ -9,7 +9,7 @@ function Lignes({ nombre }: { readonly nombre: number }) {
   return (
     <>
       <ul>{liste.visibles.map((ligne) => <li key={ligne}>{ligne}</li>)}</ul>
-      <PaginationSiLongue liste={liste} />
+      <PaginationSiLongue liste={liste} libelle="Lignes" />
     </>
   );
 }

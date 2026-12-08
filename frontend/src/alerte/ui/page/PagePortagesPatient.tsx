@@ -25,7 +25,7 @@ function ListePortages({ patient, parametres, onLever }: Proprietes) {
   return (
     <>
       <TableauPortages portages={portages.data.elements} parametres={parametres} onLever={onLever} patient={patient} />
-      <Pagination page={portages.data.page} totalPages={portages.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("alerte.portage.titre")} page={portages.data.page} totalPages={portages.data.totalPages} onChanger={setPage} />
     </>
   );
 }

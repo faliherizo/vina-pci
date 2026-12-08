@@ -35,7 +35,7 @@ export function TableauComparaison({ points, granularite, programme, programmeCo
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("analytique.courbe.comparaison.titre")} liste={pages} />
     </>
   );
 }

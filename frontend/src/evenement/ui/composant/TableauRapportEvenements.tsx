@@ -28,7 +28,7 @@ export function TableauRepartition({ repartition, champ }: { readonly repartitio
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("evenement.rapport.repartition")} liste={pages} />
     </>
   );
 }

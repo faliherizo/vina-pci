@@ -40,7 +40,7 @@ export function SectionModules({ modules, erreur, onModifier }: Proprietes) {
               ))}
             </tbody>
           </table>
-          <PaginationSiLongue liste={pages} />
+          <PaginationSiLongue libelle={t("plateforme.modules.tableau")} liste={pages} />
           <button type="button" onClick={onModifier}>{t("plateforme.modules.modifier")}</button>
         </>
       )}

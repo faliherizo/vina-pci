@@ -28,7 +28,7 @@ function ListeExpositions({ patient, ...autres }: Proprietes) {
   return (
     <>
       <TableauExpositions expositions={expositions.data.elements} patient={patient} {...autres} />
-      <Pagination page={expositions.data.page} totalPages={expositions.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("exposition.titre")} page={expositions.data.page} totalPages={expositions.data.totalPages} onChanger={setPage} />
     </>
   );
 }

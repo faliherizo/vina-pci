@@ -28,7 +28,7 @@ function ListePrecautions({ patient, parametres, installations, onLever }: Propr
     <>
       <TableauPrecautions precautions={precautions.data.elements} parametres={parametres} installations={installations}
         onLever={onLever} patient={patient} />
-      <Pagination page={precautions.data.page} totalPages={precautions.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("precaution.titre")} page={precautions.data.page} totalPages={precautions.data.totalPages} onChanger={setPage} />
     </>
   );
 }

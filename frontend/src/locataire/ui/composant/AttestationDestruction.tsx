@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { AttestationDestruction as Attestation } from "../../domaine/modele/Locataire";
 import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
@@ -8,7 +9,8 @@ export function AttestationDestruction({ attestation }: { readonly attestation: 
   const { t, i18n } = useTranslation();
   const moment = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "medium" });
   const jour = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" });
-  const pages = useListePaginee(Object.entries(attestation.decompte), SANS_FILTRE);
+  const lignes = useMemo(() => Object.entries(attestation.decompte), [attestation.decompte]);
+  const pages = useListePaginee(lignes, SANS_FILTRE);
   return (
     <>
       <p role="status" className="statut-integre">{t("plateforme.destruction.executee", { total: attestation.total })}</p>
@@ -29,7 +31,7 @@ export function AttestationDestruction({ attestation }: { readonly attestation: 
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("plateforme.destruction.decompte")} liste={pages} />
     </>
   );
 }

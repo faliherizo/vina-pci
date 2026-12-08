@@ -32,7 +32,7 @@ function ListeCas({ patient, parametres, installations, onCorriger }: Proprietes
         installations={installations} avecFiche={false} patient={patient}
         action={(ligne, programme) => (estModifiable(ligne) ? { onActiver: () => onCorriger(ligne),
           libelle: t("surveillance.cas.action.corriger", { programme, debut: ligne.debut }) } : null)} />
-      <Pagination page={cas.data.page} totalPages={cas.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("surveillance.cas.patient.titre")} page={cas.data.page} totalPages={cas.data.totalPages} onChanger={setPage} />
     </>
   );
 }

@@ -55,7 +55,7 @@ function Registre({ parametres, installations, onOuvrir }: Proprietes) {
           return { libelle, onActiver: () => onOuvrir({ cas: ligne.id, titre: t("surveillance.cas.decision.titre",
             { programme, debut: ligne.debut }) }) };
         }} />
-      <Pagination page={cas.data.page} totalPages={cas.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("surveillance.cas.titre")} page={cas.data.page} totalPages={cas.data.totalPages} onChanger={setPage} />
     </>
   );
 }

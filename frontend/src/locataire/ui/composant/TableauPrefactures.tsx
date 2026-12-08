@@ -56,7 +56,7 @@ export function TableauPrefactures({ prefactures, onValider }: Proprietes) {
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("plateforme.prefactures.tableau")} liste={pages} />
     </>
   );
 }

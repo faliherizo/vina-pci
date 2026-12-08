@@ -36,7 +36,7 @@ export function TableauEcouteurs({ ecouteurs }: { readonly ecouteurs: readonly E
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("integration.ecouteurs.tableau")} liste={pages} />
     </>
   );
 }

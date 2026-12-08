@@ -57,7 +57,7 @@ export function SectionRegistre() {
       {purges.data !== undefined && purges.data.total > 0 && (
         <>
           <RegistrePurges purges={purges.data.elements} />
-          <Pagination page={purges.data.page} totalPages={purges.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("retention.registre.titre")} page={purges.data.page} totalPages={purges.data.totalPages} onChanger={setPage} />
         </>
       )}
     </section>

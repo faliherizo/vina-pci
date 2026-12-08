@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { ComparaisonCourbes, InstallationAnalytique, SerieCourbe } from "../../domaine/modele/Analytique";
 import { hauteurRelative, libelleInstallation } from "../../domaine/regle/libelleAnalytique";
@@ -35,7 +36,8 @@ interface ProprietesTableau extends Proprietes {
 /** Tableau natif qui double le graphique (WCAG 1.1.1) : une rangée par rang, une colonne de cas par série. */
 function TableauSeries({ comparaison, libelles }: ProprietesTableau) {
   const { t } = useTranslation();
-  const pages = useListePaginee(rangeesComparaison(comparaison), SANS_FILTRE);
+  const rangees = useMemo(() => rangeesComparaison(comparaison), [comparaison]);
+  const pages = useListePaginee(rangees, SANS_FILTRE);
   return (
     <>
       <table>
@@ -55,7 +57,7 @@ function TableauSeries({ comparaison, libelles }: ProprietesTableau) {
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("analytique.courbe.comparaison.series")} liste={pages} />
     </>
   );
 }
