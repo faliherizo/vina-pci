@@ -130,6 +130,8 @@ sequenceDiagram
   toutes les classes ajoutées à 100 % de lignes ; OpenAPI régénérée.
 - Client (`npm run verifier`) : 1 238 tests, 0 échec ; 99,95 % lignes, 98,76 % branches ; portes par fichier vertes.
 - Simulateurs : 51 tests, scénario `erdv-rendez-vous` (`S12`, `S13`, `S15`).
-- E2E `st51-rendez-vous-attendus` et `ecrans` (UI-92) écrits ; exécution : voir le bilan de la story (pile E2E occupée).
+- Après intégration de develop (ST-52 à ST-54) : serveur 4 904 tests, client 1 258 tests, verts. E2E `st51-rendez-vous-attendus` et
+  `ecrans` aux 4 largeurs : 563 réussis, 1 échec instable (`Types d'identifiant`, aide, 1680 px, 3/3 vert relancé seul). La
+  préparation déclare la correspondance de sexe `ERDV` (sans elle, l'admission A01 tombait en exception).
 - Revue `gardien-architecture` : B1 (OpenAPI), B2 (matrice d'accès), C1 (fusion de dossiers), C3 à C6 corrigés ; C2 (rétention
   des rendez-vous) consignée en hypothèse et à traiter par une story de suite. Mutation (PIT, Stryker) non lancée (cadence).
