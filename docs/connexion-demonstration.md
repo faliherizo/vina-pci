@@ -81,3 +81,36 @@ les tests de bout en bout locaux) ; sans cette variable, on passe par la page Co
 
 Une personne authentifiée sans compte rattaché voit « Aucun compte dans l'application » et n'a accès à rien ; elle peut saisir un code
 d'invitation. Le simulateur ne remplace pas une recette dans un vrai répertoire Entra ID.
+
+## Démonstration en ligne : palier OVH (ST-64, ADR 0058)
+
+Le palier dev de la [chaîne de livraison](exploitation/chaine-de-livraison.md) sert la démonstration publique. Hors du profil `local`,
+il n'y a **pas** de bouton de profil : on se connecte par Keycloak, avec l'un des trois comptes ci-dessous. Toutes les données sont
+fictives (contexte Liquibase `demo`).
+
+| Adresse | Bouton | Royaume Keycloak | Compte | Ce qu'il peut faire |
+|---|---|---|---|---|
+| <https://pci.vinaitsolution.com> | « Se connecter avec le compte de l'organisation » | `pci-plateforme` | `operateur-plateforme` | Console de la plateforme : tenants, modules, offres, facturation, arrêts planifiés (toutes les permissions `plateforme.*`) |
+| <https://pci.vinaitsolution.com> | idem | `pci-plateforme` | `approbatrice-plateforme` | Console de la plateforme, `plateforme.locataires.*` : seconde validation d'une destruction (MT-09 b) |
+| <https://demo.pci.vinaitsolution.com> | « Se connecter avec le compte de l'organisation » (organisation « demo » proposée par le sous-domaine) | `pci-demo` | `administratrice-demo` | Tous les écrans de l'organisation de démonstration (rattachée à l'utilisateur fictif `developpeur-local`, rôle d'administration complet) |
+
+Le lien <https://pci.vinaitsolution.com/connexion?organisation=demo> mène au même compte d'organisation que le sous-domaine.
+
+**Mots de passe : jamais dans ce dépôt (public).** Ils sont tirés sur le serveur par `preparer-le-palier.sh` et fixés au premier
+démarrage de Keycloak. Pour les lire (accès SSH au serveur requis) :
+
+```bash
+ssh deploy@<serveur> "grep '^PCI_DEMO_MDP_' ~/pci-dev/.env"
+# PCI_DEMO_MDP_OPERATEUR      → operateur-plateforme
+# PCI_DEMO_MDP_APPROBATRICE   → approbatrice-plateforme
+# PCI_DEMO_MDP_ADMINISTRATRICE → administratrice-demo
+```
+
+Les transmettre par le gestionnaire de secrets de l'équipe, jamais par courriel ni messagerie en clair.
+
+| Question | Réponse |
+|---|---|
+| Changer un mot de passe | Console d'administration Keycloak (royaume concerné → Utilisateurs → Identifiants). Modifier le `.env` après coup n'a **aucun** effet : les royaumes ne sont importés qu'au premier démarrage. La console d'administration n'est pas relayée publiquement : tunnel SSH vers le conteneur `pci-dev-identite-oidc-1`. |
+| Ajouter un compte de démonstration | Dans le royaume concerné (console d'administration) ; pour un compte d'organisation, le rattacher ensuite à un utilisateur du tenant (*Accès et rôles › Identités*, par son `sub`) ou lui émettre une invitation. |
+| Compte bloqué après des essais | Protection contre la force brute du royaume (5 échecs → 15 min) : attendre, ou débloquer dans la console d'administration. |
+| Second facteur | Pas encore exigé sur ces comptes : à activer avant toute donnée réelle (limite de [ST-64](SQO-2627-034-L_Dossier_Analyse/05_stories/ST-64/01_story_et_analyse.md)). |
