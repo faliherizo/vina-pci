@@ -196,9 +196,10 @@ async function creerOuRetrouver(api: APIRequestContext, tenant: string, chemins:
   const reponse = await api.post(`${ADRESSE_API}${chemins.creation}`, { headers: autorisation, data: corps });
   if (reponse.status() === 201) return ((await reponse.json()) as { id: string }).id;
   if (reponse.status() !== 409) throw new Error(`Création refusée (${chemins.creation}) : ${String(reponse.status())}`);
-  const liste = (await (await api.get(`${ADRESSE_API}${chemins.liste}`, { headers: autorisation })).json()) as
-    { id: string; code: string }[] | { elements: { id: string; code: string }[] };
+  const lecture = await api.get(`${ADRESSE_API}${chemins.liste}`, { headers: autorisation });
+  const liste = (await lecture.json()) as { id: string; code: string }[] | { elements?: { id: string; code: string }[] };
   const elements = Array.isArray(liste) ? liste : liste.elements;
+  if (elements === undefined) throw new Error(`Liste illisible après un 409 (${chemins.liste}) : ${String(lecture.status())}`);
   const trouve = elements.find((element) => element.code === corps["code"]);
   if (trouve === undefined) throw new Error(`Élément ${String(corps["code"])} introuvable après un 409`);
   return trouve.id;

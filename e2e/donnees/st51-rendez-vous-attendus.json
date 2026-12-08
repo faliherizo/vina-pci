@@ -18,6 +18,14 @@
     "typeDossier": "DOSSIER",
     "typeProvincial": "NAM"
   },
+  "sexe": {
+    "_description": "PID-8 « F » des messages : correspondance ERDV vers la valeur F du catalogue des sexes désigné (ST-13 bis)",
+    "catalogue": "sexe",
+    "libelleCatalogue": "Sexes",
+    "code": "F",
+    "libelle": "Féminin",
+    "codeSource": "F"
+  },
   "patient": {
     "gabaritDossier": "E2E-V-######",
     "gabaritNam": "ERDV########",

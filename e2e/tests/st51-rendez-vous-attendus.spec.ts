@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "../src/session";
 import {
-  ADRESSE_API, catalogueFixe, envoyerHl7, installationFixe, jeton, nomUnique, patientDuDossier, valeurDuCatalogue, valeurUnique,
+  ADRESSE_API, catalogueFixe, envoyerHl7, installationFixe, jeton, nomUnique, patientDuDossier, valeurDuCatalogue, valeurFixe, valeurUnique,
 } from "../src/api";
 import { joursAvant } from "../src/aides";
 import { verifierConformite } from "../src/conformite";
@@ -28,17 +28,20 @@ async function precautionsDesignees(request: APIRequestContext) {
 async function usagerSousPrecautions(request: APIRequestContext) {
   const installation = await installationFixe(request, ST51.tenant, { ...ST51.installation, connecteur: ST51.connecteur });
   const { type, motif } = await precautionsDesignees(request);
+  const sexes = await catalogueFixe(request, ST51.tenant, ST51.sexe.catalogue, ST51.sexe.libelleCatalogue);
+  await valeurFixe({ api: request, tenant: ST51.tenant, catalogue: sexes }, ST51.sexe, ST51.connecteur.systemeSource);
   const champs = { dossier: valeurUnique(ST51.patient.gabaritDossier), nam: valeurUnique(ST51.patient.gabaritNam),
     nom: nomUnique(ST51.patient.nom), prenom: ST51.patient.prenom, naissance: ST51.patient.naissance };
   const admission = await envoyerHl7(request, ST51.tenant, ST51.connecteur.code, messageHl7(ST51.admission, { ...champs,
     visite: valeurUnique("VE-######"), moment: hl7(joursAvant(1), "0800"), controle: valeurUnique("EA-######") }));
   if (admission.status() !== 200) throw new Error(`Admission refusée : ${String(admission.status())}`);
   const patient = await patientDuDossier(request, ST51.tenant, champs.dossier);
-  const precaution = await request.post(`${ADRESSE_API}/api/v1/patients/${String(patient)}/precautions`, {
+  if (patient === undefined) throw new Error(`Patient admis introuvable ; accusé de l'admission : ${await admission.text()}`);
+  const precaution = await request.post(`${ADRESSE_API}/api/v1/patients/${patient}/precautions`, {
     headers: { Authorization: `Bearer ${jeton(ST51.tenant)}` },
     data: { installationId: installation, typeId: type, motifId: motif, debut: `${joursAvant(1)}T09:00` } });
   if (precaution.status() !== 201) throw new Error(`Précaution refusée : ${String(precaution.status())} ${await precaution.text()}`);
-  return { champs, patient: String(patient) };
+  return { champs, patient };
 }
 
 /** Rendez-vous eRDV du lendemain (fuseau de la plateforme) : en tête de la liste triée par date-heure. */

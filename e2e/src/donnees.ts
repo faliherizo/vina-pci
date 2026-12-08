@@ -973,6 +973,7 @@ export const ST31 = st31;
 
 valeursAuGabarit(st51.gabaritClinique);
 valeursAuGabarit(st51.gabaritRendezVous);
+exiger(st51.messages.admission.some((segment) => segment.startsWith("PID|") && segment.endsWith(`|${st51.sexe.codeSource}`)), "ST-51 : PID-8 = code source du sexe");
 exiger(st51.gabaritClinique.length <= 20, "ST-51 : clinique AIL-3.1 d'au plus 20 caractères");
 exiger(st51.messages.rendezVous[0]?.includes("SIU^{evenement}|{controle}|") === true, "ST-51 : SIU^{evenement} et {controle} en MSH-10");
 exiger(st51.messages.rendezVous.some((segment) => segment.startsWith("SCH||{rendezVous}^")), "ST-51 : identifiant du rendez-vous en SCH-2.1");
