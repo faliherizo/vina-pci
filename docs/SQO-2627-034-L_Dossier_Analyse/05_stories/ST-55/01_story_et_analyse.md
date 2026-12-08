@@ -148,14 +148,16 @@ champ `defiAntiRobot` (nombre décimal) ajouté au `POST` de `login-actions/auth
   réponse refusée avec le bon mot de passe.
 
 ## Statut
-Implantée sur la branche `story/st-55-defi-anti-robot` (7 décembre 2026), en attente de revue et de fusion.
+**Livrée le 7 décembre 2026** sur la branche `story/st-55-defi-anti-robot`.
 - **Module `identite-oidc`** (`./mvnw verify`) : 103 tests JUnit verts (dont ArchUnit) ; portes JaCoCo atteintes — **100 % des
   lignes** de chacune des 15 classes (169/169), branches 49/49 ; domaine 100 % lignes et branches. Compilation `-Xlint:all -Werror`.
 - **Mutation** (`./mvnw -Ppitest verify`) : 47 mutants du domaine, 47 tués, MSI 100 %.
 - **Script** : 21 tests Node verts ; couverture 100 % lignes, branches et fonctions (`node --test --experimental-test-coverage`) ;
   résolution mesurée sous Node 22 pour un nombre médian (50 000) : ~0,4 s (repli JavaScript), ~0,7 s (Web Crypto).
-- **E2E** : `tsc` et ESLint à 0 sur `st14-authentification.spec.ts` et `donnees.ts`.
-- **Non exécutés** (poste partagé) : construction de l'image `identite-oidc`, démarrage de la pile, `DefiAntiRobotKeycloakIT`
-  (écrit, compilé), E2E `st14-authentification` aux quatre largeurs.
+- **Intégration** (`outils/tests.sh oidc:integration`) : `DefiAntiRobotKeycloakIT` 5/5 sur Keycloak 26.8.2 réel avec le JAR (défi
+  refusé, réponse fausse, session ouverte, compteur de force brute inchangé par un refus du défi). Le test renvoie les cookies
+  `Secure` que Keycloak 26 pose même en HTTP, comme un navigateur sur `localhost`.
+- **E2E** `st14-authentification` sur la pile conteneurisée (image `identite-oidc` construite, annuaire LDAP, API, client) :
+  16/16 aux quatre largeurs.
 - **Revue `gardien-architecture`** du commit c9d22bc : non conforme (refus du défi imputé au verrouillage par `failureChallenge`,
-  tests du module hors de `outils/tests.sh`) ; corrigée par le commit suivant. B.10.19 reste ⏳ dans la grille B jusqu'à l'E2E vert.
+  tests du module hors de `outils/tests.sh`) ; corrigée par le commit suivant. B.10.19 passe à ✅ (E2E vert).
