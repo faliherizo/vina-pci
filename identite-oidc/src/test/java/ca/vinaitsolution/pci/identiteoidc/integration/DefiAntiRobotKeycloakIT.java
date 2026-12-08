@@ -10,7 +10,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.MountableFile;
 
 import java.io.IOException;
-import java.net.CookieManager;
+import java.net.CookieHandler;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -20,7 +20,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -63,6 +65,45 @@ class DefiAntiRobotKeycloakIT {
     private record Page(HttpClient client, String html) {
     }
 
+    /**
+     * Cookies d'un navigateur sur {@code localhost} : Keycloak 26 pose ses cookies de session avec l'attribut {@code Secure} même en
+     * HTTP ; un navigateur les renvoie (localhost est un contexte sûr), le {@code CookieManager} du JDK les écarte, d'où un 400.
+     */
+    private static final class CookiesDeNavigateur extends CookieHandler {
+
+        private final Map<String, String> valeurs = new ConcurrentHashMap<>();
+
+        @Override
+        public Map<String, List<String>> get(URI adresse, Map<String, List<String>> entetes) {
+            if (valeurs.isEmpty()) {
+                return Map.of();
+            }
+            String cookies = valeurs.entrySet().stream().map(cookie -> cookie.getKey() + "=" + cookie.getValue())
+                .collect(Collectors.joining("; "));
+            return Map.of("Cookie", List.of(cookies));
+        }
+
+        @Override
+        public void put(URI adresse, Map<String, List<String>> entetes) {
+            entetes.forEach((nom, valeursEntete) -> {
+                if ("Set-Cookie".equalsIgnoreCase(nom)) {
+                    valeursEntete.forEach(this::retenir);
+                }
+            });
+        }
+
+        private void retenir(String entete) {
+            String paire = entete.split(";", 2)[0];
+            int egal = paire.indexOf('=');
+            String nom = paire.substring(0, egal).trim();
+            if (entete.contains("Max-Age=0")) {
+                valeurs.remove(nom);
+            } else {
+                valeurs.put(nom, paire.substring(egal + 1));
+            }
+        }
+    }
+
     private static String base() {
         return "http://" + KEYCLOAK.getHost() + ":" + KEYCLOAK.getMappedPort(8080);
     }
@@ -80,7 +121,7 @@ class DefiAntiRobotKeycloakIT {
     }
 
     private static Page ouvrirLaPageDeConnexion() throws IOException, InterruptedException {
-        HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager()).followRedirects(HttpClient.Redirect.NEVER).build();
+        HttpClient client = HttpClient.newBuilder().cookieHandler(new CookiesDeNavigateur()).followRedirects(HttpClient.Redirect.NEVER).build();
         String adresse = base() + "/realms/" + ROYAUME + "/protocol/openid-connect/auth?client_id=pci-web&response_type=code&scope=openid"
             + "&redirect_uri=" + URLEncoder.encode(RAPPEL, StandardCharsets.UTF_8);
         HttpResponse<String> reponse = client.send(HttpRequest.newBuilder(URI.create(adresse)).GET().build(), HttpResponse.BodyHandlers.ofString());
