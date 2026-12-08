@@ -1,6 +1,6 @@
 import { expect, test } from "../src/session";
 import { verifierConformite } from "../src/conformite";
-import { ECRANS } from "../src/donnees";
+import { ECRANS, TABLEAU_DEBORDANT } from "../src/donnees";
 
 /** Tout écran ajouté à donnees/ecrans.json est contrôlé ici, à chaque largeur de référence. */
 for (const ecran of ECRANS) {
@@ -49,3 +49,18 @@ for (const ecran of ECRANS.filter((candidat) => candidat.estAvecAide)) {
     await expect(bouton).toBeFocused();
   });
 }
+
+/** ST-57 : sur un écran étroit, un tableau plus large que l'écran défile dans son cadre, focalisable au clavier et nommé (2.1.1, 4.1.2). */
+test("tableau plus large qu'un écran étroit : focalisable et nommé par le titre de sa section", async ({ page }, info) => {
+  test.skip((info.project.use.viewport?.width ?? 0) > TABLEAU_DEBORDANT.largeurMaximale, "tableau entier à cette largeur");
+  // Arrange
+  await page.goto(TABLEAU_DEBORDANT.chemin);
+  await expect(page.getByRole("heading", { level: 1, name: TABLEAU_DEBORDANT.titre })).toBeVisible();
+
+  // Act
+  const tableau = page.getByRole("table", { name: TABLEAU_DEBORDANT.tableau });
+
+  // Assert
+  await expect(tableau).toHaveAttribute("tabindex", "0");
+  await verifierConformite(page);
+});

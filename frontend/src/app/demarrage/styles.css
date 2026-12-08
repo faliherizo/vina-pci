@@ -283,3 +283,15 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .origine-reprise dl { margin: 0.25rem 0 0; }
 .origine-reprise dd { margin: 0 0 0.25rem; }
 .origine-reprise-notes { white-space: pre-line; }
+
+/*
+ * Téléphone (< 768 px, Galaxy S21 : 360 à 412 px CSS). Bandeau : les commandes sur une rangée, le titre dessous en plus petit, au
+ * lieu de quatre rangées (un quart de l'écran). Tableaux : un mot n'est jamais coupé lettre à lettre ; un tableau plus large que
+ * l'écran défile dans son propre cadre (1.4.10 l'admet pour un tableau de données), la page ne défile jamais.
+ */
+@media (max-width: 767px) {
+  header.bandeau { gap: 0.5rem; }
+  header.bandeau > p { order: 1; flex-basis: 100%; font-size: 0.9375rem; }
+  table { display: block; max-width: 100%; overflow-x: auto; table-layout: auto; }
+  th, td { overflow-wrap: normal; }
+}

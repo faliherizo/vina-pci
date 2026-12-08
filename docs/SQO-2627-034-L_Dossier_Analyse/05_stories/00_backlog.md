@@ -66,3 +66,6 @@ Analyse : [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md).
 - ST-52 — Portée de la reprise du système maison choisie par le pilote : date « Reprendre depuis » et agents retenus (D-99, Q-105, Q-119) — [fiche](ST-52/01_story_et_analyse.md).
 - ST-53 — Création du patient par la reprise du système maison : nom, prénom et date de naissance désignables pour les portages et les précautions (D-99, Q-118) — [fiche](ST-53/01_story_et_analyse.md).
 - ST-54 — Notes complémentaires et prélèvement d'origine des portages et précautions repris (D-99, Q-120, Q-121) — [fiche](ST-54/01_story_et_analyse.md).
+
+## Web mobile (7 décembre 2026)
+- ST-57 — Validation du web mobile sur téléphone Android (Galaxy S21 et S21 FE) : bandeau compact et tableaux défilants, focalisables et nommés sous 768 px — [fiche](ST-57/01_story_et_analyse.md).
