@@ -1,4 +1,4 @@
-# Gabarit nginx du client PCI (envsubst au démarrage : ${PCI_API_AMONT}, ${PCI_OIDC_AMONT}, ${PCI_OIDC_ROYAUME} et ${PCI_CSP_CONNEXION}).
+# Gabarit nginx du client PCI ; compression des seuls fichiers statiques (pci-compression.conf, ST-56) (envsubst au démarrage : ${PCI_API_AMONT}, ${PCI_OIDC_AMONT}, ${PCI_OIDC_ROYAUME} et ${PCI_CSP_CONNEXION}).
 
 # Origines des fournisseurs d'identité des organisations (MT-12 a, ADR 0036), séparées par des espaces : la CSP les autorise en
 # connect-src, sans quoi le navigateur ne pourrait pas échanger le code de connexion. Vide : la seule origine du client.
@@ -92,6 +92,7 @@ server {
     location /assets/ {
         add_header Cache-Control "public, max-age=31536000, immutable" always;
         include /etc/nginx/snippets/pci-en-tetes-securite.conf;
+        include /etc/nginx/snippets/pci-compression.conf;
         try_files $uri =404;
     }
 
@@ -99,6 +100,7 @@ server {
     location / {
         add_header Cache-Control "no-cache" always;
         include /etc/nginx/snippets/pci-en-tetes-securite.conf;
+        include /etc/nginx/snippets/pci-compression.conf;
         try_files $uri /index.html;
     }
 }

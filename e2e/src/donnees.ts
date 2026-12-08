@@ -1,5 +1,6 @@
 import { joursAvant } from "./aides";
 import ecrans from "../donnees/ecrans.json" with { type: "json" };
+import b111 from "../donnees/b111-reseau-etendu.json" with { type: "json" };
 import mt01 from "../donnees/mt01-locataires.json" with { type: "json" };
 import mt03 from "../donnees/mt03-installations.json" with { type: "json" };
 import mt04 from "../donnees/mt04-catalogues.json" with { type: "json" };
@@ -969,3 +970,14 @@ exiger(["surveillance.administrer", "referentiel.administrer", "laboratoire.admi
  * complète la définition de référence la plus simple (colonisation ERV, programme BMR).
  */
 export const ST31 = st31;
+
+for (const [nom, valeur] of Object.entries({ ...b111.reseau, ...b111.budgets })) {
+  exiger(Number.isFinite(valeur) && valeur > 0, `B.11.1 : ${nom} est un nombre positif`);
+}
+exiger(b111.reseau.latenceMs > 100, "B.11.1 : la latence simulée dépasse 100 ms, comme l'exige le critère");
+exiger(b111.ecrans.length > 0, "B.11.1 : au moins un écran parcouru");
+
+/** B.11.1 (ST-56) — réseau étendu simulé (latence, débit), budgets de temps et de volume, écrans parcourus. */
+export const B111 = { ...b111, depart: { chemin: texte(b111.depart.chemin, "depart.chemin"), titre: texte(b111.depart.titre, "depart.titre") },
+  ecrans: b111.ecrans.map((ecran) => ({ chemin: texte(ecran.chemin, "ecrans[].chemin"),
+  titre: texte(ecran.titre, "ecrans[].titre") })) };
