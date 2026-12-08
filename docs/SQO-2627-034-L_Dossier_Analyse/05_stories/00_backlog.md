@@ -70,6 +70,7 @@ Analyse : [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md).
 ## Audit de conformité (7 décembre 2026)
 
 - ST-55 — Défi anti-robot accessible sur la page de connexion : preuve de travail résolue par le navigateur, vérifiée par Keycloak avant le mot de passe, sans service tiers ni casse-tête (B.10.19, Q-65, WCAG 2.2 3.3.8, ADR 0055) — [fiche](ST-55/01_story_et_analyse.md).
+- ST-56 — Fonctionnement et performance sur un réseau étendu : compression des ressources statiques, écrans mesurés sous 150 ms et 10 Mb/s simulés (B.11.1, ADR 0056) — [fiche](ST-56/01_story_et_analyse.md).
 
 ## Web mobile (7 décembre 2026)
 - ST-57 — Validation du web mobile sur téléphone Android (Galaxy S21 et S21 FE) : bandeau compact et tableaux défilants, focalisables et nommés sous 768 px — [fiche](ST-57/01_story_et_analyse.md).

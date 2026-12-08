@@ -89,9 +89,11 @@ server {
     }
 
     # Fichiers fingerprintés par Vite : immuables.
+    # ST-56 (ADR 0056) : seules les ressources statiques (/assets/ et /) sont compressées, jamais l'API ni l'OIDC (BREACH).
     location /assets/ {
         add_header Cache-Control "public, max-age=31536000, immutable" always;
         include /etc/nginx/snippets/pci-en-tetes-securite.conf;
+        include /etc/nginx/snippets/pci-compression.conf;
         try_files $uri =404;
     }
 
@@ -99,6 +101,7 @@ server {
     location / {
         add_header Cache-Control "no-cache" always;
         include /etc/nginx/snippets/pci-en-tetes-securite.conf;
+        include /etc/nginx/snippets/pci-compression.conf;
         try_files $uri /index.html;
     }
 }

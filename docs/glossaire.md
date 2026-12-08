@@ -47,6 +47,8 @@
 
 | Terme | Définition | Dans le code |
 |---|---|---|
+| Réseau étendu (WAN) | Lien entre un poste et la plateforme hors du réseau local : latence de plus de 100 ms, débit de 10 Mb/s (B.11.1), émulé par les tests | `B111.reseau` (E2E) |
+| Budget d'écran | Temps maximal entre la navigation vers un écran et son affichage prêt (titre visible, requêtes de l'API terminées) : 2 s (ENF-031) | `B111.budgets.ecranMs` (E2E) |
 | Tenant | Organisation cliente, frontière de sécurité et de configuration (ex. Santé Québec Outaouais) | `Locataire`, `LocataireId` |
 | Permission | Capacité élémentaire définie par le logiciel (`patient.lire`) | chaînes déclarées dans `ReglesAcces…` |
 | Rôle | Ensemble de permissions défini par le tenant | `ROLE` (MCD, MT-07) |

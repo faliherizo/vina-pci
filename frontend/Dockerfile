@@ -22,6 +22,7 @@ RUN apk upgrade --no-cache
 USER 101
 COPY docker/nginx/pci.conf.template /etc/nginx/templates/default.conf.template
 COPY docker/nginx/pci-en-tetes-securite.conf /etc/nginx/snippets/pci-en-tetes-securite.conf
+COPY docker/nginx/pci-compression.conf /etc/nginx/snippets/pci-compression.conf
 COPY --from=construction /src/dist/ /usr/share/nginx/html/
 # Adresse de l'API vue depuis ce conteneur ; résolue au démarrage par le gabarit nginx (envsubst).
 ENV PCI_API_AMONT=http://api:8091

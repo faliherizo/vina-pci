@@ -60,6 +60,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0053](0053-origine-reprise-du-cas-de-surveillance.md) | Origine « reprise » du cas de surveillance : cas repris dans son état historique, sans décision, sans événement, ni alerte ni transmission, non corrigeable (ST-49) | Accepté (sous réserve de Q-104, Q-105) |
 | [0054](0054-rendez-vous-siu-dans-le-parcours.md) | Rendez-vous eRDV (HL7 SIU) tenus par `parcours`, à signaler décidé par `integration` (portage ou précaution), un avis par version (ST-51) | Accepté (sous réserve de Q-116) |
 | [0055](0055-defi-anti-robot-a-la-connexion.md) | B.10.19 : défi anti-robot par preuve de travail sur le formulaire de connexion Keycloak (authentificateur et thème « pci » maison, sans service tiers, sans casse-tête — WCAG 2.2, 3.3.8) ; précise l'ADR 0026 pour le CAPTCHA (ST-55) | Accepté (sous réserve de Q-65) |
+| [0056](0056-compression-des-seules-ressources-statiques.md) | Réseau étendu (B.11.1) : compression nginx des seules ressources statiques (pas de l'API ni du fournisseur d'identité, BREACH), budget d'écran mesuré sous lien simulé (150 ms, 10 Mb/s) | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à
