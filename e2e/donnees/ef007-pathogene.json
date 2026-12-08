@@ -1,0 +1,15 @@
+{
+  "_description": "EF-007, EF-008, A.4.7 (ST-24) — taux d'un indicateur ventilé par pathogène : le cas détecté sur un résultat SARM compte sous l'organisme, le cas déclaré sans résultat compte « non attribué ». Programme SARM, installation et définition du jeu A.5.1 ; indicateur et patients uniques par tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "programme": "sarm",
+  "indicateur": { "gabaritCode": "e2e-path-######", "libelle": "Taux par pathogène (E2E)", "multiplicateur": 1000 },
+  "patientDeclare": { "gabaritNam": "PATH########", "nom": "Fictive", "prenom": "Paule", "dateNaissance": "1961-05-14" },
+  "joursDepuisCasDeclare": 2,
+  "joursPeriode": 30,
+  "axe": "Pathogène",
+  "attendus": {
+    "tableau": "Taux par Pathogène",
+    "organisme": "SARM",
+    "nonAttribue": "Non attribué (cas sans séjour ou sans valeur)"
+  }
+}

@@ -27,9 +27,29 @@ export async function preparerWorkflow(api: APIRequestContext, tenant: string): 
   return { programme, confirme, motif };
 }
 
-/** Transmissions récentes visant ce cas (les largeurs s'exécutent en parallèle : le total seul ne prouverait rien). */
-export async function transmissionsDuCas(api: APIRequestContext, tenant: string, cas: string): Promise<{ statut: string; destination: string; motif: string | null }[]> {
+/** Transmission de la file : nature (CAS ou PORTAGE) et élément visé, destination, statut, motif du dernier écart. */
+export interface Transmission { readonly objet: string; readonly nature: string; readonly statut: string; readonly destination: string;
+  readonly motif: string | null }
+
+/** Transmissions récentes visant cet élément (les largeurs s'exécutent en parallèle : le total seul ne prouverait rien). */
+export async function transmissionsDe(api: APIRequestContext, tenant: string, cible: { readonly nature: string; readonly objet: string }):
+Promise<Transmission[]> {
   const reponse = await api.get(`${ADRESSE_API}/api/v1/transmissions?page=1&taille=50`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
-  return ((await reponse.json()) as { elements: { objet: string; nature: string; statut: string; destination: string; motif: string | null }[] }).elements
-    .filter((transmission) => transmission.nature === "CAS" && transmission.objet === cas);
+  return ((await reponse.json()) as { elements: Transmission[] }).elements
+    .filter((transmission) => transmission.nature === cible.nature && transmission.objet === cible.objet);
+}
+
+/** Transmissions récentes visant ce cas. */
+export function transmissionsDuCas(api: APIRequestContext, tenant: string, cas: string): Promise<Transmission[]> {
+  return transmissionsDe(api, tenant, { nature: "CAS", objet: cas });
+}
+
+/**
+ * Déclencheur de ST-07 a (état confirmé, programme de ST-02) et renvoi du statut de porteur (ST-28) : la désignation que pose
+ * st07a-transmissions dans l'écran, posée à l'identique par l'API (aucun conflit entre spécifications parallèles).
+ */
+export async function designerDeclencheur(api: APIRequestContext, tenant: string, workflow: Workflow): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/transmissions/designation`, { headers: { Authorization: `Bearer ${jeton(tenant)}` },
+    data: { etatDeclencheur: workflow.confirme, programmes: [workflow.programme], portagesVersAdmission: true } });
+  expect(reponse.status()).toBe(204);
 }

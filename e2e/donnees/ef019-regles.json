@@ -1,0 +1,17 @@
+{
+  "_description": "EF-019, EFT-004, A.3.5 — règle de surveillance évolutive : une version en brouillon se simule dans sa modale sur les résultats déjà reçus sans créer de cas ; une version publiée pour une date d'effet future n'agit pas sur le résultat reçu avant cette date. Deux définitions fixes par projet Playwright (le moteur n'évalue que 200 définitions publiées, triées par code), sur un organisme dédié à ce jeu : aucune autre spécification n'en reçoit de cas. La date d'effet est fixe et lointaine (à repousser avant 2036).",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "programme": "sarm",
+  "organisme": { "code": "SARM-EF019", "libelle": "SARM (E2E, règles évolutives)", "codeSource": "MRSA-EF019" },
+  "valeurObservation": "MRSA-EF019^Organisme^L",
+  "definitions": {
+    "brouillon": { "prefixeCode": "e2e-regle-brouillon-", "libelle": "SARM (E2E, version simulée)" },
+    "future": { "prefixeCode": "e2e-regle-future-", "libelle": "SARM (E2E, effet différé)" }
+  },
+  "effetFutur": "2036-01-01",
+  "simulation": { "jours": "7" },
+  "attendus": {
+    "resultatSimulation": "^\\d+ résultats évalués, [1-9]\\d* cas candidats\\.$",
+    "publiee": "Version 1 en vigueur depuis le 2036-01-01"
+  }
+}

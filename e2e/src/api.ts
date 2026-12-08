@@ -240,7 +240,7 @@ Promise<void> {
 
 export interface ConnecteurDemande {
   readonly code: string; readonly nom: string; readonly systemeSource: string; readonly installationId: string;
-  readonly typeDossier: string; readonly typeProvincial?: string;
+  readonly typeDossier: string; readonly typeProvincial?: string; readonly installationParMessage?: boolean;
 }
 
 /** Crée un connecteur par l'API (Arrange). */
@@ -366,6 +366,18 @@ export interface DefinitionDemandee {
   readonly specimenId: string; readonly heures: number;
 }
 
+/** Définition créée par l'administratrice avec sa version 1 en brouillon, non publiée (EF-019, EFT-004) ; rend son identifiant. */
+export async function definitionRedigee(api: APIRequestContext, tenant: string, definition: DefinitionDemandee): Promise<string> {
+  const id = await creer(api, tenant, "/api/v1/surveillance/definitions",
+    { code: definition.code, libelles: { "fr-CA": definition.libelle }, programmeId: definition.programmeId });
+  const version = await api.post(`${ADRESSE_API}/api/v1/surveillance/definitions/${id}/versions`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { criteres: [{ type: "ORGANISME", valeurs: [definition.organismeId] },
+      { type: "SPECIMEN", valeurs: [definition.specimenId] }, { type: "DELAI_ADMISSION", heures: definition.heures }] },
+  });
+  if (version.status() !== 200) throw new Error(`Version refusée : ${String(version.status())} ${await version.text()}`);
+  return id;
+}
+
 /**
  * Définition fixe du tenant (ST-03) : rédigée par l'administratrice, publiée en vigueur depuis 2020 par l'approbateur au premier tir,
  * réutilisée ensuite ; rend son identifiant.
@@ -374,13 +386,7 @@ export async function definitionFixe(api: APIRequestContext, tenant: string, def
 Promise<string> {
   const existante = await definitionDuCode(api, tenant, definition.code);
   if (existante !== undefined) return existante;
-  const id = await creer(api, tenant, "/api/v1/surveillance/definitions",
-    { code: definition.code, libelles: { "fr-CA": definition.libelle }, programmeId: definition.programmeId });
-  const version = await api.post(`${ADRESSE_API}/api/v1/surveillance/definitions/${id}/versions`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { criteres: [{ type: "ORGANISME", valeurs: [definition.organismeId] },
-      { type: "SPECIMEN", valeurs: [definition.specimenId] }, { type: "DELAI_ADMISSION", heures: definition.heures }] },
-  });
-  if (version.status() !== 200) throw new Error(`Version refusée : ${String(version.status())} ${await version.text()}`);
+  const id = await definitionRedigee(api, tenant, definition);
   const publication = await publierDefinition(api, jetonSujet(tenant, approbateur), id, "2020-01-01");
   if (publication.status() !== 200) throw new Error(`Publication refusée : ${String(publication.status())} ${await publication.text()}`);
   return id;
@@ -413,4 +419,19 @@ export async function parametrerExpositions(api: APIRequestContext, tenant: stri
   if (![200, 204].includes(designation.status()) || ![200, 204].includes(modes.status())) {
     throw new Error(`Paramètres d'exposition refusés : ${String(designation.status())} ${String(modes.status())}`);
   }
+}
+
+/** Désigne le catalogue des types d'exposition du tenant (Arrange, ST-46 : les actes reçus s'y traduisent). */
+export async function designerCatalogueExpositions(api: APIRequestContext, tenant: string, catalogue: string): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/expositions/parametres/catalogue`, {
+    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { catalogueTypesId: catalogue },
+  });
+  if (![200, 204].includes(reponse.status())) throw new Error(`Désignation refusée : ${String(reponse.status())}`);
+}
+
+/** Types d'identifiant du tenant, avec leur état d'activation et la justification enregistrée (EF-027). */
+export async function typesIdentifiant(api: APIRequestContext, tenant: string):
+Promise<{ id: string; code: string; estActif: boolean; justificationActivation?: string | null }[]> {
+  const reponse = await api.get(`${ADRESSE_API}/api/v1/referentiels/types-identifiant`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
+  return (await reponse.json()) as { id: string; code: string; estActif: boolean; justificationActivation?: string | null }[];
 }

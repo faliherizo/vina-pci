@@ -15,3 +15,9 @@ export const libelleValeur = (valeur: { readonly code: string; readonly libelle:
 
 /** Texte cherché littéralement dans une expression régulière. */
 export const litteral = (texte: string) => texte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Suffixe de code propre au projet Playwright (« largeur-1280 » → « LARGEUR-1280 ») : un élément fixe par projet plutôt qu'un élément
+ * neuf par tir, dans les référentiels que le serveur borne à 200 lignes.
+ */
+export const suffixeProjet = (projet: string) => projet.toUpperCase().replace(/[^A-Z0-9]+/g, "-");

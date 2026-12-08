@@ -1,0 +1,13 @@
+{
+  "_description": "EF-006, A.4.3 (ST-28) — statut de porteur renvoyé au système d'admission : un portage déclaré pendant un séjour en cours prépare une transmission « Statut de porteur » vers le système d'admission, sa levée en prépare une seconde (fin). Statut attendu : en attente, ou déjà transmis quand la pile tourne avec le profil « simulateurs ». La file à l'écran ne nomme pas l'élément visé : la ligne d'un portage précis ne s'y distingue pas, la preuve est lue à l'API (la file elle-même est contrôlée par st07a). Catalogues d'agents de ST-05, installation et connecteur de ST-05, admission de ST-04, déclencheur de ST-07 a ; patients fictifs uniques par tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "joursDepuisPortage": 1,
+  "attendus": {
+    "nature": "PORTAGE",
+    "destination": "ADMISSION",
+    "statuts": [
+      "EN_ATTENTE",
+      "TRANSMISE"
+    ]
+  }
+}
