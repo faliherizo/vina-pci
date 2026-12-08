@@ -28,7 +28,7 @@ export function PageNotifications() {
         {boite.data !== undefined && boite.data.total > 0 && (
           <>
             <BoiteEnvoi notifications={boite.data.elements} />
-            <Pagination page={boite.data.page} totalPages={boite.data.totalPages} onChanger={setPage} />
+            <Pagination libelle={t("notification.boite.titre")} page={boite.data.page} totalPages={boite.data.totalPages} onChanger={setPage} />
           </>
         )}
       </section>

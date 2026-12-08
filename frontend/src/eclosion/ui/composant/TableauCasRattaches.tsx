@@ -44,7 +44,7 @@ export function TableauCasRattaches({ cas, installations }: Proprietes) {
           ))}
         </tbody>
       </table>
-      {totalPages > 1 && <Pagination page={page} totalPages={totalPages} onChanger={setPage} />}
+      {totalPages > 1 && <Pagination libelle={t("eclosion.cas.titre")} page={page} totalPages={totalPages} onChanger={setPage} />}
     </>
   );
 }

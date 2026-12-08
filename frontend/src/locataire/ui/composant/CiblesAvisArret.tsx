@@ -31,7 +31,7 @@ export function CiblesAvisArret({ estTous, choisis, erreur, onTous, onBasculer }
               <input type="checkbox" checked={choisis.has(locataire.id)} onChange={() => { onBasculer(locataire.id); }} />{locataire.nom}
             </label>
           ))}
-          <Pagination page={registre.data.page} totalPages={registre.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("plateforme.arrets.cibles")} page={registre.data.page} totalPages={registre.data.totalPages} onChanger={setPage} />
         </>
       )}
       {code !== undefined && <p id={`${id}-erreur`} className="erreur-champ">{t(`commun.erreur.${code}`)}</p>}

@@ -33,7 +33,7 @@ export function PagePreuves() {
         {consultations.data !== undefined && consultations.data.total > 0 && (
           <>
             <TableauConsultations consultations={consultations.data.elements} />
-            <Pagination page={consultations.data.page} totalPages={consultations.data.totalPages} onChanger={setPage} />
+            <Pagination libelle={t("audit.consultations.titre")} page={consultations.data.page} totalPages={consultations.data.totalPages} onChanger={setPage} />
           </>
         )}
       </section>

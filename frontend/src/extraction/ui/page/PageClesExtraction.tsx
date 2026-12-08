@@ -36,7 +36,7 @@ export function PageClesExtraction({ origine = window.location.origin }: Proprie
       {cles.data !== undefined && cles.data.total > 0 && (
         <>
           <TableauCles cles={cles.data.elements} onRevoquer={setARevoquer} />
-          <Pagination page={cles.data.page} totalPages={cles.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("extraction.titre")} page={cles.data.page} totalPages={cles.data.totalPages} onChanger={setPage} />
         </>
       )}
       {estEnEmission && <ModaleEmissionCle origine={origine} onFermer={() => setEstEnEmission(false)} />}

@@ -30,7 +30,7 @@ function Resultats({ criteres, onPage }: { readonly criteres: CriteresSejours; r
     <>
       <p role="status">{t("parcours.liste.trouves", { count: sejours.data.total })}</p>
       <TableauSejours sejours={sejours.data.elements} />
-      <Pagination page={sejours.data.page} totalPages={sejours.data.totalPages} onChanger={onPage} />
+      <Pagination libelle={t("parcours.liste.titre")} page={sejours.data.page} totalPages={sejours.data.totalPages} onChanger={onPage} />
     </>
   );
 }

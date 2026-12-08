@@ -85,7 +85,7 @@
   "commun": {
     "chargement": "Chargement…",
     "pagination": {
-      "libelle": "Pagination",
+      "libelle": "Pagination : {{liste}}",
       "precedente": "Page précédente",
       "suivante": "Page suivante",
       "position": "Page {{page}} sur {{total}}"
@@ -1737,6 +1737,7 @@
       "enregistrer": "Enregistrer"
     },
     "rattachement": {
+      "candidats": "Cas candidats",
       "titre": "Rattacher un cas",
       "cas": "Cas de surveillance",
       "justification": "Justification",
@@ -1980,6 +1981,7 @@
       "sansTaux": "Sans taux : aucun dénominateur ne s'y rapporte",
       "croiser": "Croiser avec les périodes financières de l'exercice",
       "titreCroise": "Taux par {{axe}} et par période financière.",
+      "listeCroisee": "Taux par {{axe}} et par période financière",
       "lectureCellule": "Chaque cellule : taux pour {{multiplicateur}}, puis le nombre de cas.",
       "colonneExercice": "Exercice",
       "colonnePeriode": "Période {{numero}}",

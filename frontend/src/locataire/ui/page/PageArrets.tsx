@@ -50,7 +50,7 @@ export function PageArrets() {
       {avis.data !== undefined && avis.data.total > 0 && (
         <>
           <TableauAvisArret avis={avis.data.elements} maintenant={maintenant} onRetirer={setARetirer} />
-          <Pagination page={avis.data.page} totalPages={avis.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("plateforme.arrets.titre")} page={avis.data.page} totalPages={avis.data.totalPages} onChanger={setPage} />
         </>
       )}
       {publication && <Publication onFermer={() => { setPublication(false); }} />}

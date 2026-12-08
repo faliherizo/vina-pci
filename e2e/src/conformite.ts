@@ -9,7 +9,9 @@ const CIBLE_MINIMALE = 44;
  */
 export async function verifierConformite(page: Page): Promise<void> {
   const analyse = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-  expect(analyse.violations.map((violation) => `${violation.id} : ${violation.help}`)).toEqual([]);
+  // Repères distincts (bonne pratique axe, hors étiquettes WCAG) : deux navigations « Pagination » d'un écran se confondraient (ST-59).
+  const reperes = await new AxeBuilder({ page }).withRules(["landmark-unique"]).analyze();
+  expect([...analyse.violations, ...reperes.violations].map((violation) => `${violation.id} : ${violation.help}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const petites = await page.locator("button:visible, a:visible, input:visible, textarea:visible, select:visible")
     .evaluateAll((elements, minimum) => elements.filter((element) => element.getBoundingClientRect().height < minimum)

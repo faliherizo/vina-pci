@@ -32,7 +32,7 @@ export function PageJournal() {
       {journal.data !== undefined && journal.data.total > 0 && (
         <>
           <TableauJournal entrees={journal.data.elements} onVersions={setVersions} />
-          <Pagination page={journal.data.page} totalPages={journal.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("audit.journal.titre")} page={journal.data.page} totalPages={journal.data.totalPages} onChanger={setPage} />
         </>
       )}
       <VerificationJournal />

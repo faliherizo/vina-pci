@@ -15,7 +15,7 @@ export function TableauIndicateurs({ indicateurs, parametres, onReviser }: Propr
   const { t, i18n } = useTranslation();
   const liste = useListePaginee(indicateurs, (indicateur) => libelleIndicateur(indicateur, i18n.language));
   return (
-    <NavigationListe liste={liste} total={indicateurs.length}>
+    <NavigationListe libelle={t("analytique.indicateurs.liste")} liste={liste} total={indicateurs.length}>
       <table>
         <caption>{t("analytique.indicateurs.liste")}</caption>
         <thead>

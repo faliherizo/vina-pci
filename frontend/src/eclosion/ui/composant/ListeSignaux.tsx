@@ -19,7 +19,7 @@ export function ListeSignaux({ signaux, parametres, installations, onInvestiguer
   const liste = useListePaginee(signaux, texte);
   if (signaux.length === 0) return <p>{t("eclosion.signal.aucun")}</p>;
   return (
-    <NavigationListe liste={liste} total={signaux.length}>
+    <NavigationListe libelle={t("eclosion.signal.titre")} liste={liste} total={signaux.length}>
     <ul className="signaux">
       {liste.visibles.map((signal) => {
         const programme = libelleValeur(parametres.programmes, signal.programmeId, i18n.language);

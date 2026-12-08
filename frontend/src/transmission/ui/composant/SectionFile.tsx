@@ -18,7 +18,7 @@ export function SectionFile() {
       {file.data !== undefined && file.data.total > 0 && (
         <>
           <FileTransmissions transmissions={file.data.elements} />
-          <Pagination page={file.data.page} totalPages={file.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("transmission.file.titre")} page={file.data.page} totalPages={file.data.totalPages} onChanger={setPage} />
         </>
       )}
     </section>

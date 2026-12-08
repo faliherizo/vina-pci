@@ -87,7 +87,7 @@ describe("RechercheParIdentifiant (EF-025)", () => {
     const utilisateur = userEvent.setup();
     rendreRoute("/patients", { patients: patients(15) });
     await rechercher("TREJ85041299");
-    const navigation = await screen.findByRole("navigation", { name: "Pagination" });
+    const navigation = await screen.findByRole("navigation", { name: "Pagination : Résultats de la recherche par identifiant" });
 
     // Act
     await utilisateur.click(within(navigation).getByRole("button", { name: "Page suivante" }));

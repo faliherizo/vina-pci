@@ -50,7 +50,7 @@ export function TableauInstallations({ installations, ...actions }: Proprietes) 
   const { t } = useTranslation();
   const liste = useListePaginee(installations, (installation) => `${installation.code} ${installation.nom}`);
   return (
-    <NavigationListe liste={liste} total={installations.length}>
+    <NavigationListe libelle={t("organisation.titre")} liste={liste} total={installations.length}>
       <table>
       <thead>
         <tr>

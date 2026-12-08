@@ -44,7 +44,7 @@ export function ModaleRattachement({ detail, parametres, installations, onFermer
       <form onSubmit={soumettre} noValidate>
         <ChampSelection key={page} libelle={t("eclosion.rattachement.cas")} nom="casId" optionVide={t("eclosion.choisir")}
           options={options} erreur={rattachement.error} />
-        {candidats.data !== undefined && <Pagination page={candidats.data.page} totalPages={candidats.data.totalPages} onChanger={setPage} />}
+        {candidats.data !== undefined && <Pagination libelle={t("eclosion.rattachement.candidats")} page={candidats.data.page} totalPages={candidats.data.totalPages} onChanger={setPage} />}
         <ChampFormulaire libelle={t("eclosion.rattachement.justification")} nom="justification" erreur={rattachement.error} />
         <button type="submit" disabled={rattachement.isPending}>{t("eclosion.rattachement.enregistrer")}</button>
       </form>

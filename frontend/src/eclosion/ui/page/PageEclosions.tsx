@@ -35,7 +35,7 @@ function Registre({ parametres, installations }: Proprietes) {
       {eclosions.data !== undefined && (eclosions.data.elements.length === 0 ? <p>{t("eclosion.aucune")}</p> : (
         <>
           <TableauEclosions eclosions={eclosions.data.elements} parametres={parametres} installations={installations} />
-          <Pagination page={eclosions.data.page} totalPages={eclosions.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("eclosion.registre")} page={eclosions.data.page} totalPages={eclosions.data.totalPages} onChanger={setPage} />
         </>
       ))}
     </section>

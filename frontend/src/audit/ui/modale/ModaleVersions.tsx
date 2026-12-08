@@ -35,7 +35,7 @@ function TableauEcarts({ version }: { readonly version: VersionJournal }) {
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("audit.versions.ecarts", { version: version.entree.version })} liste={pages} />
     </>
   );
 }
@@ -64,7 +64,7 @@ export function ModaleVersions({ entree, onFermer }: { readonly entree: EntreeJo
       {versions.isPending && <p role="status">{t("commun.chargement")}</p>}
       {versions.data?.elements.map((version) => <Version key={version.entree.rang} version={version} />)}
       {versions.data !== undefined && versions.data.totalPages > 1
-        && <Pagination page={versions.data.page} totalPages={versions.data.totalPages} onChanger={setPage} />}
+        && <Pagination libelle={t("audit.versions.titre", { objet: entree.objet })} page={versions.data.page} totalPages={versions.data.totalPages} onChanger={setPage} />}
     </ModaleDialogue>
   );
 }

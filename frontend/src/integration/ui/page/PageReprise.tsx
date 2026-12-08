@@ -24,7 +24,7 @@ function HistoriqueReprises({ onAfficher }: { readonly onAfficher: (reprise: Rep
       {reprises.data !== undefined && reprises.data.total > 0 && (
         <>
           <TableauReprises reprises={reprises.data.elements} onAfficher={onAfficher} />
-          <Pagination page={reprises.data.page} totalPages={reprises.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("integration.reprise.historique")} page={reprises.data.page} totalPages={reprises.data.totalPages} onChanger={setPage} />
         </>
       )}
     </section>

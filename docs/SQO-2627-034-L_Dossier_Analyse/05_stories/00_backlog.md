@@ -75,3 +75,4 @@ Analyse : [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md).
 ## Web mobile (7 décembre 2026)
 - ST-57 — Validation du web mobile sur téléphone Android (Galaxy S21 et S21 FE) : bandeau compact et tableaux défilants, focalisables et nommés sous 768 px — [fiche](ST-57/01_story_et_analyse.md).
 - ST-58 — Pagination des tableaux pouvant dépasser dix lignes : 21 tableaux paginés côté client, règle vérifiée par un test de garde — [fiche](ST-58/01_story_et_analyse.md).
+- ST-59 — Pagination accessible : navigation nommée d'après sa liste, focus conservé aux bornes, retour en première page quand la liste change — [fiche](ST-59/01_story_et_analyse.md).

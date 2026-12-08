@@ -86,7 +86,7 @@ export function SectionDispositions({ categories, onConfirmer }: { readonly cate
           <TableauDispositions dispositions={dispositions.data.elements} onApprouver={(disposition) => {
             onConfirmer({ nature: "approbation", disposition: disposition.id, categorie: disposition.categorie });
           }} />
-          <Pagination page={dispositions.data.page} totalPages={dispositions.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("retention.disposition.titre")} page={dispositions.data.page} totalPages={dispositions.data.totalPages} onChanger={setPage} />
         </>
       )}
     </section>

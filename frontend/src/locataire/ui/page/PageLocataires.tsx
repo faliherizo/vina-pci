@@ -24,7 +24,7 @@ export function PageLocataires() {
       {registre.data !== undefined && registre.data.total > 0 && (
         <>
           <TableauLocataires locataires={registre.data.elements} />
-          <Pagination page={registre.data.page} totalPages={registre.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("plateforme.registre.titre")} page={registre.data.page} totalPages={registre.data.totalPages} onChanger={setPage} />
         </>
       )}
       {inscription && <ModaleInscriptionLocataire onFermer={() => { setInscription(false); }} />}

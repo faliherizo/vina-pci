@@ -40,7 +40,7 @@ function Resultats({ denominateurs, parametres }: { readonly denominateurs: Deno
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("exposition.denominateurs.resultats")} liste={pages} />
     </>
   );
 }

@@ -38,7 +38,7 @@ function Resultat({ criteres, installations, onPage }: { readonly criteres: Crit
       {resultat.data.elements.length > 0 && (
         <>
           <TableauReadmissions readmissions={resultat.data.elements} installations={installations} />
-          <Pagination page={resultat.data.page} totalPages={resultat.data.totalPages} onChanger={onPage} />
+          <Pagination libelle={t("parcours.readmissions.titre")} page={resultat.data.page} totalPages={resultat.data.totalPages} onChanger={onPage} />
         </>
       )}
     </section>

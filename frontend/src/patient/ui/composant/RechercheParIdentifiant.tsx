@@ -27,7 +27,7 @@ function ResultatsIdentifiant({ page, onChanger }: ProprietesResultats) {
   return (
     <>
       <TableauPatients patients={page.elements} legende={t("patient.recherche.identifiant.resultats")} />
-      <Pagination page={page.page} totalPages={page.totalPages} onChanger={onChanger} />
+      <Pagination libelle={t("patient.recherche.identifiant.resultats")} page={page.page} totalPages={page.totalPages} onChanger={onChanger} />
     </>
   );
 }

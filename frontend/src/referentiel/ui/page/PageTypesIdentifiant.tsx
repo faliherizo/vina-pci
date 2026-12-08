@@ -17,7 +17,7 @@ export function PageTypesIdentifiant() {
       {types.isError && <AlerteErreur erreur={types.error} />}
       {types.data?.length === 0 && <p>{t("referentiel.typesIdentifiant.aucun")}</p>}
       {types.data !== undefined && types.data.length > 0 && (
-        <NavigationListe liste={liste} total={types.data.length}>
+        <NavigationListe libelle={t("referentiel.typesIdentifiant.titre")} liste={liste} total={types.data.length}>
         <table>
           <thead>
             <tr>

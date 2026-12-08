@@ -11,7 +11,7 @@ const INSTALLATIONS = Array.from({ length: 23 }, (_, rang) => `INST-${String(ran
 function Liste({ elements }: { readonly elements: readonly string[] }) {
   const liste = useListePaginee(elements, (element) => element);
   return (
-    <NavigationListe liste={liste} total={elements.length}>
+    <NavigationListe libelle="Lignes" liste={liste} total={elements.length}>
       <ul aria-label="Installations">{liste.visibles.map((element) => <li key={element}>{element}</li>)}</ul>
     </NavigationListe>
   );
@@ -43,7 +43,7 @@ describe("NavigationListe", () => {
 
     // Assert
     expect(screen.getAllByRole("listitem").map((element) => element.textContent)).toEqual(["Hôpital de Hull"]);
-    expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
   it("annonce un filtre sans résultat", async () => {
@@ -65,6 +65,6 @@ describe("NavigationListe", () => {
     // Assert
     expect(screen.getAllByRole("listitem")).toHaveLength(10);
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Pagination" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 });

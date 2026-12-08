@@ -26,7 +26,7 @@ export function PageRendezVousAttendus() {
         <>
           <p role="status">{t("parcours.rendezVousAttendus.total", { count: attendus.data.total })}</p>
           <TableauRendezVousAttendus rendezVous={attendus.data.elements} installations={installations.data ?? []} />
-          <Pagination page={attendus.data.page} totalPages={attendus.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("parcours.rendezVousAttendus.titre")} page={attendus.data.page} totalPages={attendus.data.totalPages} onChanger={setPage} />
         </>
       )}
     </main>

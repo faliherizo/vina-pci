@@ -59,7 +59,7 @@ function Resultats({ patient, recherche, parametres }: ProprietesResultats) {
         {t("alerte.contact.mettreSousSuivi", { count: choisis.size })}
       </button>
       <TableauContacts contacts={decoupe.visibles} choisis={choisis} onBasculer={basculer} />
-      <Pagination page={decoupe.page} totalPages={decoupe.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("alerte.contact.titre")} page={decoupe.page} totalPages={decoupe.totalPages} onChanger={setPage} />
       {estOuverte && <ModaleSuiviContacts patients={[...choisis]} parametres={parametres} onSuivis={terminer}
         onFermer={() => setEstOuverte(false)} />}
     </>

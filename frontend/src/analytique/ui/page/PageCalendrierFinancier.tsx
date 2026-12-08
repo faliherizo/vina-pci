@@ -14,7 +14,7 @@ function TableauExercices({ exercices, onCorriger }: { readonly exercices: reado
   const { t } = useTranslation();
   const pages = useListePaginee(exercices, (exercice) => exercice.nom);
   return (
-    <NavigationListe liste={pages} total={exercices.length}>
+    <NavigationListe libelle={t("analytique.calendrier.exercices")} liste={pages} total={exercices.length}>
       <table>
         <caption>{t("analytique.calendrier.exercices")}</caption>
         <thead>

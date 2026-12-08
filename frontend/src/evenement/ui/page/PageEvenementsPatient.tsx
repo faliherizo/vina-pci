@@ -17,7 +17,7 @@ function ListeEvenements({ patient }: { readonly patient: string }) {
   return (
     <>
       <TableauEvenements evenements={evenements.data.elements} />
-      <Pagination page={evenements.data.page} totalPages={evenements.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("evenement.titre")} page={evenements.data.page} totalPages={evenements.data.totalPages} onChanger={setPage} />
     </>
   );
 }

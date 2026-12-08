@@ -47,6 +47,15 @@ function tableauxNonPagines(sources: Readonly<Record<string, string>>): readonly
   });
 }
 
+/** Premier argument admis : une variable ou une propriété (`a.b`), éventuellement `?? []`. Une liste construite dans l'appel (`.map`,
+ * `Object.entries`, fonction) change d'éléments à chaque rendu : `useListePaginee` la ramènerait sans cesse en page 1, voire bouclerait. */
+const LISTE_STABLE = /^[\w$]+(?:\??\.[\w$]+)*(?:\s*\?\?\s*\[\])?$/;
+
+function listesInstables(sources: Readonly<Record<string, string>>): readonly string[] {
+  return Object.entries(sources).flatMap(([chemin, source]) => [...source.matchAll(/useListePaginee\(\s*([^,]+?),/g)]
+    .map((appel) => (appel[1] ?? "").trim()).filter((argument) => !LISTE_STABLE.test(argument)).map((argument) => `${chemin} : ${argument}`));
+}
+
 describe("pagination des tableaux (ST-58)", () => {
   it("pagine chaque tableau de l'interface, lui-même ou par chacun de ses parents", () => {
     // Arrange (sources chargées)
@@ -114,5 +123,26 @@ describe("pagination des tableaux (ST-58)", () => {
 
     // Assert
     expect(nonPagines).toEqual(["b/ui/page/Page.tsx"]);
+  });
+
+  it("ne passe à useListePaginee qu'une liste stable d'un rendu à l'autre (ST-59)", () => {
+    // Arrange (sources chargées)
+
+    // Act
+    const instables = listesInstables(SOURCES);
+
+    // Assert
+    expect(instables).toEqual([]);
+  });
+
+  it("refuse une liste construite dans l'appel", () => {
+    // Arrange
+    const sources = { "a/ui/composant/T.tsx": "useListePaginee(Object.entries(x), SANS_FILTRE);\nuseListePaginee(lignes, SANS_FILTRE);" };
+
+    // Act
+    const instables = listesInstables(sources);
+
+    // Assert
+    expect(instables).toEqual(["a/ui/composant/T.tsx : Object.entries(x)"]);
   });
 });

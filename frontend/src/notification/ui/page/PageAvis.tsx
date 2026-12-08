@@ -25,7 +25,7 @@ export function PageAvis() {
             <button type="button" disabled={lecture.isPending} onClick={() => lecture.mutate(null)}>{t("avis.toutLire")}</button>
           </p>
           <ListeAvis avis={avis.data.elements} estOccupe={lecture.isPending} onLire={(id) => lecture.mutate(id)} />
-          <Pagination page={avis.data.page} totalPages={avis.data.totalPages} onChanger={setPage} />
+          <Pagination libelle={t("avis.titre")} page={avis.data.page} totalPages={avis.data.totalPages} onChanger={setPage} />
         </>
       )}
     </main>

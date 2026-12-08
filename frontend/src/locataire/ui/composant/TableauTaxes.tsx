@@ -37,7 +37,7 @@ export function TableauTaxes({ taxes, onModifier }: Proprietes) {
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue liste={pages} />
+      <PaginationSiLongue libelle={t("plateforme.taxes.tableau")} liste={pages} />
     </>
   );
 }

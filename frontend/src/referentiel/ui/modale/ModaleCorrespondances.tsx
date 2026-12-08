@@ -29,7 +29,7 @@ function ListeCorrespondances({ catalogue }: Omit<Proprietes, "onFermer">) {
   return (
     <>
       <TableauCorrespondances correspondances={correspondances.data.elements} />
-      <Pagination page={correspondances.data.page} totalPages={correspondances.data.totalPages} onChanger={setPage} />
+      <Pagination libelle={t("referentiel.correspondances.titre", { code: catalogue.code })} page={correspondances.data.page} totalPages={correspondances.data.totalPages} onChanger={setPage} />
     </>
   );
 }

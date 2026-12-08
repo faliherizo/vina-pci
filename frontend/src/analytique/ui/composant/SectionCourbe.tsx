@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useComparaisonCourbes } from "../../application/cas-utilisation/useComparaisonCourbes";
@@ -43,12 +43,14 @@ interface ProprietesResultats {
 }
 
 function ResultatsCourbe({ courbe, comparee, series, installations, libelle }: ProprietesResultats) {
+  // Points comparés gardés d'un rendu à l'autre : recréés, ils ramèneraient leur tableau paginé en première page (ST-59).
+  const points = useMemo(() => (courbe === undefined || comparee === undefined ? [] : comparerCourbes(courbe, comparee)), [courbe, comparee]);
   if (courbe === undefined) return null;
   return (
     <>
       <CourbeAnalytique courbe={courbe} installations={installations} />
       {comparee !== undefined && (
-        <TableauComparaison points={comparerCourbes(courbe, comparee)} granularite={courbe.granularite}
+        <TableauComparaison points={points} granularite={courbe.granularite}
           programme={libelle(courbe.programmeId)} programmeCompare={libelle(comparee.programmeId)} />
       )}
       {series !== undefined && <CourbesComparees comparaison={series} installations={installations} />}
