@@ -20,22 +20,32 @@ const ECRANS_MOBILES = /(ecrans|mt02ter-connexion)\.spec\.ts$/;
 const API = "http://localhost:8092";
 const CLIENT = process.env["PCI_E2E_CLIENT"] ?? "http://localhost:5181";
 const PILE_FOURNIE = process.env["PCI_E2E_API"] !== undefined && process.env["PCI_E2E_CLIENT"] !== undefined;
+/**
+ * Tournage de démonstration pour le site vitrine (`PCI_E2E_DEMO=1`) : chaque test est filmé à la taille de son écran, les gestes
+ * ralentis pour rester lisibles, en fr-CA (dates comprises), le délai des tests allongé d'autant ; vidéos dans `videos-demo/` (hors dépôt, données fictives).
+ */
+const DEMO = process.env["PCI_E2E_DEMO"] === "1";
+const RALENTI_DEMO = 150;
+function filmer(taille: { readonly width: number; readonly height: number }) {
+  return DEMO ? { video: { mode: "on" as const, size: taille }, launchOptions: { slowMo: RALENTI_DEMO }, locale: "fr-CA" } : {};
+}
 
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
+  ...(DEMO ? { outputDir: "videos-demo", timeout: 180_000 } : {}),
   reporter: [["list"], ["html", { outputFolder: "rapport/html", open: "never" }]],
   use: { baseURL: CLIENT, trace: "retain-on-failure" },
   projects: [
     ...LARGEURS.map((largeur) => ({
       name: `largeur-${String(largeur)}`,
-      use: { ...devices["Desktop Chrome"], viewport: { width: largeur, height: 900 } },
+      use: { ...devices["Desktop Chrome"], viewport: { width: largeur, height: 900 }, ...filmer({ width: largeur, height: 900 }) },
     })),
     ...TELEPHONES.map((telephone) => ({
       name: telephone.nom,
       testMatch: ECRANS_MOBILES,
       use: { ...devices["Desktop Chrome"], viewport: telephone.ecran, deviceScaleFactor: telephone.densite, isMobile: true,
-        hasTouch: true, userAgent: ANDROID, locale: "fr-CA" },
+        hasTouch: true, userAgent: ANDROID, locale: "fr-CA", ...filmer(telephone.ecran) },
     })),
   ],
   webServer: PILE_FOURNIE ? [] : [
