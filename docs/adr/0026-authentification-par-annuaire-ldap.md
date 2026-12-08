@@ -30,7 +30,7 @@ Option 3.
 - En profil `local`, le décodeur accepte, en plus des jetons de démonstration (ADR 0018), ceux du royaume de démonstration (aiguillage
   par l'émetteur) ; en production, `ConfigurationJetonOidc` inchangé dans son principe. **Aucune règle de sécurité n'est assouplie.**
 - Démonstration : Keycloak (`start-dev`, royaume importé) et un annuaire OpenLDAP fictif dans la pile conteneurisée.
-- CAPTCHA (B.10.19) et MFA : fonctions de Keycloak, activables par royaume quand Q-65 en précisera la portée.
+- CAPTCHA (B.10.19) : défi anti-robot par preuve de travail sur la page de connexion, voir [ADR 0055](0055-defi-anti-robot-a-la-connexion.md). MFA : fonction de Keycloak, activable par royaume quand Q-65 en précisera la portée.
 
 ## Conséquences
 - (+) B.8.3, B.8.5, B.8.6 satisfaits par un composant éprouvé, paramétrables par l'organisme ; base de l'OIDC du tenant (MT-02).

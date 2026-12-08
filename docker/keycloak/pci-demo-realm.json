@@ -23,6 +23,62 @@
   "minimumQuickLoginWaitSeconds": 60,
   "quickLoginCheckMilliSeconds": 1000,
   "maxDeltaTimeSeconds": 43200,
+  "loginTheme": "pci",
+  "browserFlow": "pci-navigateur",
+  "authenticatorConfig": [
+    {
+      "alias": "pci-defi-anti-robot",
+      "config": {
+        "pci.defi.borne": "100000",
+        "pci.defi.validite-secondes": "600"
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "pci-navigateur",
+      "description": "ST-55 (ADR 0055) : flux navigateur de la plateforme — session existante, sinon formulaire de connexion gardé par le défi anti-robot (B.10.19)",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "autheticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "autheticatorFlow": true,
+          "flowAlias": "pci-navigateur formulaires",
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "pci-navigateur formulaires",
+      "description": "Identifiant et mot de passe de l'annuaire, après la vérification anti-robot",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "pci-defi-anti-robot",
+          "authenticator": "pci-formulaire-connexion-anti-robot",
+          "authenticatorFlow": false,
+          "autheticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
   "clients": [
     {
       "clientId": "pci-web",

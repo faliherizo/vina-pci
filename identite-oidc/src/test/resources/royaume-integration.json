@@ -1,0 +1,72 @@
+{
+  "realm": "pci-integration",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en"],
+  "defaultLocale": "fr",
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 3,
+  "waitIncrementSeconds": 900,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1,
+  "maxDeltaTimeSeconds": 43200,
+  "loginTheme": "pci",
+  "browserFlow": "pci-navigateur",
+  "authenticatorConfig": [
+    {
+      "alias": "pci-defi-anti-robot",
+      "config": { "pci.defi.borne": "1000", "pci.defi.validite-secondes": "600" }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "pci-navigateur",
+      "description": "Test d'intégration ST-55",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticator": "auth-cookie", "authenticatorFlow": false, "autheticatorFlow": false, "requirement": "ALTERNATIVE", "priority": 10, "userSetupAllowed": false },
+        { "authenticatorFlow": true, "autheticatorFlow": true, "flowAlias": "pci-navigateur formulaires", "requirement": "ALTERNATIVE", "priority": 20, "userSetupAllowed": false }
+      ]
+    },
+    {
+      "alias": "pci-navigateur formulaires",
+      "description": "Formulaire gardé par le défi anti-robot",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        { "authenticatorConfig": "pci-defi-anti-robot", "authenticator": "pci-formulaire-connexion-anti-robot", "authenticatorFlow": false, "autheticatorFlow": false, "requirement": "REQUIRED", "priority": 10, "userSetupAllowed": false }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "pci-web",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost/rappel"]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice-integration",
+      "enabled": true,
+      "firstName": "Alice",
+      "lastName": "Fictive",
+      "email": "alice@exemple.invalid",
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "Mot-De-Passe-Fictif-55", "temporary": false }]
+    }
+  ]
+}

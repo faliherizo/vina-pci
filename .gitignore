@@ -28,6 +28,9 @@ Thumbs.db
 /backend/.pit/
 *.class
 /backend/.mvn/wrapper/maven-wrapper.jar
+# ST-55 : extension Keycloak (module autonome)
+/identite-oidc/target/
+/identite-oidc/.mvn/wrapper/maven-wrapper.jar
 
 # JavaScript / TypeScript : dépendances et sorties générées
 **/node_modules/

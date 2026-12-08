@@ -244,7 +244,7 @@
 | B.10.16 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
 | B.10.17 | Oui | Oui | Defender EDR compatible. |
 | B.10.18 | Oui | Oui | Tests d'intrusion, de performance (JMeter) et de charge avant la mise en ligne. |
-| B.10.19 | Oui | Engagement au développement dans les délais | Écran de connexion externe avec défi anti-robot : ST-14 (portée Q-65). |
+| B.10.19 | Oui | Engagement au développement dans les délais | Écran de connexion externe avec défi anti-robot accessible, sans service tiers : ST-55, ADR 0055 (portée Q-65). |
 
 ## B.11 - RÉSEAU LOCAL (LAN) ET RÉSEAU SANS-FIL WIFI
 

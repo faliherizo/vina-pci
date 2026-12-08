@@ -117,7 +117,7 @@
 | B.10.12 | SPI / SDI | Infrastructure de l'organisme ; événements de sécurité applicatifs. | 📄 ; BDD `07-droits-securite` | ◐ |
 | B.10.13, B.10.14 | Gestion et enregistrement des incidents de sécurité | Événement de sécurité détecté · consigné, gravité, traitement. | BDD `07-droits-securite` « Événements de sécurité » ; E2E `st12a-securite` | ✅ |
 | B.10.18 | Tests d'intrusion, performance, montée en charge | Tirs JMeter ; revue de sécurité. | PERF ; 📄 | ◐ |
-| B.10.19 | CAPTCHA des services externes | Fournisseur d'identité. | 📄 | ◐ |
+| B.10.19 | CAPTCHA des services externes | Hypothèse Q-65 : l'écran de connexion. Défi anti-robot par preuve de travail, résolu sans action par le navigateur (WCAG 2.2, 3.3.8), vérifié par Keycloak avant le mot de passe, usage unique, échéance ; sans service tiers (ST-55, [ADR 0055](../../../adr/0055-defi-anti-robot-a-la-connexion.md)). | `identite-oidc` : 103 tests JUnit et ArchUnit verts (169/169 lignes, 49/49 branches ; domaine 100 %), MSI 100 % sur le domaine, 21 tests Node du script (100 %) ; intégration Keycloak réelle (`DefiAntiRobotKeycloakIT`) **écrite, non exécutée** ; E2E `st14-authentification` (défi annoncé, soumission forgée refusée) **écrit, non exécuté** — manquent la construction de l'image `identite-oidc` et l'E2E aux 4 largeurs | ⏳ |
 
 ## B.11 à B.15 — Réseau, données, soutien, Loi 25, développement durable
 
