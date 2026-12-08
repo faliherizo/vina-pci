@@ -19,10 +19,10 @@
 | ENF-011 Sauvegarde et reprise | Procédure, RPO/RTO. | 📄 | 📄 |
 | ENF-012 Maintenabilité | Architecture hexagonale vérifiée (ArchUnit, ESLint), couverture ≥ 96 %, mutation. | INT `ArchitectureTest`, `ResidenceTest` ; portes JaCoCo | ✅ |
 | ENF-013 Environnements | Test, formation, production séparés (bases distinctes). | 📄 | 📄 |
-| ENF-014 Exploitabilité | Journaux corrélés, métriques Prometheus, santé. | INT ; 📄 | ◐ |
+| ENF-014 Exploitabilité | Journaux corrélés, métriques Prometheus, santé. | `JournalisationTest`, `ContexteJournalTest`, `AlertesPrometheusTest` ; 📄 `docs/exploitation/` | ✅ |
 | ENF-015 Formation | Environnement de formation (contexte `demo`). | 📄 | 📄 |
 | ENF-016 Évolutivité | Nouveaux programmes, règles, connecteurs sans redéploiement. | BDD `01-surveillance`, `06-interoperabilite` | ✅ |
-| ENF-017 Performance | p95 par route (tableau SLO), tirs JMeter. | PERF `perf/plans/*` | ◐ tirs de cadence |
+| ENF-017 Performance | p95 par route (tableau SLO), tirs JMeter. | PERF `perf/plans/*` | ◐ 35 routes mesurées sur 236 ; campagne complète de nuit |
 | ENF-018 Résilience | Erreur technique → AR et reprise par l'émetteur ; idempotence MSH-10. | BDD `06-interoperabilite` « Doublon » ; INT | ✅ |
 | ENF-019 Confidentialité des environnements | Aucune donnée client versionnée ; données de test fictives. | 📄 ; revue | 📄 |
 | ENF-020 Accessibilité WCAG 2.2 AA / SGQRI 008 | axe-core à 0 dans chaque état, 4 largeurs, cibles ≥ 44 px. | E2E `ecrans` et spécifications | ✅ |
@@ -36,4 +36,4 @@
 | ENF-028 Incidents | Incident de confidentialité consigné, notification. | BDD `07-droits-securite` « Des démasquages répétés… ouvrent un événement de sécurité » | ✅ |
 | ENF-029 Destruction | Destruction d'un tenant après double approbation, attestation. | E2E `mt09b-destruction` ; INT | ✅ |
 | ENF-030 Confidentialité du personnel | Démasquage permission + motif + consignation. | BDD `04-parcours-patients` « Démasquage motivé » | ✅ |
-| ENF-031 Performance (temps de réponse 2 s) | Budgets p95 ≤ 2 s. | PERF | ◐ |
+| ENF-031 Performance (temps de réponse 2 s) | Budgets p95 ≤ 2 s. | PERF | ◐ 35 routes mesurées sur 236, toutes sous 2 s (8 au-dessus du budget de leur classe, au plus 1,4 s) ; campagne complète de nuit |

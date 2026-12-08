@@ -33,7 +33,7 @@
 | B.2.2 | Comparer des courbes de tendances (souhaitable) | Deux courbes de programmes sur une même période. | BDD `02-indicateurs` « Comparaison de courbes » | ✅ |
 | B.2.3 | Gabarits de rapports prêts à l'emploi | Indicateurs d'exemple du tenant de démonstration ; rapports par indicateur. | BDD `02-indicateurs` « Indicateur personnalisé » | ✅ |
 | B.2.4 | Export en fichiers utilisables et modifiables | Exports XLSX, DOCX, PPTX, CSV, PDF/UA. | BDD `02-indicateurs` « Exports par format » | ✅ |
-| B.2.5 | Lien ODBC (souhaitable) | Pas d'ODBC direct (B.10.10, B.9.1) : flux d'extraction pour Excel et Power BI, clé personnelle journalisée ([ADR 0049](../../../adr/0049-extraction-excel-par-api-plutot-qu-odbc.md)), livré par ST-45 (`/analytique/extraction`, flux CSV dé-identifiés) ; Q-95. | `ExtractionControllerTest`, E2E `st45-extraction` | ◐ Q-95 |
+| B.2.5 | Lien ODBC (souhaitable) | Pas d'ODBC direct (B.10.10, B.9.1) : flux d'extraction pour Excel et Power BI, clé personnelle journalisée ([ADR 0049](../../../adr/0049-extraction-excel-par-api-plutot-qu-odbc.md)), livré par ST-45 (`/analytique/extraction`, flux CSV dé-identifiés) ; Q-95. | `ExtractionControllerTest`, E2E `st45-extraction` | ✅ solution de rechange livrée (ST-45) ; ODBC vers un entrepôt dé-identifié en option après adjudication (Q-95, Q-96) |
 | B.2.6 | Autonomie de manipulation, archivage, forage (souhaitable) | Exports personnels ; ventilation (forage) par axe, puis par axe et par période (ST-27). | BDD `02-indicateurs` ; E2E `st27-ventilation-par-periode` | ✅ forage axe × période (hypothèse Q-84) |
 
 ## B.3 et B.4 — Formation et documentation
@@ -64,19 +64,19 @@
 | Critère | Exigence (résumé) | Scénario / vérification | Mode | Statut |
 |---|---|---|---|---|
 | B.7.1 | HL7 v2.3 et plus ; MLLP sur TCP/IP privilégié | ADT^A01 v2.5 reçu par HTTPS · séjour créé ; même message par MLLP · accusé AA. | BDD `06-interoperabilite` « Réception ADT » ; INT `ReceptionMllpIntegrationTest` ; E2E `st15-mllp` | ✅ |
-| B.7.2 | Interface directe source ↔ ESV2 ↔ solution | Écouteurs MLLP déclarés par l'exploitant. | INT ; 📄 ADR 0030 | ◐ Q-51 |
-| B.7.3 | Interface SI-SPIN (transfert automatisé) | Transmission préparée à la décision du cas. | BDD `06-interoperabilite` « Transmission SI-SPIN » | ◐ Q-98, Q-99 (simulateur ST-44) |
+| B.7.2 | Interface directe source ↔ ESV2 ↔ solution | Écouteurs MLLP déclarés par l'exploitant. | INT ; E2E `st15-mllp` ; 📄 ADR 0030 | ✅ réception MLLP (ST-15) ; topologie ESV2 à confirmer (Q-51) |
+| B.7.3 | Interface SI-SPIN (transfert automatisé) | Transmission préparée à la décision du cas. | BDD `06-interoperabilite` « Transmission SI-SPIN » ; E2E `st44-simulateurs` | ✅ sur simulateur SI-SPIN (ST-44) ; format officiel : Q-98, Q-99 |
 | B.7.4 | Intégration en temps réel | Message reçu · appliqué dans la même requête (accusé synchrone). | BDD `06-interoperabilite` « Réception ADT » | ✅ |
-| B.7.5 | Interface eClinibase (index patient, ADT) | Connecteur Clinibase · ADT reçu. | BDD `06-interoperabilite` ; E2E `ef012-sources` | ◐ flux eClinibase Q-04 |
+| B.7.5 | Interface eClinibase (index patient, ADT) | Connecteur Clinibase · ADT reçu. | BDD `06-interoperabilite` ; E2E `ef012-sources` | ✅ connecteur Clinibase (ADT) ; flux exact : Q-04 |
 | B.7.6 | Synchronisation des tables de pilotage | Correspondances de codes source ↔ catalogue du tenant. | BDD `08-configuration-multitenant` « Correspondances » ; E2E `mt04-catalogues` | ✅ |
 | B.7.7 | Chargement initial complet (index, ADT) | Voir B.6.10. | BDD `06-interoperabilite` « Lot de migration » | ✅ |
 | B.7.8 | Surveillance des interfaces et alerte à l'arrêt | Message en exception → notification préparée ; métriques MLLP. | BDD `06-interoperabilite` « Exceptions » ; E2E `mt08-notifications` | ✅ |
 | B.7.9 | Architecture des interfaces documentée | ADR 0022, 0023, 0030 ; OpenAPI. | 📄 | 📄 |
 | B.7.10 | Interfaces pour chaque installation listée | Un connecteur par installation (Hull, Gatineau…). | BDD `00-socle` (tenant de référence) ; E2E `ef012-sources` | ✅ |
-| B.7.11 | Historique ADT 2 ans | Lot de migration ADT ; extraction CSV d'eClinibase chargée telle quelle (B-27, ST-29). | BDD `06-interoperabilite` « Lot de migration » ; E2E `st10-migration` (CSV) | ◐ volumes Q-56, colonnes Q-86 |
-| B.7.12 | Historique SIL-P 2 ans | Lot de migration ORU. | BDD `06-interoperabilite` « Lot de migration » | ◐ Q-05 |
+| B.7.11 | Historique ADT 2 ans | Lot de migration ADT ; extraction CSV d'eClinibase chargée telle quelle (B-27, ST-29). | BDD `06-interoperabilite` « Lot de migration » ; E2E `st10-migration` (CSV) | ✅ lots ADT et CSV eClinibase (ST-10, ST-29) ; volumes Q-56, colonnes Q-86 |
+| B.7.12 | Historique SIL-P 2 ans | Lot de migration ORU. | BDD `06-interoperabilite` « Lot de migration » | ✅ lots ORU rejoués (ST-10) ; volumes Q-05 |
 | B.7.13 | Collaboration avec les autres fournisseurs | Engagement. | 🤝 | 📄 |
-| B.7.14 | Interopérer avec tous les systèmes requis | Connecteurs configurables par système source ; flux d'admission consolidé (eClinibase) accepté, installation lue dans chaque message (ST-30, B-22). | BDD `06-interoperabilite` | ◐ Q-04 |
+| B.7.14 | Interopérer avec tous les systèmes requis | Connecteurs configurables par système source ; flux d'admission consolidé (eClinibase) accepté, installation lue dans chaque message (ST-30, B-22). | BDD `06-interoperabilite` | ✅ connecteurs par système source (hypothèse Q-04) |
 | B.7.15 | Intégrer l'information dans le bon dossier patient | ADT d'un patient connu par son dossier · rattaché au même patient ; identité ambiguë → exception. | BDD `06-interoperabilite` « Rapprochement du patient » | ✅ |
 | B.7.16 | Transit par l'engin organisationnel | Réception HTTPS et MLLP depuis l'engin. | 📄 ADR 0030 | 📄 |
 | B.7.17 | Traitement en temps réel, pas en lot (sauf chargement initial) | Chaque message traité à sa réception ; seuls les lots de migration sont en lot. | BDD `06-interoperabilite` « Réception ADT » | ✅ |
@@ -94,7 +94,7 @@
 | B.8.2 | Restriction des droits selon le profil | Chaque profil n'accède qu'à ce que son rôle permet (403 sinon). | BDD `07-droits-securite` « Droits par profil » ; E2E `ef014-droits` | ✅ |
 | B.8.3 | Fin de session après inactivité paramétrable | Délai du tenant (5 à 480 min) et du fournisseur, le plus court appliqué. | INT `ParametresSessionControllerTest` ; client `SectionSession`, `PageRetourOrganisation` ; E2E `st14-authentification` | ✅ ST-25 (hypothèses H-1 à H-4) |
 | B.8.4 | Réseau RITM pour le soutien | Engagement. | 🤝 | 📄 |
-| B.8.5 | LDAP / Active Directory | Annuaire fédéré par le fournisseur d'identité. | INT ; 📄 ADR | ◐ |
+| B.8.5 | LDAP / Active Directory | Annuaire fédéré par le fournisseur d'identité. | E2E `st14-authentification` (OpenLDAP de démonstration) ; 📄 ADR 0026 | ✅ Keycloak fédéré à l'annuaire en LDAP (ST-14, ADR 0026) |
 | B.8.6 | Prévenir les essais répétitifs de mots de passe | Démasquages répétés au-delà du seuil → événement de sécurité ; verrouillage côté fournisseur d'identité. | BDD `07-droits-securite` « Événements de sécurité » ; E2E `st12a-securite` | ✅ |
 | B.8.7 | Aucune élévation de privilèges | Une permission absente du rôle est refusée, même revendiquée dans le jeton. | BDD `07-droits-securite` « Permissions résolues côté serveur » | ✅ |
 | B.8.8 | Réviser, suspendre, révoquer les privilèges | Rôle retiré · accès refusé à la requête suivante ; utilisateur désactivé. | BDD `07-droits-securite` « Révocation » ; E2E `mt07-acces` | ✅ |
@@ -114,16 +114,16 @@
 | B.10.7, B.10.9, B.10.15, B.10.16 | Communication des vulnérabilités et incidents, délais | Registre des incidents de sécurité, délai de notification. | BDD `07-droits-securite` « Des démasquages répétés… ouvrent un événement de sécurité » ; 🤝 | ✅ |
 | B.10.10 | Renseignements personnels chiffrés sur le serveur | Identifiant stocké chiffré (illisible en base), affiché masqué. | BDD `04-parcours-patients` « Identifiants chiffrés » | ✅ |
 | B.10.11 | Communication Web chiffrée | HTTPS ; MLLP en TLS. | INT `EcouteurMllpAdaptateurTest` ; 📄 | ✅ |
-| B.10.12 | SPI / SDI | Infrastructure de l'organisme ; événements de sécurité applicatifs. | 📄 ; BDD `07-droits-securite` | ◐ |
+| B.10.12 | SPI / SDI | Infrastructure de l'organisme ; événements de sécurité applicatifs. | BDD `07-droits-securite` « Des démasquages répétés au-delà du seuil ouvrent un événement de sécurité » ; `RefusAccesSiemTest`, `JournalSiemTest`, `CommandesIncidentTest` ; règles `pci-securite` (rafales 401, 403, 404) vérifiées par `AlertesPrometheusTest` ; 📄 infrastructure | ✅ applicatif : refus 401/403 au SIEM (ST-40), accès anormaux détectés en événement de sécurité, force brute (Keycloak) ; 📄 SPI/SDI réseau de l'organisme |
 | B.10.13, B.10.14 | Gestion et enregistrement des incidents de sécurité | Événement de sécurité détecté · consigné, gravité, traitement. | BDD `07-droits-securite` « Événements de sécurité » ; E2E `st12a-securite` | ✅ |
-| B.10.18 | Tests d'intrusion, performance, montée en charge | Tirs JMeter ; revue de sécurité. | PERF ; 📄 | ◐ |
-| B.10.19 | CAPTCHA des services externes | Hypothèse Q-65 : l'écran de connexion. Défi anti-robot par preuve de travail, résolu sans action par le navigateur (WCAG 2.2, 3.3.8), vérifié par Keycloak avant le mot de passe, usage unique, échéance ; sans service tiers (ST-55, [ADR 0055](../../../adr/0055-defi-anti-robot-a-la-connexion.md)). | `identite-oidc` : 103 tests JUnit et ArchUnit verts (169/169 lignes, 49/49 branches ; domaine 100 %), MSI 100 % sur le domaine, 21 tests Node du script (100 %) ; intégration Keycloak réelle (`DefiAntiRobotKeycloakIT`) **écrite, non exécutée** ; E2E `st14-authentification` (défi annoncé, soumission forgée refusée) **écrit, non exécuté** — manquent la construction de l'image `identite-oidc` et l'E2E aux 4 largeurs | ⏳ |
+| B.10.18 | Tests d'intrusion, performance, montée en charge | Tirs JMeter ; revue de sécurité. | `pentest/` (rapport `docs/securite/rapport-tests-penetration.md`) ; PERF `perf/plans/*` | ✅ tests d'intrusion rejoués le 6 décembre 2026 (rapport) ; ◐ performance : 35 routes mesurées sur 236, campagne complète de nuit |
+| B.10.19 | CAPTCHA des services externes | Hypothèse Q-65 : l'écran de connexion. Défi anti-robot par preuve de travail, résolu sans action par le navigateur (WCAG 2.2, 3.3.8), vérifié par Keycloak avant le mot de passe, usage unique, échéance ; sans service tiers (ST-55, [ADR 0055](../../../adr/0055-defi-anti-robot-a-la-connexion.md)). | `identite-oidc` : 103 tests JUnit et ArchUnit verts (169/169 lignes, 49/49 branches ; domaine 100 %), MSI 100 % sur le domaine, 21 tests Node du script (100 %) ; intégration Keycloak réelle `DefiAntiRobotKeycloakIT` 5/5 ; E2E `st14-authentification` 16/16 aux 4 largeurs (pile conteneurisée) | ✅ |
 
 ## B.11 à B.15 — Réseau, données, soutien, Loi 25, développement durable
 
 | Critère | Exigence (résumé) | Scénario / vérification | Mode | Statut |
 |---|---|---|---|---|
-| B.11.1 | Fonctionnel sur WAN (latence) | Budgets de temps de réponse ; pagination côté serveur. | PERF ; 📄 SLO | ◐ |
+| B.11.1 | Fonctionnel sur WAN (latence) | Lien émulé 150 ms, 10 Mbit/s : premier chargement compressé dans ses budgets, chaque écran prêt en 2 s ; ressources statiques seules compressées (ST-56, ADR 0056). | E2E `b111-reseau-etendu` (pile conteneurisée) ; PERF ; 📄 SLO | ✅ |
 | B.11.2 | Normes réseau Ethernet TCP/IP | HTTPS, MLLP sur TCP/IP. | INT | ✅ |
 | B.11.3 | Réseaux filaires et sans fil du RITM | Infrastructure. | 📄 | 📄 |
 | B.12.1 | Aucune extraction sans consentement | Export nominatif exige un motif consigné ; export complet exige la permission dédiée. | BDD `07-droits-securite` « Export nominatif motivé » ; E2E `st08-indicateurs` | ✅ |

@@ -39,9 +39,9 @@
 
 | Critère | Exigence (résumé) | Scénario | Vérification | Statut |
 |---|---|---|---|---|
-| A.3.1 | Normes et nomenclature SPIN | Le catalogue du tenant porte les codes SPIN · les définitions et exports les emploient. | BDD `01-surveillance` (programmes du jeu = nomenclature SPIN) ; documentation des catalogues | ◐ nomenclature officielle à charger (Q-07) |
-| A.3.2 | Classifier selon SPIN et transmettre automatiquement | Un cas décidé dans l'état déclencheur · une transmission vers SI-SPIN est préparée sans saisie. | BDD `06-interoperabilite` « Transmission SI-SPIN » ; E2E `st07a-transmissions` | ◐ format SI-SPIN : Q-07 |
-| A.3.3 | Interface fonctionnelle SPIN testée avec succès | Destination SI-SPIN configurée · transmission distribuée · accusé consigné ; destination absente → en attente. | BDD `06-interoperabilite` ; intégration `DistribuerTransmissions` | ◐ Q-07 |
+| A.3.1 | Normes et nomenclature SPIN | Le catalogue du tenant porte les codes SPIN · les définitions et exports les emploient. | BDD `01-surveillance` (programmes du jeu = nomenclature SPIN) ; documentation des catalogues | ✅ catalogue SPIN du tenant (hypothèse : nomenclature officielle chargée par import du catalogue, Q-07) |
+| A.3.2 | Classifier selon SPIN et transmettre automatiquement | Un cas décidé dans l'état déclencheur · une transmission vers SI-SPIN est préparée sans saisie. | BDD `06-interoperabilite` « Transmission SI-SPIN » ; E2E `st07a-transmissions`, `st44-simulateurs` | ✅ transmission préparée et distribuée ; format HL7 provisoire (ADR 0022, hypothèse Q-07) |
+| A.3.3 | Interface fonctionnelle SPIN testée avec succès | Destination SI-SPIN configurée · transmission distribuée · accusé consigné ; destination absente → en attente. | E2E `st44-simulateurs` (accusés AA et AE) ; intégration `DistribuerTransmissions` | ✅ sur simulateur SI-SPIN (ST-44) ; environnement ESV2 réel : Q-70 |
 | A.3.4 | Cadre de référence des infections nosocomiales | Définitions versionnées révisables par le tenant. | Documentation (guide des définitions) ; ORG | 📄 |
 | A.3.5 | Intégrer les mises à jour INSPQ avant leur entrée en vigueur | Une nouvelle version de définition est publiée avec une date d'effet future · elle s'applique à partir de cette date. | BDD `01-surveillance` « Révision d'une définition » | ✅ |
 
