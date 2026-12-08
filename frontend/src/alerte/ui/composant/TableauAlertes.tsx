@@ -27,7 +27,7 @@ function LigneAlerte({ alerte, parametres, installations, onAccuser }: Propriete
       <td>{t(`alerte.nature.${alerte.nature}`, { defaultValue: alerte.nature })} — {moment.format(new Date(alerte.moment))}</td>
       <td>
         {alerte.accuse === null ? <button type="button" onClick={() => onAccuser(alerte, libelle)}>{libelle}</button>
-          : t("alerte.accusee", { par: alerte.accuse.par, le: moment.format(new Date(alerte.accuse.le)) })}
+          : <p>{t("alerte.accusee", { par: alerte.accuse.par, le: moment.format(new Date(alerte.accuse.le)) })}</p>}
         <Link to={`/patients/${encodeURIComponent(alerte.patientId)}`}>{t("alerte.action.fiche")}</Link>
       </td>
     </tr>

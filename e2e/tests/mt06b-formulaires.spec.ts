@@ -3,6 +3,7 @@ import {
   ADRESSE_API, catalogueFixe, creerPatientAuNam, installationFixe, jeton, jetonSujet, nomUnique, valeurDuCatalogue, valeurUnique,
 } from "../src/api";
 import { verifierConformite } from "../src/conformite";
+import { allerJusqua } from "../src/listes";
 import { MT06B } from "../src/donnees";
 
 /** Formulaire « ISO » créé par l'API (auteur : jeton de développement), publié par l'approbateur fictif ; rend son identifiant. */
@@ -62,9 +63,12 @@ test.describe("MT-06 b — formulaires d'événement", () => {
     await verifierConformite(page);
     await modale.getByRole("button", { name: "Enregistrer le formulaire" }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
+    // La liste est paginée : les formulaires des tirs précédents peuvent repousser le nouveau au-delà de la première page.
+    const publier = page.getByRole("button", { name: `Publier ${code}` });
+    await allerJusqua(page.getByRole("main"), publier);
 
     // Act
-    await page.getByRole("button", { name: `Publier ${code}` }).click();
+    await publier.click();
 
     // Assert
     await expect(page.getByRole("row", { name: new RegExp(`^${code} `) }).getByRole("alert")).toContainText(MT06B.attendus.publicationParAuteur);
