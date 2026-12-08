@@ -347,7 +347,7 @@ class AnalyseurHl7Test {
                 Arguments.of("sans MSH", String.join("\r", pid, pv1)),
                 Arguments.of("MSH tronqué", String.join("\r", "MSH|^~\\&", pid, pv1)),
                 Arguments.of("ORU sans OBR", String.join("\r", a01.entete().replace("ADT^A01", "ORU^R01"), pid, pv1)),
-                Arguments.of("ni ADT ni ORU", String.join("\r", a01.entete().replace("ADT^A01", "SIU^S12"), pid, pv1)),
+                Arguments.of("type non pris en charge", String.join("\r", a01.entete().replace("ADT^A01", "MDM^T02"), pid, pv1)),
                 Arguments.of("sans événement", String.join("\r", a01.entete().replace("ADT^A01", "ADT"), pid, pv1)),
                 Arguments.of("événement vide", String.join("\r", a01.entete().replace("ADT^A01", "ADT^"), pid, pv1)),
                 Arguments.of("événement trop long", String.join("\r",

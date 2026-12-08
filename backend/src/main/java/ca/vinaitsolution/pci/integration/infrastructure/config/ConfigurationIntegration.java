@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.integration.infrastructure.config;
 
 import ca.vinaitsolution.pci.alerte.application.port.RepriseDePortages;
+import ca.vinaitsolution.pci.alerte.application.port.StatutPorteur;
 import ca.vinaitsolution.pci.eclosion.application.port.RepriseDEclosions;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.CadreRepriseGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendreFichierCasGestionnaire;
@@ -8,6 +9,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Repre
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePortagesGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.ReprendrePrecautionsGestionnaire;
 import ca.vinaitsolution.pci.precaution.application.port.RepriseDePrecautions;
+import ca.vinaitsolution.pci.precaution.application.port.StatutPrecautions;
 import ca.vinaitsolution.pci.surveillance.application.port.RepriseDeCas;
 import ca.vinaitsolution.pci.integration.application.port.RepriseLecture;
 import ca.vinaitsolution.pci.integration.application.requete.gestionnaire.ListerRejetsRepriseGestionnaire;
@@ -29,6 +31,7 @@ import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.Trait
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementFusionGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementOruGestionnaire;
+import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementRendezVousGestionnaire;
 import ca.vinaitsolution.pci.integration.application.port.IntegrationLecture;
 import ca.vinaitsolution.pci.integration.application.port.LotMigrationLecture;
 import ca.vinaitsolution.pci.integration.application.port.UniteDeTravail;
@@ -42,6 +45,7 @@ import ca.vinaitsolution.pci.laboratoire.application.port.ReceptionResultats;
 import ca.vinaitsolution.pci.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.pci.mortalite.application.port.EnregistrementDeces;
 import ca.vinaitsolution.pci.parcours.application.port.EnregistrementParcours;
+import ca.vinaitsolution.pci.parcours.application.port.EnregistrementRendezVous;
 import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.pci.patient.application.port.FusionsPatients;
 import ca.vinaitsolution.pci.patient.application.port.RepertoirePatients;
@@ -106,9 +110,29 @@ public class ConfigurationIntegration {
     }
 
     @Bean
+    TraitementRendezVousGestionnaire.Statuts statutsPatient(StatutPorteur porteur, StatutPrecautions precautions, Horloge horloge) {
+        return new TraitementRendezVousGestionnaire.Statuts(porteur, precautions, horloge);
+    }
+
+    @Bean
+    TraitementRendezVousGestionnaire traitementRendezVousGestionnaire(RepertoireInstallations installations,
+                                                                      RapprochementPatientGestionnaire rapprochement,
+                                                                      TraitementRendezVousGestionnaire.Statuts statuts,
+                                                                      EnregistrementRendezVous rendezVous) {
+        return new TraitementRendezVousGestionnaire(installations, rapprochement, statuts, rendezVous);
+    }
+
+    @Bean
+    TraitementMessageGestionnaire.Activites activitesHorsSejour(TraitementActesGestionnaire actes,
+                                                                TraitementRendezVousGestionnaire rendezVous) {
+        return new TraitementMessageGestionnaire.Activites(actes, rendezVous);
+    }
+
+    @Bean
     TraitementMessageGestionnaire traitementMessageGestionnaire(TraitementAdtGestionnaire adt, TraitementOruGestionnaire oru,
-                                                                TraitementFusionGestionnaire fusion, TraitementActesGestionnaire actes) {
-        return new TraitementMessageGestionnaire(adt, oru, fusion, actes);
+                                                                TraitementFusionGestionnaire fusion,
+                                                                TraitementMessageGestionnaire.Activites activites) {
+        return new TraitementMessageGestionnaire(adt, oru, fusion, activites);
     }
 
     @Bean

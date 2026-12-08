@@ -608,6 +608,12 @@ portage ou une précaution repris avec ces données porte, sous son agent ou son
 maison) » (résumé de 44 px, opérable au clavier) qui montre les notes (sauts de ligne conservés) et « date — résultat » du
 prélèvement (fiche [ST-54](../05_stories/ST-54/01_story_et_analyse.md)).
 
+## Écran UI-92 — porteurs attendus en clinique (ST-51, 7 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-92 (A) page « Porteurs attendus en clinique » (`/parcours/rendez-vous-attendus`, groupe Patients, permission `parcours.lire`) : explication, total en `role="status"`, tableau légendé des rendez-vous eRDV à venir dont la version courante a été signalée (date et heure en en-tête de rangée, clinique `AIL-3` ou « Clinique non transmise », installation, lien « Fiche du patient » de 44 px), pagination serveur ; **aucun nom ni identifiant du patient** ; (B) avis `PORTEUR_ATTENDU` de ST-32 (type et moment) menant à (A) ; (C) état vide ; (D) erreur de lecture | `svg/UI-92_porteurs_attendus_en_clinique.svg` | D-101 (addenda 04), Q-116, devis (Interfaces) ; ADR 0054 | `PageRendezVousAttendus`, `TableauRendezVousAttendus`, `Pagination` |
+
 ## Intégration des maquettes dans l'application (12 novembre 2026)
 
 **Ossature commune (UI-01 à UI-16), intégrée à toutes les vues** : bandeau, barre latérale de navigation groupée (Vue d'ensemble,
@@ -655,4 +661,4 @@ types d'identifiant, rôles, signaux).
 | UI-29 connecteur et correspondances | **Intégrée** | `/administration/integration` (création : case « Installation déterminée par chaque message (flux consolidé) », ST-30 ; liste : mention « (flux consolidé) »), correspondances de `/administration/catalogues` |
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
-| UI-32 à UI-90 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+| UI-32 à UI-92 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |

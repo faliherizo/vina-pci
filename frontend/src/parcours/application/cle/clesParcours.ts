@@ -6,4 +6,5 @@ export const clesParcours = {
   liste: (locataire: string, criteres: CriteresSejours) => ["parcours", locataire, "liste", criteres] as const,
   installations: (locataire: string) => ["parcours", locataire, "installations"] as const,
   readmissions: (locataire: string, criteres: CriteresReadmissions) => ["parcours", locataire, "readmissions", criteres] as const,
+  rendezVousAttendus: (locataire: string, page: number) => ["parcours", locataire, "rendez-vous-attendus", page] as const,
 };

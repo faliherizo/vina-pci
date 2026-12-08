@@ -57,6 +57,7 @@ import { PageRapportMortalite } from "../../mortalite/ui/page/PageRapportMortali
 import { PageClesExtraction } from "../../extraction/ui/page/PageClesExtraction";
 import { PageRapportEvenements } from "../../evenement/ui/page/PageRapportEvenements";
 import { PageReadmissions } from "../../parcours/ui/page/PageReadmissions";
+import { PageRendezVousAttendus } from "../../parcours/ui/page/PageRendezVousAttendus";
 import { PageSejours } from "../../parcours/ui/page/PageSejours";
 import { PageParametresPatient } from "../../patient/ui/page/PageParametresPatient";
 import { PageRecherchePatients } from "../../patient/ui/page/PageRecherchePatients";
@@ -91,7 +92,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" },
     { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" },
-    { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" }] },
+    { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" },
+    { chemin: "/parcours/rendez-vous-attendus", libelle: "rendezVousAttendus", permission: "parcours.lire" }] },
   { cle: "eclosions", liens: [{ chemin: "/eclosions", libelle: "eclosions", permission: "eclosion.lire" }] },
   { cle: "interoperabilite", liens: [{ chemin: "/administration/integration", libelle: "integration", permission: "integration.lire" },
     { chemin: "/administration/laboratoire", libelle: "laboratoire", permission: "laboratoire.lire" },
@@ -260,6 +262,7 @@ export const routes: RouteObject[] = [
       { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
       { path: "/parcours/sejours", element: <PageSejours />, handle: reperes("patients", "sejours") },
       { path: "/parcours/readmissions", element: <PageReadmissions />, handle: reperes("patients", "readmissions") },
+      { path: "/parcours/rendez-vous-attendus", element: <PageRendezVousAttendus />, handle: reperes("patients", "rendezVousAttendus") },
       { path: "/alertes", element: <PageAlertes />, handle: reperes("patients", "alertes") },
       { path: "/administration/patients", element: <PageParametresPatient />, handle: reperes("configuration", "parametresPatients") },
       { path: "/administration/alertes", element: <PageParametresAlerte />, handle: reperes("configuration", "parametresAlertes") },

@@ -79,7 +79,8 @@
     "alertesComplication": "Complication alerts",
     "arrets": "Planned outages",
     "avis": "Notices",
-    "extraction": "Extraction keys (Excel, Power BI)"
+    "extraction": "Extraction keys (Excel, Power BI)",
+    "rendezVousAttendus": "Carriers expected at clinics"
   },
   "commun": {
     "chargement": "Loading…",
@@ -584,7 +585,11 @@
       "eclosion.reprise.agent-sans-correspondance": "Agent code without a mapping for this source system.",
       "eclosion.reprise.mesure-sans-correspondance": "Measure code without a mapping for this source system.",
       "eclosion.reprise.debut-futur": "The start of the outbreak is in the future.",
-      "eclosion.reprise.fin-future": "The closing of the outbreak is in the future."
+      "eclosion.reprise.fin-future": "The closing of the outbreak is in the future.",
+      "integration.patient-inconnu": "No patient has the transmitted identifiers: an appointment does not create a record. Receive the patient's admission first.",
+      "parcours.rendez-vous.autre-patient": "The appointment belongs to another patient: manual review required.",
+      "parcours.rendez-vous.reference-invalide": "Appointment identifier missing or too long.",
+      "parcours.rendez-vous.clinique-invalide": "Clinic code empty or too long."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1312,6 +1317,21 @@
       "jours_one": "{{count}} day",
       "jours_other": "{{count}} days",
       "horsPortee": "Outside your scope"
+    },
+    "rendezVousAttendus": {
+      "titre": "Carriers expected at clinics",
+      "explication": "Upcoming appointments received from eRDV for a patient who carries a multidrug-resistant organism or is under additional precautions on the day of receipt. Notify the clinic before the patient arrives. A rescheduled, cancelled or past appointment leaves the list.",
+      "tableau": "Upcoming appointments, by date and time",
+      "total_one": "{{count}} expected carrier.",
+      "total_other": "{{count}} expected carriers.",
+      "aucun": "No carrier expected at a clinic.",
+      "sansClinique": "Clinic not transmitted",
+      "colonne": {
+        "debut": "Date and time",
+        "clinique": "Clinic",
+        "installation": "Facility",
+        "patient": "Patient"
+      }
     }
   },
   "precaution": {
@@ -2216,13 +2236,15 @@
       "ALERTE_PORTEUR": "New carrier alert",
       "MESSAGE_EN_EXCEPTION": "Interface message in exception",
       "EVENEMENT_SECURITE": "Security event detected",
-      "COMPLICATION": "Complication recorded"
+      "COMPLICATION": "Complication recorded",
+      "PORTEUR_ATTENDU": "Carrier expected at a clinic"
     },
     "aide": {
       "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each carrier alert issued.",
       "MESSAGE_EN_EXCEPTION": "One address per line, at most 20. Notified of each HL7 message placed in exception.",
       "EVENEMENT_SECURITE": "One address per line, at most 20. Notified immediately of abnormal access (CT-10.15.04).",
-      "COMPLICATION": "One address per line, at most 20. Notified each time a form designated in complication alerts is filled in."
+      "COMPLICATION": "One address per line, at most 20. Notified each time a form designated in complication alerts is filled in.",
+      "PORTEUR_ATTENDU": "One address per line, at most 20. Notified of each upcoming appointment of a carrier or a patient under precautions."
     },
     "statut": {
       "EN_ATTENTE": "Pending",
@@ -3435,6 +3457,20 @@
         "Every feed read is logged; the key's last use is shown in the list.",
         "A key allows nothing but reading feeds: no record consultation, no change."
       ]
+    },
+    "rendezVousAttendus": {
+      "titre": "Carriers expected at clinics",
+      "objet": "See carriers and patients under additional precautions who have an upcoming clinic appointment, to notify the clinic before they arrive.",
+      "etapes": [
+        "Open the “Carrier expected at a clinic” notice or this page from the menu.",
+        "Note the date, time and clinic of the appointment.",
+        "Open the patient record to see their status, then notify the clinic."
+      ],
+      "notions": [
+        "Expected carrier: patient whose upcoming appointment was received from eRDV while they had an active carrier status or an active additional precaution.",
+        "A rescheduled appointment produces a new notice if the patient still has a status; cancelled or past, it leaves the list.",
+        "Only the facilities within your scope are shown."
+      ]
     }
   },
   "mortalite": {
@@ -3539,7 +3575,8 @@
       "ALERTE_PORTEUR": "New carrier alert",
       "MESSAGE_EN_EXCEPTION": "Interface message in exception",
       "EVENEMENT_SECURITE": "Security event to handle",
-      "COMPLICATION": "Complication entered"
+      "COMPLICATION": "Complication entered",
+      "PORTEUR_ATTENDU": "Carrier expected at a clinic"
     }
   },
   "extraction": {

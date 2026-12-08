@@ -121,3 +121,22 @@ export interface Readmissions {
   readonly totalPages: number;
   readonly total: number;
 }
+
+/**
+ * Porteur attendu en clinique (ST-51, UI-92) : rendez-vous à venir reçu d'eRDV pour un porteur ou un usager sous précautions ; lien
+ * vers la fiche par patientId, aucun nom ni identifiant du patient. `clinique` : code de la source, nul s'il n'a pas été transmis.
+ */
+export interface RendezVousAttendu {
+  readonly id: string;
+  readonly patientId: string;
+  readonly installationId: string;
+  readonly debut: string;
+  readonly clinique: string | null;
+}
+
+export interface PageRendezVousAttendus {
+  readonly elements: readonly RendezVousAttendu[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+}

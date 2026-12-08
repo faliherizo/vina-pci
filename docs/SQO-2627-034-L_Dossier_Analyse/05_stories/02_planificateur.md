@@ -77,6 +77,7 @@
 | 43 | **ST-29** — historique des admissions chargé depuis un CSV décrit par le tenant (addenda 02, B-27 ; ADR 0023 révisé ; hypothèses Q-86) | **Livrée** (1er décembre 2026) | EF-013, B.6.10, B.7.11 | [fiche](ST-29/01_story_et_analyse.md) |
 | 44 | **ST-30** — installation déterminée par message pour un flux d'admission consolidé (addenda 02, B-22 ; hypothèses Q-87) | **Livrée** (1er décembre 2026) | B.7.2, B.7.5, B.7.14, EF-012 | [fiche](ST-30/01_story_et_analyse.md) |
 | 45 | **ST-37** — chirurgien de l'intervention choisi dans le catalogue désigné par le tenant, taux d'ISO ventilé par chirurgien nommé (addenda 03, C-71 / Q-79 ; ADR 0046) | **Livrée** (4 décembre 2026) | A.1.7.3, A.4.7 | [fiche](ST-37/01_story_et_analyse.md) |
+| 46 | **ST-51** — rendez-vous eRDV reçus en HL7 SIU (`S12` à `S15`, `S26` sans effet) et avis « porteur attendu en clinique » (addenda 04, D-101 ; ADR 0054 ; hypothèses Q-116) | **Livrée** (7 décembre 2026 ; UI-92) | Devis (Interfaces), EF-006, B.7.1 | [fiche](ST-51/01_story_et_analyse.md) |
 | — | ST-11 — formation | Hors logiciel (tenant de formation livré par MT-01) | C-05 | [fiche](ST-11/01_story_et_analyse.md) |
 
 ## 3. Validation des analyses restantes au regard du besoin du client (11 novembre 2026)

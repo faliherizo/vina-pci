@@ -16,7 +16,9 @@ public enum TypeNotification {
     /** Événement de sécurité détecté (ST-12 a) : signalement immédiat de CT-10.15.04 b. */
     EVENEMENT_SECURITE("/administration/securite", "securite.evenements.gerer"),
     /** Complication saisie d'un formulaire désigné par le tenant (ST-23, ADR 0035) : mène au rapport des événements. */
-    COMPLICATION("/analytique/evenements", "evenement.lire");
+    COMPLICATION("/analytique/evenements", "evenement.lire"),
+    /** Porteur ou usager sous précautions attendu en clinique (ST-51, eRDV) : mène à la liste des porteurs attendus. */
+    PORTEUR_ATTENDU("/parcours/rendez-vous-attendus", "parcours.lire");
 
     private final String chemin;
     private final String permission;

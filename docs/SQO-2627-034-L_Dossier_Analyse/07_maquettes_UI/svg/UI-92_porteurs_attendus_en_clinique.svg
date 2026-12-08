@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="860" viewBox="0 0 1440 860" role="img" aria-labelledby="titre-ui92"><title id="titre-ui92">UI-92 — Porteurs attendus en clinique : rendez-vous eRDV à venir d'un porteur ou d'un usager sous précautions, liste paginée et avis (ST-51)</title>
+<rect x="0" y="0" width="1440" height="860" rx="0" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="0" y="60" width="256" height="800" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PATIENTS</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial">Recherche</text>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial">Séjours</text>
+<text x="28" y="202" fill="#ffffff" font-size="14" font-family="Arial">Réadmissions</text>
+<rect x="12" y="226" width="232" height="30" rx="6" fill="#24476e"/>
+<text x="28" y="246" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Porteurs attendus en clinique</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial">(A) Page « Porteurs attendus en clinique » — /parcours/rendez-vous-attendus, permission parcours.lire (ST-51, D-101, ADR 0054)</text>
+<text x="288" y="128" fill="#10243a" font-size="24" font-family="Arial" font-weight="700">Porteurs attendus en clinique</text>
+<text x="288" y="156" fill="#1f2d3d" font-size="14" font-family="Arial">Rendez-vous à venir reçus d'eRDV pour un usager porteur d'une bactérie multirésistante ou sous précautions additionnelles</text>
+<text x="288" y="176" fill="#1f2d3d" font-size="14" font-family="Arial">le jour de la réception. Prévenez la clinique avant la venue de l'usager. Un rendez-vous déplacé, annulé ou passé quitte la liste.</text>
+<text x="288" y="212" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">3 porteurs attendus.  (role="status")</text>
+<rect x="288" y="228" width="1120" height="232" rx="10" fill="#ffffff" stroke="#c9d3df" stroke-width="1"/>
+<text x="312" y="258" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Rendez-vous à venir, par date et heure  (légende du tableau)</text>
+<rect x="300" y="272" width="1096" height="40" rx="0" fill="#e8edf4"/>
+<text x="312" y="297" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Date et heure</text>
+<text x="572" y="297" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Clinique</text>
+<text x="832" y="297" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Installation</text>
+<text x="1092" y="297" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Patient</text>
+<text x="312" y="342" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">10 déc. 2026, 09 h 00</text>
+<text x="572" y="342" fill="#1f2d3d" font-size="14" font-family="Arial">CLIN-ORTHO</text>
+<text x="832" y="342" fill="#1f2d3d" font-size="14" font-family="Arial">HULL</text>
+<rect x="1088" y="320" width="150" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1"/>
+<text x="1104" y="347" fill="#1f5fa8" font-size="14" font-family="Arial" text-decoration="underline">Fiche du patient</text>
+<text x="312" y="392" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">11 déc. 2026, 13 h 30</text>
+<text x="572" y="392" fill="#1f2d3d" font-size="14" font-family="Arial">CLIN-DIAB</text>
+<text x="832" y="392" fill="#1f2d3d" font-size="14" font-family="Arial">GATINEAU</text>
+<rect x="1088" y="370" width="150" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1"/>
+<text x="1104" y="397" fill="#1f5fa8" font-size="14" font-family="Arial" text-decoration="underline">Fiche du patient</text>
+<text x="312" y="442" fill="#1f2d3d" font-size="14" font-family="Arial" font-weight="700">14 déc. 2026, 08 h 15</text>
+<text x="572" y="442" fill="#1f2d3d" font-size="14" font-family="Arial">Clinique non transmise</text>
+<text x="832" y="442" fill="#1f2d3d" font-size="14" font-family="Arial">HULL</text>
+<rect x="1088" y="420" width="150" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1"/>
+<text x="1104" y="447" fill="#1f5fa8" font-size="14" font-family="Arial" text-decoration="underline">Fiche du patient</text>
+<rect x="288" y="480" width="120" height="44" rx="6" fill="#ffffff" stroke="#6b7b8c" stroke-width="1"/>
+<text x="304" y="507" fill="#6b7b8c" font-size="14" font-family="Arial">Précédente</text>
+<text x="428" y="507" fill="#1f2d3d" font-size="14" font-family="Arial">Page 1 sur 1</text>
+<rect x="540" y="480" width="120" height="44" rx="6" fill="#ffffff" stroke="#6b7b8c" stroke-width="1"/>
+<text x="560" y="507" fill="#6b7b8c" font-size="14" font-family="Arial">Suivante</text>
+<text x="288" y="566" fill="#3d4f63" font-size="13" font-family="Arial">Aucun nom ni identifiant du patient : le lien mène à la fiche, qui applique ses propres règles. Seules les installations de la portée sont listées.</text>
+<text x="288" y="606" fill="#3d4f63" font-size="13" font-family="Arial">(B) Avis dans l'application (ST-32) — type et moment seulement, lien vers la page (A)</text>
+<rect x="288" y="620" width="560" height="96" rx="10" fill="#ffffff" stroke="#c9d3df" stroke-width="1"/>
+<text x="312" y="652" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Porteur attendu en clinique</text>
+<text x="312" y="676" fill="#1f2d3d" font-size="14" font-family="Arial">7 déc. 2026, 10 h 42</text>
+<text x="312" y="700" fill="#1f5fa8" font-size="14" font-family="Arial" text-decoration="underline">Voir les porteurs attendus</text>
+<text x="288" y="756" fill="#3d4f63" font-size="13" font-family="Arial">(C) État vide : « Aucun porteur attendu en clinique. » (role="status") ; (D) erreur de lecture : alerte RFC 9457 traduite (role="alert").</text>
+</svg>

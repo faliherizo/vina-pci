@@ -30,7 +30,8 @@ class AvisDomaineTest {
 
     @ParameterizedTest
     @CsvSource({"ALERTE_PORTEUR, alerte.lire", "MESSAGE_EN_EXCEPTION, integration.lire",
-        "EVENEMENT_SECURITE, securite.evenements.gerer", "COMPLICATION, evenement.lire"})
+        "EVENEMENT_SECURITE, securite.evenements.gerer", "COMPLICATION, evenement.lire",
+        "PORTEUR_ATTENDU, parcours.lire"})
     void doitRendreVisibleChaqueTypeParLaPermissionDeSaVue(TypeNotification type, String permission) {
         // Act
         Set<TypeNotification> visibles = TypeNotification.visibles(Set.of(permission, "patient.lire"));

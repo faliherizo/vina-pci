@@ -1,6 +1,6 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { ParcoursGateway } from "../parcours/application/port/ParcoursGateway";
-import type { CriteresReadmissions, CriteresSejours, InstallationParcours, PageSejours, Readmissions, Sejour, SejourListe } from "../parcours/domaine/modele/Parcours";
+import type { CriteresReadmissions, CriteresSejours, InstallationParcours, PageRendezVousAttendus, PageSejours, Readmissions, RendezVousAttendu, Sejour, SejourListe } from "../parcours/domaine/modele/Parcours";
 
 /** Doublure en mémoire : séjours déjà libellés, par patient. */
 export class ParcoursMemoire implements ParcoursGateway {
@@ -38,5 +38,15 @@ export class ParcoursMemoire implements ParcoursGateway {
 
   listerSejours(patient: string): Promise<readonly Sejour[]> {
     return Promise.resolve(this.sejours[patient] ?? []);
+  }
+
+  /** ST-51 : porteurs attendus fixés par le test, dix par page comme le serveur les paginerait. */
+  attendus: RendezVousAttendu[] = [];
+  readonly pagesAttendus: number[] = [];
+
+  listerRendezVousAttendus(page: number): Promise<PageRendezVousAttendus> {
+    this.pagesAttendus.push(page);
+    return Promise.resolve({ elements: this.attendus.slice((page - 1) * 10, page * 10), page,
+      totalPages: Math.max(1, Math.ceil(this.attendus.length / 10)), total: this.attendus.length });
   }
 }

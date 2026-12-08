@@ -432,7 +432,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_51",
+        "operationId" : "lister_52",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -1345,7 +1345,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_50",
+        "operationId" : "lister_51",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1505,7 +1505,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_49",
+        "operationId" : "lister_50",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1610,7 +1610,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_48",
+        "operationId" : "lister_49",
         "responses" : {
           "200" : {
             "content" : {
@@ -1894,7 +1894,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_47",
+        "operationId" : "lister_48",
         "responses" : {
           "200" : {
             "content" : {
@@ -2139,7 +2139,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_46",
+        "operationId" : "lister_47",
         "responses" : {
           "200" : {
             "content" : {
@@ -2314,7 +2314,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_45",
+        "operationId" : "lister_46",
         "responses" : {
           "200" : {
             "content" : {
@@ -2642,7 +2642,7 @@
     },
     "/api/v1/installations/clienteles" : {
       "get" : {
-        "operationId" : "lister_44",
+        "operationId" : "lister_45",
         "responses" : {
           "200" : {
             "content" : {
@@ -2721,7 +2721,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_43",
+        "operationId" : "lister_44",
         "responses" : {
           "200" : {
             "content" : {
@@ -3034,7 +3034,7 @@
     },
     "/api/v1/integration/ecouteurs" : {
       "get" : {
-        "operationId" : "lister_42",
+        "operationId" : "lister_43",
         "responses" : {
           "200" : {
             "content" : {
@@ -3055,7 +3055,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_42",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3092,7 +3092,7 @@
     },
     "/api/v1/integration/lots" : {
       "get" : {
-        "operationId" : "lister_40",
+        "operationId" : "lister_41",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3129,7 +3129,7 @@
     },
     "/api/v1/integration/reprises" : {
       "get" : {
-        "operationId" : "lister_38",
+        "operationId" : "lister_39",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3354,7 +3354,7 @@
     },
     "/api/v1/integration/reprises/{reprise}/rejets" : {
       "get" : {
-        "operationId" : "lister_39",
+        "operationId" : "lister_40",
         "parameters" : [ {
           "in" : "path",
           "name" : "reprise",
@@ -3488,7 +3488,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_36",
+        "operationId" : "lister_37",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3525,7 +3525,7 @@
     },
     "/api/v1/notifications/avis" : {
       "get" : {
-        "operationId" : "lister_37",
+        "operationId" : "lister_38",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3748,6 +3748,43 @@
           }
         },
         "tags" : [ "readmissions-controller" ]
+      }
+    },
+    "/api/v1/parcours/rendez-vous-attendus" : {
+      "get" : {
+        "operationId" : "lister_36",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseRendezVousAttenduReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "rendez-vous-attendus-controller" ]
       }
     },
     "/api/v1/parcours/sejours" : {
@@ -11538,6 +11575,33 @@
           }
         }
       },
+      "PageReponseRendezVousAttenduReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RendezVousAttenduReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseRepriseReponse" : {
         "type" : "object",
         "properties" : {
@@ -12642,6 +12706,30 @@
             "format" : "date"
           },
           "valeurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "RendezVousAttenduReponse" : {
+        "type" : "object",
+        "properties" : {
+          "clinique" : {
+            "type" : "string"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "patientId" : {
             "type" : "string",
             "format" : "uuid"
           }

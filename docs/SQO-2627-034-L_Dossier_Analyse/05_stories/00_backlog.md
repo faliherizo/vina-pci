@@ -62,7 +62,7 @@ Stories ST-31 à ST-42 : voir l'[analyse de l'addenda 03](../reponses/06_analyse
 ## Addenda 04 (7 décembre 2026)
 
 Analyse : [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md).
-- ST-51 — Rendez-vous eRDV reçus en HL7 `SIU` et alerte « porteur attendu en clinique » (D-101, Q-116).
+- ST-51 — Rendez-vous eRDV reçus en HL7 SIU (`S12` à `S15`) et avis « porteur attendu en clinique » pour un porteur ou un usager sous précautions ; liste UI-92 (D-101, Q-116, ADR 0054) — [fiche](ST-51/01_story_et_analyse.md).
 - ST-52 — Portée de la reprise du système maison choisie par le pilote : date « Reprendre depuis » et agents retenus (D-99, Q-105, Q-119) — [fiche](ST-52/01_story_et_analyse.md).
 - ST-53 — Création du patient par la reprise du système maison : nom, prénom et date de naissance désignables pour les portages et les précautions (D-99, Q-118) — [fiche](ST-53/01_story_et_analyse.md).
 - ST-54 — Notes complémentaires et prélèvement d'origine des portages et précautions repris (D-99, Q-120, Q-121) — [fiche](ST-54/01_story_et_analyse.md).
