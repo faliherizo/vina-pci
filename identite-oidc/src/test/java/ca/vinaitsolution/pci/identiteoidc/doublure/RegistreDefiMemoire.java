@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.identiteoidc.doublure;
 
-import ca.vinaitsolution.pci.identiteoidc.domaine.DefiAntiRobot;
+import ca.vinaitsolution.pci.identiteoidc.domaine.valeur.DefiAntiRobot;
 import ca.vinaitsolution.pci.identiteoidc.domaine.port.RegistreDefi;
 
 import java.util.Optional;

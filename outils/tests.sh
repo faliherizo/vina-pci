@@ -4,7 +4,7 @@
 # Usage : outils/tests.sh <commande> [arguments]      outils/tests.sh aide
 set -euo pipefail
 RACINE="$(cd "$(dirname "$0")/.." && pwd)"
-SERVEUR="$RACINE/backend"; CLIENT="$RACINE/frontend"; E2E="$RACINE/e2e"; PERF="$RACINE/perf"; INTRUSION="$RACINE/pentest"; SIMULATEURS="$RACINE/simulateurs"
+SERVEUR="$RACINE/backend"; CLIENT="$RACINE/frontend"; E2E="$RACINE/e2e"; PERF="$RACINE/perf"; INTRUSION="$RACINE/pentest"; SIMULATEURS="$RACINE/simulateurs"; OIDC="$RACINE/identite-oidc"
 LARGEURS=(largeur-390 largeur-768 largeur-1280 largeur-1680)
 # Un sous-ensemble ne peut pas tenir les portes de couverture agrégées : elles ne s'appliquent qu'aux exécutions complètes.
 PARTIEL=(-Djacoco.skip=true -Dsurefire.failIfNoSpecifiedTests=false)
@@ -30,6 +30,11 @@ Bout en bout (e2e/, Playwright ; démarre l'API 8092 et le client 5181 au besoin
   e2e:verifier                 ESLint et tsc du projet E2E
   e2e:complet        (lent)    toutes les spécifications, 4 largeurs
   e2e:conteneur      (lent)    toutes les spécifications contre la pile conteneurisée
+Fournisseur d'identité (identite-oidc/, extension Keycloak, ST-55)
+  oidc:verify                  tests JUnit, ArchUnit, portes JaCoCo et tests Node du script (100 %)
+  oidc:script                  tests Node du script du thème seul, seuils de couverture à 100 %
+  oidc:integration   (lent)    Keycloak 26.8.2 réel avec le JAR (Testcontainers, Docker requis)
+  oidc:mutation      (lent)    PIT du domaine (MSI ≥ 90 %)
 Simulateurs des systèmes externes (simulateurs/, ST-44)
   simulateurs:test             tests et couverture des simulateurs (SI-SPIN, admission, émetteur MLLP)
   simulateurs:emettre <scénario> [options]   envoie un scénario HL7 fictif à l'écouteur MLLP (sans scénario : la liste)
@@ -38,8 +43,9 @@ Performance et sécurité
   intrusion          (lent)    tests de pénétration de la pile locale, ZAP, Trivy
   audit              (lent)    dépendances : OWASP dependency-check (clé NVD : propriété nvdApiKey de ~/.m2/settings.xml), npm audit
 Enchaînements
-  rapide                       serveur:unitaires, client:verifier, e2e:verifier, simulateurs:test
-  tout               (lent)    serveur:verify, client:verifier, e2e:verifier, simulateurs:test, e2e:complet, mutations, perf (PLANS_PERF), intrusion, audit
+  rapide                       serveur:unitaires, client:verifier, e2e:verifier, simulateurs:test, oidc:script, oidc:verify
+  tout               (lent)    serveur:verify, client:verifier, e2e:verifier, simulateurs:test, oidc:script, oidc:verify, e2e:complet,
+                               oidc:integration, mutations, perf (PLANS_PERF), intrusion, audit
 AIDE
 }
 
@@ -52,6 +58,11 @@ etape() {
 }
 
 mvn_() { (cd "$SERVEUR" && ./mvnw "$@"); }
+oidc_() { (cd "$OIDC" && ./mvnw "$@"); }
+oidc_script() {
+  (cd "$OIDC" && node --test --experimental-test-coverage --test-coverage-include='src/main/resources/**/*.js' \
+    --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 src/test/js/defi-anti-robot.test.cjs)
+}
 npm_() { local dossier="$1"; shift; (cd "$dossier" && npm "$@"); }
 
 e2e_cible() {
@@ -81,9 +92,13 @@ tout() {
   etape "client:verifier" npm_ "$CLIENT" run verifier
   etape "e2e:verifier" npm_ "$E2E" run verifier
   etape "simulateurs:test" npm_ "$SIMULATEURS" test
+  etape "oidc:script" oidc_script
+  etape "oidc:verify" oidc_ verify
   echo "--- Familles lentes ---"
   etape "e2e:complet" npm_ "$E2E" test
+  etape "oidc:integration" oidc_ -Pintegration verify
   mkdir -p "$SERVEUR/.pit"; etape "serveur:mutation" mvn_ -Ppitest verify
+  etape "oidc:mutation" oidc_ -Ppitest verify
   etape "client:mutation" npm_ "$CLIENT" run mutation
   local plan
   for plan in ${PLANS_PERF:-}; do etape "perf $plan" perf_ "$plan"; done
@@ -117,6 +132,10 @@ case "$commande" in
   e2e:complet)         etape "$commande" npm_ "$E2E" test ;;
   e2e:conteneur)       etape "$commande" bash -c "cd '$RACINE' && docker compose --profile e2e run --rm e2e" ;;
   simulateurs:test)    etape "$commande" npm_ "$SIMULATEURS" test ;;
+  oidc:verify)         etape "$commande" oidc_ verify ;;
+  oidc:script)         etape "$commande" oidc_script ;;
+  oidc:integration)    etape "$commande" oidc_ -Pintegration verify ;;
+  oidc:mutation)       etape "$commande" oidc_ -Ppitest verify ;;
   simulateurs:emettre) etape "$commande" npm_ "$SIMULATEURS" run emettre -- "$@" ;;
   perf)                etape "$commande $*" perf_ "$@" ;;
   intrusion)           etape "$commande" intrusion ;;
@@ -124,7 +143,9 @@ case "$commande" in
   rapide)              etape "serveur:unitaires" mvn_ test -DexcludedGroups=integration "${PARTIEL[@]}"
                        etape "client:verifier" npm_ "$CLIENT" run verifier
                        etape "e2e:verifier" npm_ "$E2E" run verifier
-                       etape "simulateurs:test" npm_ "$SIMULATEURS" test ;;
+                       etape "simulateurs:test" npm_ "$SIMULATEURS" test
+                       etape "oidc:script" oidc_script
+                       etape "oidc:verify" oidc_ verify ;;
   tout)                tout ;;
   aide|-h|--help)      aide ;;
   *)                   echo "commande inconnue : $commande" >&2; aide; exit 2 ;;

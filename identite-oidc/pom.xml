@@ -28,6 +28,14 @@
         <compiler-plugin.version>3.14.1</compiler-plugin.version>
         <jar-plugin.version>3.4.2</jar-plugin.version>
         <dependency-plugin.version>3.9.0</dependency-plugin.version>
+        <failsafe.version>3.5.4</failsafe.version>
+        <exec-plugin.version>3.8.0</exec-plugin.version>
+        <archunit.version>1.5.1</archunit.version>
+        <testcontainers.version>2.0.5</testcontainers.version>
+        <pitest.version>1.30.0</pitest.version>
+        <pitest-junit5.version>1.2.3</pitest-junit5.version>
+        <!-- Tests Node du script du thème, branchés sur « verify » ; propriété pci.script.ignorer à true sur une machine sans Node. -->
+        <pci.script.ignorer>false</pci.script.ignorer>
     </properties>
 
     <dependencies>
@@ -81,6 +89,25 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <!-- Intégration (profil « integration ») : Keycloak 26.8.2 réel avec le JAR du module. -->
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+            <version>${testcontainers.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <version>${testcontainers.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
             <version>${mockito.version}</version>
@@ -123,6 +150,34 @@
                 <configuration>
                     <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
                 </configuration>
+            </plugin>
+            <plugin>
+                <!-- Porte du script de résolution du thème : tests Node (node:test), 100 % des lignes, branches et fonctions. -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>script-du-theme</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${pci.script.ignorer}</skip>
+                            <executable>node</executable>
+                            <arguments>
+                                <argument>--test</argument>
+                                <argument>--experimental-test-coverage</argument>
+                                <argument>--test-coverage-include=src/main/resources/**/*.js</argument>
+                                <argument>--test-coverage-lines=100</argument>
+                                <argument>--test-coverage-branches=100</argument>
+                                <argument>--test-coverage-functions=100</argument>
+                                <argument>src/test/js/defi-anti-robot.test.cjs</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -207,4 +262,71 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <!-- Test d'intégration sur Keycloak 26.8.2 réel (Testcontainers, Docker requis) : ./mvnw -Pintegration verify -->
+            <id>integration</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <version>${failsafe.version}</version>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Mutation (PIT) de la logique pure du défi : MSI ≥ 90 % exigé sur le domaine. ./mvnw -Ppitest verify -->
+            <id>pitest</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-maven</artifactId>
+                        <version>${pitest.version}</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.pitest</groupId>
+                                <artifactId>pitest-junit5-plugin</artifactId>
+                                <version>${pitest-junit5.version}</version>
+                            </dependency>
+                        </dependencies>
+                        <configuration>
+                            <targetClasses>
+                                <param>ca.vinaitsolution.pci.identiteoidc.domaine.*</param>
+                            </targetClasses>
+                            <targetTests>
+                                <param>ca.vinaitsolution.pci.identiteoidc.domaine.*</param>
+                            </targetTests>
+                            <mutationThreshold>90</mutationThreshold>
+                            <outputFormats>
+                                <param>HTML</param>
+                                <param>CSV</param>
+                            </outputFormats>
+                            <timestampedReports>false</timestampedReports>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>mutation</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>mutationCoverage</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

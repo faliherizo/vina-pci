@@ -161,6 +161,63 @@
     }
   }
 
+  /** Écrit un message dans la zone d'état (role="status"), si la page en a une. */
+  function annonceur(etat) {
+    return function (message) {
+      if (etat) {
+        etat.textContent = message;
+      }
+    };
+  }
+
+  /**
+   * Résout le défi, dépose la réponse et annonce l'issue ; suivi.nombre vaut le nombre trouvé, ou null si c'est impossible.
+   * @returns {Promise<number|null>}
+   */
+  function resoudreEtAnnoncer(champ, calculer, annoncer, suivi) {
+    var defi = lireDefi(champ);
+    annoncer(champ.dataset.messageEnCours);
+    return (defi ? resoudre(defi, calculer) : Promise.resolve(null))
+      .catch(function () {
+        return null;
+      })
+      .then(function (nombre) {
+        suivi.termine = true;
+        suivi.nombre = nombre;
+        if (nombre !== null) {
+          champ.value = String(nombre);
+        }
+        annoncer(nombre === null ? champ.dataset.messageImpossible : champ.dataset.messageTermine);
+        return nombre;
+      });
+  }
+
+  /**
+   * Retient toute soumission tant que la réponse n'est pas déposée : elle repart d'elle-même une fois la solution trouvée. Si la
+   * résolution est impossible, elle n'est jamais envoyée sans réponse (le serveur répondrait « activez JavaScript », ce qui serait
+   * faux) et le message exact est annoncé de nouveau (WCAG 3.3.3).
+   * Capture : passe avant le gestionnaire « onsubmit » du gabarit, qui désactive le bouton de connexion.
+   */
+  function retenirLaSoumission(champ, resolution, annoncer, suivi) {
+    var formulaire = champ.form;
+    formulaire.addEventListener("submit", function (evenement) {
+      if (suivi.termine && suivi.nombre !== null) {
+        return;
+      }
+      evenement.preventDefault();
+      evenement.stopImmediatePropagation();
+      if (suivi.termine) {
+        annoncer(champ.dataset.messageImpossible);
+        return;
+      }
+      resolution.then(function (nombre) {
+        if (nombre !== null) {
+          soumettre(formulaire);
+        }
+      });
+    }, true);
+  }
+
   /**
    * Branche le défi sur le formulaire de la page : résolution immédiate, annonce de l'état, soumission retenue jusqu'à la fin.
    * @returns {Promise<number|null>|null} la résolution en cours, ou null si la page ne porte aucun défi
@@ -170,41 +227,10 @@
     if (!champ) {
       return null;
     }
-    var etat = document.getElementById("pci-defi-etat");
-    var formulaire = champ.form;
-    var termine = false;
-    var annoncer = function (message) {
-      if (etat) {
-        etat.textContent = message;
-      }
-    };
-    var defi = lireDefi(champ);
-    annoncer(champ.dataset.messageEnCours);
-    var resolution = (defi ? resoudre(defi, calculer) : Promise.resolve(null))
-      .catch(function () {
-        return null;
-      })
-      .then(function (nombre) {
-        termine = true;
-        if (nombre === null) {
-          annoncer(champ.dataset.messageImpossible);
-          return null;
-        }
-        champ.value = String(nombre);
-        annoncer(champ.dataset.messageTermine);
-        return nombre;
-      });
-    // Capture : passe avant le gestionnaire « onsubmit » du gabarit, qui désactive le bouton de connexion.
-    formulaire.addEventListener("submit", function (evenement) {
-      if (termine) {
-        return;
-      }
-      evenement.preventDefault();
-      evenement.stopImmediatePropagation();
-      resolution.then(function () {
-        soumettre(formulaire);
-      });
-    }, true);
+    var annoncer = annonceur(document.getElementById("pci-defi-etat"));
+    var suivi = { termine: false, nombre: null };
+    var resolution = resoudreEtAnnoncer(champ, calculer, annoncer, suivi);
+    retenirLaSoumission(champ, resolution, annoncer, suivi);
     return resolution;
   }
 

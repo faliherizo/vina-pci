@@ -94,17 +94,16 @@ describe("resoudre", () => {
     assert.equal(nombre, null);
   });
 
-  it("résout un défi à la difficulté par défaut (100 000) en moins de 5 secondes", async () => {
+  // La durée n'est pas assertée : elle dépend de la charge du poste (mesures dans la fiche ST-55 et le guide d'exploitation).
+  it("résout un défi à la difficulté par défaut (100 000) dont le secret est dans le dernier lot", async () => {
     // Arrange
     const defi = { sel: "c0ffee", empreinte: empreinte("c0ffee" + 99999), borne: 100000 };
-    const debut = performance.now();
 
     // Act
-    const nombre = await defiAntiRobot.resoudre(defi, defiAntiRobot.calculateurWebCrypto(webcrypto.subtle));
+    const nombre = await defiAntiRobot.resoudre(defi, defiAntiRobot.sha256Hex);
 
     // Assert
     assert.equal(nombre, 99999);
-    assert.ok(performance.now() - debut < 5000, `résolution trop lente : ${Math.round(performance.now() - debut)} ms`);
   });
 });
 
@@ -216,6 +215,39 @@ describe("brancher", () => {
     // Assert
     assert.equal(nombre, null);
     assert.equal(page.champ.value, "");
+    assert.equal(page.etat.textContent, "impossible");
+  });
+
+  it("ne soumet jamais sans réponse quand la résolution échoue après une soumission anticipée", async () => {
+    // Arrange
+    const page = pageAvec({ ...defiDe("abcd", 3, 2000), algorithme: "MD5" });
+    const resolution = defiAntiRobot.brancher(page.document, defiAntiRobot.sha256Hex);
+    const evenement = evenementSoumission();
+
+    // Act
+    page.ecouteurs[0].ecouteur(evenement);
+    await resolution;
+    await new Promise((suite) => setImmediate(suite));
+
+    // Assert
+    assert.equal(evenement.empeche, true);
+    assert.deepEqual(page.soumissions, []);
+    assert.equal(page.etat.textContent, "impossible");
+  });
+
+  it("retient une soumission faite après l'échec et annonce de nouveau le message exact (WCAG 3.3.3)", async () => {
+    // Arrange
+    const page = pageAvec({ ...defiDe("abcd", 3, 2000), algorithme: "MD5" });
+    await defiAntiRobot.brancher(page.document, defiAntiRobot.sha256Hex);
+    page.etat.textContent = "";
+    const evenement = evenementSoumission();
+
+    // Act
+    page.ecouteurs[0].ecouteur(evenement);
+
+    // Assert
+    assert.deepEqual([evenement.empeche, evenement.arrete], [true, true]);
+    assert.deepEqual(page.soumissions, []);
     assert.equal(page.etat.textContent, "impossible");
   });
 

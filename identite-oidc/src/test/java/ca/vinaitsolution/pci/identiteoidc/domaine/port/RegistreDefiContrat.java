@@ -1,6 +1,6 @@
 package ca.vinaitsolution.pci.identiteoidc.domaine.port;
 
-import ca.vinaitsolution.pci.identiteoidc.domaine.DefiAntiRobot;
+import ca.vinaitsolution.pci.identiteoidc.domaine.valeur.DefiAntiRobot;
 
 import org.junit.jupiter.api.Test;
 

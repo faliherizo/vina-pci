@@ -42,9 +42,18 @@ et le script de résolution.
   échéance. Le défi (sans le nombre secret) est conservé dans les **notes de la session d'authentification** Keycloak, côté serveur.
 - **Vérification, avant le mot de passe** : la réponse est lue, le défi en attente est **retiré** (usage unique, quelle que soit
   l'issue), puis l'échéance et l'exactitude sont contrôlées (comparaison à temps constant). Échec → formulaire réaffiché avec un
-  message qui dit quoi faire, et **un nouveau défi** ; l'identifiant et le mot de passe ne sont pas examinés. Un refus n'identifie
-  aucun utilisateur : il n'alimente pas le verrouillage de compte (B.8.6), ce qui évite qu'un robot verrouille un compte sans résoudre
-  le défi.
+  message qui dit quoi faire, et **un nouveau défi** ; l'identifiant et le mot de passe ne sont pas examinés. Le refus est rendu par
+  `forceChallenge`, **jamais par `failureChallenge`** : un échec de flux fait consigner par Keycloak un échec de connexion
+  (`logFailure`) au compte nommé par la note `ATTEMPTED_USERNAME`, qu'un essai antérieur de la même session a pu laisser. Ainsi un
+  refus du défi n'alimente jamais le verrouillage de compte (B.8.6), ce qui évite qu'un robot verrouille un compte sans résoudre le
+  défi (preuves : `FormulaireConnexionAntiRobotTest#doitRefuserLeDefiSansJamaisImputerDEchecALaDetectionDesAttaquesParForceBrute`
+  et `DefiAntiRobotKeycloakIT`, compteur `numFailures` inchangé).
+- **Contournements à fermer par configuration** : le défi garde le formulaire du navigateur, pas les autres chemins vers un mot de
+  passe. **`directAccessGrantsEnabled=false` est obligatoire sur chaque client** du royaume (l'octroi « password » d'OAuth vérifie le
+  mot de passe sans formulaire) ; la console de l'éditeur s'en tient au client `admin-cli` du royaume `master`, hors des royaumes des
+  tenants. Une **clé d'accès (passkey)** soumise par le formulaire (champ `authenticatorData`) est traitée par Keycloak avant
+  `validateForm` et ne passe donc pas par le défi : c'est acceptable, l'authentification par clé d'accès étant cryptographique et non
+  devinable ; le royaume de démonstration n'active pas les clés d'accès, et leur activation relève de Q-65 (MFA).
 - **Navigateur** : le script résout le défi dès l'affichage (Web Crypto, `crypto.subtle.digest` ; repli JavaScript FIPS 180-4 hors
   contexte sécurisé) et retient une soumission faite avant la fin. Une zone `role="status"` annonce « Vérification anti-robot en cours… »
   puis « … terminée ». **Aucune action, aucun casse-tête** : 3.3.8 est satisfait sans alternative. Sans JavaScript, un avertissement
@@ -52,13 +61,18 @@ et le script de résolution.
 - **Difficulté paramétrable** par la configuration de l'exécution, dans la console d'administration du royaume (`pci.defi.borne`,
   défaut 100 000 : ~50 000 empreintes en moyenne, de l'ordre d'une demi-seconde sur un poste ordinaire ; `pci.defi.validite-secondes`,
   défaut 600). Hors limites → erreur typée.
-- **Conception** : domaine pur (`DefiAntiRobot`, `ServiceDefiAntiRobot`, `ParametresDefi`, `Verdict`, ports `RegistreDefi` et
-  `SourceAleatoire`), horloge et aléatoire injectés ; application (`GardeAntiRobot`) ; infrastructure Keycloak (authentificateur,
-  fabrique, registre des notes de session). Points d'extension de `UsernamePasswordForm` 26.8.2 vérifiés dans ses sources :
+- **Conception** (paquets de l'ADR 0002) : domaine pur — `domaine.valeur` (`DefiAntiRobot`, `ParametresDefi`, `Verdict`),
+  `domaine.service` (`ServiceDefiAntiRobot`, `FonctionEmpreinte`), `domaine.port` (`RegistreDefi`, `SourceAleatoire`),
+  `domaine.exception` (exceptions typées à `code` stable) — horloge et aléatoire injectés ; application
+  (`application.commande.gestionnaire.GardeAntiRobot`) ; infrastructure Keycloak (`infrastructure.keycloak.adaptateur` :
+  authentificateur, registre des notes de session, vue, messages ; `infrastructure.config` : fabriques). Ces règles sont exécutables
+  (`ArchitectureTest` du module, ArchUnit). Une note de session altérée est tenue pour un défi absent. Points d'extension de `UsernamePasswordForm` 26.8.2 vérifiés dans ses sources :
   `challenge(contexte, donnees)` (affichage) et `validateForm(contexte, donnees)` (soumission).
 - **Livraison** : module Maven autonome `identite-oidc/` (Java 21, dépendances Keycloak `provided`, portes JaCoCo : 96 % des lignes par
-  classe, 100 % lignes et branches pour le domaine). Le **thème est livré dans le même JAR** (`META-INF/keycloak-themes.json`) ;
-  `identite-oidc/Dockerfile` part de `quay.io/keycloak/keycloak:26.8.2`, y dépose le JAR et lance `kc.sh build`. Le royaume de
+  classe, 100 % lignes et branches pour le domaine ; tests Node du script à 100 % lignes, branches et fonctions ; PIT du domaine,
+  MSI ≥ 90 %, profil `pitest` ; intégration sur un Keycloak 26.8.2 réel, profil `integration`). Le **thème est livré dans le même
+  JAR** (`META-INF/keycloak-themes.json`) ; `identite-oidc/Dockerfile`, aux images épinglées par empreinte, lance les tests du module,
+  part de `quay.io/keycloak/keycloak:26.8.2`, y dépose le JAR et lance `kc.sh build`. Le royaume de
   démonstration déclare le flux, la configuration et le thème.
 
 ## Justification des options écartées
