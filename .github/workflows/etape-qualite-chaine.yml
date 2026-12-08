@@ -1,0 +1,69 @@
+# Étape : qualité de la chaîne elle-même — essais et couverture de sa logique (deploiement/pipeline), analyse des workflows
+# (actionlint), des scripts (shellcheck) et de la composition OVH (docker compose config, avec des secrets factices).
+name: Étape — qualité de la chaîne
+
+on:
+  workflow_call:
+  pull_request:
+    paths: [".github/workflows/**", "deploiement/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  chaine:
+    name: Logique, workflows, scripts, composition
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Essais et couverture (≥ 96 % lignes et fonctions, ≥ 92 % branches)
+        working-directory: deploiement/pipeline
+        run: npm test
+      - name: actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          # Empreinte publiée avec la version (actionlint_1.7.12_checksums.txt), épinglée ici comme les actions.
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" actionlint
+          ./actionlint -color
+      - name: shellcheck
+        run: shellcheck deploiement/ovh/preparer-le-palier.sh deploiement/ovh/initdb/01-roles.sh
+      - name: Composition OVH lisible (secrets factices)
+        working-directory: deploiement/ovh
+        run: |
+          cat > "$RUNNER_TEMP/essai.env" <<'EOF'
+          PCI_DOMAINE=pci.example.test
+          PCI_DB_PROPRIETAIRE_MOT_DE_PASSE=x
+          PCI_DB_MOT_DE_PASSE=x
+          PCI_KEYCLOAK_DB_MOT_DE_PASSE=x
+          PCI_KEYCLOAK_ADMIN=x
+          PCI_KEYCLOAK_ADMIN_MOT_DE_PASSE=x
+          PCI_CHIFFREMENT_CLE_MAITRESSE=x
+          PCI_CHIFFREMENT_CLE_EMPREINTE=x
+          PCI_IMAGE_API=ghcr.io/example/pci-api@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          PCI_IMAGE_WEB=ghcr.io/example/pci-web@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          PCI_IMAGE_OIDC=ghcr.io/example/pci-oidc@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          EOF
+          docker compose --env-file "$RUNNER_TEMP/essai.env" config --quiet
+          docker compose --env-file "$RUNNER_TEMP/essai.env" config --format json > "$RUNNER_TEMP/composition.json"
+          # ADR 0057, CA-7 : aucun port publié, aucun profil Spring (ni « local » ni « test » : pas de session de démonstration,
+          # ADR 0018), API et client en lecture seule sans privilège, base sans sortie, limites de mémoire partout.
+          jq -e '
+            ([.services[] | select(.ports != null)] | length == 0)
+            and (.services.api.environment.SPRING_PROFILES_ACTIVE == "")
+            and (.services.api.read_only == true and .services.web.read_only == true)
+            and (.services.api.cap_drop == ["ALL"] and .services.web.cap_drop == ["ALL"])
+            and (.services.postgres.networks | keys == ["base"])
+            and (.networks.base.internal == true)
+            and ([.services[] | select(.mem_limit == null)] | length == 0)
+          ' "$RUNNER_TEMP/composition.json" > /dev/null || { echo "::error::Composition OVH non conforme à l'ADR 0057 (CA-7)"; exit 1; }

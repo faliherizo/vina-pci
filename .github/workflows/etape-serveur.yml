@@ -1,0 +1,40 @@
+# Étape : serveur (API Java 25) — ./mvnw verify : Checkstyle, essais unitaires et d'intégration (Testcontainers PostgreSQL 17,
+# rôle applicatif réel), BDD, ArchUnit, portes JaCoCo (agrégé, domaine 100 %, chaque classe ≥ 96 %). Les mêmes portes qu'en local.
+name: Étape — serveur
+
+on:
+  workflow_call:
+  pull_request:
+    paths: ["backend/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: mvnw verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Construction, essais, architecture et couverture
+        working-directory: backend
+        run: ./mvnw -B -ntp verify
+      - name: Rapports (couverture, essais)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: serveur-rapports-${{ github.sha }}
+          path: |
+            backend/target/site/jacoco/
+            backend/target/surefire-reports/
+          retention-days: 30
+          if-no-files-found: ignore

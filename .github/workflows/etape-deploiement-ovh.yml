@@ -1,0 +1,79 @@
+# Étape : déploiement d'un palier sur le serveur OVH (dev). Logique : deploiement/pipeline/ovh.mjs — sauvegarde de la base, tirage
+# par empreinte (jeton éphémère du job, jamais conservé sur le serveur), bascule sans construction, santé, essai de fumée, retour
+# automatique aux images précédentes.
+#
+# Réglages de l'environnement GitHub du palier (« dev ») — aucun dans ce fichier :
+#   secret   PCI_OVH_CLE_SSH        clé privée du compte de déploiement (clé dédiée, autorisée au seul serveur)
+#   variable PCI_OVH_HOTE           nom ou adresse du serveur
+#   variable PCI_OVH_UTILISATEUR    compte de déploiement (ex. deploy)
+#   variable PCI_OVH_HOTES_CONNUS   ligne(s) known_hosts du serveur (ssh-keyscan vérifié hors bande) : empreinte épinglée
+#   variable PCI_OVH_REPERTOIRE     répertoire du palier préparé par preparer-le-palier.sh (ex. ~/pci-dev)
+#   variable PCI_OVH_PROJET         projet Compose (ex. pci-dev)
+name: Étape — déploiement OVH
+
+on:
+  workflow_call:
+    inputs:
+      palier:
+        type: string
+        required: true
+      manifeste:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploiement:
+    name: Déploiement ${{ inputs.palier }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: ${{ inputs.palier }}
+      url: ${{ vars.PCI_URL }}
+    permissions:
+      contents: read
+      packages: read
+    # Un déploiement à la fois par palier. GitHub ne garde qu'UN job en attente : une poussée plus récente remplace celle qui
+    # attendait (la plus récente gagne, ce qui convient à dev).
+    concurrency:
+      group: deploiement-ovh-${{ inputs.palier }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Clé et empreinte de l'hôte (fichiers privés de l'exécution)
+        env:
+          PALIER: ${{ inputs.palier }}
+          CLE: ${{ secrets.PCI_OVH_CLE_SSH }}
+          HOTES_CONNUS: ${{ vars.PCI_OVH_HOTES_CONNUS }}
+        run: |
+          if [ -z "$CLE" ] || [ -z "$HOTES_CONNUS" ]; then
+            echo "::error::Environnement « $PALIER » incomplet : secret PCI_OVH_CLE_SSH et variable PCI_OVH_HOTES_CONNUS requis"
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$CLE" > "$RUNNER_TEMP/cle"
+          printf '%s\n' "$HOTES_CONNUS" > "$RUNNER_TEMP/hotes_connus"
+      - name: Déploiement
+        env:
+          MANIFESTE: ${{ inputs.manifeste }}
+          PROPRIETAIRE: ${{ github.repository_owner }}
+          # Nom fixe : GHCR n'en contrôle pas la valeur avec GITHUB_TOKEN, et github.actor (« dependabot[bot] ») serait refusé.
+          REGISTRE_UTILISATEUR: pci-livraison
+          REGISTRE_JETON: ${{ secrets.GITHUB_TOKEN }}
+          PCI_OVH_HOTE: ${{ vars.PCI_OVH_HOTE }}
+          PCI_OVH_UTILISATEUR: ${{ vars.PCI_OVH_UTILISATEUR }}
+          PCI_OVH_REPERTOIRE: ${{ vars.PCI_OVH_REPERTOIRE }}
+          PCI_OVH_PROJET: ${{ vars.PCI_OVH_PROJET }}
+        run: |
+          export REGISTRE="ghcr.io/${PROPRIETAIRE,,}"
+          PCI_OVH_CLE="$RUNNER_TEMP/cle" PCI_OVH_HOTES_CONNUS="$RUNNER_TEMP/hotes_connus" node deploiement/pipeline/livraison.mjs deployer-ovh
+      - name: Effacement de la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cle" "$RUNNER_TEMP/hotes_connus"

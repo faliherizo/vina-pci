@@ -1,0 +1,37 @@
+# Étape : déploiement d'un palier sur Azure (preprod, prod). Déclarée dès maintenant pour fixer l'ordre des paliers et les
+# approbations ; l'orchestrateur ne l'appelle que si la variable de dépôt PCI_AZURE_ACTIF vaut « true ». Tant que l'abonnement
+# et la cible Azure ne sont pas livrés (story à venir), elle refuse explicitement plutôt que de feindre un déploiement.
+#
+# L'environnement GitHub du palier porte l'approbation humaine (relecteurs requis) : le job attend cette approbation avant de
+# commencer. Connexion prévue par fédération OIDC (aucun secret Azure stocké).
+name: Étape — déploiement Azure
+
+on:
+  workflow_call:
+    inputs:
+      palier:
+        type: string
+        required: true
+      manifeste:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploiement:
+    name: Déploiement ${{ inputs.palier }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.palier }}
+    steps:
+      - name: Cible Azure non encore réalisée
+        env:
+          PALIER: ${{ inputs.palier }}
+          MANIFESTE: ${{ inputs.manifeste }}
+        run: |
+          echo "Manifeste à déployer : $MANIFESTE"
+          echo "::error::Palier $PALIER : la cible Azure n'est pas encore réalisée (ADR 0057, palier reporté). Remettre PCI_AZURE_ACTIF à false."
+          exit 1

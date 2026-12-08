@@ -1,0 +1,10 @@
+{
+  "name": "pci-chaine-de-livraison",
+  "private": true,
+  "type": "module",
+  "description": "Logique de la chaîne de livraison par paliers (ADR 0057) : plan, manifeste, déploiement OVH. Sans dépendance.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage --test-coverage-include='*.mjs' --test-coverage-exclude='*.test.mjs' --test-coverage-lines=96 --test-coverage-branches=92 --test-coverage-functions=96 '*.test.mjs'"
+  }
+}

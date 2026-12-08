@@ -1,0 +1,80 @@
+# Étape : sécurité du code — analyse statique de sécurité (CodeQL, requêtes « security-extended ») du serveur et du client, et
+# recherche de secrets dans tout l'historique (gitleaks). Résultats dans l'onglet « Sécurité » du dépôt.
+name: Étape — sécurité du code
+
+on:
+  workflow_call:
+  pull_request:
+  schedule:
+    - cron: "0 9 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: CodeQL (${{ matrix.langage }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - langage: java-kotlin
+            construction: manual
+          - langage: javascript-typescript
+            construction: none
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.langage == 'java-kotlin'
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.langage }}
+          build-mode: ${{ matrix.construction }}
+          queries: security-extended
+      - name: Compilation du serveur
+        if: matrix.langage == 'java-kotlin'
+        working-directory: backend
+        run: ./mvnw -B -ntp -DskipTests compile
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: codeql-${{ matrix.langage }}
+
+  secrets:
+    name: Secrets dans l'historique (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          # Empreinte publiée avec la version (gitleaks_8.30.1_checksums.txt), épinglée ici comme les actions.
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" gitleaks
+          ./gitleaks git --redact --no-banner --report-format sarif --report-path "$RUNNER_TEMP/gitleaks.sarif" .
+      - name: Rapport
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitleaks-${{ github.sha }}
+          path: ${{ runner.temp }}/gitleaks.sarif
+          retention-days: 30
