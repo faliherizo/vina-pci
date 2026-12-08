@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext } from "../src/session";
 import { ADRESSE_API, jetonOperateur, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
+import { filtrerListe } from "../src/listes";
 import { MT10C } from "../src/donnees";
 
 const PLATEFORME = `${ADRESSE_API}/api/v1/plateforme`;
@@ -40,6 +41,7 @@ test.describe("MT-10 c — préfacturation des tenants", () => {
     await expect(page.getByRole("dialog")).toBeHidden();
     await page.getByRole("textbox", { name: "Période", exact: true }).fill(MT10C.periode);
     await page.getByRole("button", { name: "Calculer la période" }).click();
+    await filtrerListe(page, nom, "Préfactures de la période");
     const ligne = page.getByRole("row", { name: new RegExp(nom) });
     await expect(ligne).toContainText(MT10C.attendus.abonnement);
     await expect(ligne).toContainText(MT10C.attendus.brouillon);

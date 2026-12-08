@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "../src/session";
 import { ADRESSE_API, jetonOperateur, jetonSujet, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
+import { filtrerListe } from "../src/listes";
 import { MT10B } from "../src/donnees";
 
 const PLATEFORME = `${ADRESSE_API}/api/v1/plateforme`;
@@ -54,6 +55,7 @@ test.describe("MT-10 b — offres et licences nommées", () => {
     await creation.getByLabel(MT10B.offre.optionnel.libelle).selectOption({ label: MT10B.attendus.optionnel });
     await verifierConformite(page);
     await creation.getByRole("button", { name: "Enregistrer l'offre" }).click();
+    await filtrerListe(page, code);
     await expect(page.getByRole("row", { name: new RegExp(`^${code} ${MT10B.offre.nom}`) })).toBeVisible();
     await verifierConformite(page);
     await page.goto(`/plateforme/locataires/${tenant}`);

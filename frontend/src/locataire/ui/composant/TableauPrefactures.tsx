@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { Prefacture } from "../../domaine/modele/Locataire";
 import { useFormatMontant } from "./useFormatMontant";
-import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
-import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
+import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
+import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 interface Proprietes {
   readonly prefactures: readonly Prefacture[];
@@ -26,9 +26,9 @@ function Detail({ prefacture }: { readonly prefacture: Prefacture }) {
 export function TableauPrefactures({ prefactures, onValider }: Proprietes) {
   const { t } = useTranslation();
   const montant = useFormatMontant();
-  const pages = useListePaginee(prefactures, SANS_FILTRE);
+  const pages = useListePaginee(prefactures, (prefacture) => `${prefacture.nomLocataire} ${prefacture.codeLocataire}`);
   return (
-    <>
+    <NavigationListe libelle={t("plateforme.prefactures.tableau")} liste={pages} total={prefactures.length}>
       <table>
         <caption>{t("plateforme.prefactures.tableau")}</caption>
         <thead>
@@ -56,7 +56,6 @@ export function TableauPrefactures({ prefactures, onValider }: Proprietes) {
           ))}
         </tbody>
       </table>
-      <PaginationSiLongue libelle={t("plateforme.prefactures.tableau")} liste={pages} />
-    </>
+    </NavigationListe>
   );
 }

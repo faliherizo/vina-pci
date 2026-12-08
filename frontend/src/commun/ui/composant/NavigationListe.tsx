@@ -25,7 +25,7 @@ export function NavigationListe({ liste, total, libelle, children }: Proprietes)
     <>
       {estLongue && (
         <div className="champ">
-          <label htmlFor={id}>{t("commun.liste.filtrer")}</label>
+          <label htmlFor={id}>{t("commun.liste.filtrer", { liste: libelle })}</label>
           <input id={id} type="search" value={liste.filtre} onChange={(evenement) => liste.filtrer(evenement.currentTarget.value)} />
         </div>
       )}

@@ -161,7 +161,16 @@ label { font-weight: 600; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 th, td { text-align: start; padding: 0.5rem; border-bottom: 1px solid var(--bordure); overflow-wrap: anywhere; }
 
-.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); margin-top: var(--espace); }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); margin-block: var(--espace); }
+
+/*
+ * ST-60 : un bouton ne touche jamais la boîte qui l'entoure. Posé seul entre deux blocs (carte, tableau, champ), il prend une marge
+ * verticale ; deux boutons voisins d'une cellule, d'une rangée ou d'un paragraphe s'écartent, y compris quand ils passent à la ligne.
+ * Les rangées `.actions` et `.pagination` gardent leur propre écart (gap) et prennent elles-mêmes une marge verticale. Vérifié par `verifierConformite` (E2E, écart ≥ 4 px).
+ */
+:is(main, main section, main figure, main fieldset, dialog.modale) > button { margin-block: calc(var(--espace) / 2); }
+:is(td, th, li, p, dialog.modale, div:not(.actions):not(.pagination)) > button + button { margin-inline-start: 0.5rem; }
+:is(td, th) > button { margin-block: 0.25rem; }
 .alerte-erreur { border: 2px solid var(--erreur); color: var(--texte); padding: var(--espace); border-radius: 6px; }
 /* Bandeau d'arrêt planifié (ST-41) : dans le flux sous l'en-tête, jamais fixe ; texte courant sur --fond, limite en --primaire (≥ 3:1). */
 .bandeau-arret { margin: var(--espace); padding: var(--espace); background: var(--fond); color: var(--texte);
@@ -196,7 +205,7 @@ output { font-weight: 700; font-size: 1.25rem; }
 .champ { display: grid; gap: 0.25rem; }
 .champ p { margin: 0; }
 .erreur-champ { color: var(--erreur); font-weight: 600; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: calc(var(--espace) / 2); }
 
 /* Case à cocher libellée (MT-07) : la case elle-même est une cible de 44 px (WCAG 2.5.8, public élargi). */
 .case { display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible); }

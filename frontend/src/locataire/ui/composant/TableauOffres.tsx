@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { Offre } from "../../domaine/modele/Locataire";
 import { useFormatMontant } from "./useFormatMontant";
-import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
-import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
+import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
+import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 interface Proprietes {
   readonly offres: readonly Offre[];
@@ -40,9 +40,9 @@ function LigneOffre({ offre, onModifier, onTarifer }: Omit<Proprietes, "offres">
 /** Catalogue des offres (MT-10 b, UI-55) : modules inclus et optionnels, licences ; la modification passe par une modale. */
 export function TableauOffres({ offres, onModifier, onTarifer }: Proprietes) {
   const { t } = useTranslation();
-  const pages = useListePaginee(offres, SANS_FILTRE);
+  const pages = useListePaginee(offres, (offre) => `${offre.code} ${offre.nom}`);
   return (
-    <>
+    <NavigationListe libelle={t("plateforme.offres.tableau")} liste={pages} total={offres.length}>
       <table>
         <caption>{t("plateforme.offres.tableau")}</caption>
         <thead>
@@ -61,7 +61,6 @@ export function TableauOffres({ offres, onModifier, onTarifer }: Proprietes) {
           {pages.visibles.map((offre) => <LigneOffre key={offre.id} offre={offre} onModifier={onModifier} onTarifer={onTarifer} />)}
         </tbody>
       </table>
-      <PaginationSiLongue libelle={t("plateforme.offres.tableau")} liste={pages} />
-    </>
+    </NavigationListe>
   );
 }
