@@ -24,16 +24,22 @@ fi
 
 hex() { openssl rand -hex 32; }
 cle() { openssl rand -base64 32; }
+# Mots de passe des comptes de démonstration (ST-64) : saisis à la main, donc plus courts, mais tirés ici comme les autres.
+mdp() { openssl rand -hex 10; }
 
 umask 077
-mkdir -p "$repertoire/initdb" "$repertoire/sauvegardes"
+mkdir -p "$repertoire/initdb" "$repertoire/keycloak" "$repertoire/amorcage" "$repertoire/sauvegardes"
 chmod 700 "$repertoire"
+# initdb/ et keycloak/ sont montés dans les conteneurs (base : uid 70, Keycloak : uid 1000) : lisibles par eux ; amorcage/ (lu par
+# l'hôte) suit la même règle. Leur contenu vient du dépôt, sans secret ; seul .env est privé.
+chmod 755 "$repertoire/initdb" "$repertoire/keycloak" "$repertoire/amorcage"
 cat > "$fichier" <<EOF
 # Palier OVH de la plateforme PCI — secrets tirés le $(date -u +%Y-%m-%dT%H:%M:%SZ) sur ce serveur. NE JAMAIS VERSIONNER NI COPIER.
 # Les clés de chiffrement protègent les noms et identifiants des patients : leur perte rend ces données illisibles.
 PCI_PROJET=$projet
 PCI_DOMAINE=$domaine
-PCI_LIQUIBASE_CONTEXTES=production
+# Palier OVH = démonstration (ADR 0058) : données de référence FICTIVES du contexte « demo », jamais de donnée client.
+PCI_LIQUIBASE_CONTEXTES=production,demo
 PCI_DB_PROPRIETAIRE_MOT_DE_PASSE=$(hex)
 PCI_DB_MOT_DE_PASSE=$(hex)
 PCI_KEYCLOAK_DB_MOT_DE_PASSE=$(hex)
@@ -41,6 +47,10 @@ PCI_KEYCLOAK_ADMIN=admin-pci
 PCI_KEYCLOAK_ADMIN_MOT_DE_PASSE=$(hex)
 PCI_CHIFFREMENT_CLE_MAITRESSE=$(cle)
 PCI_CHIFFREMENT_CLE_EMPREINTE=$(cle)
+# Comptes de démonstration des royaumes Keycloak (deploiement/ovh/keycloak), fixés au premier démarrage de Keycloak.
+PCI_DEMO_MDP_OPERATEUR=$(mdp)
+PCI_DEMO_MDP_APPROBATRICE=$(mdp)
+PCI_DEMO_MDP_ADMINISTRATRICE=$(mdp)
 EOF
 chmod 600 "$fichier"
 echo "Palier préparé : $fichier (600). Sauvegarder ce fichier hors du serveur, dans le gestionnaire de secrets de l'équipe."

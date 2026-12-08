@@ -1,5 +1,6 @@
 import type { FournisseurIdentite } from "../../application/port/FournisseurIdentite";
 import type { CibleConnexion } from "../../domaine/modele/Connexion";
+import { organisationDeLAdresse } from "../../domaine/regle/organisationDeLAdresse";
 
 /** Stockage de l'onglet (`sessionStorage`). */
 export interface StockageOidc {
@@ -58,8 +59,16 @@ export class FournisseurIdentiteHttp implements FournisseurIdentite {
     private readonly origine: string,
     private readonly royaume: string,
     private readonly client: string,
-    private readonly dependances: { readonly stockage: StockageOidc; readonly crypto: CryptoOidc; readonly transport: TransportOidc },
+    private readonly dependances: {
+      readonly stockage: StockageOidc; readonly crypto: CryptoOidc; readonly transport: TransportOidc;
+      /** Domaine dont chaque sous-domaine désigne une organisation (ST-64) ; absent ou vide : aucun. */
+      readonly domaineOrganisations?: string;
+    },
   ) {}
+
+  organisationDeLAdresse(): string | null {
+    return organisationDeLAdresse(new URL(this.origine).hostname, this.dependances.domaineOrganisations ?? "");
+  }
 
   async estDisponible(): Promise<boolean> {
     try {

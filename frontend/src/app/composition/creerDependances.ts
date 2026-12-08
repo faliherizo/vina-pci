@@ -134,12 +134,16 @@ export function creerDependances(session: Session, langue: () => string, transpo
   };
 }
 
-/** Royaume et client du fournisseur d'identité (ST-14), servis sous /oidc par la même origine ; valeurs de construction du client. */
+/**
+ * Royaume et client du fournisseur d'identité (ST-14), servis sous /oidc par la même origine ; valeurs de construction du client. Le
+ * domaine des organisations (ST-64) est une valeur du palier, posée dans la page par le serveur qui la sert.
+ */
 function fournisseurIdentite(): FournisseurIdentite {
   const royaume: unknown = import.meta.env["VITE_OIDC_ROYAUME"];
   const client: unknown = import.meta.env["VITE_OIDC_CLIENT"];
   return new FournisseurIdentiteHttp(window.location.origin, typeof royaume === "string" ? royaume : "pci-demo",
     typeof client === "string" ? client : "pci-web", { stockage: sessionStorage, transport: (adresse, options) => fetch(adresse, options),
       crypto: { aleatoire: (octets) => crypto.getRandomValues(new Uint8Array(octets)),
-        sha256: (texte) => Promise.resolve(sha256(texte)) } });
+        sha256: (texte) => Promise.resolve(sha256(texte)) },
+      domaineOrganisations: document.querySelector('meta[name="pci-domaine-organisations"]')?.getAttribute("content") ?? "" });
 }

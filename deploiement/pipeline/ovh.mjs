@@ -21,8 +21,19 @@ export const RETENTION_JOURS = 14;
 /** Route de session de démonstration (ADR 0018) : hors profil local, elle ne doit pas exister (401 ou 404). */
 const ROUTE_DEMONSTRATION = "/api/v1/developpement/profils";
 
-/** Fichiers de la composition transmis à chaque déploiement : le serveur exécute toujours ceux de la version livrée. */
-export const FICHIERS = Object.freeze(["docker-compose.yml", "initdb/01-roles.sh"]);
+/**
+ * Fichiers de la composition transmis à chaque déploiement : le serveur exécute toujours ceux de la version livrée. Royaumes
+ * Keycloak et amorçage de la démonstration : ST-64 (ADR 0058).
+ */
+export const FICHIERS = Object.freeze([
+  "docker-compose.yml",
+  "initdb/01-roles.sh",
+  "keycloak/pci-plateforme-realm.json",
+  "keycloak/pci-demo-realm.json",
+  "amorcage/demonstration.sql",
+]);
+/** Ce que la version validée garde : la composition entière et les images. */
+const COMPOSITION = Object.freeze(["docker-compose.yml", "initdb", "keycloak", "amorcage", ".env.images"]);
 
 /** Paramètres du palier, validés avant toute connexion. */
 export function palierOvh({ repertoire, projet }) {
@@ -33,6 +44,18 @@ export function palierOvh({ repertoire, projet }) {
 
 function compose({ repertoire, projet }) {
   return `cd ${repertoire} && docker compose --env-file .env --env-file .env.images -p ${projet}`;
+}
+
+/**
+ * Dépôt d'un fichier de la composition. `initdb/` et `keycloak/` sont montés dans des conteneurs d'un autre utilisateur (base,
+ * Keycloak) : dossier 755 et fichier 644, quel que soit le masque de la session ; `amorcage/`, lu par l'hôte, suit la même règle
+ * par uniformité. Aucun ne contient de secret (seul `.env` en porte, à la racine, jamais déposé).
+ */
+function deposer(repertoire, chemin) {
+  const position = chemin.lastIndexOf("/");
+  if (position < 0) return `cat > ${repertoire}/${chemin}`;
+  const dossier = `${repertoire}/${chemin.slice(0, position)}`;
+  return `mkdir -p ${dossier} && chmod 755 ${dossier} && cat > ${repertoire}/${chemin} && chmod 644 ${repertoire}/${chemin}`;
 }
 
 function basculer(palier) {
@@ -85,12 +108,26 @@ export function etapeFumee(palier) {
   };
 }
 
+/**
+ * Amorçage de la démonstration (ST-64) : fournisseur d'identité du tenant fictif et rattachement de son compte, après les migrations
+ * de l'API. Idempotent. Le domaine vient du .env du palier (validé à sa préparation) et n'atteint psql que comme variable citée.
+ */
+export function etapeAmorcage(palier) {
+  return {
+    nom: "amorçage de la démonstration",
+    commande: `domaine=$(sed -n 's/^PCI_DOMAINE=//p' ${palier.repertoire}/.env) && test -n "$domaine"`
+      + ` && ${compose(palier)} exec -T -e PCI_DOMAINE_AMORCAGE="$domaine" postgres`
+      + ` sh -c 'psql -q -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v domaine="$PCI_DOMAINE_AMORCAGE"'`
+      + " < amorcage/demonstration.sql",
+  };
+}
+
 /** Étapes du déploiement, dans l'ordre ; `modifie` marque celles après lesquelles un échec impose le retour arrière. */
 export function etapesDeploiement(palier, manifeste, contenus, acces) {
   const { repertoire } = palier;
   const fichiers = FICHIERS.map((chemin) => ({
     nom: `composition : ${chemin}`,
-    commande: `mkdir -p ${repertoire}/initdb && cat > ${repertoire}/${chemin}`,
+    commande: deposer(repertoire, chemin),
     entree: contenus[chemin],
     modifie: true,
   }));
@@ -101,10 +138,11 @@ export function etapesDeploiement(palier, manifeste, contenus, acces) {
     { nom: `images ${manifeste.version}`, commande: `cat > ${repertoire}/.env.images`, entree: variablesImages(manifeste), modifie: true },
     etapeTirage(palier, acces),
     { nom: "bascule et santé", commande: basculer(palier) },
+    etapeAmorcage(palier),
     etapeFumee(palier),
     {
       nom: "version validée",
-      commande: `cd ${repertoire} && rm -rf valide.tmp && mkdir valide.tmp && cp -R docker-compose.yml initdb .env.images valide.tmp/`
+      commande: `cd ${repertoire} && rm -rf valide.tmp && mkdir valide.tmp && cp -R ${COMPOSITION.join(" ")} valide.tmp/`
         + ` && rm -rf valide && mv valide.tmp valide`,
     },
   ];
@@ -114,7 +152,7 @@ export function etapesDeploiement(palier, manifeste, contenus, acces) {
 export function etapeRetourArriere(palier) {
   return {
     nom: "retour à la version validée",
-    commande: `cd ${palier.repertoire} && if [ -d valide ]; then cp -R valide/docker-compose.yml valide/initdb valide/.env.images . && ${basculer(palier)};`
+    commande: `cd ${palier.repertoire} && if [ -d valide ]; then cp -R valide/. . && ${basculer(palier)};`
       + ` else echo "Premier déploiement : aucune version validée à rétablir" >&2; exit 4; fi`,
   };
 }

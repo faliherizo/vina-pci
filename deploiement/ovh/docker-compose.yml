@@ -6,7 +6,8 @@ name: ${PCI_PROJET:-pci-dev}
 #   - secrets tirés sur le serveur (.env, preparer-le-palier.sh), jamais versionnés ; absents = refus de démarrer ;
 #   - aucun port publié : seul « web » rejoint le réseau « partage », auquel le nginx central du serveur se raccorde ;
 #     l'API, Keycloak et la base n'atteignent que le réseau interne ;
-#   - limites de mémoire sur chaque service : sans elles, la JVM se dimensionne sur la mémoire de l'hôte (MaxRAMPercentage).
+#   - limites de mémoire sur chaque service : sans elles, la JVM se dimensionne sur la mémoire de l'hôte (MaxRAMPercentage) ;
+#     réglables par palier (PCI_MEMOIRE_*, .env) : un serveur partagé les resserre (ST-64).
 #
 # Utilisation (par la chaîne) : docker compose --env-file .env --env-file .env.images -p pci-dev up -d --no-build --wait
 
@@ -22,7 +23,7 @@ services:
   postgres:
     <<: *durcissement
     image: postgres:17-alpine
-    mem_limit: 512m
+    mem_limit: ${PCI_MEMOIRE_POSTGRES:-512m}
     environment:
       POSTGRES_DB: pci
       POSTGRES_USER: pci_proprietaire
@@ -43,7 +44,7 @@ services:
   api:
     <<: *durcissement
     image: ${PCI_IMAGE_API:?image absente (.env.images)}
-    mem_limit: 1g
+    mem_limit: ${PCI_MEMOIRE_API:-1g}
     read_only: true
     tmpfs: [/tmp]
     cap_drop: ["ALL"]
@@ -68,16 +69,19 @@ services:
       PCI_JETON_EMETTEUR: ${PCI_JETON_EMETTEUR:-https://${PCI_DOMAINE}/oidc/realms/pci-plateforme}
       PCI_JETON_CLES_PUBLIQUES: ${PCI_JETON_CLES_PUBLIQUES:-http://identite-oidc:8080/oidc/realms/pci-plateforme/protocol/openid-connect/certs}
       PCI_JETON_AUDIENCE: ${PCI_JETON_AUDIENCE:-pci-console}
+      # Sujet de l'opérateur : « sub » (défaut), immuable et fixé dans le royaume ; jamais preferred_username (MT-12, règle 6).
     networks: [base, interne]
 
   identite-oidc:
     <<: *durcissement
     image: ${PCI_IMAGE_OIDC:?image absente (.env.images)}
-    mem_limit: 1g
+    mem_limit: ${PCI_MEMOIRE_OIDC:-1g}
     cap_drop: ["ALL"]
     # « start » reconstruit la configuration au démarrage (image construite sans --db=postgres) : système de fichiers inscriptible.
     # Lecture seule et « start --optimized » demandent une image de production dédiée (suite notée à l'ADR 0057).
-    command: start
+    # Royaumes du palier (ST-64, ADR 0058) importés au premier démarrage seulement (un royaume existant n'est pas réécrit) ;
+    # domaine et mots de passe des comptes de démonstration y sont substitués depuis l'environnement, jamais versionnés.
+    command: ["start", "--import-realm"]
     depends_on:
       postgres:
         condition: service_healthy
@@ -93,6 +97,12 @@ services:
       KC_HEALTH_ENABLED: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: ${PCI_KEYCLOAK_ADMIN:?secret du palier absent}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${PCI_KEYCLOAK_ADMIN_MOT_DE_PASSE:?secret du palier absent}
+      PCI_DOMAINE: ${PCI_DOMAINE}
+      PCI_DEMO_MDP_OPERATEUR: ${PCI_DEMO_MDP_OPERATEUR:?secret du palier absent}
+      PCI_DEMO_MDP_APPROBATRICE: ${PCI_DEMO_MDP_APPROBATRICE:?secret du palier absent}
+      PCI_DEMO_MDP_ADMINISTRATRICE: ${PCI_DEMO_MDP_ADMINISTRATRICE:?secret du palier absent}
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
     networks: [base, interne]
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /oidc/health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q UP <&3"]
@@ -104,7 +114,7 @@ services:
   web:
     <<: *durcissement
     image: ${PCI_IMAGE_WEB:?image absente (.env.images)}
-    mem_limit: 128m
+    mem_limit: ${PCI_MEMOIRE_WEB:-128m}
     read_only: true
     # nginx écrit sa configuration (gabarit envsubst) au démarrage : seul ce répertoire, et /tmp, sont inscriptibles.
     tmpfs: ["/tmp:uid=101,gid=101", "/etc/nginx/conf.d:uid=101,gid=101"]
@@ -117,6 +127,13 @@ services:
     environment:
       PCI_API_AMONT: http://api:8091
       PCI_OIDC_AMONT: http://identite-oidc:8080
+      # Royaumes relayés sous /oidc : console de l'éditeur et organisation de démonstration (ST-64).
+      PCI_OIDC_ROYAUME: "(?:pci-plateforme|pci-demo)"
+      # Une organisation se connecte depuis son sous-domaine ; son fournisseur est servi par l'origine principale (CSP connect-src).
+      PCI_CSP_CONNEXION: https://${PCI_DOMAINE}
+      PCI_DOMAINE_ORGANISATIONS: ${PCI_DOMAINE}
+      # Seul le nginx central atteint « web » (réseau « partage ») : l'adresse du visiteur vient de son X-Forwarded-For.
+      PCI_RELAIS_DE_CONFIANCE: ${PCI_RELAIS_DE_CONFIANCE:-172.16.0.0/12}
     networks: [interne, partage]
 
 volumes:
