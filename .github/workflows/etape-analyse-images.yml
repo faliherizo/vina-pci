@@ -1,0 +1,88 @@
+# Étape : analyse et signature des images poussées — Trivy (échec sur toute vulnérabilité critique ou élevée corrigeable),
+# signature cosign sans clé (identité OIDC de l'exécution, journal de transparence Rekor), attestations de provenance (SLSA) et de
+# nomenclature (CycloneDX) liées à l'empreinte. N'arrête pas le palier dev ; preprod et prod l'exigent réussie.
+name: Étape — analyse et signature des images
+
+on:
+  workflow_call:
+    inputs:
+      manifeste:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [api, web, oidc]
+    env:
+      REFERENCE: ${{ fromJSON(inputs.manifeste).images[matrix.image] }}
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nomenclature CycloneDX
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ env.REFERENCE }}
+          format: cyclonedx
+          output: sbom.cdx.json
+      - name: Vulnérabilités (SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ env.REFERENCE }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-image.sarif
+          exit-code: "0"
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image-${{ matrix.image }}
+      - name: Décision (échec sur critique ou élevé corrigeable)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ env.REFERENCE }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Signature cosign (sans clé)
+        run: cosign sign --yes "$REFERENCE"
+      - name: Nom et empreinte de l'image
+        id: decoupe
+        run: |
+          echo "nom=${REFERENCE%@*}" >> "$GITHUB_OUTPUT"
+          echo "empreinte=${REFERENCE#*@}" >> "$GITHUB_OUTPUT"
+      - name: Attestation de provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.decoupe.outputs.nom }}
+          subject-digest: ${{ steps.decoupe.outputs.empreinte }}
+          push-to-registry: true
+      - name: Attestation de nomenclature
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-name: ${{ steps.decoupe.outputs.nom }}
+          subject-digest: ${{ steps.decoupe.outputs.empreinte }}
+          sbom-path: sbom.cdx.json
+          push-to-registry: true

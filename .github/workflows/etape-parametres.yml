@@ -1,0 +1,68 @@
+# Étape : plan de la livraison (version, paliers à déployer, paliers reportés). Une demande impossible (référence non livrable,
+# palier au-delà de ce que la référence admet) échoue ICI, avant toute construction et toute approbation.
+name: Étape — paramètres
+
+on:
+  workflow_call:
+    inputs:
+      depuis:
+        type: string
+        default: dev
+      jusqua:
+        type: string
+        default: dev
+    outputs:
+      version:
+        value: ${{ jobs.plan.outputs.version }}
+      dev:
+        value: ${{ jobs.plan.outputs.dev }}
+      preprod:
+        value: ${{ jobs.plan.outputs.preprod }}
+      prod:
+        value: ${{ jobs.plan.outputs.prod }}
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Plan de livraison
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      dev: ${{ steps.plan.outputs.dev }}
+      preprod: ${{ steps.plan.outputs.preprod }}
+      prod: ${{ steps.plan.outputs.prod }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Plan (règles de deploiement/pipeline/paliers.mjs)
+        id: plan
+        env:
+          EVENEMENT: ${{ github.event_name == 'workflow_dispatch' && 'manuel' || 'poussee' }}
+          REFERENCE: ${{ github.ref }}
+          COMMIT: ${{ github.sha }}
+          DEPUIS: ${{ inputs.depuis }}
+          JUSQUA: ${{ inputs.jusqua }}
+          AZURE_ACTIF: ${{ vars.PCI_AZURE_ACTIF }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Le plan va d'abord dans un fichier : un refus (code ≠ 0) arrête l'étape, et seules des lignes « clé=valeur »
+          # atteignent $GITHUB_OUTPUT.
+          plan="$RUNNER_TEMP/plan.txt"
+          if ! node deploiement/pipeline/livraison.mjs parametres > "$plan"; then
+            cat "$plan"
+            exit 1
+          fi
+          cat "$plan"
+          grep -E '^(version|dev|preprod|prod|reportes)=' "$plan" >> "$GITHUB_OUTPUT"
+          reportes="$(sed -n 's/^reportes=//p' "$plan")"
+          if [ -n "$reportes" ]; then
+            echo "::notice::Paliers reportés (cible Azure inactive, variable PCI_AZURE_ACTIF) : $reportes"
+          fi

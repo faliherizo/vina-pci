@@ -3,6 +3,7 @@
 | Besoin | Document |
 |---|---|
 | **Se connecter à l'application en local** (utilisateurs de démonstration, session, dépannage) | [connexion-demonstration.md](connexion-demonstration.md) |
+| **Chaîne de livraison et palier OVH** : étapes, réglages GitHub, préparation du serveur, DNS, certificat, retour arrière | [exploitation/chaine-de-livraison.md](exploitation/chaine-de-livraison.md) |
 | Défi anti-robot de la page de connexion (B.10.19) : activation dans un royaume, réglages, surveillance, dépannage | [exploitation/defi-anti-robot.md](exploitation/defi-anti-robot.md) |
 | Ce que demande l'appel d'offres, ce qui est validé, ce qui manque | [Validation de l'appel d'offres](SQO-2627-034-L_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) |
 | Dossier d'analyse complet (sources, exigences, architecture de solution, MCD, stories, maquettes) | [SQO-2627-034-L_Dossier_Analyse/](SQO-2627-034-L_Dossier_Analyse/README.md) |

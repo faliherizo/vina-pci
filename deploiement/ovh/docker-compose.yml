@@ -1,0 +1,132 @@
+name: ${PCI_PROJET:-pci-dev}
+# Palier OVH de la plateforme PCI (ADR 0057) — composition AUTONOME : elle ne reprend rien du docker-compose.yml de la racine,
+# dont le profil « local » publie ses secrets et ouvre une session d'administration en un clic (ADR 0018).
+#
+#   - images désignées par empreinte (.env.images, écrit par la chaîne de livraison) : rien n'est construit sur le serveur ;
+#   - secrets tirés sur le serveur (.env, preparer-le-palier.sh), jamais versionnés ; absents = refus de démarrer ;
+#   - aucun port publié : seul « web » rejoint le réseau « partage », auquel le nginx central du serveur se raccorde ;
+#     l'API, Keycloak et la base n'atteignent que le réseau interne ;
+#   - limites de mémoire sur chaque service : sans elles, la JVM se dimensionne sur la mémoire de l'hôte (MaxRAMPercentage).
+#
+# Utilisation (par la chaîne) : docker compose --env-file .env --env-file .env.images -p pci-dev up -d --no-build --wait
+
+x-durcissement: &durcissement
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 512
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  postgres:
+    <<: *durcissement
+    image: postgres:17-alpine
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: pci
+      POSTGRES_USER: pci_proprietaire
+      POSTGRES_PASSWORD: ${PCI_DB_PROPRIETAIRE_MOT_DE_PASSE:?secret du palier absent (preparer-le-palier.sh)}
+      # Lus par initdb/01-roles.sh au premier démarrage seulement (volume vide).
+      PCI_DB_MOT_DE_PASSE: ${PCI_DB_MOT_DE_PASSE:?secret du palier absent}
+      PCI_KEYCLOAK_DB_MOT_DE_PASSE: ${PCI_KEYCLOAK_DB_MOT_DE_PASSE:?secret du palier absent}
+    volumes:
+      - donnees:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks: [base]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pci_proprietaire -d pci"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *durcissement
+    image: ${PCI_IMAGE_API:?image absente (.env.images)}
+    mem_limit: 1g
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: ["ALL"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Aucun profil Spring : ni « local » ni « test ». Les routes de session de démonstration n'existent pas (ADR 0018).
+      SPRING_PROFILES_ACTIVE: ""
+      # Environnement inscrit dans chaque ligne du journal JSON (ST-40) : distingue les paliers au SIEM.
+      PCI_ENVIRONNEMENT: ${PCI_PROJET:-pci-dev}
+      PCI_DB_URL: jdbc:postgresql://postgres:5432/pci
+      PCI_DB_UTILISATEUR: pci_application
+      PCI_DB_MOT_DE_PASSE: ${PCI_DB_MOT_DE_PASSE}
+      PCI_DB_PROPRIETAIRE: pci_proprietaire
+      PCI_DB_PROPRIETAIRE_MOT_DE_PASSE: ${PCI_DB_PROPRIETAIRE_MOT_DE_PASSE}
+      PCI_LIQUIBASE_CONTEXTES: ${PCI_LIQUIBASE_CONTEXTES:-production}
+      PCI_CHIFFREMENT_CLE_MAITRESSE: ${PCI_CHIFFREMENT_CLE_MAITRESSE:?secret du palier absent}
+      PCI_CHIFFREMENT_CLE_EMPREINTE: ${PCI_CHIFFREMENT_CLE_EMPREINTE:?secret du palier absent}
+      # Console de l'éditeur (ADR 0036) : jetons du royaume Keycloak « pci-plateforme » du palier (comptes : ST-64). L'émetteur est
+      # l'adresse publique ; les clés se lisent par le réseau interne. Exigés au démarrage : sans eux, l'API refuse de démarrer.
+      PCI_JETON_EMETTEUR: ${PCI_JETON_EMETTEUR:-https://${PCI_DOMAINE}/oidc/realms/pci-plateforme}
+      PCI_JETON_CLES_PUBLIQUES: ${PCI_JETON_CLES_PUBLIQUES:-http://identite-oidc:8080/oidc/realms/pci-plateforme/protocol/openid-connect/certs}
+      PCI_JETON_AUDIENCE: ${PCI_JETON_AUDIENCE:-pci-console}
+    networks: [base, interne]
+
+  identite-oidc:
+    <<: *durcissement
+    image: ${PCI_IMAGE_OIDC:?image absente (.env.images)}
+    mem_limit: 1g
+    cap_drop: ["ALL"]
+    # « start » reconstruit la configuration au démarrage (image construite sans --db=postgres) : système de fichiers inscriptible.
+    # Lecture seule et « start --optimized » demandent une image de production dédiée (suite notée à l'ADR 0057).
+    command: start
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${PCI_KEYCLOAK_DB_MOT_DE_PASSE}
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /oidc
+      KC_HOSTNAME: https://${PCI_DOMAINE:?domaine du palier absent}/oidc
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${PCI_KEYCLOAK_ADMIN:?secret du palier absent}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${PCI_KEYCLOAK_ADMIN_MOT_DE_PASSE:?secret du palier absent}
+    networks: [base, interne]
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /oidc/health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 300s
+
+  web:
+    <<: *durcissement
+    image: ${PCI_IMAGE_WEB:?image absente (.env.images)}
+    mem_limit: 128m
+    read_only: true
+    # nginx écrit sa configuration (gabarit envsubst) au démarrage : seul ce répertoire, et /tmp, sont inscriptibles.
+    tmpfs: ["/tmp:uid=101,gid=101", "/etc/nginx/conf.d:uid=101,gid=101"]
+    cap_drop: ["ALL"]
+    depends_on:
+      api:
+        condition: service_healthy
+      identite-oidc:
+        condition: service_healthy
+    environment:
+      PCI_API_AMONT: http://api:8091
+      PCI_OIDC_AMONT: http://identite-oidc:8080
+    networks: [interne, partage]
+
+volumes:
+  donnees:
+
+networks:
+  # La base n'a aucune sortie : seuls l'API et Keycloak la joignent.
+  base:
+    internal: true
+  # Sortie admise pour l'API (fournisseurs d'identité des tenants, courriel) et Keycloak.
+  interne:
+  # Réseau de contact avec le nginx central (`docker network connect <projet>_partage <nginx>`) : il n'y voit que « web ».
+  partage:

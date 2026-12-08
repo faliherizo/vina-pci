@@ -1,0 +1,144 @@
+# Orchestrateur de la livraison par paliers (ADR 0057 ; docs/exploitation/chaine-de-livraison.md).
+#
+#   develop        → images → palier dev (OVH), sans attendre les contrôles
+#   main           → … → dev → preprod (Azure, approbation humaine, tous les contrôles réussis)
+#   étiquette v*   → … → dev → preprod → prod (Azure, approbation humaine, étiquette de version)
+#   manuel         → de « depuis » à « jusqu'à », sans dépasser ce que la référence admet
+#
+# Ce fichier ne contient AUCUNE règle : il enchaîne des étapes (etape-*.yml, une responsabilité chacune). Le plan des paliers est
+# calculé par deploiement/pipeline/livraison.mjs, essayé. Preprod et prod restent reportés tant que la variable de dépôt
+# PCI_AZURE_ACTIF n'est pas « true » (abonnement Azure à venir) : le plan l'annonce, la livraison réussit.
+# Les approbations sont celles des environnements GitHub « preprod » et « prod » (relecteurs requis, réglés dans le dépôt).
+name: Livraison par paliers
+
+on:
+  push:
+    branches: [develop, main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      depuis:
+        description: "Premier palier"
+        type: choice
+        options: [dev, preprod, prod]
+        default: dev
+      jusqua:
+        description: "Dernier palier"
+        type: choice
+        options: [dev, preprod, prod]
+        default: dev
+
+permissions:
+  contents: read
+
+# Une livraison à la fois par référence ; une livraison commencée n'est jamais interrompue en plein déploiement.
+concurrency:
+  group: livraison-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  parametres:
+    name: Paramètres
+    uses: ./.github/workflows/etape-parametres.yml
+    with:
+      depuis: ${{ inputs.depuis || 'dev' }}
+      jusqua: ${{ inputs.jusqua || 'dev' }}
+
+  qualite-chaine:
+    name: Qualité de la chaîne
+    uses: ./.github/workflows/etape-qualite-chaine.yml
+
+  serveur:
+    name: Serveur
+    needs: parametres
+    uses: ./.github/workflows/etape-serveur.yml
+
+  client:
+    name: Client
+    needs: parametres
+    uses: ./.github/workflows/etape-client.yml
+
+  identite-oidc:
+    name: Fournisseur d'identité
+    needs: parametres
+    uses: ./.github/workflows/etape-identite-oidc.yml
+
+  securite-code:
+    name: Sécurité du code
+    needs: parametres
+    uses: ./.github/workflows/etape-securite-code.yml
+    permissions:
+      contents: read
+      security-events: write
+
+  securite-dependances:
+    name: Sécurité des dépendances
+    needs: parametres
+    uses: ./.github/workflows/etape-securite-dependances.yml
+    permissions:
+      contents: read
+      security-events: write
+    secrets: inherit
+
+  e2e-fumee:
+    name: E2E de fumée
+    needs: parametres
+    uses: ./.github/workflows/etape-e2e-fumee.yml
+
+  images:
+    name: Images
+    needs: parametres
+    uses: ./.github/workflows/etape-images.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      version: ${{ needs.parametres.outputs.version }}
+
+  analyse-images:
+    name: Analyse et signature des images
+    needs: [parametres, images]
+    uses: ./.github/workflows/etape-analyse-images.yml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      security-events: write
+    with:
+      manifeste: ${{ needs.images.outputs.manifeste }}
+
+  # Chemin rapide : dev ne demande aucune preuve ; il part dès les images poussées. Un contrôle en échec ne le retire pas,
+  # il bloque preprod et prod.
+  dev:
+    name: Palier dev (OVH)
+    needs: [parametres, images]
+    if: needs.parametres.outputs.dev == 'true'
+    uses: ./.github/workflows/etape-deploiement-ovh.yml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      palier: dev
+      manifeste: ${{ needs.images.outputs.manifeste }}
+    secrets: inherit
+
+  preprod:
+    name: Palier preprod (Azure)
+    needs: [parametres, qualite-chaine, serveur, client, identite-oidc, securite-code, securite-dependances, e2e-fumee, images, analyse-images, dev]
+    if: ${{ !failure() && !cancelled() && needs.parametres.outputs.preprod == 'true' }}
+    uses: ./.github/workflows/etape-deploiement-azure.yml
+    with:
+      palier: preprod
+      manifeste: ${{ needs.images.outputs.manifeste }}
+
+  # Défense en profondeur : paliers.mjs refuse déjà prod hors étiquette ; la condition sur la référence est répétée ici pour
+  # qu'une erreur du plan ne puisse jamais, à elle seule, ouvrir prod.
+  prod:
+    name: Palier prod (Azure)
+    needs: [parametres, images, preprod]
+    if: ${{ !failure() && !cancelled() && needs.parametres.outputs.prod == 'true' && startsWith(github.ref, 'refs/tags/v') }}
+    uses: ./.github/workflows/etape-deploiement-azure.yml
+    with:
+      palier: prod
+      manifeste: ${{ needs.images.outputs.manifeste }}

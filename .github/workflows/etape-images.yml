@@ -1,0 +1,97 @@
+# Étape : images construites UNE fois, poussées dans GHCR et désignées par empreinte, avec nomenclature (SBOM) et provenance de
+# BuildKit. Sortie : le manifeste de livraison, seul objet promu ensuite de palier en palier.
+name: Étape — images
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+    outputs:
+      manifeste:
+        description: "Manifeste de livraison (JSON sur une ligne)"
+        value: ${{ jobs.images.outputs.manifeste }}
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    name: Construction et poussée
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      manifeste: ${{ steps.manifeste.outputs.manifeste }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Registre (propriétaire en minuscules)
+        id: registre
+        env:
+          PROPRIETAIRE: ${{ github.repository_owner }}
+        run: echo "registre=ghcr.io/${PROPRIETAIRE,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image api
+        id: api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.registre.outputs.registre }}/pci-api:${{ inputs.version }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - name: Image web
+        id: web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: frontend
+          target: production
+          push: true
+          tags: ${{ steps.registre.outputs.registre }}/pci-web:${{ inputs.version }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+      - name: Image oidc
+        id: oidc
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: identite-oidc
+          push: true
+          tags: ${{ steps.registre.outputs.registre }}/pci-oidc:${{ inputs.version }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=oidc
+          cache-to: type=gha,scope=oidc,mode=max
+      - name: Manifeste de livraison (images par empreinte)
+        id: manifeste
+        env:
+          VERSION: ${{ inputs.version }}
+          REGISTRE: ${{ steps.registre.outputs.registre }}
+          EMPREINTE_API: ${{ steps.api.outputs.digest }}
+          EMPREINTE_WEB: ${{ steps.web.outputs.digest }}
+          EMPREINTE_OIDC: ${{ steps.oidc.outputs.digest }}
+        run: |
+          manifeste="$(node deploiement/pipeline/livraison.mjs manifeste)"
+          echo "$manifeste" > "$RUNNER_TEMP/manifeste.json"
+          echo "manifeste=$manifeste" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manifeste-${{ inputs.version }}
+          path: ${{ runner.temp }}/manifeste.json
+          retention-days: 400
