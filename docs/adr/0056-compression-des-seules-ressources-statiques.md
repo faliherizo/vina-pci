@@ -16,7 +16,11 @@ lien étendu : la conformité n'était qu'affirmée (statut ◐ de la grille).
    (BREACH).
 2. **Compresser les seules ressources statiques** (paquet JavaScript, feuilles de style, `index.html`, SVG) : elles ne contiennent
    aucun secret ni donnée de l'usager ; ce sont aussi les plus volumineuses, chargées au premier accès.
-3. **Ne rien compresser** et compter sur le cache (`immutable`) : le premier accès d'un poste sur le WAN reste lent.
+3. **Précompresser à la construction** (`gzip_static`, Brotli par le module `ngx_brotli`) : meilleur taux et aucun coût processeur
+   par requête, mais un module tiers à compiler dans l'image (Brotli) ou des fichiers `.gz` à produire et tenir à jour par la
+   construction ; écartée pour l'instant, le gain mesuré de gzip à la volée suffisant aux budgets (à reconsidérer si le processeur
+   du conteneur web devient un goulot).
+4. **Ne rien compresser** et compter sur le cache (`immutable`) : le premier accès d'un poste sur le WAN reste lent.
 
 ## Décision
 Option 2.

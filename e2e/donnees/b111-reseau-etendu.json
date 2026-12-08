@@ -29,5 +29,24 @@
   "depart": {
     "chemin": "/patients",
     "titre": "Recherche de patients"
+  },
+  "breach": {
+    "_description": "CA-3 (BREACH) : aucune réponse de l'API ni du fournisseur d'identité n'est compressée, même demandée ; les ressources statiques le sont et gardent les en-têtes de sécurité",
+    "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+    "sansCompression": [
+      "/api/v1/installations?taille=100",
+      "/api/v1/referentiels/catalogues",
+      "/oidc/realms/pci-demo/.well-known/openid-configuration"
+    ],
+    "statiques": [
+      "/"
+    ],
+    "enTetesSecurite": [
+      "content-security-policy",
+      "x-content-type-options",
+      "x-frame-options",
+      "cross-origin-embedder-policy"
+    ],
+    "seuilCompressionOctets": 1024
   }
 }

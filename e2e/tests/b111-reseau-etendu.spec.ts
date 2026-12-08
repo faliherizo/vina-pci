@@ -1,12 +1,14 @@
-import { expect, test, type Page } from "../src/session";
+import { expect, test, type APIRequestContext, type Page } from "../src/session";
+import { jeton } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { B111 } from "../src/donnees";
 
 /**
  * B.11.1 (ST-56) : la solution reste fonctionnelle et performante sur un réseau étendu — latence de plus de 100 ms, débit de
  * 10 Mb/s, simulés par le protocole DevTools de Chromium. Un écran atteint par la navigation de l'application est prêt (titre
- * affiché, requêtes de l'API terminées) dans le budget de ENF-031 ; sur la pile conteneurisée (nginx et ressources de
- * production), le premier chargement est compressé et tient dans ses budgets de temps et de volume.
+ * affiché, requêtes de l'API terminées) dans le budget de ENF-031 ; le premier chargement est compressé et tient dans ses budgets
+ * de temps et de volume ; aucune réponse de l'API n'est compressée (BREACH). Toute la spécification ne s'exécute que sur la pile
+ * conteneurisée (`docker compose --profile e2e run --rm e2e`) : nginx et ressources de production ; elle est ignorée contre Vite.
  */
 const EST_PILE_CONTENEURISEE = process.env["PCI_E2E_API"] !== undefined && process.env["PCI_E2E_CLIENT"] !== undefined;
 
@@ -43,11 +45,17 @@ async function naviguer(page: Page, chemin: string): Promise<void> {
 function mesurerTransfert(cdp: SessionCdp) {
   let octets = 0;
   const nonCompresses: string[] = [];
-  cdp.on("Network.loadingFinished", (evenement) => { octets += evenement.encodedDataLength; });
+  const statiquesBruts = new Map<string, string>();
   cdp.on("Network.responseReceived", (evenement) => {
     const estStatique = evenement.type === "Script" || evenement.type === "Stylesheet";
     const encodage = Object.entries(evenement.response.headers).find(([nom]) => nom.toLowerCase() === "content-encoding")?.[1];
-    if (estStatique && encodage === undefined) nonCompresses.push(evenement.response.url);
+    if (estStatique && encodage === undefined) statiquesBruts.set(evenement.requestId, evenement.response.url);
+  });
+  // nginx ne compresse pas sous gzip_min_length (pci-compression.conf) : une ressource plus petite n'est pas un défaut.
+  cdp.on("Network.loadingFinished", (evenement) => {
+    octets += evenement.encodedDataLength;
+    const adresse = statiquesBruts.get(evenement.requestId);
+    if (adresse !== undefined && evenement.encodedDataLength >= B111.breach.seuilCompressionOctets) nonCompresses.push(adresse);
   });
   return { octets: () => octets, nonCompresses: () => nonCompresses };
 }
@@ -71,7 +79,7 @@ for (const ecran of B111.ecrans) {
 
     // Assert
     await expect(page.getByRole("heading", { level: 1, name: ecran.titre })).toBeVisible();
-    await expect.poll(enCours).toBe(0);
+    await expect.poll(enCours, { intervals: [50] }).toBe(0);
     expect(Date.now() - debut).toBeLessThanOrEqual(B111.budgets.ecranMs);
     await verifierConformite(page);
   });
@@ -92,4 +100,55 @@ test("B.11.1 : le premier chargement est compressé et tient dans ses budgets su
   expect(Date.now() - debut).toBeLessThanOrEqual(B111.budgets.premierChargementMs);
   expect(transfert.octets()).toBeLessThanOrEqual(B111.budgets.premierChargementOctets);
   expect(transfert.nonCompresses()).toEqual([]);
+});
+
+/** Réponse demandée compressée, comme le ferait un navigateur. */
+function lire(api: APIRequestContext, chemin: string) {
+  return api.get(chemin, { headers: { "Accept-Encoding": "gzip, deflate, br", Authorization: `Bearer ${jeton(B111.breach.tenant)}` } });
+}
+
+/** Une réponse sous le seuil de gzip ne serait jamais compressée : elle ne prouverait rien, d'où la taille exigée. */
+for (const chemin of B111.breach.sansCompression) {
+  test(`B.11.1, CA-3 : ${chemin} n'est jamais compressé, même demandé (BREACH)`, async ({ request }) => {
+    test.skip(!EST_PILE_CONTENEURISEE, POURQUOI_PILE);
+
+    // Arrange
+    const attendu = undefined;
+
+    // Act
+    const reponse = await lire(request, chemin);
+
+    // Assert
+    expect(reponse.ok()).toBe(true);
+    expect((await reponse.body()).length).toBeGreaterThanOrEqual(B111.breach.seuilCompressionOctets);
+    expect(reponse.headers()["content-encoding"]).toBe(attendu);
+  });
+}
+
+test("B.11.1, CA-3 : un script de production est compressé et garde les en-têtes de sécurité", async ({ request }) => {
+  test.skip(!EST_PILE_CONTENEURISEE, POURQUOI_PILE);
+
+  // Arrange
+  const page = await (await lire(request, B111.breach.statiques[0] ?? "/")).text();
+  const script = /<script[^>]+src="([^"]+\.js)"/.exec(page)?.[1] ?? "";
+
+  // Act
+  const reponse = await lire(request, script);
+
+  // Assert
+  expect(reponse.headers()["content-encoding"]).toBe("gzip");
+  expect(B111.breach.enTetesSecurite.filter((nom) => reponse.headers()[nom] === undefined)).toEqual([]);
+});
+
+test("B.11.1, CA-3 : la page de l'application garde les en-têtes de sécurité", async ({ request }) => {
+  test.skip(!EST_PILE_CONTENEURISEE, POURQUOI_PILE);
+
+  // Arrange
+  const chemin = B111.breach.statiques[0] ?? "/";
+
+  // Act
+  const reponse = await lire(request, chemin);
+
+  // Assert
+  expect(B111.breach.enTetesSecurite.filter((nom) => reponse.headers()[nom] === undefined)).toEqual([]);
 });

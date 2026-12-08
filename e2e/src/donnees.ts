@@ -976,8 +976,12 @@ for (const [nom, valeur] of Object.entries({ ...b111.reseau, ...b111.budgets }))
 }
 exiger(b111.reseau.latenceMs > 100, "B.11.1 : la latence simulée dépasse 100 ms, comme l'exige le critère");
 exiger(b111.ecrans.length > 0, "B.11.1 : au moins un écran parcouru");
+exiger(b111.reseau.debitMbps <= 10, "B.11.1 : le débit simulé ne dépasse pas les 10 Mb/s du critère");
+exiger(b111.breach.sansCompression.every((chemin) => chemin.startsWith("/api/") || chemin.startsWith("/oidc/")),
+  "B.11.1, CA-3 : seules des routes de l'API ou du fournisseur d'identité sont exigées sans compression");
+exiger(b111.breach.enTetesSecurite.length > 0, "B.11.1, CA-3 : en-têtes de sécurité attendus sur les ressources statiques");
 
 /** B.11.1 (ST-56) — réseau étendu simulé (latence, débit), budgets de temps et de volume, écrans parcourus. */
-export const B111 = { ...b111, depart: { chemin: texte(b111.depart.chemin, "depart.chemin"), titre: texte(b111.depart.titre, "depart.titre") },
+export const B111 = { ...b111, breach: { ...b111.breach, tenant: texte(b111.breach.tenant, "breach.tenant") }, depart: { chemin: texte(b111.depart.chemin, "depart.chemin"), titre: texte(b111.depart.titre, "depart.titre") },
   ecrans: b111.ecrans.map((ecran) => ({ chemin: texte(ecran.chemin, "ecrans[].chemin"),
   titre: texte(ecran.titre, "ecrans[].titre") })) };
