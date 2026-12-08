@@ -164,14 +164,24 @@ th, td { text-align: start; padding: 0.5rem; border-bottom: 1px solid var(--bord
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); margin-block: var(--espace); }
 
 /*
- * ST-60 : un bouton ne touche jamais la boîte qui l'entoure. Posé seul entre deux blocs (carte, tableau, champ), il prend une marge
- * verticale ; deux boutons voisins d'une cellule, d'une rangée ou d'un paragraphe s'écartent, y compris quand ils passent à la ligne.
- * Les rangées `.actions` et `.pagination` gardent leur propre écart (gap) et prennent elles-mêmes une marge verticale. Vérifié par `verifierConformite` (E2E, écart ≥ 4 px).
+ * ST-60, ST-61 : une commande ne touche jamais ce qui l'entoure. Posé seul entre deux blocs (carte, tableau, champ), un bouton prend une
+ * marge verticale ; deux commandes voisines (bouton, lien) d'une cellule, d'une rangée ou d'un paragraphe s'écartent par la marge de
+ * la première, si bien qu'une commande passée à la ligne reste alignée sur la précédente ; un bouton d'une cellule ou d'une rangée
+ * garde un écart vertical avec la ligne du dessous. Les rangées `.actions` et `.pagination` gardent leur propre écart (gap) et
+ * prennent elles-mêmes une marge verticale. Vérifié par `verifierConformite` (E2E, écart ≥ 4 px).
  */
 :is(main, main section, main figure, main fieldset, dialog.modale) > button { margin-block: calc(var(--espace) / 2); }
-:is(td, th, li, p, dialog.modale, div:not(.actions):not(.pagination)) > button + button { margin-inline-start: 0.5rem; }
-:is(td, th) > button { margin-block: 0.25rem; }
-.alerte-erreur { border: 2px solid var(--erreur); color: var(--texte); padding: var(--espace); border-radius: 6px; }
+:is(main, dialog.modale, :is(main, dialog.modale) :not(.actions, .pagination)) > :is(button, a):has(+ :is(button, a)) {
+  margin-inline-end: 0.5rem;
+}
+:is(main, dialog.modale) :is(td, th, li, p, div:not(.actions):not(.pagination)) > button { margin-block: 0.25rem; }
+.alerte-erreur { border: 2px solid var(--erreur); color: var(--texte); padding: var(--espace); border-radius: 6px;
+  margin-block: calc(var(--espace) / 2); }
+/* ST-61 : une saisie posée après son libellé, hors grille de champ, passe dessous et s'écarte de ce qui l'entoure. */
+:is(main, dialog.modale) :not(.champ) > label + :is(textarea, select, input:not([type='checkbox'], [type='radio'])) {
+  display: block;
+  margin-block: 0.5rem;
+}
 /* Bandeau d'arrêt planifié (ST-41) : dans le flux sous l'en-tête, jamais fixe ; texte courant sur --fond, limite en --primaire (≥ 3:1). */
 .bandeau-arret { margin: var(--espace); padding: var(--espace); background: var(--fond); color: var(--texte);
   border: 2px solid var(--primaire); border-inline-start-width: 8px; border-radius: 6px; }
@@ -202,13 +212,19 @@ dialog.modale {
 }
 dialog.modale::backdrop { background: rgb(0 0 0 / 50%); }
 output { font-weight: 700; font-size: 1.25rem; }
-.champ { display: grid; gap: 0.25rem; }
+.champ { display: grid; gap: 0.5rem; }
+/* ST-61 : un champ isolé (filtre d'une liste, sélecteur d'un tableau) s'écarte du tableau ou du texte qui le suit. */
+:is(main, dialog.modale, :is(main, dialog.modale) :not(form, fieldset)) > .champ { margin-block: calc(var(--espace) / 2); }
+/* Deux champs empilés dans un groupe : l'aide ou la saisie du premier ne touche pas le libellé du second. Réservé au groupe
+ * (`fieldset`, empilement vertical) : deux champs côte à côte d'une rangée garderaient sinon des bords hauts décalés. */
+:is(main, dialog.modale) fieldset > .champ + .champ { margin-block-start: calc(var(--espace) / 2); }
 .champ p { margin: 0; }
 .erreur-champ { color: var(--erreur); font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: calc(var(--espace) / 2); }
 
 /* Case à cocher libellée (MT-07) : la case elle-même est une cible de 44 px (WCAG 2.5.8, public élargi). */
-.case { display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible); }
+/* ST-61 : la marge verticale écarte la case de la case empilée sous elle, du tableau ou du texte qui la suit. */
+.case { display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible); margin-block: 0.5rem; }
 .case input { width: var(--cible); height: var(--cible); margin: 0; }
 
 /* ST-06 : courbe épidémique (barres de la couleur primaire, doublées d'un tableau), ligne du temps et signaux en cartes. */

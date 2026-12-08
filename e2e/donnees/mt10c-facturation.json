@@ -21,6 +21,7 @@
   "taxe": { "gabaritCode": "E2E-######", "libelle": "Taxe E2E", "taux": "5", "ordre": "50" },
   "periode": "2026-10",
   "attendus": {
+    "calcul": "calculée",
     "abonnement": "Abonnement — ",
     "brouillon": "Brouillon",
     "fichierXlsx": "prefactures-2026-10.xlsx",

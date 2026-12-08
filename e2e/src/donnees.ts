@@ -1,5 +1,6 @@
 import { joursAvant } from "./aides";
 import ecrans from "../donnees/ecrans.json" with { type: "json" };
+import mesureCollisions from "../donnees/mesure-collisions.json" with { type: "json" };
 import b111 from "../donnees/b111-reseau-etendu.json" with { type: "json" };
 import mt01 from "../donnees/mt01-locataires.json" with { type: "json" };
 import mt03 from "../donnees/mt03-installations.json" with { type: "json" };
@@ -1009,3 +1010,8 @@ exiger(b111.breach.enTetesSecurite.length > 0, "B.11.1, CA-3 : en-têtes de séc
 export const B111 = { ...b111, breach: { ...b111.breach, tenant: texte(b111.breach.tenant, "breach.tenant") }, depart: { chemin: texte(b111.depart.chemin, "depart.chemin"), titre: texte(b111.depart.titre, "depart.titre") },
   ecrans: b111.ecrans.map((ecran) => ({ chemin: texte(ecran.chemin, "ecrans[].chemin"),
   titre: texte(ecran.titre, "ecrans[].titre") })) };
+
+/** ST-61 : cas d'essai de la mesure des collisions — fragment HTML et constats attendus. */
+exiger(mesureCollisions.cas.length > 0 && mesureCollisions.ecart > 0, "mesure-collisions : au moins un cas, écart positif");
+export const MESURE_COLLISIONS = { ecart: mesureCollisions.ecart, cas: mesureCollisions.cas.map((cas) => ({ nom: texte(cas.nom, "cas[].nom"),
+  html: texte(cas.html, "cas[].html"), constats: cas.constats.map((constat) => texte(constat, "cas[].constats[]")) })) };
