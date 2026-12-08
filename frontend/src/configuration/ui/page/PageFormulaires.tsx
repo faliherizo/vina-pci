@@ -5,6 +5,8 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useCataloguesTenant, useFormulaires, usePublierFormulaire } from "../../application/cas-utilisation/useFormulaires";
 import type { Formulaire } from "../../domaine/modele/Formulaire";
 import { ModaleBrouillon, ModaleFormulaire } from "../modale/ModaleFormulaire";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 function Ligne({ formulaire, onRediger }: { readonly formulaire: Formulaire; readonly onRediger: (formulaire: Formulaire) => void }) {
   const { t, i18n } = useTranslation();
@@ -29,13 +31,17 @@ function Ligne({ formulaire, onRediger }: { readonly formulaire: Formulaire; rea
 
 function TableauFormulaires({ formulaires, onRediger }: { readonly formulaires: readonly Formulaire[]; readonly onRediger: (f: Formulaire) => void }) {
   const { t } = useTranslation();
+  const pages = useListePaginee(formulaires, SANS_FILTRE);
   return (
-    <table>
-      <caption>{t("configuration.formulaire.liste")}</caption>
-      <thead><tr><th scope="col">{t("configuration.formulaire.formulaire")}</th><th scope="col">{t("configuration.formulaire.etat")}</th>
-        <th scope="col">{t("configuration.formulaire.actions")}</th></tr></thead>
-      <tbody>{formulaires.map((formulaire) => <Ligne key={formulaire.id} formulaire={formulaire} onRediger={onRediger} />)}</tbody>
-    </table>
+    <>
+      <table>
+        <caption>{t("configuration.formulaire.liste")}</caption>
+        <thead><tr><th scope="col">{t("configuration.formulaire.formulaire")}</th><th scope="col">{t("configuration.formulaire.etat")}</th>
+          <th scope="col">{t("configuration.formulaire.actions")}</th></tr></thead>
+        <tbody>{pages.visibles.map((formulaire) => <Ligne key={formulaire.id} formulaire={formulaire} onRediger={onRediger} />)}</tbody>
+      </table>
+      <PaginationSiLongue liste={pages} />
+    </>
   );
 }
 

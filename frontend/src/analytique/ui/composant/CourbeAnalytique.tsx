@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import type { Courbe, InstallationAnalytique } from "../../domaine/modele/Analytique";
 import { hauteurRelative } from "../../domaine/regle/libelleAnalytique";
 import { TableauVentilation } from "./TableauVentilation";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 interface Proprietes {
   readonly courbe: Courbe;
@@ -18,6 +20,7 @@ const LARGEUR_BARRE = 24;
 export function CourbeAnalytique({ courbe, installations }: Proprietes) {
   const { t } = useTranslation();
   const maximum = Math.max(0, ...courbe.points.map((point) => point.cas));
+  const pages = useListePaginee(courbe.points, SANS_FILTRE);
   return (
     <>
       <figure className="courbe">
@@ -38,7 +41,7 @@ export function CourbeAnalytique({ courbe, installations }: Proprietes) {
             </tr>
           </thead>
           <tbody>
-            {courbe.points.map((point) => (
+            {pages.visibles.map((point) => (
               <tr key={point.debut}>
                 <td>{point.debut}</td>
                 <td>{point.cas}</td>
@@ -46,6 +49,7 @@ export function CourbeAnalytique({ courbe, installations }: Proprietes) {
             ))}
           </tbody>
         </table>
+        <PaginationSiLongue liste={pages} />
       </figure>
       <TableauVentilation ventilation={courbe.ventilation} installations={installations} />
     </>

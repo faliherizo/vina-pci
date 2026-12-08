@@ -411,6 +411,27 @@ describe("PageRapports — taux ventilés (ST-16 b)", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(analytique.ventilations).toEqual([]);
   });
+
+  it("pagine les lignes ventilées par dix et garde le décompte des non attribués sur toutes les lignes (ST-58, CA-3)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.lignes = Array.from({ length: 15 }, (_, rang) => ({ cle: `C|S${String(rang + 1)}`, code: `S${String(rang + 1)}`, nom: null,
+      libelles: {}, periode: null, numerateur: 1, denominateur: 100, valeur: 10 }));
+    analytique.nonAttribues = 4;
+    rendreRoute("/analytique/rapports", { analytique });
+    await calculerVentile("SPECIALITE");
+    const tableau = await screen.findByRole("table", { name: "Taux par Spécialité" });
+    const pied = within(tableau).getByRole("row", { name: /Non attribué/ }).textContent;
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Page suivante" }));
+
+    // Assert
+    expect(within(tableau).getByRole("rowheader", { name: "Non traduit (S15)" })).toBeInTheDocument();
+    expect(within(tableau).queryByRole("rowheader", { name: "Non traduit (S1)" })).toBeNull();
+    expect(within(tableau).getByRole("row", { name: /Non attribué/ })).toHaveTextContent(pied);
+    expect(pied).toContain("4");
+  });
 });
 
 describe("PageRapports — taux ventilé croisé avec les périodes (ST-27)", () => {
@@ -510,5 +531,25 @@ describe("PageRapports — taux ventilé croisé avec les périodes (ST-27)", ()
 
     // Assert
     expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("pagine les rangées croisées par dix sans changer le taux global de l'exercice ni des périodes (ST-58, CA-3)", async () => {
+    // Arrange
+    const analytique = memoire();
+    analytique.exercices = [EXERCICE];
+    analytique.lignes = Array.from({ length: 12 }, (_, rang) => ({ ...MEDECINE, cle: `C|S${String(rang + 1)}`, code: `S${String(rang + 1)}`,
+      libelles: {} }));
+    rendreRoute("/analytique/rapports", { analytique });
+    await croiser("SPECIALITE", "2026-2027");
+    const tableau = await screen.findByRole("table", { name: /Taux par Spécialité et par période financière/ });
+    const global = within(tableau).getByRole("row", { name: /^Taux global/ }).textContent;
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Page suivante" }));
+
+    // Assert
+    expect(within(tableau).getByRole("rowheader", { name: "Non traduit (S12)" })).toBeInTheDocument();
+    expect(within(tableau).queryByRole("rowheader", { name: "Non traduit (S1)" })).toBeNull();
+    expect(within(tableau).getByRole("row", { name: /^Taux global/ })).toHaveTextContent(global);
   });
 });

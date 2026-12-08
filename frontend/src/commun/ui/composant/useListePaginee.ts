@@ -18,3 +18,6 @@ export function useListePaginee<T>(elements: readonly T[], texte: (element: T) =
   const decoupe = decouper(elements.filter((element) => correspond(texte(element), filtre)), page);
   return { ...decoupe, filtre, changerPage: setPage, filtrer: (nouveau) => { setFiltre(nouveau); setPage(1); } };
 }
+
+/** Texte de filtre d'un tableau paginé sans champ de filtre : toutes ses lignes sont retenues. */
+export const SANS_FILTRE = (): string => "";

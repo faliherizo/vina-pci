@@ -3,8 +3,42 @@ import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import { useVersions } from "../../application/cas-utilisation/useLecturesAudit";
 import { familleDe, type EntreeJournal, type VersionJournal } from "../../domaine/modele/Journal";
+
+/** Écarts d'une version, dix chemins par page : une configuration modifiée en bloc peut en compter des dizaines (ST-58). */
+function TableauEcarts({ version }: { readonly version: VersionJournal }) {
+  const { t } = useTranslation();
+  const pages = useListePaginee(version.ecarts, SANS_FILTRE);
+  return (
+    <>
+      <table>
+        <caption>{t("audit.versions.ecarts", { version: version.entree.version })}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("audit.versions.chemin")}</th>
+            <th scope="col">{t("audit.versions.nature")}</th>
+            <th scope="col">{t("audit.versions.avant")}</th>
+            <th scope="col">{t("audit.versions.apres")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pages.visibles.map((ecart) => (
+            <tr key={ecart.chemin}>
+              <td>{ecart.chemin}</td>
+              <td>{t(`audit.versions.natures.${ecart.nature}`)}</td>
+              <td>{ecart.avant ?? "—"}</td>
+              <td>{ecart.apres ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <PaginationSiLongue liste={pages} />
+    </>
+  );
+}
 
 function Version({ version }: { readonly version: VersionJournal }) {
   const { t } = useTranslation();
@@ -13,27 +47,7 @@ function Version({ version }: { readonly version: VersionJournal }) {
     <section aria-label={t("audit.versions.version", { version: entree.version })}>
       <h3>{t("audit.versions.entete", { version: entree.version, domaine: entree.domaine, acteur: entree.acteur })}</h3>
       {version.ecarts.length === 0 ? <p>{t("audit.versions.premiere")}</p> : (
-        <table>
-          <caption>{t("audit.versions.ecarts", { version: entree.version })}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t("audit.versions.chemin")}</th>
-              <th scope="col">{t("audit.versions.nature")}</th>
-              <th scope="col">{t("audit.versions.avant")}</th>
-              <th scope="col">{t("audit.versions.apres")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {version.ecarts.map((ecart) => (
-              <tr key={ecart.chemin}>
-                <td>{ecart.chemin}</td>
-                <td>{t(`audit.versions.natures.${ecart.nature}`)}</td>
-                <td>{ecart.avant ?? "—"}</td>
-                <td>{ecart.apres ?? "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <TableauEcarts version={version} />
       )}
     </section>
   );

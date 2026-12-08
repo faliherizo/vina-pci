@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import type { ComparaisonCourbes, InstallationAnalytique, SerieCourbe } from "../../domaine/modele/Analytique";
 import { hauteurRelative, libelleInstallation } from "../../domaine/regle/libelleAnalytique";
 import { maximumComparaison, rangeesComparaison } from "../../domaine/regle/rangeesComparaison";
+import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
+import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
 interface Proprietes {
   readonly comparaison: ComparaisonCourbes;
@@ -33,24 +35,28 @@ interface ProprietesTableau extends Proprietes {
 /** Tableau natif qui double le graphique (WCAG 1.1.1) : une rangée par rang, une colonne de cas par série. */
 function TableauSeries({ comparaison, libelles }: ProprietesTableau) {
   const { t } = useTranslation();
+  const pages = useListePaginee(rangeesComparaison(comparaison), SANS_FILTRE);
   return (
-    <table>
-      <caption>{t("analytique.courbe.comparaison.series")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t("analytique.courbe.comparaison.rang")}</th>
-          {libelles.map((libelle) => <th key={libelle} scope="col">{libelle}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {rangeesComparaison(comparaison).map((rangee, rang) => (
-          <tr key={rang}>
-            <th scope="row">{rangee.debuts[0] ?? ""}</th>
-            {rangee.cas.map((cas, colonne) => <td key={libelles[colonne]}>{cas ?? ""}</td>)}
+    <>
+      <table>
+        <caption>{t("analytique.courbe.comparaison.series")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("analytique.courbe.comparaison.rang")}</th>
+            {libelles.map((libelle) => <th key={libelle} scope="col">{libelle}</th>)}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {pages.visibles.map((rangee, rang) => (
+            <tr key={rang}>
+              <th scope="row">{rangee.debuts[0] ?? ""}</th>
+              {rangee.cas.map((cas, colonne) => <td key={libelles[colonne]}>{cas ?? ""}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <PaginationSiLongue liste={pages} />
+    </>
   );
 }
 

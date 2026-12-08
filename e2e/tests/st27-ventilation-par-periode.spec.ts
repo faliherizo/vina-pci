@@ -23,6 +23,8 @@ async function definirExercice(page: Page): Promise<string> {
   await modale.getByLabel("Méthode de découpage").selectOption({ label: ST27.exercice.strategie });
   await modale.getByLabel("Premier jour de l'exercice").fill(ST27.exercice.premierJour);
   await modale.getByRole("button", { name: "Proposer les périodes" }).click();
+  // Enregistrer avant que la proposition ne remplisse les bornes enverrait des périodes vides (400 « début requis »).
+  await expect(modale.getByLabel("Début de la période 1", { exact: true })).not.toHaveValue("");
   await modale.getByLabel(/Nom de l'exercice/).fill(nom);
   await modale.getByRole("button", { name: "Enregistrer l'exercice" }).click();
   await expect(modale).toBeHidden();
