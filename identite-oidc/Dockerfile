@@ -18,6 +18,13 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B package
 
 FROM quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
 COPY --from=construction --chown=keycloak:keycloak /src/target/pci-identite-oidc.jar /opt/keycloak/providers/pci-identite-oidc.jar
+# CVE-2026-102554 (Guava, déni de service, élevée) : Keycloak 26.8.2, dernière version publiée, embarque Guava 33.6.0. Le jar est
+# remplacé par la 33.7.2-jre corrigée (empreinte SHA-256 épinglée, recoupée avec le SHA-1 de Maven Central), SOUS LE MÊME NOM : la
+# liste des jars de Quarkus désigne les fichiers par leur nom. À retirer dès qu'une version de Keycloak embarque Guava ≥ 33.7.2.
+ADD --chown=keycloak:keycloak \
+    --checksum=sha256:b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c \
+    https://repo1.maven.org/maven2/com/google/guava/guava/33.7.2-jre/guava-33.7.2-jre.jar \
+    /opt/keycloak/lib/lib/main/com.google.guava.guava-33.6.0-jre.jar
 # Options de construction figées dans l'image (démarrage « start --optimized » en installation réelle). Le mode « start-dev » de la
 # pile de démonstration recalcule sa configuration au démarrage et charge le même fournisseur.
 RUN /opt/keycloak/bin/kc.sh build --health-enabled=true --http-relative-path=/oidc
