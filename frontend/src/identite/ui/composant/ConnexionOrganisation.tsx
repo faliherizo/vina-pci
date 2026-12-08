@@ -21,6 +21,7 @@ export function ConnexionOrganisation({ retour, organisation }: Proprietes) {
   const [estEnCours, setEstEnCours] = useState(false);
   const [estEnEchec, setEstEnEchec] = useState(false);
   if (organisation === undefined && disponible.data !== true) return null;
+  const textes = organisation === undefined && fournisseur.estConsoleParDefaut() ? "connexion.console" : "connexion.organisation";
   const ouvrir = () => {
     setEstEnCours(true);
     setEstEnEchec(false);
@@ -31,10 +32,10 @@ export function ConnexionOrganisation({ retour, organisation }: Proprietes) {
   };
   return (
     <section aria-labelledby="titre-organisation">
-      <h2 id="titre-organisation">{organisation === undefined ? t("connexion.organisation.titre") : organisation.nom}</h2>
-      <p>{t(organisation === undefined ? "connexion.organisation.explication" : "connexion.organisation.explicationFournisseur")}</p>
+      <h2 id="titre-organisation">{organisation === undefined ? t(`${textes}.titre`) : organisation.nom}</h2>
+      <p>{t(organisation === undefined ? `${textes}.explication` : "connexion.organisation.explicationFournisseur")}</p>
       {estEnEchec && <p role="alert">{t("connexion.organisation.indisponible")}</p>}
-      <button type="button" className="principal" disabled={estEnCours} onClick={ouvrir}>{t("connexion.organisation.bouton")}</button>
+      <button type="button" className="principal" disabled={estEnCours} onClick={ouvrir}>{t(`${textes}.bouton`)}</button>
     </section>
   );
 }

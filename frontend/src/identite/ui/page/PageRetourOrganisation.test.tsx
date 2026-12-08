@@ -39,6 +39,22 @@ describe("Connexion par le compte de l'organisation (ST-14)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("présente le fournisseur par défaut comme la console de l'éditeur quand il l'est, pour ne pas confondre ses comptes (ST-64)", async () => {
+    // Arrange
+    const identite = fournisseur();
+    identite.consoleParDefaut = true;
+
+    // Act
+    const { container } = rendreRoute("/connexion", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+      fournisseurIdentite: identite });
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Se connecter à la console de l'éditeur" }, ATTENTE)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Console de l'éditeur" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Se connecter avec le compte de l'organisation" })).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("ne propose rien si le fournisseur ne répond pas", async () => {
     // Act
     rendreRoute("/connexion", { session: sessionOnglet(""), connexion: new ConnexionMemoire(), fournisseurIdentite: fournisseur(false) });

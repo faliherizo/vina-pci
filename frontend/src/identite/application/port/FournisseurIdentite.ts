@@ -22,4 +22,9 @@ export interface FournisseurIdentite {
   oublier(): void;
   /** Organisation désignée par le sous-domaine où le client est servi (ST-64) ; `null` hors d'un sous-domaine d'organisation. */
   organisationDeLAdresse(): string | null;
+  /**
+   * Vrai si le fournisseur par défaut (sans organisation) est celui de la console de l'éditeur (royaume de la plateforme, ST-64) :
+   * ses comptes ne sont pas ceux d'une organisation, et la page de connexion doit le dire pour qu'on ne les confonde pas.
+   */
+  estConsoleParDefaut(): boolean;
 }

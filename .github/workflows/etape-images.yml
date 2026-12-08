@@ -64,6 +64,7 @@ jobs:
           # Connexion par défaut = console de l'éditeur (royaume pci-plateforme, ST-64) ; une organisation passe par son fournisseur.
           build-args: |
             VITE_OIDC_ROYAUME=pci-plateforme
+            VITE_CONNEXION_PAR_DEFAUT=console
           push: true
           tags: ${{ steps.registre.outputs.registre }}/pci-web:${{ inputs.version }}
           provenance: mode=max

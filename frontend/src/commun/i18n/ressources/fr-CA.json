@@ -2777,6 +2777,11 @@
       "indisponible": "Le fournisseur d'identité de votre organisation ne répond pas. Réessayez dans quelques minutes.",
       "introuvable": "Organisation introuvable : vérifiez le lien reçu de votre administrateur."
     },
+    "console": {
+      "titre": "Console de l'éditeur",
+      "explication": "Réservée à l'équipe de Vina IT Solution qui exploite la plateforme (gestion des tenants). Le personnel d'une organisation choisit plutôt son organisation ci-dessus.",
+      "bouton": "Se connecter à la console de l'éditeur"
+    },
     "compte": {
       "titre": "Aucun compte dans l'application",
       "explication": "Votre organisation vous a reconnu, mais aucun compte de l'application ne vous est rattaché : vous n'avez accès à rien. Saisissez le code d'invitation reçu de votre administrateur, ou communiquez avec lui.",

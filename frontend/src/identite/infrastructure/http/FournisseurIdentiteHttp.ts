@@ -63,8 +63,14 @@ export class FournisseurIdentiteHttp implements FournisseurIdentite {
       readonly stockage: StockageOidc; readonly crypto: CryptoOidc; readonly transport: TransportOidc;
       /** Domaine dont chaque sous-domaine désigne une organisation (ST-64) ; absent ou vide : aucun. */
       readonly domaineOrganisations?: string;
+      /** Le fournisseur par défaut est celui de la console de l'éditeur (ST-64) ; absent : celui de démonstration. */
+      readonly estConsoleParDefaut?: boolean;
     },
   ) {}
+
+  estConsoleParDefaut(): boolean {
+    return this.dependances.estConsoleParDefaut === true;
+  }
 
   organisationDeLAdresse(): string | null {
     return organisationDeLAdresse(new URL(this.origine).hostname, this.dependances.domaineOrganisations ?? "");

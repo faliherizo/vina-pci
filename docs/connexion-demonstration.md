@@ -88,13 +88,22 @@ Le palier dev de la [chaîne de livraison](exploitation/chaine-de-livraison.md) 
 il n'y a **pas** de bouton de profil : on se connecte par Keycloak, avec l'un des trois comptes ci-dessous. Toutes les données sont
 fictives (contexte Liquibase `demo`).
 
-| Adresse | Bouton | Royaume Keycloak | Compte | Ce qu'il peut faire |
-|---|---|---|---|---|
-| <https://pci.vinaitsolution.com> | « Se connecter avec le compte de l'organisation » | `pci-plateforme` | `operateur-plateforme` | Console de la plateforme : tenants, modules, offres, facturation, arrêts planifiés (toutes les permissions `plateforme.*`) |
-| <https://pci.vinaitsolution.com> | idem | `pci-plateforme` | `approbatrice-plateforme` | Console de la plateforme, `plateforme.locataires.*` : seconde validation d'une destruction (MT-09 b) |
-| <https://demo.pci.vinaitsolution.com> | « Se connecter avec le compte de l'organisation » (organisation « demo » proposée par le sous-domaine) | `pci-demo` | `administratrice-demo` | Tous les écrans de l'organisation de démonstration (rattachée à l'utilisateur fictif `developpeur-local`, rôle d'administration complet) |
+La page <https://pci.vinaitsolution.com/connexion> présente **deux chemins qui mènent à deux royaumes distincts** ; un compte
+n'existe que dans le sien. Saisir le compte d'un royaume sur la page de l'autre donne « Nom d'utilisateur ou mot de passe invalide ».
 
-Le lien <https://pci.vinaitsolution.com/connexion?organisation=demo> mène au même compte d'organisation que le sous-domaine.
+| Compte | Chemin à suivre | Royaume Keycloak | Ce qu'il peut faire |
+|---|---|---|---|
+| `operateur-plateforme` | <https://pci.vinaitsolution.com/connexion> → bloc du bas « Console de l'éditeur » → « Se connecter à la console de l'éditeur » | `pci-plateforme` | Console de la plateforme : tenants, modules, offres, facturation, arrêts planifiés (toutes les permissions `plateforme.*`) |
+| `approbatrice-plateforme` | idem | `pci-plateforme` | Console de la plateforme, `plateforme.locataires.*` : seconde validation d'une destruction (MT-09 b) |
+| `administratrice-demo` | <https://demo.pci.vinaitsolution.com> → « Se connecter avec le compte de l'organisation » ; ou <https://pci.vinaitsolution.com/connexion> → bloc « Votre organisation » → « Organisation de démonstration » → Continuer | `pci-demo` | Tous les écrans de l'organisation de démonstration (rattachée à l'utilisateur fictif `developpeur-local`, rôle d'administration complet) |
+
+Le lien <https://pci.vinaitsolution.com/connexion?organisation=demo> mène au même compte d'organisation que le sous-domaine. La page
+Keycloak indique son royaume dans l'adresse (`/oidc/realms/pci-plateforme/…` ou `/oidc/realms/pci-demo/…`) : c'est le moyen de
+vérifier qu'on est au bon endroit.
+
+Le bloc du bas s'intitule « Console de l'éditeur » parce que les images de la chaîne sont construites avec
+`VITE_CONNEXION_PAR_DEFAUT=console` (royaume par défaut `pci-plateforme`) ; ailleurs (pile locale), il reste « Compte de
+l'organisation » et mène au royaume `pci-demo`.
 
 **Mots de passe : jamais dans ce dépôt (public).** Ils sont tirés sur le serveur par `preparer-le-palier.sh` et fixés au premier
 démarrage de Keycloak. Pour les lire (accès SSH au serveur requis) :
