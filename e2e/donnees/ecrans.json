@@ -236,5 +236,12 @@
       "chemin": "/avis",
       "titre": "Avis"
     }
-  ]
+  ],
+  "tableauDebordant": {
+    "_description": "Sous 768 px, tableau plus large que l'écran : défile dans son cadre, focalisable et nommé par le titre de sa section (ST-57)",
+    "chemin": "/administration/integration",
+    "titre": "Intégration des systèmes sources",
+    "tableau": "Connecteurs",
+    "largeurMaximale": 767
+  }
 }

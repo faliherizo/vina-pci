@@ -15,4 +15,6 @@ export async function verifierConformite(page: Page): Promise<void> {
     .evaluateAll((elements, minimum) => elements.filter((element) => element.getBoundingClientRect().height < minimum)
       .map((element) => element.outerHTML.slice(0, 80)), CIBLE_MINIMALE);
   expect(petites).toEqual([]);
+  // Un tableau rendu focalisable parce qu'il défile (téléphone) doit porter un nom (4.1.2) : axe ne le vérifie pas.
+  for (const tableau of await page.locator("table[tabindex]").all()) await expect(tableau).toHaveAccessibleName(/\S/);
 }

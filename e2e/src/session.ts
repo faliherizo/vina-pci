@@ -6,7 +6,8 @@ export type { APIRequestContext, Browser, Locator, Page, TestInfo } from "@playw
 
 /** Tenant de démonstration local : sujet « developpeur-local », administrateur complet par ses rôles (identite/demo.sql). */
 const TENANT_DEMONSTRATION = "0f3c2b1a-0000-4000-8000-00000000d3a0";
-const CLE_JETON = "pci.jeton-developpement";
+/** Clé de la session dans l'onglet (AuthentificationNavigateur) ; une valeur vide marque une session fermée. */
+export const CLE_JETON = "pci.jeton-developpement";
 
 /**
  * Chaque onglet s'ouvre avec la session de l'administratrice de démonstration, comme après un passage par /connexion (MT-02 ter) :

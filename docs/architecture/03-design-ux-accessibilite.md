@@ -11,6 +11,8 @@
 | Éléments natifs (`button`, `table`, `dialog`, `label`) plutôt que des `div` interactives | ESLint `jsx-a11y` strict |
 | Ajout, modification, confirmation en modale native `<dialog>` + `showModal()` | Revue ; composant `ModaleDialogue` |
 | 4 largeurs (390, 768, 1280, 1680 px) sans défilement horizontal ni superposition ; aucun élément `position: fixed/sticky` recouvrant | E2E (projets Playwright par largeur) |
+| Web mobile : téléphones Android émulés (Galaxy S21 FE 6,4 po, 412 px CSS ; Galaxy S21 6,2 po, 360 px CSS ; écran tactile, fr-CA) | E2E (projets `mobile-s21-fe`, `mobile-s21` : `ecrans.spec.ts`, `mt02ter-connexion.spec.ts`) |
+| Sous 768 px : bandeau en une rangée de commandes, titre dessous ; un tableau plus large que l'écran défile dans son cadre (jamais la page), aucun mot coupé lettre à lettre, et devient focalisable s'il déborde (2.1.1) | E2E ci-dessus ; `useTableauxDefilables` |
 | Cibles interactives ≥ 44 px (population utilisatrice élargie, postes et tablettes) | E2E (`verifierConformite`) |
 | Contraste ≥ 4,5:1 (texte) et 3:1 (limites de composants), **calculé**, thèmes clair et sombre | Table des jetons ci-dessous, calculs consignés |
 | Aucun libellé en dur ; fr-CA et en-CA livrés ensemble | ESLint `i18next/no-literal-string`, parité des ressources |

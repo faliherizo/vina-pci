@@ -106,6 +106,12 @@ function valeursAuGabarit(gabarit: string): void {
   exiger(/#/.test(gabarit), `le gabarit « ${gabarit} » doit contenir des # (chiffres générés au tir)`);
 }
 
+/** ST-57 — tableau débordant d'un écran étroit : focalisable et nommé. */
+export const TABLEAU_DEBORDANT = { chemin: texte(ecrans.tableauDebordant.chemin, "tableauDebordant.chemin"),
+  titre: texte(ecrans.tableauDebordant.titre, "tableauDebordant.titre"), tableau: texte(ecrans.tableauDebordant.tableau, "tableauDebordant.tableau"),
+  largeurMaximale: ecrans.tableauDebordant.largeurMaximale };
+exiger(ecrans.ecrans.some((ecran) => ecran.chemin === ecrans.tableauDebordant.chemin), "tableauDebordant : écran inscrit");
+
 export const ECRANS: readonly Ecran[] = ecrans.ecrans.map((ecran) => ({
   nom: texte(ecran.nom, "ecrans[].nom"), chemin: texte(ecran.chemin, "ecrans[].chemin"), titre: texte(ecran.titre, "ecrans[].titre"),
   estAvecAide: ecran.aide !== false,

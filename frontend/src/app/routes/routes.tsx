@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { Link, Navigate, Outlet, useMatches, type RouteObject } from "react-router";
 import { useEstOperateurPlateforme } from "../../commun/ui/composant/useEstOperateurPlateforme";
+import { useTableauxDefilables } from "../../commun/ui/composant/useTableauxDefilables";
 import { BoutonDeconnexion } from "../../commun/ui/composant/BoutonDeconnexion";
 import { cleAide } from "../../configuration/domaine/regle/aide";
 import { BoutonAide } from "../../configuration/ui/composant/BoutonAide";
@@ -186,6 +188,8 @@ function Gabarit() {
   const menu = useMenuPrincipal();
   const permissions = usePermissions();
   const estPlateforme = useEstOperateurPlateforme();
+  const contenu = useRef<HTMLDivElement>(null);
+  useTableauxDefilables(contenu);
   return (
     <>
       <a className="lien-evitement" href="#contenu">{t("application.allerAuContenu")}</a>
@@ -204,7 +208,7 @@ function Gabarit() {
       <BandeauArret />
       <div className={menu.estOuvert ? "cadre" : "cadre cadre-replie"}>
         {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={groupesPermis(permissions, estPlateforme)} onNaviguer={menu.apresNavigation} />}
-        <div className="contenu" id="contenu" tabIndex={-1}>
+        <div className="contenu" id="contenu" tabIndex={-1} ref={contenu}>
           <FilAriane />
           <Outlet />
         </div>

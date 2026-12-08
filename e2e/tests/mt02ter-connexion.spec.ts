@@ -1,15 +1,19 @@
-import { expect, test, type Browser, type Page, type TestInfo } from "../src/session";
+import { CLE_JETON, expect, test, type Browser, type Page, type TestInfo } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { MT02TER } from "../src/donnees";
 
-/** Onglet d'un visiteur sans session (aucune connexion préalable), mêmes adresse et largeur que le projet en cours. */
+/** Onglet d'un visiteur sans session (aucune connexion préalable), même appareil que le projet en cours (adresse, écran, mobile). */
 async function visiteur(navigateur: Browser, info: TestInfo, jetonInitial?: string): Promise<Page> {
-  const { baseURL, viewport } = info.project.use;
-  const contexte = await navigateur.newContext({ ...(baseURL === undefined ? {} : { baseURL }), ...(viewport === undefined ? {} : { viewport }) });
+  const { baseURL, viewport, isMobile, hasTouch, deviceScaleFactor, userAgent, locale } = info.project.use;
+  const appareil = Object.fromEntries(Object.entries({ baseURL, viewport, isMobile, hasTouch, deviceScaleFactor, userAgent, locale })
+    .filter(([, valeur]) => valeur !== undefined));
+  const contexte = await navigateur.newContext(appareil);
   const page = await contexte.newPage();
-  if (jetonInitial !== undefined) {
-    await page.addInitScript((jeton) => { sessionStorage.setItem("pci.jeton-developpement", jeton); }, jetonInitial);
-  }
+  // Sans jeton fourni, la session de l'onglet est marquée fermée (valeur vide) : le jeton initial de développement du serveur Vite
+  // ne la rouvre pas, quelle que soit son ancienneté. Seulement au premier document, pour ne pas fermer la session ouverte ensuite.
+  await page.addInitScript(([cle, jeton]) => {
+    if (sessionStorage.getItem(cle) === null) sessionStorage.setItem(cle, jeton);
+  }, [CLE_JETON, jetonInitial ?? ""] as const);
   return page;
 }
 
