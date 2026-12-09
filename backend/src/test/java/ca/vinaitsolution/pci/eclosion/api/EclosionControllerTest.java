@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.eclosion.api;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ class EclosionControllerTest extends IntegrationPostgres {
 
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final String ECLOSIONS = "/api/v1/eclosions";
-    private static final LocalDate AUJOURDHUI = LocalDate.now();
+    private static final LocalDate AUJOURDHUI = JourPlateforme.aujourdhui();
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "integration.lire", "integration.administrer",
             "referentiel.lire", "referentiel.administrer", "organisation.lire", "organisation.administrer", "patient.lire",

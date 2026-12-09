@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.audit.api;
 
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -9,7 +10,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,7 +52,7 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[1].domaine").value("referentiel.catalogue.creer"))
                 .andExpect(jsonPath("$.elements[1].objet").value(catalogue)).andExpect(jsonPath("$.elements[1].version").value(1))
                 .andExpect(jsonPath("$.elements[1].acteur").value(sujet));
-        lire(administrateur, JOURNAL + "?famille=referentiel.catalogue&debut=" + LocalDate.now() + "&fin=" + LocalDate.now())
+        lire(administrateur, JOURNAL + "?famille=referentiel.catalogue&debut=" + JourPlateforme.aujourdhui() + "&fin=" + JourPlateforme.aujourdhui())
                 .andExpect(jsonPath("$.total").value(1));
     }
 
@@ -119,7 +119,7 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
     void doitExporterLaPreuveEtJournaliserLExport() throws Exception {
         // Arrange
         catalogue("programme");
-        String periode = "\"debut\": \"" + LocalDate.now().minusDays(1) + "\", \"fin\": \"" + LocalDate.now() + "\"";
+        String periode = "\"debut\": \"" + JourPlateforme.aujourdhui().minusDays(1) + "\", \"fin\": \"" + JourPlateforme.aujourdhui() + "\"";
 
         // Act
         ResultActions reponse = envoyer(administrateur, JOURNAL + "/exports", "{" + periode + ", \"format\": \"csv\"}");

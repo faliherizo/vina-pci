@@ -10,6 +10,7 @@ import ca.vinaitsolution.pci.precaution.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.precaution.doublure.PrecautionFabrique;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
@@ -42,7 +42,7 @@ class ReceptionRendezVousControllerTest extends IntegrationPostgres {
             "referentiel.lire", "referentiel.administrer", "organisation.lire", "organisation.administrer");
     private final String conseillere = Jetons.porteur(locataire, "parcours.lire");
     private final String moteur = Jetons.porteur(locataire, "integration.recevoir");
-    private final String debut = LocalDate.now().plusDays(10).format(HL7) + "0900";
+    private final String debut = JourPlateforme.aujourdhui().plusDays(10).format(HL7) + "0900";
     private String installation;
 
     @Autowired

@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.integration.api;
 
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,7 +43,7 @@ class RepriseCasControllerTest extends IntegrationPostgres {
     private static final String ENTETE = "identifiant,installation,programme,etat,debut\r\n";
     private static final String DOSSIER = "FICT85041299";
     /** Dates relatives au jour : la profondeur de deux ans est jugée sur l'horloge réelle de l'application (revue ST-49, M-1). */
-    private static final LocalDate DEBUT = LocalDate.now().minusMonths(3);
+    private static final LocalDate DEBUT = JourPlateforme.aujourdhui().minusMonths(3);
     private static final LocalDate AUTRE_DEBUT = DEBUT.minusMonths(2);
     private final UUID locataire = UUID.randomUUID();
     private final String pilote = Jetons.porteur(locataire, "integration.migrer", "referentiel.lire", "referentiel.administrer",

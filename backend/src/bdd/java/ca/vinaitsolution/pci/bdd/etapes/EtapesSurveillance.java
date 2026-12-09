@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.bdd.socle.Monde;
 import ca.vinaitsolution.pci.bdd.socle.Profils;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
 import ca.vinaitsolution.pci.integration.doublure.OruFabrique;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import com.jayway.jsonpath.JsonPath;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Et;
@@ -13,7 +14,6 @@ import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Étantdonné;
 import tools.jackson.databind.JsonNode;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -104,7 +104,7 @@ public class EtapesSurveillance {
 
     /** Première version en vigueur depuis 2020 ; une révision prend effet après elle, avant les prélèvements du scénario. */
     private void publier(String definition, String profil) {
-        String effetDu = dejaPubliee(definition) ? LocalDate.now().minusDays(10).toString() : "2020-01-01";
+        String effetDu = dejaPubliee(definition) ? JourPlateforme.aujourdhui().minusDays(10).toString() : "2020-01-01";
         api.envoyer(profils.jeton(profil), DEFINITIONS + "/" + monde.identifiant("définition " + definition) + "/publication",
                 "{\"effetDu\": \"" + effetDu + "\"}");
     }

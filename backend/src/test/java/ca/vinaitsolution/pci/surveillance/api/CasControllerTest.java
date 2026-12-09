@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.surveillance.api;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,7 +11,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -29,7 +29,7 @@ class CasControllerTest extends IntegrationPostgres {
     private static final String CAS = "/api/v1/surveillance/cas";
     private static final String WORKFLOW = "/api/v1/surveillance/parametres/workflow";
     private static final String ACQUISITION = "/api/v1/surveillance/parametres/acquisition";
-    private static final String HIER = LocalDate.now().minusDays(1).toString();
+    private static final String HIER = JourPlateforme.aujourdhui().minusDays(1).toString();
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "integration.lire", "integration.administrer",
             "referentiel.lire", "referentiel.administrer", "organisation.lire", "organisation.administrer", "patient.lire",

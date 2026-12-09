@@ -9,13 +9,13 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.Planification;
 import ca.vinaitsolution.pci.parcours.doublure.RendezVousFabrique;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.ResultActions;
 
-import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -82,10 +82,10 @@ class RendezVousAttendusControllerTest extends IntegrationPostgres {
     }
 
     private void signaler(UUID tenant, UUID installation, String clinique) {
-        Planification planification = new Planification(LocalDate.now().plusDays(10).atTime(9, 0), new InstallationRef(installation),
+        Planification planification = new Planification(JourPlateforme.aujourdhui().plusDays(10).atTime(9, 0), new InstallationRef(installation),
                 Optional.of(clinique));
         RendezVous signale = RendezVousFabrique.rendezVous(new LocataireId(tenant), new PatientRef(UUID.randomUUID()), planification);
-        signale.signaler(LocalDate.now());
+        signale.signaler(JourPlateforme.aujourdhui());
         rendezVous.ajouter(signale);
     }
 
