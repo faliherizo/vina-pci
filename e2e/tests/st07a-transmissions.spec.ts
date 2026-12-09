@@ -37,7 +37,7 @@ test.describe("ST-07 a — transmissions vers SI-SPIN", () => {
       // La file mêle décisions de cas et statuts de porteur (ST-28) préparés en parallèle : la plus récente décision de cas est la nôtre.
       const premiere = page.getByRole("table", { name: ST07A.attendus.tableau }).getByRole("row").filter({ hasText: ST07A.attendus.nature })
         .first();
-      await expect(premiere.getByRole("cell", { name: ST07A.attendus.statut })).toBeVisible();
+      await expect(premiere.getByRole("cell", { name: ST07A.attendus.statut, exact: true })).toBeVisible();
       await expect(premiere.getByRole("cell", { name: ST07A.attendus.destination })).toBeVisible();
       await expect(premiere.getByRole("cell", { name: ST07A.attendus.nature })).toBeVisible();
       await expect(page.getByRole("checkbox", { name: ST07A.attendus.caseAdmission })).toBeChecked();

@@ -23,7 +23,8 @@ export async function allerJusqua(zone: Locator, element: Locator): Promise<void
   await expect(zone.getByRole("status")).toHaveCount(0);
   const suivante = zone.getByRole("button", { name: "Page suivante" });
   const position = zone.getByText(/^Page \d+ sur \d+$/);
-  while (await element.count() === 0 && await suivante.isEnabled()) {
+  // Une liste d'une seule page n'a pas de pagination : rien à parcourir.
+  while (await element.count() === 0 && await suivante.count() > 0 && await suivante.isEnabled()) {
     const avant = await position.textContent();
     await suivante.click();
     await expect(position).not.toHaveText(avant ?? "");

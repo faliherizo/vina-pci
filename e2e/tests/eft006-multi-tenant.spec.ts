@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page, type TestInfo } from "../src/session";
+import { CLE_JETON, expect, test, type Browser, type Page, type TestInfo } from "../src/session";
 import { creerPatientAuNam, nomUnique, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { EFT006 } from "../src/donnees";
@@ -7,7 +7,13 @@ import { EFT006 } from "../src/donnees";
 async function visiteur(navigateur: Browser, info: TestInfo): Promise<Page> {
   const { baseURL, viewport } = info.project.use;
   const contexte = await navigateur.newContext({ ...(baseURL === undefined ? {} : { baseURL }), ...(viewport === undefined ? {} : { viewport }) });
-  return contexte.newPage();
+  const page = await contexte.newPage();
+  // Session de l'onglet marquée fermée au premier document : le jeton initial du serveur Vite ne la rouvre pas, quelle que soit son
+  // ancienneté ; la session ouverte ensuite par /connexion n'est pas effacée.
+  await page.addInitScript((cle) => {
+    if (sessionStorage.getItem(cle) === null) sessionStorage.setItem(cle, "");
+  }, CLE_JETON);
+  return page;
 }
 
 /** Connexion par un profil de démonstration, puis recherche du patient par son nom et sa date de naissance (écran Patients). */
