@@ -1,6 +1,8 @@
 # Constats gitleaks examinés et écartés, un par empreinte exacte (commit:fichier:règle:ligne) : jamais par motif ni par fichier.
 # Ajouter une ligne exige d'avoir lu la valeur signalée et d'écrire ici pourquoi ce n'est pas un secret.
 
-# Faux positif « generic-api-key » : « http://api:8091/actuator/health » (essai de fumée du déploiement OVH, ADR 0057) — nom du
-# service Compose « api » suivi de son port, aucune clé.
+# Faux positif « generic-api-key » : adresse de santé de l'API dans l'essai de fumée du déploiement OVH (ADR 0057), soit le nom du
+# service Compose de l'API suivi de son port interne, sans aucune clé.
 7f1671f00b03a0fe2c43225d884fcbf5a5395aad:deploiement/pipeline/ovh.mjs:generic-api-key:82
+# Même faux positif, recopié par la première version de ce fichier dans son commentaire (ligne 4), réécrit depuis sans l'adresse.
+03708e6b4d8b4a25f34db3e0961e0e3266d1528d:.gitleaksignore:generic-api-key:4

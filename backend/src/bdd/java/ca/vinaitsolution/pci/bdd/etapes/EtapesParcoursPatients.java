@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.bdd.socle.JeuDeDonnees;
 import ca.vinaitsolution.pci.bdd.socle.Monde;
 import ca.vinaitsolution.pci.bdd.socle.Profils;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import com.jayway.jsonpath.JsonPath;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Et;
@@ -128,8 +129,8 @@ public class EtapesParcoursPatients {
 
     @Et("le journal des consultations consigne le démasquage, son acteur et son motif")
     public void leJournalConsigneLeDemasquage() {
-        api.lire(profils.jeton("pilote"), "/api/v1/audit/consultations?debut=" + java.time.LocalDate.now().minusDays(1) + "&fin="
-                + java.time.LocalDate.now().plusDays(1));
+        api.lire(profils.jeton("pilote"), "/api/v1/audit/consultations?debut=" + JourPlateforme.aujourdhui().minusDays(1) + "&fin="
+                + JourPlateforme.aujourdhui().plusDays(1));
         assertThat(monde.derniere().statut()).as(monde.derniere().corps()).isEqualTo(200);
         String corps = monde.derniere().corps();
         assertThat(JsonPath.<List<String>>read(corps, "$.elements[*].motif")).contains(JEU.texte("/motifDemasquage"));

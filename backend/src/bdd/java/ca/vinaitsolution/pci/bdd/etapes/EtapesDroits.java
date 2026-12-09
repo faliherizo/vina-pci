@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.bdd.socle.Api;
 import ca.vinaitsolution.pci.bdd.socle.JeuDeDonnees;
 import ca.vinaitsolution.pci.bdd.socle.Monde;
 import ca.vinaitsolution.pci.bdd.socle.Profils;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import com.jayway.jsonpath.JsonPath;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Quand;
@@ -105,7 +106,7 @@ public class EtapesDroits {
     @Alors("le journal de configuration consigne la création, avec son acteur, et sa chaîne est intègre")
     public void leJournalConsigne() {
         api.lire(profils.jeton("pilote"), "/api/v1/audit/configuration?famille=referentiel.catalogue&debut="
-                + java.time.LocalDate.now().minusDays(1) + "&fin=" + java.time.LocalDate.now().plusDays(1));
+                + JourPlateforme.aujourdhui().minusDays(1) + "&fin=" + JourPlateforme.aujourdhui().plusDays(1));
         String corps = monde.derniere().corps();
         assertThat(monde.derniere().statut()).as(corps).isEqualTo(200);
         assertThat(JsonPath.<Integer>read(corps, "$.total")).isPositive();

@@ -6,13 +6,13 @@ import ca.vinaitsolution.pci.bdd.socle.JeuDeDonnees;
 import ca.vinaitsolution.pci.bdd.socle.Monde;
 import ca.vinaitsolution.pci.bdd.socle.Profils;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
+import ca.vinaitsolution.pci.support.JourPlateforme;
 import com.jayway.jsonpath.JsonPath;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Et;
 import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Étantdonné;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,7 +70,7 @@ public class EtapesEclosions {
         for (int rang = 0; rang < nombre; rang++) {
             monde.retenir("cas " + (++cas), communes.creer(profils.jeton("conseillère PCI"), "/api/v1/surveillance/cas", "{\"patientId\": "
                     + "\"${patient}\", \"programmeId\": \"" + monde.identifiant("programme " + JEU.texte("/programme")) + "\", \"installationId\": "
-                    + "\"${installation HULL}\", \"debut\": \"" + LocalDate.now().minusDays(rang % 2) + "\"}"));
+                    + "\"${installation HULL}\", \"debut\": \"" + JourPlateforme.aujourdhui().minusDays(rang % 2) + "\"}"));
         }
     }
 
@@ -97,7 +97,7 @@ public class EtapesEclosions {
     @Étantdonné("la conseillère ouvre l'éclosion du jeu, de catégorie {texte}, à Hull, avec la mesure {texte}")
     public void ouvrirLEclosion(String categorie, String mesure) {
         monde.retenir("éclosion", communes.creer(conseillere(), ECLOSIONS, "{\"numero\": \"" + JEU.texte("/eclosion/numero") + "\", \"categorieId\": \""
-                + monde.identifiant("catégorie " + categorie) + "\", \"debut\": \"" + LocalDate.now().minusDays(JEU.noeud("/eclosion/debutIlYA").asInt())
+                + monde.identifiant("catégorie " + categorie) + "\", \"debut\": \"" + JourPlateforme.aujourdhui().minusDays(JEU.noeud("/eclosion/debutIlYA").asInt())
                 + "\", \"lieux\": [\"${installation HULL}\"], \"mesures\": [\"" + monde.identifiant("mesure " + mesure) + "\"]}"));
     }
 
@@ -118,7 +118,7 @@ public class EtapesEclosions {
 
     @Quand("la conseillère clôt l'éclosion {int} jours avant aujourd'hui")
     public void cloreAvant(int jours) {
-        api.envoyer(conseillere(), ECLOSIONS + "/${éclosion}/cloture", "{\"fin\": \"" + LocalDate.now().minusDays(jours) + "\"}");
+        api.envoyer(conseillere(), ECLOSIONS + "/${éclosion}/cloture", "{\"fin\": \"" + JourPlateforme.aujourdhui().minusDays(jours) + "\"}");
     }
 
     @Quand("la conseillère clôt l'éclosion aujourd'hui")
