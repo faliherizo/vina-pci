@@ -27,6 +27,8 @@ Client (frontend/, Vitest)
   client:mutation    (lent)    Stryker
 Bout en bout (e2e/, Playwright ; démarre l'API 8092 et le client 5181 au besoin)
   e2e:cible <spec...> [-- largeurs]   spécifications choisies à 1280 px, ou aux largeurs données (ex. -- tout)
+  e2e:exigences [A.x.y…] [-- largeurs]  spécifications des exigences fonctionnelles (annexe 7.00, section A), toutes ou celles des
+                               critères donnés, et le contrôle de leur matrice (e2e/donnees/exigences-fonctionnelles.json)
   e2e:verifier                 ESLint et tsc du projet E2E
   e2e:complet        (lent)    toutes les spécifications, 4 largeurs
   e2e:conteneur      (lent)    toutes les spécifications contre la pile conteneurisée
@@ -74,6 +76,22 @@ e2e_cible() {
   ((${#specs[@]})) || { echo "spécification attendue (ex. tests/ef020-recherche.spec.ts)" >&2; exit 2; }
   local projets=(); for largeur in "${largeurs[@]}"; do projets+=("--project=$largeur"); done
   (cd "$E2E" && npx playwright test "${specs[@]}" "${projets[@]}")
+}
+
+# Spécifications de la matrice des exigences fonctionnelles, pour les critères donnés (aucun : tous), puis e2e_cible.
+e2e_exigences() {
+  local criteres=() reste=()
+  while (($#)); do [[ "$1" == "--" ]] && { reste=("$@"); break; }; criteres+=("$1"); shift; done
+  local specs
+  specs=$(cd "$E2E" && node -e '
+    const { exigences } = JSON.parse(require("fs").readFileSync("donnees/exigences-fonctionnelles.json", "utf8"));
+    const voulus = process.argv.slice(1);
+    const choisies = exigences.filter((e) => voulus.length === 0 || voulus.includes(e.id));
+    if (choisies.length === 0) { console.error("critère inconnu : " + voulus.join(" ")); process.exit(2); }
+    const noms = new Set(["a00-exigences-fonctionnelles", ...choisies.flatMap((e) => e.specifications)]);
+    console.log([...noms].map((nom) => "tests/" + nom + ".spec.ts").join("\n"));' ${criteres[@]+"${criteres[@]}"})
+  # shellcheck disable=SC2086 # une spécification par ligne, sans espace
+  e2e_cible $specs ${reste[@]+"${reste[@]}"}
 }
 
 perf_() {
@@ -128,6 +146,7 @@ case "$commande" in
   client:verifier)     etape "$commande" npm_ "$CLIENT" run verifier ;;
   client:mutation)     etape "$commande" npm_ "$CLIENT" run mutation ;;
   e2e:cible)           etape "$commande" e2e_cible "$@" ;;
+  e2e:exigences)       etape "$commande" e2e_exigences "$@" ;;
   e2e:verifier)        etape "$commande" npm_ "$E2E" run verifier ;;
   e2e:complet)         etape "$commande" npm_ "$E2E" test ;;
   e2e:conteneur)       etape "$commande" bash -c "cd '$RACINE' && docker compose --profile e2e run --rm e2e" ;;

@@ -1,0 +1,13 @@
+{
+  "_description": "A.5.2, A.3.4 — l'organisme adapte une règle de surveillance à ses normes : la version en vigueur (délai nosocomial de 48 h) est révisée à l'écran (96 h) par l'administratrice, puis approuvée et publiée à l'écran par une autre personne ; la nouvelle version remplace la précédente. Une définition fixe par projet Playwright (le moteur n'évalue que 200 définitions publiées, triées par code), sur un organisme dédié à ce jeu : aucune autre spécification n'en reçoit de cas. Chaque tir publie deux versions de plus, à des dates d'effet passées qui se suivent d'un jour (une date d'effet doit suivre la précédente) : le scénario se rejoue autant de fois qu'il le faut.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "programme": "sarm",
+  "organisme": { "code": "SARM-A52", "libelle": "SARM (E2E, règle adaptée)", "codeSource": "MRSA-A52" },
+  "valeurObservation": "MRSA-A52^Organisme^L",
+  "definition": { "prefixeCode": "e2e-revision-", "libelle": "SARM (E2E, règle adaptée à l'organisme)" },
+  "heures": { "enVigueur": 48, "adaptee": "96" },
+  "premierEffet": "2001-01-01",
+  "attendus": {
+    "publiee": "Version {numero} en vigueur depuis le {effet}"
+  }
+}

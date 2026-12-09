@@ -1,0 +1,570 @@
+{
+  "_description": "Matrice des exigences fonctionnelles de l'annexe 7.00 (section A, critères de conformité SQO-2627-034-L) : chaque critère, les spécifications Playwright qui le prouvent (e2e/tests/<nom>.spec.ts) et les fiches de scénarios (e2e/scenarios/). Contrôlée par a00-exigences-fonctionnelles.spec.ts : chaque critère de l'annexe y figure, avec au moins une spécification existante qui cite son identifiant. Exécution par critère : outils/tests.sh e2e:exigences [A.x.y].",
+  "source": "docs/SQO-2627-034-L_Dossier_Analyse/00_sources/07_criteres_de_conformite.md",
+  "exigences": [
+    {
+      "id": "A.1.1",
+      "exigence": "Surveillance en temps réel des BMR et autres pathogènes, alerte visuelle ; analyses rétrospectives et prospectives",
+      "obligatoire": true,
+      "specifications": [
+        "st03-surveillance"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.1.2",
+      "exigence": "Surveillance de l'intégralité des processus SI-SPIN",
+      "obligatoire": true,
+      "specifications": [
+        "a51-surveillance-programmes"
+      ],
+      "scenarios": [
+        "a51-surveillance-programmes.md",
+        "st23-alerte-complication.md"
+      ]
+    },
+    {
+      "id": "A.1.2.1",
+      "exigence": "Bactériémies nosocomiales pan-hospitalières, alerte visuelle",
+      "obligatoire": true,
+      "specifications": [
+        "ef002-programmes"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.1.2.2",
+      "exigence": "Bactériémies sur cathéter central aux soins intensifs",
+      "obligatoire": true,
+      "specifications": [
+        "st03bis-expositions"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.1.2.3",
+      "exigence": "Bactériémies sur accès veineux en hémodialyse",
+      "obligatoire": true,
+      "specifications": [
+        "ef003-procedures"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.1.2.4",
+      "exigence": "SARM (infection et colonisation)",
+      "obligatoire": true,
+      "specifications": [
+        "a51-surveillance-programmes"
+      ],
+      "scenarios": [
+        "a51-surveillance-programmes.md"
+      ]
+    },
+    {
+      "id": "A.1.2.5",
+      "exigence": "ERV (infection et colonisation)",
+      "obligatoire": true,
+      "specifications": [
+        "a51-surveillance-programmes"
+      ],
+      "scenarios": [
+        "a51-surveillance-programmes.md"
+      ]
+    },
+    {
+      "id": "A.1.2.6",
+      "exigence": "BGNPC (infection et colonisation)",
+      "obligatoire": true,
+      "specifications": [
+        "a51-surveillance-programmes"
+      ],
+      "scenarios": [
+        "a51-surveillance-programmes.md"
+      ]
+    },
+    {
+      "id": "A.1.2.7",
+      "exigence": "Complications DACD (décès, colectomies)",
+      "obligatoire": true,
+      "specifications": [
+        "mt06b-formulaires",
+        "st19-evenements"
+      ],
+      "scenarios": [
+        "st23-alerte-complication.md"
+      ]
+    },
+    {
+      "id": "A.1.2.8",
+      "exigence": "Résultats COVID-19 reçus en texte",
+      "obligatoire": true,
+      "specifications": [
+        "a51-surveillance-programmes"
+      ],
+      "scenarios": [
+        "a51-surveillance-programmes.md"
+      ]
+    },
+    {
+      "id": "A.1.2.9",
+      "exigence": "BGNMR (infection et colonisation)",
+      "obligatoire": true,
+      "specifications": [
+        "a51-surveillance-programmes"
+      ],
+      "scenarios": [
+        "a51-surveillance-programmes.md"
+      ]
+    },
+    {
+      "id": "A.1.3",
+      "exigence": "Infections de sites opératoires (souhaitable)",
+      "obligatoire": false,
+      "specifications": [
+        "st21-interventions"
+      ],
+      "scenarios": [
+        "st21-interventions.md"
+      ]
+    },
+    {
+      "id": "A.1.4",
+      "exigence": "Infections urinaires associées",
+      "obligatoire": true,
+      "specifications": [
+        "ef003-procedures"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.1.5",
+      "exigence": "Taux d'incidence en temps réel par unité, médecin, groupe de patients",
+      "obligatoire": true,
+      "specifications": [
+        "st16-taux-ventiles",
+        "a15-ventilation-specialite"
+      ],
+      "scenarios": [
+        "a15-ventilation-specialite.md"
+      ]
+    },
+    {
+      "id": "A.1.6",
+      "exigence": "Pathogènes émergents, BGN résistants, ESKAPE, influenza, gastro, COVID-19, complications",
+      "obligatoire": true,
+      "specifications": [
+        "a51-surveillance-programmes"
+      ],
+      "scenarios": [
+        "a51-surveillance-programmes.md"
+      ]
+    },
+    {
+      "id": "A.1.7",
+      "exigence": "Isolements en établissement en temps réel ; exemples de tableaux",
+      "obligatoire": true,
+      "specifications": [
+        "st04-parcours"
+      ],
+      "scenarios": [
+        "a74-comparaison-courbes.md",
+        "st21-interventions.md",
+        "st37-chirurgien.md"
+      ]
+    },
+    {
+      "id": "A.1.7.1",
+      "exigence": "Rapports exportables : nombres absolus et taux par unité, service, médecin, chirurgie, groupe",
+      "obligatoire": true,
+      "specifications": [
+        "ef009-formats"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.1.7.2",
+      "exigence": "Courbes épidémiologiques, graphiques et tableaux exportables (BMR, PAV, bactériémies)",
+      "obligatoire": true,
+      "specifications": [
+        "st08-indicateurs",
+        "a74-comparaison-courbes"
+      ],
+      "scenarios": [
+        "a74-comparaison-courbes.md"
+      ]
+    },
+    {
+      "id": "A.1.7.3",
+      "exigence": "Numérateurs et dénominateurs par service, unité, procédure, chirurgie, chirurgien",
+      "obligatoire": true,
+      "specifications": [
+        "st03bis-expositions",
+        "ef003-procedures",
+        "st21-interventions",
+        "st37-chirurgien"
+      ],
+      "scenarios": [
+        "st21-interventions.md",
+        "st37-chirurgien.md"
+      ]
+    },
+    {
+      "id": "A.1.8",
+      "exigence": "Taux par 1 000 / 10 000 jours-présence, par service, médecin, unité, établissement, période financière, année",
+      "obligatoire": true,
+      "specifications": [
+        "st16-taux-ventiles"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.2.1",
+      "exigence": "Facteurs de risque (contacts, temps d'exposition, croisement) ; alertes personnalisables au retour d'un cas contact",
+      "obligatoire": true,
+      "specifications": [
+        "st17-contacts"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.3.1",
+      "exigence": "Normes et nomenclature SPIN",
+      "obligatoire": true,
+      "specifications": [
+        "a31-nomenclature-spin"
+      ],
+      "scenarios": [
+        "exigences-a-completes.md"
+      ]
+    },
+    {
+      "id": "A.3.2",
+      "exigence": "Classifier selon SPIN et transmettre automatiquement",
+      "obligatoire": true,
+      "specifications": [
+        "st07a-transmissions",
+        "st44-simulateurs"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.3.3",
+      "exigence": "Interface fonctionnelle SPIN testée avec succès",
+      "obligatoire": true,
+      "specifications": [
+        "st44-simulateurs"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.3.4",
+      "exigence": "Cadre de référence des infections nosocomiales",
+      "obligatoire": true,
+      "specifications": [
+        "a52-revision-definition"
+      ],
+      "scenarios": [
+        "exigences-a-completes.md"
+      ]
+    },
+    {
+      "id": "A.3.5",
+      "exigence": "Intégrer les mises à jour INSPQ avant leur entrée en vigueur",
+      "obligatoire": true,
+      "specifications": [
+        "ef019-regles"
+      ],
+      "scenarios": [
+        "exigences-st62.md"
+      ]
+    },
+    {
+      "id": "A.4.1",
+      "exigence": "Comptabiliser les patients colonisés ou infectés par un organisme résistant",
+      "obligatoire": true,
+      "specifications": [
+        "a41-organismes-resistants"
+      ],
+      "scenarios": [
+        "exigences-a-completes.md"
+      ]
+    },
+    {
+      "id": "A.4.2",
+      "exigence": "Marquage « tag » manuel ou automatique des porteurs",
+      "obligatoire": true,
+      "specifications": [
+        "st05-portages",
+        "a77-nouvel-agent"
+      ],
+      "scenarios": [
+        "a77-nouvel-agent.md"
+      ]
+    },
+    {
+      "id": "A.4.3",
+      "exigence": "Synchronisation bidirectionnelle avec l'admission (souhaitable)",
+      "obligatoire": false,
+      "specifications": [
+        "st07a-transmissions",
+        "ef006-statut-porteur"
+      ],
+      "scenarios": [
+        "exigences-st62.md"
+      ]
+    },
+    {
+      "id": "A.4.4",
+      "exigence": "Nombre total et taux des organismes multirésistants",
+      "obligatoire": true,
+      "specifications": [
+        "a41-organismes-resistants"
+      ],
+      "scenarios": [
+        "exigences-a-completes.md"
+      ]
+    },
+    {
+      "id": "A.4.5",
+      "exigence": "Interroger toutes les installations, filtrer par infection, installation, unité, service, médecin",
+      "obligatoire": true,
+      "specifications": [
+        "a15-ventilation-specialite",
+        "ef017-portee-installation"
+      ],
+      "scenarios": [
+        "a15-ventilation-specialite.md",
+        "ef017-portee-installation.md"
+      ]
+    },
+    {
+      "id": "A.4.6",
+      "exigence": "Mortalité liée aux infections (souhaitable)",
+      "obligatoire": false,
+      "specifications": [
+        "st22-mortalite"
+      ],
+      "scenarios": [
+        "st22-mortalite.md"
+      ]
+    },
+    {
+      "id": "A.4.7",
+      "exigence": "Taux d'infections de sites chirurgicaux par site, par pathogène",
+      "obligatoire": true,
+      "specifications": [
+        "st21-interventions",
+        "st37-chirurgien",
+        "ef007-pathogene"
+      ],
+      "scenarios": [
+        "exigences-st62.md",
+        "st21-interventions.md",
+        "st37-chirurgien.md"
+      ]
+    },
+    {
+      "id": "A.4.8",
+      "exigence": "Rapport de mortalité (souhaitable)",
+      "obligatoire": false,
+      "specifications": [
+        "st22-mortalite"
+      ],
+      "scenarios": [
+        "st22-mortalite.md"
+      ]
+    },
+    {
+      "id": "A.4.9",
+      "exigence": "Taux d'infections dus aux organismes résistants et multirésistants",
+      "obligatoire": true,
+      "specifications": [
+        "a41-organismes-resistants"
+      ],
+      "scenarios": [
+        "exigences-a-completes.md"
+      ]
+    },
+    {
+      "id": "A.4.10",
+      "exigence": "Rapport de durée d'hospitalisation (souhaitable)",
+      "obligatoire": false,
+      "specifications": [
+        "a410-sejours-duree",
+        "st20-sejours-profil"
+      ],
+      "scenarios": [
+        "a410-sejours-duree.md"
+      ]
+    },
+    {
+      "id": "A.4.11",
+      "exigence": "Taux de réadmission < 30 jours (souhaitable)",
+      "obligatoire": false,
+      "specifications": [
+        "st18-readmissions"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.4.12",
+      "exigence": "Complications (colectomies, mortalité post-DACD) avec alertes (souhaitable)",
+      "obligatoire": false,
+      "specifications": [
+        "st19-evenements",
+        "st23-alerte-complication"
+      ],
+      "scenarios": [
+        "st23-alerte-complication.md"
+      ]
+    },
+    {
+      "id": "A.4.13",
+      "exigence": "Indicateurs personnalisables (conformité, incidence) (souhaitable)",
+      "obligatoire": false,
+      "specifications": [
+        "st08-indicateurs"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.5.1",
+      "exigence": "Surveillance automatisée selon algorithmes INSPQ",
+      "obligatoire": true,
+      "specifications": [
+        "a51-surveillance-programmes"
+      ],
+      "scenarios": [
+        "a51-surveillance-programmes.md",
+        "exigences-st62.md"
+      ]
+    },
+    {
+      "id": "A.5.2",
+      "exigence": "Adapter les règles aux normes de l'organisme",
+      "obligatoire": true,
+      "specifications": [
+        "a52-revision-definition"
+      ],
+      "scenarios": [
+        "exigences-a-completes.md"
+      ]
+    },
+    {
+      "id": "A.5.3",
+      "exigence": "Exemples concrets de règles",
+      "obligatoire": true,
+      "specifications": [
+        "a31-nomenclature-spin"
+      ],
+      "scenarios": [
+        "exigences-a-completes.md"
+      ]
+    },
+    {
+      "id": "A.6.1",
+      "exigence": "Compiler et intégrer diverses bases, surveillance quantitative et qualitative",
+      "obligatoire": true,
+      "specifications": [
+        "ef012-sources"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.6.2",
+      "exigence": "Ajouter de nouvelles règles à tout moment",
+      "obligatoire": true,
+      "specifications": [
+        "a51-surveillance-programmes"
+      ],
+      "scenarios": [
+        "a51-surveillance-programmes.md"
+      ]
+    },
+    {
+      "id": "A.7.1",
+      "exigence": "Localiser les patients opérés, suivre leur parcours (lieu, durée, service, médecin) avec alerte",
+      "obligatoire": true,
+      "specifications": [
+        "st04-parcours",
+        "st16-sejours",
+        "a410-sejours-duree"
+      ],
+      "scenarios": [
+        "a410-sejours-duree.md"
+      ]
+    },
+    {
+      "id": "A.7.2",
+      "exigence": "Trier selon sexe, âge, spécialité, raison d'admission, durée",
+      "obligatoire": true,
+      "specifications": [
+        "st16-sejours",
+        "a410-sejours-duree",
+        "st20-sejours-profil"
+      ],
+      "scenarios": [
+        "a410-sejours-duree.md",
+        "st20-sejours-profil.md"
+      ]
+    },
+    {
+      "id": "A.7.3",
+      "exigence": "Courbes de tendances, taux d'incidence/prévalence",
+      "obligatoire": true,
+      "specifications": [
+        "st08-indicateurs",
+        "a74-comparaison-courbes"
+      ],
+      "scenarios": [
+        "a74-comparaison-courbes.md"
+      ]
+    },
+    {
+      "id": "A.7.4",
+      "exigence": "Comparer des courbes de tendances",
+      "obligatoire": true,
+      "specifications": [
+        "a74-comparaison-courbes",
+        "st35-comparaison-courbes"
+      ],
+      "scenarios": [
+        "a74-comparaison-courbes.md"
+      ]
+    },
+    {
+      "id": "A.7.5",
+      "exigence": "Croiser les domaines pour détecter des corrélations (souhaitable)",
+      "obligatoire": false,
+      "specifications": [
+        "st27-ventilation-par-periode",
+        "a15-ventilation-specialite"
+      ],
+      "scenarios": [
+        "a15-ventilation-specialite.md",
+        "exigences-st62.md"
+      ]
+    },
+    {
+      "id": "A.7.6",
+      "exigence": "Historique des alertes consultable",
+      "obligatoire": true,
+      "specifications": [
+        "st05-portages"
+      ],
+      "scenarios": []
+    },
+    {
+      "id": "A.7.7",
+      "exigence": "Créer de nouvelles alertes selon les besoins",
+      "obligatoire": true,
+      "specifications": [
+        "a77-nouvel-agent"
+      ],
+      "scenarios": [
+        "a77-nouvel-agent.md"
+      ]
+    }
+  ]
+}

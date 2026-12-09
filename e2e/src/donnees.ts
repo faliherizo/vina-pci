@@ -81,6 +81,10 @@ import st48 from "../donnees/st48-reprise-precautions.json" with { type: "json" 
 import st49 from "../donnees/st49-reprise-cas.json" with { type: "json" };
 import st50 from "../donnees/st50-reprise-eclosions.json" with { type: "json" };
 import st51 from "../donnees/st51-rendez-vous-attendus.json" with { type: "json" };
+import a41 from "../donnees/a41-organismes-resistants.json" with { type: "json" };
+import a52 from "../donnees/a52-revision-definition.json" with { type: "json" };
+import a31 from "../donnees/a31-nomenclature-spin.json" with { type: "json" };
+import exigencesFonctionnelles from "../donnees/exigences-fonctionnelles.json" with { type: "json" };
 import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
@@ -1106,3 +1110,54 @@ exiger(ef006.attendus.statuts.length > 0, "EF-006 : au moins un statut admis");
 export const EF006 = { ...ef006, tenant: texte(ef006.tenant, "tenant"), attendus: { nature: texte(ef006.attendus.nature, "attendus.nature"),
   destination: texte(ef006.attendus.destination, "attendus.destination"),
   statut: new RegExp(`^(?:${ef006.attendus.statuts.map((statut) => texte(statut, "attendus.statuts[]")).join("|")})$`, "u") } };
+
+valeursAuGabarit(a41.indicateurs.porteurs.gabaritCode);
+valeursAuGabarit(a41.indicateurs.confirmes.gabaritCode);
+valeursAuGabarit(a41.patient.gabaritNam);
+exiger(a41.joursPeriode > a41.joursAvantAdmission && a41.joursAvantAdmission > a41.joursAvantCas && a41.joursAvantCas >= 0,
+  "A.4.1 : admission puis cas, tous deux dans la période");
+exiger(a41.patientsConfirmes >= 1 && a41.patientsConfirmes < a41.patientsDeclares, "A.4.9 : une partie seulement des cas est confirmée");
+
+/** A.4.1, A.4.4, A.4.9 — patients porteurs d'un organisme résistant au numérateur d'un indicateur, puis restreints aux cas confirmés. */
+export const A41 = { ...a41, tenant: texte(a41.tenant, "tenant"), programme: programmeA51(a41.programme, "A.4.1"),
+  attendus: { taux: new RegExp(a41.attendus.taux, "u") } };
+
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(a52.premierEffet) && a52.premierEffet < new Date().toISOString().slice(0, 10),
+  "A.5.2 : première date d'effet AAAA-MM-JJ passée");
+exiger(Number(a52.heures.adaptee) > a51.heuresAvantPrelevement && a52.heures.enVigueur < a51.heuresAvantPrelevement,
+  "A.5.2 : le prélèvement du jeu A.5.1 satisfait la version en vigueur, pas la version adaptée");
+exiger(a52.valeurObservation.startsWith(`${a52.organisme.codeSource}^`), "A.5.2 : l'observation porte l'organisme dédié");
+exiger(/^[a-z0-9-]+$/.test(a52.definition.prefixeCode), "A.5.2 : préfixe de code en minuscules, chiffres et -");
+
+/** A.5.2, A.3.4 — version en vigueur révisée à l'écran et publiée par une autre personne ; organisme dédié, comme EF-019. */
+const programmeA52: ProgrammeSpin = { ...programmeA51(a52.programme, "A.5.2"), organisme: a52.organisme,
+  observation: { ...programmeA51(a52.programme, "A.5.2").observation, valeur: a52.valeurObservation } };
+
+export const A52 = { ...a52, tenant: texte(a52.tenant, "tenant"), programme: programmeA52,
+  publiee: (numero: number, effet: string) => a52.attendus.publiee.replace("{numero}", String(numero)).replace("{effet}", effet) };
+
+valeursAuGabarit(a31.locataire.gabaritCode);
+valeursAuGabarit(a31.role.gabaritCode);
+exiger(a31.exemples.every((exemple) => a31.catalogues.programmes.valeurs.some((valeur) => valeur.code === exemple.programme)),
+  "A.3.1 : chaque exemple vise un programme du catalogue");
+exiger(a31.attendus.importer.includes(String(a31.exemples.length)), "A.5.3 : le bouton d'import annonce chaque exemple");
+
+/** A.3.1, A.5.3 — catalogues à la nomenclature des programmes, jeu de définitions de référence importé en brouillons. */
+export const A31 = { ...a31,
+  /** Ligne d'un exemple : son code puis le code de son programme dans la nomenclature de l'organisation (une alternative par exemple). */
+  ligneExemple: new RegExp(`^(?:${a31.exemples.map((exemple) => `${exemple.code} — .+${exemple.programme}`).join("|")})`, "su") };
+
+/** Critère de l'annexe 7.00 (section A) et ses preuves de bout en bout. */
+export interface ExigenceFonctionnelle {
+  readonly id: string; readonly exigence: string; readonly obligatoire: boolean;
+  readonly specifications: readonly string[]; readonly scenarios: readonly string[];
+}
+
+exiger(exigencesFonctionnelles.exigences.every((exigence) => /^A\.\d+\.\d+(\.\d+)?$/.test(exigence.id)), "matrice : identifiants A.x.y");
+exiger(new Set(exigencesFonctionnelles.exigences.map((exigence) => exigence.id)).size === exigencesFonctionnelles.exigences.length,
+  "matrice : identifiants distincts");
+exiger(exigencesFonctionnelles.exigences.every((exigence) => exigence.specifications.length > 0), "matrice : au moins une spécification");
+
+/** Matrice des exigences fonctionnelles (annexe 7.00, section A) → spécifications et fiches de scénarios. */
+export const EXIGENCES_FONCTIONNELLES = { source: texte(exigencesFonctionnelles.source, "source"),
+  exigences: exigencesFonctionnelles.exigences as readonly ExigenceFonctionnelle[] };

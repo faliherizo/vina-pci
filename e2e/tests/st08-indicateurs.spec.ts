@@ -1,3 +1,4 @@
+// Annexe 7.00, critères prouvés ici : A.1.7.2, A.4.13, A.7.3 (matrice e2e/donnees/exigences-fonctionnelles.json).
 import { readFile } from "node:fs/promises";
 import { expect, test, type APIRequestContext, type Page } from "../src/session";
 import {

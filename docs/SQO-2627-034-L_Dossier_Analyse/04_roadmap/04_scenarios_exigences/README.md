@@ -75,6 +75,11 @@ la cadence de nuit.
 | EF / EFT (35) | 31 | 4 | 0 | 0 |
 | ENF (31) | 19 | 3 | 0 | 9 |
 
+**Mise à jour du 8 décembre 2026, grille A.** Chacun des 49 critères de la section A de l'annexe est prouvé par au moins une
+spécification E2E qui le cite, ce que vérifie `a00-exigences-fonctionnelles.spec.ts` contre la matrice
+`e2e/donnees/exigences-fonctionnelles.json`. Les derniers ajouts couvrent A.3.1, A.3.4, A.4.1, A.4.4, A.4.9, A.5.2 et A.5.3
+([scénarios](../../../../e2e/scenarios/exigences-a-completes.md)).
+
 **Exécution.** BDD : 8 fonctionnalités, **105 scénarios et 521 étapes verts** dans `./mvnw verify` (avec 2 935 tests JUnit,
 couverture 99,93 % des lignes et 97,35 % des branches). E2E : spécifications existantes et nouvelle `eft006-multi-tenant`
 (8 sur 8 aux quatre largeurs) ; la suite E2E complète suit la cadence du dépôt.

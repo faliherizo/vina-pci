@@ -1,3 +1,4 @@
+// Annexe 7.00, critères prouvés ici : A.1.2.4, A.1.2.5, A.1.2.6, A.1.2.8, A.1.2.9 (matrice e2e/donnees/exigences-fonctionnelles.json).
 import { expect, test, type Page } from "../src/session";
 import { casDuPatient } from "../src/api";
 import { verifierConformite } from "../src/conformite";

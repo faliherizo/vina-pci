@@ -1,0 +1,18 @@
+{
+  "_description": "A.4.1, A.4.4, A.4.9 — patients colonisés ou infectés par un organisme résistant (SARM, programme du jeu A.5.1) comptés au numérateur d'un indicateur, avec le taux de la période ; restreint à l'état « Confirmé » du workflow de ST-02, l'indicateur ne compte que les cas confirmés. Une installation fixe par projet Playwright et par test (le numérateur compte tous les cas du programme dans l'installation) ; numérateur attendu = numérateur lu avant le tir + cas déclarés. Indicateurs et patients uniques par tir.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "programme": "sarm",
+  "installation": { "prefixeCode": "E2E-BMR-", "nom": "Hôpital E2E (organismes résistants)" },
+  "connecteur": { "prefixeCode": "E2E-ADT-BMR-" },
+  "patient": { "gabaritNam": "BMRE########", "nom": "Fictif", "prenom": "Marc", "dateNaissance": "1951-04-12" },
+  "joursAvantAdmission": 5,
+  "joursAvantCas": 2,
+  "joursPeriode": 30,
+  "patientsDeclares": 2,
+  "patientsConfirmes": 1,
+  "indicateurs": {
+    "porteurs": { "gabaritCode": "e2e-bmr-######", "libelle": "Patients porteurs de SARM (E2E)", "multiplicateur": 1000 },
+    "confirmes": { "gabaritCode": "e2e-bmr-inf-######", "libelle": "Infections confirmées à SARM (E2E)", "multiplicateur": 1000 }
+  },
+  "attendus": { "taux": "^\\d+([.,]\\d+)? pour 1000$" }
+}

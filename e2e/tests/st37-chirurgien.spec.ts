@@ -5,6 +5,7 @@ import {
 } from "../src/api";
 import { libelleValeur } from "../src/aides";
 import { verifierConformite } from "../src/conformite";
+import { allerJusqua } from "../src/listes";
 import { ST02, ST03, ST03BIS, ST37 } from "../src/donnees";
 
 interface Referentiel { readonly installation: string; readonly intervention: string; readonly programme: string; readonly chirurgiens: string }
@@ -119,9 +120,17 @@ test.describe("ST-37 — chirurgien désigné par le référentiel", () => {
     await formulaire.getByRole("button", { name: "Calculer" }).click();
 
     // Assert
-    const tableau = page.getByRole("table", { name: ST37.attendus.tableau });
-    await expect(tableau.getByRole("row", { name: new RegExp(`^${ST37.chirurgiens.frequent.nom} \\(${frequent.code}\\) 0 2 `) })).toBeVisible();
-    await expect(tableau.getByRole("row", { name: new RegExp(`^${ST37.chirurgiens.rare.nom} \\(${rare.code}\\) 1 1 `) })).toBeVisible();
+    // Tableau paginé par dix, trié par code : les chirurgiens des tirs précédents de l'installation fixe repoussent ceux du tir.
+    // Tableau et pagination suivent la région du résultat (sœurs, pas enfants) : seuls de l'écran.
+    const ecran = page.getByRole("main");
+    const tableau = ecran.getByRole("table", { name: ST37.attendus.tableau });
+    const ligneFrequent = tableau.getByRole("row", { name: new RegExp(`^${ST37.chirurgiens.frequent.nom} \\(${frequent.code}\\) 0 2 `) });
+    const ligneRare = tableau.getByRole("row", { name: new RegExp(`^${ST37.chirurgiens.rare.nom} \\(${rare.code}\\) 1 1 `) });
+    await expect(tableau).toBeVisible();
+    await allerJusqua(ecran, ligneFrequent);
+    await expect(ligneFrequent).toBeVisible();
+    await allerJusqua(ecran, ligneRare);
+    await expect(ligneRare).toBeVisible();
     await verifierConformite(page);
   });
 });

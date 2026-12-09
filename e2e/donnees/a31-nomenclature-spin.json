@@ -1,0 +1,45 @@
+{
+  "_description": "A.3.1, A.5.3 — nomenclature SPIN et exemples concrets de règles : dans une organisation neuve (le jeu de référence n'y a jamais été importé), les catalogues portent les codes de la nomenclature des programmes et des organismes ; le jeu de définitions de référence (ST-31) traduit ses codes dans ces catalogues et s'importe en brouillons, que l'écran présente avec leur programme. Jeu d'exemple : codes de travail en attendant la nomenclature SPIN officielle (Q-07). Une organisation neuve par tir, comme ST-31.",
+  "locataire": {
+    "gabaritCode": "e2e-spin-######",
+    "nom": "Organisation E2E (nomenclature SPIN)",
+    "languesActives": ["fr-CA"],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@spin-e2e"
+  },
+  "role": {
+    "gabaritCode": "e2e-spin-role-######",
+    "nom": "Surveillance (E2E, SPIN)",
+    "permissions": ["surveillance.lire", "surveillance.administrer", "referentiel.lire", "referentiel.administrer", "laboratoire.lire",
+      "laboratoire.administrer"]
+  },
+  "utilisateur": { "sujet": "developpeur-local", "nomAffiche": "Développeuse locale" },
+  "catalogues": {
+    "programmes": { "code": "programmes", "libelle": "Programmes SPIN",
+      "valeurs": [
+        { "code": "BACTERIEMIES", "libelle": "Bactériémies nosocomiales" },
+        { "code": "DACD", "libelle": "Diarrhées associées au C. difficile" },
+        { "code": "BMR", "libelle": "Bactéries multirésistantes" }
+      ] },
+    "organismes": { "code": "organismes", "libelle": "Micro-organismes",
+      "valeurs": [
+        { "code": "SARM", "libelle": "SARM" },
+        { "code": "CDIFF", "libelle": "Clostridioides difficile" },
+        { "code": "ERV", "libelle": "ERV" }
+      ] },
+    "specimens": { "code": "specimens", "libelle": "Spécimens",
+      "valeurs": [ { "code": "HEMOCULTURE", "libelle": "Hémoculture" } ] }
+  },
+  "exemples": [
+    { "code": "bacteriemie-sarm-nosocomiale", "programme": "BACTERIEMIES" },
+    { "code": "dacd-nosocomiale", "programme": "DACD" },
+    { "code": "colonisation-erv", "programme": "BMR" }
+  ],
+  "attendus": {
+    "importer": "Importer 3 définitions en brouillons",
+    "confirmer": "Confirmer l'import",
+    "modale": "Importer le jeu de référence",
+    "etat": "Aucune version publiée · brouillon 1",
+    "libelleExemple": "(exemple)"
+  }
+}
