@@ -18,9 +18,13 @@ export interface CryptoOidc {
 /** Requête HTTP vers le fournisseur (`fetch` du navigateur). */
 export type TransportOidc = (adresse: string, options?: RequestInit) => Promise<Response>;
 
+/** Navigation du navigateur par un formulaire POST : le jeton d'identité ne paraît ainsi dans aucune URL ni journal d'accès. */
+export type SoumissionOidc = (adresse: string, champs: Readonly<Record<string, string>>) => void;
+
 interface ConfigurationPublique {
   readonly authorization_endpoint: string;
   readonly token_endpoint: string;
+  readonly end_session_endpoint?: string;
 }
 
 interface ReponseJeton {
@@ -34,6 +38,7 @@ export const CLE_DEMANDE = "pci.oidc.demande";
 export const CLE_RENOUVELLEMENT = "pci.oidc.renouvellement";
 export const CLE_INACTIVITE = "pci.oidc.inactivite";
 export const CLE_CIBLE = "pci.oidc.cible";
+export const CLE_IDENTITE = "pci.oidc.identite";
 const INACTIVITE_DEFAUT = 30 * 60_000;
 
 /** Base64 URL sans remplissage (RFC 7636). */
@@ -60,7 +65,7 @@ export class FournisseurIdentiteHttp implements FournisseurIdentite {
     private readonly royaume: string,
     private readonly client: string,
     private readonly dependances: {
-      readonly stockage: StockageOidc; readonly crypto: CryptoOidc; readonly transport: TransportOidc;
+      readonly stockage: StockageOidc; readonly crypto: CryptoOidc; readonly transport: TransportOidc; readonly soumettre: SoumissionOidc;
       /** Domaine dont chaque sous-domaine désigne une organisation (ST-64) ; absent ou vide : aucun. */
       readonly domaineOrganisations?: string;
       /** Le fournisseur par défaut est celui de la console de l'éditeur (ST-64) ; absent : celui de démonstration. */
@@ -124,7 +129,19 @@ export class FournisseurIdentiteHttp implements FournisseurIdentite {
     return valeur > 0 ? valeur : null;
   }
 
-  oublier(): void {
+  async deconnecter(retour: string): Promise<void> {
+    const jetonIdentite = this.dependances.stockage.getItem(CLE_IDENTITE);
+    const cible = this.cibleMemorisee();
+    this.oublier();
+    if (jetonIdentite === null) return;
+    const fin = await this.configuration(cible).then((configuration) => configuration.end_session_endpoint, () => undefined);
+    if (fin === undefined) return;
+    this.dependances.soumettre(fin, { client_id: cible.client, id_token_hint: jetonIdentite,
+      post_logout_redirect_uri: `${this.origine}${retour}` });
+  }
+
+  private oublier(): void {
+    this.dependances.stockage.removeItem(CLE_IDENTITE);
     this.dependances.stockage.removeItem(CLE_RENOUVELLEMENT);
     this.dependances.stockage.removeItem(CLE_INACTIVITE);
     this.dependances.stockage.removeItem(CLE_CIBLE);
@@ -140,6 +157,7 @@ export class FournisseurIdentiteHttp implements FournisseurIdentite {
     const recu = nonceDuJeton(jetons.id_token);
     if (nonce !== undefined && recu !== undefined && recu !== nonce) throw new Error("Nonce de connexion invalide");
     if (jetons.refresh_token !== undefined) this.dependances.stockage.setItem(CLE_RENOUVELLEMENT, jetons.refresh_token);
+    if (jetons.id_token !== undefined) this.dependances.stockage.setItem(CLE_IDENTITE, jetons.id_token);
     this.dependances.stockage.setItem(CLE_INACTIVITE, String((jetons.refresh_expires_in ?? INACTIVITE_DEFAUT / 1000) * 1000));
     return jetons.access_token;
   }

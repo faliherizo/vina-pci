@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { base64Url, CLE_CIBLE, CLE_DEMANDE, nonceDuJeton, CLE_INACTIVITE, CLE_RENOUVELLEMENT, FournisseurIdentiteHttp } from "./FournisseurIdentiteHttp";
+import { base64Url, CLE_CIBLE, CLE_DEMANDE, CLE_IDENTITE, nonceDuJeton, CLE_INACTIVITE, CLE_RENOUVELLEMENT, FournisseurIdentiteHttp } from "./FournisseurIdentiteHttp";
 
 const ORIGINE = "http://localhost:5182";
 const ROYAUME = `${ORIGINE}/oidc/realms/pci-demo`;
 const CONFIGURATION = { authorization_endpoint: `${ROYAUME}/protocol/openid-connect/auth`,
-  token_endpoint: `${ROYAUME}/protocol/openid-connect/token` };
+  token_endpoint: `${ROYAUME}/protocol/openid-connect/token`, end_session_endpoint: `${ROYAUME}/protocol/openid-connect/logout` };
 
 const ENTRA = { emetteur: "https://login.exemple.test/a/v2.0/", client: "client-a", etendue: "api://a/acces_application" };
 
@@ -35,7 +35,10 @@ function fournisseur(reponseJeton: { readonly status: number; readonly corps: un
     return Promise.resolve(new Response(JSON.stringify(corps), { status }));
   };
   const crypto = { aleatoire: (octets: number) => new Uint8Array(octets).fill(7), sha256: () => Promise.resolve(new Uint8Array([1, 2, 3])) };
-  return { stockage, appels, oidc: new FournisseurIdentiteHttp(ORIGINE, "pci-demo", "pci-web", { stockage, crypto, transport }) };
+  const soumissions: { adresse: string; champs: Readonly<Record<string, string>> }[] = [];
+  const soumettre = (adresse: string, champs: Readonly<Record<string, string>>) => { soumissions.push({ adresse, champs }); };
+  return { stockage, appels, soumissions,
+    oidc: new FournisseurIdentiteHttp(ORIGINE, "pci-demo", "pci-web", { stockage, crypto, transport, soumettre }) };
 }
 
 describe("FournisseurIdentiteHttp", () => {
@@ -122,7 +125,8 @@ describe("FournisseurIdentiteHttp", () => {
     // Arrange
     const transport = () => Promise.resolve(new Response("", { status: 502 }));
     const oidc = new FournisseurIdentiteHttp(ORIGINE, "pci-demo", "pci-web", { stockage: new StockageMemoire(),
-      crypto: { aleatoire: (octets: number) => new Uint8Array(octets), sha256: () => Promise.resolve(new Uint8Array()) }, transport });
+      crypto: { aleatoire: (octets: number) => new Uint8Array(octets), sha256: () => Promise.resolve(new Uint8Array()) }, transport,
+      soumettre: () => undefined });
 
     // Act
     const disponible = await oidc.estDisponible();
@@ -139,7 +143,7 @@ describe("FournisseurIdentiteHttp", () => {
     // Arrange
     const oidc = new FournisseurIdentiteHttp(origine, "pci-plateforme", "pci-web", { stockage: new StockageMemoire(),
       crypto: { aleatoire: (octets: number) => new Uint8Array(octets), sha256: () => Promise.resolve(new Uint8Array()) },
-      transport: () => Promise.reject(new Error("aucun appel attendu")), domaineOrganisations });
+      soumettre: () => undefined, transport: () => Promise.reject(new Error("aucun appel attendu")), domaineOrganisations });
 
     // Act
     const organisation = oidc.organisationDeLAdresse();
@@ -155,7 +159,7 @@ describe("FournisseurIdentiteHttp", () => {
     // Arrange
     const oidc = new FournisseurIdentiteHttp("https://pci.exemple.ca", "pci-plateforme", "pci-web", { stockage: new StockageMemoire(),
       crypto: { aleatoire: (octets: number) => new Uint8Array(octets), sha256: () => Promise.resolve(new Uint8Array()) },
-      transport: () => Promise.reject(new Error("aucun appel attendu")), ...(estConsoleParDefaut === undefined ? {} : { estConsoleParDefaut }) });
+      soumettre: () => undefined, transport: () => Promise.reject(new Error("aucun appel attendu")), ...(estConsoleParDefaut === undefined ? {} : { estConsoleParDefaut }) });
 
     // Act
     const estConsole = oidc.estConsoleParDefaut();
@@ -258,6 +262,66 @@ describe("FournisseurIdentiteHttp", () => {
     // Assert
     expect(session.jeton).toBe("jeton");
     expect(stockage.getItem(CLE_DEMANDE)).toBeNull();
+  });
+
+  it("ferme la session du fournisseur par un POST portant l'id_token, puis revient à la page demandée", async () => {
+    // Arrange
+    const jetonIdentite = idToken(base64Url(new Uint8Array(24).fill(7)));
+    const { oidc, stockage, soumissions } = fournisseur({ status: 200, corps: { access_token: "jeton", id_token: jetonIdentite,
+      refresh_token: "r" } });
+    const etat = new URL(await oidc.adresseConnexion("/")).searchParams.get("state") ?? "";
+    await oidc.echanger("code-1", etat);
+
+    // Act
+    await oidc.deconnecter("/connexion?retour=%2F&motif=deconnexion");
+
+    // Assert
+    expect(soumissions).toEqual([{ adresse: `${ROYAUME}/protocol/openid-connect/logout`, champs: { client_id: "pci-web",
+      id_token_hint: jetonIdentite, post_logout_redirect_uri: `${ORIGINE}/connexion?retour=%2F&motif=deconnexion` } }]);
+    expect([CLE_IDENTITE, CLE_RENOUVELLEMENT, CLE_INACTIVITE, CLE_CIBLE].map((cle) => stockage.getItem(cle))).toEqual([null, null, null, null]);
+  });
+
+  it("n'envoie rien au fournisseur pour une session qu'il n'a pas ouverte", async () => {
+    // Arrange
+    const { oidc, soumissions, appels } = fournisseur();
+
+    // Act
+    await oidc.deconnecter("/connexion");
+
+    // Assert
+    expect(soumissions).toEqual([]);
+    expect(appels).toEqual([]);
+  });
+
+  it("se contente d'oublier la session si le fournisseur n'annonce pas de fin de session", async () => {
+    // Arrange
+    const { oidc, stockage, soumissions } = fournisseur();
+    stockage.setItem(CLE_CIBLE, JSON.stringify(ENTRA));
+    stockage.setItem(CLE_IDENTITE, "e.c.s");
+
+    // Act
+    await oidc.deconnecter("/connexion");
+
+    // Assert
+    expect(soumissions).toEqual([]);
+    expect(stockage.getItem(CLE_IDENTITE)).toBeNull();
+  });
+
+  it("se contente d'oublier la session si le fournisseur ne répond pas", async () => {
+    // Arrange
+    const stockage = new StockageMemoire();
+    stockage.setItem(CLE_IDENTITE, "e.c.s");
+    const soumissions: string[] = [];
+    const oidc = new FournisseurIdentiteHttp(ORIGINE, "pci-demo", "pci-web", { stockage,
+      crypto: { aleatoire: (octets: number) => new Uint8Array(octets), sha256: () => Promise.resolve(new Uint8Array()) },
+      transport: () => Promise.resolve(new Response("", { status: 502 })), soumettre: (adresse) => { soumissions.push(adresse); } });
+
+    // Act
+    await oidc.deconnecter("/connexion");
+
+    // Assert
+    expect(soumissions).toEqual([]);
+    expect(stockage.getItem(CLE_IDENTITE)).toBeNull();
   });
 
   it("ne lit aucun nonce sans id_token", () => {

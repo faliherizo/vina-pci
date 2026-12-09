@@ -11,7 +11,8 @@ export class FournisseurIdentiteMemoire implements FournisseurIdentite {
   delaiInactivite: number | null = null;
   readonly demandes: string[] = [];
   readonly cibles: (CibleConnexion | undefined)[] = [];
-  oublis = 0;
+  /** Chemins de retour demandés à chaque déconnexion. */
+  readonly deconnexions: string[] = [];
   /** Le fournisseur ne répond pas : sa configuration publique est illisible. */
   estAdresseRefusee = false;
   /** Organisation désignée par le sous-domaine (ST-64). */
@@ -51,8 +52,9 @@ export class FournisseurIdentiteMemoire implements FournisseurIdentite {
     return this.consoleParDefaut;
   }
 
-  oublier(): void {
-    this.oublis += 1;
+  deconnecter(retour: string): Promise<void> {
+    this.deconnexions.push(retour);
     this.delaiInactivite = null;
+    return Promise.resolve();
   }
 }

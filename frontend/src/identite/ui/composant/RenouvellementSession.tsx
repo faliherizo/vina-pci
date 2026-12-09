@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
+import { useLocation } from "react-router";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
+import { cheminConnexion } from "../../../commun/domaine/regle/cheminConnexion";
 import { useFournisseurIdentite } from "../../application/cas-utilisation/useFournisseurIdentite";
 import { useDelaiInactiviteTenant } from "../../application/cas-utilisation/useConnexion";
 import { decisionRenouvellement, delaiApplicable, expirationJeton } from "../../domaine/regle/renouvellement";
@@ -11,14 +13,18 @@ const ACTIVITES = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
 /**
  * Fin de session par inactivité (B.8.3, ADR 0026) pour une session ouverte par le fournisseur d'identité : toute activité est notée ;
  * à l'approche de l'échéance du jeton, il est renouvelé s'il y a eu activité dans le délai de l'organisme, sinon la session est
- * fermée (« expirée »). Quitter les pages de l'application sur une session fermée (déconnexion, expiration) fait oublier le jeton de
- * renouvellement. Le délai est le plus court de celui du fournisseur et de celui que le tenant a défini (ST-25), qui s'applique aussi
- * à une session de démonstration ou à un fournisseur qui n'en annonce pas. Sans rendu visible.
+ * fermée (« expirée »). Quitter les pages de l'application sur une session fermée (déconnexion, expiration) ferme aussi celle du
+ * fournisseur, qui ramène à la page de connexion avec le motif. Le délai est le plus court de celui du fournisseur et de celui que le
+ * tenant a défini (ST-25), qui s'applique aussi à une session de démonstration ou à un fournisseur qui n'en annonce pas. Sans rendu
+ * visible.
  */
 export function RenouvellementSession({ maintenant = Date.now }: { readonly maintenant?: () => number }) {
   const session = useSession();
   const fournisseur = useFournisseurIdentite();
   const derniereActivite = useRef(maintenant());
+  const position = useLocation();
+  const page = useRef("");
+  useEffect(() => { page.current = position.pathname + position.search; }, [position]);
   const delaiTenant = useDelaiInactiviteTenant();
   useEffect(() => {
     const noter = () => { derniereActivite.current = maintenant(); };
@@ -37,7 +43,7 @@ export function RenouvellementSession({ maintenant = Date.now }: { readonly main
     return () => {
       window.clearInterval(controle);
       ACTIVITES.forEach((activite) => { window.removeEventListener(activite, noter); });
-      if (!session.estOuverte()) fournisseur.oublier();
+      if (!session.estOuverte()) void fournisseur.deconnecter(cheminConnexion(page.current, session.motifFermeture()));
     };
   }, [session, fournisseur, maintenant, delaiTenant]);
   return null;
