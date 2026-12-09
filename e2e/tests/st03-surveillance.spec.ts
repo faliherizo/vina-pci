@@ -1,4 +1,5 @@
 // Annexe 7.00, critères prouvés ici : A.1.1 (matrice e2e/donnees/exigences-fonctionnelles.json).
+// Catalogue de travail, exigences prouvées ici : EF-001 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test, type APIRequestContext } from "../src/session";
 import {
   casDuPatient, catalogueFixe, creerConnecteur, creerInstallation, creerUnite, definitionDuCode, designerLaboratoire,

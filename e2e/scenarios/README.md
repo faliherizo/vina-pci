@@ -24,6 +24,7 @@ Chaque scénario s'exécute aux quatre largeurs (390, 768, 1280, 1680 px), avec 
 | [refus-par-exigence.md](refus-par-exigence.md) | refus et cas limites de EF-001 à EF-027 (26 novembre 2026) | `ef023-patient-refus`, `ef001-surveillance-refus`, `ef004-parcours-refus`, `ef008-rapports-refus`, `ef012-referentiels-refus` · JSON homonymes |
 | [exigences-st62.md](exigences-st62.md) | EF-003, EF-006, EF-007, EF-008, EF-012, EF-019, EF-027, EFT-004, A.3.5, A.4.3, A.4.7 (ST-62, 8 décembre 2026) | `ef003-actes`, `ef012-flux-consolide`, `ef027-activation`, `ef019-regles`, `ef007-pathogene`, `ef006-statut-porteur` · JSON homonymes |
 | [exigences-a-completes.md](exigences-a-completes.md) | A.3.1, A.3.4, A.4.1, A.4.4, A.4.9, A.5.2, A.5.3 ; matrice de toute la section A (8 décembre 2026) | `a41-organismes-resistants`, `a52-revision-definition`, `a31-nomenclature-spin`, `a00-exigences-fonctionnelles` · JSON homonymes et `exigences-fonctionnelles.json` |
+| [exigences-catalogue.md](exigences-catalogue.md) | EFT-007 ; matrice des 35 exigences du catalogue EF/EFT (9 décembre 2026) | `eft007-contexte-tenant`, `a00-exigences-fonctionnelles` · `eft007-contexte-tenant.json` et `exigences-catalogue.json` |
 
 ## Exécution
 
@@ -34,7 +35,8 @@ cd e2e && npx playwright test tests/ef025-recherche-identifiant.spec.ts tests/ef
   tests/a410-sejours-duree.spec.ts tests/a77-nouvel-agent.spec.ts                               # les nouvelles, 4 largeurs
 ```
 
-Par exigence de l'annexe 7.00 (section A) : `outils/tests.sh e2e:exigences` (toutes) ou `outils/tests.sh e2e:exigences A.4.1 A.5.2 -- tout`.
+Par exigence de l'annexe 7.00 (section A) ou du catalogue EF/EFT : `outils/tests.sh e2e:exigences` (toutes) ou
+`outils/tests.sh e2e:exigences A.4.1 EF-022 EFT-007 -- tout`.
 
 ## Restent hors E2E
 

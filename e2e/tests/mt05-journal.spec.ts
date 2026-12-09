@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EF-018 (matrice e2e/donnees/exigences-catalogue.json).
 import { readFile } from "node:fs/promises";
 import { expect, test, type APIRequestContext, type Page } from "../src/session";
 import { catalogueFixe, creerValeur, valeurUnique } from "../src/api";

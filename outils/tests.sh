@@ -27,8 +27,9 @@ Client (frontend/, Vitest)
   client:mutation    (lent)    Stryker
 Bout en bout (e2e/, Playwright ; démarre l'API 8092 et le client 5181 au besoin)
   e2e:cible <spec...> [-- largeurs]   spécifications choisies à 1280 px, ou aux largeurs données (ex. -- tout)
-  e2e:exigences [A.x.y…] [-- largeurs]  spécifications des exigences fonctionnelles (annexe 7.00, section A), toutes ou celles des
-                               critères donnés, et le contrôle de leur matrice (e2e/donnees/exigences-fonctionnelles.json)
+  e2e:exigences [A.x.y|EF-nnn…] [-- largeurs]  spécifications des exigences fonctionnelles (annexe 7.00, section A, et catalogue
+                               EF/EFT), toutes ou celles des identifiants donnés, et le contrôle de leurs matrices
+                               (e2e/donnees/exigences-fonctionnelles.json, e2e/donnees/exigences-catalogue.json)
   e2e:verifier                 ESLint et tsc du projet E2E
   e2e:complet        (lent)    toutes les spécifications, 4 largeurs
   e2e:conteneur      (lent)    toutes les spécifications contre la pile conteneurisée
@@ -78,13 +79,14 @@ e2e_cible() {
   (cd "$E2E" && npx playwright test "${specs[@]}" "${projets[@]}")
 }
 
-# Spécifications de la matrice des exigences fonctionnelles, pour les critères donnés (aucun : tous), puis e2e_cible.
+# Spécifications des matrices d'exigences (annexe A et catalogue EF/EFT), pour les identifiants donnés (aucun : tous), puis e2e_cible.
 e2e_exigences() {
   local criteres=() reste=()
   while (($#)); do [[ "$1" == "--" ]] && { reste=("$@"); break; }; criteres+=("$1"); shift; done
   local specs
   specs=$(cd "$E2E" && node -e '
-    const { exigences } = JSON.parse(require("fs").readFileSync("donnees/exigences-fonctionnelles.json", "utf8"));
+    const lire = (fichier) => JSON.parse(require("fs").readFileSync(fichier, "utf8")).exigences;
+    const exigences = [...lire("donnees/exigences-fonctionnelles.json"), ...lire("donnees/exigences-catalogue.json")];
     const voulus = process.argv.slice(1);
     const choisies = exigences.filter((e) => voulus.length === 0 || voulus.includes(e.id));
     if (choisies.length === 0) { console.error("critère inconnu : " + voulus.join(" ")); process.exit(2); }

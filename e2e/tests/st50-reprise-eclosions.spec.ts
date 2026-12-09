@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EF-013 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test, type APIRequestContext, type Locator, type Page } from "../src/session";
 import { ADRESSE_API, catalogueFixe, installationFixe, jeton, valeurFixe, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";

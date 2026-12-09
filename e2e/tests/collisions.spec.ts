@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EF-015 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test } from "../src/session";
 import { scriptCollisions } from "../src/collisions";
 import { MESURE_COLLISIONS } from "../src/donnees";

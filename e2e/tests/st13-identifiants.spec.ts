@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EF-024 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test } from "../src/session";
 import { configurerType, creerPatient, masque, normaliser } from "../src/api";
 import { filtrerListe } from "../src/listes";
