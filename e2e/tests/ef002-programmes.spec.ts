@@ -1,3 +1,4 @@
+// Annexe 7.00, critères prouvés ici : A.1.2.1 (matrice e2e/donnees/exigences-fonctionnelles.json).
 import { expect, test } from "../src/session";
 import { catalogueFixe, creerPatientAuNam, declarerCas, designerProgrammes, installationFixe, nomUnique, valeurDuCatalogue, valeurUnique } from "../src/api";
 import { joursAvant, libelleValeur } from "../src/aides";

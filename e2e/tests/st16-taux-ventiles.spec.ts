@@ -1,3 +1,4 @@
+// Annexe 7.00, critères prouvés ici : A.1.5, A.1.8 (matrice e2e/donnees/exigences-fonctionnelles.json).
 import { expect, test, type APIRequestContext, type Locator, type Page } from "../src/session";
 import { catalogueFixe, creerIndicateur, designerProgrammes, installationFixe, valeurDuCatalogue, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";

@@ -1,3 +1,4 @@
+// Annexe 7.00, critères prouvés ici : A.7.5 (matrice e2e/donnees/exigences-fonctionnelles.json).
 import { expect, test, type APIRequestContext } from "../src/session";
 import {
   catalogueFixe, creerIndicateur, declarerCas, designerProgrammes, envoyerHl7, installationFixe, nomUnique, patientDuDossier,
