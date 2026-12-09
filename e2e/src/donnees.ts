@@ -1130,9 +1130,10 @@ exiger(a52.valeurObservation.startsWith(`${a52.organisme.codeSource}^`), "A.5.2 
 exiger(/^[a-z0-9-]+$/.test(a52.definition.prefixeCode), "A.5.2 : préfixe de code en minuscules, chiffres et -");
 
 /** A.5.2, A.3.4 — version en vigueur révisée à l'écran et publiée par une autre personne ; organisme dédié, comme EF-019. */
-export const A52 = { ...a52, tenant: texte(a52.tenant, "tenant"),
-  programme: { ...programmeA51(a52.programme, "A.5.2"), organisme: a52.organisme,
-    observation: { ...programmeA51(a52.programme, "A.5.2").observation, valeur: a52.valeurObservation } } as ProgrammeSpin,
+const programmeA52: ProgrammeSpin = { ...programmeA51(a52.programme, "A.5.2"), organisme: a52.organisme,
+  observation: { ...programmeA51(a52.programme, "A.5.2").observation, valeur: a52.valeurObservation } };
+
+export const A52 = { ...a52, tenant: texte(a52.tenant, "tenant"), programme: programmeA52,
   publiee: (numero: number, effet: string) => a52.attendus.publiee.replace("{numero}", String(numero)).replace("{effet}", effet) };
 
 valeursAuGabarit(a31.locataire.gabaritCode);
@@ -1142,7 +1143,9 @@ exiger(a31.exemples.every((exemple) => a31.catalogues.programmes.valeurs.some((v
 exiger(a31.attendus.importer.includes(String(a31.exemples.length)), "A.5.3 : le bouton d'import annonce chaque exemple");
 
 /** A.3.1, A.5.3 — catalogues à la nomenclature des programmes, jeu de définitions de référence importé en brouillons. */
-export const A31 = a31;
+export const A31 = { ...a31,
+  /** Ligne d'un exemple : son code puis le code de son programme dans la nomenclature de l'organisation (une alternative par exemple). */
+  ligneExemple: new RegExp(`^(?:${a31.exemples.map((exemple) => `${exemple.code} — .+${exemple.programme}`).join("|")})`, "su") };
 
 /** Critère de l'annexe 7.00 (section A) et ses preuves de bout en bout. */
 export interface ExigenceFonctionnelle {
