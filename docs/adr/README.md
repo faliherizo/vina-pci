@@ -63,6 +63,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0056](0056-compression-des-seules-ressources-statiques.md) | Réseau étendu (B.11.1) : compression nginx des seules ressources statiques (pas de l'API ni du fournisseur d'identité, BREACH), budget d'écran mesuré sous lien simulé (150 ms, 10 Mb/s) | Accepté |
 | [0057](0057-chaine-de-livraison-par-paliers.md) | Chaîne de livraison : orchestrateur GitHub Actions, une étape par fichier, images par empreinte, dev sur OVH (retour arrière automatique), preprod et prod sur Azure (reportés) | Accepté |
 | [0058](0058-palier-de-demonstration-ovh.md) | Palier de démonstration OVH : royaumes Keycloak versionnés (console, organisation fictive) aux mots de passe tirés sur le serveur, amorçage idempotent, sous-domaine qui choisit le fournisseur | Accepté |
+| [0059](0059-deconnexion-du-fournisseur-identite.md) | Déconnexion du fournisseur d'identité (RP-Initiated Logout par POST) à toute fermeture de la session de l'application ; CSP `form-action` alignée sur `connect-src` | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

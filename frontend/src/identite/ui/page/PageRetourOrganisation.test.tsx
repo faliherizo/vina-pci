@@ -137,7 +137,7 @@ describe("Fin de session par inactivité (ST-14, B.8.3)", () => {
 
     // Assert
     expect(await screen.findByText("Votre session a expiré. Reconnectez-vous pour continuer.", undefined, ATTENTE)).toBeInTheDocument();
-    expect(identite.oublis).toBe(1);
+    expect(identite.deconnexions).toEqual(["/connexion?retour=%2Fpatients&motif=expiree"]);
   });
 
   it("ferme une session de démonstration au-delà du délai d'inactivité du tenant (ST-25)", async () => {
@@ -181,7 +181,7 @@ describe("Fin de session par inactivité (ST-14, B.8.3)", () => {
 
     // Assert
     expect(session.jeton()).toBe(jeton);
-    expect(identite.oublis).toBe(0);
+    expect(identite.deconnexions).toEqual([]);
   });
 
   it("garde le jeton quand le fournisseur refuse le renouvellement, malgré l'activité", async () => {
@@ -202,7 +202,7 @@ describe("Fin de session par inactivité (ST-14, B.8.3)", () => {
     expect(session.jeton()).toBe(jeton);
   });
 
-  it("oublie le renouvellement à la déconnexion", async () => {
+  it("ferme aussi la session du fournisseur à la déconnexion, pour revenir à la page de connexion", async () => {
     // Arrange
     const identite = fournisseur();
     identite.delaiInactivite = 30 * 60_000;
@@ -215,7 +215,7 @@ describe("Fin de session par inactivité (ST-14, B.8.3)", () => {
 
     // Assert
     expect(await screen.findByText("Vous êtes déconnecté.", undefined, ATTENTE)).toBeInTheDocument();
-    expect(identite.oublis).toBe(1);
+    expect(identite.deconnexions).toEqual(["/connexion?retour=%2Fpatients&motif=deconnexion"]);
   });
 
   it("attend tant que le jeton reste valide et que l'utilisatrice est active", async () => {

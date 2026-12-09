@@ -121,5 +121,6 @@ Les transmettre par le gestionnaire de secrets de l'équipe, jamais par courriel
 |---|---|
 | Changer un mot de passe | Console d'administration Keycloak (royaume concerné → Utilisateurs → Identifiants). Modifier le `.env` après coup n'a **aucun** effet : les royaumes ne sont importés qu'au premier démarrage. La console d'administration n'est pas relayée publiquement : tunnel SSH vers le conteneur `pci-dev-identite-oidc-1`. |
 | Ajouter un compte de démonstration | Dans le royaume concerné (console d'administration) ; pour un compte d'organisation, le rattacher ensuite à un utilisateur du tenant (*Accès et rôles › Identités*, par son `sub`) ou lui émettre une invitation. |
+| Se déconnecter | Ferme aussi la session Keycloak ([ADR 0059](adr/0059-deconnexion-du-fournisseur-identite.md)) : la connexion suivante redemande le mot de passe. Une expiration par inactivité fait de même. |
 | Compte bloqué après des essais | Protection contre la force brute du royaume (5 échecs → 15 min) : attendre, ou débloquer dans la console d'administration. |
 | Second facteur | Pas encore exigé sur ces comptes : à activer avant toute donnée réelle (limite de [ST-64](SQO-2627-034-L_Dossier_Analyse/05_stories/ST-64/01_story_et_analyse.md)). |

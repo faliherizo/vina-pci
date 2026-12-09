@@ -40,6 +40,7 @@ import type { ConnexionGateway } from "../../identite/application/port/Connexion
 import { ConnexionGatewayHttp } from "../../identite/infrastructure/http/ConnexionGatewayHttp";
 import type { FournisseurIdentite } from "../../identite/application/port/FournisseurIdentite";
 import { FournisseurIdentiteHttp } from "../../identite/infrastructure/http/FournisseurIdentiteHttp";
+import { soumissionFormulaire } from "../../identite/infrastructure/http/SoumissionFormulaireHttp";
 import { AccesGatewayHttp } from "../../identite/infrastructure/http/AccesGatewayHttp";
 import type { IntegrationGateway } from "../../integration/application/port/IntegrationGateway";
 import { IntegrationGatewayHttp } from "../../integration/infrastructure/http/IntegrationGatewayHttp";
@@ -144,6 +145,7 @@ function fournisseurIdentite(): FournisseurIdentite {
   const parDefaut: unknown = import.meta.env["VITE_CONNEXION_PAR_DEFAUT"];
   return new FournisseurIdentiteHttp(window.location.origin, typeof royaume === "string" ? royaume : "pci-demo",
     typeof client === "string" ? client : "pci-web", { stockage: sessionStorage, transport: (adresse, options) => fetch(adresse, options),
+      soumettre: soumissionFormulaire(document),
       crypto: { aleatoire: (octets) => crypto.getRandomValues(new Uint8Array(octets)),
         sha256: (texte) => Promise.resolve(sha256(texte)) },
       domaineOrganisations: document.querySelector('meta[name="pci-domaine-organisations"]')?.getAttribute("content") ?? "",
