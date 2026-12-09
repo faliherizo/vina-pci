@@ -14,7 +14,7 @@ interface Lieu { readonly id: string; readonly code: string; readonly connecteur
 
 /**
  * Installation fixe propre au projet et au test : le numérateur compte tous les cas du programme dans l'installation, et les tests
- * s'exécutent en parallèle.
+ * s'exécutent en parallèle. Étiquette de test courte : le code de connecteur est borné à 30 caractères.
  */
 async function lieu(request: APIRequestContext, projet: string, test: string): Promise<Lieu> {
   const suffixe = `${suffixeProjet(projet)}-${test}`;
@@ -131,7 +131,7 @@ test.describe("A.4.1 / A.4.4 / A.4.9 — organismes résistants comptés et rapp
     // Arrange
     const workflow = await preparerWorkflow(request, A41.tenant);
     const programme = await programmeResistant(request);
-    const ici = await lieu(request, infos.project.name, "CONFIRMES");
+    const ici = await lieu(request, infos.project.name, "CONF");
     const { code, id } = await indicateur(request, A41.indicateurs.confirmes, { programme, etats: [workflow.confirme] });
     const avant = await numerateur(request, id, ici.id);
     const declares = await patientsPorteurs(request, { lieu: ici, programme }, A41.patientsDeclares);
