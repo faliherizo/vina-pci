@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EFT-008 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test, type Browser, type Page, type TestInfo } from "../src/session";
 import { jetonOperateur, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";

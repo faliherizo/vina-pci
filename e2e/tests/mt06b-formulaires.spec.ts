@@ -1,4 +1,5 @@
 // Annexe 7.00, critères prouvés ici : A.1.2.7 (matrice e2e/donnees/exigences-fonctionnelles.json).
+// Catalogue de travail, exigences prouvées ici : EFT-003 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test, type APIRequestContext } from "../src/session";
 import {
   ADRESSE_API, catalogueFixe, creerPatientAuNam, installationFixe, jeton, jetonSujet, nomUnique, valeurDuCatalogue, valeurUnique,

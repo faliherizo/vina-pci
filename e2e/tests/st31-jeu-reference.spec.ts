@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EF-016 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test, type APIRequestContext } from "../src/session";
 import { ADRESSE_API, creerCatalogue, creerValeur, designerLaboratoire, designerProgrammes, jeton, jetonPlateforme, jetonSujet,
   valeurUnique } from "../src/api";

@@ -1,6 +1,10 @@
 # Exigences fonctionnelles — catalogue initial
 
 > Les exigences ci-dessous sont extraites ou dérivées du Devis. Les identifiants `EF-*` sont des identifiants de travail et ne remplacent pas les identifiants officiels de la grille de conformité A.*.
+>
+> **État au 9 décembre 2026.** Les 35 exigences sont livrées et prouvées par des spécifications E2E. Quatre restent sous réserve d'une
+> réponse du client : EF-010, EF-011, EF-012 et EF-013. Détail : [état de conformité](05_matrice_tracabilite.md). Matrice exécutable :
+> `e2e/donnees/exigences-catalogue.json`. Toute exigence ajoutée ici doit y entrer, sinon `a00-exigences-fonctionnelles.spec.ts` échoue.
 
 | ID | Exigence | Source/statut | Priorité proposée |
 |---|---|---|---|

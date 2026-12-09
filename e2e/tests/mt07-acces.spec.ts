@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EFT-003 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test } from "../src/session";
 import { ADRESSE_API, jetonSujet, valeurUnique } from "../src/api";
 import { allerJusqua } from "../src/listes";

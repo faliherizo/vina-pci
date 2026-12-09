@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EFT-004 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test, type APIRequestContext, type Page } from "../src/session";
 import {
   ADRESSE_API, casDuPatient, definitionDuCode, definitionRedigee, jeton, jetonSujet, publierDefinition, type DefinitionDemandee,

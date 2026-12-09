@@ -1,0 +1,281 @@
+{
+  "_description": "Matrice du catalogue de travail des exigences fonctionnelles (EF-*) et multi-tenant (EFT-*) : chaque identifiant, les spécifications Playwright qui le prouvent (e2e/tests/<nom>.spec.ts) et, s'il y a lieu, la réserve qui dépend d'une réponse du client. Contrôlée par a00-exigences-fonctionnelles.spec.ts : chaque identifiant du document y figure, avec au moins une spécification existante qui le cite. Exécution par exigence : outils/tests.sh e2e:exigences EF-0xx.",
+  "source": "docs/SQO-2627-034-L_Dossier_Analyse/02_exigences/01_exigences_fonctionnelles.md",
+  "exigences": [
+    {
+      "id": "EF-001",
+      "exigence": "La solution doit permettre la surveillance prospective et en temps réel des infections nosocomiales régionales.",
+      "specifications": [
+        "ef001-surveillance-refus",
+        "st03-surveillance"
+      ]
+    },
+    {
+      "id": "EF-002",
+      "exigence": "Couvrir au minimum DACD/C. diff., SARM, ERV, EPC, bactériémies, influenza, gastroentérite et surveillance syndromique.",
+      "specifications": [
+        "ef002-programmes"
+      ]
+    },
+    {
+      "id": "EF-003",
+      "exigence": "Permettre la surveillance des infections associées aux procédures de soins, dont pneumonies sous ventilateur, bactériémies sur cathéter d'hémodialyse, infections urinaires sur cathéter et infections de sites opératoires.",
+      "specifications": [
+        "ef003-procedures",
+        "ef003-actes"
+      ]
+    },
+    {
+      "id": "EF-004",
+      "exigence": "Suivre les isolements en centre hospitalier et les transferts en temps réel à l'échelle régionale.",
+      "specifications": [
+        "ef004-parcours-refus"
+      ]
+    },
+    {
+      "id": "EF-005",
+      "exigence": "Aider à la gestion des éclosions en soins de courte et longue durée.",
+      "specifications": [
+        "st06-eclosions"
+      ]
+    },
+    {
+      "id": "EF-006",
+      "exigence": "Suivre les patients porteurs de germes multirésistants pendant tout leur parcours dans Santé Québec Outaouais et déclencher une alerte porteur.",
+      "specifications": [
+        "ef006-statut-porteur"
+      ]
+    },
+    {
+      "id": "EF-007",
+      "exigence": "Répartir et consulter les infections par installation, secteur et unité de soins.",
+      "specifications": [
+        "ef007-pathogene"
+      ]
+    },
+    {
+      "id": "EF-008",
+      "exigence": "Produire des rapports à jour : courbes épidémiologiques, lignes du temps, taux d'infection par secteur et autres rapports.",
+      "specifications": [
+        "ef008-rapports-refus",
+        "ef007-pathogene"
+      ]
+    },
+    {
+      "id": "EF-009",
+      "exigence": "Permettre l'extraction vers Word, Excel, PowerPoint ou formats compatibles de la suite Microsoft.",
+      "specifications": [
+        "ef009-formats",
+        "st08-indicateurs"
+      ]
+    },
+    {
+      "id": "EF-010",
+      "exigence": "Réduire la double saisie par interopérabilité avec SI-SPIN/INSPQ.",
+      "specifications": [
+        "st07a-transmissions",
+        "st44-simulateurs"
+      ],
+      "reserve": "Format SI-SPIN provisoire (HL7 v2, ADR 0022) éprouvé sur le simulateur ST-44 ; format et accès réels à confirmer (Q-07)."
+    },
+    {
+      "id": "EF-011",
+      "exigence": "Interagir avec les applications de l'établissement via ESV2.",
+      "specifications": [
+        "st15-mllp",
+        "st01-adt"
+      ],
+      "reserve": "HL7 v2 par HTTP et MLLP prêts pour ESV2 ; raccordement à l'engin d'interface réel à la période de tests."
+    },
+    {
+      "id": "EF-012",
+      "exigence": "Recevoir/consommer les données pertinentes des systèmes eClinibase, ERDV, Clinibase CI, Clinibase MDAA, SICHELD, SIL-P et Radimage selon les flux convenus ; candidats à confirmer pour les dénominateurs : GIC (interventions, ISO), Renal insight (hémodialyse), Medurge (urgences).",
+      "specifications": [
+        "ef012-sources",
+        "ef012-flux-consolide",
+        "ef012-referentiels-refus"
+      ],
+      "reserve": "Connecteurs génériques ADT, ORU, actes et rendez-vous ; liste et format des flux réels à confirmer (Q-04), GIC (Q-60)."
+    },
+    {
+      "id": "EF-013",
+      "exigence": "Permettre le chargement initial des données de l'outil maison « Service de protection des infections », sous réserve de faisabilité.",
+      "specifications": [
+        "st47-reprise",
+        "st48-reprise-precautions",
+        "st49-reprise-cas",
+        "st50-reprise-eclosions"
+      ],
+      "reserve": "Reprise par gabarits CSV du système maison ; volumes et extractions à confirmer (Q-05)."
+    },
+    {
+      "id": "EF-014",
+      "exigence": "Permettre la création, modification et validation par les rôles PCI selon les droits accordés.",
+      "specifications": [
+        "ef014-droits"
+      ]
+    },
+    {
+      "id": "EF-015",
+      "exigence": "Fournir une interface conviviale, intuitive et ergonomique.",
+      "specifications": [
+        "ecrans",
+        "collisions"
+      ]
+    },
+    {
+      "id": "EF-016",
+      "exigence": "Supporter les pratiques uniformisées de surveillance PCI.",
+      "specifications": [
+        "ef012-referentiels-refus",
+        "st31-jeu-reference"
+      ]
+    },
+    {
+      "id": "EF-017",
+      "exigence": "Permettre la consultation régionale des données par les utilisateurs autorisés.",
+      "specifications": [
+        "ef017-portee-installation"
+      ]
+    },
+    {
+      "id": "EF-018",
+      "exigence": "Conserver l'historique des mouvements, cas, validations, alertes et actions pour assurer la traçabilité.",
+      "specifications": [
+        "ef008-rapports-refus",
+        "mt05-journal"
+      ]
+    },
+    {
+      "id": "EF-019",
+      "exigence": "Permettre la configuration et l'évolution des règles de surveillance.",
+      "specifications": [
+        "ef019-regles"
+      ]
+    },
+    {
+      "id": "EF-020",
+      "exigence": "Permettre la recherche d'un patient et l'accès à sa chronologie régionale selon les habilitations.",
+      "specifications": [
+        "ef020-recherche"
+      ]
+    },
+    {
+      "id": "EF-021",
+      "exigence": "Permettre l'analyse des cas potentiellement liés et la constitution d'une éclosion.",
+      "specifications": [
+        "ef001-surveillance-refus",
+        "st06-eclosions",
+        "st17-contacts"
+      ]
+    },
+    {
+      "id": "EF-022",
+      "exigence": "Fournir des vues adaptées aux conseillères, gestionnaires, pilotes et microbiologistes.",
+      "specifications": [
+        "ef014-droits",
+        "mt06-tableau-de-bord"
+      ]
+    },
+    {
+      "id": "EF-023",
+      "exigence": "Gérer une fiche patient régionale unique par tenant (nom, prénom, date de naissance, état d'identité) complétée par des champs configurables activables par le tenant (sexe, langue, date de décès…).",
+      "specifications": [
+        "ef023-patient-refus"
+      ]
+    },
+    {
+      "id": "EF-024",
+      "exigence": "Associer à un patient plusieurs identifiants typés ; les types d'identifiant (NAM, numéro de dossier par installation, NAS, identifiant source…) sont créés et paramétrés par l'administrateur du tenant : portée, validation, sensibilité, masquage, unicité, motif de démasquage, activation.",
+      "specifications": [
+        "st13-identifiants"
+      ]
+    },
+    {
+      "id": "EF-025",
+      "exigence": "Rechercher un patient par nom (préfixe), date de naissance ou valeur exacte d'un identifiant sans déchiffrer la base (empreinte).",
+      "specifications": [
+        "ef025-recherche-identifiant",
+        "ef020-recherche"
+      ]
+    },
+    {
+      "id": "EF-026",
+      "exigence": "Afficher les identifiants masqués par défaut ; le démasquage exige une permission distincte, un motif si le type l'impose, et produit une entrée au journal de consultation.",
+      "specifications": [
+        "ef023-patient-refus"
+      ]
+    },
+    {
+      "id": "EF-027",
+      "exigence": "Un type d'identifiant de sensibilité élevée (ex. NAS) est inactif par défaut et ne peut être activé qu'avec une justification enregistrée (finalité, approbateur).",
+      "specifications": [
+        "ef027-activation",
+        "ef027-sensibilite"
+      ]
+    },
+    {
+      "id": "EFT-001",
+      "exigence": "La solution doit isoler les données, configurations, utilisateurs, intégrations, rapports et journaux par tenant.",
+      "specifications": [
+        "eft006-multi-tenant",
+        "eft007-contexte-tenant"
+      ]
+    },
+    {
+      "id": "EFT-002",
+      "exigence": "La solution doit résoudre le tenant autorisé côté serveur à partir de l'identité et des affectations, sans faire confiance au tenant fourni par le client.",
+      "specifications": [
+        "mt01-locataires",
+        "eft006-multi-tenant"
+      ]
+    },
+    {
+      "id": "EFT-003",
+      "exigence": "Un administrateur tenant doit pouvoir gérer les référentiels, règles, seuils, périodes, formulaires, workflows, menus, tableaux de bord, rapports, rôles et paramètres d'intégration autorisés depuis sa console.",
+      "specifications": [
+        "mt04-catalogues",
+        "mt07-acces",
+        "mt06b-formulaires"
+      ]
+    },
+    {
+      "id": "EFT-004",
+      "exigence": "Toute configuration fonctionnelle doit être versionnée, datée, auditée, testable avant publication et soumise à approbation selon sa criticité.",
+      "specifications": [
+        "ef019-regles",
+        "a52-revision-definition"
+      ]
+    },
+    {
+      "id": "EFT-005",
+      "exigence": "Les paramètres publiés doivent être appliqués sans recompilation ni redéploiement, avec invalidation contrôlée des caches.",
+      "specifications": [
+        "a77-nouvel-agent",
+        "a51-surveillance-programmes"
+      ]
+    },
+    {
+      "id": "EFT-006",
+      "exigence": "La solution doit permettre l'affectation d'un utilisateur à un ou plusieurs tenants avec permissions et périmètres distincts.",
+      "specifications": [
+        "eft006-multi-tenant"
+      ]
+    },
+    {
+      "id": "EFT-007",
+      "exigence": "Les traitements asynchrones, connecteurs, fichiers, exports, recherches et notifications doivent préserver le contexte tenant.",
+      "specifications": [
+        "eft007-contexte-tenant"
+      ]
+    },
+    {
+      "id": "EFT-008",
+      "exigence": "La plateforme doit offrir une console opérateur séparée pour provisionner/suspendre les tenants sans accès clinique implicite.",
+      "specifications": [
+        "mt01-locataires",
+        "mt01bis-console"
+      ]
+    }
+  ]
+}

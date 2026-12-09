@@ -28,6 +28,7 @@ import mt08c from "../donnees/mt08c-archivage.json" with { type: "json" };
 import mt11 from "../donnees/mt11-aide.json" with { type: "json" };
 import st15 from "../donnees/st15-mllp.json" with { type: "json" };
 import eft006 from "../donnees/eft006-multi-tenant.json" with { type: "json" };
+import eft007 from "../donnees/eft007-contexte-tenant.json" with { type: "json" };
 import st18 from "../donnees/st18-readmissions.json" with { type: "json" };
 import st19 from "../donnees/st19-evenements.json" with { type: "json" };
 import mt09 from "../donnees/mt09-export.json" with { type: "json" };
@@ -85,6 +86,7 @@ import a41 from "../donnees/a41-organismes-resistants.json" with { type: "json" 
 import a52 from "../donnees/a52-revision-definition.json" with { type: "json" };
 import a31 from "../donnees/a31-nomenclature-spin.json" with { type: "json" };
 import exigencesFonctionnelles from "../donnees/exigences-fonctionnelles.json" with { type: "json" };
+import exigencesCatalogue from "../donnees/exigences-catalogue.json" with { type: "json" };
 import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
@@ -578,6 +580,9 @@ exiger(eft006.patient.gabaritNom.includes("Isolement") && /#/.test(eft006.patien
 
 /** EFT-006 — un même utilisateur affecté à deux tenants ne voit, dans chacun, que les données de ce tenant (profils MT-02 ter). */
 export const EFT006 = { ...eft006, tenant: texte(eft006.tenant, "tenant") };
+exiger(eft007.tenant !== eft007.voisin, "eft007 : deux tenants distincts");
+exiger(/#/.test(eft007.connecteur.gabaritCode) && eft007.connecteur.gabaritCode.length <= 30, "eft007 : code de connecteur unique, 30 caractères");
+export const EFT007 = { ...eft007, tenant: texte(eft007.tenant, "tenant"), voisin: texte(eft007.voisin, "voisin") };
 
 exiger(st18.joursAvantReadmission > 0 && st18.joursAvantReadmission < 30, "st18 : une réadmission dans les 30 jours");
 exiger(st18.admissionProgrammee.segments.some((segment) => segment.startsWith("PV1|1|I|URG^^^E2E|E|")), "st18 : PV1-4 programmé (ST-33)");
@@ -1161,3 +1166,17 @@ exiger(exigencesFonctionnelles.exigences.every((exigence) => exigence.specificat
 /** Matrice des exigences fonctionnelles (annexe 7.00, section A) → spécifications et fiches de scénarios. */
 export const EXIGENCES_FONCTIONNELLES = { source: texte(exigencesFonctionnelles.source, "source"),
   exigences: exigencesFonctionnelles.exigences as readonly ExigenceFonctionnelle[] };
+
+/** Exigence du catalogue de travail (EF-*, EFT-*) et ses preuves de bout en bout ; réserve s'il manque une réponse du client. */
+export interface ExigenceCatalogue {
+  readonly id: string; readonly exigence: string; readonly specifications: readonly string[]; readonly reserve?: string;
+}
+
+exiger(exigencesCatalogue.exigences.every((exigence) => /^EFT?-\d{3}$/.test(exigence.id)), "catalogue : identifiants EF-nnn ou EFT-nnn");
+exiger(new Set(exigencesCatalogue.exigences.map((exigence) => exigence.id)).size === exigencesCatalogue.exigences.length,
+  "catalogue : identifiants distincts");
+exiger(exigencesCatalogue.exigences.every((exigence) => exigence.specifications.length > 0), "catalogue : au moins une spécification");
+
+/** Matrice du catalogue de travail (02_exigences/01_exigences_fonctionnelles.md) → spécifications. */
+export const EXIGENCES_CATALOGUE = { source: texte(exigencesCatalogue.source, "source"),
+  exigences: exigencesCatalogue.exigences as readonly ExigenceCatalogue[] };

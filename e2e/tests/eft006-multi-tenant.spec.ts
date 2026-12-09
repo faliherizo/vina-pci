@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EFT-002 (matrice e2e/donnees/exigences-catalogue.json).
 import { CLE_JETON, expect, test, type Browser, type Page, type TestInfo } from "../src/session";
 import { creerPatientAuNam, nomUnique, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";

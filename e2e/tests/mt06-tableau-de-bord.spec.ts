@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EF-022 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { MT06 } from "../src/donnees";

@@ -1,0 +1,11 @@
+{
+  "_description": "EFT-007 : un connecteur du tenant de démonstration reste hors d'atteinte de l'organisation voisine (réception HL7 et écran Intégration). Données fictives.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "voisin": "0f3c2b1a-0000-4000-8000-00000000e2e9",
+  "installation": { "code": "E2E-EFT007", "nom": "Hôpital E2E (contexte tenant)" },
+  "connecteur": { "gabaritCode": "E2E-EFT7-######", "nom": "Admissions E2E (contexte tenant)", "systemeSource": "CLINIBASE",
+    "typeDossier": "DOSSIER" },
+  "patient": { "gabaritDossier": "E2E-T7-######", "nom": "Fictif", "prenom": "Tenant", "naissance": "19790214" },
+  "visite": { "gabaritNumero": "V7-######" },
+  "attendus": { "introuvable": "integration.connecteur.introuvable", "ecran": "Intégration" }
+}

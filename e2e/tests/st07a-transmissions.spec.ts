@@ -1,4 +1,5 @@
 // Annexe 7.00, critères prouvés ici : A.3.2, A.4.3 (matrice e2e/donnees/exigences-fonctionnelles.json).
+// Catalogue de travail, exigences prouvées ici : EF-010 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test } from "../src/session";
 import { casDeclaresDuPatient, creerPatientAuNam, deciderCas, declarerCas, installationFixe, nomUnique, valeurUnique } from "../src/api";
 import { libelleValeur } from "../src/aides";

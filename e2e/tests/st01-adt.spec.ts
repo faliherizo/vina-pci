@@ -1,3 +1,4 @@
+// Catalogue de travail, exigences prouvées ici : EF-011 (matrice e2e/donnees/exigences-catalogue.json).
 import { expect, test } from "../src/session";
 import { creerConnecteur, creerInstallation, creerUnite, envoyerHl7, nomUnique, sejoursDuDossier, valeurUnique } from "../src/api";
 import { filtrerListe } from "../src/listes";
