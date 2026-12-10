@@ -14,7 +14,7 @@ démonstration.
 - Demande du 9 décembre 2026 : « faire beau le design de la page de connexion ».
 - La page actuelle (MT-02 ter, MT-12 a/b, ST-64) est une simple colonne : bandeau, titre, choix de l'organisation, bouton du
   fournisseur, liste de boutons pleine largeur. Son comportement reste inchangé : seuls la mise en page, la hiérarchie visuelle et
-  quatre textes de présentation s'ajoutent.
+  dix textes de présentation par langue (`connexion.sousTitre`, `connexion.marque.*`) s'ajoutent.
 - Exigences permanentes (CLAUDE.md) : WCAG 2.2 AA et SGQRI 008 3.0 (axe-core à 0 dans chaque état), 390 / 768 / 1280 / 1680 px sans
   défilement horizontal ni superposition, cibles ≥ 44 px, aucun libellé en dur, parité fr-CA / en-CA.
 - Aucune nouvelle fonction : pas de sélecteur de langue (l'application n'en a pas), aucune dépendance ajoutée, aucune image
@@ -45,6 +45,11 @@ démonstration.
   `--fond`, `--page`, `--surface`, `--carte`, `--bordure`, `--secondaire`, `--titre`, `--texte`), donc thème sombre automatique.
 - **Maquette** : `07_maquettes_UI/svg/UI-53_connexion.svg` refaite (1440 px) ; ligne UI-53 du README des maquettes à jour.
 - **MCD, contrat d'API, serveur** : sans objet (aucune table, aucune route, aucun changement côté serveur).
+- **Motif de fermeture** : lu dans l'adresse (`?motif=`), il est cherché dans une `Map` fermée ; un motif forgé (`toString`,
+  `__proto__`…) n'atteint jamais une propriété héritée et n'affiche rien.
+
+## Séquence
+Sans objet : le parcours de connexion (MT-02 ter, MT-12 a/b, ST-64) est inchangé ; seule sa présentation change.
 
 ## Contrastes calculés (luminance relative WCAG 2.x)
 | Surface | Élément | Clair | Sombre |
@@ -55,13 +60,42 @@ démonstration.
 | Carte (`--fond`) | limite des cartes de profil `--bordure` | 4,31:1 | 5,32:1 |
 | Carte (`--fond`) | focus `--primaire` | 6,45:1 | 8,12:1 |
 | Carte (`--fond`) | texte secondaire `--secondaire` | 8,41:1 | 8,76:1 |
-| Avis (`--surface`) | titre / texte | 14,53:1 | 13,16:1 |
+| Avis (`--surface`) | texte `--texte` | 12,93:1 | 13,16:1 |
 | Page (`--page`, atouts sous 1024 px) | texte / secondaire / icônes `--primaire` | 12,93 / 7,77 / 5,96:1 | 15,13 / 10,08 / 9,34:1 |
 | Bouton principal | `--sur-primaire` sur `--primaire` | 6,45:1 | 9,34:1 |
 
-## Grille OWASP
+## Grille OWASP API Top 10 (2023)
+| Risque | Statut | Contrôle | Test |
+|---|---|---|---|
+| API1 à API10 | Non applicable | Aucune route, aucun appel ni aucune donnée nouvelle : la story ne touche que la présentation côté client | — |
+
+## Grille OWASP (application web)
 | Risque | Statut | Contrôle | Test |
 |---|---|---|---|
 | A03 Injection (XSS) | Applicable | Textes issus des ressources i18n et des libellés de profils rendus par React (échappés) ; aucun `dangerouslySetInnerHTML` | ESLint ; revue |
+| A04 Conception non sûre | Applicable | Motif de l'adresse validé contre une liste fermée (`Map`), jamais contre les propriétés d'un objet | `PageConnexion.test.tsx` (motifs `toString`, `__proto__`, `constructor`, `hasOwnProperty`) |
 | A05 Mauvaise configuration | Applicable | Aucune ressource externe (icônes en ligne) : la politique `connect-src`/`img-src` ne change pas | revue |
 | A07 Identification et authentification | Inchangé | Parcours de connexion identiques (fournisseur, profils de démonstration du seul profil local, ADR 0018) | tests existants |
+
+## Plan de tests
+| Niveau | Fichier | Couvre |
+|---|---|---|
+| Unitaire (Vitest, RTL, axe) | `PageConnexion.test.tsx` | CA-1 à CA-3, CA-6 : en-tête et pied, avis de fermeture et motifs inconnus ou forgés, grille des profils, ouverture de session, comportements MT-12 |
+| E2E | `mt02ter-connexion.spec.ts` | avis d'expiration et de déconnexion conformes aux 4 largeurs ; thème sombre (CA-5) |
+| E2E | `ecrans.spec.ts` (« Connexion »), `eft006-multi-tenant.spec.ts`, `mt12a-fournisseur-identite.spec.ts` | CA-4, CA-6 aux 4 largeurs |
+| Calcul | tableau des contrastes ci-dessus | CA-5 |
+
+## Limites
+- L'avis `role="status"` est présent dès le premier rendu : certains lecteurs d'écran ne l'annoncent pas (limite antérieure à ST-66).
+- Le nom affiché sur la page est « Plateforme PCI » ; le titre long de l'application (`application.titre`) reste celui des autres pages.
+- `mt12a-fournisseur-identite` exige le bac à sable Entra ID (`docker/entra-bac-a-sable`), absent du poste lors des essais.
+
+## Statut
+Livré le 2026-12-10, fusionné dans `develop`.
+
+- Client : 1 432 tests, couverture 99,96 % lignes, 98,77 % branches ; ESLint et tsc à 0.
+- E2E ciblés (`mt02ter-connexion` avec le thème sombre, `eft006-multi-tenant`, `ecrans` « Connexion ») : 28 tests réussis aux 4
+  largeurs. `mt12a-fournisseur-identite` : échec dû au bac à sable Entra ID non démarré (voir Limites).
+- Revue `gardien-architecture` : lien forgé `?motif=toString` qui faisait planter la page (corrigé, `Map`), fiche complétée,
+  test CA-3 scindé, thème sombre et avis de déconnexion contrôlés en E2E.
+- Non exécutés (cadence de nuit) : suite E2E complète, Stryker.

@@ -12,8 +12,9 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useOrganisationConnexion, useOuvrirSession, useProfilsConnexion } from "../../application/cas-utilisation/useConnexion";
 import { useCodeOrganisation } from "../../application/cas-utilisation/useCodeOrganisation";
 
-/** Motifs de la fermeture précédente (MT-02 ter) et la clé de leur avis. */
-const AVIS: Readonly<Record<string, string>> = { expiree: "connexion.expiree", deconnexion: "connexion.deconnectee" };
+/** Motifs de la fermeture précédente (MT-02 ter) et la clé de leur avis. Une Map : un motif forgé (« toString », « __proto__ »)
+ * ne doit jamais atteindre une propriété héritée. */
+const AVIS: ReadonlyMap<string, string> = new Map([["expiree", "connexion.expiree"], ["deconnexion", "connexion.deconnectee"]]);
 
 /** Fournisseur de l'organisation du lien direct (MT-12 a), sinon celui de démonstration. */
 function ConnexionParOrganisation({ code, retour }: { readonly code: string | null; readonly retour: string }) {
@@ -28,7 +29,7 @@ function ConnexionParOrganisation({ code, retour }: { readonly code: string | nu
 /** Avis de la fermeture précédente : le texte porte le motif, l'icône et le liseré ne font que le signaler (1.4.1). */
 function AvisFermeture({ motif }: { readonly motif: string | null }) {
   const { t } = useTranslation();
-  const cle = motif === null ? undefined : AVIS[motif];
+  const cle = motif === null ? undefined : AVIS.get(motif);
   if (cle === undefined) return null;
   return <p role="status" className="avis"><IconeConnexion forme="avis" /><span>{t(cle)}</span></p>;
 }

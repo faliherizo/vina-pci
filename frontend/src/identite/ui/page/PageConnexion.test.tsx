@@ -215,9 +215,10 @@ describe("Page de connexion soignée (ST-66)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("n'affiche aucun avis pour un motif inconnu (CA-2)", async () => {
+  it.each(["inconnu", "toString", "__proto__", "constructor", "hasOwnProperty"])(
+    "n'affiche aucun avis pour le motif inconnu « %s » (CA-2)", async (motif) => {
     // Act
-    rendreRoute("/connexion?motif=inconnu", { session: sessionOnglet(""), connexion: avecProfils(),
+    rendreRoute(`/connexion?motif=${motif}`, { session: sessionOnglet(""), connexion: avecProfils(),
       fournisseurIdentite: new FournisseurIdentiteMemoire() });
 
     // Assert
@@ -225,15 +226,24 @@ describe("Page de connexion soignée (ST-66)", () => {
     expect(document.querySelector(".avis")).toBeNull();
   });
 
-  it("présente les profils en grille de cartes nommées par leur libellé, puis ouvre la session du profil choisi (CA-3)", async () => {
-    // Arrange
-    const utilisateur = userEvent.setup();
-    const { container } = rendreRoute("/connexion?retour=%2Fpatients", { session: sessionOnglet(""), connexion: avecProfils(),
+  it("présente les profils en grille de cartes nommées par leur libellé (CA-3)", async () => {
+    // Act
+    const { container } = rendreRoute("/connexion", { session: sessionOnglet(""), connexion: avecProfils(),
       fournisseurIdentite: new FournisseurIdentiteMemoire() });
+
+    // Assert
     const grille = await screen.findByRole("region", { name: "Utilisateurs de démonstration" }, ATTENTE);
     expect(within(grille).getAllByRole("button").map((bouton) => bouton.textContent)).toEqual(["Administratrice de démonstration",
       "Approbatrice de démonstration"]);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("ouvre la session du profil choisi et ramène à la page demandée (CA-3)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/connexion?retour=%2Fpatients", { session: sessionOnglet(""), connexion: avecProfils(),
+      fournisseurIdentite: new FournisseurIdentiteMemoire() });
+    const grille = await screen.findByRole("region", { name: "Utilisateurs de démonstration" }, ATTENTE);
 
     // Act
     await utilisateur.click(within(grille).getByRole("button", { name: "Approbatrice de démonstration" }));
