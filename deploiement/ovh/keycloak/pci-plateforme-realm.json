@@ -120,6 +120,14 @@
       {
         "name": "plateforme.arrets.administrer",
         "description": "Permission de la console de l'éditeur (ADR 0011)"
+      },
+      {
+        "name": "plateforme.soutien.lire",
+        "description": "Permission de la console de l'éditeur : file des billets de soutien (ADR 0060)"
+      },
+      {
+        "name": "plateforme.soutien.traiter",
+        "description": "Permission de la console de l'éditeur : réponse et suivi des billets de soutien (ADR 0060)"
       }
     ]
   },
@@ -216,7 +224,9 @@
         "plateforme.facturation.lire",
         "plateforme.facturation.administrer",
         "plateforme.arrets.lire",
-        "plateforme.arrets.administrer"
+        "plateforme.arrets.administrer",
+        "plateforme.soutien.lire",
+        "plateforme.soutien.traiter"
       ],
       "requiredActions": []
     },

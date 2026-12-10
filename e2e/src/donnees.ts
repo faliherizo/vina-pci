@@ -82,6 +82,7 @@ import st48 from "../donnees/st48-reprise-precautions.json" with { type: "json" 
 import st49 from "../donnees/st49-reprise-cas.json" with { type: "json" };
 import st50 from "../donnees/st50-reprise-eclosions.json" with { type: "json" };
 import st51 from "../donnees/st51-rendez-vous-attendus.json" with { type: "json" };
+import st68 from "../donnees/st68-billetterie.json" with { type: "json" };
 import a41 from "../donnees/a41-organismes-resistants.json" with { type: "json" };
 import a52 from "../donnees/a52-revision-definition.json" with { type: "json" };
 import a31 from "../donnees/a31-nomenclature-spin.json" with { type: "json" };
@@ -1180,3 +1181,20 @@ exiger(exigencesCatalogue.exigences.every((exigence) => exigence.specifications.
 /** Matrice du catalogue de travail (02_exigences/01_exigences_fonctionnelles.md) → spécifications. */
 export const EXIGENCES_CATALOGUE = { source: texte(exigencesCatalogue.source, "source"),
   exigences: exigencesCatalogue.exigences as readonly ExigenceCatalogue[] };
+
+exiger(st68.ecranSignale.startsWith("/") && !st68.ecranSignale.includes("?"), "st68 : écran signalé = chemin interne, sans chaîne de requête");
+exiger(/#/.test(st68.billet.gabaritTitre) && st68.billet.gabaritTitre.length <= 120, "st68 : titre unique de 1 à 120 caractères");
+exiger(st68.billet.description.length >= 1 && st68.billet.description.length <= 4000, "st68 : description de 1 à 4 000 caractères");
+exiger(/#/.test(st68.reponse.gabaritTexte), "st68 : réponse unique au tir");
+exiger(/^P[1-4] — /.test(st68.billet.priorite), "st68 : libellé d'une priorité P1 à P4");
+exiger(/^P[1-4] — /.test(st68.reclassement.priorite) && st68.reclassement.priorite !== st68.billet.priorite,
+  "st68 : reclassement vers une autre priorité P1 à P4");
+exiger(Object.values(st68.libelles).every((libelle) => libelle.trim().length > 0), "st68 : libellés de l'interface renseignés");
+exiger(st68.operateur.permissions.includes("plateforme.soutien.lire") && st68.operateur.permissions.includes("plateforme.soutien.traiter"),
+  "st68 : l'opérateur lit et traite les billets");
+
+/**
+ * ST-68 — billetterie de soutien : signalement avec capture attestée, file et fiche de l'éditeur, réponse lue par le demandeur,
+ * reclassement et fermeture concurrente (409).
+ */
+export const ST68 = { ...st68, tenant: texte(st68.tenant, "tenant"), ecranSignale: texte(st68.ecranSignale, "ecranSignale") };

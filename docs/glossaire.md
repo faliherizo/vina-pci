@@ -51,6 +51,10 @@
 | Budget d'écran | Temps maximal entre la navigation vers un écran et son affichage prêt (titre visible, requêtes de l'API terminées) : 2 s (ENF-031) | `B111.budgets.ecranMs` (E2E) |
 | Tenant | Organisation cliente, frontière de sécurité et de configuration (ex. Santé Québec Outaouais) | `Locataire`, `LocataireId` |
 | Permission | Capacité élémentaire définie par le logiciel (`patient.lire`) | chaînes déclarées dans `ReglesAcces…` |
+| Billet de soutien | Problème signalé par une personne d'un tenant et envoyé, avec son consentement, au soutien de l'éditeur : titre, description, page, capture facultative, fil de messages (ST-68, ADR 0060) | `Billet`, `BilletId` |
+| Priorité de soutien | Niveau P1 (haute) à P4 (information) de l'annexe 5 du devis, qui fixe les délais de prise en charge et de résolution | `Priorite` |
+| Échéance courante | Échéance de l'étape où se trouve un billet : prise en charge tant qu'aucune réponse de l'éditeur, résolution ensuite ; dépassée, le billet est en retard | `PolitiqueRetardBillet` |
+| Consultation de capture | Lecture d'une capture par le soutien de l'éditeur, consignée (opérateur, heure) et montrée au demandeur | `ConsultationCaptureJpa`, `CapturesPlateforme` |
 | Rôle | Ensemble de permissions défini par le tenant | `ROLE` (MCD, MT-07) |
 | Catalogue | Liste de valeurs administrable et versionnée par tenant | `CATALOGUE`, `VALEUR_CATALOGUE` (MCD) |
 | Retrait (d'une valeur) | Fin définitive et datée de la période d'effet d'une valeur de catalogue ; la valeur reste dans l'historique | `ValeurCatalogue.retirer` |
