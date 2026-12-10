@@ -7,7 +7,9 @@ import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.Attribue
 import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.ChangerEtatUtilisateurGestionnaire;
 import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.CreerRoleGestionnaire;
 import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.InscrireUtilisateurGestionnaire;
+import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.ModifierRoleGestionnaire;
 import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.RetirerAttributionGestionnaire;
+import ca.vinaitsolution.pci.identite.application.commande.gestionnaire.RetirerRoleGestionnaire;
 import ca.vinaitsolution.pci.identite.application.port.AccesLecture;
 import ca.vinaitsolution.pci.identite.application.port.InstallationsDuTenant;
 import ca.vinaitsolution.pci.identite.application.port.PermissionsConnues;
@@ -18,6 +20,7 @@ import ca.vinaitsolution.pci.identite.application.requete.gestionnaire.ListerUti
 import ca.vinaitsolution.pci.identite.application.requete.gestionnaire.ResoudrePermissionsGestionnaire;
 import ca.vinaitsolution.pci.identite.application.validator.AttribuerRoleValidator;
 import ca.vinaitsolution.pci.identite.application.validator.CreerRoleValidator;
+import ca.vinaitsolution.pci.identite.application.validator.ModifierRoleValidator;
 import ca.vinaitsolution.pci.identite.domaine.port.AttributionRepository;
 import ca.vinaitsolution.pci.identite.domaine.port.RoleRepository;
 import ca.vinaitsolution.pci.identite.domaine.port.UtilisateurRepository;
@@ -56,6 +59,17 @@ public class ConfigurationIdentite {
                                                         AttributionRepository attributions,
                                                         GenerateurIdentifiant generateur) {
         return new AttribuerRoleGestionnaire(validator, attributions, generateur);
+    }
+
+    @Bean
+    ModifierRoleGestionnaire modifierRoleGestionnaire(PermissionsConnues permissions, RoleRepository roles,
+                                                      AttributionRepository attributions) {
+        return new ModifierRoleGestionnaire(new ModifierRoleValidator(permissions, roles, attributions), roles);
+    }
+
+    @Bean
+    RetirerRoleGestionnaire retirerRoleGestionnaire(RoleRepository roles, AttributionRepository attributions) {
+        return new RetirerRoleGestionnaire(roles, attributions);
     }
 
     @Bean

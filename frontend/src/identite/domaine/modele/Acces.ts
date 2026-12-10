@@ -6,6 +6,12 @@ export interface Role {
   readonly permissions: readonly string[];
 }
 
+/** Nouveau nom et nouvelles permissions d'un rôle ; son code ne change pas (ST-69). */
+export interface RoleRedefini {
+  readonly nom: string;
+  readonly permissions: readonly string[];
+}
+
 /** Utilisateur inscrit par le tenant, identifié par son sujet chez le fournisseur d'identité. */
 export interface Utilisateur {
   readonly id: string;

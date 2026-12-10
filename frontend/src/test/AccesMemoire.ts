@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { AccesGateway } from "../identite/application/port/AccesGateway";
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role, Utilisateur,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role, RoleRedefini, Utilisateur,
 } from "../identite/domaine/modele/Acces";
 
 const PERMISSIONS = ["organisation.lire", "patient.identifiant.demasquer", "patient.lire"];
@@ -43,6 +43,38 @@ export class AccesMemoire implements AccesGateway {
       this.roles.push({ id, code: nouveau.code, nom: nouveau.nom, permissions: [...nouveau.permissions].sort() });
       return id;
     });
+  }
+
+  /** Sujet de la personne connectée : elle ne modifie pas un rôle qu'elle détient (ADR 0062). */
+  sujetConnecte = "administratrice";
+
+  modifierRole(id: string, redefini: RoleRedefini): Promise<void> {
+    return this.executer(() => {
+      const rang = this.roles.findIndex((role) => role.id === id);
+      const trouve = this.roles[rang];
+      if (trouve === undefined) throw new ErreurApi(404, "identite.role.introuvable");
+      if (this.estDetenuPar(id, this.sujetConnecte)) throw new ErreurApi(422, "identite.role.detenu-par-le-demandeur");
+      if (redefini.permissions.length === 0) {
+        throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "permissions", code: "identite.role.permissions-invalides" }]);
+      }
+      this.roles[rang] = { ...trouve, nom: redefini.nom, permissions: [...redefini.permissions].sort() };
+    });
+  }
+
+  retirerRole(id: string): Promise<void> {
+    return this.executer(() => {
+      const rang = this.roles.findIndex((role) => role.id === id);
+      if (rang < 0) throw new ErreurApi(404, "identite.role.introuvable");
+      if ([...this.attributions.values()].flat().some((attribution) => attribution.roleId === id)) {
+        throw new ErreurApi(409, "identite.role.encore-attribue");
+      }
+      this.roles.splice(rang, 1);
+    });
+  }
+
+  private estDetenuPar(role: string, sujet: string): boolean {
+    const utilisateur = this.utilisateurs.find((candidat) => candidat.sujet === sujet);
+    return (this.attributions.get(utilisateur?.id ?? "") ?? []).some((attribution) => attribution.roleId === role);
   }
 
   listerUtilisateurs(page: number): Promise<PageUtilisateurs> {

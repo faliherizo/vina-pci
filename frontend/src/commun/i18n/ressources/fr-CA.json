@@ -80,7 +80,9 @@
     "arrets": "Arrêts planifiés",
     "avis": "Avis",
     "extraction": "Clés d'extraction (Excel, Power BI)",
-    "rendezVousAttendus": "Porteurs attendus en clinique"
+    "rendezVousAttendus": "Porteurs attendus en clinique",
+    "mesBillets": "Mes billets de soutien",
+    "billetsSoutien": "Billets de soutien"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -143,6 +145,9 @@
       "identite.role.permissions-invalides": "Cochez au moins une permission.",
       "identite.role.permission-inconnue": "Une permission choisie n'existe pas.",
       "identite.role.code-deja-utilise": "Ce code de rôle est déjà utilisé.",
+      "identite.role.introuvable": "Ce rôle n'existe pas dans votre organisation.",
+      "identite.role.encore-attribue": "Ce rôle est encore attribué : retirez d'abord ses attributions.",
+      "identite.role.detenu-par-le-demandeur": "Vous détenez ce rôle : une autre personne doit le modifier.",
       "identite.utilisateur.sujet-invalide": "Saisissez l'identifiant de connexion, sans espace.",
       "identite.utilisateur.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
       "identite.utilisateur.sujet-deja-inscrit": "Cet utilisateur est déjà inscrit.",
@@ -589,7 +594,26 @@
       "integration.patient-inconnu": "Aucun patient ne porte les identifiants transmis : le rendez-vous ne crée pas de dossier. Recevez d'abord l'admission du patient.",
       "parcours.rendez-vous.autre-patient": "Le rendez-vous transmis appartient à un autre patient : vérification manuelle requise.",
       "parcours.rendez-vous.reference-invalide": "Identifiant du rendez-vous absent ou trop long.",
-      "parcours.rendez-vous.clinique-invalide": "Code de clinique vide ou trop long."
+      "parcours.rendez-vous.clinique-invalide": "Code de clinique vide ou trop long.",
+      "soutien.titre-requis": "Donnez un titre au problème.",
+      "soutien.titre-trop-long": "Le titre compte au plus 120 caractères.",
+      "soutien.description-requise": "Décrivez ce qui s'est passé et ce que vous attendiez.",
+      "soutien.description-trop-longue": "La description compte au plus 4 000 caractères.",
+      "soutien.texte-requis": "Écrivez votre réponse avant de l'envoyer.",
+      "soutien.texte-trop-long": "Une réponse compte au plus 4 000 caractères.",
+      "soutien.priorite-invalide": "Choisissez une priorité de P1 à P4.",
+      "soutien.ecran-invalide": "La page d'origine du signalement est invalide : rechargez la page et recommencez.",
+      "soutien.capture-invalide": "La capture doit être une image PNG ou JPEG.",
+      "soutien.capture-illisible": "L'image de la capture est illisible. Réessayez plus tard.",
+      "soutien.capture-trop-grande": "La capture dépasse 3 Mio : retirez-la pour envoyer le billet.",
+      "soutien.consentement-requis": "Cochez la case pour accepter l'envoi du billet au soutien de l'éditeur.",
+      "soutien.attestation-capture-requise": "Attestez que la capture ne montre aucun renseignement de santé, ou retirez-la.",
+      "soutien.billet-ferme": "Ce billet est fermé : il ne reçoit plus de réponse. Signalez un nouveau problème au besoin.",
+      "soutien.transition-invalide": "Ce changement de statut n'est pas permis pour ce billet.",
+      "soutien.billet-introuvable": "Ce billet est introuvable.",
+      "soutien.capture-absente": "Ce billet n'a pas de capture.",
+      "soutien.statut-invalide": "Choisissez le statut « Résolu » ou « Fermé ».",
+      "soutien.fil-complet": "Ce billet compte déjà 200 messages : signalez un nouveau problème."
     },
     "liste": {
       "filtrer": "Filtrer la liste : {{liste}}",
@@ -898,9 +922,23 @@
       "creation": {
         "titre": "Nouveau rôle",
         "aideCode": "Minuscules, chiffres et trait d'union (ex. conseillere-pci).",
-        "permissions": "Permissions accordées",
         "enregistrer": "Enregistrer le rôle"
-      }
+      },
+      "modifier": "Modifier le rôle {{nom}}",
+      "retirer": "Retirer le rôle {{nom}}",
+      "etendue": "Droits accordés : {{droits}} — fonctionnalités couvertes : {{fonctionnalites}}",
+      "modification": {
+        "titre": "Modifier le rôle {{code}}",
+        "effet": "Les changements s'appliquent dès la requête suivante de chaque personne qui détient ce rôle. Vous ne pouvez pas modifier un rôle que vous détenez.",
+        "enregistrer": "Enregistrer les modifications"
+      },
+      "retrait": {
+        "titre": "Retirer le rôle {{code}}",
+        "explication": "Le rôle « {{nom}} » sera supprimé. Un rôle encore attribué ne peut pas être retiré : retirez d'abord ses attributions.",
+        "confirmer": "Retirer le rôle",
+        "annuler": "Annuler"
+      },
+      "permissions": "Permissions accordées"
     },
     "utilisateurs": {
       "titre": "Utilisateurs",
@@ -955,6 +993,94 @@
       "aide": "De 5 à 480 minutes ; 30 par défaut.",
       "enregistrer": "Enregistrer le délai",
       "enregistre": "Délai enregistré. Il s'applique aux sessions ouvertes."
+    },
+    "fonctionnalites": {
+      "alerte": "Alertes et portages",
+      "analytique": "Indicateurs et analyses",
+      "audit": "Journaux et preuves",
+      "configuration": "Formulaires et paramètres",
+      "eclosion": "Éclosions",
+      "evenement": "Événements indésirables",
+      "exposition": "Expositions",
+      "extraction": "Extraction de données",
+      "identite": "Accès et rôles",
+      "incident": "Incidents",
+      "integration": "Intégration des systèmes sources",
+      "laboratoire": "Laboratoire",
+      "locataire": "Organisation",
+      "mortalite": "Décès",
+      "notification": "Avis et notifications",
+      "organisation": "Installations et unités",
+      "parcours": "Parcours de soins",
+      "patient": "Patients",
+      "portabilite": "Portabilité des données",
+      "precaution": "Précautions additionnelles",
+      "referentiel": "Catalogues et correspondances",
+      "retention": "Conservation et archives",
+      "securite": "Événements de sécurité",
+      "soutien": "Soutien",
+      "surveillance": "Surveillance des infections",
+      "transmission": "Transmissions externes"
+    },
+    "permissions": {
+      "alerte.accuser": "Accuser réception des alertes",
+      "alerte.administrer": "Paramétrer les règles d'alerte",
+      "alerte.gerer": "Gérer les alertes et les portages",
+      "alerte.lire": "Consulter les alertes",
+      "analytique.administrer": "Paramétrer les indicateurs",
+      "analytique.exporter-nominatif": "Exporter des données nominatives",
+      "analytique.lire": "Consulter les indicateurs",
+      "analytique.ventiler-medecin": "Ventiler les indicateurs par médecin",
+      "audit.configuration.exporter": "Exporter le journal de configuration",
+      "audit.configuration.lire": "Consulter le journal de configuration",
+      "audit.consultations.lire": "Consulter le journal des consultations",
+      "audit.preuves.exporter": "Exporter les preuves d'audit",
+      "configuration.administrer": "Paramétrer les formulaires et l'application",
+      "configuration.formulaire.publier": "Publier les formulaires",
+      "eclosion.administrer": "Paramétrer les éclosions",
+      "eclosion.gerer": "Gérer les éclosions",
+      "eclosion.lire": "Consulter les éclosions",
+      "evenement.administrer": "Paramétrer les événements",
+      "evenement.lire": "Consulter les événements",
+      "evenement.saisir": "Déclarer des événements",
+      "exposition.administrer": "Paramétrer les expositions",
+      "exposition.gerer": "Gérer les expositions",
+      "exposition.lire": "Consulter les expositions",
+      "extraction.utiliser": "Extraire des données",
+      "identite.administrer": "Gérer les rôles, les utilisateurs et leurs accès",
+      "identite.lire": "Consulter les rôles et les utilisateurs",
+      "integration.administrer": "Paramétrer les interfaces des systèmes sources",
+      "integration.lire": "Consulter les interfaces et les messages reçus",
+      "integration.migrer": "Migrer des données historiques",
+      "integration.recevoir": "Recevoir des messages (compte système)",
+      "laboratoire.administrer": "Paramétrer le laboratoire",
+      "laboratoire.lire": "Consulter les résultats de laboratoire",
+      "mortalite.declarer": "Déclarer des décès",
+      "mortalite.lire": "Consulter les décès",
+      "notification.administrer": "Paramétrer les avis et leurs destinataires",
+      "organisation.administrer": "Gérer les installations et les unités",
+      "organisation.lire": "Consulter les installations et les unités",
+      "parcours.lire": "Consulter les parcours de soins",
+      "patient.administrer": "Paramétrer les identifiants des patients",
+      "patient.creer": "Créer des dossiers de patient",
+      "patient.fusion.defaire": "Défaire une fusion de dossiers",
+      "patient.identifiant.demasquer": "Démasquer les identifiants (avec motif)",
+      "patient.lire": "Consulter les patients",
+      "portabilite.exporter": "Exporter les données du tenant",
+      "precaution.administrer": "Paramétrer les précautions",
+      "precaution.gerer": "Gérer les précautions",
+      "precaution.lire": "Consulter les précautions",
+      "referentiel.administrer": "Gérer les catalogues et les correspondances",
+      "referentiel.lire": "Consulter les catalogues",
+      "retention.administrer": "Gérer la conservation et la destruction",
+      "retention.archives.lire": "Consulter les archives",
+      "securite.evenements.gerer": "Gérer les événements de sécurité",
+      "surveillance.administrer": "Rédiger les définitions et paramétrer la surveillance",
+      "surveillance.approuver": "Approuver les définitions de surveillance",
+      "surveillance.declarer": "Déclarer des cas",
+      "surveillance.lire": "Consulter le registre des cas",
+      "surveillance.valider": "Valider des cas",
+      "transmission.administrer": "Paramétrer les transmissions externes"
     }
   },
   "integration": {
@@ -3478,6 +3604,55 @@
         "Un rendez-vous déplacé produit un nouvel avis si l'usager a encore un statut ; annulé ou passé, il quitte la liste.",
         "Seules les installations de votre portée sont affichées."
       ]
+    },
+    "mesBillets": {
+      "titre": "Mes billets de soutien",
+      "objet": "Suivre les problèmes que vous avez signalés à l'éditeur et leurs réponses.",
+      "etapes": [
+        "Signalez un problème avec le bouton « Signaler un problème » du bandeau, depuis l'écran où il se produit.",
+        "Ouvrez un billet de la liste pour lire les réponses du soutien et y répondre."
+      ],
+      "notions": [
+        "Priorité : P1 (haute) à P4 (information), selon l'annexe 5 du contrat.",
+        "Échéance : moment où le soutien doit prendre en charge, puis résoudre, le billet."
+      ]
+    },
+    "monBillet": {
+      "titre": "Billet de soutien",
+      "objet": "Lire le fil d'un billet que vous avez signalé et y répondre.",
+      "etapes": [
+        "Lisez les réponses du soutien de l'éditeur dans le fil des messages.",
+        "Répondez tant que le billet n'est pas fermé : un billet en attente ou résolu repasse alors à « pris en charge »."
+      ],
+      "notions": [
+        "Consultation de la capture : chaque affichage de votre capture par l'éditeur est consigné et listé ici.",
+        "Billet fermé : il ne reçoit plus de réponse ; signalez un nouveau problème au besoin."
+      ]
+    },
+    "billetsSoutien": {
+      "titre": "Billets de soutien",
+      "objet": "Traiter la file des billets de tous les tenants selon les niveaux de services de l'annexe 5.",
+      "etapes": [
+        "Consultez la synthèse : billets ouverts par priorité et billets en retard.",
+        "Filtrez par priorité, par statut ou par billets ouverts, puis ouvrez le billet dont l'échéance est la plus proche."
+      ],
+      "notions": [
+        "Échéance : prise en charge (P1 : 4 h) puis résolution, comptées en jours ouvrables.",
+        "En retard : billet non pris en charge ou non résolu après son échéance."
+      ]
+    },
+    "billetSoutien": {
+      "titre": "Billet de soutien de la console",
+      "objet": "Répondre au demandeur, reclasser la priorité et clore un billet de soutien.",
+      "etapes": [
+        "Affichez la capture au besoin : la consultation est consignée et montrée au demandeur.",
+        "Répondez : la première réponse vaut prise en charge ; cochez « en attente du demandeur » si vous attendez une précision.",
+        "Reclassez la priorité ou passez le billet à « résolu » puis « fermé »."
+      ],
+      "notions": [
+        "Reclassement : les échéances sont recalculées selon la nouvelle priorité.",
+        "Fermé : le billet ne reçoit plus de réponse."
+      ]
     }
   },
   "mortalite": {
@@ -3630,6 +3805,152 @@
       "titre": "Révoquer la clé d'extraction",
       "explication": "La clé « {{libelle}} » cessera d'ouvrir les flux dès la prochaine actualisation du classeur ou du rapport. Elle restera dans votre liste, révoquée.",
       "confirmer": "Confirmer la révocation"
+    }
+  },
+  "soutien": {
+    "priorite": {
+      "P1": "P1 — Haute",
+      "P2": "P2 — Moyenne",
+      "P3": "P3 — Basse",
+      "P4": "P4 — Information"
+    },
+    "categorisation": {
+      "P1": "Empêche d'utiliser l'application, sans contournement.",
+      "P2": "Problème, mais l'utilisation reste possible ou un contournement existe.",
+      "P3": "Un seul utilisateur, problème localisé, contournement possible.",
+      "P4": "Demande d'information ou commentaire."
+    },
+    "delais": "Prise en charge : {{priseEnCharge}} ; résolution : {{resolution}}.",
+    "delai": {
+      "heures_one": "{{count}} heure",
+      "heures_other": "{{count}} heures",
+      "joursOuvrables_one": "{{count}} jour ouvrable",
+      "joursOuvrables_other": "{{count}} jours ouvrables"
+    },
+    "statut": {
+      "NOUVEAU": "Nouveau",
+      "PRIS_EN_CHARGE": "Pris en charge",
+      "EN_ATTENTE_DEMANDEUR": "En attente du demandeur",
+      "RESOLU": "Résolu",
+      "FERME": "Fermé"
+    },
+    "enRetard": "En retard",
+    "champs": {
+      "titre": "Titre",
+      "priorite": "Priorité",
+      "description": "Description du problème",
+      "joindreCapture": "Joindre cette capture au billet",
+      "consentementEnvoi": "J'accepte que ce billet soit envoyé au soutien de l'éditeur de la plateforme.",
+      "attestationCapture": "J'atteste que la capture ne montre aucun renseignement de santé.",
+      "message": "Votre réponse",
+      "attendreDemandeur": "Mettre le billet en attente du demandeur"
+    },
+    "signalement": {
+      "bouton": "Signaler un problème",
+      "captureEnCours": "Capture de l'écran…",
+      "titre": "Signaler un problème",
+      "captureIndisponible": "La capture de l'écran n'a pas pu être prise : le billet partira sans capture.",
+      "altCapture": "Aperçu de la capture de l'écran courant, champs de saisie exclus",
+      "legendeCapture": "Capture de l'écran où vous étiez, prise avant l'ouverture de ce formulaire. Les champs de saisie en sont exclus. Retirez-la si elle montre un renseignement de santé.",
+      "aideDescription": "Décrivez ce que vous faisiez, ce que vous attendiez et ce qui s'est produit. N'y inscrivez aucun renseignement de santé.",
+      "envoyer": "Envoyer le billet",
+      "envoye": "Votre billet a été envoyé au soutien de l'éditeur.",
+      "voirBillet": "Voir le billet"
+    },
+    "mesBillets": {
+      "titre": "Mes billets de soutien",
+      "explication": "Problèmes que vous avez signalés à l'éditeur, avec l'échéance de l'étape en cours.",
+      "aucun": "Vous n'avez signalé aucun problème."
+    },
+    "colonnes": {
+      "titre": "Titre",
+      "tenant": "Tenant",
+      "priorite": "Priorité",
+      "statut": "Statut",
+      "creeLe": "Créé le",
+      "echeance": "Échéance"
+    },
+    "billet": {
+      "titre": "Billet de soutien",
+      "retourMesBillets": "Retour à mes billets",
+      "retourFile": "Retour à la file des billets"
+    },
+    "details": {
+      "tenant": "Tenant",
+      "demandeur": "Demandeur",
+      "priorite": "Priorité",
+      "statut": "Statut",
+      "ecran": "Écran signalé",
+      "creeLe": "Créé le",
+      "echeance": "Échéance de l'étape en cours",
+      "echeancePriseEnCharge": "Échéance de prise en charge",
+      "echeanceResolution": "Échéance de résolution",
+      "prisEnChargeLe": "Pris en charge le",
+      "resoluLe": "Résolu le"
+    },
+    "capture": {
+      "titre": "Capture de l'écran",
+      "afficher": "Afficher la capture",
+      "alt": "Capture de l'écran jointe au billet par le demandeur",
+      "avertissementEditeur": "L'affichage de la capture est consigné (opérateur et heure) et montré au demandeur.",
+      "avertissementDemandeur": "Capture que vous avez jointe à ce billet."
+    },
+    "consultations": {
+      "titre": "Consultations de la capture",
+      "aucune": "Le soutien n'a pas encore consulté votre capture.",
+      "ligne": "Capture consultée par le soutien le {{moment}}"
+    },
+    "fil": {
+      "titre": "Fil des messages",
+      "aucun": "Aucune réponse pour l'instant.",
+      "editeur": "Soutien de l'éditeur",
+      "demandeur": {
+        "tenant": "Vous",
+        "plateforme": "Demandeur"
+      }
+    },
+    "reponse": {
+      "titre": "Répondre",
+      "envoyer": "Envoyer la réponse",
+      "ferme": "Ce billet est fermé : il ne reçoit plus de réponse."
+    },
+    "file": {
+      "titre": "Billets de soutien",
+      "explication": "Billets de tous les tenants, triés par échéance, selon les niveaux de services de l'annexe 5.",
+      "legende": "File des billets",
+      "aucun": "Aucun billet ne correspond aux filtres."
+    },
+    "synthese": {
+      "titre": "Synthèse des billets ouverts",
+      "enRetard": "En retard"
+    },
+    "filtres": {
+      "titre": "Filtres",
+      "priorite": "Priorité",
+      "statut": "Statut",
+      "toutes": "Toutes",
+      "tous": "Tous",
+      "ouverts": "Billets ouverts seulement"
+    },
+    "reclassement": {
+      "bouton": "Reclasser la priorité",
+      "titre": "Reclasser la priorité du billet",
+      "explication": "Les échéances seront recalculées selon la nouvelle priorité.",
+      "action": "Reclasser"
+    },
+    "changementStatut": {
+      "RESOLU": {
+        "bouton": "Marquer comme résolu",
+        "titre": "Marquer le billet comme résolu ?",
+        "message": "Le demandeur pourra encore répondre ; sa réponse rouvrira le billet.",
+        "action": "Marquer comme résolu"
+      },
+      "FERME": {
+        "bouton": "Fermer le billet",
+        "titre": "Fermer le billet ?",
+        "message": "Un billet fermé ne reçoit plus de réponse.",
+        "action": "Fermer le billet"
+      }
     }
   }
 }

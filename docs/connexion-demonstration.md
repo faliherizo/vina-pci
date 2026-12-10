@@ -21,12 +21,20 @@ Toute page ouverte sans session mène à `/connexion`. Après le choix d'un prof
 |---|---|---|---|
 | Administratrice — Organisation de démonstration (tous les droits) | `developpeur-local` | Organisation de démonstration (`0f3c2b1a-…-00000000d3a0`) | Tous les écrans du tenant : patients, surveillance, alertes, éclosions, administration, configuration |
 | Approbateur des définitions de surveillance — Organisation de démonstration | `approbateur-surveillance` | Organisation de démonstration | Lire la surveillance et **publier** une définition rédigée par quelqu'un d'autre (règle des quatre yeux, ST-03) |
+| Conseillère PCI — Organisation de démonstration | `conseillere-demo` | Organisation de démonstration | Patients (démasquage motivé et consigné), surveillance (déclarer, valider, rédiger une définition publiée après approbation, régler les paramètres), précautions, alertes, éclosions, expositions, événements, décès ; indicateurs en lecture |
+| Gestionnaire PCI — Organisation de démonstration | `gestionnaire-demo` | Organisation de démonstration | Droits de la conseillère, plus : **approuver** une définition, paramètres des alertes, précautions, éclosions et expositions, indicateurs (administration, exportation nominative), journal des consultations, lecture des accès |
+| Pilote applicatif — Organisation de démonstration | `pilote-demo` | Organisation de démonstration | Paramétrage : référentiels, organisation, utilisateurs et rôles, configuration et formulaires, avis, laboratoire, événements ; **aucune lecture de donnée de patient** (mais il peut l'accorder à un autre compte en administrant les accès) |
+| Microbiologiste — Organisation de démonstration | `microbiologiste-demo` | Organisation de démonstration | **Lecture seule** : patients, séjours, résultats de laboratoire, surveillance, précautions, alertes, éclosions, expositions, indicateurs |
+| Super-utilisateur — Organisation de démonstration | `superutilisateur-demo` | Organisation de démonstration | Droits de la conseillère, plus la lecture des accès (qui a quel rôle) pour épauler les collègues |
+| Technicien TI / DTBI — Organisation de démonstration | `ti-demo` | Organisation de démonstration | Intégrations et transmissions, événements de sécurité, journal de configuration ; **aucune donnée de patient** |
 | Administratrice — Organisation voisine (vérifier l'isolation) | `developpeur-local` | Organisation voisine (`0f3c2b1a-…-00000000e2e9`) | Les mêmes droits, dans un autre tenant : rien de l'organisation de démonstration n'y est visible |
 | Opérateur de la plateforme — console des tenants | `operateur-plateforme` | aucune (portée plateforme) | Console des tenants : inscrire, suspendre, demander une destruction, activer les modules ; offres et abonnements (MT-10 b) ; taxes, tarifs et préfactures (MT-10 c) ; lire les métriques par tenant |
 | Approbatrice de la plateforme — seconde validation d'une destruction | `approbatrice-plateforme` | aucune (portée plateforme) | Approuver une destruction demandée par l'opérateur (double validation, MT-09 b) |
 
 Les droits d'un utilisateur de tenant viennent de **ses rôles dans l'organisation** (écran *Administration › Utilisateurs et rôles*),
-pas du jeton : pour essayer un profil restreint, créez un rôle et attribuez-le dans cet écran.
+pas du jeton. Les six profils métier (ST-67) sont des rôles **fictifs** du contexte `demo`, au moindre privilège ; les droits du
+microbiologiste, du pilote et du super-utilisateur restent à confirmer avec le client. Pour un autre profil, créez un rôle et
+attribuez-le dans cet écran.
 
 ## Session
 
@@ -85,7 +93,7 @@ d'invitation. Le simulateur ne remplace pas une recette dans un vrai répertoire
 ## Démonstration en ligne : palier OVH (ST-64, ADR 0058)
 
 Le palier dev de la [chaîne de livraison](exploitation/chaine-de-livraison.md) sert la démonstration publique. Hors du profil `local`,
-il n'y a **pas** de bouton de profil : on se connecte par Keycloak, avec l'un des trois comptes ci-dessous. Toutes les données sont
+il n'y a **pas** de bouton de profil : on se connecte par Keycloak, avec l'un des neuf comptes ci-dessous. Toutes les données sont
 fictives (contexte Liquibase `demo`).
 
 La page <https://pci.vinaitsolution.com/connexion> présente **deux chemins qui mènent à deux royaumes distincts** ; un compte
@@ -96,6 +104,12 @@ n'existe que dans le sien. Saisir le compte d'un royaume sur la page de l'autre 
 | `operateur-plateforme` | <https://pci.vinaitsolution.com/connexion> → bloc du bas « Console de l'éditeur » → « Se connecter à la console de l'éditeur » | `pci-plateforme` | Console de la plateforme : tenants, modules, offres, facturation, arrêts planifiés (toutes les permissions `plateforme.*`) |
 | `approbatrice-plateforme` | idem | `pci-plateforme` | Console de la plateforme, `plateforme.locataires.*` : seconde validation d'une destruction (MT-09 b) |
 | `administratrice-demo` | <https://demo.pci.vinaitsolution.com> → « Se connecter avec le compte de l'organisation » ; ou <https://pci.vinaitsolution.com/connexion> → bloc « Votre organisation » → « Organisation de démonstration » → Continuer | `pci-demo` | Tous les écrans de l'organisation de démonstration (rattachée à l'utilisateur fictif `developpeur-local`, rôle d'administration complet) |
+| `conseillere-demo` | idem | `pci-demo` | Conseillère PCI — patients (démasquage motivé et consigné), surveillance (déclarer, valider, rédiger une définition publiée après approbation, régler les paramètres), précautions, alertes, éclosions, expositions, événements, décès ; indicateurs en lecture |
+| `gestionnaire-demo` | idem | `pci-demo` | Gestionnaire PCI — droits de la conseillère, plus : **approuver** une définition, paramètres des alertes, précautions, éclosions et expositions, indicateurs (administration, exportation nominative), journal des consultations, lecture des accès |
+| `pilote-demo` | idem | `pci-demo` | Pilote applicatif — paramétrage : référentiels, organisation, utilisateurs et rôles, configuration et formulaires, avis, laboratoire, événements ; **aucune lecture de donnée de patient** (mais il peut l'accorder à un autre compte en administrant les accès) |
+| `microbiologiste-demo` | idem | `pci-demo` | Microbiologiste — **lecture seule** : patients, séjours, résultats de laboratoire, surveillance, précautions, alertes, éclosions, expositions, indicateurs |
+| `superutilisateur-demo` | idem | `pci-demo` | Super-utilisateur — droits de la conseillère, plus la lecture des accès (qui a quel rôle) pour épauler les collègues |
+| `ti-demo` | idem | `pci-demo` | Technicien TI / DTBI — intégrations et transmissions, événements de sécurité, journal de configuration ; **aucune donnée de patient** |
 
 Le lien <https://pci.vinaitsolution.com/connexion?organisation=demo> mène au même compte d'organisation que le sous-domaine. La page
 Keycloak indique son royaume dans l'adresse (`/oidc/realms/pci-plateforme/…` ou `/oidc/realms/pci-demo/…`) : c'est le moyen de
@@ -105,14 +119,20 @@ Le bloc du bas s'intitule « Console de l'éditeur » parce que les images de la
 `VITE_CONNEXION_PAR_DEFAUT=console` (royaume par défaut `pci-plateforme`) ; ailleurs (pile locale), il reste « Compte de
 l'organisation » et mène au royaume `pci-demo`.
 
-**Mots de passe : jamais dans ce dépôt (public).** Ils sont tirés sur le serveur par `preparer-le-palier.sh` et fixés au premier
-démarrage de Keycloak. Pour les lire (accès SSH au serveur requis) :
+**Mots de passe : jamais dans ce dépôt (public).** Ils sont tirés sur le serveur : par `preparer-le-palier.sh` pour un palier neuf,
+par le déploiement pour un compte ajouté depuis (ADR 0061). Pour les lire (accès SSH au serveur requis) :
 
 ```bash
 ssh deploy@<serveur> "grep '^PCI_DEMO_MDP_' ~/pci-dev/.env"
 # PCI_DEMO_MDP_OPERATEUR      → operateur-plateforme
 # PCI_DEMO_MDP_APPROBATRICE   → approbatrice-plateforme
 # PCI_DEMO_MDP_ADMINISTRATRICE → administratrice-demo
+# PCI_DEMO_MDP_CONSEILLERE     → conseillere-demo
+# PCI_DEMO_MDP_GESTIONNAIRE    → gestionnaire-demo
+# PCI_DEMO_MDP_PILOTE          → pilote-demo
+# PCI_DEMO_MDP_MICROBIOLOGISTE → microbiologiste-demo
+# PCI_DEMO_MDP_SUPERUTILISATEUR → superutilisateur-demo
+# PCI_DEMO_MDP_TI              → ti-demo
 ```
 
 Les transmettre par le gestionnaire de secrets de l'équipe, jamais par courriel ni messagerie en clair.

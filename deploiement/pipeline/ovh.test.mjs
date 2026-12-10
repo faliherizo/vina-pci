@@ -1,10 +1,10 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  DeploiementEchoue, FICHIERS, deployer, etapeAmorcage, etapeFumee, etapeRetourArriere, etapeSauvegarde, etapeTirage, etapesDeploiement, palierOvh,
+  COMPTES_DEMONSTRATION, DeploiementEchoue, FICHIERS, deployer, etapeAmorcage, etapeComptesDemonstration, etapeSecretsDemonstration, etapeFumee, etapeRetourArriere, etapeSauvegarde, etapeTirage, etapesDeploiement, palierOvh,
 } from "./ovh.mjs";
 import { creerExecuteur } from "./executeur.mjs";
 import { creerManifeste } from "./manifeste.mjs";
@@ -57,6 +57,7 @@ describe("etapesDeploiement", () => {
     // Assert
     assert.deepEqual(etapes.map((etape) => etape.nom), [
       "palier préparé",
+      "secrets de démonstration complétés",
       "sauvegarde des bases",
       "composition : docker-compose.yml",
       "composition : initdb/01-roles.sh",
@@ -66,6 +67,7 @@ describe("etapesDeploiement", () => {
       "images develop-0123456",
       "tirage des images",
       "bascule et santé",
+      "comptes de démonstration",
       "amorçage de la démonstration",
       "essai de fumée",
       "version validée",
@@ -77,8 +79,9 @@ describe("etapesDeploiement", () => {
     const etapes = etapesDeploiement(PALIER, MANIFESTE, CONTENUS);
 
     // Assert
-    assert.equal(etapes[2].entree, "contenu de docker-compose.yml");
-    assert.match(etapes[7].entree, /^PCI_IMAGE_API=ghcr\.io\/faliherizo\/pci-api@sha256:a{64}$/mu);
+    const etape = (nom) => etapes.find((candidate) => candidate.nom === nom);
+    assert.equal(etape("composition : docker-compose.yml").entree, "contenu de docker-compose.yml");
+    assert.match(etape("images develop-0123456").entree, /^PCI_IMAGE_API=ghcr\.io\/faliherizo\/pci-api@sha256:a{64}$/mu);
   });
 
   it("bascule sans construire, en attendant la santé des services", () => {
@@ -236,7 +239,7 @@ describe("deployer", () => {
     const journal = await deployer(executer, PALIER, MANIFESTE, { contenus: CONTENUS });
 
     // Assert
-    assert.deepEqual(journal.map((ligne) => ligne.code), Array(13).fill(0));
+    assert.deepEqual(journal.map((ligne) => ligne.code), Array(15).fill(0));
   });
 
   it("un palier non préparé arrête tout, sans retour arrière", async () => {
@@ -259,7 +262,7 @@ describe("deployer", () => {
     await deployer(executer, PALIER, MANIFESTE, { contenus: CONTENUS }).catch(() => {});
 
     // Assert
-    assert.deepEqual(appels.map((etape) => etape.nom), ["palier préparé", "sauvegarde des bases"]);
+    assert.deepEqual(appels.map((etape) => etape.nom), ["palier préparé", "secrets de démonstration complétés", "sauvegarde des bases"]);
   });
 
   it("une bascule en échec rétablit la version validée et le dit", async () => {
@@ -360,5 +363,199 @@ describe("etapeTirage", () => {
   it("refuse un utilisateur du registre hors norme", () => {
     // Act & Assert
     assert.throws(() => etapeTirage(PALIER, { ...ACCES, utilisateur: "a b" }), /Utilisateur du registre invalide/u);
+  });
+});
+
+describe("comptes de démonstration (ST-67) : une seule liste", () => {
+  const racineDepot = new URL("../ovh/", import.meta.url);
+  const lire = (chemin) => readFile(new URL(chemin, racineDepot), "utf8");
+  const attendues = COMPTES_DEMONSTRATION.map((compte) => `PCI_DEMO_MDP_${compte}`).sort();
+  const variables = (texte, motif) => [...new Set([...texte.matchAll(motif)].map((trouve) => trouve[1]))].sort();
+
+  it("les royaumes n'emploient que les mots de passe de la liste, et tous", async () => {
+    // Act
+    const gabarits = variables((await lire("keycloak/pci-plateforme-realm.json")) + (await lire("keycloak/pci-demo-realm.json")),
+      /\$\{(PCI_DEMO_MDP_[A-Z]+)\}/gu);
+
+    // Assert
+    assert.deepEqual(gabarits, attendues);
+  });
+
+  it("la préparation d'un palier neuf tire chaque mot de passe de la liste", async () => {
+    // Act
+    const tirees = variables(await lire("preparer-le-palier.sh"), /^(PCI_DEMO_MDP_[A-Z]+)=\$\(mdp\)$/gmu);
+
+    // Assert
+    assert.deepEqual(tirees, attendues);
+  });
+
+  it("la composition transmet chaque mot de passe de la liste à Keycloak", async () => {
+    // Act
+    const transmises = variables(await lire("docker-compose.yml"), /^ {6}(PCI_DEMO_MDP_[A-Z]+): \$\{\1:\?/gmu);
+
+    // Assert
+    assert.deepEqual(transmises, attendues);
+  });
+});
+
+describe("etapeSecretsDemonstration (exécutée)", () => {
+  const sh = creerExecuteur("sh", (commande) => ["-c", commande]);
+  let racine;
+
+  before(async () => {
+    racine = await mkdtemp(join(tmpdir(), "pci-secrets-"));
+  });
+
+  after(async () => {
+    await rm(racine, { recursive: true, force: true });
+  });
+
+  async function palierAvec(nom, env) {
+    const repertoire = join(racine, nom);
+    await mkdir(repertoire);
+    await writeFile(join(repertoire, ".env"), env);
+    return palierOvh({ repertoire, projet: "pci-dev" });
+  }
+
+  it("ajoute les seuls mots de passe manquants, sans toucher aux lignes existantes ni afficher de valeur", async () => {
+    // Arrange
+    const palier = await palierAvec("manquants", "PCI_DOMAINE=pci.exemple.ca\nPCI_DEMO_MDP_OPERATEUR=0123456789abcdef0123\n");
+
+    // Act
+    const { code, sortie } = await sh(etapeSecretsDemonstration(palier));
+
+    // Assert
+    assert.equal(code, 0);
+    const env = await readFile(join(palier.repertoire, ".env"), "utf8");
+    assert.match(env, /^PCI_DOMAINE=pci\.exemple\.ca\nPCI_DEMO_MDP_OPERATEUR=0123456789abcdef0123\n/u);
+    assert.equal(env.match(/^PCI_DEMO_MDP_[A-Z]+=[0-9a-f]{20}$/gmu).length, COMPTES_DEMONSTRATION.length);
+    assert.match(sortie, /Secret ajouté : PCI_DEMO_MDP_TI/u);
+    assert.doesNotMatch(sortie, /[0-9a-f]{20}/u);
+  });
+
+  it("un .env sans fin de ligne garde sa dernière variable intacte", async () => {
+    // Arrange
+    const palier = await palierAvec("sans-fin-de-ligne", "PCI_DOMAINE=pci.exemple.ca");
+
+    // Act
+    const { code } = await sh(etapeSecretsDemonstration(palier));
+
+    // Assert
+    assert.equal(code, 0);
+    assert.match(await readFile(join(palier.repertoire, ".env"), "utf8"), /^PCI_DOMAINE=pci\.exemple\.ca\nPCI_DEMO_MDP_OPERATEUR=[0-9a-f]{20}\n/u);
+  });
+
+  it("rejouée sur un palier complet, ne change rien", async () => {
+    // Arrange
+    const palier = await palierAvec("complet", "PCI_DOMAINE=pci.exemple.ca\n");
+    await sh(etapeSecretsDemonstration(palier));
+    const avant = await readFile(join(palier.repertoire, ".env"), "utf8");
+
+    // Act
+    const { code, sortie } = await sh(etapeSecretsDemonstration(palier));
+
+    // Assert
+    assert.equal(code, 0);
+    assert.equal(sortie.trim(), "");
+    assert.equal(await readFile(join(palier.repertoire, ".env"), "utf8"), avant);
+  });
+});
+
+describe("etapeComptesDemonstration (exécutée)", () => {
+  const sh = creerExecuteur("sh", (commande) => ["-c", commande]);
+  const MDP_TI = "fedcba9876543210fedc";
+  const ROYAUME = '{"redirectUris":["https://${PCI_DOMAINE}/*"],"users":[{"credentials":[{"value":"${PCI_DEMO_MDP_TI}"}]}]}';
+  let racine;
+  let cheminInitial;
+
+  before(async () => {
+    racine = await mkdtemp(join(tmpdir(), "pci-comptes-"));
+    await mkdir(join(racine, "outils"));
+    // Le faux docker consigne ses arguments ; ce qui part vers kcadm par l'entrée standard est gardé à part.
+    await writeFile(join(racine, "outils", "docker"), [
+      "#!/bin/sh",
+      'printf "%s\\n" "$*" >> "$TRACE"',
+      'case "$*" in *partialImport*) cat >> "$ENTREES"; echo \'{ "added" : 0, "skipped" : 1 }\' ;; esac',
+      "exit 0",
+    ].join("\n"));
+    await chmod(join(racine, "outils", "docker"), 0o755);
+    cheminInitial = process.env.PATH;
+    process.env.PATH = `${join(racine, "outils")}:${cheminInitial}`;
+  });
+
+  after(async () => {
+    process.env.PATH = cheminInitial;
+    delete process.env.TRACE;
+    delete process.env.ENTREES;
+    await rm(racine, { recursive: true, force: true });
+  });
+
+  async function palierAvec(nom, env) {
+    const repertoire = join(racine, nom);
+    await mkdir(join(repertoire, "keycloak"), { recursive: true });
+    await writeFile(join(repertoire, ".env"), env);
+    await writeFile(join(repertoire, "keycloak", "pci-plateforme-realm.json"), ROYAUME);
+    await writeFile(join(repertoire, "keycloak", "pci-demo-realm.json"), ROYAUME);
+    process.env.TRACE = join(repertoire, "trace");
+    process.env.ENTREES = join(repertoire, "entrees");
+    await writeFile(process.env.TRACE, "");
+    await writeFile(process.env.ENTREES, "");
+    return palierOvh({ repertoire, projet: "pci-dev" });
+  }
+
+  it("importe chaque royaume substitué en partie, sans écraser, puis rend ses rôles à l'opérateur", async () => {
+    // Arrange
+    const palier = await palierAvec("nominal", `PCI_DOMAINE=pci.exemple.ca\nPCI_DEMO_MDP_TI=${MDP_TI}\n`);
+
+    // Act
+    const { code } = await sh(etapeComptesDemonstration(palier));
+
+    // Assert
+    assert.equal(code, 0);
+    const trace = await readFile(process.env.TRACE, "utf8");
+    assert.match(trace, /create partialImport --config \/tmp\/kcadm\.config -r pci-plateforme -s ifResourceExists=SKIP/u);
+    assert.match(trace, /create partialImport --config \/tmp\/kcadm\.config -r pci-demo -s ifResourceExists=SKIP/u);
+    assert.match(trace, /add-roles --config \/tmp\/kcadm\.config -r pci-plateforme --uusername operateur-plateforme --rolename plateforme\.soutien\.lire --rolename plateforme\.soutien\.traiter/u);
+    const envoye = await readFile(process.env.ENTREES, "utf8");
+    assert.equal(envoye, ROYAUME.replace("${PCI_DOMAINE}", "pci.exemple.ca").replace("${PCI_DEMO_MDP_TI}", MDP_TI).repeat(2));
+  });
+
+  it("n'écrit aucun mot de passe dans le journal du déploiement ni dans la commande", async () => {
+    // Arrange
+    const palier = await palierAvec("discret", `PCI_DOMAINE=pci.exemple.ca\nPCI_DEMO_MDP_TI=${MDP_TI}\n`);
+    const etape = etapeComptesDemonstration(palier);
+
+    // Act
+    const { sortie } = await sh(etape);
+
+    // Assert
+    assert.doesNotMatch(sortie, new RegExp(MDP_TI, "u"));
+    assert.doesNotMatch(etape.commande, new RegExp(MDP_TI, "u"));
+    assert.doesNotMatch(await readFile(process.env.TRACE, "utf8"), new RegExp(MDP_TI, "u"));
+  });
+
+  it("un mot de passe absent du .env arrête l'étape avant tout envoi à Keycloak", async () => {
+    // Arrange
+    const palier = await palierAvec("absent", "PCI_DOMAINE=pci.exemple.ca\n");
+
+    // Act
+    const { code, sortie } = await sh(etapeComptesDemonstration(palier));
+
+    // Assert
+    assert.notEqual(code, 0);
+    assert.match(sortie, /Gabarit non substitué dans pci-plateforme/u);
+    assert.equal(await readFile(process.env.TRACE, "utf8"), "");
+  });
+
+  it("une valeur de forme non sûre n'est jamais substituée", async () => {
+    // Arrange
+    const palier = await palierAvec("non-sure", "PCI_DOMAINE=pci.exemple.ca\nPCI_DEMO_MDP_TI=a|b&c\n");
+
+    // Act
+    const { code } = await sh(etapeComptesDemonstration(palier));
+
+    // Assert
+    assert.notEqual(code, 0);
+    assert.equal(await readFile(process.env.ENTREES, "utf8"), "");
   });
 });

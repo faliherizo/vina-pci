@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** MT-CA-6 et MT-CA-8 : isolation vérifiée dans le catalogue PostgreSQL, pas seulement dans le code. */
 class InspectionCatalogueTest extends IntegrationPostgres {
 
-    private static final String SCHEMAS = "('locataire', 'organisation', 'referentiel', 'patient', 'audit')";
+    private static final String SCHEMAS = "('locataire', 'organisation', 'referentiel', 'patient', 'audit', 'soutien')";
 
     @Test
     void doitForcerLaRlsSurChaqueTableMetier() {
@@ -53,6 +53,7 @@ class InspectionCatalogueTest extends IntegrationPostgres {
                 .containsEntry("tables_possedees", 0L);
     }
 
+    /** Seules exceptions : le registre, le schéma de l'éditeur et les billets que les tenants envoient au soutien (ADR 0060). */
     @Test
     void doitReserverLaPorteePlateformeAuRegistreDesTenantsEtAuSchemaPlateforme() {
         // Act
@@ -61,8 +62,9 @@ class InspectionCatalogueTest extends IntegrationPostgres {
                 + "WHERE pg_get_expr(p.polqual, p.polrelid) LIKE '%app.portee%'").query(String.class).list();
 
         // Assert
-        assertThat(tables).contains("locataire.locataire", "plateforme.offre")
-                .allMatch(table -> table.equals("locataire.locataire") || table.startsWith("plateforme."));
+        assertThat(tables).contains("locataire.locataire", "plateforme.offre", "soutien.billet")
+                .allMatch(table -> table.equals("locataire.locataire") || table.startsWith("plateforme.")
+                        || table.startsWith("soutien."));
     }
 
     @Test

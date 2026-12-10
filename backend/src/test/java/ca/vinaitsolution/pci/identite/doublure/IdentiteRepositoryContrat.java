@@ -6,15 +6,21 @@ import ca.vinaitsolution.pci.identite.domaine.entite.Role;
 import ca.vinaitsolution.pci.identite.domaine.entite.Utilisateur;
 import ca.vinaitsolution.pci.identite.domaine.exception.AttributionDejaExistante;
 import ca.vinaitsolution.pci.identite.domaine.exception.CodeRoleDejaUtilise;
+import ca.vinaitsolution.pci.identite.domaine.exception.RoleEncoreAttribue;
+import ca.vinaitsolution.pci.identite.domaine.exception.RoleIntrouvable;
 import ca.vinaitsolution.pci.identite.domaine.exception.SujetDejaInscrit;
 import ca.vinaitsolution.pci.identite.domaine.port.AttributionRepository;
 import ca.vinaitsolution.pci.identite.domaine.port.RoleRepository;
 import ca.vinaitsolution.pci.identite.domaine.port.UtilisateurRepository;
 import ca.vinaitsolution.pci.identite.domaine.valeur.AttributionId;
+import ca.vinaitsolution.pci.identite.domaine.valeur.NomRole;
+import ca.vinaitsolution.pci.identite.domaine.valeur.PermissionsRole;
 import ca.vinaitsolution.pci.identite.domaine.valeur.PorteeAttribution;
+import ca.vinaitsolution.pci.identite.domaine.valeur.SujetUtilisateur;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -134,6 +140,134 @@ public interface IdentiteRepositoryContrat {
 
         // Act & Assert
         assertThatExceptionOfType(AttributionDejaExistante.class).isThrownBy(() -> attributions().ajouter(doublon));
+    }
+
+    @Test
+    default void doitRedefinirUnRoleEtRelireSesNouvellesPermissions() {
+        // Arrange
+        Role role = IdentiteFabrique.role(new LocataireId(UUID.randomUUID()), "pilote", "organisation.lire", "referentiel.lire");
+        roles().ajouter(role);
+        Role redefini = role.redefinir(new NomRole("Pilote applicatif"), new PermissionsRole(Set.of("identite.lire")));
+
+        // Act
+        roles().mettreAJour(redefini);
+
+        // Assert
+        assertThat(roles().charger(role.locataire(), role.id())).contains(redefini);
+    }
+
+    @Test
+    default void doitRefuserDeRedefinirUnRoleAbsentDuTenant() {
+        // Arrange
+        Role role = IdentiteFabrique.role(new LocataireId(UUID.randomUUID()), "pilote", "organisation.lire");
+
+        // Act & Assert
+        assertThatExceptionOfType(RoleIntrouvable.class).isThrownBy(() -> roles().mettreAJour(role));
+    }
+
+    @Test
+    default void doitRetirerUnRoleSansAttribution() {
+        // Arrange
+        Role role = IdentiteFabrique.role(new LocataireId(UUID.randomUUID()), "pilote", "organisation.lire");
+        roles().ajouter(role);
+
+        // Act
+        roles().retirer(role);
+
+        // Assert
+        assertThat(roles().charger(role.locataire(), role.id())).isEmpty();
+    }
+
+    @Test
+    default void doitRefuserDeRetirerUnRoleEncoreAttribue() {
+        // Arrange
+        Attribution attribution = attribution(PorteeAttribution.installation(UUID.randomUUID()));
+        attributions().ajouter(attribution);
+        Role role = roles().charger(attribution.locataire(), attribution.cible().role()).orElseThrow();
+
+        // Act & Assert
+        assertThatExceptionOfType(RoleEncoreAttribue.class).isThrownBy(() -> roles().retirer(role));
+    }
+
+    @Test
+    default void doitDireQuUnRoleDesigneParUneAttributionEstAttribue() {
+        // Arrange
+        Attribution attribution = attribution(PorteeAttribution.toutLeTenant());
+        attributions().ajouter(attribution);
+
+        // Act
+        boolean attribue = attributions().estAttribue(attribution.locataire(), attribution.cible().role());
+
+        // Assert
+        assertThat(attribue).isTrue();
+    }
+
+    @Test
+    default void doitIgnorerLesAttributionsDUnAutreTenant() {
+        // Arrange
+        Attribution attribution = attribution(PorteeAttribution.toutLeTenant());
+        attributions().ajouter(attribution);
+
+        // Act
+        boolean attribue = attributions().estAttribue(new LocataireId(UUID.randomUUID()), attribution.cible().role());
+
+        // Assert
+        assertThat(attribue).isFalse();
+    }
+
+    @Test
+    default void doitDireQueLeSujetAttributaireDetientLeRole() {
+        // Arrange
+        Attribution attribution = attribution(PorteeAttribution.installation(UUID.randomUUID()));
+        attributions().ajouter(attribution);
+
+        // Act
+        boolean detenu = attributions().estDetenuPar(attribution.locataire(), attribution.cible().role(),
+                new SujetUtilisateur("jtremblay"));
+
+        // Assert
+        assertThat(detenu).isTrue();
+    }
+
+    @Test
+    default void doitDireQuUnAutreSujetNeDetientPasLeRole() {
+        // Arrange
+        Attribution attribution = attribution(PorteeAttribution.toutLeTenant());
+        attributions().ajouter(attribution);
+
+        // Act
+        boolean detenu = attributions().estDetenuPar(attribution.locataire(), attribution.cible().role(),
+                new SujetUtilisateur("mgagnon"));
+
+        // Assert
+        assertThat(detenu).isFalse();
+    }
+
+    @Test
+    default void doitIgnorerLeDetenteurDansUnAutreTenant() {
+        // Arrange
+        Attribution attribution = attribution(PorteeAttribution.toutLeTenant());
+        attributions().ajouter(attribution);
+
+        // Act
+        boolean detenu = attributions().estDetenuPar(new LocataireId(UUID.randomUUID()), attribution.cible().role(),
+                new SujetUtilisateur("jtremblay"));
+
+        // Assert
+        assertThat(detenu).isFalse();
+    }
+
+    @Test
+    default void doitDireQuUnRoleSansAttributionNEstPasAttribue() {
+        // Arrange
+        Role role = IdentiteFabrique.role(new LocataireId(UUID.randomUUID()), "pilote", "organisation.lire");
+        roles().ajouter(role);
+
+        // Act
+        boolean attribue = attributions().estAttribue(role.locataire(), role.id());
+
+        // Assert
+        assertThat(attribue).isFalse();
     }
 
     private Attribution attribution(PorteeAttribution portee) {

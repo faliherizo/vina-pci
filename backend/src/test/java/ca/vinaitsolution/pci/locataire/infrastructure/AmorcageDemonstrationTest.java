@@ -14,6 +14,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.testcontainers.containers.Container.ExecResult;
 import org.testcontainers.utility.MountableFile;
@@ -40,7 +42,8 @@ class AmorcageDemonstrationTest extends IntegrationPostgres {
     private RattachementIdentite rattachement;
 
     /**
-     * Ce que le contexte Liquibase « demo » fournit au palier OVH, et dont le script dépend : le tenant et son administrateur. Après
+     * Ce que le contexte Liquibase « demo » fournit au palier OVH, et dont le script dépend : le tenant, son administrateur et les
+     * utilisateurs des profils métier (ST-67). Après
      * les migrations (contexte Spring démarré), et idempotent.
      */
     @BeforeEach
@@ -51,6 +54,11 @@ class AmorcageDemonstrationTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif) "
                 + "VALUES (:id, :utilisateur, 'developpeur-local', 'Développeur local', true) ON CONFLICT DO NOTHING")
                 .param("id", DEMO.valeur()).param("utilisateur", UTILISATEUR).update();
+        proprietaire().sql("INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif) "
+                + "SELECT :id, md5(:id || p.sujet)::uuid, p.sujet, p.sujet, true FROM unnest(CAST(:sujets AS text[])) AS p(sujet) "
+                + "ON CONFLICT DO NOTHING").param("id", DEMO.valeur())
+                .param("sujets", new String[] {"conseillere-demo", "gestionnaire-demo", "pilote-demo", "microbiologiste-demo",
+                    "superutilisateur-demo", "ti-demo"}).update();
         POSTGRES.copyFileToContainer(MountableFile.forHostPath(SCRIPT), DANS_LE_CONTENEUR);
     }
 
@@ -85,6 +93,21 @@ class AmorcageDemonstrationTest extends IntegrationPostgres {
         // Assert
         assertThat(resultat.getExitCode()).as(resultat.getStderr()).isZero();
         assertThat(proprietaire().sql("SELECT count(*) FROM identite.identite_externe WHERE locataire_id = :id AND emetteur = :emetteur")
-                .param("id", DEMO.valeur()).param("emetteur", EMETTEUR).query(Long.class).single()).isEqualTo(1L);
+                .param("id", DEMO.valeur()).param("emetteur", EMETTEUR).query(Long.class).single()).isEqualTo(7L);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"5c1f0e10-0000-4000-8000-0000000067c1, conseillere-demo", "5c1f0e10-0000-4000-8000-0000000067c2, gestionnaire-demo",
+        "5c1f0e10-0000-4000-8000-0000000067c3, pilote-demo", "5c1f0e10-0000-4000-8000-0000000067c4, microbiologiste-demo",
+        "5c1f0e10-0000-4000-8000-0000000067c5, superutilisateur-demo", "5c1f0e10-0000-4000-8000-0000000067c6, ti-demo"})
+    void doitRattacherLeCompteDeChaqueProfilMetierASonUtilisateur(String sub, String sujet) throws Exception {
+        // Arrange
+        amorcer();
+
+        // Act
+        Optional<String> rattache = rattachement.sujet(DEMO, new IdentiteExterneVue(EMETTEUR, sub));
+
+        // Assert
+        assertThat(rattache).contains(sujet);
     }
 }

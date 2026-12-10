@@ -101,6 +101,12 @@ services:
       PCI_DEMO_MDP_OPERATEUR: ${PCI_DEMO_MDP_OPERATEUR:?secret du palier absent}
       PCI_DEMO_MDP_APPROBATRICE: ${PCI_DEMO_MDP_APPROBATRICE:?secret du palier absent}
       PCI_DEMO_MDP_ADMINISTRATRICE: ${PCI_DEMO_MDP_ADMINISTRATRICE:?secret du palier absent}
+      PCI_DEMO_MDP_CONSEILLERE: ${PCI_DEMO_MDP_CONSEILLERE:?secret du palier absent}
+      PCI_DEMO_MDP_GESTIONNAIRE: ${PCI_DEMO_MDP_GESTIONNAIRE:?secret du palier absent}
+      PCI_DEMO_MDP_PILOTE: ${PCI_DEMO_MDP_PILOTE:?secret du palier absent}
+      PCI_DEMO_MDP_MICROBIOLOGISTE: ${PCI_DEMO_MDP_MICROBIOLOGISTE:?secret du palier absent}
+      PCI_DEMO_MDP_SUPERUTILISATEUR: ${PCI_DEMO_MDP_SUPERUTILISATEUR:?secret du palier absent}
+      PCI_DEMO_MDP_TI: ${PCI_DEMO_MDP_TI:?secret du palier absent}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
     networks: [base, interne]

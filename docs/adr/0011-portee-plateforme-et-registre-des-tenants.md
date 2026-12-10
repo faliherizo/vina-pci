@@ -1,6 +1,6 @@
 # ADR 0011 — Portée « plateforme », registre des tenants et contrôle du tenant actif
 
-- **Statut :** Accepté · **Date :** 2026-11-11
+- **Statut :** Accepté, amendé par l'[ADR 0060](0060-billets-de-soutien-envoyes-a-l-editeur.md) (billets de soutien visibles en portée plateforme) · **Date :** 2026-11-11
 
 ## Contexte
 L'éditeur doit inscrire, suspendre et réactiver des tenants (MT-01). Ses opérateurs n'appartiennent à aucun tenant et ne

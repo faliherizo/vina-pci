@@ -122,6 +122,70 @@ export function etapeAmorcage(palier) {
   };
 }
 
+/**
+ * Comptes de démonstration des royaumes (ST-64 ; profils métier ST-67) : suffixes des variables `PCI_DEMO_MDP_*` du .env, que
+ * les royaumes, la préparation du palier et la composition déclarent à l'identique (vérifié par les essais).
+ */
+export const COMPTES_DEMONSTRATION = Object.freeze(["OPERATEUR", "APPROBATRICE", "ADMINISTRATRICE", "CONSEILLERE", "GESTIONNAIRE",
+  "PILOTE", "MICROBIOLOGISTE", "SUPERUTILISATEUR", "TI"]);
+/** Royaumes du palier, importés en partie à chaque déploiement (ce qui manque seulement). */
+const ROYAUMES = Object.freeze(["pci-plateforme", "pci-demo"]);
+/**
+ * Rôles ajoutés par une story à un compte qui existait déjà : l'import partiel ne touche pas un compte existant, ils lui sont donc
+ * rendus un par un (ajout idempotent). ST-68 : billetterie de soutien de l'opérateur.
+ */
+export const ROLES_RATTRAPES = Object.freeze([
+  Object.freeze({ royaume: "pci-plateforme", compte: "operateur-plateforme", roles: Object.freeze(["plateforme.soutien.lire", "plateforme.soutien.traiter"]) }),
+]);
+const KCADM = "/opt/keycloak/bin/kcadm.sh";
+/** Configuration de session de kcadm, propre à l'exécution et effacée à sa fin. */
+const CONFIG_KCADM = "--config /tmp/kcadm.config";
+/** Connexion de kcadm avec l'administrateur d'amorçage, déjà dans l'environnement du conteneur Keycloak (ADR 0057). */
+const CONNEXION_KCADM = `${KCADM} config credentials ${CONFIG_KCADM} --server http://127.0.0.1:8080/oidc --realm master`
+  + ' --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" >/dev/null';
+
+/** Sous-commande kcadm exécutée dans le conteneur Keycloak, configuration de session effacée quelle que soit l'issue. */
+function kcadm(palier, sousCommande, options) {
+  return `${compose(palier)} exec -T identite-oidc bash -c '${CONNEXION_KCADM} && ${KCADM} ${sousCommande} ${CONFIG_KCADM} ${options};`
+    + " code=$?; rm -f /tmp/kcadm.config; exit $code'";
+}
+
+/**
+ * Secrets de démonstration manquants ajoutés au .env (ST-67) : un palier préparé avant l'ajout d'un compte n'a pas sa variable,
+ * dont l'absence ferait échouer toute commande Compose. Ajout seul : une ligne existante n'est jamais modifiée (un .env sans fin de
+ * ligne en reçoit une avant l'ajout) ; aucune valeur n'est affichée.
+ */
+export function etapeSecretsDemonstration(palier) {
+  const variables = COMPTES_DEMONSTRATION.map((compte) => `PCI_DEMO_MDP_${compte}`).join(" ");
+  return {
+    nom: "secrets de démonstration complétés",
+    commande: `cd ${palier.repertoire} && { [ ! -s .env ] || [ -z "$(tail -c 1 .env)" ] || echo >> .env; }`
+      + ` && for variable in ${variables}; do grep -q "^$variable=" .env && continue;`
+      + ` mdp=$(openssl rand -hex 10) && test -n "$mdp" && printf '%s=%s\\n' "$variable" "$mdp" >> .env`
+      + ` && echo "Secret ajouté : $variable" || exit 1; done`,
+  };
+}
+
+/**
+ * Comptes et rôles de démonstration manquants créés dans Keycloak (ST-67) : un royaume n'est importé qu'au premier démarrage.
+ * Chaque royaume versionné est substitué sur l'hôte (domaine et mots de passe du .env, seulement s'ils sont de forme sûre) dans un
+ * fichier privé effacé en sortie, puis importé en partie avec `ifResourceExists=SKIP` : rien d'existant n'est modifié (un mot de
+ * passe changé à la console reste). Un gabarit resté non substitué arrête l'étape avant tout envoi.
+ */
+export function etapeComptesDemonstration(palier) {
+  const imports = ROYAUMES.map((royaume) => `sed -f "$regles" keycloak/${royaume}-realm.json > "$fichier"`
+    + ` && if grep -q '[$][{]PCI_' "$fichier"; then echo "Gabarit non substitué dans ${royaume}" >&2; exit 1; fi`
+    + ` && ${kcadm(palier, "create partialImport", `-r ${royaume} -s ifResourceExists=SKIP -o --fields added,skipped -f -`)} < "$fichier"`);
+  const rattrapages = ROLES_RATTRAPES.map(({ royaume, compte, roles }) => kcadm(palier, "add-roles",
+    `-r ${royaume} --uusername ${compte} ${roles.map((role) => `--rolename ${role}`).join(" ")}`));
+  return {
+    nom: "comptes de démonstration",
+    commande: `cd ${palier.repertoire} && umask 077 && regles=$(mktemp) && fichier=$(mktemp) && trap 'rm -f "$regles" "$fichier"' EXIT`
+      + ` && sed -nE 's/^(PCI_DOMAINE|PCI_DEMO_MDP_[A-Z]+)=([A-Za-z0-9.-]+)$/s|[$][{]\\1[}]|\\2|g/p' .env > "$regles"`
+      + ` && ${[...imports, ...rattrapages].join(" && ")}`,
+  };
+}
+
 /** Étapes du déploiement, dans l'ordre ; `modifie` marque celles après lesquelles un échec impose le retour arrière. */
 export function etapesDeploiement(palier, manifeste, contenus, acces) {
   const { repertoire } = palier;
@@ -133,11 +197,13 @@ export function etapesDeploiement(palier, manifeste, contenus, acces) {
   }));
   return [
     { nom: "palier préparé", commande: `test -f ${repertoire}/.env || { echo "Palier non préparé : lancer preparer-le-palier.sh" >&2; exit 3; }` },
+    etapeSecretsDemonstration(palier),
     etapeSauvegarde(palier, manifeste.version),
     ...fichiers,
     { nom: `images ${manifeste.version}`, commande: `cat > ${repertoire}/.env.images`, entree: variablesImages(manifeste), modifie: true },
     etapeTirage(palier, acces),
     { nom: "bascule et santé", commande: basculer(palier) },
+    etapeComptesDemonstration(palier),
     etapeAmorcage(palier),
     etapeFumee(palier),
     {

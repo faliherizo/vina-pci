@@ -1,0 +1,20 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "role": {
+    "gabaritCode": "e2e-role-######",
+    "gabaritNom": "Role E2E ",
+    "permissionInitiale": "organisation.lire",
+    "libellePermissionInitiale": "Consulter les installations et les unités",
+    "permissionAjoutee": "referentiel.lire",
+    "libellePermissionAjoutee": "Consulter les catalogues"
+  },
+  "utilisateur": {
+    "gabaritSujet": "e2e-detenteur-######",
+    "nomAffiche": "Détenteur E2E"
+  },
+  "attendus": {
+    "etendueApresModification": "Droits accordés : 2 — fonctionnalités couvertes : 2",
+    "encoreAttribue": "Ce rôle est encore attribué : retirez d'abord ses attributions.",
+    "fonctionnalitePatients": "Patients"
+  }
+}

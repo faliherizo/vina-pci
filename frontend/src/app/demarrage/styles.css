@@ -227,6 +227,19 @@ output { font-weight: 700; font-size: 1.25rem; }
 .case { display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible); margin-block: 0.5rem; }
 .case input { width: var(--cible); height: var(--cible); margin: 0; }
 
+/* ST-69 : permissions groupées par fonctionnalité, libellé en clair puis code ; le code passe à la ligne sur téléphone. */
+fieldset.choix-permissions { border: 0; padding: 0; margin-block: var(--espace); margin-inline: 0; min-width: 0; display: grid; gap: var(--espace); }
+fieldset.choix-permissions > legend { font-weight: 700; padding: 0; margin-block-end: 0.5rem; }
+fieldset.fonctionnalite { border: 1px solid var(--carte); border-radius: 8px; padding: 0 var(--espace); margin: 0; min-width: 0; }
+fieldset.fonctionnalite > legend { font-weight: 700; padding: 0 0.25rem; }
+.choix-permissions .permission { margin-block: 0.5rem; }
+.choix-permissions .permission .case { margin-block: 0; }
+.choix-permissions .permission code { display: block; margin-inline-start: calc(var(--cible) + 0.5rem); }
+.choix-permissions .permission code, .liste-roles code { font-size: 0.875em; overflow-wrap: anywhere; }
+.liste-roles { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--espace); }
+.liste-roles li { border: 1px solid var(--carte); border-radius: 8px; padding: var(--espace); min-width: 0; }
+.liste-roles p { margin-block: 0.25rem; }
+
 /* ST-06 : courbe épidémique (barres de la couleur primaire, doublées d'un tableau), ligne du temps et signaux en cartes. */
 .courbe-graphique { display: block; width: 100%; height: 8rem; }
 .courbe-graphique rect { fill: var(--primaire); }
@@ -259,6 +272,11 @@ header.bandeau { flex-wrap: wrap; }
   font-weight: 600; }
 .bouton-aide:hover { background: var(--survol-entete); }
 .bouton-aide + .deconnexion { margin-left: 0.5rem; }
+/* ST-68 : « Signaler un problème » se range à droite, juste avant l'aide ; mêmes couleurs que l'aide (contraste du bandeau). */
+.bouton-signalement { margin-left: auto; flex-shrink: 0; background: transparent; color: var(--sur-entete); border: 2px solid var(--sur-entete);
+  font-weight: 600; }
+.bouton-signalement:not(:disabled):hover { background: var(--survol-entete); }
+.bouton-signalement + .bouton-aide, .bouton-signalement + .deconnexion { margin-left: 0; }
 .contenu-aide h3 { margin-top: 1rem; }
 .liste-aides { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 /* Connexion (UI-53) : colonne lisible, un bouton pleine largeur par profil de démonstration. */
@@ -308,6 +326,25 @@ main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
 .origine-reprise dl { margin: 0.25rem 0 0; }
 .origine-reprise dd { margin: 0 0 0.25rem; }
 .origine-reprise-notes { white-space: pre-line; }
+
+/*
+ * ST-68 : billets de soutien. Aperçu et capture tiennent dans la largeur ; le fil distingue l'auteur par son nom écrit et une bordure
+ * (jamais la seule couleur, 1.4.1) ; le retard est écrit « En retard » et encadré.
+ */
+.apercu-capture img, .capture-billet { display: block; max-width: 100%; height: auto; border: 1px solid var(--bordure); }
+.option-priorite p { margin: 0 0 0.5rem calc(var(--cible) + 0.5rem); color: var(--texte); }
+.fil-messages { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espace); }
+.fil-messages li { border-inline-start: 4px solid var(--bordure); padding-inline-start: var(--espace); }
+.fil-messages li.message-editeur { border-inline-start-color: var(--primaire); }
+.fil-messages p { margin: 0 0 0.25rem; }
+.texte-message { white-space: pre-line; overflow-wrap: anywhere; }
+.retard { display: inline-block; border: 2px solid var(--erreur); border-radius: 6px; padding: 0 0.4rem; }
+.details-billet { display: grid; gap: 0.5rem; margin: 0; }
+.details-billet div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; }
+@media (min-width: 768px) { .details-billet div { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: var(--espace); } }
+.details-billet dt { font-weight: 700; }
+.details-billet dd { margin: 0; overflow-wrap: anywhere; }
+fieldset.filtres-billets { margin-block: var(--espace); }
 
 /*
  * Téléphone (< 768 px, Galaxy S21 : 360 à 412 px CSS). Bandeau : les commandes sur une rangée, le titre dessous en plus petit, au

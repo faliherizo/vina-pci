@@ -135,3 +135,14 @@ CREATE POLICY isolation_locataire ON identite.parametres_session
     WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
 GRANT SELECT, INSERT, UPDATE ON identite.parametres_session TO ${role_application};
 --rollback DROP TABLE identite.parametres_session;
+
+--changeset pci:identite:005-redefinition-role
+-- ST-69 (ADR 0062) : redéfinition et retrait d'un rôle. Seul le nom change (le code et le tenant sont immuables) ; les
+-- permissions sont réécrites, le rôle sans attribution se supprime. La RLS forcée de 002 couvre ces commandes.
+GRANT UPDATE (nom) ON identite.role TO ${role_application};
+GRANT DELETE ON identite.role, identite.permission_role TO ${role_application};
+-- « Ce rôle est-il attribué ? » et la vérification de attribution_role_fk au retrait : index du côté référençant.
+CREATE INDEX attribution_role_ix ON identite.attribution (locataire_id, role_id);
+--rollback DROP INDEX identite.attribution_role_ix;
+--rollback REVOKE DELETE ON identite.role, identite.permission_role FROM ${role_application};
+--rollback REVOKE UPDATE (nom) ON identite.role FROM ${role_application};

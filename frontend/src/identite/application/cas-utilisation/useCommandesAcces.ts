@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur } from "../../domaine/modele/Acces";
+import type { Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, RoleRedefini } from "../../domaine/modele/Acces";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useAccesGateway } from "./useAccesGateway";
 
@@ -14,6 +14,16 @@ function useInvalidation(): () => Promise<void> {
 export function useCreerRole(): UseMutationResult<string, Error, NouveauRole> {
   const gateway = useAccesGateway();
   return useMutation({ mutationFn: (nouveau: NouveauRole) => gateway.creerRole(nouveau), onSuccess: useInvalidation() });
+}
+
+export function useModifierRole(role: string): UseMutationResult<void, Error, RoleRedefini> {
+  const gateway = useAccesGateway();
+  return useMutation({ mutationFn: (redefini: RoleRedefini) => gateway.modifierRole(role, redefini), onSuccess: useInvalidation() });
+}
+
+export function useRetirerRole(): UseMutationResult<void, Error, string> {
+  const gateway = useAccesGateway();
+  return useMutation({ mutationFn: (role: string) => gateway.retirerRole(role), onSuccess: useInvalidation() });
 }
 
 export function useInscrireUtilisateur(): UseMutationResult<string, Error, NouvelUtilisateur> {

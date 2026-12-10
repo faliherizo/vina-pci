@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1120" y="8" width="130" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1136" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">CONSOLE DE LA PLATEFORME</text>
+<rect x="12" y="110" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="110" width="4" height="30" rx="0" fill="#8cc0f5"/>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Billets de soutien</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Accueil / Console de la plateforme / Billets de soutien</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Billet de soutien</text>
+<text x="288" y="154" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="400">Retour à la file des billets</text>
+<rect x="288" y="166" width="220" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="304" y="194" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Reclasser la priorité</text>
+<rect x="520" y="166" width="220" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="536" y="194" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Marquer comme résolu</text>
+<rect x="752" y="166" width="170" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="768" y="194" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Fermer le billet</text>
+<rect x="288" y="222" width="540" height="330" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="252" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Export Excel vide</text>
+<text x="312" y="284" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Tenant</text>
+<text x="540" y="284" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">cisss-outaouais</text>
+<text x="312" y="314" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Demandeur</text>
+<text x="540" y="314" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">developpeur-local</text>
+<text x="312" y="344" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Priorité</text>
+<text x="540" y="344" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">P1 — Haute</text>
+<text x="312" y="374" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Statut</text>
+<text x="540" y="374" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Nouveau</text>
+<text x="312" y="404" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Écran signalé</text>
+<text x="540" y="404" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">/analytique/exports</text>
+<text x="312" y="434" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Échéance de prise en charge</text>
+<text x="540" y="434" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">9 déc. 2026 12:00  En retard</text>
+<text x="312" y="464" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Échéance de résolution</text>
+<text x="540" y="464" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">10 déc. 2026 08:00</text>
+<text x="312" y="494" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Pris en charge le</text>
+<text x="540" y="494" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">—</text>
+<text x="312" y="524" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Résolu le</text>
+<text x="540" y="524" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">—</text>
+<rect x="848" y="222" width="560" height="330" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="872" y="252" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Capture de l&#x27;écran</text>
+<text x="872" y="278" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">L&#x27;affichage de la capture est consigné (opérateur et heure) et montré au demandeur.</text>
+<rect x="872" y="292" width="200" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="888" y="320" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Afficher la capture</text>
+<rect x="872" y="350" width="512" height="180" rx="6" fill="#f4f6fa" stroke="#c7d1dd"/>
+<text x="886" y="440" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">[image chargée à la demande — texte de remplacement :</text>
+<text x="886" y="458" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">« Capture de l&#x27;écran jointe au billet par le demandeur »]</text>
+<rect x="288" y="566" width="1120" height="140" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="594" fill="#10243a" font-size="16" font-family="Arial" font-weight="700">Fil des messages</text>
+<rect x="312" y="606" width="4" height="44" rx="0" fill="#c7d1dd"/>
+<text x="326" y="622" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="700">Demandeur — 9 déc. 2026 08:00</text>
+<text x="326" y="642" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">L&#x27;export Excel produit un fichier vide.</text>
+<text x="326" y="686" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">(« Soutien de l&#x27;éditeur » pour les réponses de l&#x27;éditeur, bordure bleue)</text>
+<rect x="288" y="720" width="1120" height="166" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="748" fill="#10243a" font-size="16" font-family="Arial" font-weight="700">Répondre</text>
+<text x="312" y="772" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="700">Votre réponse</text>
+<rect x="312" y="780" width="560" height="50" rx="6" fill="#ffffff" stroke="#6b7c8f"/>
+<rect x="900" y="790" width="24" height="24" rx="4" fill="#ffffff" stroke="#6b7c8f"/><text x="934" y="808" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Mettre le billet en attente du demandeur</text>
+<rect x="312" y="836" width="190" height="44" rx="6" fill="#1f5fa8" stroke="#1f5fa8"/><text x="328" y="864" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Envoyer la réponse</text>
+<text x="540" y="864" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Actions cachées sans plateforme.soutien.traiter ; reclassement et statut confirmés en modale &lt;dialog&gt;.</text>
+</svg>

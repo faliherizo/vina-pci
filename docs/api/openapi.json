@@ -77,6 +77,56 @@
         "tags" : [ "role-controller" ]
       }
     },
+    "/api/v1/acces/roles/{id}" : {
+      "put" : {
+        "operationId" : "modifier_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoleRedefiniDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "redefinition-role-controller" ]
+      }
+    },
+    "/api/v1/acces/roles/{id}/retrait" : {
+      "post" : {
+        "operationId" : "retirer_6",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "redefinition-role-controller" ]
+      }
+    },
     "/api/v1/acces/session" : {
       "get" : {
         "operationId" : "lire_21",
@@ -116,7 +166,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_25",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -179,7 +229,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_27",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -292,7 +342,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/identites" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_26",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -432,7 +482,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_52",
+        "operationId" : "lister_54",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -742,7 +792,7 @@
     },
     "/api/v1/analytique/exercices" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_24",
         "responses" : {
           "200" : {
             "content" : {
@@ -959,7 +1009,7 @@
     },
     "/api/v1/analytique/indicateurs" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_23",
         "responses" : {
           "200" : {
             "content" : {
@@ -1269,7 +1319,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_34",
+        "operationId" : "lire_35",
         "responses" : {
           "200" : {
             "content" : {
@@ -1324,7 +1374,7 @@
     },
     "/api/v1/arrets-planifies" : {
       "get" : {
-        "operationId" : "lire_33",
+        "operationId" : "lire_34",
         "responses" : {
           "200" : {
             "content" : {
@@ -1345,7 +1395,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_51",
+        "operationId" : "lister_53",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1505,7 +1555,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_50",
+        "operationId" : "lister_52",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1610,7 +1660,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_49",
+        "operationId" : "lister_51",
         "responses" : {
           "200" : {
             "content" : {
@@ -1703,7 +1753,7 @@
     },
     "/api/v1/configuration/formulaires" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_22",
         "responses" : {
           "200" : {
             "content" : {
@@ -1800,7 +1850,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_32",
+        "operationId" : "lire_33",
         "responses" : {
           "200" : {
             "content" : {
@@ -1894,7 +1944,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_48",
+        "operationId" : "lister_50",
         "responses" : {
           "200" : {
             "content" : {
@@ -1915,7 +1965,7 @@
     },
     "/api/v1/connexion/organisations/{code}" : {
       "get" : {
-        "operationId" : "lire_31",
+        "operationId" : "lire_32",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -1941,7 +1991,7 @@
     },
     "/api/v1/connexion/session" : {
       "get" : {
-        "operationId" : "lire_30",
+        "operationId" : "lire_31",
         "responses" : {
           "200" : {
             "content" : {
@@ -2008,7 +2058,7 @@
     },
     "/api/v1/eclosions" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "ouvertes",
@@ -2079,7 +2129,7 @@
     },
     "/api/v1/eclosions/parametres" : {
       "get" : {
-        "operationId" : "lire_29",
+        "operationId" : "lire_30",
         "responses" : {
           "200" : {
             "content" : {
@@ -2139,7 +2189,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_47",
+        "operationId" : "lister_49",
         "responses" : {
           "200" : {
             "content" : {
@@ -2160,7 +2210,7 @@
     },
     "/api/v1/eclosions/{id}" : {
       "get" : {
-        "operationId" : "lire_28",
+        "operationId" : "lire_29",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2314,7 +2364,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_46",
+        "operationId" : "lister_48",
         "responses" : {
           "200" : {
             "content" : {
@@ -2452,7 +2502,7 @@
     },
     "/api/v1/expositions/parametres" : {
       "get" : {
-        "operationId" : "lire_27",
+        "operationId" : "lire_28",
         "responses" : {
           "200" : {
             "content" : {
@@ -2512,7 +2562,7 @@
     },
     "/api/v1/extraction/cles" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_20",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2595,7 +2645,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_18",
         "responses" : {
           "200" : {
             "content" : {
@@ -2642,7 +2692,7 @@
     },
     "/api/v1/installations/clienteles" : {
       "get" : {
-        "operationId" : "lister_45",
+        "operationId" : "lister_47",
         "responses" : {
           "200" : {
             "content" : {
@@ -2721,7 +2771,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_44",
+        "operationId" : "lister_46",
         "responses" : {
           "200" : {
             "content" : {
@@ -2772,7 +2822,7 @@
     },
     "/api/v1/installations/{id}/unites" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2875,7 +2925,7 @@
     },
     "/api/v1/integration/connecteurs" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -3034,7 +3084,7 @@
     },
     "/api/v1/integration/ecouteurs" : {
       "get" : {
-        "operationId" : "lister_43",
+        "operationId" : "lister_45",
         "responses" : {
           "200" : {
             "content" : {
@@ -3055,7 +3105,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_42",
+        "operationId" : "lister_44",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3092,7 +3142,7 @@
     },
     "/api/v1/integration/lots" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_43",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3129,7 +3179,7 @@
     },
     "/api/v1/integration/reprises" : {
       "get" : {
-        "operationId" : "lister_39",
+        "operationId" : "lister_41",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3354,7 +3404,7 @@
     },
     "/api/v1/integration/reprises/{reprise}/rejets" : {
       "get" : {
-        "operationId" : "lister_40",
+        "operationId" : "lister_42",
         "parameters" : [ {
           "in" : "path",
           "name" : "reprise",
@@ -3488,7 +3538,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_37",
+        "operationId" : "lister_39",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3525,7 +3575,7 @@
     },
     "/api/v1/notifications/avis" : {
       "get" : {
-        "operationId" : "lister_38",
+        "operationId" : "lister_40",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3752,7 +3802,7 @@
     },
     "/api/v1/parcours/rendez-vous-attendus" : {
       "get" : {
-        "operationId" : "lister_36",
+        "operationId" : "lister_38",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3789,7 +3839,7 @@
     },
     "/api/v1/parcours/sejours" : {
       "get" : {
-        "operationId" : "lister_35",
+        "operationId" : "lister_37",
         "parameters" : [ {
           "in" : "query",
           "name" : "installationId",
@@ -3865,7 +3915,7 @@
     },
     "/api/v1/patients/parametres" : {
       "get" : {
-        "operationId" : "lire_26",
+        "operationId" : "lire_27",
         "responses" : {
           "200" : {
             "content" : {
@@ -4049,7 +4099,7 @@
     },
     "/api/v1/patients/{id}/precautions" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4167,7 +4217,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_34",
+        "operationId" : "lister_36",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4212,7 +4262,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_33",
+        "operationId" : "lister_35",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4370,7 +4420,7 @@
     },
     "/api/v1/patients/{patient}/evenements" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -4450,7 +4500,7 @@
     },
     "/api/v1/patients/{patient}/expositions" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -4568,7 +4618,7 @@
     },
     "/api/v1/patients/{patient}/portages" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -4686,7 +4736,7 @@
     },
     "/api/v1/plateforme/arrets" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_12",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -4767,10 +4817,17 @@
         "tags" : [ "avis-arret-controller" ]
       }
     },
-    "/api/v1/plateforme/locataires" : {
+    "/api/v1/plateforme/billets" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_34",
         "parameters" : [ {
+          "in" : "query",
+          "name" : "filtres",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/FileBilletsDemande"
+          }
+        }, {
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -4788,21 +4845,205 @@
             "format" : "int32",
             "default" : 20
           }
-        }, {
-          "in" : "query",
-          "name" : "recherche",
-          "required" : false,
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseResumeBilletReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "billets-plateforme-controller" ]
+      }
+    },
+    "/api/v1/plateforme/billets/synthese" : {
+      "get" : {
+        "operationId" : "synthese",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyntheseBilletsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "billets-plateforme-controller" ]
+      }
+    },
+    "/api/v1/plateforme/billets/{id}" : {
+      "get" : {
+        "operationId" : "lire_26",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
           "schema" : {
             "type" : "string",
-            "default" : ""
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BilletReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "billets-plateforme-controller" ]
+      }
+    },
+    "/api/v1/plateforme/billets/{id}/capture" : {
+      "get" : {
+        "operationId" : "capture_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "capture-billet-plateforme-controller" ]
+      }
+    },
+    "/api/v1/plateforme/billets/{id}/messages" : {
+      "post" : {
+        "operationId" : "repondre_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MessageEditeurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "traitement-billet-controller" ]
+      }
+    },
+    "/api/v1/plateforme/billets/{id}/priorite" : {
+      "post" : {
+        "operationId" : "reclasser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PrioriteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "traitement-billet-controller" ]
+      }
+    },
+    "/api/v1/plateforme/billets/{id}/statut" : {
+      "post" : {
+        "operationId" : "changerStatut",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StatutDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "traitement-billet-controller" ]
+      }
+    },
+    "/api/v1/plateforme/locataires" : {
+      "get" : {
+        "operationId" : "lister_11",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
           }
         }, {
           "in" : "query",
-          "name" : "statut",
+          "name" : "taille",
           "required" : false,
           "schema" : {
-            "type" : "string",
-            "default" : ""
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
           }
         } ],
         "responses" : {
@@ -5175,7 +5416,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_32",
+        "operationId" : "lister_33",
         "responses" : {
           "200" : {
             "content" : {
@@ -5194,53 +5435,9 @@
         "tags" : [ "modules-plateforme-controller" ]
       }
     },
-    "/api/v1/plateforme/modules/{code}/locataires" : {
-      "get" : {
-        "operationId" : "locataires",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "code",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "query",
-          "name" : "page",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32",
-            "default" : 1
-          }
-        }, {
-          "in" : "query",
-          "name" : "taille",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32",
-            "default" : 20
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/PageReponseLocataireModuleReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "modules-plateforme-controller" ]
-      }
-    },
     "/api/v1/plateforme/offres" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -5287,7 +5484,7 @@
     },
     "/api/v1/plateforme/offres/{id}" : {
       "post" : {
-        "operationId" : "modifier_2",
+        "operationId" : "modifier_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5347,7 +5544,7 @@
     },
     "/api/v1/plateforme/prefactures" : {
       "get" : {
-        "operationId" : "lister_31",
+        "operationId" : "lister_32",
         "parameters" : [ {
           "in" : "query",
           "name" : "periode",
@@ -5456,27 +5653,9 @@
         "tags" : [ "validation-prefacture-controller" ]
       }
     },
-    "/api/v1/plateforme/synthese" : {
-      "get" : {
-        "operationId" : "lire_24",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/SynthesePlateformeReponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "synthese-plateforme-controller" ]
-      }
-    },
     "/api/v1/plateforme/taxes" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -5523,7 +5702,7 @@
     },
     "/api/v1/plateforme/taxes/{id}" : {
       "post" : {
-        "operationId" : "modifier_1",
+        "operationId" : "modifier_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5553,7 +5732,7 @@
     },
     "/api/v1/portabilite/exports" : {
       "get" : {
-        "operationId" : "lister_7",
+        "operationId" : "lister_8",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -5653,7 +5832,7 @@
     },
     "/api/v1/referentiels/catalogues" : {
       "get" : {
-        "operationId" : "lister_4",
+        "operationId" : "lister_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -5730,7 +5909,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/correspondances" : {
       "get" : {
-        "operationId" : "lister_6",
+        "operationId" : "lister_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5863,7 +6042,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/valeurs" : {
       "get" : {
-        "operationId" : "lister_5",
+        "operationId" : "lister_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6152,7 +6331,7 @@
     },
     "/api/v1/referentiels/types-identifiant" : {
       "get" : {
-        "operationId" : "lister_3",
+        "operationId" : "lister_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "actifsSeulement",
@@ -6257,7 +6436,7 @@
     },
     "/api/v1/retention/archives" : {
       "get" : {
-        "operationId" : "lister_30",
+        "operationId" : "lister_31",
         "parameters" : [ {
           "in" : "query",
           "name" : "categorie",
@@ -6328,7 +6507,7 @@
     },
     "/api/v1/retention/dispositions" : {
       "get" : {
-        "operationId" : "lister_2",
+        "operationId" : "lister_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -6455,7 +6634,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_29",
+        "operationId" : "lister_30",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -6492,7 +6671,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_29",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -6529,7 +6708,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_23",
+        "operationId" : "lire_24",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6649,6 +6828,154 @@
           }
         },
         "tags" : [ "seuils-detection-controller" ]
+      }
+    },
+    "/api/v1/soutien/billets" : {
+      "get" : {
+        "operationId" : "lister_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseResumeBilletReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "billet-controller" ]
+      },
+      "post" : {
+        "operationId" : "signaler",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignalementDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantBilletReponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "billet-controller" ]
+      }
+    },
+    "/api/v1/soutien/billets/{id}" : {
+      "get" : {
+        "operationId" : "lire_23",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BilletReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "detail-billet-controller" ]
+      }
+    },
+    "/api/v1/soutien/billets/{id}/capture" : {
+      "get" : {
+        "operationId" : "capture",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "detail-billet-controller" ]
+      }
+    },
+    "/api/v1/soutien/billets/{id}/messages" : {
+      "post" : {
+        "operationId" : "repondre",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MessageDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "message-billet-controller" ]
       }
     },
     "/api/v1/surveillance/cas" : {
@@ -7135,7 +7462,7 @@
     },
     "/api/v1/transmissions" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_28",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -7244,33 +7571,6 @@
         "properties" : {
           "justification" : {
             "type" : "string"
-          }
-        }
-      },
-      "AdoptionModuleReponse" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "dependances" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "dependants" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "estSocle" : {
-            "type" : "boolean"
-          },
-          "locatairesActifs" : {
-            "type" : "integer",
-            "format" : "int64"
           }
         }
       },
@@ -7526,6 +7826,78 @@
             "type" : "boolean"
           },
           "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BilletReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aCapture" : {
+            "type" : "boolean"
+          },
+          "consultationsCapture" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConsultationCaptureReponse"
+            }
+          },
+          "creeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "demandeur" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "echeance" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "echeancePriseEnCharge" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "echeanceResolution" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "ecran" : {
+            "type" : "string"
+          },
+          "estEnRetard" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "locataireCode" : {
+            "type" : "string"
+          },
+          "messages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageReponse"
+            }
+          },
+          "priorite" : {
+            "type" : "string"
+          },
+          "prisEnChargeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "resoluLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "titre" : {
             "type" : "string"
           }
         }
@@ -8259,6 +8631,15 @@
           },
           "typeProvincial" : {
             "type" : "string"
+          }
+        }
+      },
+      "ConsultationCaptureReponse" : {
+        "type" : "object",
+        "properties" : {
+          "consulteeLe" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -9629,6 +10010,20 @@
           }
         }
       },
+      "FileBilletsDemande" : {
+        "type" : "object",
+        "properties" : {
+          "ouverts" : {
+            "type" : "boolean"
+          },
+          "priorite" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        }
+      },
       "Filtres" : {
         "type" : "object",
         "properties" : {
@@ -9817,6 +10212,15 @@
             "type" : "string"
           },
           "survivantId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "IdentifiantBilletReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -10281,27 +10685,6 @@
           }
         }
       },
-      "LocataireModuleReponse" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "estModuleActif" : {
-            "type" : "boolean"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "nom" : {
-            "type" : "string"
-          },
-          "statut" : {
-            "type" : "string"
-          }
-        }
-      },
       "LocataireReponse" : {
         "type" : "object",
         "properties" : {
@@ -10405,31 +10788,36 @@
           }
         }
       },
+      "MessageDemande" : {
+        "type" : "object",
+        "properties" : {
+          "texte" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MessageEditeurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "attendreDemandeur" : {
+            "type" : "boolean"
+          },
+          "texte" : {
+            "type" : "string"
+          }
+        }
+      },
       "MessageReponse" : {
         "type" : "object",
         "properties" : {
-          "connecteurId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "controle" : {
+          "auteur" : {
             "type" : "string"
           },
-          "evenement" : {
-            "type" : "string"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "motif" : {
-            "type" : "string"
-          },
-          "recuLe" : {
+          "envoyeLe" : {
             "type" : "string",
             "format" : "date-time"
           },
-          "statut" : {
+          "texte" : {
             "type" : "string"
           }
         }
@@ -11485,33 +11873,6 @@
           }
         }
       },
-      "PageReponseLocataireModuleReponse" : {
-        "type" : "object",
-        "properties" : {
-          "elements" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/LocataireModuleReponse"
-            }
-          },
-          "page" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "taille" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "total" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
       "PageReponseLocataireReponse" : {
         "type" : "object",
         "properties" : {
@@ -11789,6 +12150,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ResultatReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseResumeBilletReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResumeBilletReponse"
             }
           },
           "page" : {
@@ -12539,6 +12927,14 @@
           }
         }
       },
+      "PrioriteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "priorite" : {
+            "type" : "string"
+          }
+        }
+      },
       "ProfilDemonstrationReponse" : {
         "type" : "object",
         "properties" : {
@@ -13052,6 +13448,38 @@
           }
         }
       },
+      "ResumeBilletReponse" : {
+        "type" : "object",
+        "properties" : {
+          "creeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "echeance" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "estEnRetard" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "locataireCode" : {
+            "type" : "string"
+          },
+          "priorite" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "titre" : {
+            "type" : "string"
+          }
+        }
+      },
       "RetraitDemande" : {
         "type" : "object",
         "properties" : {
@@ -13067,6 +13495,21 @@
           "date" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "RoleRedefiniDemande" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
+          },
+          "permissions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
           }
         }
       },
@@ -13363,6 +13806,35 @@
           }
         }
       },
+      "SignalementDemande" : {
+        "type" : "object",
+        "properties" : {
+          "attestationCapture" : {
+            "type" : "boolean"
+          },
+          "capture" : {
+            "type" : "string"
+          },
+          "consentementEnvoi" : {
+            "type" : "boolean"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "ecran" : {
+            "type" : "string"
+          },
+          "priorite" : {
+            "type" : "string"
+          },
+          "titre" : {
+            "type" : "string"
+          },
+          "typeCapture" : {
+            "type" : "string"
+          }
+        }
+      },
       "SimulationReponse" : {
         "type" : "object",
         "properties" : {
@@ -13376,6 +13848,14 @@
           "resultatsEvalues" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "StatutDemande" : {
+        "type" : "object",
+        "properties" : {
+          "statut" : {
+            "type" : "string"
           }
         }
       },
@@ -13421,26 +13901,19 @@
           }
         }
       },
-      "SynthesePlateformeReponse" : {
+      "SyntheseBilletsReponse" : {
         "type" : "object",
         "properties" : {
-          "actifs" : {
+          "enRetard" : {
             "type" : "integer",
             "format" : "int64"
           },
-          "locataires" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "modules" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/AdoptionModuleReponse"
+          "ouvertsParPriorite" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
             }
-          },
-          "suspendus" : {
-            "type" : "integer",
-            "format" : "int64"
           }
         }
       },

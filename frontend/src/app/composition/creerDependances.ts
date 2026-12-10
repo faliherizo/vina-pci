@@ -56,6 +56,12 @@ import type { OrganisationGateway } from "../../organisation/application/port/Or
 import { OrganisationGatewayHttp } from "../../organisation/infrastructure/http/OrganisationGatewayHttp";
 import type { PatientGateway } from "../../patient/application/port/PatientGateway";
 import { PatientGatewayHttp } from "../../patient/infrastructure/http/PatientGatewayHttp";
+import type { SoutienGateway } from "../../soutien/application/port/SoutienGateway";
+import type { BilletsPlateformeGateway } from "../../soutien/application/port/BilletsPlateformeGateway";
+import type { CaptureEcran } from "../../soutien/application/port/CaptureEcran";
+import { SoutienGatewayHttp } from "../../soutien/infrastructure/http/SoutienGatewayHttp";
+import { BilletsPlateformeGatewayHttp } from "../../soutien/infrastructure/http/BilletsPlateformeGatewayHttp";
+import { CaptureEcranNavigateur } from "../../soutien/infrastructure/navigateur/CaptureEcranNavigateur";
 import type { CataloguesGateway } from "../../referentiel/application/port/CataloguesGateway";
 import type { TypesIdentifiantGateway } from "../../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesGatewayHttp } from "../../referentiel/infrastructure/http/CataloguesGatewayHttp";
@@ -97,6 +103,10 @@ export interface Dependances {
   /** Clés d'extraction pour Excel et Power BI (ST-45, ADR 0049). */
   readonly extraction: ExtractionGateway;
   readonly incident: IncidentGateway;
+  /** Billets de soutien du demandeur, file de l'éditeur et capture de l'écran (ST-68, ADR 0060). */
+  readonly soutien: SoutienGateway;
+  readonly billetsPlateforme: BilletsPlateformeGateway;
+  readonly captureEcran: CaptureEcran;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -132,6 +142,9 @@ export function creerDependances(session: Session, langue: () => string, transpo
     avis: new AvisGatewayHttp(http),
     extraction: new ExtractionGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
+    soutien: new SoutienGatewayHttp(http),
+    billetsPlateforme: new BilletsPlateformeGatewayHttp(http),
+    captureEcran: new CaptureEcranNavigateur(document),
   };
 }
 

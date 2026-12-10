@@ -16,7 +16,8 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B -DskipTests package \
 
 FROM eclipse-temurin:25-jre AS execution
 # curl : sonde de santé seulement. Compte sans privilège : l'API n'a besoin d'aucun droit système.
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+# upgrade : correctifs de sécurité publiés après l'image de base (porte Trivy, ex. libc-bin CVE-2026-136270).
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
     && groupadd --system pci && useradd --system --gid pci --no-create-home pci
 WORKDIR /app
 # Couches de la moins à la plus changeante (cache des registres).

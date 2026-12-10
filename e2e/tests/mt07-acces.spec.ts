@@ -17,7 +17,7 @@ test.describe("MT-07 — accès et rôles", () => {
     const modale = page.getByRole("dialog");
     await modale.getByLabel("Code", { exact: true }).fill(code);
     await modale.getByLabel("Nom", { exact: true }).fill(MT07.role.nom);
-    await modale.getByRole("checkbox", { name: MT07.role.permission }).check();
+    await modale.getByRole("checkbox", { name: MT07.role.libellePermission }).check();
     await verifierConformite(page);
     await modale.getByRole("button", { name: "Enregistrer le rôle" }).click();
     await page.getByRole("button", { name: "Nouvel utilisateur" }).click();

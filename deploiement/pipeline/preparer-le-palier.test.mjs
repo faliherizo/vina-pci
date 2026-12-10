@@ -37,6 +37,7 @@ describe("preparer-le-palier.sh", () => {
     assert.match(env, /^PCI_DEMO_MDP_OPERATEUR=[0-9a-f]{20}$/mu);
     assert.match(env, /^PCI_DEMO_MDP_APPROBATRICE=[0-9a-f]{20}$/mu);
     assert.match(env, /^PCI_DEMO_MDP_ADMINISTRATRICE=[0-9a-f]{20}$/mu);
+    assert.equal(env.match(/^PCI_DEMO_MDP_[A-Z]+=[0-9a-f]{20}$/gmu).length, 9);
     assert.equal((await stat(join(repertoire, ".env"))).mode & 0o777, 0o600);
     assert.equal((await stat(repertoire)).mode & 0o777, 0o700);
     assert.equal((await stat(join(repertoire, "initdb"))).mode & 0o777, 0o755);

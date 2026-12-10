@@ -74,3 +74,6 @@ databaseChangeLog:
   - include:
       file: extraction/extraction.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: soutien/soutien.changelog.yaml
+      relativeToChangelogFile: true
