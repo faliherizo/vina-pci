@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1120" y="8" width="130" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1136" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ADMINISTRATION</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Installations et unités</text>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Catalogues</text>
+<rect x="12" y="182" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="182" width="4" height="30" rx="0" fill="#8cc0f5"/>
+<text x="28" y="202" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Accès et rôles</text>
+<text x="28" y="238" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Journal de configuration</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Accueil / Administration / Accès et rôles</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Accès et rôles</text>
+<text x="288" y="170" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Rôles</text>
+<rect x="1256" y="146" width="150" height="44" rx="6" fill="#24476e"/><text x="1272" y="174" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Nouveau rôle</text>
+<rect x="288" y="196" width="1120" height="60" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="304" y="220" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Conseillère PCI</text>
+<text x="440" y="220" fill="#3d4f63" font-size="13" font-family="Courier New, monospace" font-weight="400">conseillere-pci</text>
+<text x="304" y="242" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Droits accordés : 9 — fonctionnalités couvertes : 4</text>
+<rect x="842" y="204" width="276" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="858" y="232" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Modifier le rôle Conseillère PCI</text>
+<rect x="1130" y="204" width="266" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="1146" y="232" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Retirer le rôle Conseillère PCI</text>
+<rect x="288" y="262" width="1120" height="60" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="304" y="286" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Microbiologiste</text>
+<text x="440" y="286" fill="#3d4f63" font-size="13" font-family="Courier New, monospace" font-weight="400">microbiologiste</text>
+<text x="304" y="308" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Droits accordés : 5 — fonctionnalités couvertes : 3</text>
+<rect x="842" y="270" width="276" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="858" y="298" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Modifier le rôle Microbiologiste</text>
+<rect x="1130" y="270" width="266" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="1146" y="298" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Retirer le rôle Microbiologiste</text>
+<rect x="288" y="328" width="1120" height="60" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="304" y="352" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Gestionnaire</text>
+<text x="416" y="352" fill="#3d4f63" font-size="13" font-family="Courier New, monospace" font-weight="400">gestionnaire</text>
+<text x="304" y="374" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Droits accordés : 4 — fonctionnalités couvertes : 2</text>
+<rect x="842" y="336" width="276" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="858" y="364" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Modifier le rôle Gestionnaire</text>
+<rect x="1130" y="336" width="266" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="1146" y="364" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Retirer le rôle Gestionnaire</text>
+<text x="288" y="410" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">États de la modale de confirmation &lt;dialog&gt; (fond de page assombri dans l'application)</text>
+<rect x="288" y="420" width="548" height="226" rx="8" fill="#ffffff" stroke="#10243a" stroke-width="2"/>
+<text x="308" y="454" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Retirer le rôle microbiologiste</text>
+<rect x="716" y="430" width="100" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="732" y="458" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Fermer</text>
+<circle cx="692" cy="450" r="13" fill="#8a4b00"/><text x="687" y="455" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">A</text>
+<text x="308" y="502" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Le rôle « Microbiologiste » sera supprimé. Un rôle encore attribué ne</text><text x="308" y="521" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">peut pas être retiré : retirez d'abord ses attributions.</text>
+<rect x="308" y="588" width="170" height="44" rx="6" fill="#24476e"/><text x="324" y="616" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Retirer le rôle</text>
+<rect x="490" y="588" width="120" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="506" y="616" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Annuler</text>
+<rect x="860" y="420" width="548" height="226" rx="8" fill="#ffffff" stroke="#10243a" stroke-width="2"/>
+<text x="880" y="454" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Retirer le rôle conseillere-pci</text>
+<rect x="1288" y="430" width="100" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="1304" y="458" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Fermer</text>
+<circle cx="1264" cy="450" r="13" fill="#8a4b00"/><text x="1259" y="455" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">B</text>
+<rect x="880" y="482" width="508" height="40" rx="6" fill="#fdecea" stroke="#b3261e" stroke-width="2"/>
+<text x="892" y="507" fill="#8c1d18" font-size="13" font-family="Arial" font-weight="700">⚠ Ce rôle est encore attribué : retirez d'abord ses attributions.</text>
+<text x="880" y="546" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Le rôle « Conseillère PCI » sera supprimé. Un rôle encore attribué ne</text><text x="880" y="565" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">peut pas être retiré : retirez d'abord ses attributions.</text>
+<rect x="880" y="588" width="170" height="44" rx="6" fill="#24476e"/><text x="896" y="616" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Retirer le rôle</text>
+<rect x="1062" y="588" width="120" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="1078" y="616" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Annuler</text>
+<rect x="288" y="664" width="1120" height="222" rx="8" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="304" y="690" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">UI-14 c — liste des rôles et retrait d'un rôle</text>
+<text x="304" y="716" fill="#8a4b00" font-size="12" font-family="Arial" font-weight="700">A</text>
+<text x="326" y="716" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Ouverte par « Retirer le rôle {nom} » de la liste ; le titre porte le code, l'explication le nom. Échap ou « Annuler » ferment sans rien changer et rendent le focus au</text><text x="326" y="733" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">bouton d'origine.</text>
+<text x="304" y="756" fill="#8a4b00" font-size="12" font-family="Arial" font-weight="700">B</text>
+<text x="326" y="756" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Refus 409 identite.role.encore-attribue : le message s'affiche en role="alert" dans la modale, qui reste ouverte ; retirer d'abord les attributions (section «</text><text x="326" y="773" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Attributions »).</text>
+<text x="304" y="796" fill="#8a4b00" font-size="12" font-family="Arial" font-weight="700">C</text>
+<text x="326" y="796" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Succès : POST /api/v1/acces/roles/{id}/retrait → 204, journal de configuration, modale fermée et liste relue. Rôle d'un autre tenant ou déjà retiré : 404</text><text x="326" y="813" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">identite.role.introuvable dans la modale.</text>
+<text x="304" y="836" fill="#8a4b00" font-size="12" font-family="Arial" font-weight="700">·</text>
+<text x="326" y="836" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Liste : nom, code, étendue (droits et fonctionnalités couvertes) ; boutons de 44 px nommant le rôle ; permission identite.administrer requise (403 sinon).</text>
+</svg>

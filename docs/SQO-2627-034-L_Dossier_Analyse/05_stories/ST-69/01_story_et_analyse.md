@@ -153,7 +153,6 @@ La RLS forcée du changeset 002 couvre ces nouvelles commandes.
 - Deux administrateurs qui modifient le même rôle en même temps : la dernière écriture l'emporte, et les deux sont journalisées.
 - La reconnaissance des violations de clé étrangère sur SQL Server et Oracle est vérifiée par test unitaire (codes 547, 2291,
   2292), pas encore sur un moteur réel (ADR 0039).
-- La maquette UI-14 ne montre pas encore les modales de modification et de retrait.
 
 ## Statut
 Livré le 2026-12-10, fusionné dans `develop`.
@@ -163,4 +162,4 @@ Livré le 2026-12-10, fusionné dans `develop`.
 - Client : 1 423 tests, couverture 99,95 % lignes.
 - E2E ciblés (`st69-gestion-roles`, `mt07-acces`, `ecrans`) : 220 tests réussis aux 4 largeurs.
 - Non exécutés (cadence de nuit) : suite E2E complète, PIT, Stryker, tir JMeter `mt07`.
-- Limite : maquette UI-14 sans les modales de modification et de retrait.
+- Maquettes : UI-14 b (modification) et UI-14 c (liste et retrait) ajoutées le 2026-12-10.

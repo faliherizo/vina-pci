@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1120" y="8" width="130" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1136" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ADMINISTRATION</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Installations et unités</text>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Catalogues</text>
+<rect x="12" y="182" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="182" width="4" height="30" rx="0" fill="#8cc0f5"/>
+<text x="28" y="202" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Accès et rôles</text>
+<text x="28" y="238" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Journal de configuration</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Accueil / Administration / Accès et rôles</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Accès et rôles</text>
+<text x="288" y="170" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Rôles</text>
+<rect x="1256" y="146" width="150" height="44" rx="6" fill="#24476e"/><text x="1272" y="174" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Nouveau rôle</text>
+<rect x="288" y="200" width="1120" height="116" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="230" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Conseillère PCI</text>
+<text x="448" y="230" fill="#3d4f63" font-size="13" font-family="Courier New, monospace" font-weight="400">conseillere-pci</text>
+<text x="312" y="254" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Droits accordés : 9 — fonctionnalités couvertes : 4</text>
+<rect x="312" y="264" width="300" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="328" y="292" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Modifier le rôle Conseillère PCI</text>
+<rect x="624" y="264" width="290" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="640" y="292" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Retirer le rôle Conseillère PCI</text>
+<rect x="288" y="328" width="1120" height="116" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="358" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Microbiologiste</text>
+<text x="448" y="358" fill="#3d4f63" font-size="13" font-family="Courier New, monospace" font-weight="400">microbiologiste</text>
+<text x="312" y="382" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Droits accordés : 5 — fonctionnalités couvertes : 3</text>
+<rect x="312" y="392" width="300" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="328" y="420" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Modifier le rôle Microbiologiste</text>
+<rect x="624" y="392" width="290" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="640" y="420" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Retirer le rôle Microbiologiste</text>
+<rect x="288" y="456" width="1120" height="116" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="486" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Gestionnaire</text>
+<text x="424" y="486" fill="#3d4f63" font-size="13" font-family="Courier New, monospace" font-weight="400">gestionnaire</text>
+<text x="312" y="510" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Droits accordés : 4 — fonctionnalités couvertes : 2</text>
+<rect x="312" y="520" width="300" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="328" y="548" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Modifier le rôle Gestionnaire</text>
+<rect x="624" y="520" width="290" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="640" y="548" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Retirer le rôle Gestionnaire</text>
+<text x="288" y="610" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Rôles 1 à 3 sur 3 · filtre et pagination de NavigationListe</text>
+<rect x="0" y="60" width="1440" height="840" rx="0" fill="#10243a" fill-opacity="0.55"/>
+<rect x="300" y="76" width="820" height="700" rx="8" fill="#ffffff" stroke="#10243a" stroke-width="2"/>
+<text x="324" y="112" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Modifier le rôle conseillere-pci (modale &lt;dialog&gt;)</text>
+<rect x="1004" y="88" width="100" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="1020" y="116" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Fermer</text>
+<text x="324" y="146" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Les changements s'appliquent dès la requête suivante de chaque personne qui détient ce rôle.</text><text x="324" y="165" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Vous ne pouvez pas modifier un rôle que vous détenez.</text>
+<rect x="324" y="176" width="772" height="44" rx="6" fill="#fdecea" stroke="#b3261e" stroke-width="2"/>
+<text x="340" y="203" fill="#8c1d18" font-size="13" font-family="Arial" font-weight="700">⚠ Vous détenez ce rôle : une autre personne doit le modifier.</text>
+<circle cx="1080" cy="198" r="13" fill="#8a4b00"/><text x="1075" y="203" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">B</text>
+<text x="324" y="246" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Nom</text>
+<rect x="324" y="254" width="772" height="44" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="338" y="282" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Conseillère PCI</text>
+<circle cx="1080" cy="276" r="13" fill="#8a4b00"/><text x="1075" y="281" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">A</text>
+<rect x="324" y="318" width="772" height="366" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<rect x="336" y="306" width="176" height="22" rx="0" fill="#ffffff"/>
+<text x="342" y="322" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Permissions accordées</text>
+<circle cx="1080" cy="340" r="13" fill="#8a4b00"/><text x="1075" y="345" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">C</text>
+<text x="348" y="356" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Patients</text>
+<rect x="348" y="376" width="24" height="24" rx="4" fill="#24476e" stroke="#24476e"/><path d="M353 388 l5 5 l9 -10" stroke="#ffffff" stroke-width="3" fill="none"/>
+<text x="384" y="388" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Consulter les patients</text>
+<text x="384" y="404" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">patient.lire</text>
+<rect x="348" y="420" width="24" height="24" rx="4" fill="#ffffff" stroke="#3d4f63"/>
+<text x="384" y="432" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Créer des dossiers de patient</text>
+<text x="384" y="448" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">patient.creer</text>
+<rect x="348" y="464" width="24" height="24" rx="4" fill="#ffffff" stroke="#3d4f63"/>
+<text x="384" y="476" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Démasquer les identifiants (avec motif)</text>
+<text x="384" y="492" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">patient.identifiant.demasquer</text>
+<text x="348" y="520" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Surveillance des infections</text>
+<rect x="348" y="540" width="24" height="24" rx="4" fill="#24476e" stroke="#24476e"/><path d="M353 552 l5 5 l9 -10" stroke="#ffffff" stroke-width="3" fill="none"/>
+<text x="384" y="552" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Consulter le registre des cas</text>
+<text x="384" y="568" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">surveillance.lire</text>
+<rect x="348" y="584" width="24" height="24" rx="4" fill="#24476e" stroke="#24476e"/><path d="M353 596 l5 5 l9 -10" stroke="#ffffff" stroke-width="3" fill="none"/>
+<text x="384" y="596" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Déclarer des cas</text>
+<text x="384" y="612" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">surveillance.declarer</text>
+<rect x="348" y="628" width="24" height="24" rx="4" fill="#ffffff" stroke="#3d4f63"/>
+<text x="384" y="640" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Valider des cas</text>
+<text x="384" y="656" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">surveillance.valider</text>
+<text x="724" y="356" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Alertes et portages</text>
+<rect x="724" y="376" width="24" height="24" rx="4" fill="#24476e" stroke="#24476e"/><path d="M729 388 l5 5 l9 -10" stroke="#ffffff" stroke-width="3" fill="none"/>
+<text x="760" y="388" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Consulter les alertes</text>
+<text x="760" y="404" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">alerte.lire</text>
+<rect x="724" y="420" width="24" height="24" rx="4" fill="#24476e" stroke="#24476e"/><path d="M729 432 l5 5 l9 -10" stroke="#ffffff" stroke-width="3" fill="none"/>
+<text x="760" y="432" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Accuser réception des alertes</text>
+<text x="760" y="448" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">alerte.accuser</text>
+<rect x="724" y="464" width="24" height="24" rx="4" fill="#ffffff" stroke="#3d4f63"/>
+<text x="760" y="476" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Gérer les alertes et les portages</text>
+<text x="760" y="492" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">alerte.gerer</text>
+<text x="724" y="520" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Éclosions</text>
+<rect x="724" y="540" width="24" height="24" rx="4" fill="#24476e" stroke="#24476e"/><path d="M729 552 l5 5 l9 -10" stroke="#ffffff" stroke-width="3" fill="none"/>
+<text x="760" y="552" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Consulter les éclosions</text>
+<text x="760" y="568" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">eclosion.lire</text>
+<rect x="724" y="584" width="24" height="24" rx="4" fill="#24476e" stroke="#24476e"/><path d="M729 596 l5 5 l9 -10" stroke="#ffffff" stroke-width="3" fill="none"/>
+<text x="760" y="596" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Gérer les éclosions</text>
+<text x="760" y="612" fill="#3d4f63" font-size="11" font-family="Courier New, monospace" font-weight="400">eclosion.gerer</text>
+<text x="724" y="642" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">… autres fonctionnalités, chacune dans son</text>
+<text x="724" y="660" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">groupe (défilement dans la modale)</text>
+<rect x="324" y="708" width="280" height="44" rx="6" fill="#24476e"/><text x="340" y="736" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Enregistrer les modifications</text>
+<rect x="616" y="708" width="120" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="632" y="736" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Annuler</text>
+<rect x="1136" y="76" width="288" height="700" rx="8" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="1152" y="106" fill="#10243a" font-size="16" font-family="Arial" font-weight="700">UI-14 b — modification</text>
+<text x="1152" y="140" fill="#8a4b00" font-size="13" font-family="Arial" font-weight="700">A</text>
+<text x="1172" y="140" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Nom prérempli ; le code est immuable</text><text x="1172" y="157" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">et figure dans le titre.</text>
+<text x="1152" y="192" fill="#8a4b00" font-size="13" font-family="Arial" font-weight="700">B</text>
+<text x="1172" y="192" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Refus 422 si la personne connectée</text><text x="1172" y="209" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">détient le rôle (ADR 0062), affiché</text><text x="1172" y="226" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">en role="alert" dans la modale.</text><text x="1172" y="243" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Autres refus : 400 (nom invalide,</text><text x="1172" y="260" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">aucune permission), 404 (rôle d'un</text><text x="1172" y="277" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">autre tenant).</text>
+<text x="1152" y="312" fill="#8a4b00" font-size="13" font-family="Arial" font-weight="700">C</text>
+<text x="1172" y="312" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Une case par permission, libellé en</text><text x="1172" y="329" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">clair ; le code technique est lié par</text><text x="1172" y="346" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">aria-describedby. Groupes = fieldset</text><text x="1172" y="363" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">par fonctionnalité, légende lue avec</text><text x="1172" y="380" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">chaque case.</text>
+<text x="1152" y="415" fill="#8a4b00" font-size="13" font-family="Arial" font-weight="700">·</text>
+<text x="1172" y="415" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Bouton désactivé tant que les</text><text x="1172" y="432" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">permissions connues ne sont pas</text><text x="1172" y="449" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">chargées ; échec de chargement</text><text x="1172" y="466" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">affiché dans la modale.</text>
+<text x="1152" y="501" fill="#8a4b00" font-size="13" font-family="Arial" font-weight="700">·</text>
+<text x="1172" y="501" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">Enregistrement : PUT</text><text x="1172" y="518" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">/api/v1/acces/roles/{id} → 204,</text><text x="1172" y="535" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">journal de configuration, droits</text><text x="1172" y="552" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">appliqués à la requête suivante.</text>
+</svg>
