@@ -1,13 +1,19 @@
 import { useTranslation } from "react-i18next";
+import { AtoutsPlateforme } from "../composant/AtoutsPlateforme";
 import { ChoixOrganisation } from "../composant/ChoixOrganisation";
 import { ConnexionOrganisation } from "../composant/ConnexionOrganisation";
+import { IconeConnexion } from "../composant/IconeConnexion";
+import { PresentationPlateforme } from "../composant/PresentationPlateforme";
+import { ProfilsDemonstration } from "../composant/ProfilsDemonstration";
 import { Navigate, useSearchParams } from "react-router";
 import { useSessionObservee } from "../../../commun/application/cas-utilisation/useSession";
-import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import { retourApresConnexion } from "../../../commun/domaine/regle/cheminConnexion";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useOrganisationConnexion, useOuvrirSession, useProfilsConnexion } from "../../application/cas-utilisation/useConnexion";
 import { useCodeOrganisation } from "../../application/cas-utilisation/useCodeOrganisation";
+
+/** Motifs de la fermeture précédente (MT-02 ter) et la clé de leur avis. */
+const AVIS: Readonly<Record<string, string>> = { expiree: "connexion.expiree", deconnexion: "connexion.deconnectee" };
 
 /** Fournisseur de l'organisation du lien direct (MT-12 a), sinon celui de démonstration. */
 function ConnexionParOrganisation({ code, retour }: { readonly code: string | null; readonly retour: string }) {
@@ -19,15 +25,24 @@ function ConnexionParOrganisation({ code, retour }: { readonly code: string | nu
   return organisation.data === undefined ? null : <ConnexionOrganisation retour={retour} organisation={organisation.data} />;
 }
 
+/** Avis de la fermeture précédente : le texte porte le motif, l'icône et le liseré ne font que le signaler (1.4.1). */
+function AvisFermeture({ motif }: { readonly motif: string | null }) {
+  const { t } = useTranslation();
+  const cle = motif === null ? undefined : AVIS[motif];
+  if (cle === undefined) return null;
+  return <p role="status" className="avis"><IconeConnexion forme="avis" /><span>{t(cle)}</span></p>;
+}
+
 /**
- * Connexion (MT-02 ter, UI-53) : motif de la fermeture précédente, puis un bouton par profil de démonstration (ADR 0018). Par le lien
- * direct d'une organisation (`?organisation=<code>`, MT-12 a), la connexion passe par le fournisseur d'identité que l'éditeur lui a
+ * Connexion (MT-02 ter, UI-53, ST-66) : présentation de la plateforme, puis une carte qui porte le motif de la fermeture précédente,
+ * le choix de l'organisation, la connexion par son fournisseur d'identité et les profils de démonstration (ADR 0018). Par le lien
+ * direct d'une organisation (« ?organisation=code », MT-12 a), la connexion passe par le fournisseur d'identité que l'éditeur lui a
  * inscrit ; un code inconnu reçoit la même réponse qu'une organisation suspendue. Servie depuis le sous-domaine d'une organisation
- * (`<code>.<domaine>`, ST-64), la page la choisit de même, sauf lien direct vers une autre. Une fois la session
- * ouverte, retour à la page demandée.
+ * (« code.domaine », ST-64), la page la choisit de même, sauf lien direct vers une autre. Une fois la session ouverte, retour à la
+ * page demandée.
  */
 export function PageConnexion() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [parametres] = useSearchParams();
   const session = useSessionObservee();
   const profils = useProfilsConnexion();
@@ -35,34 +50,22 @@ export function PageConnexion() {
   const organisation = useCodeOrganisation(parametres.get("organisation"));
 
   if (ouverture.isSuccess && session.estOuverte()) return <Navigate to={retourApresConnexion(parametres.get("retour"))} replace />;
-  const motif = parametres.get("motif");
   return (
-    <>
-      <header className="bandeau"><p>{t("application.titre")}</p></header>
+    <div className="connexion-page">
+      <PresentationPlateforme />
       <main className="connexion">
         <h1>{t("connexion.titre")}</h1>
-        {motif === "expiree" && <p role="status" className="avis">{t("connexion.expiree")}</p>}
-        {motif === "deconnexion" && <p role="status" className="avis">{t("connexion.deconnectee")}</p>}
+        <p>{t("connexion.sousTitre")}</p>
+        <AvisFermeture motif={parametres.get("motif")} />
         <ConnexionParOrganisation code={organisation} retour={parametres.get("retour") ?? "/"} />
         {profils.isPending && <p role="status">{t("commun.chargement")}</p>}
         {profils.isError && <p>{t("connexion.fournisseur")}</p>}
         {ouverture.isError && <AlerteErreur erreur={ouverture.error} />}
         {profils.data !== undefined && (
-          <section aria-labelledby="titre-profils">
-            <h2 id="titre-profils">{t("connexion.profils")}</h2>
-            <p>{t("connexion.explication")}</p>
-            <ul className="profils-connexion">
-              {profils.data.map((profil) => (
-                <li key={profil.code}>
-                  <button type="button" className="principal" disabled={ouverture.isPending} onClick={() => { ouverture.mutate(profil.code); }}>
-                    {libelleTraduit(profil.libelles, i18n.language, profil.code)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <ProfilsDemonstration profils={profils.data} estEnCours={ouverture.isPending} choisir={(code) => { ouverture.mutate(code); }} />
         )}
       </main>
-    </>
+      <AtoutsPlateforme />
+    </div>
   );
 }

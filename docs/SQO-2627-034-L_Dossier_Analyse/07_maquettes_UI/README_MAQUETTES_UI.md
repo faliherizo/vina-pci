@@ -397,7 +397,7 @@ montraient des données d'un autre organisme et un identifiant de tenant.
 
 | Écran | Fichier | Exigences | Composants |
 |---|---|---|---|
-| UI-53 Connexion : motif de la fermeture (expiration, déconnexion), un bouton par profil de démonstration ; hors démonstration, renvoi au fournisseur d'identité ; bouton « Se déconnecter » du bandeau | `svg/UI-53_connexion.svg` | ENF-021, MT-02 | `PageConnexion`, `GardeSession`, `BoutonDeconnexion` |
+| UI-53 Connexion (refonte ST-66, 9 décembre 2026) : dès 1024 px, panneau de marque à gauche (nom du produit, proposition de valeur, quatre atouts à icônes décoratives, mention de l'éditeur) et carte de connexion à droite ; en deçà, en-tête compact, carte, puis atouts. Carte : motif de la fermeture (expiration, déconnexion) en avis, choix de l'organisation, bouton du fournisseur d'identité ou de la console, profils de démonstration en grille de cartes (≥ 44 px) ; bouton « Se déconnecter » du bandeau des pages sous session | `svg/UI-53_connexion.svg` | ENF-021, MT-02 | `PageConnexion`, `PresentationPlateforme`, `AtoutsPlateforme`, `ProfilsDemonstration`, `IconeConnexion`, `GardeSession`, `BoutonDeconnexion` |
 
 ## Écran UI-54 — modules d'un tenant (MT-10 a, 17 novembre 2026)
 

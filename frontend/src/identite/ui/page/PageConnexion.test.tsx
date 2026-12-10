@@ -178,3 +178,67 @@ describe("Connexion par le lien direct d'une organisation (MT-12 a)", () => {
     expect(screen.queryByRole("button", { name: "Se connecter avec le compte de l'organisation" })).not.toBeInTheDocument();
   });
 });
+
+describe("Page de connexion soignée (ST-66)", () => {
+  const PROFILS = [{ code: "administratrice-demo", libelles: { "fr-CA": "Administratrice de démonstration" }, portee: "locataire" as const },
+    { code: "approbatrice-demo", libelles: { "fr-CA": "Approbatrice de démonstration" }, portee: "locataire" as const }];
+
+  function avecProfils(): ConnexionMemoire {
+    const connexion = new ConnexionMemoire();
+    connexion.profilsProposes = [...PROFILS];
+    return connexion;
+  }
+
+  it("présente la plateforme, ses quatre atouts et son éditeur, sans titre qui concurrence « Connexion » (CA-1)", async () => {
+    // Act
+    const { container } = rendreRoute("/connexion", { session: sessionOnglet(""), connexion: avecProfils(),
+      fournisseurIdentite: new FournisseurIdentiteMemoire() });
+
+    // Assert
+    await screen.findByRole("button", { name: "Administratrice de démonstration" }, ATTENTE);
+    expect(within(screen.getByRole("banner")).getByText("Plateforme PCI")).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Ce que la plateforme vous apporte" })).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(screen.getByRole("contentinfo")).getByText("Une solution de Vina IT Solution inc.")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 }).map((titre) => titre.textContent)).toEqual(["Connexion"]);
+    expect(container.querySelectorAll("svg:not([aria-hidden='true'])")).toHaveLength(0);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce la déconnexion précédente dans un avis (CA-2)", async () => {
+    // Act
+    const { container } = rendreRoute("/connexion?motif=deconnexion", { session: sessionOnglet(""), connexion: avecProfils(),
+      fournisseurIdentite: new FournisseurIdentiteMemoire() });
+
+    // Assert
+    expect(await screen.findByText("Vous êtes déconnecté.", undefined, ATTENTE)).toBeInTheDocument();
+    expect(screen.getByText("Vous êtes déconnecté.").closest("[role='status']")).toHaveClass("avis");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("n'affiche aucun avis pour un motif inconnu (CA-2)", async () => {
+    // Act
+    rendreRoute("/connexion?motif=inconnu", { session: sessionOnglet(""), connexion: avecProfils(),
+      fournisseurIdentite: new FournisseurIdentiteMemoire() });
+
+    // Assert
+    await screen.findByRole("button", { name: "Administratrice de démonstration" }, ATTENTE);
+    expect(document.querySelector(".avis")).toBeNull();
+  });
+
+  it("présente les profils en grille de cartes nommées par leur libellé, puis ouvre la session du profil choisi (CA-3)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/connexion?retour=%2Fpatients", { session: sessionOnglet(""), connexion: avecProfils(),
+      fournisseurIdentite: new FournisseurIdentiteMemoire() });
+    const grille = await screen.findByRole("region", { name: "Utilisateurs de démonstration" }, ATTENTE);
+    expect(within(grille).getAllByRole("button").map((bouton) => bouton.textContent)).toEqual(["Administratrice de démonstration",
+      "Approbatrice de démonstration"]);
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(grille).getByRole("button", { name: "Approbatrice de démonstration" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Recherche de patients" }, ATTENTE)).toBeInTheDocument();
+  });
+});

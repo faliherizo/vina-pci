@@ -2761,6 +2761,7 @@
   },
   "connexion": {
     "titre": "Connexion",
+    "sousTitre": "Accédez à votre espace de prévention et de contrôle des infections.",
     "profils": "Utilisateurs de démonstration",
     "explication": "Choisissez avec quel utilisateur fictif vous connecter. Ses droits sont ceux de ses rôles dans l'organisation.",
     "expiree": "Votre session a expiré. Reconnectez-vous pour continuer.",
@@ -2795,6 +2796,16 @@
       "organisation": "Organisation",
       "vide": "Choisissez une organisation",
       "continuer": "Continuer"
+    },
+    "marque": {
+      "nom": "Plateforme PCI",
+      "proposition": "Surveiller, prévenir et contrôler les infections nosocomiales, dans chaque installation de votre organisation.",
+      "atouts": "Ce que la plateforme vous apporte",
+      "surveillance": "Surveillance continue des cas et des éclosions",
+      "alertes": "Alertes et précautions additionnelles au bon moment",
+      "securite": "Renseignements de santé chiffrés et consultations consignées",
+      "isolation": "Données de chaque organisation strictement isolées",
+      "editeur": "Une solution de Vina IT Solution inc."
     }
   },
   "aide": {
