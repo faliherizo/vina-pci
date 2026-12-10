@@ -235,6 +235,11 @@
       "nom": "Avis",
       "chemin": "/avis",
       "titre": "Avis"
+    },
+    {
+      "nom": "Mes billets de soutien",
+      "chemin": "/soutien/billets",
+      "titre": "Mes billets de soutien"
     }
   ],
   "tableauDebordant": {

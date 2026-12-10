@@ -82,14 +82,21 @@ import { PageTransmissions } from "../../transmission/ui/page/PageTransmissions"
 import { PageNotifications } from "../../notification/ui/page/PageNotifications";
 import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
 import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentifiant";
+import { BoutonSignalement } from "../../soutien/ui/composant/BoutonSignalement";
+import { PageBilletPlateforme } from "../../soutien/ui/page/PageBilletPlateforme";
+import { PageBilletsPlateforme } from "../../soutien/ui/page/PageBilletsPlateforme";
+import { PageMesBillets } from "../../soutien/ui/page/PageMesBillets";
+import { PageMonBillet } from "../../soutien/ui/page/PageMonBillet";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
-  { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" }] },
+  { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" },
+    { chemin: "/soutien/billets", libelle: "mesBillets" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" },
-    { chemin: "/plateforme/arrets", libelle: "arrets", permission: "plateforme.arrets.lire" }] },
+    { chemin: "/plateforme/arrets", libelle: "arrets", permission: "plateforme.arrets.lire" },
+    { chemin: "/plateforme/billets", libelle: "billetsSoutien", permission: "plateforme.soutien.lire" }] },
   { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas", permission: "surveillance.lire" }, { chemin: "/administration/surveillance", libelle: "surveillance", permission: "surveillance.lire" },
     { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" },
@@ -201,6 +208,7 @@ function Gabarit() {
         </button>
         <p>{t("application.titre")}</p>
         <IndicateurAvis />
+        {!estPlateforme && <BoutonSignalement />}
         <AideEcranCourant />
         <BoutonDeconnexion />
       </header>
@@ -309,6 +317,10 @@ export const routes: RouteObject[] = [
       { path: "/plateforme/offres", element: <PageOffres />, handle: reperes("plateforme", "offres") },
       { path: "/plateforme/facturation", element: <PageFacturation />, handle: reperes("plateforme", "facturation") },
       { path: "/plateforme/arrets", element: <PageArrets />, handle: reperes("plateforme", "arrets") },
+      { path: "/plateforme/billets", element: <PageBilletsPlateforme />, handle: reperes("plateforme", "billetsSoutien") },
+      { path: "/plateforme/billets/:id", element: <PageBilletPlateforme />, handle: reperes("plateforme", "billetsSoutien", "billetSoutien") },
+      { path: "/soutien/billets", element: <PageMesBillets />, handle: reperes("ensemble", "mesBillets") },
+      { path: "/soutien/billets/:id", element: <PageMonBillet />, handle: reperes("ensemble", "mesBillets", "monBillet") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/avis", element: <PageAvis />, handle: reperes("ensemble", "avis") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },

@@ -65,6 +65,10 @@ import type { TypesIdentifiantGateway } from "../referentiel/application/port/Ty
 import { CataloguesMemoire } from "./CataloguesMemoire";
 import { PatientMemoire } from "./PatientMemoire";
 import { TypesIdentifiantMemoire } from "./TypesIdentifiantMemoire";
+import type { SoutienGateway } from "../soutien/application/port/SoutienGateway";
+import type { BilletsPlateformeGateway } from "../soutien/application/port/BilletsPlateformeGateway";
+import type { CaptureEcran } from "../soutien/application/port/CaptureEcran";
+import { CaptureEcranFactice, SoutienMemoire } from "./SoutienMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -76,7 +80,7 @@ export function sessionPlateforme(): SessionFactice {
   return new SessionFactice({ jeton: "jeton-plateforme", locataire: "", portee: "plateforme",
     permissionsPlateforme: ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire",
       "plateforme.offres.lire", "plateforme.offres.administrer", "plateforme.facturation.lire", "plateforme.facturation.administrer",
-      "plateforme.arrets.lire", "plateforme.arrets.administrer"] });
+      "plateforme.arrets.lire", "plateforme.arrets.administrer", "plateforme.soutien.lire", "plateforme.soutien.traiter"] });
 }
 
 interface Options {
@@ -110,6 +114,9 @@ interface Options {
   readonly avis?: AvisGateway;
   readonly incident?: IncidentGateway;
   readonly extraction?: ExtractionGateway;
+  readonly soutien?: SoutienGateway;
+  readonly billetsPlateforme?: BilletsPlateformeGateway;
+  readonly captureEcran?: CaptureEcran;
   readonly langue?: string;
 }
 
@@ -134,6 +141,9 @@ function defauts() {
     avis: new AvisMemoire(),
     incident: new IncidentMemoire(),
     extraction: new ExtractionMemoire(),
+    soutien: new SoutienMemoire(),
+    billetsPlateforme: new SoutienMemoire(),
+    captureEcran: new CaptureEcranFactice(),
   };
 }
 
