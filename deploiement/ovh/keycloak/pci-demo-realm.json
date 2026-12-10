@@ -134,6 +134,108 @@
         }
       ],
       "requiredActions": []
+    },
+    {
+      "id": "5c1f0e10-0000-4000-8000-0000000067c1",
+      "username": "conseillere-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Conseillère",
+      "lastName": "PCI",
+      "email": "conseillere-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_CONSEILLERE}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
+    },
+    {
+      "id": "5c1f0e10-0000-4000-8000-0000000067c2",
+      "username": "gestionnaire-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Gestionnaire",
+      "lastName": "PCI",
+      "email": "gestionnaire-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_GESTIONNAIRE}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
+    },
+    {
+      "id": "5c1f0e10-0000-4000-8000-0000000067c3",
+      "username": "pilote-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Pilote",
+      "lastName": "Applicatif",
+      "email": "pilote-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_PILOTE}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
+    },
+    {
+      "id": "5c1f0e10-0000-4000-8000-0000000067c4",
+      "username": "microbiologiste-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Microbiologiste",
+      "lastName": "Démonstration",
+      "email": "microbiologiste-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_MICROBIOLOGISTE}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
+    },
+    {
+      "id": "5c1f0e10-0000-4000-8000-0000000067c5",
+      "username": "superutilisateur-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Super-utilisateur",
+      "lastName": "Démonstration",
+      "email": "superutilisateur-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_SUPERUTILISATEUR}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
+    },
+    {
+      "id": "5c1f0e10-0000-4000-8000-0000000067c6",
+      "username": "ti-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Technicien",
+      "lastName": "TI",
+      "email": "ti-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_TI}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
     }
   ]
 }

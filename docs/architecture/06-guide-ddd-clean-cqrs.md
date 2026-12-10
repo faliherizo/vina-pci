@@ -56,6 +56,7 @@ modifier ; le tenant peut ensuite choisir le code `NAM` dans sa console.
 | Clés de cache (préfixées du tenant) | `<module>/application/cle` | `cles….ts` | `clesPatient.ts` |
 | Adaptateur HTTP | `<module>/infrastructure/http` | `…Http….ts` | `PatientGatewayHttp.ts` |
 | DTO / mappeur | `<module>/infrastructure/{dto,mappeur}` | `…Dto.ts`, `mappeur….ts` | `PatientDto.ts`, `mappeurPatient.ts` |
+| Adaptateur d'une API du navigateur (ESLint : seule bibliothèque admise `html-to-image`) | `<module>/infrastructure/navigateur` | `…Navigateur.ts` | `CaptureEcranNavigateur.ts` (ST-68) |
 | Page, modale, composant | `<module>/ui/{page,modale,composant}` | `Page….tsx`, `Modale….tsx` | `PageFichePatient.tsx`, `ModaleDemasquage.tsx` |
 | Racine de composition (seule à connaître les adaptateurs) | `app/composition` | `creer….ts` | `creerDependances.ts` |
 

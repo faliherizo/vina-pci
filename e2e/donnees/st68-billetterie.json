@@ -1,0 +1,55 @@
+{
+  "_description": "ST-68 : un utilisateur du tenant de démonstration signale un problème (capture jointe et attestée), l'opérateur de l'éditeur l'affiche, répond, le reclasse et tente de le fermer après sa fermeture concurrente (409) ; le demandeur lit la réponse. Données fictives, aucun renseignement de santé.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "ecranSignale": "/aide",
+  "billet": {
+    "gabaritTitre": "E2E billet ######",
+    "priorite": "P2 — Moyenne",
+    "description": "Billet E2E : la page d'aide ne s'affiche pas comme prévu (données fictives)."
+  },
+  "reponse": {
+    "gabaritTexte": "Réponse E2E ######"
+  },
+  "operateur": {
+    "sujet": "operateur-soutien-e2e",
+    "permissions": [
+      "plateforme.soutien.lire",
+      "plateforme.soutien.traiter"
+    ]
+  },
+  "attendus": {
+    "bouton": "Signaler un problème",
+    "modale": "Signaler un problème",
+    "envoye": "Votre billet a été envoyé au soutien de l'éditeur.",
+    "mesBillets": "Mes billets de soutien",
+    "fiche": "Billet de soutien",
+    "file": "Billets de soutien",
+    "synthese": "Synthèse des billets ouverts",
+    "capture": "Capture de l'écran jointe au billet par le demandeur",
+    "editeur": "Soutien de l'éditeur",
+    "consultation": "Capture consultée par le soutien le",
+    "titreRequis": "Donnez un titre au problème.",
+    "transitionInvalide": "Ce changement de statut n'est pas permis pour ce billet."
+  },
+  "reclassement": {
+    "priorite": "P1 — Haute"
+  },
+  "libelles": {
+    "envoyer": "Envoyer le billet",
+    "titre": "Titre",
+    "description": "Description du problème",
+    "consentement": "J'accepte que ce billet soit envoyé",
+    "attestation": "J'atteste que la capture ne montre aucun renseignement de santé",
+    "voirBillet": "Voir le billet",
+    "afficherCapture": "Afficher la capture",
+    "reponse": "Votre réponse",
+    "envoyerReponse": "Envoyer la réponse",
+    "fil": "Fil des messages",
+    "consultations": "Consultations de la capture",
+    "reclasser": "Reclasser la priorité",
+    "modaleReclassement": "Reclasser la priorité du billet",
+    "actionReclasser": "Reclasser",
+    "fermer": "Fermer le billet",
+    "modaleFermeture": "Fermer le billet ?"
+  }
+}

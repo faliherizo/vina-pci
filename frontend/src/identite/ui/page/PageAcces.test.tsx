@@ -31,7 +31,9 @@ describe("PageAcces", () => {
     const { container } = rendreRoute(CHEMIN, { acces: new AccesMemoire([CONSEILLERE], [JEANNE, MARC]) });
 
     // Assert
-    expect(await screen.findByText("conseillere-pci — Conseillère PCI : patient.lire")).toBeInTheDocument();
+    expect(await screen.findByText("Droits accordés : 1 — fonctionnalités couvertes : 1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Modifier le rôle Conseillère PCI" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retirer le rôle Conseillère PCI" })).toBeInTheDocument();
     expect(await screen.findByRole("cell", { name: "Jeanne Tremblay (jtremblay)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Désactiver Jeanne Tremblay" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Réactiver Marc Roy" })).toBeInTheDocument();
@@ -79,14 +81,14 @@ describe("PageAcces", () => {
     const { utilisateur, container } = await ouvrir("Nouveau rôle", acces);
     await utilisateur.type(within(modale()).getByLabelText("Code"), "Conseillere-PCI");
     await utilisateur.type(within(modale()).getByLabelText("Nom"), "Conseillère PCI");
-    await utilisateur.click(await within(modale()).findByRole("checkbox", { name: "patient.lire" }));
+    await utilisateur.click(await within(modale()).findByRole("checkbox", { name: "Consulter les patients" }));
     expect(await violations(container)).toEqual([]);
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le rôle" }));
 
     // Assert
-    expect(await screen.findByText("conseillere-pci — Conseillère PCI : patient.lire")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Modifier le rôle Conseillère PCI" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -102,6 +104,124 @@ describe("PageAcces", () => {
     expect(await within(modale()).findByText("Cochez au moins une permission.")).toBeInTheDocument();
     expect(within(modale()).getByRole("group", { name: "Permissions accordées" }))
       .toHaveAccessibleDescription("Cochez au moins une permission.");
+  });
+
+  it("regroupe les permissions par fonctionnalité, libellées en clair avec leur code (ST-69, CA-1)", async () => {
+    // Act
+    await ouvrir("Nouveau rôle", new AccesMemoire());
+
+    // Assert
+    const patients = await within(modale()).findByRole("group", { name: "Patients" });
+    expect(within(patients).getAllByRole("checkbox").map((caseACocher) => caseACocher.getAttribute("value")))
+      .toEqual(["patient.identifiant.demasquer", "patient.lire"]);
+    expect(within(modale()).getByRole("group", { name: "Installations et unités" })).toBeInTheDocument();
+    expect(within(patients).getByRole("checkbox", { name: "Démasquer les identifiants (avec motif)" }))
+      .toHaveAccessibleDescription("patient.identifiant.demasquer");
+  });
+
+  it("modifie le nom et les permissions d'un rôle, cases cochées à l'ouverture (ST-69, CA-2)", async () => {
+    // Arrange
+    const acces = new AccesMemoire([CONSEILLERE]);
+    const { utilisateur, container } = await ouvrir("Modifier le rôle Conseillère PCI", acces);
+    const nom = within(modale()).getByLabelText("Nom");
+    expect(await within(modale()).findByRole("checkbox", { name: "Consulter les patients" })).toBeChecked();
+    await utilisateur.clear(nom);
+    await utilisateur.type(nom, "Conseillère en PCI");
+    await utilisateur.click(within(modale()).getByRole("checkbox", { name: "Consulter les installations et les unités" }));
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les modifications" }));
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Modifier le rôle Conseillère en PCI" })).toBeInTheDocument();
+    expect(acces.roles[0]?.permissions).toEqual(["organisation.lire", "patient.lire"]);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("explique qu'un administrateur ne modifie pas un rôle qu'il détient (ST-69, CA-3)", async () => {
+    // Arrange
+    const acces = new AccesMemoire([CONSEILLERE], [{ ...JEANNE, sujet: "administratrice" }]);
+    acces.attributions.set(JEANNE.id, [{ id: "a-1", roleId: CONSEILLERE.id, codeRole: CONSEILLERE.code, installationId: null }]);
+    const { utilisateur, container } = await ouvrir("Modifier le rôle Conseillère PCI", acces);
+    await within(modale()).findByRole("checkbox", { name: "Consulter les patients" });
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les modifications" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent("Vous détenez ce rôle : une autre personne doit le modifier.");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("explique qu'il faut garder au moins une permission au rôle modifié", async () => {
+    // Arrange
+    const { utilisateur } = await ouvrir("Modifier le rôle Conseillère PCI", new AccesMemoire([CONSEILLERE]));
+    await utilisateur.click(await within(modale()).findByRole("checkbox", { name: "Consulter les patients" }));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les modifications" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Cochez au moins une permission.")).toBeInTheDocument();
+    expect(within(modale()).getByRole("group", { name: "Permissions accordées" }))
+      .toHaveAccessibleDescription("Cochez au moins une permission.");
+  });
+
+  it("retire un rôle que personne ne détient, après confirmation (ST-69, CA-4)", async () => {
+    // Arrange
+    const acces = new AccesMemoire([CONSEILLERE]);
+    const { utilisateur, container } = await ouvrir("Retirer le rôle Conseillère PCI", acces);
+    expect(within(modale()).getByRole("heading", { name: "Retirer le rôle conseillere-pci" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer le rôle" }));
+
+    // Assert
+    expect(await screen.findByText("Aucun rôle n'est défini pour votre organisation.")).toBeInTheDocument();
+    expect(acces.roles).toEqual([]);
+  });
+
+  it("refuse de retirer un rôle encore attribué et l'explique (ST-69, CA-4)", async () => {
+    // Arrange
+    const acces = new AccesMemoire([CONSEILLERE], [JEANNE]);
+    acces.attributions.set(JEANNE.id, [{ id: "a-1", roleId: CONSEILLERE.id, codeRole: CONSEILLERE.code, installationId: null }]);
+    const { utilisateur, container } = await ouvrir("Retirer le rôle Conseillère PCI", acces);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer le rôle" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent("Ce rôle est encore attribué : retirez d'abord ses attributions.");
+    expect(acces.roles).toHaveLength(1);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce l'échec de lecture des permissions dans la modale de modification", async () => {
+    // Arrange
+    const acces = new AccesMemoire([CONSEILLERE]);
+    acces.listerPermissions = () => Promise.reject(new ErreurApi(503, "commun.indisponible"));
+
+    // Act
+    await ouvrir("Modifier le rôle Conseillère PCI", acces);
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toBeInTheDocument();
+    expect(within(modale()).getByRole("button", { name: "Enregistrer les modifications" })).toBeDisabled();
+  });
+
+  it("annule le retrait d'un rôle", async () => {
+    // Arrange
+    const acces = new AccesMemoire([CONSEILLERE]);
+    const { utilisateur } = await ouvrir("Retirer le rôle Conseillère PCI", acces);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Annuler" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(acces.roles).toHaveLength(1);
   });
 
   it("inscrit un utilisateur", async () => {

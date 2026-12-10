@@ -149,12 +149,13 @@ class ArchitectureTest {
                 }
             });
 
-    // ADR 0011 — l'exception « registre plateforme » (port couvrant tous les tenants) n'existe que dans le module locataire.
+    // ADR 0011 — l'exception « registre plateforme » (port couvrant tous les tenants) n'existe que dans le module locataire, et dans
+    // le module soutien pour les seuls billets que les tenants ont consenti à envoyer à l'éditeur (ADR 0060).
     @ArchTest
-    static final ArchRule registrePlateformeReserveAuModuleLocataire = classes()
+    static final ArchRule registrePlateformeReserveAuxModulesLocataireEtSoutien = classes()
             .that().areAnnotatedWith(RegistrePlateforme.class)
-            .should().resideInAPackage(RACINE + ".locataire..")
-            .because("seule la console plateforme lit le registre de tous les tenants (ADR 0011)");
+            .should().resideInAnyPackage(RACINE + ".locataire..", RACINE + ".soutien.application.port..")
+            .because("seule la console plateforme lit le registre de tous les tenants (ADR 0011) et les billets envoyés (ADR 0060)");
 
     // ADR 0020 — les identifiants des données de l'éditeur (catalogue commercial) ne circulent que dans le module locataire.
     @ArchTest
@@ -164,10 +165,12 @@ class ArchitectureTest {
                     classe -> IDENTIFIANTS_EDITEUR.stream().anyMatch(classe::isEquivalentTo)))
             .because("seule la console plateforme manipule le catalogue commercial (ADR 0020)");
 
-    // ADR 0011 — la portée plateforme (visibilité de tout le registre) n'est posée que par le module locataire.
+    // ADR 0011 — la portée plateforme (visibilité de tout le registre) n'est posée que par le module locataire, et par les
+    // adaptateurs du module soutien dont les tables admettent la portée plateforme (billets envoyés à l'éditeur, ADR 0060).
     @ArchTest
-    static final ArchRule porteePlateformeReserveeAuModuleLocataire = noClasses()
-            .that().resideOutsideOfPackages(RACINE + ".locataire..", RACINE + ".commun.infrastructure.locataire..")
+    static final ArchRule porteePlateformeReserveeAuxModulesLocataireEtSoutien = noClasses()
+            .that().resideOutsideOfPackages(RACINE + ".locataire..", RACINE + ".commun.infrastructure.locataire..",
+                    RACINE + ".soutien.infrastructure.persistance.adaptateur..")
             .should().dependOnClassesThat().haveSimpleName("PorteePlateforme")
             .because("la portée plateforme ne doit jamais servir à lire les données d'un tenant (ADR 0011)");
 

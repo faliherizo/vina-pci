@@ -71,7 +71,7 @@ cd pentest && npm test && npm run zap && npm run trivy           # tests de pén
 ## Architecture — règles non négociables
 
 1. **Un module = un contexte métier** : `commun`, `referentiel`, `patient`, `audit`, `organisation`, `locataire`, `identite`, `parcours`,
-   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte`, `eclosion`, `exposition`, `analytique`, `configuration`, `evenement`, `notification`, `retention`, `portabilite`, `incident`, `transmission`, `mortalite`, `extraction` (livrés).
+   `integration`, `laboratoire`, `precaution`, `surveillance`, `alerte`, `eclosion`, `exposition`, `analytique`, `configuration`, `evenement`, `notification`, `retention`, `portabilite`, `incident`, `transmission`, `mortalite`, `extraction`, `soutien` (livrés).
 2. **Une responsabilité = un paquet** ([ADR 0002](docs/adr/0002-ddd-clean-architecture-paquets.md)) :
    ```
    <module>/domaine/{entite, valeur, evenement, exception, service, politique, fabrique, port}
@@ -80,7 +80,7 @@ cd pentest && npm test && npm run zap && npm run trivy           # tests de pén
                             proprietes, config}
    <module>/api/{controller, dto, mappeur, traducteur}
    frontend <module>/{domaine/{modele, regle, erreur}, application/{port, cas-utilisation, cle},
-                      infrastructure/{http, dto, mappeur}, ui/{page, modale, composant}}
+                      infrastructure/{http, dto, mappeur, navigateur}, ui/{page, modale, composant}}
    ```
 3. **Dépendances vers l'intérieur** : `api → application → domaine` ; `infrastructure → application → domaine`. Le domaine
    n'importe ni Spring, ni Jackson, ni JDBC, ni Jakarta ; l'application n'importe aucun cadriciel.
@@ -104,7 +104,7 @@ cd pentest && npm test && npm run zap && npm run trivy           # tests de pén
 9. **Multi-tenant** ([ADR 0004](docs/adr/0004-multi-locataire-base-partagee-rls.md), [ADR 0011](docs/adr/0011-portee-plateforme-et-registre-des-tenants.md)) :
    tenant issu du jeton (revendication `locataire`), jamais d'un en-tête ; tenant **inscrit et actif** au registre, sinon 401 ;
    console de l'éditeur = jeton `portee: plateforme` limité aux permissions `plateforme.*`, portée plateforme réservée au module
-   `locataire` ; chaque agrégat porte un `LocataireId`, chaque port de données le reçoit ; chaque table a
+   `locataire` et aux billets de soutien consentis du module `soutien` ([ADR 0060](docs/adr/0060-billets-de-soutien-envoyes-a-l-editeur.md)) ; chaque agrégat porte un `LocataireId`, chaque port de données le reçoit ; chaque table a
    `locataire_id NOT NULL`, clé primaire `(locataire_id, id)`, RLS **forcée** ; chaque adaptateur appelle `PorteeLocataire` ;
    autre tenant → 404.
 10. **Aucune référence fonctionnelle figée** ([ADR 0005](docs/adr/0005-configuration-dynamique-par-catalogues.md)) : listes, règles,

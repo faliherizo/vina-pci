@@ -6,6 +6,7 @@ import mt01 from "../donnees/mt01-locataires.json" with { type: "json" };
 import mt03 from "../donnees/mt03-installations.json" with { type: "json" };
 import mt04 from "../donnees/mt04-catalogues.json" with { type: "json" };
 import mt07 from "../donnees/mt07-acces.json" with { type: "json" };
+import st69 from "../donnees/st69-gestion-roles.json" with { type: "json" };
 import st01 from "../donnees/st01-messages.json" with { type: "json" };
 import st01bis from "../donnees/st01bis-resultats.json" with { type: "json" };
 import st04 from "../donnees/st04-parcours.json" with { type: "json" };
@@ -82,6 +83,8 @@ import st48 from "../donnees/st48-reprise-precautions.json" with { type: "json" 
 import st49 from "../donnees/st49-reprise-cas.json" with { type: "json" };
 import st50 from "../donnees/st50-reprise-eclosions.json" with { type: "json" };
 import st51 from "../donnees/st51-rendez-vous-attendus.json" with { type: "json" };
+import st68 from "../donnees/st68-billetterie.json" with { type: "json" };
+import st67 from "../donnees/st67-profils-demonstration.json" with { type: "json" };
 import a41 from "../donnees/a41-organismes-resistants.json" with { type: "json" };
 import a52 from "../donnees/a52-revision-definition.json" with { type: "json" };
 import a31 from "../donnees/a31-nomenclature-spin.json" with { type: "json" };
@@ -263,10 +266,28 @@ exiger(/^[a-z0-9][a-z0-9#-]{1,39}$/.test(mt07.role.gabaritCode), "role.gabaritCo
 export const MT07 = {
   tenant: texte(mt07.tenant, "tenant"),
   role: { gabaritCode: mt07.role.gabaritCode, nom: texte(mt07.role.nom, "role.nom"),
-    permission: texte(mt07.role.permission, "role.permission") },
+    permission: texte(mt07.role.permission, "role.permission"),
+    libellePermission: texte(mt07.role.libellePermission, "role.libellePermission") },
   utilisateur: { gabaritSujet: mt07.utilisateur.gabaritSujet, nomAffiche: texte(mt07.utilisateur.nomAffiche, "utilisateur.nomAffiche") },
   attendus: { actif: texte(mt07.attendus.actif, "attendus.actif"), toutLeTenant: texte(mt07.attendus.toutLeTenant, "attendus.toutLeTenant") },
 };
+
+valeursAuGabarit(st69.role.gabaritCode);
+valeursAuGabarit(st69.utilisateur.gabaritSujet);
+exiger(/^[a-z0-9][a-z0-9#-]{1,39}$/.test(st69.role.gabaritCode), "st69 role.gabaritCode conforme au code de rôle");
+exiger(st69.role.permissionInitiale !== st69.role.permissionAjoutee, "st69 : permissions initiale et ajoutée distinctes");
+export const ST69 = {
+  tenant: texte(st69.tenant, "st69.tenant"),
+  role: { gabaritCode: st69.role.gabaritCode, gabaritNom: texte(st69.role.gabaritNom, "st69.role.gabaritNom"),
+    permissionInitiale: texte(st69.role.permissionInitiale, "st69.role.permissionInitiale"),
+    libellePermissionInitiale: texte(st69.role.libellePermissionInitiale, "st69.role.libellePermissionInitiale"),
+    permissionAjoutee: texte(st69.role.permissionAjoutee, "st69.role.permissionAjoutee"),
+    libellePermissionAjoutee: texte(st69.role.libellePermissionAjoutee, "st69.role.libellePermissionAjoutee") },
+  utilisateur: { gabaritSujet: st69.utilisateur.gabaritSujet, nomAffiche: texte(st69.utilisateur.nomAffiche, "st69.utilisateur.nomAffiche") },
+  attendus: { etendueApresModification: texte(st69.attendus.etendueApresModification, "st69.attendus.etendueApresModification"),
+    encoreAttribue: texte(st69.attendus.encoreAttribue, "st69.attendus.encoreAttribue"),
+    fonctionnalitePatients: texte(st69.attendus.fonctionnalitePatients, "st69.attendus.fonctionnalitePatients") },
+} as const;
 
 export interface GabaritHl7 { readonly evenement: string; readonly segments: readonly string[] }
 
@@ -1180,3 +1201,28 @@ exiger(exigencesCatalogue.exigences.every((exigence) => exigence.specifications.
 /** Matrice du catalogue de travail (02_exigences/01_exigences_fonctionnelles.md) → spécifications. */
 export const EXIGENCES_CATALOGUE = { source: texte(exigencesCatalogue.source, "source"),
   exigences: exigencesCatalogue.exigences as readonly ExigenceCatalogue[] };
+
+exiger(st68.ecranSignale.startsWith("/") && !st68.ecranSignale.includes("?"), "st68 : écran signalé = chemin interne, sans chaîne de requête");
+exiger(/#/.test(st68.billet.gabaritTitre) && st68.billet.gabaritTitre.length <= 120, "st68 : titre unique de 1 à 120 caractères");
+exiger(st68.billet.description.length >= 1 && st68.billet.description.length <= 4000, "st68 : description de 1 à 4 000 caractères");
+exiger(/#/.test(st68.reponse.gabaritTexte), "st68 : réponse unique au tir");
+exiger(/^P[1-4] — /.test(st68.billet.priorite), "st68 : libellé d'une priorité P1 à P4");
+exiger(/^P[1-4] — /.test(st68.reclassement.priorite) && st68.reclassement.priorite !== st68.billet.priorite,
+  "st68 : reclassement vers une autre priorité P1 à P4");
+exiger(Object.values(st68.libelles).every((libelle) => libelle.trim().length > 0), "st68 : libellés de l'interface renseignés");
+exiger(st68.operateur.permissions.includes("plateforme.soutien.lire") && st68.operateur.permissions.includes("plateforme.soutien.traiter"),
+  "st68 : l'opérateur lit et traite les billets");
+
+/**
+ * ST-68 — billetterie de soutien : signalement avec capture attestée, file et fiche de l'éditeur, réponse lue par le demandeur,
+ * reclassement et fermeture concurrente (409).
+ */
+export const ST68 = { ...st68, tenant: texte(st68.tenant, "tenant"), ecranSignale: texte(st68.ecranSignale, "ecranSignale") };
+
+exiger(st67.profils.length === 6 && new Set(st67.profils).size === 6, "st67 : six profils métier distincts");
+exiger(st67.profils.includes(st67.lecture.profil) && st67.profils.includes(st67.sansPatient.profil), "st67 : profils essayés parmi les six");
+exiger([st67.lecture.page, st67.sansPatient.page].every((page) => page.startsWith("/") && !page.startsWith("/connexion")),
+  "st67 : pages protégées internes");
+
+/** ST-67 — profils métier de démonstration : proposés à la connexion locale, chacun avec ses seuls droits. */
+export const ST67 = st67;

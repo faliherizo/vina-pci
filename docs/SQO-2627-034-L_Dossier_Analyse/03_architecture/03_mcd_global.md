@@ -476,6 +476,48 @@ erDiagram
 `JOURNAL_AUDIT` et `CONSULTATION_SENSIBLE` sont en **ajout seul** (droits SQL `INSERT, SELECT` uniquement) : aucune mise à jour,
 aucune suppression hors purge de rétention. Ils ne contiennent jamais la valeur d'un identifiant.
 
+## 5 bis. Soutien (ST-68, ADR 0060)
+
+```mermaid
+erDiagram
+  BILLET ||--o{ MESSAGE_BILLET : "fil (au plus 200)"
+  BILLET ||--o| CAPTURE_BILLET : "capture chiffrée"
+  BILLET ||--o{ CONSULTATION_CAPTURE : "lectures de l'éditeur"
+
+  BILLET {
+    uuid id PK
+    string demandeur "sujet du jeton, jamais le nom"
+    string titre
+    string description
+    string ecran "chemin de la page"
+    string priorite "P1, P2, P3, P4 (annexe 5)"
+    string statut "NOUVEAU, PRIS_EN_CHARGE, EN_ATTENTE_DEMANDEUR, RESOLU, FERME"
+    datetime echeance_prise_en_charge
+    datetime echeance_resolution
+  }
+  MESSAGE_BILLET {
+    uuid id PK
+    uuid billet_id FK
+    string auteur "DEMANDEUR, EDITEUR"
+    string texte
+    datetime envoye_le
+  }
+  CAPTURE_BILLET {
+    uuid billet_id PK
+    string type_capture "PNG, JPEG"
+    bytes contenu "AES-256-GCM, clé par tenant"
+  }
+  CONSULTATION_CAPTURE {
+    uuid id PK
+    uuid billet_id FK
+    string operateur "sujet de l'opérateur de l'éditeur"
+    datetime consultee_le
+  }
+```
+
+Seul module, avec `locataire`, ouvert à la **portée plateforme** : l'éditeur lit et traite les billets de tous les tenants, mais
+n'en crée aucun (RLS d'insertion réservée au tenant). Rien ne se supprime : un billet se ferme.
+
 ## 6. Dictionnaire des données sensibles
 
 | Donnée | Classe | Stockage | Affichage | Journal de consultation |
@@ -487,6 +529,7 @@ aucune suppression hors purge de rétention. Ils ne contiennent jamais la valeur
 | Résultats, cas, précautions, portage | Renseignement de santé | En clair sous RLS | Selon permission et portée | Consultation du dossier |
 | Notes et prélèvement d'origine d'un portage ou d'une précaution repris (ST-54) | Renseignement de santé (texte libre) | En clair sous RLS forcée, disque chiffré ; jamais au journal ni au rapport de reprise | Replié sous le portage ou la précaution, selon `alerte.lire` / `precaution.lire` et la portée | Consultation du dossier |
 | Contenu d'un message HL7 | Renseignement de santé | Conservé chiffré le temps de la rétention technique | Résumé masqué | Oui |
+| Capture d'écran d'un billet de soutien (ST-68) | Peut contenir un renseignement de santé malgré l'attestation du demandeur | Chiffrée (AES-GCM, clé par tenant, données associées tenant et billet) | À la demande seulement, jamais en vignette | Oui, chaque lecture par l'éditeur, visible du demandeur |
 
 ## 7. Contraintes d'intégrité (implantées en base)
 
@@ -523,6 +566,7 @@ aucune suppression hors purge de rétention. Ils ne contiennent jamais la valeur
 | `audit` | JOURNAL_AUDIT, CONSULTATION_SENSIBLE |
 | `mortalite` | DECES (ST-22, ST-34) |
 | `extraction` | CLE_EXTRACTION (ST-45, ADR 0049) : clé d'extraction personnelle, seule l'empreinte du secret est conservée |
+| `soutien` | BILLET, MESSAGE_BILLET, CAPTURE_BILLET, CONSULTATION_CAPTURE (ST-68, ADR 0060) |
 
 Un module ne lit jamais les tables d'un autre : il passe par un port de lecture (vue) ou un événement de domaine. Les clés
 étrangères **inter-modules** (ex. `IDENTIFIANT_PATIENT.type_identifiant_id`) sont des **références logiques** vérifiées par

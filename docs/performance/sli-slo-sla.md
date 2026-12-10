@@ -52,6 +52,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/acces/permissions` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
 | `GET /api/v1/acces/roles` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/roles` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
+| `PUT /api/v1/acces/roles/{id}` | E1 | 500 ms | à mesurer (ST-69, fin de semaine) |
+| `POST /api/v1/acces/roles/{id}/retrait` | E1 | 500 ms | à mesurer (ST-69, fin de semaine) |
 | `GET /api/v1/acces/utilisateurs` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/utilisateurs` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/desactivation` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
@@ -256,6 +258,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/plateforme/arrets` | L2 | 300 ms | à mesurer (ST-41, fin de semaine) |
 | `POST /api/v1/plateforme/arrets` · `POST /api/v1/plateforme/arrets/{id}/retrait` | E1 | 500 ms | à mesurer (ST-41, fin de semaine) |
 | `GET /api/v1/arrets-planifies` | L1 | 150 ms | à mesurer (ST-41 : lu par chaque écran d'une session de tenant, fin de semaine) |
+| `GET /api/v1/soutien/billets` · `GET /api/v1/soutien/billets/{id}` · `GET /api/v1/plateforme/billets` · `GET /api/v1/plateforme/billets/synthese` · `GET /api/v1/plateforme/billets/{id}` | L2 | 300 ms | à mesurer (ST-68, fin de semaine) |
+| `POST /api/v1/soutien/billets` (capture d'au plus 3 Mio comprise) | E1 | 800 ms | à mesurer (ST-68 : chiffrement AES-GCM de la capture, fin de semaine) |
+| `GET /api/v1/soutien/billets/{id}/capture` · `GET /api/v1/plateforme/billets/{id}/capture` · `POST /api/v1/soutien/billets/{id}/messages` · `POST /api/v1/plateforme/billets/{id}/messages` · `POST /api/v1/plateforme/billets/{id}/priorite` · `POST /api/v1/plateforme/billets/{id}/statut` | E1 | 500 ms | à mesurer (ST-68, fin de semaine) |
 | `GET /api/v1/integration/lots` | L1 | 150 ms | à mesurer (ST-10, fin de semaine) |
 | `POST /api/v1/integration/connecteurs/{code}/lots` | Traitement | 5 000 messages en 10 min | à mesurer avec les volumes de Q-05 (ST-10, ADR 0023) |
 | `GET /api/v1/integration/reprises` · `GET /api/v1/integration/reprises/{reprise}/rejets` | L2 | 300 ms | nominal (10 fils, 120 s, 6 déc. 2026) : 63 ms et 61 ms ✔ (ST-47, `perf/plans/st47.jmx`) — listes paginées |

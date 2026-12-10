@@ -80,7 +80,9 @@
     "arrets": "Planned outages",
     "avis": "Notices",
     "extraction": "Extraction keys (Excel, Power BI)",
-    "rendezVousAttendus": "Carriers expected at clinics"
+    "rendezVousAttendus": "Carriers expected at clinics",
+    "mesBillets": "My support tickets",
+    "billetsSoutien": "Support tickets"
   },
   "commun": {
     "chargement": "Loading…",
@@ -143,6 +145,9 @@
       "identite.role.permissions-invalides": "Check at least one permission.",
       "identite.role.permission-inconnue": "A chosen permission does not exist.",
       "identite.role.code-deja-utilise": "This role code is already in use.",
+      "identite.role.introuvable": "This role does not exist in your organization.",
+      "identite.role.encore-attribue": "This role is still assigned: remove its assignments first.",
+      "identite.role.detenu-par-le-demandeur": "You hold this role: another person must edit it.",
       "identite.utilisateur.sujet-invalide": "Enter the sign-in identifier, without spaces.",
       "identite.utilisateur.nom-invalide": "Enter a name of 2 to 150 characters.",
       "identite.utilisateur.sujet-deja-inscrit": "This user is already registered.",
@@ -589,7 +594,26 @@
       "integration.patient-inconnu": "No patient has the transmitted identifiers: an appointment does not create a record. Receive the patient's admission first.",
       "parcours.rendez-vous.autre-patient": "The appointment belongs to another patient: manual review required.",
       "parcours.rendez-vous.reference-invalide": "Appointment identifier missing or too long.",
-      "parcours.rendez-vous.clinique-invalide": "Clinic code empty or too long."
+      "parcours.rendez-vous.clinique-invalide": "Clinic code empty or too long.",
+      "soutien.titre-requis": "Give the problem a title.",
+      "soutien.titre-trop-long": "The title has at most 120 characters.",
+      "soutien.description-requise": "Describe what happened and what you expected.",
+      "soutien.description-trop-longue": "The description has at most 4,000 characters.",
+      "soutien.texte-requis": "Write your reply before sending it.",
+      "soutien.texte-trop-long": "A reply has at most 4,000 characters.",
+      "soutien.priorite-invalide": "Choose a priority from P1 to P4.",
+      "soutien.ecran-invalide": "The page the report came from is invalid: reload the page and try again.",
+      "soutien.capture-invalide": "The screenshot must be a PNG or JPEG image.",
+      "soutien.capture-illisible": "The screenshot image cannot be read. Please try again later.",
+      "soutien.capture-trop-grande": "The screenshot exceeds 3 MiB: remove it to send the ticket.",
+      "soutien.consentement-requis": "Check the box to agree to send the ticket to the vendor's support.",
+      "soutien.attestation-capture-requise": "Confirm that the screenshot shows no health information, or remove it.",
+      "soutien.billet-ferme": "This ticket is closed: it no longer accepts replies. Report a new problem if needed.",
+      "soutien.transition-invalide": "This status change is not allowed for this ticket.",
+      "soutien.billet-introuvable": "This ticket cannot be found.",
+      "soutien.capture-absente": "This ticket has no screenshot.",
+      "soutien.statut-invalide": "Choose the status “Resolved” or “Closed”.",
+      "soutien.fil-complet": "This ticket already has 200 messages: report a new problem."
     },
     "liste": {
       "filtrer": "Filter the list: {{liste}}",
@@ -898,9 +922,23 @@
       "creation": {
         "titre": "New role",
         "aideCode": "Lowercase letters, digits and hyphen (e.g. ipc-advisor).",
-        "permissions": "Granted permissions",
         "enregistrer": "Save the role"
-      }
+      },
+      "modifier": "Edit role {{nom}}",
+      "retirer": "Remove role {{nom}}",
+      "etendue": "Rights granted: {{droits}} — features covered: {{fonctionnalites}}",
+      "modification": {
+        "titre": "Edit role {{code}}",
+        "effet": "Changes apply from the next request of each person holding this role. You cannot edit a role you hold.",
+        "enregistrer": "Save changes"
+      },
+      "retrait": {
+        "titre": "Remove role {{code}}",
+        "explication": "The role “{{nom}}” will be deleted. A role that is still assigned cannot be removed: remove its assignments first.",
+        "confirmer": "Remove role",
+        "annuler": "Cancel"
+      },
+      "permissions": "Granted permissions"
     },
     "utilisateurs": {
       "titre": "Users",
@@ -955,6 +993,94 @@
       "aide": "From 5 to 480 minutes; 30 by default.",
       "enregistrer": "Save the timeout",
       "enregistre": "Timeout saved. It applies to open sessions."
+    },
+    "fonctionnalites": {
+      "alerte": "Alerts and carriers",
+      "analytique": "Indicators and analytics",
+      "audit": "Logs and evidence",
+      "configuration": "Forms and settings",
+      "eclosion": "Outbreaks",
+      "evenement": "Adverse events",
+      "exposition": "Exposures",
+      "extraction": "Data extraction",
+      "identite": "Access and roles",
+      "incident": "Incidents",
+      "integration": "Source system integration",
+      "laboratoire": "Laboratory",
+      "locataire": "Organization",
+      "mortalite": "Deaths",
+      "notification": "Notices and notifications",
+      "organisation": "Facilities and units",
+      "parcours": "Care pathways",
+      "patient": "Patients",
+      "portabilite": "Data portability",
+      "precaution": "Additional precautions",
+      "referentiel": "Catalogues and mappings",
+      "retention": "Retention and archives",
+      "securite": "Security events",
+      "soutien": "Support",
+      "surveillance": "Infection surveillance",
+      "transmission": "External transmissions"
+    },
+    "permissions": {
+      "alerte.accuser": "Acknowledge alerts",
+      "alerte.administrer": "Configure alert rules",
+      "alerte.gerer": "Manage alerts and carriers",
+      "alerte.lire": "View alerts",
+      "analytique.administrer": "Configure indicators",
+      "analytique.exporter-nominatif": "Export identifiable data",
+      "analytique.lire": "View indicators",
+      "analytique.ventiler-medecin": "Break down indicators by physician",
+      "audit.configuration.exporter": "Export the configuration log",
+      "audit.configuration.lire": "View the configuration log",
+      "audit.consultations.lire": "View the access log",
+      "audit.preuves.exporter": "Export audit evidence",
+      "configuration.administrer": "Configure forms and the application",
+      "configuration.formulaire.publier": "Publish forms",
+      "eclosion.administrer": "Configure outbreaks",
+      "eclosion.gerer": "Manage outbreaks",
+      "eclosion.lire": "View outbreaks",
+      "evenement.administrer": "Configure events",
+      "evenement.lire": "View events",
+      "evenement.saisir": "Report events",
+      "exposition.administrer": "Configure exposures",
+      "exposition.gerer": "Manage exposures",
+      "exposition.lire": "View exposures",
+      "extraction.utiliser": "Extract data",
+      "identite.administrer": "Manage roles, users and their access",
+      "identite.lire": "View roles and users",
+      "integration.administrer": "Configure source system interfaces",
+      "integration.lire": "View interfaces and received messages",
+      "integration.migrer": "Migrate historical data",
+      "integration.recevoir": "Receive messages (system account)",
+      "laboratoire.administrer": "Configure the laboratory",
+      "laboratoire.lire": "View laboratory results",
+      "mortalite.declarer": "Report deaths",
+      "mortalite.lire": "View deaths",
+      "notification.administrer": "Configure notices and recipients",
+      "organisation.administrer": "Manage facilities and units",
+      "organisation.lire": "View facilities and units",
+      "parcours.lire": "View care pathways",
+      "patient.administrer": "Configure patient identifiers",
+      "patient.creer": "Create patient records",
+      "patient.fusion.defaire": "Undo a record merge",
+      "patient.identifiant.demasquer": "Unmask identifiers (with reason)",
+      "patient.lire": "View patients",
+      "portabilite.exporter": "Export organization data",
+      "precaution.administrer": "Configure precautions",
+      "precaution.gerer": "Manage precautions",
+      "precaution.lire": "View precautions",
+      "referentiel.administrer": "Manage catalogues and mappings",
+      "referentiel.lire": "View catalogues",
+      "retention.administrer": "Manage retention and disposal",
+      "retention.archives.lire": "View archives",
+      "securite.evenements.gerer": "Manage security events",
+      "surveillance.administrer": "Draft definitions and configure surveillance",
+      "surveillance.approuver": "Approve surveillance definitions",
+      "surveillance.declarer": "Report cases",
+      "surveillance.lire": "View the case registry",
+      "surveillance.valider": "Validate cases",
+      "transmission.administrer": "Configure external transmissions"
     }
   },
   "integration": {
@@ -3489,6 +3615,55 @@
         "A rescheduled appointment produces a new notice if the patient still has a status; cancelled or past, it leaves the list.",
         "Only the facilities within your scope are shown."
       ]
+    },
+    "mesBillets": {
+      "titre": "My support tickets",
+      "objet": "Track the problems you reported to the vendor and their replies.",
+      "etapes": [
+        "Report a problem with the “Report a problem” button in the banner, from the screen where it occurs.",
+        "Open a ticket from the list to read the support replies and answer them."
+      ],
+      "notions": [
+        "Priority: P1 (high) to P4 (information), per appendix 5 of the contract.",
+        "Due date: when support must take charge of, then resolve, the ticket."
+      ]
+    },
+    "monBillet": {
+      "titre": "Support ticket",
+      "objet": "Read the thread of a ticket you reported and reply to it.",
+      "etapes": [
+        "Read the vendor support replies in the message thread.",
+        "Reply while the ticket is not closed: a pending or resolved ticket then returns to “In progress”."
+      ],
+      "notions": [
+        "Screenshot viewing: each time the vendor displays your screenshot, it is logged and listed here.",
+        "Closed ticket: it no longer accepts replies; report a new problem if needed."
+      ]
+    },
+    "billetsSoutien": {
+      "titre": "Support tickets",
+      "objet": "Handle the ticket queue of all tenants according to the service levels of appendix 5.",
+      "etapes": [
+        "Review the summary: open tickets by priority and overdue tickets.",
+        "Filter by priority, status or open tickets, then open the ticket with the nearest due date."
+      ],
+      "notions": [
+        "Due date: take charge (P1: 4 h) then resolution, counted in business days.",
+        "Overdue: ticket not taken in charge or not resolved after its due date."
+      ]
+    },
+    "billetSoutien": {
+      "titre": "Console support ticket",
+      "objet": "Reply to the requester, reclassify the priority and close a support ticket.",
+      "etapes": [
+        "Display the screenshot if needed: the viewing is logged and shown to the requester.",
+        "Reply: the first reply counts as taking charge; check “waiting for requester” if you need more details.",
+        "Reclassify the priority or move the ticket to “resolved” then “closed”."
+      ],
+      "notions": [
+        "Reclassification: due dates are recalculated for the new priority.",
+        "Closed: the ticket no longer accepts replies."
+      ]
     }
   },
   "mortalite": {
@@ -3641,6 +3816,152 @@
       "titre": "Revoke the extraction key",
       "explication": "The key \"{{libelle}}\" will stop opening the feeds at the next refresh of the workbook or report. It will stay in your list, revoked.",
       "confirmer": "Confirm revocation"
+    }
+  },
+  "soutien": {
+    "priorite": {
+      "P1": "P1 — High",
+      "P2": "P2 — Medium",
+      "P3": "P3 — Low",
+      "P4": "P4 — Information"
+    },
+    "categorisation": {
+      "P1": "Prevents use of the application, with no workaround.",
+      "P2": "Problem, but the application can still be used or a workaround exists.",
+      "P3": "A single user, localized problem, workaround available.",
+      "P4": "Request for information or comment."
+    },
+    "delais": "Take charge: {{priseEnCharge}}; resolution: {{resolution}}.",
+    "delai": {
+      "heures_one": "{{count}} hour",
+      "heures_other": "{{count}} hours",
+      "joursOuvrables_one": "{{count}} business day",
+      "joursOuvrables_other": "{{count}} business days"
+    },
+    "statut": {
+      "NOUVEAU": "New",
+      "PRIS_EN_CHARGE": "In progress",
+      "EN_ATTENTE_DEMANDEUR": "Waiting for requester",
+      "RESOLU": "Resolved",
+      "FERME": "Closed"
+    },
+    "enRetard": "Overdue",
+    "champs": {
+      "titre": "Title",
+      "priorite": "Priority",
+      "description": "Problem description",
+      "joindreCapture": "Attach this screenshot to the ticket",
+      "consentementEnvoi": "I agree that this ticket be sent to the platform vendor's support.",
+      "attestationCapture": "I confirm that the screenshot shows no health information.",
+      "message": "Your reply",
+      "attendreDemandeur": "Set the ticket to waiting for requester"
+    },
+    "signalement": {
+      "bouton": "Report a problem",
+      "captureEnCours": "Capturing the screen…",
+      "titre": "Report a problem",
+      "captureIndisponible": "The screenshot could not be taken: the ticket will be sent without it.",
+      "altCapture": "Preview of the current screen capture, input fields excluded",
+      "legendeCapture": "Screenshot of the screen you were on, taken before this form opened. Input fields are excluded. Remove it if it shows health information.",
+      "aideDescription": "Describe what you were doing, what you expected and what happened. Do not include any health information.",
+      "envoyer": "Send the ticket",
+      "envoye": "Your ticket was sent to the vendor's support.",
+      "voirBillet": "View the ticket"
+    },
+    "mesBillets": {
+      "titre": "My support tickets",
+      "explication": "Problems you reported to the vendor, with the due date of the current step.",
+      "aucun": "You have not reported any problem."
+    },
+    "colonnes": {
+      "titre": "Title",
+      "tenant": "Tenant",
+      "priorite": "Priority",
+      "statut": "Status",
+      "creeLe": "Created",
+      "echeance": "Due"
+    },
+    "billet": {
+      "titre": "Support ticket",
+      "retourMesBillets": "Back to my tickets",
+      "retourFile": "Back to the ticket queue"
+    },
+    "details": {
+      "tenant": "Tenant",
+      "demandeur": "Requester",
+      "priorite": "Priority",
+      "statut": "Status",
+      "ecran": "Reported screen",
+      "creeLe": "Created",
+      "echeance": "Due date of the current step",
+      "echeancePriseEnCharge": "Take-charge due date",
+      "echeanceResolution": "Resolution due date",
+      "prisEnChargeLe": "Taken in charge",
+      "resoluLe": "Resolved"
+    },
+    "capture": {
+      "titre": "Screenshot",
+      "afficher": "Display the screenshot",
+      "alt": "Screenshot attached to the ticket by the requester",
+      "avertissementEditeur": "Displaying the screenshot is logged (operator and time) and shown to the requester.",
+      "avertissementDemandeur": "Screenshot you attached to this ticket."
+    },
+    "consultations": {
+      "titre": "Screenshot viewings",
+      "aucune": "Support has not viewed your screenshot yet.",
+      "ligne": "Screenshot viewed by support on {{moment}}"
+    },
+    "fil": {
+      "titre": "Message thread",
+      "aucun": "No reply yet.",
+      "editeur": "Vendor support",
+      "demandeur": {
+        "tenant": "You",
+        "plateforme": "Requester"
+      }
+    },
+    "reponse": {
+      "titre": "Reply",
+      "envoyer": "Send the reply",
+      "ferme": "This ticket is closed: it no longer accepts replies."
+    },
+    "file": {
+      "titre": "Support tickets",
+      "explication": "Tickets of all tenants, sorted by due date, according to the service levels of appendix 5.",
+      "legende": "Ticket queue",
+      "aucun": "No ticket matches the filters."
+    },
+    "synthese": {
+      "titre": "Summary of open tickets",
+      "enRetard": "Overdue"
+    },
+    "filtres": {
+      "titre": "Filters",
+      "priorite": "Priority",
+      "statut": "Status",
+      "toutes": "All",
+      "tous": "All",
+      "ouverts": "Open tickets only"
+    },
+    "reclassement": {
+      "bouton": "Reclassify the priority",
+      "titre": "Reclassify the ticket priority",
+      "explication": "Due dates will be recalculated for the new priority.",
+      "action": "Reclassify"
+    },
+    "changementStatut": {
+      "RESOLU": {
+        "bouton": "Mark as resolved",
+        "titre": "Mark the ticket as resolved?",
+        "message": "The requester can still reply; their reply will reopen the ticket.",
+        "action": "Mark as resolved"
+      },
+      "FERME": {
+        "bouton": "Close the ticket",
+        "titre": "Close the ticket?",
+        "message": "A closed ticket no longer accepts replies.",
+        "action": "Close the ticket"
+      }
     }
   }
 }

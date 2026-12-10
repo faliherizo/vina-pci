@@ -43,6 +43,42 @@ pci:
           libelles:
             fr-CA: Approbateur des définitions de surveillance — Organisation de démonstration
             en-CA: Surveillance definitions approver — Demonstration organization
+        - code: conseillere-demo
+          sujet: conseillere-demo
+          locataire: 0f3c2b1a-0000-4000-8000-00000000d3a0
+          libelles:
+            fr-CA: Conseillère PCI — Organisation de démonstration
+            en-CA: IPC advisor — Demonstration organization
+        - code: gestionnaire-demo
+          sujet: gestionnaire-demo
+          locataire: 0f3c2b1a-0000-4000-8000-00000000d3a0
+          libelles:
+            fr-CA: Gestionnaire PCI — Organisation de démonstration
+            en-CA: IPC manager — Demonstration organization
+        - code: pilote-demo
+          sujet: pilote-demo
+          locataire: 0f3c2b1a-0000-4000-8000-00000000d3a0
+          libelles:
+            fr-CA: Pilote applicatif (paramétrage, sans données de patient) — Organisation de démonstration
+            en-CA: Application lead (configuration, no patient data) — Demonstration organization
+        - code: microbiologiste-demo
+          sujet: microbiologiste-demo
+          locataire: 0f3c2b1a-0000-4000-8000-00000000d3a0
+          libelles:
+            fr-CA: Microbiologiste (lecture seule) — Organisation de démonstration
+            en-CA: Microbiologist (read only) — Demonstration organization
+        - code: superutilisateur-demo
+          sujet: superutilisateur-demo
+          locataire: 0f3c2b1a-0000-4000-8000-00000000d3a0
+          libelles:
+            fr-CA: Super-utilisateur — Organisation de démonstration
+            en-CA: Super user — Demonstration organization
+        - code: ti-demo
+          sujet: ti-demo
+          locataire: 0f3c2b1a-0000-4000-8000-00000000d3a0
+          libelles:
+            fr-CA: Technicien TI (interfaces, sans données de patient) — Organisation de démonstration
+            en-CA: IT technician (interfaces, no patient data) — Demonstration organization
         - code: administratrice-voisine
           sujet: developpeur-local
           locataire: 0f3c2b1a-0000-4000-8000-00000000e2e9
@@ -51,7 +87,7 @@ pci:
             en-CA: Administrator — Neighbouring organization (check isolation)
         - code: operateur-plateforme
           sujet: operateur-plateforme
-          permissions-plateforme: [plateforme.locataires.lire, plateforme.locataires.administrer, plateforme.locataires.detruire, plateforme.sli.lire, plateforme.offres.lire, plateforme.offres.administrer, plateforme.facturation.lire, plateforme.facturation.administrer, plateforme.arrets.lire, plateforme.arrets.administrer]
+          permissions-plateforme: [plateforme.locataires.lire, plateforme.locataires.administrer, plateforme.locataires.detruire, plateforme.sli.lire, plateforme.offres.lire, plateforme.offres.administrer, plateforme.facturation.lire, plateforme.facturation.administrer, plateforme.arrets.lire, plateforme.arrets.administrer, plateforme.soutien.lire, plateforme.soutien.traiter]
           libelles:
             fr-CA: Opérateur de la plateforme — console des tenants
             en-CA: Platform operator — tenant console

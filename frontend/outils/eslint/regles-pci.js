@@ -23,6 +23,7 @@ const CATALOGUE = [
   { dossier: /^src\/[a-z]+\/application\/cle$/, extensions: [".ts"], nom: /^cles[A-Z][A-Za-z0-9]*$/, attendu: "cles….ts" },
   { dossier: /^src\/[a-z]+\/application\/formulaire$/, extensions: [".ts"], nom: HOOK, attendu: "use….ts" },
   { dossier: /^src\/[a-z]+\/infrastructure\/http$/, extensions: [".ts"], nom: /^[A-Z][A-Za-z0-9]*Http[A-Za-z0-9]*$/, attendu: "…Http….ts" },
+  { dossier: /^src\/[a-z]+\/infrastructure\/navigateur$/, extensions: [".ts"], nom: /^[A-Z][A-Za-z0-9]*Navigateur$/, attendu: "…Navigateur.ts" },
   { dossier: /^src\/[a-z]+\/infrastructure\/dto$/, extensions: [".ts"], nom: /^[A-Z][A-Za-z0-9]*Dto$/, attendu: "…Dto.ts" },
   { dossier: /^src\/[a-z]+\/infrastructure\/mappeur$/, extensions: [".ts"], nom: /^mappeur[A-Z][A-Za-z0-9]*$/, attendu: "mappeur….ts" },
   { dossier: /^src\/[a-z]+\/infrastructure\/traducteur$/, extensions: [".ts"], nom: /^traducteur[A-Z][A-Za-z0-9]*$/, attendu: "traducteur….ts" },
