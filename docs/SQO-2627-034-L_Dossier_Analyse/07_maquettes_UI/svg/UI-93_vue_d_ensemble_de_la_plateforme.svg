@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Console de la plateforme</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PLATEFORME</text>
+<rect x="12" y="110" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="110" width="4" height="30" rx="0" fill="#8cc0f5"/>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Vue d'ensemble</text>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Tenants de la plateforme</text>
+<text x="28" y="202" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Modules</text>
+<text x="28" y="238" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Offres de la plateforme</text>
+<text x="28" y="274" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Facturation des tenants</text>
+<text x="28" y="310" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Arrêts planifiés</text>
+<text x="28" y="346" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Billets de soutien</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Accueil / Plateforme / Vue d'ensemble</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Vue d'ensemble de la plateforme</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Suivez le parc des organisations clientes et l'adoption de chaque module, puis ouvrez le registre des tenants ou la gestion des modules.</text>
+<rect x="288" y="176" width="268" height="112" rx="8" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="304" y="204" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="700">Tenants inscrits</text>
+<text x="304" y="242" fill="#10243a" font-size="30" font-family="Arial" font-weight="700">12</text>
+<text x="304" y="264" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Organisations au registre, quel que soit</text>
+<text x="304" y="280" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">leur statut</text>
+<rect x="572" y="176" width="268" height="112" rx="8" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="588" y="204" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="700">Tenants actifs</text>
+<text x="588" y="242" fill="#10243a" font-size="30" font-family="Arial" font-weight="700">11</text>
+<text x="588" y="264" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Accès ouvert à leurs utilisateurs</text>
+<rect x="856" y="176" width="268" height="112" rx="8" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="872" y="204" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="700">Tenants suspendus</text>
+<text x="872" y="242" fill="#10243a" font-size="30" font-family="Arial" font-weight="700">1</text>
+<text x="872" y="264" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Accès fermé, données conservées</text>
+<rect x="1140" y="176" width="268" height="112" rx="8" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="1156" y="204" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="700">Modules au catalogue</text>
+<text x="1156" y="242" fill="#10243a" font-size="30" font-family="Arial" font-weight="700">24</text>
+<text x="1156" y="264" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Socle compris</text>
+<circle cx="1396" cy="190" r="13" fill="#8a4b00"/><text x="1391" y="195" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">A</text>
+<text x="288" y="326" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Ouvrir le registre des tenants</text><line x1="288" y1="329" x2="485" y2="329" stroke="#1f5fa8" stroke-width="1"/>
+<text x="560" y="326" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Gérer les modules</text><line x1="560" y1="329" x2="671" y2="329" stroke="#1f5fa8" stroke-width="1"/>
+<circle cx="728" cy="320" r="13" fill="#8a4b00"/><text x="723" y="325" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">B</text>
+<text x="288" y="376" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Adoption des modules</text>
+<rect x="288" y="392" width="1120" height="44" rx="0" fill="#e3e9f1"/>
+<text x="304" y="419" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Module</text>
+<text x="760" y="419" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Actif chez</text>
+<text x="1040" y="419" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">État</text>
+<rect x="288" y="436" width="1120" height="48" rx="0" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="304" y="466" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="700">Utilisateurs et rôles</text><line x1="304" y1="469" x2="432" y2="469" stroke="#1f5fa8" stroke-width="1"/>
+<text x="760" y="466" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">12 sur 12 tenants</text>
+<text x="1040" y="466" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Socle, toujours actif</text>
+<rect x="288" y="484" width="1120" height="48" rx="0" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="304" y="514" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="700">Surveillance et registre des cas</text><line x1="304" y1="517" x2="499" y2="517" stroke="#1f5fa8" stroke-width="1"/>
+<text x="760" y="514" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">11 sur 12 tenants</text>
+<text x="1040" y="514" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Activé tenant par tenant</text>
+<rect x="288" y="532" width="1120" height="48" rx="0" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="304" y="562" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="700">Porteurs de BMR et alertes</text><line x1="304" y1="565" x2="462" y2="565" stroke="#1f5fa8" stroke-width="1"/>
+<text x="760" y="562" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">9 sur 12 tenants</text>
+<text x="1040" y="562" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Activé tenant par tenant</text>
+<rect x="288" y="580" width="1120" height="48" rx="0" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="304" y="610" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="700">Gestion des éclosions</text><line x1="304" y1="613" x2="432" y2="613" stroke="#1f5fa8" stroke-width="1"/>
+<text x="760" y="610" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">7 sur 12 tenants</text>
+<text x="1040" y="610" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Activé tenant par tenant</text>
+<rect x="288" y="628" width="1120" height="48" rx="0" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="304" y="658" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="700">Laboratoire</text><line x1="304" y1="661" x2="371" y2="661" stroke="#1f5fa8" stroke-width="1"/>
+<text x="760" y="658" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">6 sur 12 tenants</text>
+<text x="1040" y="658" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Activé tenant par tenant</text>
+<rect x="288" y="676" width="1120" height="48" rx="0" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="304" y="706" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="700">Extraction de données</text><line x1="304" y1="709" x2="432" y2="709" stroke="#1f5fa8" stroke-width="1"/>
+<text x="760" y="706" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2 sur 12 tenants</text>
+<text x="1040" y="706" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Activé tenant par tenant</text>
+<circle cx="1396" cy="460" r="13" fill="#8a4b00"/><text x="1391" y="465" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">C</text>
+<text x="288" y="754" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Pagination : 6 modules par page dans la maquette (20 dans l'application)</text>
+<rect x="288" y="772" width="1120" height="112" rx="8" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="304" y="798" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">UI-93 — vue d'ensemble (ST-65, CA-4) : accueil de l'opérateur, route /plateforme</text>
+<text x="304" y="822" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">A  Indicateurs en liste nommée « Indicateurs de la plateforme » ; refus de lecture : valeurs « non disponible » et alerte.</text>
+<text x="304" y="842" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">B  Raccourcis vers le registre (UI-50) et la gestion des modules (UI-94), dans une navigation « Accès rapides ».</text>
+<text x="304" y="862" fill="#1b2a3a" font-size="12" font-family="Arial" font-weight="400">C  Tableau légendé ; le nom du module mène à /plateforme/modules?module=code ; le socle est écrit, jamais signalé par la couleur.</text>
+</svg>

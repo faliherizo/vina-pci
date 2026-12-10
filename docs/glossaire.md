@@ -58,6 +58,10 @@
 | Échéance courante | Échéance de l'étape où se trouve un billet : prise en charge tant qu'aucune réponse de l'éditeur, résolution ensuite ; dépassée, le billet est en retard | `PolitiqueRetardBillet` |
 | Consultation de capture | Lecture d'une capture par le soutien de l'éditeur, consignée (opérateur, heure) et montrée au demandeur | `ConsultationCaptureJpa`, `CapturesPlateforme` |
 | Rôle | Ensemble de permissions défini par le tenant | `ROLE` (MCD, MT-07) |
+| Socle | Module toujours actif, que la console ne permet pas de désactiver (référentiel, patient, identité…) ; affiché « Socle » dans la vue d'ensemble (ST-65) | `PolitiqueActivationModules.estSocle` |
+| Adoption d'un module | Nombre de tenants où un module est actif, sur le total des tenants inscrits ; montrée par la vue d'ensemble de la plateforme (ST-65) | `SynthesePlateformeMappeur` |
+| Famille de modules | Regroupement d'affichage des modules dans la console (surveillance, laboratoire, administration…) ; une règle du client, sans effet sur les droits (ST-65) | `familleDuModule` |
+| Vue d'ensemble de la plateforme | Accueil de l'opérateur de l'éditeur (`/plateforme`) : décomptes des tenants actifs et suspendus, adoption de chaque module, sans aucun renseignement d'un tenant (ST-65) | `PageVueEnsemble` |
 | Fonctionnalité (d'une permission) | Module qui déclare la permission, lu dans le préfixe de son code (`surveillance` pour `surveillance.lire`) ; regroupe les cases de l'écran des rôles (ST-69) | `regrouperParFonctionnalite` |
 | Redéfinition d'un rôle | Changement du nom et des permissions d'un rôle existant, code inchangé, effectif à la requête suivante de ses détenteurs ; interdite à qui détient le rôle (ADR 0062). « Modifier un rôle » à l'écran et dans l'API désigne le même geste | `ModifierRoleGestionnaire`, `PolitiqueRedefinitionRole`, `Role.redefinir` |
 | Retrait d'un rôle | Suppression d'un rôle du tenant et de ses permissions, permise seulement si aucune attribution ne le désigne ; distinct du retrait d'une valeur de catalogue (ST-69, ADR 0062) | `RetirerRoleGestionnaire`, `POST /api/v1/acces/roles/{id}/retrait` |

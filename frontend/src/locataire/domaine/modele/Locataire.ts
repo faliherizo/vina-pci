@@ -169,3 +169,44 @@ export interface FournisseurIdentiteTenant {
   /** Proposée dans la liste de la page Connexion (MT-12 b) ; masquée par défaut. */
   readonly estVisibleAuChoix: boolean;
 }
+
+/** Filtres du registre (ST-65, CA-2) : texte cherché dans le code ou le nom ; statut, `null` = tous. */
+export interface FiltresRegistre {
+  readonly recherche: string;
+  readonly statut: StatutLocataire | null;
+}
+
+export const SANS_FILTRES: FiltresRegistre = { recherche: "", statut: null };
+
+/** Module dans la vue d'ensemble (ST-65, CA-1) : socle, modules requis, modules qui le requièrent, tenants où il est actif. */
+export interface AdoptionModule {
+  readonly code: string;
+  readonly estSocle: boolean;
+  readonly dependances: readonly string[];
+  readonly dependants: readonly string[];
+  readonly locatairesActifs: number;
+}
+
+/** Vue d'ensemble de la console (ST-65, CA-1). */
+export interface SynthesePlateforme {
+  readonly locataires: number;
+  readonly actifs: number;
+  readonly suspendus: number;
+  readonly modules: readonly AdoptionModule[];
+}
+
+/** Tenant vu depuis un module (ST-65, CA-3). */
+export interface LocataireDuModule {
+  readonly id: string;
+  readonly code: string;
+  readonly nom: string;
+  readonly statut: StatutLocataire;
+  readonly estModuleActif: boolean;
+}
+
+export interface PageLocatairesDuModule {
+  readonly elements: readonly LocataireDuModule[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+}

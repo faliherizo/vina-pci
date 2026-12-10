@@ -1,11 +1,17 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { NouvelAvisArret, PageAvisArret } from "../../domaine/modele/ArretPlanifie";
-import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
-  NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../../domaine/modele/Locataire";
+import type { Abonnement, FiltresRegistre, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire,
+  ModulePlateforme, NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, PageLocatairesDuModule, Prefacture, SynthesePlateforme, TarifSaisi,
+  Taxe } from "../../domaine/modele/Locataire";
 
 /** Console de la plateforme (MT-01, MT-09 b, MT-10 a, MT-10 b) : registre des tenants, statut, destruction attestée, modules, offres. */
 export interface PlateformeGateway {
-  lister(page: number): Promise<PageLocataires>;
+  /** Registre filtré côté serveur (ST-65, CA-2). */
+  lister(page: number, filtres: FiltresRegistre): Promise<PageLocataires>;
+  /** Vue d'ensemble : tenants par statut, adoption de chaque module (ST-65, CA-1). */
+  synthese(): Promise<SynthesePlateforme>;
+  /** Tenants vus depuis un module, paginés (ST-65, CA-3). */
+  locatairesDuModule(code: string, page: number): Promise<PageLocatairesDuModule>;
   lire(id: string): Promise<Locataire>;
   inscrire(nouveau: NouveauLocataire): Promise<string>;
   suspendre(id: string, motif: string): Promise<void>;

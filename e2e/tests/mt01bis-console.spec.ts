@@ -27,6 +27,8 @@ test.describe("MT-01 bis — console de la plateforme", () => {
     const code = valeurUnique(MT01BIS.gabaritCode);
     const demandeur = await substituerJeton(page, MT01BIS.demandeur);
     await demandeur.goto("/");
+    await expect(demandeur.getByRole("heading", { level: 1, name: MT01BIS.attendus.accueil })).toBeVisible();
+    await demandeur.getByRole("link", { name: MT01BIS.attendus.versRegistre }).click();
     await expect(demandeur.getByRole("heading", { level: 1, name: MT01BIS.attendus.titre })).toBeVisible();
     await demandeur.getByRole("button", { name: "Inscrire un tenant" }).click();
     const inscription = demandeur.getByRole("dialog");
@@ -35,6 +37,11 @@ test.describe("MT-01 bis — console de la plateforme", () => {
     await inscription.getByLabel("Administrateur initial").fill(MT01BIS.administrateurInitial);
     await verifierConformite(demandeur);
     await inscription.getByRole("button", { name: "Inscrire le tenant" }).click();
+    await expect(inscription).toBeHidden();
+    // Le registre local compte des centaines de tenants de test triés par code : le nouveau n'est pas garanti en première page.
+    const filtres = demandeur.getByRole("search", { name: MT01BIS.attendus.filtrer });
+    await filtres.getByLabel(MT01BIS.attendus.recherche).fill(code);
+    await filtres.getByRole("button", { name: MT01BIS.attendus.boutonFiltrer }).click();
     await demandeur.getByRole("link", { name: code }).click();
     await demandeur.getByRole("button", { name: "Suspendre le tenant" }).click();
     await demandeur.getByRole("dialog").getByLabel("Motif").fill(MT01BIS.motifSuspension);

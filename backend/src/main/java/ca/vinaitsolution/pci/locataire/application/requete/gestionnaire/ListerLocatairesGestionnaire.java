@@ -14,6 +14,6 @@ public class ListerLocatairesGestionnaire {
     }
 
     public Page<LocataireVue> traiter(ListerLocatairesRequete requete) {
-        return lecture.lister(requete.pagination());
+        return lecture.lister(requete.pagination(), requete.criteres());
     }
 }

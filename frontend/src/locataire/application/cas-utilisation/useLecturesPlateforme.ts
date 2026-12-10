@@ -1,13 +1,23 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import type { Abonnement, FournisseurIdentiteTenant, Destruction, Locataire, ModuleLocataire, ModulePlateforme, Offre, PageLocataires, Prefacture, Taxe }
-  from "../../domaine/modele/Locataire";
+import type { Abonnement, FiltresRegistre, FournisseurIdentiteTenant, Destruction, Locataire, ModuleLocataire, ModulePlateforme, Offre, PageLocataires,
+  PageLocatairesDuModule, Prefacture, SynthesePlateforme, Taxe } from "../../domaine/modele/Locataire";
 import type { PageAvisArret } from "../../domaine/modele/ArretPlanifie";
 import { clesPlateforme } from "../cle/clesPlateforme";
 import { usePlateformeGateway } from "./usePlateformeGateway";
 
-export function useRegistreLocataires(page: number): UseQueryResult<PageLocataires> {
+export function useRegistreLocataires(page: number, filtres: FiltresRegistre): UseQueryResult<PageLocataires> {
   const gateway = usePlateformeGateway();
-  return useQuery({ queryKey: clesPlateforme.registre(page), queryFn: () => gateway.lister(page) });
+  return useQuery({ queryKey: clesPlateforme.registre(page, filtres), queryFn: () => gateway.lister(page, filtres) });
+}
+
+export function useSynthesePlateforme(): UseQueryResult<SynthesePlateforme> {
+  const gateway = usePlateformeGateway();
+  return useQuery({ queryKey: clesPlateforme.synthese(), queryFn: () => gateway.synthese() });
+}
+
+export function useLocatairesDuModule(code: string, page: number): UseQueryResult<PageLocatairesDuModule> {
+  const gateway = usePlateformeGateway();
+  return useQuery({ queryKey: clesPlateforme.locatairesDuModule(code, page), queryFn: () => gateway.locatairesDuModule(code, page) });
 }
 
 export function useLocataire(id: string): UseQueryResult<Locataire> {

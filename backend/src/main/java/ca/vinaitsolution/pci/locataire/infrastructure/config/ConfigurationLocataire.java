@@ -30,6 +30,9 @@ import ca.vinaitsolution.pci.locataire.application.commande.gestionnaire.Suspend
 import ca.vinaitsolution.pci.locataire.application.port.LocataireLecture;
 import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireLocataireGestionnaire;
 import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ListerLocatairesGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.LireSynthesePlateformeGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.requete.gestionnaire.ListerLocatairesDuModuleGestionnaire;
+import ca.vinaitsolution.pci.locataire.application.port.EtatsLocatairesLecture;
 import ca.vinaitsolution.pci.locataire.domaine.port.DestructionRepository;
 import ca.vinaitsolution.pci.locataire.domaine.port.LocataireRepository;
 import ca.vinaitsolution.pci.commun.application.port.LicencesActives;
@@ -182,6 +185,16 @@ public class ConfigurationLocataire {
     @Bean
     ListerLocatairesGestionnaire listerLocatairesGestionnaire(LocataireLecture lecture) {
         return new ListerLocatairesGestionnaire(lecture);
+    }
+
+    @Bean
+    LireSynthesePlateformeGestionnaire lireSynthesePlateformeGestionnaire(EtatsLocatairesLecture etats, ModulesConnus connus) {
+        return new LireSynthesePlateformeGestionnaire(etats, connus);
+    }
+
+    @Bean
+    ListerLocatairesDuModuleGestionnaire listerLocatairesDuModuleGestionnaire(EtatsLocatairesLecture etats, ModulesConnus connus) {
+        return new ListerLocatairesDuModuleGestionnaire(etats, connus);
     }
 
     @Bean
