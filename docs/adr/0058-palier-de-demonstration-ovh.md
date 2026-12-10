@@ -1,6 +1,6 @@
 # ADR 0058 — Palier de démonstration OVH : royaumes Keycloak par palier, comptes tirés sur le serveur, sous-domaine d'organisation
 
-- **Statut :** Accepté · **Date :** 2026-12-08 · **Story :** [ST-64](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-64/01_story_et_analyse.md)
+- **Statut :** Accepté, amendé par l'[ADR 0061](0061-import-partiel-des-royaumes-a-chaque-deploiement.md) · **Date :** 2026-12-08 · **Story :** [ST-64](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-64/01_story_et_analyse.md)
 
 ## Contexte
 ST-63 ([ADR 0057](0057-chaine-de-livraison-par-paliers.md)) livre la pile sur le serveur OVH, mais personne ne peut s'y connecter.
@@ -35,7 +35,8 @@ Option 3, et le sous-domaine ne fait que **choisir le fournisseur proposé** à 
   - Le domaine (`${PCI_DOMAINE}`) et les mots de passe (`${PCI_DEMO_MDP_*}`) sont substitués par Keycloak à l'import.
     `preparer-le-palier.sh` les tire sur le serveur.
   - L'import n'a lieu que si le royaume n'existe pas : une modification ultérieure passe par la console d'administration de
-    Keycloak, ou par un nouveau palier.
+    Keycloak, ou par un nouveau palier. **Amendé par l'[ADR 0061](0061-import-partiel-des-royaumes-a-chaque-deploiement.md)** :
+    chaque déploiement importe désormais en partie ce qui manque, sans écraser l'existant.
 - **Sujet** : `sub`, immuable, pour la console comme pour le tenant. Jamais `preferred_username`, qui peut changer de titulaire
   (MT-12, règle 6 ; `RevendicationSujet` n'admet que `oid` et `sub`). Chaque compte de démonstration reçoit un `id` fixe dans son
   royaume : le rattachement amorcé connaît ainsi son sujet externe d'avance. L'étendue demandée au fournisseur du tenant est
