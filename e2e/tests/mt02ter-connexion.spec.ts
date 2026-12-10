@@ -54,6 +54,20 @@ test.describe("MT-02 ter — connexion de démonstration et garde de session", (
     await page.context().close();
   });
 
+  test("la page de connexion reste conforme en thème sombre, avis de fermeture affiché (ST-66, CA-5)", async ({ browser }, info) => {
+    // Arrange
+    const page = await visiteur(browser, info, jetonEchu());
+    await page.emulateMedia({ colorScheme: "dark" });
+
+    // Act
+    await page.goto(MT02TER.pageProtegee);
+
+    // Assert
+    await expect(page.getByRole("status").filter({ hasText: MT02TER.attendus.expiree })).toBeVisible();
+    await verifierConformite(page);
+    await page.context().close();
+  });
+
   test("la déconnexion ferme la session, qu'un rechargement ne rouvre pas (CA-3)", async ({ page }) => {
     // Arrange
     await page.goto(MT02TER.pageProtegee);
@@ -64,6 +78,7 @@ test.describe("MT-02 ter — connexion de démonstration et garde de session", (
 
     // Assert
     await expect(page.getByRole("status").filter({ hasText: MT02TER.attendus.deconnectee })).toBeVisible();
+    await verifierConformite(page);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: MT02TER.attendus.titreConnexion })).toBeVisible();
     await expect(page.getByRole("button", { name: MT02TER.attendus.deconnexion })).toHaveCount(0);

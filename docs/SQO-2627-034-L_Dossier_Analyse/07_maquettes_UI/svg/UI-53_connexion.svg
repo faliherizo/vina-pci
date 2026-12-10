@@ -1,23 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900"><rect width="1440" height="900" fill="#f4f6fa"/>
-<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
-<text x="24" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
-<text x="400" y="130" fill="#10243a" font-size="28" font-family="Arial" font-weight="700">Connexion</text>
-<rect x="400" y="150" width="4" height="40" fill="#1b2a3a"/>
-<text x="416" y="176" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400">Votre session a expiré. Reconnectez-vous pour continuer.</text>
-<text x="400" y="236" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Utilisateurs de démonstration</text>
-<text x="400" y="264" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Choisissez avec quel utilisateur fictif vous connecter. Ses droits sont ceux de ses rôles dans l'organisation.</text>
-<rect x="400" y="284" width="640" height="48" rx="6" fill="#1f5fa8"/>
-<text x="418" y="314" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Administratrice — Organisation de démonstration (tous les droits)</text>
-<rect x="400" y="344" width="640" height="48" rx="6" fill="#1f5fa8"/>
-<text x="418" y="374" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Approbateur des définitions de surveillance — Organisation de démonstration</text>
-<rect x="400" y="404" width="640" height="48" rx="6" fill="#1f5fa8"/>
-<text x="418" y="434" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Administratrice — Organisation voisine (vérifier l'isolation)</text>
-<rect x="400" y="464" width="640" height="48" rx="6" fill="#1f5fa8"/>
-<text x="418" y="494" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Opérateur de la plateforme — console des tenants</text>
-<rect x="400" y="524" width="640" height="48" rx="6" fill="#1f5fa8"/>
-<text x="418" y="554" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Approbatrice de la plateforme — seconde validation d'une destruction</text>
-<text x="400" y="620" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Hors démonstration : la connexion passe par le fournisseur d'identité de l'organisation (MT-02).</text>
-<rect x="1180" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
-<text x="1196" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
-<text x="1000" y="90" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">(bandeau des pages de l'application, session ouverte)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Arial">
+<title>UI-53 Connexion (MT-02 ter, ST-66) — panneau de marque et carte de connexion, 1440 px</title>
+<defs><linearGradient id="marque" x1="0" y1="0" x2="0.55" y2="1"><stop offset="0" stop-color="#10243a"/><stop offset="1" stop-color="#24476e"/></linearGradient></defs>
+<rect width="1440" height="900" fill="#f4f6fa"/>
+<rect width="600" height="900" fill="url(#marque)"/>
+<g fill="none" stroke="#8cc0f5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M66 66l14 6v10c0 9-6 17-14 20-8-3-14-11-14-20V72l14-6z M66 76v12M60 82h12"/>
+</g>
+<text x="96" y="92" fill="#ffffff" font-size="28" font-weight="700">Plateforme PCI</text>
+<text x="48" y="160" fill="#ffffff" font-size="22">Surveiller, prévenir et contrôler les infections</text>
+<text x="48" y="192" fill="#ffffff" font-size="22">nosocomiales, dans chaque installation de votre</text>
+<text x="48" y="224" fill="#ffffff" font-size="22">organisation.</text>
+<text x="48" y="300" fill="#ffffff" font-size="16" font-weight="700">Ce que la plateforme vous apporte</text>
+<g fill="none" stroke="#8cc0f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 344h6l3-7 6 14 3-7h8"/>
+  <path d="M52 400v-7a8 8 0 0 1 16 0v7l3 3H49l3-3z M57 407a3 3 0 0 0 6 0"/>
+  <path d="M50 448h18v13H50z M54 448v-4a5 5 0 0 1 10 0v4"/>
+  <path d="M50 518v-22h12v22 M62 502h10v16 M48 518h28"/>
+</g>
+<text x="92" y="350" fill="#ffffff" font-size="16">Surveillance continue des cas et des éclosions</text>
+<text x="92" y="406" fill="#ffffff" font-size="16">Alertes et précautions additionnelles au bon moment</text>
+<text x="92" y="462" fill="#ffffff" font-size="16">Renseignements de santé chiffrés et consultations consignées</text>
+<text x="92" y="518" fill="#ffffff" font-size="16">Données de chaque organisation strictement isolées</text>
+<text x="48" y="852" fill="#ffffff" font-size="14">Une solution de Vina IT Solution inc.</text>
+<rect x="700" y="70" width="640" height="760" rx="12" fill="#ffffff" stroke="#c9d3df"/>
+<text x="736" y="126" fill="#10243a" font-size="30" font-weight="700">Connexion</text>
+<text x="736" y="156" fill="#3d4f63" font-size="15">Accédez à votre espace de prévention et de contrôle des infections.</text>
+<rect x="736" y="176" width="568" height="48" rx="8" fill="#f4f6fa" stroke="#c9d3df"/>
+<rect x="736" y="176" width="4" height="48" fill="#1d5fa8"/>
+<circle cx="764" cy="200" r="9" fill="none" stroke="#1d5fa8" stroke-width="2"/>
+<text x="784" y="205" fill="#1f2d3d" font-size="14">Votre session a expiré. Reconnectez-vous pour continuer.</text>
+<line x1="736" y1="246" x2="1304" y2="246" stroke="#c9d3df"/>
+<text x="736" y="278" fill="#10243a" font-size="18" font-weight="700">Votre organisation</text>
+<text x="736" y="302" fill="#3d4f63" font-size="13">Choisissez votre organisation pour vous connecter avec son compte.</text>
+<text x="736" y="330" fill="#1f2d3d" font-size="14" font-weight="700">Organisation</text>
+<rect x="736" y="340" width="568" height="44" rx="6" fill="#ffffff" stroke="#6b7c89"/>
+<text x="750" y="367" fill="#1f2d3d" font-size="14">Choisissez une organisation</text>
+<rect x="736" y="394" width="568" height="44" rx="6" fill="#1d5fa8"/>
+<text x="990" y="421" fill="#ffffff" font-size="14" font-weight="700">Continuer</text>
+<line x1="736" y1="460" x2="1304" y2="460" stroke="#c9d3df"/>
+<text x="736" y="492" fill="#10243a" font-size="18" font-weight="700">Console de l'éditeur</text>
+<text x="736" y="516" fill="#3d4f63" font-size="13">Réservée à l'équipe de Vina IT Solution qui exploite la plateforme.</text>
+<rect x="736" y="530" width="568" height="44" rx="6" fill="#1d5fa8"/>
+<text x="900" y="557" fill="#ffffff" font-size="14" font-weight="700">Se connecter à la console de l'éditeur</text>
+<line x1="736" y1="596" x2="1304" y2="596" stroke="#c9d3df"/>
+<text x="736" y="628" fill="#10243a" font-size="18" font-weight="700">Utilisateurs de démonstration</text>
+<text x="736" y="652" fill="#3d4f63" font-size="13">Choisissez avec quel utilisateur fictif vous connecter.</text>
+<g font-size="13" font-weight="700" fill="#10243a">
+  <rect x="736" y="666" width="278" height="64" rx="10" fill="#ffffff" stroke="#6b7c89"/>
+  <circle cx="766" cy="698" r="16" fill="#1d5fa8"/>
+  <text x="792" y="694">Administratrice — Organisation</text><text x="792" y="712">de démonstration (tous les droits)</text>
+  <rect x="1026" y="666" width="278" height="64" rx="10" fill="#ffffff" stroke="#6b7c89"/>
+  <circle cx="1056" cy="698" r="16" fill="#1d5fa8"/>
+  <text x="1082" y="694">Approbateur des définitions de</text><text x="1082" y="712">surveillance — Organisation…</text>
+  <rect x="736" y="742" width="278" height="64" rx="10" fill="#ffffff" stroke="#6b7c89"/>
+  <circle cx="766" cy="774" r="16" fill="#1d5fa8"/>
+  <text x="792" y="770">Administratrice — Organisation</text><text x="792" y="788">voisine (vérifier l'isolation)</text>
+  <rect x="1026" y="742" width="278" height="64" rx="10" fill="#ffffff" stroke="#6b7c89"/>
+  <circle cx="1056" cy="774" r="16" fill="#1d5fa8"/>
+  <text x="1082" y="770">Opérateur de la plateforme —</text><text x="1082" y="788">console des tenants</text>
+</g>
+<text x="700" y="866" fill="#3d4f63" font-size="12">Sous 1024 px : en-tête compact (nom, proposition), carte pleine largeur, puis atouts et éditeur sous la carte. Thème sombre : palette sombre de styles.css.</text>
 </svg>
