@@ -1,5 +1,5 @@
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role, RoleRedefini,
 } from "../../domaine/modele/Acces";
 
 /** Administration des accès du tenant (MT-07) : rôles, utilisateurs, attributions. */
@@ -7,6 +7,10 @@ export interface AccesGateway {
   listerPermissions(): Promise<readonly string[]>;
   listerRoles(): Promise<readonly Role[]>;
   creerRole(nouveau: NouveauRole): Promise<string>;
+  /** Refusé (422) si le demandeur détient le rôle (ADR 0062). */
+  modifierRole(role: string, redefini: RoleRedefini): Promise<void>;
+  /** Refusé (409) tant qu'une attribution désigne le rôle. */
+  retirerRole(role: string): Promise<void>;
   listerUtilisateurs(page: number): Promise<PageUtilisateurs>;
   inscrireUtilisateur(nouvel: NouvelUtilisateur): Promise<string>;
   changerEtat(utilisateur: string, actif: boolean): Promise<void>;

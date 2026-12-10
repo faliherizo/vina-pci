@@ -6,12 +6,15 @@ import ca.vinaitsolution.pci.identite.domaine.entite.Role;
 import ca.vinaitsolution.pci.identite.domaine.entite.Utilisateur;
 import ca.vinaitsolution.pci.identite.domaine.exception.AttributionDejaExistante;
 import ca.vinaitsolution.pci.identite.domaine.exception.CodeRoleDejaUtilise;
+import ca.vinaitsolution.pci.identite.domaine.exception.RoleEncoreAttribue;
+import ca.vinaitsolution.pci.identite.domaine.exception.RoleIntrouvable;
 import ca.vinaitsolution.pci.identite.domaine.exception.SujetDejaInscrit;
 import ca.vinaitsolution.pci.identite.domaine.port.AttributionRepository;
 import ca.vinaitsolution.pci.identite.domaine.port.RoleRepository;
 import ca.vinaitsolution.pci.identite.domaine.port.UtilisateurRepository;
 import ca.vinaitsolution.pci.identite.domaine.valeur.AttributionId;
 import ca.vinaitsolution.pci.identite.domaine.valeur.RoleId;
+import ca.vinaitsolution.pci.identite.domaine.valeur.SujetUtilisateur;
 import ca.vinaitsolution.pci.identite.domaine.valeur.UtilisateurId;
 
 import java.util.HashMap;
@@ -38,6 +41,21 @@ public final class IdentiteMemoire implements RoleRepository, UtilisateurReposit
     @Override
     public Optional<Role> charger(LocataireId locataire, RoleId id) {
         return Optional.ofNullable(roles.get(List.of(locataire, id)));
+    }
+
+    @Override
+    public void mettreAJour(Role role) {
+        if (roles.replace(List.of(role.locataire(), role.id()), role) == null) {
+            throw new RoleIntrouvable();
+        }
+    }
+
+    @Override
+    public void retirer(Role role) {
+        if (estAttribue(role.locataire(), role.id())) {
+            throw new RoleEncoreAttribue();
+        }
+        roles.remove(List.of(role.locataire(), role.id()));
     }
 
     @Override
@@ -82,6 +100,20 @@ public final class IdentiteMemoire implements RoleRepository, UtilisateurReposit
     @Override
     public Optional<Attribution> charger(LocataireId locataire, AttributionId id) {
         return Optional.ofNullable(attributions.get(List.of(locataire, id)));
+    }
+
+    @Override
+    public boolean estAttribue(LocataireId locataire, RoleId role) {
+        return attributions.values().stream()
+                .anyMatch(attribution -> attribution.locataire().equals(locataire) && attribution.cible().role().equals(role));
+    }
+
+    @Override
+    public boolean estDetenuPar(LocataireId locataire, RoleId role, SujetUtilisateur sujet) {
+        return attributions.values().stream()
+                .filter(attribution -> attribution.locataire().equals(locataire) && attribution.cible().role().equals(role))
+                .map(attribution -> utilisateurs.get(List.of(locataire, attribution.cible().utilisateur())))
+                .anyMatch(utilisateur -> utilisateur != null && utilisateur.identite().sujet().equals(sujet));
     }
 
     private static Utilisateur copie(Utilisateur utilisateur) {

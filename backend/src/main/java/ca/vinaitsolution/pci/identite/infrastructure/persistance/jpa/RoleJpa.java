@@ -51,6 +51,13 @@ public class RoleJpa {
                 .map(permission -> new PermissionRoleJpa(locataireId, permission)).collect(Collectors.toSet());
     }
 
+    /** Nouveau nom et nouvelles permissions, sur l'entité suivie : Hibernate réécrit la collection (ST-69). */
+    public void redefinir(Role role) {
+        this.nom = role.definition().nom().valeur();
+        this.permissions.clear();
+        role.permissions().codes().forEach(permission -> this.permissions.add(new PermissionRoleJpa(locataireId, permission)));
+    }
+
     public UUID id() {
         return id;
     }

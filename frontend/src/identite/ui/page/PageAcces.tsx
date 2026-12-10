@@ -1,26 +1,32 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
-import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import { useChangerEtat } from "../../application/cas-utilisation/useCommandesAcces";
-import { useRoles, useUtilisateurs } from "../../application/cas-utilisation/useLecturesAcces";
-import type { Utilisateur } from "../../domaine/modele/Acces";
+import { useUtilisateurs } from "../../application/cas-utilisation/useLecturesAcces";
+import type { Role, Utilisateur } from "../../domaine/modele/Acces";
+import { ListeRoles } from "../composant/ListeRoles";
 import { TableauUtilisateurs } from "../composant/TableauUtilisateurs";
 import { ModaleIdentites } from "../modale/ModaleIdentites";
 import { SectionSession } from "../composant/SectionSession";
 import { ModaleAttributions } from "../modale/ModaleAttributions";
+import { ModaleModifierRole } from "../modale/ModaleModifierRole";
 import { ModaleNouveauRole } from "../modale/ModaleNouveauRole";
+import { ModaleRetirerRole } from "../modale/ModaleRetirerRole";
 import { ModaleNouvelUtilisateur } from "../modale/ModaleNouvelUtilisateur";
 
 type Modale = { readonly nature: "role" } | { readonly nature: "utilisateur" }
+  | { readonly nature: "modifier-role" | "retirer-role"; readonly role: Role }
   | { readonly nature: "acces" | "identites"; readonly utilisateur: Utilisateur };
 
 function ModaleCourante({ modale, onFermer }: { readonly modale: Modale; readonly onFermer: () => void }) {
   switch (modale.nature) {
     case "role":
       return <ModaleNouveauRole onFermer={onFermer} />;
+    case "modifier-role":
+      return <ModaleModifierRole role={modale.role} onFermer={onFermer} />;
+    case "retirer-role":
+      return <ModaleRetirerRole role={modale.role} onFermer={onFermer} />;
     case "utilisateur":
       return <ModaleNouvelUtilisateur onFermer={onFermer} />;
     case "acces":
@@ -28,23 +34,6 @@ function ModaleCourante({ modale, onFermer }: { readonly modale: Modale; readonl
     case "identites":
       return <ModaleIdentites utilisateur={modale.utilisateur} onFermer={onFermer} />;
   }
-}
-
-/** Rôles du tenant et leurs permissions. */
-function ListeRoles() {
-  const { t } = useTranslation();
-  const roles = useRoles();
-  const liste = useListePaginee(roles.data ?? [], (role) => `${role.code} ${role.nom}`);
-  if (roles.isPending) return <p role="status">{t("commun.chargement")}</p>;
-  if (roles.isError) return <AlerteErreur erreur={roles.error} />;
-  if (roles.data.length === 0) return <p>{t("identite.roles.aucun")}</p>;
-  return (
-    <NavigationListe libelle={t("identite.roles.titre")} liste={liste} total={roles.data.length}>
-      <ul aria-label={t("identite.roles.titre")}>
-        {liste.visibles.map((role) => <li key={role.id}>{`${role.code} — ${role.nom} : ${role.permissions.join(", ")}`}</li>)}
-      </ul>
-    </NavigationListe>
-  );
 }
 
 /** Utilisateurs paginés côté serveur, avec leurs actions. */
@@ -77,7 +66,8 @@ export function PageAcces() {
       <section aria-labelledby="titre-roles">
         <h2 id="titre-roles">{t("identite.roles.titre")}</h2>
         <button type="button" onClick={() => setModale({ nature: "role" })}>{t("identite.roles.nouveau")}</button>
-        <ListeRoles />
+        <ListeRoles onModifier={(role) => setModale({ nature: "modifier-role", role })}
+          onRetirer={(role) => setModale({ nature: "retirer-role", role })} />
       </section>
       <section aria-labelledby="titre-utilisateurs">
         <h2 id="titre-utilisateurs">{t("identite.utilisateurs.titre")}</h2>

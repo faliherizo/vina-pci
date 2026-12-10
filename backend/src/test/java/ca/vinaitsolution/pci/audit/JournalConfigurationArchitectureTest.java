@@ -26,7 +26,7 @@ class JournalConfigurationArchitectureTest {
             "ModifierValeurCatalogueGestionnaire", "RetirerValeurCatalogueGestionnaire", "CreerCorrespondanceGestionnaire",
             "ModifierCatalogueGestionnaire", "SuspendreValeurCatalogueGestionnaire", "ReactiverValeurCatalogueGestionnaire",
             "RemplacerCorrespondanceGestionnaire", "CreerInstallationGestionnaire", "FermerInstallationGestionnaire",
-            "CreerUniteGestionnaire", "DesignerCatalogueTypesGestionnaire", "CreerRoleGestionnaire", "InscrireUtilisateurGestionnaire",
+            "CreerUniteGestionnaire", "DesignerCatalogueTypesGestionnaire", "CreerRoleGestionnaire", "ModifierRoleGestionnaire", "RetirerRoleGestionnaire", "InscrireUtilisateurGestionnaire",
             "ChangerEtatUtilisateurGestionnaire", "AttribuerRoleGestionnaire", "DefinirParametresSessionGestionnaire", "RattacherIdentiteGestionnaire",
             "DetacherIdentiteGestionnaire", "InviterUtilisateurGestionnaire", "AccepterInvitationGestionnaire", "RetirerAttributionGestionnaire",
             "CreerConnecteurGestionnaire", "ChangerEtatConnecteurGestionnaire", "DesignerParametresLaboratoireGestionnaire",

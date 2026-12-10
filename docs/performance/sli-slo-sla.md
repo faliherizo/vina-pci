@@ -52,6 +52,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/acces/permissions` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
 | `GET /api/v1/acces/roles` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/roles` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
+| `PUT /api/v1/acces/roles/{id}` | E1 | 500 ms | à mesurer (ST-69, fin de semaine) |
+| `POST /api/v1/acces/roles/{id}/retrait` | E1 | 500 ms | à mesurer (ST-69, fin de semaine) |
 | `GET /api/v1/acces/utilisateurs` | L2 | 300 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/utilisateurs` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/desactivation` | E1 | 500 ms | à mesurer (MT-07, fin de semaine) |

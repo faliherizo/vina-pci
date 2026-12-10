@@ -21,11 +21,35 @@ function gateway() {
     [`${ACCES}/session`]: (corps?: unknown) => (corps === undefined ? { inactiviteMinutes: 45 } : undefined),
     [`${ACCES}/utilisateurs/u%2F1/invitation`]: () => ({ code: "c", expireLe: "2026-11-28T00:00:00Z" }),
     "/api/v1/installations": () => [{ id: "i", code: "HULL", nom: "Hull" }],
+    [`PUT ${ACCES}/roles/r%2F1`]: () => undefined,
+    [`${ACCES}/roles/r%2F1/retrait`]: () => undefined,
   });
   return { http, acces: new AccesGatewayHttp(http) };
 }
 
 describe("AccesGatewayHttp", () => {
+  it("redéfinit un rôle par un remplacement, identifiant encodé dans le chemin (ST-69)", async () => {
+    // Arrange
+    const { acces, http } = gateway();
+
+    // Act
+    await acces.modifierRole("r/1", { nom: "Pilote", permissions: ["organisation.lire"] });
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `PUT ${ACCES}/roles/r%2F1`, corps: { nom: "Pilote", permissions: ["organisation.lire"] } }]);
+  });
+
+  it("retire un rôle, identifiant encodé dans le chemin (ST-69)", async () => {
+    // Arrange
+    const { acces, http } = gateway();
+
+    // Act
+    await acces.retirerRole("r/1");
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `${ACCES}/roles/r%2F1/retrait`, corps: {} }]);
+  });
+
   it("lit puis définit le délai d'inactivité du tenant (ST-25)", async () => {
     // Arrange
     const { acces, http } = gateway();
