@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.LicencesActives;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.locataire.application.commande.CalculerPrefacturesCommande;
+import ca.vinaitsolution.pci.locataire.application.critere.CriteresRegistre;
 import ca.vinaitsolution.pci.locataire.application.port.LocataireLecture;
 import ca.vinaitsolution.pci.locataire.application.port.TaxeLecture;
 import ca.vinaitsolution.pci.locataire.application.vue.LocataireVue;
@@ -62,7 +63,7 @@ public class CalculerPrefacturesGestionnaire {
         Page<LocataireVue> lot;
         int rang = 1;
         do {
-            lot = sources.locataires().lister(new Pagination(rang++, TAILLE_LOT));
+            lot = sources.locataires().lister(new Pagination(rang++, TAILLE_LOT), CriteresRegistre.AUCUN);
             calculees += (int) lot.elements().stream().filter(LocataireVue::estActif).filter(vue -> calculer(vue, periode, actives)).count();
         } while (lot.page() < lot.totalPages());
         return calculees;

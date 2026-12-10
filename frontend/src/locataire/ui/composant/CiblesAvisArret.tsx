@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useRegistreLocataires } from "../../application/cas-utilisation/useLecturesPlateforme";
+import { SANS_FILTRES } from "../../domaine/modele/Locataire";
 
 interface Proprietes {
   readonly estTous: boolean;
@@ -17,7 +18,7 @@ export function CiblesAvisArret({ estTous, choisis, erreur, onTous, onBasculer }
   const { t } = useTranslation();
   const id = useId();
   const [page, setPage] = useState(1);
-  const registre = useRegistreLocataires(page);
+  const registre = useRegistreLocataires(page, SANS_FILTRES);
   const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp("locataires") : undefined;
   return (
     <fieldset aria-describedby={code === undefined ? undefined : `${id}-erreur`} aria-invalid={code !== undefined}>

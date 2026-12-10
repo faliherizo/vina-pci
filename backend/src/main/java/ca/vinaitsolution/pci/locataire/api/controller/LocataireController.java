@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.UUID;
 
-/** Console plateforme (MT-01) : registre des tenants, inscription. */
+/** Console plateforme (MT-01) : registre des tenants filtrable (ST-65), inscription. */
 @RestController
 @RequestMapping(LocataireController.CHEMIN)
 public class LocataireController {
@@ -45,8 +45,11 @@ public class LocataireController {
 
     @GetMapping
     public PageReponse<LocataireReponse> lister(@RequestParam(defaultValue = "1") int page,
-                                                @RequestParam(defaultValue = "" + Pagination.TAILLE_PAR_DEFAUT) int taille) {
-        return LocataireMappeur.page(liste.traiter(new ListerLocatairesRequete(new Pagination(page, taille))));
+                                                @RequestParam(defaultValue = "" + Pagination.TAILLE_PAR_DEFAUT) int taille,
+                                                @RequestParam(defaultValue = "") String recherche,
+                                                @RequestParam(defaultValue = "") String statut) {
+        return LocataireMappeur.page(liste.traiter(new ListerLocatairesRequete(new Pagination(page, taille),
+                LocataireMappeur.criteres(recherche, statut))));
     }
 
     @GetMapping("/{id}")

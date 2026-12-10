@@ -3,14 +3,17 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { PlateformeGateway } from "../../application/port/PlateformeGateway";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { NouvelAvisArret, PageAvisArret } from "../../domaine/modele/ArretPlanifie";
-import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
-  NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../../domaine/modele/Locataire";
+import type { Abonnement, FiltresRegistre, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire,
+  ModulePlateforme, NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, PageLocatairesDuModule, Prefacture, SynthesePlateforme, TarifSaisi,
+  Taxe } from "../../domaine/modele/Locataire";
 
 const LOCATAIRES = "/api/v1/plateforme/locataires";
 const OFFRES = "/api/v1/plateforme/offres";
 const TAXES = "/api/v1/plateforme/taxes";
 const PREFACTURES = "/api/v1/plateforme/prefactures";
 const ARRETS = "/api/v1/plateforme/arrets";
+const SYNTHESE = "/api/v1/plateforme/synthese";
+const MODULES = "/api/v1/plateforme/modules";
 const TAILLE = 20;
 
 const chemin = (id: string) => `${LOCATAIRES}/${encodeURIComponent(id)}`;
@@ -18,8 +21,21 @@ const chemin = (id: string) => `${LOCATAIRES}/${encodeURIComponent(id)}`;
 export class PlateformeGatewayHttp implements PlateformeGateway {
   constructor(private readonly http: ClientHttp) {}
 
-  lister(page: number): Promise<PageLocataires> {
-    return this.http.lire<PageLocataires>(`${LOCATAIRES}?page=${String(page)}&taille=${String(TAILLE)}`);
+  /** Un filtre vide n'est pas transmis : l'adresse du registre complet reste celle d'avant les filtres. */
+  lister(page: number, filtres: FiltresRegistre): Promise<PageLocataires> {
+    const parametres = new URLSearchParams({ page: String(page), taille: String(TAILLE) });
+    const recherche = filtres.recherche.trim();
+    if (recherche !== "") parametres.set("recherche", recherche);
+    if (filtres.statut !== null) parametres.set("statut", filtres.statut);
+    return this.http.lire<PageLocataires>(`${LOCATAIRES}?${parametres.toString()}`);
+  }
+
+  synthese(): Promise<SynthesePlateforme> {
+    return this.http.lire<SynthesePlateforme>(SYNTHESE);
+  }
+
+  locatairesDuModule(code: string, page: number): Promise<PageLocatairesDuModule> {
+    return this.http.lire<PageLocatairesDuModule>(`${MODULES}/${encodeURIComponent(code)}/locataires?page=${String(page)}&taille=${String(TAILLE)}`);
   }
 
   lire(id: string): Promise<Locataire> {

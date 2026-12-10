@@ -83,6 +83,44 @@ class LocataireControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitFiltrerLeRegistreParTexteEtParStatut() throws Exception {
+        // Arrange
+        String code = LocataireFabrique.codeUnique();
+        idCree(inscrire(code));
+
+        // Act
+        ResultActions reponse = mvc.perform(get(LOCATAIRES + "?recherche=" + code.toUpperCase() + "&statut=ACTIF")
+                .header(HttpHeaders.AUTHORIZATION, operateur));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.elements[0].code").value(code));
+    }
+
+    @Test
+    void doitExclureUnTenantDUnAutreStatut() throws Exception {
+        // Arrange
+        String code = LocataireFabrique.codeUnique();
+        idCree(inscrire(code));
+
+        // Act
+        ResultActions reponse = mvc.perform(get(LOCATAIRES + "?recherche=" + code + "&statut=SUSPENDU")
+                .header(HttpHeaders.AUTHORIZATION, operateur));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitRefuserUnStatutInconnu() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get(LOCATAIRES + "?statut=DETRUIT").header(HttpHeaders.AUTHORIZATION, operateur));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("statut"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("locataire.statut-inconnu"));
+    }
+
+    @Test
     void doitRefuserUnCodeDejaInscrit() throws Exception {
         // Arrange
         String code = LocataireFabrique.codeUnique();

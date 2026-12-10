@@ -1,7 +1,9 @@
 import type { PlateformeGateway } from "../locataire/application/port/PlateformeGateway";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
-import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
-  NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../locataire/domaine/modele/Locataire";
+import type { Abonnement, FiltresRegistre, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire,
+  ModulePlateforme, NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, PageLocatairesDuModule, Prefacture, SynthesePlateforme, TarifSaisi,
+  Taxe } from "../locataire/domaine/modele/Locataire";
+import { SANS_FILTRES } from "../locataire/domaine/modele/Locataire";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { AvisArret, NouvelAvisArret, PageAvisArret } from "../locataire/domaine/modele/ArretPlanifie";
 
@@ -40,10 +42,42 @@ export class PlateformeMemoire implements PlateformeGateway {
   /** Avis d'arrêt planifié (ST-41). */
   avisArretPlateforme: AvisArret[] = [];
 
-  lister(page: number): Promise<PageLocataires> {
+  /** Derniers filtres reçus par le registre. */
+  filtresRecus: FiltresRegistre = SANS_FILTRES;
+
+  lister(page: number, filtres: FiltresRegistre): Promise<PageLocataires> {
     if (this.estRefuse) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
-    return Promise.resolve({ elements: this.locataires.slice((page - 1) * 20, page * 20), page,
-      totalPages: Math.ceil(this.locataires.length / 20), total: this.locataires.length });
+    this.filtresRecus = filtres;
+    const motif = filtres.recherche.trim().toLowerCase();
+    const retenus = this.locataires.filter((locataire) => (filtres.statut === null || locataire.statut === filtres.statut)
+      && (locataire.code.toLowerCase().includes(motif) || locataire.nom.toLowerCase().includes(motif)));
+    return Promise.resolve({ elements: retenus.slice((page - 1) * 20, page * 20), page,
+      totalPages: Math.ceil(retenus.length / 20), total: retenus.length });
+  }
+
+  /** Simule un refus de lecture de la vue d'ensemble ou des tenants d'un module. */
+  estSyntheseRefusee = false;
+
+  synthese(): Promise<SynthesePlateforme> {
+    if (this.estSyntheseRefusee) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    const actifs = this.locataires.filter((locataire) => locataire.statut === "ACTIF").length;
+    return Promise.resolve({ locataires: this.locataires.length, actifs, suspendus: this.locataires.length - actifs,
+      modules: this.catalogueModules.map((module) => ({ code: module.code, estSocle: module.estSocle, dependances: module.dependances,
+        dependants: this.catalogueModules.filter((autre) => autre.dependances.includes(module.code)).map((autre) => autre.code),
+        locatairesActifs: this.locataires.filter((locataire) => this.aLeModule(locataire.id, module)).length })) });
+  }
+
+  locatairesDuModule(code: string, page: number): Promise<PageLocatairesDuModule> {
+    if (this.estSyntheseRefusee) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    const module = this.catalogueModules.find((candidat) => candidat.code === code);
+    if (module === undefined) return Promise.reject(new ErreurApi(404, "locataire.module-introuvable", []));
+    const elements = this.locataires.slice((page - 1) * 20, page * 20).map((locataire) => ({ id: locataire.id, code: locataire.code,
+      nom: locataire.nom, statut: locataire.statut, estModuleActif: this.aLeModule(locataire.id, module) }));
+    return Promise.resolve({ elements, page, totalPages: Math.ceil(this.locataires.length / 20), total: this.locataires.length });
+  }
+
+  private aLeModule(id: string, module: ModuleLocataire): boolean {
+    return module.estSocle || !(this.inactifs.get(id) ?? []).includes(module.code);
   }
 
   lire(id: string): Promise<Locataire> {

@@ -13,9 +13,19 @@ public final class LocataireSql {
     public static final String MISE_A_JOUR_SUSPENSION = "UPDATE locataire.locataire SET motif_suspension = :motif, "
             + "modifie_le = now() WHERE locataire_id = :id";
     public static final String PAR_IDENTIFIANT = "SELECT " + COLONNES + " FROM locataire.locataire WHERE locataire_id = :id";
-    public static final String LISTE = "SELECT " + COLONNES + " FROM locataire.locataire ORDER BY code "
+    /**
+     * Filtre du registre (ST-65, CA-2) : motif vide = tout ; sinon motif {@code LIKE} déjà échappé par l'adaptateur (barre oblique
+     * inverse) et mis en minuscules ; statut vide = tout.
+     */
+    static final String FILTRE = " WHERE (:motif = '' OR LOWER(code) LIKE :motif ESCAPE '\\' OR LOWER(nom) LIKE :motif ESCAPE '\\') "
+            + "AND (:statut = '' OR (:statut = 'ACTIF' AND motif_suspension IS NULL) "
+            + "OR (:statut = 'SUSPENDU' AND motif_suspension IS NOT NULL))";
+    public static final String LISTE = "SELECT " + COLONNES + " FROM locataire.locataire" + FILTRE + " ORDER BY code "
             + "LIMIT :limite OFFSET :decalage";
-    public static final String NOMBRE = "SELECT count(*) FROM locataire.locataire";
+    public static final String NOMBRE = "SELECT count(*) FROM locataire.locataire" + FILTRE;
+    /** État de chaque tenant pour la vue d'ensemble (ST-65, CA-1). */
+    public static final String ETATS = "SELECT locataire_id, code, nom, motif_suspension, array_to_string(modules_inactifs, ',') AS inactifs "
+            + "FROM locataire.locataire ORDER BY code LIMIT :limite OFFSET :decalage";
     public static final String ACTIFS = "SELECT locataire_id::text FROM locataire.locataire WHERE motif_suspension IS NULL "
             + "ORDER BY locataire_id LIMIT :taille OFFSET :decalage";
     public static final String NOMBRE_ACTIFS = "SELECT count(*) FROM locataire.locataire WHERE motif_suspension IS NULL";

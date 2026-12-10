@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
+import { SANS_FILTRES } from "../../domaine/modele/Locataire";
 import { PlateformeGatewayHttp } from "./PlateformeGatewayHttp";
 
 const RACINE = "/api/v1/plateforme/locataires";
@@ -38,7 +39,7 @@ describe("PlateformeGatewayHttp", () => {
     const plateforme = new PlateformeGatewayHttp(http);
 
     // Act
-    const [registre, id, fiche, destruction] = await Promise.all([plateforme.lister(1), plateforme.inscrire({ code: "cisss", nom: "CISSS",
+    const [registre, id, fiche, destruction] = await Promise.all([plateforme.lister(1, SANS_FILTRES), plateforme.inscrire({ code: "cisss", nom: "CISSS",
       languesActives: ["fr-CA"], fuseauHoraire: "America/Toronto", administrateurInitial: "admin" }), plateforme.lire("t-1"),
     plateforme.destruction("t-1"), plateforme.suspendre("t-1", "Fin du contrat signé"), plateforme.reactiver("t-1"),
     plateforme.demanderDestruction("t-1", "Fin du contrat signé", "cisss"), plateforme.approuverDestruction("t-1")]);

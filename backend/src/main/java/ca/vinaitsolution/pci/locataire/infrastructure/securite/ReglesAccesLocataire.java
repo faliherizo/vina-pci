@@ -20,6 +20,7 @@ public class ReglesAccesLocataire implements ReglesAcces {
     static final String LOCATAIRES = "/api/v1/plateforme/locataires";
     static final String OFFRES = "/api/v1/plateforme/offres";
     static final String MODULES = "/api/v1/plateforme/modules";
+    static final String SYNTHESE = "/api/v1/plateforme/synthese";
     public static final String LIRE_FACTURATION = "plateforme.facturation.lire";
     public static final String ADMINISTRER_FACTURATION = "plateforme.facturation.administrer";
     /** Lecture publique d'une organisation par son code : on s'y connecte (MT-12, règle 7). */
@@ -35,7 +36,8 @@ public class ReglesAccesLocataire implements ReglesAcces {
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, LOCATAIRES, LOCATAIRES + "/*").hasAuthority(LIRE)
+        autorisations.requestMatchers(HttpMethod.GET, LOCATAIRES, LOCATAIRES + "/*", SYNTHESE, MODULES + "/*/locataires")
+                .hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, LOCATAIRES, LOCATAIRES + "/*/suspension", LOCATAIRES + "/*/reactivation")
                 .hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/destruction", LOCATAIRES + "/*/modules").hasAuthority(LIRE)

@@ -44,7 +44,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/parcours/sejours` | L2 | 300 ms | à mesurer (ST-16 a, fin de semaine) — séjours d'une installation, filtres et tri par durée |
 | `GET /api/v1/patients/parametres` | L2 | 300 ms | à mesurer (ST-13 bis, fin de semaine) — catalogue des sexes et ses valeurs |
 | `POST /api/v1/referentiels/designations` | E1 | 500 ms | à mesurer (ST-13 bis, fin de semaine) — catalogue désigné pour un rôle d'un module |
-| `GET /api/v1/plateforme/locataires` | L2 | 300 ms | à mesurer (MT-01, fin de semaine) |
+| `GET /api/v1/plateforme/locataires` | L2 | 300 ms | à mesurer (MT-01, filtres ST-65, fin de semaine) |
 | `GET /api/v1/plateforme/locataires/{id}` | L1 | 150 ms | à mesurer (MT-01, fin de semaine) |
 | `POST /api/v1/plateforme/locataires` | E1 | 500 ms | à mesurer (MT-01, fin de semaine) |
 | `POST /api/v1/plateforme/locataires/{id}/suspension` | E1 | 500 ms | à mesurer (MT-01, fin de semaine) |
@@ -245,6 +245,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/plateforme/offres` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |
 | `POST /api/v1/plateforme/offres` · `POST /api/v1/plateforme/offres/{id}` | E1 | 500 ms | à mesurer (MT-10 b, fin de semaine) |
 | `GET /api/v1/plateforme/modules` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |
+| `GET /api/v1/plateforme/modules/{code}/locataires` | L2 | 300 ms | à mesurer (ST-65, fin de semaine) |
+| `GET /api/v1/plateforme/synthese` | L2 | 300 ms | à mesurer (ST-65, fin de semaine) |
 | `GET /api/v1/plateforme/locataires/{id}/abonnement` | L1 | 150 ms | à mesurer (MT-10 b, fin de semaine) |
 | `POST /api/v1/plateforme/locataires/{id}/abonnement` | E1 | 500 ms | à mesurer (MT-10 b, fin de semaine) |
 | `POST /api/v1/acces/utilisateurs` (plafond de licences contrôlé) | E1 | 500 ms | à mesurer (MT-10 b : deux lectures de plus) |
