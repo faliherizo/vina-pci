@@ -111,4 +111,14 @@ sequenceDiagram
 Quotas, consommation, bannière de maintenance globale (déjà couverte par les arrêts planifiés, ST-41), emprunt d'identité.
 
 ## Statut
-STATUT_A_REMPLIR
+Livré le 2026-12-10, fusionné dans `develop`.
+
+- Serveur : 5 148 tests, couverture 99,96 % lignes, 97,88 % branches ; Checkstyle, ArchUnit, `PortabiliteSgbdTest` et portes JaCoCo
+  vertes ; `docs/api/openapi.json` régénéré.
+- Client : 1 466 tests, couverture 99,93 % lignes, 98,7 % branches ; ESLint et tsc à 0.
+- E2E ciblés (`st65-console-plateforme`, `mt01bis-console`, `mt10a-modules`) : 28 tests réussis aux 4 largeurs. `mt01bis-console`
+  passe désormais par le filtre du registre : le tenant inscrit n'était pas garanti en première page (fragilité antérieure).
+- Revue `gardien-architecture` : recherche bornée à 100 caractères, SQL de filtre et de pagination portable, bascule sans
+  code mort, familles en `Map` (clés héritées d'`Object`), libellés de tous les modules, tests d'autorisation et de vues dédiées
+  ajoutés, fiche corrigée (POST, `CriteresRegistre.Statut`, `ContratApiDocumentationTest`), termes ajoutés au glossaire.
+- Non exécutés (cadence de nuit) : suite E2E complète, PIT, Stryker, JMeter.

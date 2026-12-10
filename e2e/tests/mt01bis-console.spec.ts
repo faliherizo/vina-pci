@@ -37,6 +37,11 @@ test.describe("MT-01 bis — console de la plateforme", () => {
     await inscription.getByLabel("Administrateur initial").fill(MT01BIS.administrateurInitial);
     await verifierConformite(demandeur);
     await inscription.getByRole("button", { name: "Inscrire le tenant" }).click();
+    await expect(inscription).toBeHidden();
+    // Le registre local compte des centaines de tenants de test triés par code : le nouveau n'est pas garanti en première page.
+    const filtres = demandeur.getByRole("search", { name: MT01BIS.attendus.filtrer });
+    await filtres.getByLabel(MT01BIS.attendus.recherche).fill(code);
+    await filtres.getByRole("button", { name: MT01BIS.attendus.boutonFiltrer }).click();
     await demandeur.getByRole("link", { name: code }).click();
     await demandeur.getByRole("button", { name: "Suspendre le tenant" }).click();
     await demandeur.getByRole("dialog").getByLabel("Motif").fill(MT01BIS.motifSuspension);
