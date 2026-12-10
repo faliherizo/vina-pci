@@ -66,6 +66,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0059](0059-deconnexion-du-fournisseur-identite.md) | Déconnexion du fournisseur d'identité (RP-Initiated Logout par POST) à toute fermeture de la session de l'application ; CSP `form-action` alignée sur `connect-src` | Accepté |
 | [0060](0060-billets-de-soutien-envoyes-a-l-editeur.md) | Billets de soutien envoyés à l'éditeur avec consentement : portée plateforme ouverte aux seules tables du module `soutien`, capture chiffrée par tenant, consultation consignée et visible du demandeur | Accepté |
 | [0061](0061-import-partiel-des-royaumes-a-chaque-deploiement.md) | Royaumes de démonstration importés en partie à chaque déploiement, sans écraser l'existant ; secrets manquants ajoutés au `.env` ; rôles nouveaux rendus aux comptes existants (amende l'ADR 0058) | Accepté |
+| [0062](0062-redefinition-des-roles-par-une-autre-personne.md) | Un rôle est redéfini ou retiré par une personne qui ne le détient pas ; retrait seulement sans attribution (ST-69) | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

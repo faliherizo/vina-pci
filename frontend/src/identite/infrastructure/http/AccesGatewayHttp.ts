@@ -1,7 +1,7 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { AccesGateway } from "../../application/port/AccesGateway";
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, Role, RoleRedefini,
 } from "../../domaine/modele/Acces";
 import type { AttributionDto, IdentifiantCreeDto, PageUtilisateursDto } from "../dto/AccesDto";
 import { versAttribution, versDemandeAttribution } from "../mappeur/mappeurAcces";
@@ -26,6 +26,14 @@ export class AccesGatewayHttp implements AccesGateway {
 
   async creerRole(nouveau: NouveauRole): Promise<string> {
     return (await this.http.envoyer<IdentifiantCreeDto>(`${ACCES}/roles`, nouveau)).id;
+  }
+
+  async modifierRole(role: string, redefini: RoleRedefini): Promise<void> {
+    await this.http.remplacer<unknown>(`${ACCES}/roles/${encodeURIComponent(role)}`, redefini);
+  }
+
+  async retirerRole(role: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${ACCES}/roles/${encodeURIComponent(role)}/retrait`, {});
   }
 
   async listerUtilisateurs(page: number): Promise<PageUtilisateurs> {

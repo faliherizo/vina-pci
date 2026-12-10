@@ -227,6 +227,19 @@ output { font-weight: 700; font-size: 1.25rem; }
 .case { display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible); margin-block: 0.5rem; }
 .case input { width: var(--cible); height: var(--cible); margin: 0; }
 
+/* ST-69 : permissions groupées par fonctionnalité, libellé en clair puis code ; le code passe à la ligne sur téléphone. */
+fieldset.choix-permissions { border: 0; padding: 0; margin-block: var(--espace); margin-inline: 0; min-width: 0; display: grid; gap: var(--espace); }
+fieldset.choix-permissions > legend { font-weight: 700; padding: 0; margin-block-end: 0.5rem; }
+fieldset.fonctionnalite { border: 1px solid var(--carte); border-radius: 8px; padding: 0 var(--espace); margin: 0; min-width: 0; }
+fieldset.fonctionnalite > legend { font-weight: 700; padding: 0 0.25rem; }
+.choix-permissions .permission { margin-block: 0.5rem; }
+.choix-permissions .permission .case { margin-block: 0; }
+.choix-permissions .permission code { display: block; margin-inline-start: calc(var(--cible) + 0.5rem); }
+.choix-permissions .permission code, .liste-roles code { font-size: 0.875em; overflow-wrap: anywhere; }
+.liste-roles { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--espace); }
+.liste-roles li { border: 1px solid var(--carte); border-radius: 8px; padding: var(--espace); min-width: 0; }
+.liste-roles p { margin-block: 0.25rem; }
+
 /* ST-06 : courbe épidémique (barres de la couleur primaire, doublées d'un tableau), ligne du temps et signaux en cartes. */
 .courbe-graphique { display: block; width: 100%; height: 8rem; }
 .courbe-graphique rect { fill: var(--primaire); }

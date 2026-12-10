@@ -12,4 +12,10 @@ public interface RoleRepository {
     void ajouter(Role role);
 
     Optional<Role> charger(LocataireId locataire, RoleId id);
+
+    /** Nouveau nom et nouvelles permissions d'un rôle existant ; le code ne change pas (ST-69). */
+    void mettreAJour(Role role);
+
+    /** @throws ca.vinaitsolution.pci.identite.domaine.exception.RoleEncoreAttribue si une attribution le désigne encore */
+    void retirer(Role role);
 }

@@ -1,21 +1,28 @@
 package ca.vinaitsolution.pci.identite.api;
 
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.identite.domaine.port.RoleRepository;
+import ca.vinaitsolution.pci.identite.domaine.valeur.RoleId;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.Set;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -24,6 +31,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AccesControllerTest extends IntegrationPostgres {
 
     private static final String ACCES = "/api/v1/acces";
+
+    @Autowired
+    private RoleRepository roles;
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "identite.lire", "identite.administrer",
             "organisation.lire", "organisation.administrer");
@@ -389,6 +399,144 @@ class AccesControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRedefinirLeNomEtLesPermissionsDUnRole() throws Exception {
+        // Arrange
+        String role = idCree(role("pilote", "\"patient.lire\""));
+
+        // Act
+        ResultActions reponse = redefinir(administrateur, role, "Pilote applicatif", "\"organisation.lire\"");
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        assertThat(roles.charger(new LocataireId(locataire), new RoleId(UUID.fromString(role)))).get()
+                .extracting(relu -> relu.definition().nom().valeur(), relu -> relu.permissions().codes())
+                .containsExactly("Pilote applicatif", Set.of("organisation.lire"));
+    }
+
+    @Test
+    void doitAppliquerLesDroitsRedefinisALaRequeteSuivanteDuDetenteur() throws Exception {
+        // Arrange
+        String role = idCree(role("pilote", "\"patient.lire\""));
+        attribuer(idCree(utilisateur("jtremblay")), role, null);
+        redefinir(administrateur, role, "Pilote applicatif", "\"organisation.lire\"").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = installationsPar(Jetons.porteurSujet(locataire, "jtremblay"));
+
+        // Assert
+        reponse.andExpect(status().isOk());
+    }
+
+    @Test
+    void doitRetirerAuDetenteurLesDroitsOtesDuRole() throws Exception {
+        // Arrange
+        String role = idCree(role("pilote", "\"patient.lire\", \"organisation.lire\""));
+        attribuer(idCree(utilisateur("jtremblay")), role, null);
+        redefinir(administrateur, role, "Pilote applicatif", "\"organisation.lire\"").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/patients/" + UUID.randomUUID())
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteurSujet(locataire, "jtremblay")));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRefuserQueLeDetenteurRedefinisseSonPropreRole() throws Exception {
+        // Arrange
+        String role = idCree(role("gestion-acces", "\"identite.lire\", \"identite.administrer\""));
+        attribuer(idCree(utilisateur("jtremblay")), role, null);
+
+        // Act
+        ResultActions reponse = redefinir(Jetons.porteurSujet(locataire, "jtremblay"), role, "Gestion des accès",
+                "\"identite.administrer\", \"patient.lire\"");
+
+        // Assert
+        reponse.andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("identite.role.detenu-par-le-demandeur"));
+    }
+
+    @Test
+    void doitRefuserDeRedefinirUnRoleDUnAutreTenant() throws Exception {
+        // Arrange
+        String etranger = idCree(par(Jetons.porteur(UUID.randomUUID(), "identite.administrer"), ACCES + "/roles",
+                "{\"code\": \"lecteur\", \"nom\": \"Lecteur\", \"permissions\": [\"organisation.lire\"]}"));
+
+        // Act
+        ResultActions reponse = redefinir(administrateur, etranger, "Lecteur", "\"patient.lire\"");
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("identite.role.introuvable"));
+    }
+
+    @Test
+    void doitRefuserUneRedefinitionSansPermissionDAdministrer() throws Exception {
+        // Arrange
+        String role = idCree(role("pilote", "\"patient.lire\""));
+
+        // Act
+        ResultActions reponse = redefinir(Jetons.porteur(locataire, "identite.lire"), role, "Pilote", "\"patient.lire\"");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRetirerUnRoleQuePersonneNeDetient() throws Exception {
+        // Arrange
+        String role = idCree(role("pilote", "\"patient.lire\""));
+
+        // Act
+        ResultActions reponse = envoyer(ACCES + "/roles/" + role + "/retrait", "{}");
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        assertThat(roles.charger(new LocataireId(locataire), new RoleId(UUID.fromString(role)))).isEmpty();
+    }
+
+    @Test
+    void doitRefuserDeRetirerUnRoleDUnAutreTenant() throws Exception {
+        // Arrange
+        String etranger = idCree(par(Jetons.porteur(UUID.randomUUID(), "identite.administrer"), ACCES + "/roles",
+                "{\"code\": \"lecteur\", \"nom\": \"Lecteur\", \"permissions\": [\"organisation.lire\"]}"));
+
+        // Act
+        ResultActions reponse = envoyer(ACCES + "/roles/" + etranger + "/retrait", "{}");
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("identite.role.introuvable"));
+    }
+
+    @Test
+    void doitRefuserDeRetirerUnRoleEncoreAttribue() throws Exception {
+        // Arrange
+        String role = idCree(role("pilote", "\"patient.lire\""));
+        attribuer(idCree(utilisateur("jtremblay")), role, null);
+
+        // Act
+        ResultActions reponse = envoyer(ACCES + "/roles/" + role + "/retrait", "{}");
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("identite.role.encore-attribue"));
+    }
+
+    @Test
+    void doitRefuserLeRetraitDUnRoleInconnu() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(ACCES + "/roles/" + UUID.randomUUID() + "/retrait", "{}");
+
+        // Assert
+        reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("identite.role.introuvable"));
+    }
+
+    private ResultActions redefinir(String jeton, String role, String nom, String permissions) throws Exception {
+        return mvc.perform(put(ACCES + "/roles/" + role).header(HttpHeaders.AUTHORIZATION, jeton)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nom\": \"" + nom + "\", \"permissions\": [" + permissions + "]}"));
     }
 
     private ResultActions role(String code, String permissions) throws Exception {

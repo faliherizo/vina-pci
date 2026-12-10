@@ -38,7 +38,8 @@ public class ReglesAccesIdentite implements ReglesAcces {
                         ACCES + "/utilisateurs/*/desactivation", ACCES + "/utilisateurs/*/reactivation",
                         ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/attributions/*/retrait",
                         ACCES + "/utilisateurs/*/identites", ACCES + "/utilisateurs/*/identites/*/retrait",
-                        ACCES + "/utilisateurs/*/invitation")
-                .hasAuthority(ADMINISTRER);
+                        ACCES + "/utilisateurs/*/invitation", ACCES + "/roles/*/retrait")
+                .hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.PUT, ACCES + "/roles/*").hasAuthority(ADMINISTRER);
     }
 }
