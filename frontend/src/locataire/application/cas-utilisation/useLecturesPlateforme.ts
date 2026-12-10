@@ -15,11 +15,9 @@ export function useSynthesePlateforme(): UseQueryResult<SynthesePlateforme> {
   return useQuery({ queryKey: clesPlateforme.synthese(), queryFn: () => gateway.synthese() });
 }
 
-/** Aucun module choisi (`null`) : aucune lecture. */
-export function useLocatairesDuModule(code: string | null, page: number): UseQueryResult<PageLocatairesDuModule> {
+export function useLocatairesDuModule(code: string, page: number): UseQueryResult<PageLocatairesDuModule> {
   const gateway = usePlateformeGateway();
-  return useQuery({ queryKey: clesPlateforme.locatairesDuModule(code ?? "", page), queryFn: () => gateway.locatairesDuModule(code ?? "", page),
-    enabled: code !== null });
+  return useQuery({ queryKey: clesPlateforme.locatairesDuModule(code, page), queryFn: () => gateway.locatairesDuModule(code, page) });
 }
 
 export function useLocataire(id: string): UseQueryResult<Locataire> {
