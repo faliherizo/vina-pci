@@ -2954,6 +2954,7 @@
   },
   "connexion": {
     "titre": "Sign in",
+    "sousTitre": "Access your infection prevention and control workspace.",
     "profils": "Demonstration users",
     "explication": "Choose which fictitious user to sign in as. Their permissions are those of their roles in the organization.",
     "expiree": "Your session has expired. Sign in again to continue.",
@@ -2988,6 +2989,16 @@
       "organisation": "Organization",
       "vide": "Choose an organization",
       "continuer": "Continue"
+    },
+    "marque": {
+      "nom": "IPC Platform",
+      "proposition": "Monitor, prevent and control healthcare-associated infections in every facility of your organization.",
+      "atouts": "What the platform brings you",
+      "surveillance": "Continuous surveillance of cases and outbreaks",
+      "alertes": "Alerts and additional precautions at the right time",
+      "securite": "Encrypted health information and logged access",
+      "isolation": "Each organization's data strictly isolated",
+      "editeur": "A solution by Vina IT Solution inc."
     }
   },
   "aide": {

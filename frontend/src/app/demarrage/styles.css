@@ -289,11 +289,72 @@ header.bandeau { flex-wrap: wrap; }
 .bouton-signalement + .bouton-aide, .bouton-signalement + .deconnexion { margin-left: 0; }
 .contenu-aide h3 { margin-top: 1rem; }
 .liste-aides { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-/* Connexion (UI-53) : colonne lisible, un bouton pleine largeur par profil de démonstration. */
-main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
-.profils-connexion { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
-.profils-connexion button { width: 100%; text-align: left; }
-.connexion .avis { border-left: 4px solid currentColor; padding: 0.5rem 0.75rem; }
+/*
+ * Connexion (UI-53, ST-66). Dès 1024 px : panneau de marque à gauche (5/12, en-tête puis atouts), carte de connexion centrée à
+ * droite ; en deçà, en-tête compact, carte, puis atouts : l'ordre du DOM est l'ordre de lecture à toute largeur. Le dégradé du
+ * panneau va de --entete à --actif, deux couleurs de la palette ; contrastes calculés (WCAG 2.x, luminance relative) :
+ *   thème clair  : --sur-entete #ffffff sur #10243a = 15,72:1, sur #24476e = 9,54:1 ; icônes --accent-entete #8cc0f5 = 8,22:1 et 4,98:1
+ *   thème sombre : --sur-entete #e6edf3 sur #0b1a2a = 14,87:1, sur #1f3d5e = 9,42:1 ; icônes #8cc0f5 = 9,18:1 et 5,81:1
+ * Carte : --titre et --texte sur --fond ≥ 12:1 ; profils : limite --bordure sur --fond 4,31:1 (clair) et 5,32:1 (sombre), ≥ 3:1
+ * (1.4.11) ; focus --primaire sur --fond 6,45:1 et 8,12:1. Atouts sous la carte (téléphone, tablette) : --texte sur --page
+ * 12,93:1 et 15,13:1, --secondaire sur --page 7,77:1 et 10,08:1, icônes --primaire sur --page 5,96:1 et 9,34:1.
+ */
+.connexion-page { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.icone-connexion { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+  stroke-linejoin: round; }
+.connexion-marque { background: linear-gradient(160deg, var(--entete), var(--actif)); color: var(--sur-entete);
+  padding: var(--espace) clamp(var(--espace), 4vw, 2rem); }
+.connexion-marque p { margin: 0; }
+.connexion-produit { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.25rem; letter-spacing: 0.01em; }
+.connexion-produit .icone-connexion { width: 2rem; height: 2rem; color: var(--accent-entete); }
+.connexion-proposition { margin-top: 0.25rem; font-size: 0.9375rem; max-width: 40rem; }
+main.connexion { width: min(100% - 2 * var(--espace), 40rem); max-width: 40rem; margin: 1.5rem auto; padding: clamp(1.25rem, 4vw, 2.25rem);
+  background: var(--fond); border: 1px solid var(--carte); border-radius: 12px; box-shadow: 0 8px 24px rgb(16 36 58 / 12%); }
+main.connexion h1 { margin: 0 0 0.25rem; font-size: clamp(1.5rem, 3vw, 1.875rem); }
+main.connexion h1 + p { margin: 0 0 var(--espace); }
+/* Sections de la carte : séparées par un filet plutôt qu'encadrées (une carte dans la carte alourdirait la lecture). */
+main.connexion section { background: transparent; border: 0; border-top: 1px solid var(--carte); border-radius: 0; margin: 1.25rem 0 0;
+  padding: 1.25rem 0 0; }
+main.connexion h2 { margin: 0 0 0.25rem; font-size: 1.125rem; }
+main.connexion section > p { margin: 0 0 0.75rem; color: var(--secondaire); }
+main.connexion select { max-width: none; }
+main.connexion section > button.principal { width: 100%; }
+.connexion .avis { display: flex; align-items: flex-start; gap: 0.75rem; margin: 0 0 var(--espace); padding: 0.75rem var(--espace);
+  background: var(--surface); color: var(--texte); border: 1px solid var(--carte); border-inline-start: 4px solid var(--primaire);
+  border-radius: 8px; }
+.connexion .avis .icone-connexion { color: var(--primaire); }
+/* Profils de démonstration : grille de cartes, une ou deux colonnes selon la largeur de la carte ; cible ≥ 44 px. */
+.profils-connexion { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.profils-connexion li { display: flex; }
+.profils-connexion button { flex: 1; display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.75rem var(--espace);
+  text-align: start; background: var(--fond); color: var(--titre); border: 1px solid var(--bordure); border-radius: 10px; font-weight: 600; }
+.profils-connexion button .icone-connexion { width: 2.25rem; height: 2.25rem; padding: 0.4rem; border-radius: 50%; color: var(--sur-primaire);
+  background: var(--primaire); stroke-width: 2.25; }
+.profils-connexion button:not(:disabled):hover { background: var(--surface); border-color: var(--primaire); box-shadow: inset 0 0 0 1px var(--primaire); }
+.connexion-atouts { padding: 0 clamp(var(--espace), 4vw, 2rem) 2rem; width: min(100%, 44rem); margin: 0 auto; color: var(--texte); }
+.connexion-atouts p { margin: 0; }
+.connexion-atouts-titre { font-weight: 700; color: var(--titre); }
+.connexion-atouts ul { list-style: none; margin: 0.75rem 0 var(--espace); padding: 0; display: grid; gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.connexion-atouts li { display: flex; align-items: flex-start; gap: 0.75rem; }
+.connexion-atouts .icone-connexion { color: var(--primaire); }
+.connexion-editeur { color: var(--secondaire); font-size: 0.875rem; }
+@media (min-width: 1024px) {
+  .connexion-page { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr;
+    background: linear-gradient(160deg, var(--entete), var(--actif)) left top / calc(100% * 5 / 12) 100% no-repeat, var(--page); }
+  .connexion-marque { grid-column: 1; grid-row: 1; background: transparent; padding: 4rem 3rem 0; }
+  .connexion-produit { font-size: 1.75rem; }
+  .connexion-produit .icone-connexion { width: 2.75rem; height: 2.75rem; }
+  .connexion-proposition { margin-top: 1.5rem; font-size: 1.375rem; line-height: 1.4; }
+  main.connexion { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 2.5rem auto; }
+  .connexion-atouts { grid-column: 1; grid-row: 2; width: auto; margin: 0; padding: 2.5rem 3rem 3rem; color: var(--sur-entete);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+  .connexion-atouts-titre { color: var(--sur-entete); }
+  .connexion-atouts ul { grid-template-columns: minmax(0, 1fr); gap: var(--espace); margin: 0.75rem 0 0; }
+  .connexion-atouts .icone-connexion { color: var(--accent-entete); }
+  .connexion-editeur { color: var(--sur-entete); }
+}
 
 /* MT-08 c : contenu d'un document archivé, lisible sans défilement horizontal de la page. */
 .contenu-archive {
