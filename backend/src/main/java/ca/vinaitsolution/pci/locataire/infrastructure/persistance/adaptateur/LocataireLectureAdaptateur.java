@@ -16,8 +16,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Array;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -36,13 +39,19 @@ public class LocataireLectureAdaptateur implements LocataireLecture, EtatsLocata
     @Transactional(readOnly = true)
     public Page<LocataireVue> lister(Pagination pagination, CriteresRegistre criteres) {
         portee.appliquer();
-        String motif = criteres.recherche().map(LocataireLectureAdaptateur::motif).orElse("");
-        String statut = criteres.statut().map(Enum::name).orElse("");
-        List<LocataireVue> elements = jdbc.sql(LocataireSql.LISTE).param("motif", motif).param("statut", statut)
+        Map<String, Object> filtre = Map.of("tousMotifs", criteres.recherche().isEmpty() ? 1 : 0,
+                "motif", criteres.recherche().map(LocataireLectureAdaptateur::motif).orElse("%"),
+                "tousStatuts", criteres.statut().isEmpty() ? 1 : 0, "statut", criteres.statut().map(Enum::name).orElse("ACTIF"));
+        List<LocataireVue> elements = jdbc.sql(LocataireSql.LISTE).params(filtre)
                 .param("limite", pagination.taille()).param("decalage", pagination.decalage())
                 .query((ligne, rang) -> LocataireLigneMappeur.vue(ligne)).list();
-        long total = jdbc.sql(LocataireSql.NOMBRE).param("motif", motif).param("statut", statut).query(Long.class).single();
+        long total = jdbc.sql(LocataireSql.NOMBRE).params(filtre).query(Long.class).single();
         return new Page<>(elements, pagination.page(), pagination.taille(), total);
+    }
+
+    /** Modules inactifs lus par l'API JDBC standard ({@link Array}), joints dans la forme du mappeur ; colonne nulle : aucun. */
+    static String inactifs(Array tableau) throws SQLException {
+        return tableau == null ? "" : String.join(",", (String[]) tableau.getArray());
     }
 
     /** Motif {@code LIKE} du texte cherché : minuscules, caractères spéciaux pris littéralement (ST-65, CA-2). */
@@ -59,8 +68,8 @@ public class LocataireLectureAdaptateur implements LocataireLecture, EtatsLocata
                 .param("decalage", pagination.decalage())
                 .query((ligne, rang) -> new EtatLocataireVue(ligne.getObject("locataire_id", UUID.class), ligne.getString("code"),
                         ligne.getString("nom"), ligne.getString("motif_suspension") == null,
-                        ListeModulesMappeur.codes(ligne.getString("inactifs")))).list();
-        long total = jdbc.sql(LocataireSql.NOMBRE).param("motif", "").param("statut", "").query(Long.class).single();
+                        ListeModulesMappeur.codes(inactifs(ligne.getArray("modules_inactifs"))))).list();
+        long total = jdbc.sql(LocataireSql.NOMBRE_TOUS).query(Long.class).single();
         return new Page<>(elements, pagination.page(), pagination.taille(), total);
     }
 

@@ -7,5 +7,5 @@
   "demandeur": "operateur-console-a",
   "approbateur": "operateur-console-b",
   "permissions": ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire"],
-  "attendus": { "titre": "Tenants de la plateforme", "suspendu": "Suspendu", "memePersonne": "La destruction doit être approuvée par une autre personne que le demandeur." }
+  "attendus": { "accueil": "Vue d'ensemble de la plateforme", "versRegistre": "Ouvrir le registre des tenants", "titre": "Tenants de la plateforme", "suspendu": "Suspendu", "memePersonne": "La destruction doit être approuvée par une autre personne que le demandeur." }
 }

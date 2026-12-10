@@ -69,6 +69,8 @@ import { PageLocataire } from "../../locataire/ui/page/PageLocataire";
 import { PageLocataires } from "../../locataire/ui/page/PageLocataires";
 import { PageFacturation } from "../../locataire/ui/page/PageFacturation";
 import { PageArrets } from "../../locataire/ui/page/PageArrets";
+import { PageModules } from "../../locataire/ui/page/PageModules";
+import { PageVueEnsemble } from "../../locataire/ui/page/PageVueEnsemble";
 import { BandeauArret } from "../../locataire/ui/composant/BandeauArret";
 import { IndicateurAvis } from "../../notification/ui/composant/IndicateurAvis";
 import { PageAvis } from "../../notification/ui/page/PageAvis";
@@ -92,7 +94,9 @@ import { PageMonBillet } from "../../soutien/ui/page/PageMonBillet";
 const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" },
     { chemin: "/soutien/billets", libelle: "mesBillets" }] },
-  { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
+  { cle: "plateforme", liens: [{ chemin: "/plateforme", libelle: "vueEnsemble", permission: "plateforme.locataires.lire" },
+    { chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
+    { chemin: "/plateforme/modules", libelle: "modulesPlateforme", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" },
     { chemin: "/plateforme/arrets", libelle: "arrets", permission: "plateforme.arrets.lire" },
@@ -186,7 +190,7 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
 
 /** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
 function Accueil() {
-  if (useEstOperateurPlateforme()) return <Navigate to="/plateforme/locataires" replace />;
+  if (useEstOperateurPlateforme()) return <Navigate to="/plateforme" replace />;
   return <PageTableauDeBord indicateurs={<IndicateursConfigures catalogue={INDICATEURS} />} />;
 }
 
@@ -312,7 +316,9 @@ export const routes: RouteObject[] = [
       { path: "/administration/preuves", element: <PagePreuves />, handle: reperes("administration", "preuves") },
       { path: "/administration/securite", element: <PageSecurite />, handle: reperes("administration", "securite") },
       { path: "/administration/securite/:id", element: <PageEvenementSecurite />, handle: reperes("administration", "securite", "evenementSecurite") },
+      { path: "/plateforme", element: <PageVueEnsemble />, handle: reperes("plateforme", "vueEnsemble") },
       { path: "/plateforme/locataires", element: <PageLocataires />, handle: reperes("plateforme", "locataires") },
+      { path: "/plateforme/modules", element: <PageModules />, handle: reperes("plateforme", "modulesPlateforme") },
       { path: "/plateforme/locataires/:id", element: <PageLocataire />, handle: reperes("plateforme", "locataires", "locataire") },
       { path: "/plateforme/offres", element: <PageOffres />, handle: reperes("plateforme", "offres") },
       { path: "/plateforme/facturation", element: <PageFacturation />, handle: reperes("plateforme", "facturation") },

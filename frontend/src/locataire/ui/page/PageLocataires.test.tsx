@@ -90,4 +90,43 @@ describe("PageLocataires", () => {
     // Assert
     expect(await screen.findByText("Vous n'avez pas la permission pour cette action.", {}, { timeout: 5000 })).toBeInTheDocument();
   });
+
+  it("filtre le registre par texte et statut côté serveur, et revient à la page 1 (ST-65, CA-6)", async () => {
+    // Arrange
+    const plateforme = new PlateformeMemoire();
+    plateforme.locataires = Array.from({ length: 21 }, (_valeur, indice) => tenant(indice + 1));
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/plateforme/locataires", { session: sessionPlateforme(), plateforme });
+    await screen.findByRole("table", { name: "Tenants inscrits" }, { timeout: 5000 });
+    await utilisateur.click(screen.getByRole("button", { name: "Page suivante" }));
+    await screen.findByRole("link", { name: "tenant-21" });
+    const filtres = screen.getByRole("search", { name: "Filtrer le registre" });
+    await utilisateur.type(within(filtres).getByLabelText("Code ou nom du tenant"), "TENANT-1");
+    await utilisateur.selectOptions(within(filtres).getByLabelText("Statut"), "ACTIF");
+
+    // Act
+    await utilisateur.click(within(filtres).getByRole("button", { name: "Filtrer" }));
+
+    // Assert
+    expect(await screen.findByRole("link", { name: "tenant-10" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "tenant-1" })).not.toBeInTheDocument();
+    expect(plateforme.filtresRecus).toEqual({ recherche: "TENANT-1", statut: "ACTIF" });
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce qu'aucun tenant ne correspond aux filtres", async () => {
+    // Arrange
+    const plateforme = new PlateformeMemoire();
+    plateforme.locataires = [tenant(1)];
+    const utilisateur = userEvent.setup();
+    rendreRoute("/plateforme/locataires", { session: sessionPlateforme(), plateforme });
+    const filtres = await screen.findByRole("search", { name: "Filtrer le registre" }, { timeout: 5000 });
+    await utilisateur.type(within(filtres).getByLabelText("Code ou nom du tenant"), "absent");
+
+    // Act
+    await utilisateur.click(within(filtres).getByRole("button", { name: "Filtrer" }));
+
+    // Assert
+    expect(await screen.findByText("Aucun tenant ne correspond aux filtres.")).toBeInTheDocument();
+  });
 });

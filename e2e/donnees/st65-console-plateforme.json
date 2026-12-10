@@ -1,0 +1,25 @@
+{
+  "locataire": {
+    "gabaritCode": "e2e-st65-######",
+    "nom": "Organisation E2E (console ST-65)",
+    "languesActives": ["fr-CA"],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@st65-e2e"
+  },
+  "operateur": {
+    "sujet": "operatrice-st65-e2e",
+    "permissions": ["plateforme.locataires.lire", "plateforme.locataires.administrer"]
+  },
+  "module": { "code": "alerte", "libelle": "Porteurs de BMR et alertes" },
+  "attendus": {
+    "accueil": "Vue d'ensemble de la plateforme",
+    "indicateurs": "Indicateurs de la plateforme",
+    "adoption": "Adoption de chaque module par les tenants",
+    "pageModules": "Modules de la plateforme",
+    "tableauModule": "Tenants et état du module Porteurs de BMR et alertes",
+    "filtrer": "Filtrer le registre",
+    "recherche": "Code ou nom du tenant",
+    "boutonFiltrer": "Filtrer",
+    "registre": "Tenants inscrits"
+  }
+}

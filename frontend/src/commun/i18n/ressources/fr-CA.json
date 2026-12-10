@@ -82,7 +82,9 @@
     "extraction": "Clés d'extraction (Excel, Power BI)",
     "rendezVousAttendus": "Porteurs attendus en clinique",
     "mesBillets": "Mes billets de soutien",
-    "billetsSoutien": "Billets de soutien"
+    "billetsSoutien": "Billets de soutien",
+    "vueEnsemble": "Vue d'ensemble",
+    "modulesPlateforme": "Modules"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -2598,7 +2600,11 @@
       "referentiel": "Catalogues et types d'identifiant",
       "retention": "Rétention des traces",
       "surveillance": "Surveillance et registre des cas",
-      "transmission": "Transmissions externes (SI-SPIN)"
+      "transmission": "Transmissions externes (SI-SPIN)",
+      "extraction": "Extraction de données",
+      "mortalite": "Décès et mortalité",
+      "locataire": "Organisation et console",
+      "soutien": "Soutien et billets"
     },
     "offres": {
       "titre": "Offres de la plateforme",
@@ -2773,6 +2779,67 @@
       "retirerTitre": "Retirer l'avis d'arrêt",
       "retirerMessage": "L'avis de l'arrêt du {{debut}} disparaîtra aussitôt du bandeau des tenants visés.",
       "retirerAction": "Retirer l'avis"
+    },
+    "ensemble": {
+      "titre": "Vue d'ensemble de la plateforme",
+      "explication": "Suivez le parc des organisations clientes et l'adoption de chaque module, puis ouvrez le registre des tenants ou la gestion des modules.",
+      "indicateurs": "Indicateurs de la plateforme",
+      "inscrits": "Tenants inscrits",
+      "precisionInscrits": "Organisations au registre, quel que soit leur statut",
+      "actifs": "Tenants actifs",
+      "precisionActifs": "Accès ouvert à leurs utilisateurs",
+      "suspendus": "Tenants suspendus",
+      "precisionSuspendus": "Accès fermé, données conservées",
+      "modules": "Modules au catalogue",
+      "precisionModules": "Socle compris",
+      "raccourcis": "Accès rapides",
+      "versRegistre": "Ouvrir le registre des tenants",
+      "versModules": "Gérer les modules",
+      "adoption": "Adoption des modules",
+      "tableauAdoption": "Adoption de chaque module par les tenants",
+      "actifChez": "Actif chez",
+      "surTotal": "{{nombre}} sur {{total}} tenants",
+      "parTenant": "Activé tenant par tenant"
+    },
+    "catalogue": {
+      "page": "Modules de la plateforme",
+      "explication": "Choisissez un module pour voir les tenants qui l'ont, puis activez-le ou désactivez-le pour chacun. Les règles du serveur s'appliquent : offre souscrite, dépendances et socle.",
+      "titre": "Catalogue des modules",
+      "filtrer": "Filtrer les modules",
+      "retenus": "{{nombre}} modules affichés sur {{total}}",
+      "choisir": "Choisissez un module dans le catalogue.",
+      "introuvable": "Ce module n'existe pas au catalogue. Choisissez-en un dans la liste.",
+      "requisPar": "Requis par",
+      "aucun": "Aucun",
+      "explicationSocle": "Ce module fait partie du socle : il est actif chez tous les tenants et ne se désactive pas.",
+      "tableau": "Tenants et état du module {{module}}",
+      "action": "Action",
+      "activer": "Activer chez {{tenant}}",
+      "desactiver": "Désactiver chez {{tenant}}"
+    },
+    "filtres": {
+      "titre": "Filtrer le registre",
+      "recherche": "Code ou nom du tenant",
+      "tous": "Tous les statuts",
+      "appliquer": "Filtrer",
+      "aucun": "Aucun tenant ne correspond aux filtres."
+    },
+    "bascule": {
+      "titreActiver": "Activer le module {{module}}",
+      "titreDesactiver": "Désactiver le module {{module}}",
+      "messageActiver": "Le module {{module}} sera activé pour {{tenant}}. Ses utilisateurs le verront dès leur prochaine requête.",
+      "messageDesactiver": "Le module {{module}} sera désactivé pour {{tenant}}. Ses fonctions seront refusées ; ses données sont conservées.",
+      "entrainesActiver": "Les modules requis suivants seront aussi activés :",
+      "entrainesDesactiver": "Les modules qui en dépendent seront aussi désactivés :",
+      "activer": "Activer le module",
+      "desactiver": "Désactiver le module"
+    },
+    "familles": {
+      "socle": "Socle",
+      "surveillance": "Surveillance et prévention",
+      "donnees": "Données cliniques et échanges",
+      "analyse": "Analyse et diffusion",
+      "autres": "Autres modules"
     }
   },
   "incident": {
@@ -3652,6 +3719,33 @@
       "notions": [
         "Reclassement : les échéances sont recalculées selon la nouvelle priorité.",
         "Fermé : le billet ne reçoit plus de réponse."
+      ]
+    },
+    "vueEnsemble": {
+      "titre": "Vue d'ensemble de la plateforme",
+      "objet": "Suivre en un coup d'œil le parc des organisations clientes et l'adoption de chaque module.",
+      "etapes": [
+        "Lisez les indicateurs : tenants inscrits, actifs, suspendus, modules au catalogue.",
+        "Repérez dans le tableau d'adoption les modules peu répandus.",
+        "Ouvrez un module pour voir ses tenants, ou le registre pour gérer une organisation."
+      ],
+      "notions": [
+        "Adoption : nombre de tenants chez qui un module est actif, sur le total inscrit.",
+        "Socle : modules toujours actifs chez tous les tenants."
+      ]
+    },
+    "modulesPlateforme": {
+      "titre": "Modules de la plateforme",
+      "objet": "Voir, pour chaque module, les tenants qui l'ont, et l'activer ou le désactiver tenant par tenant.",
+      "etapes": [
+        "Choisissez un module dans le catalogue, au besoin en le filtrant.",
+        "Repérez le tenant dans la liste paginée.",
+        "Activez ou désactivez le module : la fenêtre annonce les modules entraînés par les dépendances avant de confirmer."
+      ],
+      "notions": [
+        "Famille : regroupement d'affichage des modules, sans effet sur les droits.",
+        "Dépendance : un module requis s'active avec celui qui l'exige ; un module dont d'autres dépendent les entraîne à sa désactivation.",
+        "Le serveur applique l'offre souscrite et refuse toute désactivation du socle."
       ]
     }
   },

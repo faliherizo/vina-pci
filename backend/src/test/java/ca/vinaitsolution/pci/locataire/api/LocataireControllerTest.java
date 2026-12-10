@@ -121,6 +121,25 @@ class LocataireControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRefuserUneRechercheDePlusDeCentCaracteres() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get(LOCATAIRES + "?recherche=" + "a".repeat(101)).header(HttpHeaders.AUTHORIZATION, operateur));
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("recherche"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("locataire.recherche-trop-longue"));
+    }
+
+    @Test
+    void doitAccepterUneRechercheDeCentCaracteres() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get(LOCATAIRES + "?recherche=" + "a".repeat(100)).header(HttpHeaders.AUTHORIZATION, operateur));
+
+        // Assert
+        reponse.andExpect(status().isOk());
+    }
+
+    @Test
     void doitRefuserUnCodeDejaInscrit() throws Exception {
         // Arrange
         String code = LocataireFabrique.codeUnique();

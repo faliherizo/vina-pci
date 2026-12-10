@@ -240,6 +240,16 @@ fieldset.fonctionnalite > legend { font-weight: 700; padding: 0 0.25rem; }
 .liste-roles li { border: 1px solid var(--carte); border-radius: 8px; padding: var(--espace); min-width: 0; }
 .liste-roles p { margin-block: 0.25rem; }
 
+/* ST-65 (UI-94) : catalogue des modules à gauche et module choisi à droite dès 1024 px ; une seule colonne en deçà. */
+.modules-plateforme { display: grid; gap: var(--espace); align-items: start; }
+.modules-plateforme > * { min-width: 0; }
+@media (min-width: 1024px) { .modules-plateforme { grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr); } }
+.famille-modules ul { list-style: none; padding: 0; margin: 0 0 var(--espace); }
+.famille-modules li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.famille-modules a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.famille-modules a[aria-current="true"] { font-weight: 700; text-decoration-thickness: 3px; }
+.modules-plateforme .invite { margin: 0; padding: var(--espace); border: 1px dashed var(--bordure); border-radius: 8px; }
+
 /* ST-06 : courbe épidémique (barres de la couleur primaire, doublées d'un tableau), ligne du temps et signaux en cartes. */
 .courbe-graphique { display: block; width: 100%; height: 8rem; }
 .courbe-graphique rect { fill: var(--primaire); }

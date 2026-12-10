@@ -25,4 +25,12 @@ describe("familleDuModule", () => {
     // Assert
     expect(famille).toBe("autres");
   });
+
+  it.each(["toString", "constructor", "__proto__"])("range le code « %s » dans « autres », jamais dans une propriété héritée", (code) => {
+    // Act
+    const famille = familleDuModule(code, false);
+
+    // Assert
+    expect(famille).toBe("autres");
+  });
 });

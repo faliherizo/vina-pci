@@ -53,6 +53,7 @@ import ef014 from "../donnees/ef014-droits.json" with { type: "json" };
 import ef020 from "../donnees/ef020-recherche.json" with { type: "json" };
 import ef027 from "../donnees/ef027-sensibilite.json" with { type: "json" };
 import mt10a from "../donnees/mt10a-modules.json" with { type: "json" };
+import st65 from "../donnees/st65-console-plateforme.json" with { type: "json" };
 import st31 from "../donnees/st31-jeu-reference.json" with { type: "json" };
 import mt10b from "../donnees/mt10b-offres.json" with { type: "json" };
 import mt12a from "../donnees/mt12a-fournisseur.json" with { type: "json" };
@@ -677,6 +678,13 @@ exiger(mt10a.operateur.permissions.every((permission) => permission.startsWith("
 
 /** MT-10 a — modules activables par tenant depuis la console ; refus côté serveur d'un module désactivé. */
 export const MT10A = mt10a;
+
+valeursAuGabarit(st65.locataire.gabaritCode);
+exiger(st65.operateur.permissions.every((permission) => permission.startsWith("plateforme.")), "ST-65 : permissions de plateforme");
+exiger(st65.attendus.tableauModule.endsWith(st65.module.libelle), "ST-65 : le tableau du module porte son libellé");
+
+/** ST-65 — vue d'ensemble de la console, gestion des modules par module, registre filtrable. */
+export const ST65 = st65;
 
 valeursAuGabarit(mt10b.locataire.gabaritCode);
 valeursAuGabarit(mt10b.role.gabaritCode);

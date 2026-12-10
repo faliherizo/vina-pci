@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Console de la plateforme</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">PLATEFORME</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Vue d'ensemble</text>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Tenants de la plateforme</text>
+<rect x="12" y="182" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="182" width="4" height="30" rx="0" fill="#8cc0f5"/>
+<text x="28" y="202" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Modules</text>
+<text x="28" y="238" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Offres de la plateforme</text>
+<text x="28" y="274" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Facturation des tenants</text>
+<text x="28" y="310" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Arrêts planifiés</text>
+<text x="28" y="346" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Billets de soutien</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Accueil / Plateforme / Modules</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Modules de la plateforme</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Choisissez un module pour voir les tenants qui l'ont, puis activez-le ou désactivez-le pour chacun.</text>
+<rect x="288" y="172" width="340" height="712" rx="8" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="304" y="202" fill="#10243a" font-size="17" font-family="Arial" font-weight="700">Catalogue des modules</text>
+<text x="304" y="230" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Filtrer les modules</text>
+<rect x="304" y="238" width="308" height="44" rx="6" fill="#ffffff" stroke="#5b6b7d"/>
+<text x="316" y="266" fill="#1b2a3a" font-size="14" font-family="Arial" font-weight="400"></text>
+<text x="304" y="304" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">24 modules affichés sur 24 (8 visibles ici)</text>
+<circle cx="600" cy="206" r="13" fill="#8a4b00"/><text x="595" y="211" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">A</text>
+<text x="304" y="338" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Socle</text>
+<text x="316" y="364" fill="#1f5fa8" font-size="12" font-family="Arial" font-weight="700">Utilisateurs et rôles 12 / 12</text><line x1="316" y1="367" x2="479" y2="367" stroke="#1f5fa8" stroke-width="1"/>
+<text x="316" y="394" fill="#1f5fa8" font-size="12" font-family="Arial" font-weight="700">Organisation 12 / 12</text><line x1="316" y1="397" x2="428" y2="397" stroke="#1f5fa8" stroke-width="1"/>
+<text x="304" y="436" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Surveillance et prévention</text>
+<text x="316" y="462" fill="#1f5fa8" font-size="12" font-family="Arial" font-weight="700">Surveillance et registre des cas 11 / 12</text><line x1="316" y1="465" x2="541" y2="465" stroke="#1f5fa8" stroke-width="1"/>
+<rect x="300" y="474" width="316" height="28" rx="4" fill="#e3eefb"/>
+<rect x="300" y="474" width="4" height="28" rx="0" fill="#1f5fa8"/>
+<text x="316" y="492" fill="#1f5fa8" font-size="12" font-family="Arial" font-weight="700">Porteurs de BMR et alertes 9 / 12</text><line x1="316" y1="495" x2="502" y2="495" stroke="#1f5fa8" stroke-width="1"/>
+<text x="316" y="522" fill="#1f5fa8" font-size="12" font-family="Arial" font-weight="700">Gestion des éclosions 7 / 12</text><line x1="316" y1="525" x2="473" y2="525" stroke="#1f5fa8" stroke-width="1"/>
+<text x="304" y="564" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Données cliniques et échanges</text>
+<text x="316" y="590" fill="#1f5fa8" font-size="12" font-family="Arial" font-weight="700">Laboratoire 6 / 12</text><line x1="316" y1="593" x2="417" y2="593" stroke="#1f5fa8" stroke-width="1"/>
+<text x="316" y="620" fill="#1f5fa8" font-size="12" font-family="Arial" font-weight="700">Intégration des systèmes sources 8 / 12</text><line x1="316" y1="623" x2="535" y2="623" stroke="#1f5fa8" stroke-width="1"/>
+<text x="304" y="662" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Analyse et diffusion</text>
+<text x="316" y="688" fill="#1f5fa8" font-size="12" font-family="Arial" font-weight="700">Extraction de données 2 / 12</text><line x1="316" y1="691" x2="473" y2="691" stroke="#1f5fa8" stroke-width="1"/>
+<rect x="648" y="172" width="760" height="470" rx="8" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="668" y="206" fill="#10243a" font-size="19" font-family="Arial" font-weight="700">Porteurs de BMR et alertes</text>
+<circle cx="1384" cy="200" r="13" fill="#8a4b00"/><text x="1379" y="205" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">B</text>
+<text x="668" y="236" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Requiert</text>
+<text x="800" y="236" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Surveillance et registre des cas</text>
+<text x="668" y="260" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Requis par</text>
+<text x="800" y="260" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Aucun</text>
+<rect x="668" y="280" width="720" height="40" rx="0" fill="#e3e9f1"/>
+<text x="680" y="305" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Code</text>
+<text x="820" y="305" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Nom</text>
+<text x="950" y="305" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Statut</text>
+<text x="1040" y="305" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">État</text>
+<text x="1140" y="305" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Action</text>
+<rect x="668" y="320" width="720" height="60" rx="0" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="680" y="355" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="700">cisss-a</text><line x1="680" y1="358" x2="722" y2="358" stroke="#1f5fa8" stroke-width="1"/>
+<text x="820" y="355" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">CISSS A</text>
+<text x="950" y="355" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Actif</text>
+<text x="1040" y="355" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Actif</text>
+<rect x="1140" y="328" width="240" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="1156" y="356" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Désactiver chez cisss-a</text>
+<rect x="668" y="380" width="720" height="60" rx="0" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="680" y="415" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="700">cisss-b</text><line x1="680" y1="418" x2="722" y2="418" stroke="#1f5fa8" stroke-width="1"/>
+<text x="820" y="415" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">CISSS B</text>
+<text x="950" y="415" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Actif</text>
+<text x="1040" y="415" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Désactivé</text>
+<rect x="1140" y="388" width="240" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="1156" y="416" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Activer chez cisss-b</text>
+<rect x="668" y="440" width="720" height="60" rx="0" fill="#ffffff" stroke="#d3dbe5"/>
+<text x="680" y="475" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="700">ciusss-c</text><line x1="680" y1="478" x2="728" y2="478" stroke="#1f5fa8" stroke-width="1"/>
+<text x="820" y="475" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">CIUSSS C</text>
+<text x="950" y="475" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Suspendu</text>
+<text x="1040" y="475" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Actif</text>
+<rect x="1140" y="448" width="240" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="1156" y="476" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Désactiver chez ciusss-c</text>
+<text x="668" y="528" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Pagination serveur des tenants (20 par page) · lien du code vers la fiche du tenant (UI-50)</text>
+<rect x="648" y="656" width="760" height="228" rx="8" fill="#ffffff" stroke="#10243a" stroke-width="2"/>
+<text x="668" y="688" fill="#10243a" font-size="16" font-family="Arial" font-weight="700">Activer le module Porteurs de BMR et alertes (modale &lt;dialog&gt;)</text>
+<circle cx="1384" cy="682" r="13" fill="#8a4b00"/><text x="1379" y="687" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">C</text>
+<text x="668" y="716" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Le module Porteurs de BMR et alertes sera activé pour CISSS B (cisss-b). Ses utilisateurs le verront dès</text>
+<text x="668" y="735" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">leur prochaine requête.</text>
+<text x="668" y="762" fill="#10243a" font-size="13" font-family="Arial" font-weight="700">Les modules requis suivants seront aussi activés :</text>
+<text x="684" y="786" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">•  Surveillance et registre des cas</text>
+<rect x="668" y="816" width="200" height="44" rx="6" fill="#24476e"/><text x="684" y="844" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Activer le module</text>
+<rect x="880" y="816" width="120" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/><text x="896" y="844" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Annuler</text>
+<text x="1020" y="836" fill="#3d4f63" font-size="12" font-family="Arial" font-weight="400">Refus du serveur (offre, socle, permission) affiché ici</text>
+</svg>

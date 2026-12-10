@@ -83,4 +83,55 @@ class SynthesePlateformeControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isForbidden());
     }
+
+    @Test
+    void doitRefuserLaVueDEnsembleAUnJetonDeTenant() throws Exception {
+        // Arrange
+        UUID tenant = UUID.randomUUID();
+        Jetons.inscrire(tenant);
+        String jetonDeTenant = Jetons.porteur(tenant, "plateforme.locataires.lire");
+
+        // Act
+        ResultActions reponse = mvc.perform(get(SYNTHESE).header(HttpHeaders.AUTHORIZATION, jetonDeTenant));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRefuserLesTenantsDUnModuleAUnJetonDeTenant() throws Exception {
+        // Arrange
+        UUID tenant = UUID.randomUUID();
+        Jetons.inscrire(tenant);
+        String jetonDeTenant = Jetons.porteur(tenant, "plateforme.locataires.lire");
+
+        // Act
+        ResultActions reponse = mvc.perform(get(MODULES + "/alerte/locataires").header(HttpHeaders.AUTHORIZATION, jetonDeTenant));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitTairePourChaqueTenantLAdministrateurInitialEtLeMotifDeSuspension() throws Exception {
+        // Arrange
+        Jetons.inscrire(UUID.randomUUID());
+
+        // Act
+        ResultActions reponse = mvc.perform(get(MODULES + "/alerte/locataires?taille=1").header(HttpHeaders.AUTHORIZATION, operateur));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.elements[0].administrateurInitial").doesNotExist())
+                .andExpect(jsonPath("$.elements[0].motifSuspension").doesNotExist());
+    }
+
+    @Test
+    void doitNeRendreQueDesDecomptesDansLaVueDEnsemble() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get(SYNTHESE).header(HttpHeaders.AUTHORIZATION, operateur));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.elements").doesNotExist())
+                .andExpect(jsonPath("$..administrateurInitial").isEmpty()).andExpect(jsonPath("$..motifSuspension").isEmpty());
+    }
 }

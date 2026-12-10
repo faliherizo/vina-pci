@@ -32,7 +32,7 @@ function TableauAdoption({ modules, total }: { readonly modules: readonly Adopti
                 </Link>
               </th>
               <td>{t("plateforme.ensemble.surTotal", { nombre: module.locatairesActifs, total })}</td>
-              <td>{module.estSocle ? t("plateforme.modules.socle") : "—"}</td>
+              <td>{t(module.estSocle ? "plateforme.modules.socle" : "plateforme.ensemble.parTenant")}</td>
             </tr>
           ))}
         </tbody>

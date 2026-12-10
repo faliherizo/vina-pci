@@ -8,6 +8,34 @@ import { PlateformeGatewayHttp } from "./PlateformeGatewayHttp";
 const RACINE = "/api/v1/plateforme/locataires";
 
 describe("PlateformeGatewayHttp", () => {
+  it("filtre le registre par texte rogné et statut (ST-65, CA-2)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      [`${RACINE}?page=2&taille=20&recherche=cisss&statut=SUSPENDU`]: () => ({ elements: [], page: 2, totalPages: 0, total: 0 }) });
+    const plateforme = new PlateformeGatewayHttp(http);
+
+    // Act
+    const registre = await plateforme.lister(2, { recherche: "  cisss ", statut: "SUSPENDU" });
+
+    // Assert
+    expect(registre.page).toBe(2);
+  });
+
+  it("lit la vue d'ensemble et les tenants d'un module, code encodé (ST-65, CA-1, CA-3)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/plateforme/synthese": () => ({ locataires: 2, actifs: 1, suspendus: 1, modules: [] }),
+      "/api/v1/plateforme/modules/a%2Fb/locataires?page=3&taille=20": () => ({ elements: [], page: 3, totalPages: 3, total: 41 }) });
+    const plateforme = new PlateformeGatewayHttp(http);
+
+    // Act
+    const [synthese, locataires] = await Promise.all([plateforme.synthese(), plateforme.locatairesDuModule("a/b", 3)]);
+
+    // Assert
+    expect(synthese.suspendus).toBe(1);
+    expect(locataires.total).toBe(41);
+  });
+
   it("lit puis définit le fournisseur d'identité d'un tenant (MT-12 a)", async () => {
     // Arrange
     const fournisseur = { emetteur: "https://e", adresseCles: "https://e/cles", clientId: "c", audience: "a", etendue: "s",

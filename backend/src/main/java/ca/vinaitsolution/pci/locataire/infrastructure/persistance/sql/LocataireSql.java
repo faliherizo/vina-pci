@@ -14,18 +14,19 @@ public final class LocataireSql {
             + "modifie_le = now() WHERE locataire_id = :id";
     public static final String PAR_IDENTIFIANT = "SELECT " + COLONNES + " FROM locataire.locataire WHERE locataire_id = :id";
     /**
-     * Filtre du registre (ST-65, CA-2) : motif vide = tout ; sinon motif {@code LIKE} déjà échappé par l'adaptateur (barre oblique
-     * inverse) et mis en minuscules ; statut vide = tout.
+     * Filtre du registre (ST-65, CA-2), portable (ADR 0039) : un indicateur 1 désactive chaque critère, jamais une chaîne vide (Oracle
+     * la confond avec NULL) ; le motif {@code LIKE} arrive échappé par l'adaptateur (barre oblique inverse) et en minuscules.
      */
-    static final String FILTRE = " WHERE (:motif = '' OR LOWER(code) LIKE :motif ESCAPE '\\' OR LOWER(nom) LIKE :motif ESCAPE '\\') "
-            + "AND (:statut = '' OR (:statut = 'ACTIF' AND motif_suspension IS NULL) "
+    static final String FILTRE = " WHERE (:tousMotifs = 1 OR LOWER(code) LIKE :motif ESCAPE '\\' OR LOWER(nom) LIKE :motif ESCAPE '\\') "
+            + "AND (:tousStatuts = 1 OR (:statut = 'ACTIF' AND motif_suspension IS NULL) "
             + "OR (:statut = 'SUSPENDU' AND motif_suspension IS NOT NULL))";
-    public static final String LISTE = "SELECT " + COLONNES + " FROM locataire.locataire" + FILTRE + " ORDER BY code "
-            + "LIMIT :limite OFFSET :decalage";
+    /** Pagination de la norme SQL:2008 (PostgreSQL, SQL Server, Oracle 12c et plus), sans LIMIT. */
+    static final String PAGE = " ORDER BY code OFFSET :decalage ROWS FETCH NEXT :limite ROWS ONLY";
+    public static final String LISTE = "SELECT " + COLONNES + " FROM locataire.locataire" + FILTRE + PAGE;
     public static final String NOMBRE = "SELECT count(*) FROM locataire.locataire" + FILTRE;
-    /** État de chaque tenant pour la vue d'ensemble (ST-65, CA-1). */
-    public static final String ETATS = "SELECT locataire_id, code, nom, motif_suspension, array_to_string(modules_inactifs, ',') AS inactifs "
-            + "FROM locataire.locataire ORDER BY code LIMIT :limite OFFSET :decalage";
+    /** État de chaque tenant pour la vue d'ensemble (ST-65, CA-1) ; le tableau des modules inactifs est lu par JDBC standard. */
+    public static final String ETATS = "SELECT locataire_id, code, nom, motif_suspension, modules_inactifs FROM locataire.locataire" + PAGE;
+    public static final String NOMBRE_TOUS = "SELECT count(*) FROM locataire.locataire";
     public static final String ACTIFS = "SELECT locataire_id::text FROM locataire.locataire WHERE motif_suspension IS NULL "
             + "ORDER BY locataire_id LIMIT :taille OFFSET :decalage";
     public static final String NOMBRE_ACTIFS = "SELECT count(*) FROM locataire.locataire WHERE motif_suspension IS NULL";

@@ -18,6 +18,9 @@ public final class LocataireMappeur {
     public static final String ACTIF = "ACTIF";
     public static final String SUSPENDU = "SUSPENDU";
     static final String STATUT_INCONNU = "locataire.statut-inconnu";
+    static final String RECHERCHE_TROP_LONGUE = "locataire.recherche-trop-longue";
+    /** Borne du texte cherché dans le registre (OWASP API4) : un code compte 40 caractères au plus, un nom guère plus. */
+    static final int RECHERCHE_MAXIMALE = 100;
 
     private LocataireMappeur() {
     }
@@ -29,6 +32,9 @@ public final class LocataireMappeur {
 
     /** Filtres du registre (ST-65, CA-2) : statut vide = tous ; un statut inconnu est refusé sur le champ {@code statut}. */
     public static CriteresRegistre criteres(String recherche, String statut) {
+        if (recherche.strip().length() > RECHERCHE_MAXIMALE) {
+            throw ValidationEchouee.surLeChamp("recherche", RECHERCHE_TROP_LONGUE);
+        }
         return new CriteresRegistre(Optional.of(recherche), statut.isBlank() ? Optional.empty() : Optional.of(statut(statut)));
     }
 

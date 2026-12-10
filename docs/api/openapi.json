@@ -1319,7 +1319,7 @@
     },
     "/api/v1/analytique/parametres" : {
       "get" : {
-        "operationId" : "lire_35",
+        "operationId" : "lire_36",
         "responses" : {
           "200" : {
             "content" : {
@@ -1374,7 +1374,7 @@
     },
     "/api/v1/arrets-planifies" : {
       "get" : {
-        "operationId" : "lire_34",
+        "operationId" : "lire_35",
         "responses" : {
           "200" : {
             "content" : {
@@ -1850,7 +1850,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_33",
+        "operationId" : "lire_34",
         "responses" : {
           "200" : {
             "content" : {
@@ -1965,7 +1965,7 @@
     },
     "/api/v1/connexion/organisations/{code}" : {
       "get" : {
-        "operationId" : "lire_32",
+        "operationId" : "lire_33",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -1991,7 +1991,7 @@
     },
     "/api/v1/connexion/session" : {
       "get" : {
-        "operationId" : "lire_31",
+        "operationId" : "lire_32",
         "responses" : {
           "200" : {
             "content" : {
@@ -2129,7 +2129,7 @@
     },
     "/api/v1/eclosions/parametres" : {
       "get" : {
-        "operationId" : "lire_30",
+        "operationId" : "lire_31",
         "responses" : {
           "200" : {
             "content" : {
@@ -2210,7 +2210,7 @@
     },
     "/api/v1/eclosions/{id}" : {
       "get" : {
-        "operationId" : "lire_29",
+        "operationId" : "lire_30",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2502,7 +2502,7 @@
     },
     "/api/v1/expositions/parametres" : {
       "get" : {
-        "operationId" : "lire_28",
+        "operationId" : "lire_29",
         "responses" : {
           "200" : {
             "content" : {
@@ -3915,7 +3915,7 @@
     },
     "/api/v1/patients/parametres" : {
       "get" : {
-        "operationId" : "lire_27",
+        "operationId" : "lire_28",
         "responses" : {
           "200" : {
             "content" : {
@@ -4881,7 +4881,7 @@
     },
     "/api/v1/plateforme/billets/{id}" : {
       "get" : {
-        "operationId" : "lire_26",
+        "operationId" : "lire_27",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5045,6 +5045,22 @@
             "format" : "int32",
             "default" : 20
           }
+        }, {
+          "in" : "query",
+          "name" : "recherche",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        }, {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
         } ],
         "responses" : {
           "200" : {
@@ -5089,7 +5105,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_25",
+        "operationId" : "lire_26",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5435,6 +5451,50 @@
         "tags" : [ "modules-plateforme-controller" ]
       }
     },
+    "/api/v1/plateforme/modules/{code}/locataires" : {
+      "get" : {
+        "operationId" : "locataires",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLocataireModuleReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "modules-plateforme-controller" ]
+      }
+    },
     "/api/v1/plateforme/offres" : {
       "get" : {
         "operationId" : "lister_10",
@@ -5651,6 +5711,24 @@
           }
         },
         "tags" : [ "validation-prefacture-controller" ]
+      }
+    },
+    "/api/v1/plateforme/synthese" : {
+      "get" : {
+        "operationId" : "lire_25",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SynthesePlateformeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "synthese-plateforme-controller" ]
       }
     },
     "/api/v1/plateforme/taxes" : {
@@ -7571,6 +7649,33 @@
         "properties" : {
           "justification" : {
             "type" : "string"
+          }
+        }
+      },
+      "AdoptionModuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "dependances" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "dependants" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "estSocle" : {
+            "type" : "boolean"
+          },
+          "locatairesActifs" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -10685,6 +10790,27 @@
           }
         }
       },
+      "LocataireModuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estModuleActif" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        }
+      },
       "LocataireReponse" : {
         "type" : "object",
         "properties" : {
@@ -11853,6 +11979,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/LigneReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLocataireModuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LocataireModuleReponse"
             }
           },
           "page" : {
@@ -13914,6 +14067,29 @@
               "type" : "integer",
               "format" : "int64"
             }
+          }
+        }
+      },
+      "SynthesePlateformeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "actifs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "locataires" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "modules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdoptionModuleReponse"
+            }
+          },
+          "suspendus" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

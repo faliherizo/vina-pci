@@ -27,6 +27,8 @@ test.describe("MT-01 bis — console de la plateforme", () => {
     const code = valeurUnique(MT01BIS.gabaritCode);
     const demandeur = await substituerJeton(page, MT01BIS.demandeur);
     await demandeur.goto("/");
+    await expect(demandeur.getByRole("heading", { level: 1, name: MT01BIS.attendus.accueil })).toBeVisible();
+    await demandeur.getByRole("link", { name: MT01BIS.attendus.versRegistre }).click();
     await expect(demandeur.getByRole("heading", { level: 1, name: MT01BIS.attendus.titre })).toBeVisible();
     await demandeur.getByRole("button", { name: "Inscrire un tenant" }).click();
     const inscription = demandeur.getByRole("dialog");

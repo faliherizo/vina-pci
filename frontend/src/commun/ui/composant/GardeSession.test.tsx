@@ -58,7 +58,7 @@ describe("GardeSession et connexion (MT-02 ter)", () => {
     await utilisateur.click(await screen.findByRole("button", { name: "Opérateur de la plateforme" }, ATTENTE));
 
     // Assert
-    expect(await screen.findByRole("heading", { level: 1, name: "Tenants de la plateforme" }, ATTENTE)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Vue d'ensemble de la plateforme" }, ATTENTE)).toBeInTheDocument();
   });
 
   it("déconnecte et garde la session fermée (CA-3)", async () => {

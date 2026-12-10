@@ -82,7 +82,9 @@
     "extraction": "Extraction keys (Excel, Power BI)",
     "rendezVousAttendus": "Carriers expected at clinics",
     "mesBillets": "My support tickets",
-    "billetsSoutien": "Support tickets"
+    "billetsSoutien": "Support tickets",
+    "vueEnsemble": "Overview",
+    "modulesPlateforme": "Modules"
   },
   "commun": {
     "chargement": "Loading…",
@@ -2598,7 +2600,11 @@
       "referentiel": "Catalogues and identifier types",
       "retention": "Trace retention",
       "surveillance": "Surveillance and case register",
-      "transmission": "External transmissions (SI-SPIN)"
+      "transmission": "External transmissions (SI-SPIN)",
+      "extraction": "Data extraction",
+      "mortalite": "Deaths and mortality",
+      "locataire": "Organization and console",
+      "soutien": "Support and tickets"
     },
     "offres": {
       "titre": "Platform plans",
@@ -2773,6 +2779,67 @@
       "retirerTitre": "Withdraw the outage notice",
       "retirerMessage": "The notice of the outage on {{debut}} will immediately disappear from the targeted tenants' banner.",
       "retirerAction": "Withdraw the notice"
+    },
+    "ensemble": {
+      "titre": "Platform overview",
+      "explication": "Follow the client organizations and the adoption of each module, then open the tenant registry or module management.",
+      "indicateurs": "Platform indicators",
+      "inscrits": "Registered tenants",
+      "precisionInscrits": "Organizations in the registry, whatever their status",
+      "actifs": "Active tenants",
+      "precisionActifs": "Access open to their users",
+      "suspendus": "Suspended tenants",
+      "precisionSuspendus": "Access closed, data kept",
+      "modules": "Modules in the catalogue",
+      "precisionModules": "Core included",
+      "raccourcis": "Shortcuts",
+      "versRegistre": "Open the tenant registry",
+      "versModules": "Manage modules",
+      "adoption": "Module adoption",
+      "tableauAdoption": "Adoption of each module by tenants",
+      "actifChez": "Active for",
+      "surTotal": "{{nombre}} of {{total}} tenants",
+      "parTenant": "Enabled tenant by tenant"
+    },
+    "catalogue": {
+      "page": "Platform modules",
+      "explication": "Choose a module to see the tenants that have it, then enable or disable it for each one. Server rules apply: subscribed offer, dependencies and core.",
+      "titre": "Module catalogue",
+      "filtrer": "Filter modules",
+      "retenus": "{{nombre}} modules shown of {{total}}",
+      "choisir": "Choose a module in the catalogue.",
+      "introuvable": "This module is not in the catalogue. Choose one from the list.",
+      "requisPar": "Required by",
+      "aucun": "None",
+      "explicationSocle": "This module is part of the core: it is active for every tenant and cannot be disabled.",
+      "tableau": "Tenants and state of the {{module}} module",
+      "action": "Action",
+      "activer": "Enable for {{tenant}}",
+      "desactiver": "Disable for {{tenant}}"
+    },
+    "filtres": {
+      "titre": "Filter the registry",
+      "recherche": "Tenant code or name",
+      "tous": "All statuses",
+      "appliquer": "Filter",
+      "aucun": "No tenant matches the filters."
+    },
+    "bascule": {
+      "titreActiver": "Enable the {{module}} module",
+      "titreDesactiver": "Disable the {{module}} module",
+      "messageActiver": "The {{module}} module will be enabled for {{tenant}}. Its users will see it on their next request.",
+      "messageDesactiver": "The {{module}} module will be disabled for {{tenant}}. Its functions will be refused; its data is kept.",
+      "entrainesActiver": "The following required modules will also be enabled:",
+      "entrainesDesactiver": "The modules that depend on it will also be disabled:",
+      "activer": "Enable the module",
+      "desactiver": "Disable the module"
+    },
+    "familles": {
+      "socle": "Core",
+      "surveillance": "Surveillance and prevention",
+      "donnees": "Clinical data and exchanges",
+      "analyse": "Analysis and distribution",
+      "autres": "Other modules"
     }
   },
   "incident": {
@@ -3652,6 +3719,33 @@
       "notions": [
         "Reclassification: due dates are recalculated for the new priority.",
         "Closed: the ticket no longer accepts replies."
+      ]
+    },
+    "vueEnsemble": {
+      "titre": "Platform overview",
+      "objet": "Follow at a glance the client organizations and the adoption of each module.",
+      "etapes": [
+        "Read the indicators: registered, active and suspended tenants, modules in the catalogue.",
+        "Spot the least adopted modules in the adoption table.",
+        "Open a module to see its tenants, or the registry to manage an organization."
+      ],
+      "notions": [
+        "Adoption: number of tenants for whom a module is active, out of all registered tenants.",
+        "Core: modules always active for every tenant."
+      ]
+    },
+    "modulesPlateforme": {
+      "titre": "Platform modules",
+      "objet": "See, for each module, the tenants that have it, and enable or disable it tenant by tenant.",
+      "etapes": [
+        "Choose a module in the catalogue, filtering it if needed.",
+        "Find the tenant in the paginated list.",
+        "Enable or disable the module: the window announces the modules carried along by dependencies before you confirm."
+      ],
+      "notions": [
+        "Family: display grouping of modules, with no effect on rights.",
+        "Dependency: a required module is enabled with the one that needs it; a module others depend on takes them along when disabled.",
+        "The server applies the subscribed offer and refuses to disable the core."
       ]
     }
   },
