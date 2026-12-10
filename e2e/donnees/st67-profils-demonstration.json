@@ -1,0 +1,25 @@
+{
+  "_description": "ST-67 : profils métier de démonstration (contexte demo, données fictives). Libellés de la page /connexion locale et écrans attendus selon les droits de chaque profil.",
+  "pageConnexion": "/connexion",
+  "profils": [
+    "Conseillère PCI — Organisation de démonstration",
+    "Gestionnaire PCI — Organisation de démonstration",
+    "Pilote applicatif (paramétrage, sans données de patient) — Organisation de démonstration",
+    "Microbiologiste (lecture seule) — Organisation de démonstration",
+    "Super-utilisateur — Organisation de démonstration",
+    "Technicien TI (interfaces, sans données de patient) — Organisation de démonstration"
+  ],
+  "lecture": {
+    "profil": "Microbiologiste (lecture seule) — Organisation de démonstration",
+    "page": "/surveillance/cas",
+    "titre": "Registre des cas"
+  },
+  "sansPatient": {
+    "profil": "Pilote applicatif (paramétrage, sans données de patient) — Organisation de démonstration",
+    "page": "/surveillance/cas",
+    "refus": "Vous n'avez pas la permission pour cette action."
+  },
+  "attendus": {
+    "titreConnexion": "Connexion"
+  }
+}

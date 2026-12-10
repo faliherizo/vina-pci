@@ -83,6 +83,7 @@ import st49 from "../donnees/st49-reprise-cas.json" with { type: "json" };
 import st50 from "../donnees/st50-reprise-eclosions.json" with { type: "json" };
 import st51 from "../donnees/st51-rendez-vous-attendus.json" with { type: "json" };
 import st68 from "../donnees/st68-billetterie.json" with { type: "json" };
+import st67 from "../donnees/st67-profils-demonstration.json" with { type: "json" };
 import a41 from "../donnees/a41-organismes-resistants.json" with { type: "json" };
 import a52 from "../donnees/a52-revision-definition.json" with { type: "json" };
 import a31 from "../donnees/a31-nomenclature-spin.json" with { type: "json" };
@@ -1198,3 +1199,11 @@ exiger(st68.operateur.permissions.includes("plateforme.soutien.lire") && st68.op
  * reclassement et fermeture concurrente (409).
  */
 export const ST68 = { ...st68, tenant: texte(st68.tenant, "tenant"), ecranSignale: texte(st68.ecranSignale, "ecranSignale") };
+
+exiger(st67.profils.length === 6 && new Set(st67.profils).size === 6, "st67 : six profils métier distincts");
+exiger(st67.profils.includes(st67.lecture.profil) && st67.profils.includes(st67.sansPatient.profil), "st67 : profils essayés parmi les six");
+exiger([st67.lecture.page, st67.sansPatient.page].every((page) => page.startsWith("/") && !page.startsWith("/connexion")),
+  "st67 : pages protégées internes");
+
+/** ST-67 — profils métier de démonstration : proposés à la connexion locale, chacun avec ses seuls droits. */
+export const ST67 = st67;

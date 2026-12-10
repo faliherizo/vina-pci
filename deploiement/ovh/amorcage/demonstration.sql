@@ -43,4 +43,16 @@ FROM identite.utilisateur u
 WHERE u.locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND u.sujet = 'developpeur-local'
 ON CONFLICT (locataire_id, id) DO UPDATE SET emetteur = EXCLUDED.emetteur, sujet_externe = EXCLUDED.sujet_externe;
 
+-- Rattachement des comptes des profils métier (ST-67) à leurs utilisateurs fictifs (identite/demo.sql, demo-030), même règle.
+INSERT INTO identite.identite_externe (locataire_id, id, utilisateur_id, emetteur, sujet_externe)
+SELECT u.locataire_id, md5(u.locataire_id::text || 'identite-externe-' || c.sujet)::uuid, u.id, :'emetteur', c.sub
+FROM (VALUES ('conseillere-demo', '5c1f0e10-0000-4000-8000-0000000067c1'),
+             ('gestionnaire-demo', '5c1f0e10-0000-4000-8000-0000000067c2'),
+             ('pilote-demo', '5c1f0e10-0000-4000-8000-0000000067c3'),
+             ('microbiologiste-demo', '5c1f0e10-0000-4000-8000-0000000067c4'),
+             ('superutilisateur-demo', '5c1f0e10-0000-4000-8000-0000000067c5'),
+             ('ti-demo', '5c1f0e10-0000-4000-8000-0000000067c6')) AS c(sujet, sub)
+JOIN identite.utilisateur u ON u.locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND u.sujet = c.sujet
+ON CONFLICT (locataire_id, id) DO UPDATE SET emetteur = EXCLUDED.emetteur, sujet_externe = EXCLUDED.sujet_externe;
+
 COMMIT;

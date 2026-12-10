@@ -249,3 +249,62 @@ INSERT INTO identite.permission_role (locataire_id, role_id, permission)
 SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'extraction.utiliser'
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
 --rollback DELETE FROM identite.permission_role WHERE permission = 'extraction.utiliser';
+
+--changeset pci:identite:demo-030-profils-metier context:demo
+-- ST-67 : un rôle et un utilisateur FICTIFS par profil d'acteur de l'analyse (01_synthese_besoins_metier.md § 5), au moindre
+-- privilège, pour le seul tenant de démonstration. Ce ne sont que des données : le code ne fige aucun profil (ADR 0007). Les
+-- droits du microbiologiste, du pilote et du super-utilisateur sont à confirmer avec le client (C-07, Q-08). Aucun profil ne
+-- reçoit integration.recevoir, réservée au compte de service du moteur d'interface.
+INSERT INTO identite.role (locataire_id, id, code, nom)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-' || r.code)::uuid,
+       r.code, r.nom
+FROM (VALUES ('conseillere-pci', 'Conseillère PCI (fictif)'), ('gestionnaire-pci', 'Gestionnaire PCI (fictif)'),
+             ('pilote-applicatif', 'Pilote applicatif (fictif)'), ('microbiologiste', 'Microbiologiste (fictif)'),
+             ('super-utilisateur', 'Super-utilisateur (fictif)'), ('technicien-ti', 'Technicien TI / DTBI (fictif)')) AS r(code, nom);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+WITH conseillere(permission) AS (
+    VALUES ('patient.lire'), ('patient.creer'), ('patient.identifiant.demasquer'), ('parcours.lire'), ('laboratoire.lire'),
+           ('surveillance.lire'), ('surveillance.declarer'), ('surveillance.valider'), ('surveillance.administrer'),
+           ('precaution.lire'), ('precaution.gerer'), ('alerte.lire'), ('alerte.accuser'), ('alerte.gerer'), ('eclosion.lire'),
+           ('eclosion.gerer'), ('exposition.lire'), ('exposition.gerer'), ('evenement.lire'), ('evenement.saisir'),
+           ('mortalite.lire'), ('mortalite.declarer'), ('analytique.lire'), ('referentiel.lire'), ('organisation.lire')),
+profils(code, permission) AS (
+    SELECT 'conseillere-pci', permission FROM conseillere
+    UNION ALL SELECT 'super-utilisateur', permission FROM conseillere
+    UNION ALL SELECT 'super-utilisateur', 'identite.lire'
+    UNION ALL SELECT 'gestionnaire-pci', permission FROM conseillere
+    UNION ALL SELECT 'gestionnaire-pci', p.permission
+    FROM (VALUES ('surveillance.approuver'), ('alerte.administrer'), ('precaution.administrer'), ('eclosion.administrer'),
+                 ('exposition.administrer'), ('analytique.administrer'), ('analytique.exporter-nominatif'),
+                 ('analytique.ventiler-medecin'), ('audit.consultations.lire'), ('identite.lire')) AS p(permission)
+    UNION ALL SELECT 'pilote-applicatif', p.permission
+    FROM (VALUES ('referentiel.lire'), ('referentiel.administrer'), ('organisation.lire'), ('organisation.administrer'),
+                 ('identite.lire'), ('identite.administrer'), ('configuration.administrer'), ('configuration.formulaire.publier'),
+                 ('notification.administrer'), ('laboratoire.administrer'), ('evenement.administrer'), ('integration.lire'),
+                 ('audit.configuration.lire')) AS p(permission)
+    UNION ALL SELECT 'microbiologiste', p.permission
+    FROM (VALUES ('patient.lire'), ('parcours.lire'), ('laboratoire.lire'), ('surveillance.lire'), ('precaution.lire'),
+                 ('alerte.lire'), ('eclosion.lire'), ('exposition.lire'), ('analytique.lire'), ('referentiel.lire'),
+                 ('organisation.lire')) AS p(permission)
+    UNION ALL SELECT 'technicien-ti', p.permission
+    FROM (VALUES ('integration.lire'), ('integration.administrer'), ('transmission.administrer'), ('securite.evenements.gerer'),
+                 ('audit.configuration.lire'), ('organisation.lire'), ('referentiel.lire')) AS p(permission))
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-' || code)::uuid, permission
+FROM profils;
+INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || u.sujet)::uuid, u.sujet, u.nom,
+       true
+FROM (VALUES ('conseillere-demo', 'Conseillère PCI (fictive)'), ('gestionnaire-demo', 'Gestionnaire PCI (fictive)'),
+             ('pilote-demo', 'Pilote applicatif (fictif)'), ('microbiologiste-demo', 'Microbiologiste (fictive)'),
+             ('superutilisateur-demo', 'Super-utilisateur (fictif)'), ('ti-demo', 'Technicien TI (fictif)')) AS u(sujet, nom);
+INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'attribution-' || a.sujet)::uuid,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || a.sujet)::uuid,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-' || a.role)::uuid
+FROM (VALUES ('conseillere-demo', 'conseillere-pci'), ('gestionnaire-demo', 'gestionnaire-pci'), ('pilote-demo', 'pilote-applicatif'),
+             ('microbiologiste-demo', 'microbiologiste'), ('superutilisateur-demo', 'super-utilisateur'),
+             ('ti-demo', 'technicien-ti')) AS a(sujet, role);
+--rollback DELETE FROM identite.attribution WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND id IN (SELECT md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'attribution-' || s)::uuid FROM (VALUES ('conseillere-demo'), ('gestionnaire-demo'), ('pilote-demo'), ('microbiologiste-demo'), ('superutilisateur-demo'), ('ti-demo')) AS v(s));
+--rollback DELETE FROM identite.utilisateur WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND sujet IN ('conseillere-demo', 'gestionnaire-demo', 'pilote-demo', 'microbiologiste-demo', 'superutilisateur-demo', 'ti-demo');
+--rollback DELETE FROM identite.permission_role WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND role_id IN (SELECT md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-' || c)::uuid FROM (VALUES ('conseillere-pci'), ('gestionnaire-pci'), ('pilote-applicatif'), ('microbiologiste'), ('super-utilisateur'), ('technicien-ti')) AS v(c));
+--rollback DELETE FROM identite.role WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND code IN ('conseillere-pci', 'gestionnaire-pci', 'pilote-applicatif', 'microbiologiste', 'super-utilisateur', 'technicien-ti');
