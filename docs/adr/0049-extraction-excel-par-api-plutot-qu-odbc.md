@@ -6,6 +6,8 @@
 - **S'appuie sur :** [ADR 0004](0004-multi-locataire-base-partagee-rls.md) (RLS), [ADR 0006](0006-identifiants-patient-configurables.md) et
   [ADR 0040](0040-nom-du-patient-chiffre.md) (chiffrement), [ADR 0007](0007-permissions-codees-roles-configurables.md) (permissions)
 
+
+> **Révisé par l'[ADR 0064](0064-acces-odbc-schema-de-rapports-desidentifie.md)** (13 décembre 2026) : B.2.5 demeure applicable (addenda 05, E-118).
 ## Contexte
 B.2.5 (souhaitable, évaluée au dépôt) demande de « configurer aisément un lien ODBC à partir d'un fichier Excel ou autres sur la base
 de données, afin d'extraire des données directement à partir des tables ».

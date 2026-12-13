@@ -4,6 +4,9 @@
 |---|---|---|
 | Exploitation du service | `locataire` (console plateforme et lecture du tenant), client `locataire` (console, bandeau) | B.13 ; addenda 03, gabarit SQ-EXI02 X-7.6 |
 
+
+> **Addenda 05** (11 décembre 2026) : le gabarit SQ-EXI02 ne s'applique plus. La story reste livrée au titre de B.13 (exploitation, communication des arrêts) ;
+> les références à SQ-EXI02 ci-dessous sont historiques. Voir [09_analyse_addenda_05.md](../../reponses/09_analyse_addenda_05.md).
 ## Récit
 En tant qu'opératrice de la plateforme, je veux publier depuis la console un **avis d'arrêt planifié** (début, fin, message en
 français et en anglais) visant tous les tenants ou certains d'entre eux, afin que chaque utilisateur des tenants visés voie un

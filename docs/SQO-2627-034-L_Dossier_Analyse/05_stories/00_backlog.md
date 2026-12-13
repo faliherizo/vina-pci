@@ -86,3 +86,13 @@ Analyse : [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md).
 - ST-67 — Comptes de démonstration par profil métier : six rôles fictifs au moindre privilège (conseillère, gestionnaire, pilote, microbiologiste, super-utilisateur, TI), comptes Keycloak du royaume `pci-demo`, profils de connexion locale ; import partiel des royaumes et secrets manquants complétés à chaque déploiement OVH (ADR 0061) — [fiche](ST-67/01_story_et_analyse.md).
 - ST-68 — Billetterie de soutien P1 à P4 : signalement depuis toute page avec capture d'écran automatique, consentie et chiffrée, fil de messages, échéances de l'annexe 5, file de l'éditeur dans la console plateforme, consultation de la capture consignée (ADR 0060) — [fiche](ST-68/01_story_et_analyse.md).
 - ST-69 — Gestion des rôles par l'administrateur du tenant : permissions regroupées par fonctionnalité et libellées en clair, redéfinition (nom et permissions, code immuable) par une personne qui ne détient pas le rôle, retrait d'un rôle sans attribution (ADR 0062) — [fiche](ST-69/01_story_et_analyse.md).
+
+## Addenda 05 (11 décembre 2026)
+Analyse : [09_analyse_addenda_05.md](../reponses/09_analyse_addenda_05.md).
+- ST-70 — SQL Server 2022 moteur de livraison (E-121, B.6.3) : édition Developer en conteneur, prédicats de sécurité, changelog et dette migrés par lots (ADR 0063) — [fiche](ST-70/01_story_et_analyse.md).
+- ST-71 — Visites à l'urgence `ADT^A04` (Medurge par eClinibase, E-113) ; `A06` et `A07` en passages — [fiche](ST-71/01_story_et_analyse.md).
+- ST-72 — Comparer tous les hôpitaux entre eux (E-133) : borne de 6 levée, petits multiples au-delà de 6 séries — [fiche](ST-72/01_story_et_analyse.md).
+- ST-73 — Second facteur (TOTP) obligatoire à la connexion web (E-143, ADR 0065) — [fiche](ST-73/01_story_et_analyse.md).
+- ST-74 — Accès ODBC à un schéma de rapports dé-identifié (B.2.5, E-118, E-119, ADR 0064) — [fiche](ST-74/01_story_et_analyse.md).
+- ST-75 — Journaux consultables par le pilote et le détenteur de l'information (E-144) — [fiche](ST-75/01_story_et_analyse.md).
+- ST-76 — Déclarations SI-SPIN en mode manuel (E-115, E-117) — [fiche](ST-76/01_story_et_analyse.md).

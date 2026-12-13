@@ -67,6 +67,9 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0060](0060-billets-de-soutien-envoyes-a-l-editeur.md) | Billets de soutien envoyés à l'éditeur avec consentement : portée plateforme ouverte aux seules tables du module `soutien`, capture chiffrée par tenant, consultation consignée et visible du demandeur | Accepté |
 | [0061](0061-import-partiel-des-royaumes-a-chaque-deploiement.md) | Royaumes de démonstration importés en partie à chaque déploiement, sans écraser l'existant ; secrets manquants ajoutés au `.env` ; rôles nouveaux rendus aux comptes existants (amende l'ADR 0058) | Accepté |
 | [0062](0062-redefinition-des-roles-par-une-autre-personne.md) | Un rôle est redéfini ou retiré par une personne qui ne le détient pas ; retrait seulement sans attribution (ST-69) | Accepté |
+| [0063](0063-sql-server-moteur-de-livraison.md) | SQL Server 2022 moteur de livraison (addenda 05, E-121) ; édition Developer en conteneur pour l'éditeur ; révise l'ADR 0039 (ST-70) | Accepté (moteur) |
+| [0064](0064-acces-odbc-schema-de-rapports-desidentifie.md) | Accès ODBC en lecture à un schéma de rapports dé-identifié, compte par tenant (B.2.5, E-118, E-119) ; révise l'ADR 0049 (ST-74) | Proposé |
+| [0065](0065-second-facteur-obligatoire-a-la-connexion.md) | Second facteur (TOTP) obligatoire dans le flux de connexion Keycloak (E-143, ST-73) | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

@@ -1,5 +1,8 @@
 # Questions restées sans réponse après l'addenda 04 — SQO-2627-034-L
 
+> **Toutes répondues par l'addenda 05** (11 décembre 2026, questions 102 à 155 de Santé Québec, dans l'ordre de cette liste).
+> Effets : [09_analyse_addenda_05.md](../reponses/09_analyse_addenda_05.md). Document conservé comme trace de l'envoi.
+
 **Appel d'offres SQO-2627-034-L — Acquisition d'une solution informatique en prévention et contrôle des infections**\
 **À l'attention de** : la gestionnaire du dossier, Santé Québec Outaouais (Régie 1.03.01)\
 **De** : Vina IT Solution inc. — **état au 7 décembre 2026**, après les addendas 01 (19 novembre), 02 (30 novembre),
