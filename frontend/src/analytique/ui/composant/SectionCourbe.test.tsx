@@ -77,7 +77,7 @@ describe("SectionCourbe — comparaisons du serveur (ST-35)", () => {
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/analytique/rapports", { analytique });
     const formulaire = await preparer(utilisateur, "INSTALLATIONS");
-    const groupe = within(formulaire).getByRole("group", { name: "Installations comparées (de 2 à 6)" });
+    const groupe = within(formulaire).getByRole("group", { name: "Installations comparées (de 2 à 50)" });
     await utilisateur.click(within(groupe).getByRole("checkbox", { name: "HULL — Hôpital de Hull" }));
     await utilisateur.click(within(groupe).getByRole("checkbox", { name: "GAT — Hôpital de Gatineau" }));
 
@@ -105,9 +105,9 @@ describe("SectionCourbe — comparaisons du serveur (ST-35)", () => {
     await utilisateur.click(within(formulaire).getByRole("button", { name: "Tracer la courbe" }));
 
     // Assert
-    const groupe = within(formulaire).getByRole("group", { name: "Installations comparées (de 2 à 6)" });
-    expect(await within(groupe).findByText("Choisissez de 2 à 6 installations à comparer.")).toBeInTheDocument();
-    expect(groupe).toHaveAccessibleDescription("Choisissez de 2 à 6 installations à comparer.");
+    const groupe = within(formulaire).getByRole("group", { name: "Installations comparées (de 2 à 50)" });
+    expect(await within(groupe).findByText("Choisissez de 2 à 50 installations à comparer.")).toBeInTheDocument();
+    expect(groupe).toHaveAccessibleDescription("Choisissez de 2 à 50 installations à comparer.");
     expect(screen.queryByRole("table", { name: "Courbes comparées, pas alignés par rang" })).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });

@@ -101,6 +101,30 @@ test.describe("ST-35 — comparaison de courbes : année précédente et plusieu
     await verifierConformite(page);
   });
 
+  /** ST-72 (réponse E-133) : au-delà de six installations, des petits multiples à la même échelle, doublés du tableau. */
+  test("tous les hôpitaux se comparent entre eux, en petits multiples au-delà de six", async ({ page, request }, infos) => {
+    // Arrange
+    const largeur = infos.project.name.replace("largeur-", "");
+    const { comparaisonEtendue } = ST35;
+    const fixes = Array.from({ length: comparaisonEtendue.nombre }, (_, rang) => ({
+      code: `${comparaisonEtendue.prefixeCode}-${String(rang + 1)}-${largeur}`, nom: `${comparaisonEtendue.nom} ${String(rang + 1)} ${largeur}` }));
+    await Promise.all(fixes.map((fixe) => installationFixe(request, ST35.tenant, { ...fixe, unites: [] })));
+    const preparation = { libelles: fixes.map((fixe) => `${fixe.code} — ${fixe.nom}`), jour: jourDuTir(1400) };
+    await referentiel(request, largeur);
+    const formulaire = await remplir(page, preparation, "D'autres installations de ma portée");
+    await cocher(formulaire, preparation.libelles);
+
+    // Act
+    await formulaire.getByRole("button", { name: "Tracer la courbe" }).click();
+
+    // Assert
+    const multiples = page.locator(".petits-multiples");
+    await expect(page.getByText(ST35.attendus.petitsMultiples)).toBeVisible();
+    await expect(multiples.getByRole("listitem")).toHaveCount(comparaisonEtendue.nombre);
+    await expect(page.getByRole("table", { name: ST35.attendus.tableau }).getByRole("columnheader")).toHaveCount(comparaisonEtendue.nombre + 1);
+    await verifierConformite(page);
+  });
+
   test("une seule installation cochée est refusée sur le groupe des installations", async ({ page, request }, infos) => {
     // Arrange
     const preparation = await preparer(request, infos.project.name.replace("largeur-", ""), 1400);
@@ -111,7 +135,7 @@ test.describe("ST-35 — comparaison de courbes : année précédente et plusieu
     await formulaire.getByRole("button", { name: "Tracer la courbe" }).click();
 
     // Assert
-    await expect(formulaire.getByRole("group", { name: "Installations comparées (de 2 à 6)" })).toContainText(ST35.attendus.erreurNombre);
+    await expect(formulaire.getByRole("group", { name: "Installations comparées (de 2 à 50)" })).toContainText(ST35.attendus.erreurNombre);
     await expect(page.getByRole("table", { name: ST35.attendus.tableau })).toHaveCount(0);
     await verifierConformite(page);
   });

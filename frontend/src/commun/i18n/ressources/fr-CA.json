@@ -542,7 +542,7 @@
       "surveillance.jeu-reference.absent": "Aucun jeu de définitions de référence n'est livré avec cette installation.",
       "analytique.comparaison.mode-inconnu": "Choisissez « année précédente » ou « plusieurs installations ».",
       "analytique.comparaison.installation-unique": "Choisissez au plus une installation pour comparer à l'année précédente.",
-      "analytique.comparaison.installations-nombre": "Choisissez de 2 à 6 installations à comparer.",
+      "analytique.comparaison.installations-nombre": "Choisissez de 2 à 50 installations à comparer.",
       "analytique.ventilation.tranches-age-non-definies": "Définissez d'abord les tranches d'âge de votre organisation (page Indicateurs, bouton « Tranches d'âge »).",
       "analytique.tranches-age.bornes-invalides": "Saisissez de 1 à 12 âges de début, de 0 à 150 ans, en ordre croissant et sans doublon.",
       "organisation.unite.clientele-inconnue": "Choisissez une clientèle en vigueur du catalogue désigné.",
@@ -2058,9 +2058,10 @@
           "ANNEE_PRECEDENTE": "La même période l'année précédente",
           "INSTALLATIONS": "D'autres installations de ma portée"
         },
-        "installations": "Installations comparées (de 2 à 6)",
+        "installations": "Installations comparées (de 2 à 50)",
         "series": "Courbes comparées, pas alignés par rang",
         "legende": "Légende des courbes",
+        "petitsMultiples": "Une petite courbe par installation, à la même échelle",
         "periode": "Du {{debut}} au {{fin}}",
         "rang": "Pas de la période demandée"
       }

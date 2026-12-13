@@ -382,6 +382,11 @@ main.connexion section > button.principal { width: 100%; }
 .serie-4 { stroke: var(--texte); stroke-dasharray: 2 2; }
 .serie-5 { stroke: var(--secondaire); stroke-dasharray: 16 6; }
 .legende-series { list-style: none; margin: 0.5rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); }
+.petits-multiples { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: var(--espace);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+.petits-multiples li { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.petits-multiples .titre-multiple { font-weight: 600; overflow-wrap: anywhere; }
+.petits-multiples svg { width: 100%; height: 4rem; }
 .legende-series li { display: inline-flex; align-items: center; gap: 0.5rem; overflow-wrap: anywhere; }
 .echantillon-serie { flex-shrink: 0; }
 

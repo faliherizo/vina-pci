@@ -85,8 +85,8 @@ class AnalytiqueDomaineComparaisonTest {
     }
 
     @ParameterizedTest(name = "{0} installation(s)")
-    @ValueSource(ints = {0, 1, 7})
-    void doitExigerDeDeuxASixInstallations(int nombre) {
+    @ValueSource(ints = {0, 1, 51})
+    void doitExigerDeDeuxACinquanteInstallations(int nombre) {
         // Arrange
         List<UUID> installations = Stream.generate(UUID::randomUUID).limit(nombre).toList();
 
@@ -97,7 +97,8 @@ class AnalytiqueDomaineComparaisonTest {
     }
 
     @Test
-    void doitAccepterSixInstallations() {
+    /** ST-72, CA-1 (réponse E-133) : tous les hôpitaux d'une région se comparent, jusqu'à la borne de ressource. */
+    void doitAccepterCinquanteInstallations() {
         // Arrange
         List<UUID> installations = Collections.nCopies(ModeComparaison.INSTALLATIONS_MAXIMUM, 0).stream().map(rang -> UUID.randomUUID())
                 .toList();
@@ -106,7 +107,7 @@ class AnalytiqueDomaineComparaisonTest {
         List<SerieComparee> series = ModeComparaison.INSTALLATIONS.planifier(MARS, installations);
 
         // Assert
-        assertThat(series).hasSize(6);
+        assertThat(series).hasSize(50);
     }
 
     @Test

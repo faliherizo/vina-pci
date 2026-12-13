@@ -37,8 +37,11 @@ public enum ModeComparaison {
         }
     };
 
-    /** Au-delà, les courbes superposées ne se distinguent plus et le tableau ne tient plus sur un téléphone. */
-    public static final int INSTALLATIONS_MAXIMUM = 6;
+    /**
+     * Borne de ressource (OWASP API4), non fonctionnelle : au-delà des hôpitaux de toute région (réponse E-133, ST-72). La lisibilité
+     * au-delà de six courbes relève de l'affichage (petits multiples), pas d'un refus.
+     */
+    public static final int INSTALLATIONS_MAXIMUM = 50;
     public static final int INSTALLATIONS_MINIMUM = 2;
     static final String CHAMP_INSTALLATION = "installationId";
     static final String INSTALLATION_UNIQUE = "analytique.comparaison.installation-unique";

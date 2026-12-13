@@ -542,7 +542,7 @@
       "surveillance.jeu-reference.absent": "No reference definition set is provided with this installation.",
       "analytique.comparaison.mode-inconnu": "Choose \"previous year\" or \"several facilities\".",
       "analytique.comparaison.installation-unique": "Choose at most one facility to compare with the previous year.",
-      "analytique.comparaison.installations-nombre": "Choose 2 to 6 facilities to compare.",
+      "analytique.comparaison.installations-nombre": "Choose 2 to 50 facilities to compare.",
       "analytique.ventilation.tranches-age-non-definies": "First define your organization's age groups (Indicators page, \"Age groups\" button).",
       "analytique.tranches-age.bornes-invalides": "Enter 1 to 12 starting ages, from 0 to 150 years, in increasing order without duplicates.",
       "organisation.unite.clientele-inconnue": "Choose a current clientele from the designated catalogue.",
@@ -2058,9 +2058,10 @@
           "ANNEE_PRECEDENTE": "The same period last year",
           "INSTALLATIONS": "Other facilities in my scope"
         },
-        "installations": "Compared facilities (2 to 6)",
+        "installations": "Compared facilities (2 to 50)",
         "series": "Compared curves, steps aligned by rank",
         "legende": "Curve legend",
+        "petitsMultiples": "One small chart per facility, on the same scale",
         "periode": "From {{debut}} to {{fin}}",
         "rang": "Step of the requested period"
       }
