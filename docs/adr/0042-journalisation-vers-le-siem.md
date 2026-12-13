@@ -3,7 +3,10 @@
 - **Statut :** Accepté (4 décembre 2026) · **Story :** [ST-40](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-40/01_story_et_analyse.md)
 
 ## Contexte
-L'addenda 03 (SQ-EXI02 § 6.3) exige que **toute la journalisation** soit envoyée dans un SIEM paramétré pour Santé Québec, analysée
+> Addenda 05 (11 décembre 2026) : le gabarit SQ-EXI02 ne s'applique plus. La décision demeure : elle sert la journalisation et la
+> sécurité du devis (B.9, B.10) et la détection des incidents ; elle ne découle plus d'une exigence du gabarit.
+
+L'addenda 03 (SQ-EXI02 § 6.3) exigeait que **toute la journalisation** soit envoyée dans un SIEM paramétré pour Santé Québec, analysée
 pour suivre la santé de la solution, avec des alertes au prestataire quand les seuils sont dépassés. Le journal applicatif est déjà
 du JSON ECS sur la sortie standard (MT-02 bis). En revanche, les faits de sécurité des journaux de preuve (consultations sensibles,
 démasquages, exports nominatifs, transmissions, événements de sécurité) ne sont qu'en base, et les refus 401 et 403 ne sont pas

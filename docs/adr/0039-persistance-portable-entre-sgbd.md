@@ -2,6 +2,8 @@
 
 - **Statut :** Accepté (4 décembre 2026, décision D-4) · **Story :** [ST-42](../SQO-2627-034-L_Dossier_Analyse/05_stories/ST-42/01_story_et_analyse.md)
 
+
+> **Révisé par l'[ADR 0063](0063-sql-server-moteur-de-livraison.md)** (13 décembre 2026) : PostgreSQL n'est plus accepté (addenda 05, E-121).
 ## Contexte
 L'addenda 03 (réponse 54, notre Q-62) indique que Santé Québec **préconise** Microsoft SQL Server 2022+ ou Oracle 19c+ ; la grille
 cite les mêmes SGBD (B.6.3). La plateforme est construite sur PostgreSQL 17 : isolation des tenants par RLS forcée (ADR 0004),

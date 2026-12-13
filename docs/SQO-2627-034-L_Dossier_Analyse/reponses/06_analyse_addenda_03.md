@@ -94,6 +94,9 @@ B.5.1 / B.6.1) ou l'addenda (LDAP direct, C-57). Analyse à la section 3.
 
 ## 3. Gabarit SQ-EXI02 — exigences technologiques
 
+> **Caduque depuis l'addenda 05** (11 décembre 2026) : le gabarit SQ-EXI02 ne s'applique pas à l'appel d'offres ; il est remplacé
+> par la politique-cadre de Santé Québec, sans exigence technologique. Voir l'[analyse de l'addenda 05](09_analyse_addenda_05.md), section 4.
+
 Le gabarit est **générique** (« la pertinence des sections est à votre choix ») et suppose un SaaS. Pour SQO, la grille impose
 l'installation sur les serveurs de l'organisme (B.5.1, B.6.1) et C-42 admet les deux modes. Les exigences ci-dessous sont lues comme
 **applicables si l'offre est infonuagique**, et **à titre de bonnes pratiques** en installation interne.

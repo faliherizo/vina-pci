@@ -9,6 +9,8 @@
 
 ## 0. État des questions (7 décembre 2026 : addenda 01, pièces reçues, addendas 02 à 04)
 
+**Addenda 05 (11 décembre 2026)**, analysé dans [09_analyse_addenda_05.md](../reponses/09_analyse_addenda_05.md) (réponses **E-n**) : il répond à toutes les questions restées ouvertes (E-102 à E-155).
+
 **Addenda 04 (7 décembre 2026)**, analysé dans [07_analyse_addenda_04.md](../reponses/07_analyse_addenda_04.md) (réponses **D-n**) :
 4 réponses (questions 99 à 102 de Santé Québec) ; Q-85, Q-87, Q-104 et Q-105 deviennent **partielles** (contenu, format CSV et
 profondeur du système maison ≈ 2011 ; flux unique ou distincts acceptés) ; Q-07 / Q-32 précisées (eRDV en `SIU`) ; Q-108 à Q-115

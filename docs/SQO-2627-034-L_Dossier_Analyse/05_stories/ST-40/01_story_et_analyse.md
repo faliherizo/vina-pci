@@ -1,5 +1,8 @@
 # ST-40 — Journalisation acheminée vers un SIEM
 
+
+> **Addenda 05** (11 décembre 2026) : le gabarit SQ-EXI02 ne s'applique plus. La story reste livrée au titre de B.9 et B.10 (journalisation, sécurité) ;
+> les références à SQ-EXI02 ci-dessous sont historiques. Voir [09_analyse_addenda_05.md](../../reponses/09_analyse_addenda_05.md).
 ## Récit
 En tant qu'**analyste de sécurité de Santé Québec**, je veux recevoir dans le SIEM de l'organisation toute la journalisation de la
 plateforme, y compris les faits de sécurité consignés dans les journaux de preuve, sans renseignement personnel, afin d'analyser
