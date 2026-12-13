@@ -20,13 +20,16 @@ afin de répondre de l'usage des renseignements de santé dont j'ai la garde, sa
 ## Critères d'acceptation
 | ID | Critère | Test |
 |---|---|---|
-| CA-1 | Dans le contexte `demo`, le rôle fictif **Détenteur de l'information** détient `audit.configuration.lire` et `audit.consultations.lire`, et aucune permission de lecture d'un dossier patient. | `RolesDemonstrationTest` |
-| CA-2 | Le profil de démonstration Gestionnaire PCI détient ce rôle ; le pilote détient déjà les deux permissions. | `RolesDemonstrationTest` |
-| CA-3 | Aucun autre profil de démonstration ne lit le journal des consultations. | `RolesDemonstrationTest` |
+| CA-1 | Dans le contexte `demo`, le rôle fictif **Détenteur de l'information** détient `audit.configuration.lire` et `audit.consultations.lire`, et aucune permission de lecture d'un dossier patient. | `ProfilsDemonstrationTest` |
+| CA-2 | Le profil de démonstration Gestionnaire PCI détient ce rôle ; le pilote détient déjà les deux permissions. | `ProfilsDemonstrationTest` |
+| CA-3 | Aucun autre profil de démonstration ne lit le journal des consultations. | `ProfilsDemonstrationTest` |
 
 ## Conception
 Nouveau changeset Liquibase du contexte `demo` (module `identite`) ; aucun code de production. Le guide
 [connexion-demonstration.md](../../../connexion-demonstration.md) décrit le nouveau rôle.
 
 ## Statut
-À réaliser.
+Réalisé le 2026-12-13. Changeset `pci:identite:demo-031-detenteur-information` (contexte `demo`) : rôle fictif
+`detenteur-information` (`audit.configuration.lire`, `audit.consultations.lire`) attribué à `gestionnaire-demo` ; aucun code de
+production. `ProfilsDemonstrationTest` rejoue demo-030 puis demo-031 et vérifie CA-1 à CA-3 (13 essais verts) ; le guide de connexion
+décrit le rôle. Hors démonstration, chaque tenant crée ce rôle par l'écran des rôles (ST-69).

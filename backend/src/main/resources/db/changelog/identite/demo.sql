@@ -308,3 +308,25 @@ FROM (VALUES ('conseillere-demo', 'conseillere-pci'), ('gestionnaire-demo', 'ges
 --rollback DELETE FROM identite.utilisateur WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND sujet IN ('conseillere-demo', 'gestionnaire-demo', 'pilote-demo', 'microbiologiste-demo', 'superutilisateur-demo', 'ti-demo');
 --rollback DELETE FROM identite.permission_role WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND role_id IN (SELECT md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-' || c)::uuid FROM (VALUES ('conseillere-pci'), ('gestionnaire-pci'), ('pilote-applicatif'), ('microbiologiste'), ('super-utilisateur'), ('technicien-ti')) AS v(c));
 --rollback DELETE FROM identite.role WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND code IN ('conseillere-pci', 'gestionnaire-pci', 'pilote-applicatif', 'microbiologiste', 'super-utilisateur', 'technicien-ti');
+
+--changeset pci:identite:demo-031-detenteur-information context:demo
+-- ST-75 (addenda 05, réponse E-144) : le journal d'audit et le journal des consultations sont consultables par le pilote
+-- d'application et par le détenteur de l'information. Le pilote détient déjà audit.configuration.lire ; ce rôle FICTIF représente le
+-- détenteur de l'information, sans aucune permission clinique, et il est attribué au profil Gestionnaire PCI, gestionnaire responsable
+-- de la direction. Ce ne sont que des données du tenant de démonstration (ADR 0007).
+INSERT INTO identite.role (locataire_id, id, code, nom)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid,
+        md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-detenteur-information')::uuid, 'detenteur-information',
+        'Détenteur de l''information (fictif)');
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-detenteur-information')::uuid, p.permission
+FROM (VALUES ('audit.configuration.lire'), ('audit.consultations.lire')) AS p(permission);
+INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid,
+        md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'attribution-gestionnaire-demo-detenteur-information')::uuid,
+        md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gestionnaire-demo')::uuid,
+        md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-detenteur-information')::uuid);
+--rollback DELETE FROM identite.attribution WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND id = md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'attribution-gestionnaire-demo-detenteur-information')::uuid;
+--rollback DELETE FROM identite.permission_role WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND role_id = md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-detenteur-information')::uuid;
+--rollback DELETE FROM identite.role WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND code = 'detenteur-information';

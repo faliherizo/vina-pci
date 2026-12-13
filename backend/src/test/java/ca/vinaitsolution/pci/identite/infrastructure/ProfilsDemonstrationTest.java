@@ -29,19 +29,21 @@ import org.testcontainers.containers.Container.ExecResult;
 import org.testcontainers.images.builder.Transferable;
 
 /**
- * Profils métier de démonstration (ST-67) : le changeset du contexte « demo », exécuté tel quel contre le schéma réel, doit donner à
- * chaque compte fictif exactement les droits de son profil, résolus comme à chaque requête (MT-07), et tous connus du code.
+ * Profils métier de démonstration (ST-67) et rôle du détenteur de l'information (ST-75, réponse E-144) : les changesets du contexte
+ * « demo », exécutés tels quels contre le schéma réel, doivent donner à chaque compte fictif exactement les droits de son profil,
+ * résolus comme à chaque requête (MT-07), et tous connus du code.
  */
 class ProfilsDemonstrationTest extends IntegrationPostgres {
 
     private static final Path DEMO = Path.of("src", "main", "resources", "db", "changelog", "identite", "demo.sql");
-    private static final Pattern CHANGESET = Pattern.compile("(?s)--changeset pci:identite:demo-030-profils-metier.*?(?=\\n--changeset|\\z)");
+    private static final Pattern CHANGESET = Pattern.compile(
+            "(?s)--changeset pci:identite:demo-03[01]-(?:profils-metier|detenteur-information).*?(?=\\n--changeset|\\z)");
     private static final String DANS_LE_CONTENEUR = "/tmp/profils-metier.sql";
     private static final LocataireId TENANT = new LocataireId(UUID.fromString("0f3c2b1a-0000-4000-8000-00000000d3a0"));
     private static final List<String> SUJETS = List.of("conseillere-demo", "gestionnaire-demo", "pilote-demo", "microbiologiste-demo",
             "superutilisateur-demo", "ti-demo");
     private static final List<String> ROLES = List.of("conseillere-pci", "gestionnaire-pci", "pilote-applicatif", "microbiologiste",
-            "super-utilisateur", "technicien-ti");
+            "super-utilisateur", "technicien-ti", "detenteur-information");
     private static final String PERMISSIONS_DES_PROFILS = "SELECT DISTINCT p.permission FROM identite.permission_role p "
             + "JOIN identite.attribution a ON a.locataire_id = p.locataire_id AND a.role_id = p.role_id "
             + "JOIN identite.utilisateur u ON u.locataire_id = a.locataire_id AND u.id = a.utilisateur_id "
@@ -57,7 +59,10 @@ class ProfilsDemonstrationTest extends IntegrationPostgres {
             "mortalite.lire", "mortalite.declarer", "analytique.lire", "referentiel.lire", "organisation.lire");
     private static final Set<String> GESTIONNAIRE = union(CONSEILLERE, "surveillance.approuver", "alerte.administrer",
             "precaution.administrer", "eclosion.administrer", "exposition.administrer", "analytique.administrer",
-            "analytique.exporter-nominatif", "analytique.ventiler-medecin", "audit.consultations.lire", "identite.lire");
+            "analytique.exporter-nominatif", "analytique.ventiler-medecin", "audit.consultations.lire", "identite.lire",
+            "audit.configuration.lire");
+    /** Détenteur de l'information (E-144) : les deux journaux, et rien d'autre. */
+    private static final Set<String> DETENTEUR = Set.of("audit.configuration.lire", "audit.consultations.lire");
     private static final Set<String> SUPER_UTILISATEUR = union(CONSEILLERE, "identite.lire");
     private static final Set<String> PILOTE = Set.of("referentiel.lire", "referentiel.administrer", "organisation.lire",
             "organisation.administrer", "identite.lire", "identite.administrer", "configuration.administrer",
@@ -97,14 +102,17 @@ class ProfilsDemonstrationTest extends IntegrationPostgres {
         purger("DELETE FROM identite.permission_role WHERE locataire_id = :tenant AND role_id IN "
                 + "(SELECT id FROM identite.role WHERE locataire_id = :tenant AND code IN (:roles))");
         purger("DELETE FROM identite.role WHERE locataire_id = :tenant AND code IN (:roles)");
-        String changeset = CHANGESET.matcher(Files.readString(DEMO, StandardCharsets.UTF_8)).results().map(MatchResult::group)
-                .findFirst().orElseThrow(() -> new IllegalStateException("Changeset demo-030 introuvable dans " + DEMO));
-        String script = changeset.lines().filter(ligne -> !ligne.startsWith("--rollback")).collect(Collectors.joining("\n"));
+        List<String> changesets = CHANGESET.matcher(Files.readString(DEMO, StandardCharsets.UTF_8)).results()
+                .map(MatchResult::group).toList();
+        Optional.of(changesets).filter(trouves -> trouves.size() == 2)
+                .orElseThrow(() -> new IllegalStateException("Changesets demo-030 et demo-031 introuvables dans " + DEMO));
+        String script = changesets.stream().flatMap(String::lines).filter(ligne -> !ligne.startsWith("--rollback"))
+                .collect(Collectors.joining("\n"));
         POSTGRES.copyFileToContainer(Transferable.of(script), DANS_LE_CONTENEUR);
         ExecResult resultat = POSTGRES.execInContainer("psql", "-q", "-X", "-v", "ON_ERROR_STOP=1", "-U", POSTGRES.getUsername(),
                 "-d", POSTGRES.getDatabaseName(), "-f", DANS_LE_CONTENEUR);
         Optional.of(resultat).filter(joue -> joue.getExitCode() == 0)
-                .orElseThrow(() -> new IllegalStateException("Changeset demo-030 en échec : " + resultat.getStderr()));
+                .orElseThrow(() -> new IllegalStateException("Changesets demo-030 et demo-031 en échec : " + resultat.getStderr()));
     }
 
     private void purger(String sql) {
@@ -192,6 +200,44 @@ class ProfilsDemonstrationTest extends IntegrationPostgres {
 
         // Assert
         assertThat(approbateurs).containsExactly("gestionnaire-demo");
+    }
+
+    @Test
+    void doitLimiterLeRoleDuDetenteurDeLInformationAuxDeuxJournaux() {
+        // Act
+        List<String> accordees = proprietaire().sql("SELECT p.permission FROM identite.permission_role p JOIN identite.role r "
+                + "ON r.locataire_id = p.locataire_id AND r.id = p.role_id WHERE r.locataire_id = :tenant "
+                + "AND r.code = 'detenteur-information'").param("tenant", TENANT.valeur()).query(String.class).list();
+
+        // Assert
+        assertThat(accordees).containsExactlyInAnyOrderElementsOf(DETENTEUR).doesNotContain("patient.lire", "parcours.lire",
+                "laboratoire.lire", "surveillance.lire", "analytique.exporter-nominatif", "extraction.utiliser");
+    }
+
+    @Test
+    void doitPermettreAuPiloteEtALaGestionnaireDeLireLeJournalDAudit() {
+        // Act
+        List<String> lecteurs = lecteursDe("audit.configuration.lire");
+
+        // Assert
+        assertThat(lecteurs).contains("pilote-demo", "gestionnaire-demo");
+    }
+
+    @Test
+    void doitReserverLeJournalDesConsultationsAuDetenteurDeLInformation() {
+        // Act
+        List<String> lecteurs = lecteursDe("audit.consultations.lire");
+
+        // Assert
+        assertThat(lecteurs).containsExactly("gestionnaire-demo");
+    }
+
+    private List<String> lecteursDe(String permission) {
+        return proprietaire().sql("SELECT DISTINCT u.sujet FROM identite.utilisateur u JOIN identite.attribution a "
+                + "ON a.locataire_id = u.locataire_id AND a.utilisateur_id = u.id JOIN identite.permission_role p "
+                + "ON p.locataire_id = a.locataire_id AND p.role_id = a.role_id WHERE u.locataire_id = :tenant "
+                + "AND p.permission = :permission AND u.sujet IN (:sujets)").param("tenant", TENANT.valeur())
+                .param("permission", permission).param("sujets", SUJETS).query(String.class).list();
     }
 
     @Test
