@@ -49,6 +49,9 @@ Réalisé (13 décembre 2026).
 - E2E `st14-authentification` réécrit : premier passage avec enrôlement, connexion suivante par code, refus d'un code faux. Ces tests
   partagent le compte unique de l'annuaire (`developpeur-local`) : ils s'exécutent à la file, sur la seule largeur 1280 ; le tableau de
   bord atteint reste contrôlé aux 4 largeurs par `ecrans.spec.ts`.
+  Joué contre la pile conteneurisée : 15 réussis, 9 sautés (tests du compte unique hors largeur 1280).
+- Image `identite-oidc` : `RoyaumesVersionnesTest` exclu de la construction (contexte limité au module) ; il tourne dans la chaîne, dont
+  le filtre de chemins couvre désormais les royaumes de `docker/keycloak/` et `deploiement/ovh/keycloak/`.
 - **Écart CA-5** : les pages d'enrôlement et de code sont celles du thème `keycloak.v2` (parent du thème `pci`) ; axe-core est vérifié
   sur le formulaire du code, pas aux 4 largeurs, et la traduction anglaise est celle de Keycloak.
 - **Écart CA-3** : les E2E de l'application ouvrent toujours leur session par jeton de développement (ADR 0018) ; seul `st14` passe

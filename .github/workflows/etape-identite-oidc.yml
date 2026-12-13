@@ -4,7 +4,7 @@ name: Étape — fournisseur d'identité
 on:
   workflow_call:
   pull_request:
-    paths: ["identite-oidc/**"]
+    paths: ["identite-oidc/**", "docker/keycloak/**", "deploiement/ovh/keycloak/**"]
 
 permissions:
   contents: read
