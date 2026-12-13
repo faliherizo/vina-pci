@@ -4,7 +4,7 @@ import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  COMPTES_DEMONSTRATION, DeploiementEchoue, FICHIERS, deployer, etapeAmorcage, etapeComptesDemonstration, etapeSecretsDemonstration, etapeFumee, etapeRetourArriere, etapeSauvegarde, etapeTirage, etapesDeploiement, palierOvh,
+  COMPTES_DEMONSTRATION, DeploiementEchoue, FICHIERS, deployer, etapeAmorcage, etapeComptesDemonstration, etapeSecondFacteur, etapeSecretsDemonstration, etapeFumee, etapeRetourArriere, etapeSauvegarde, etapeTirage, etapesDeploiement, palierOvh,
 } from "./ovh.mjs";
 import { creerExecuteur } from "./executeur.mjs";
 import { creerManifeste } from "./manifeste.mjs";
@@ -68,6 +68,7 @@ describe("etapesDeploiement", () => {
       "tirage des images",
       "bascule et santé",
       "comptes de démonstration",
+      "second facteur des royaumes",
       "amorçage de la démonstration",
       "essai de fumée",
       "version validée",
@@ -239,7 +240,7 @@ describe("deployer", () => {
     const journal = await deployer(executer, PALIER, MANIFESTE, { contenus: CONTENUS });
 
     // Assert
-    assert.deepEqual(journal.map((ligne) => ligne.code), Array(15).fill(0));
+    assert.deepEqual(journal.map((ligne) => ligne.code), Array(16).fill(0));
   });
 
   it("un palier non préparé arrête tout, sans retour arrière", async () => {
@@ -559,3 +560,87 @@ describe("etapeComptesDemonstration (exécutée)", () => {
     assert.equal(await readFile(process.env.ENTREES, "utf8"), "");
   });
 });
+
+describe("etapeSecondFacteur (exécutée)", () => {
+  const sh = creerExecuteur("sh", (commande) => ["-c", commande]);
+  let racine;
+  let cheminInitial;
+
+  before(async () => {
+    racine = await mkdtemp(join(tmpdir(), "pci-otp-"));
+    await mkdir(join(racine, "outils"));
+    // Le faux docker exécute le script destiné au conteneur avec un faux kcadm : ce dernier consigne ses arguments et garde, par
+    // royaume, la présence de l'exécution OTP (fichier « otp-<royaume> »), comme le ferait Keycloak.
+    await writeFile(join(racine, "outils", "docker"), [
+      "#!/bin/bash",
+      'script="${@: -1}"',
+      'exec bash -c "${script//\\/opt\\/keycloak\\/bin\\/kcadm.sh/$KCADM_FACTICE}"',
+    ].join("\n"));
+    await writeFile(join(racine, "outils", "kcadm"), [
+      "#!/bin/bash",
+      'printf "%s\\n" "$*" >> "$TRACE"',
+      'royaume=$(printf "%s\\n" "$@" | sed -n "/^-r$/{n;p;}")',
+      'case "$1 $2" in',
+      '  "get authentication/flows/"*) if [ -f "$ETAT/otp-$royaume" ]; then',
+      '      case "$*" in *id,providerId*) echo "e-1,auth-cookie"; echo "e-otp,auth-otp-form" ;; *) echo "auth-cookie"; echo "auth-otp-form" ;; esac',
+      '    else echo "auth-cookie"; fi ;;',
+      '  "create authentication/flows/"*) touch "$ETAT/otp-$royaume" ;;',
+      "esac",
+      "exit 0",
+    ].join("\n"));
+    await chmod(join(racine, "outils", "docker"), 0o755);
+    await chmod(join(racine, "outils", "kcadm"), 0o755);
+    cheminInitial = process.env.PATH;
+    process.env.PATH = `${join(racine, "outils")}:${cheminInitial}`;
+    process.env.KCADM_FACTICE = join(racine, "outils", "kcadm");
+  });
+
+  after(async () => {
+    process.env.PATH = cheminInitial;
+    for (const variable of ["TRACE", "ETAT", "KCADM_FACTICE"]) delete process.env[variable];
+    await rm(racine, { recursive: true, force: true });
+  });
+
+  async function palierNeuf(nom) {
+    const repertoire = join(racine, nom);
+    await mkdir(join(repertoire, "etat"), { recursive: true });
+    process.env.TRACE = join(repertoire, "trace");
+    process.env.ETAT = join(repertoire, "etat");
+    await writeFile(process.env.TRACE, "");
+    return palierOvh({ repertoire, projet: "pci-dev" });
+  }
+
+  it("pose la politique OTP, ajoute l'exécution manquante et la rend obligatoire dans chaque royaume", async () => {
+    // Arrange
+    const palier = await palierNeuf("neuf");
+
+    // Act
+    const { code } = await sh(etapeSecondFacteur(palier));
+
+    // Assert
+    assert.equal(code, 0);
+    const trace = await readFile(process.env.TRACE, "utf8");
+    for (const royaume of ["pci-plateforme", "pci-demo"]) {
+      assert.match(trace, new RegExp(`update realms/${royaume} --config /tmp/kcadm\\.config -s otpPolicyType=totp -s otpPolicyAlgorithm=HmacSHA1 `
+        + "-s otpPolicyDigits=6 -s otpPolicyPeriod=30 -s otpPolicyLookAheadWindow=1 -s otpPolicyCodeReusable=false", "u"));
+      assert.match(trace, new RegExp(`create authentication/flows/pci-navigateur%20formulaires/executions/execution --config \\S+ -r ${royaume} `
+        + "-s provider=auth-otp-form", "u"));
+      assert.match(trace, new RegExp(`-r ${royaume} -b \\{"id":"e-otp","requirement":"REQUIRED"\\}`, "u"));
+    }
+  });
+
+  it("rejouée, ne crée aucune exécution de plus", async () => {
+    // Arrange
+    const palier = await palierNeuf("rejouee");
+    await sh(etapeSecondFacteur(palier));
+    await writeFile(process.env.TRACE, "");
+
+    // Act
+    const { code } = await sh(etapeSecondFacteur(palier));
+
+    // Assert
+    assert.equal(code, 0);
+    assert.doesNotMatch(await readFile(process.env.TRACE, "utf8"), /create /u);
+  });
+});
+

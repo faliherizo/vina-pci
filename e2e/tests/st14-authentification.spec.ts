@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { ST14 } from "../src/donnees";
+import { codeTotp, oublierSecondFacteur } from "../src/secondFacteur";
 
 /** Un des libellés (français ou anglais : la page du fournisseur suit la langue du navigateur). */
 function unDe(libelles: readonly string[]): RegExp {
@@ -32,8 +33,32 @@ async function seConnecter(page: Page, compte: { readonly identifiant: string; r
   await page.locator(ST14.fournisseur.boutonConnexion).click();
 }
 
-test.describe("ST-14 — connexion par le compte de l'organisation (annuaire LDAP fédéré)", () => {
-  test("une utilisatrice de l'annuaire ouvre sa session et atteint le tableau de bord de son tenant (CA-1, CA-3)", async ({ page }) => {
+/** Première connexion (ST-73) : mot de passe, puis enrôlement du second facteur avec le secret publié par la page de Keycloak. */
+async function premiereConnexion(page: Page): Promise<string> {
+  await seConnecter(page, ST14.utilisatrice);
+  const secret = await page.locator(ST14.secondFacteur.enrolement.secret).inputValue();
+  await page.locator(ST14.secondFacteur.enrolement.champCode).fill(codeTotp(secret, new Date()));
+  await page.locator(ST14.secondFacteur.enrolement.champCode).press("Enter");
+  return secret;
+}
+
+/** Onglet neuf, sans session de la plateforme ni du fournisseur : la connexion suivante redemande mot de passe et code. */
+async function nouvelOnglet(page: Page): Promise<Page> {
+  await expect(page.getByRole("heading", { level: 1, name: ST14.attendus.accueil })).toBeVisible();
+  await page.context().clearCookies();
+  return page.context().newPage();
+}
+
+test.describe("ST-14 et ST-73 — connexion par le compte de l'organisation, second facteur exigé (annuaire LDAP fédéré)", () => {
+  // Un seul compte de l'annuaire, dont le second facteur est remis à zéro : une largeur, tests à la file.
+  test.describe.configure({ mode: "serial" });
+
+  test.beforeEach(async ({ request }, infos) => {
+    test.skip(infos.project.name !== ST14.secondFacteur.projet, "compte unique de l'annuaire : une seule largeur");
+    await oublierSecondFacteur(request, ST14.administrationOidc, ST14.utilisatrice.identifiant);
+  });
+
+  test("à la première connexion, l'utilisatrice enrôle son application d'authentification et atteint le tableau de bord (ST-14 CA-1, CA-3 ; ST-73 CA-2)", async ({ page }) => {
     // Arrange
     await sansSession(page);
     await page.goto("/connexion");
@@ -41,12 +66,51 @@ test.describe("ST-14 — connexion par le compte de l'organisation (annuaire LDA
     await verifierConformite(page);
 
     // Act
-    await seConnecter(page, ST14.utilisatrice);
+    await premiereConnexion(page);
 
     // Assert
     await expect(page.getByRole("heading", { level: 1, name: ST14.attendus.accueil })).toBeVisible();
     await verifierConformite(page);
   });
+
+  test("les connexions suivantes exigent le code à usage unique après le mot de passe (ST-73 CA-1, CA-3)", async ({ page }) => {
+    // Arrange
+    await sansSession(page);
+    const secret = await premiereConnexion(page);
+    const onglet = await nouvelOnglet(page);
+    await seConnecter(onglet, ST14.utilisatrice);
+    await expect(onglet.locator(ST14.secondFacteur.connexion.formulaire)).toBeVisible();
+
+    // Act
+    await onglet.locator(ST14.secondFacteur.connexion.champCode).fill(codeTotp(secret, new Date(), 1));
+    await onglet.locator(ST14.secondFacteur.connexion.champCode).press("Enter");
+
+    // Assert
+    await expect(onglet.getByRole("heading", { level: 1, name: ST14.attendus.accueil })).toBeVisible();
+  });
+
+  test("un code faux n'ouvre aucune session et le formulaire du code reste conforme (ST-73 CA-2, CA-5)", async ({ page }) => {
+    // Arrange
+    await sansSession(page);
+    const secret = await premiereConnexion(page);
+    const onglet = await nouvelOnglet(page);
+    await seConnecter(onglet, ST14.utilisatrice);
+    const faux = String((Number(codeTotp(secret, new Date(), 1)) + 1) % 1_000_000).padStart(6, "0");
+
+    // Act
+    await onglet.locator(ST14.secondFacteur.connexion.champCode).fill(faux);
+    await onglet.locator(ST14.secondFacteur.connexion.champCode).press("Enter");
+
+    // Assert
+    await expect(onglet.locator(ST14.secondFacteur.connexion.formulaire)).toBeVisible();
+    await expect(onglet).toHaveURL(/\/oidc\//);
+    const analyse = await new AxeBuilder({ page: onglet }).include(ST14.secondFacteur.connexion.formulaire)
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(analyse.violations.map((violation) => `${violation.id} : ${violation.help}`)).toEqual([]);
+  });
+});
+
+test.describe("ST-14 — refus du mot de passe", () => {
 
   test("un mauvais mot de passe n'ouvre aucune session (CA-2)", async ({ page }) => {
     // Arrange

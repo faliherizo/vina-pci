@@ -16,11 +16,41 @@ afin qu'un mot de passe dérobé ne suffise pas à accéder à des renseignement
 ## Critères d'acceptation
 | ID | Critère | Test |
 |---|---|---|
-| CA-1 | Le flux de navigateur de chaque royaume versionné exige un OTP (TOTP 6 chiffres, 30 s) après le mot de passe et le défi anti-robot. | `RoyaumesKeycloakTest` (lecture des royaumes versionnés) |
-| CA-2 | Un compte sans OTP reçoit `CONFIGURE_TOTP` à sa première connexion ; après enrôlement, un code faux refuse la connexion sans dire lequel des facteurs a échoué. | Intégration Keycloak (`identite-oidc`), E2E `st73-second-facteur` |
-| CA-3 | Les E2E ouvrent la session en saisissant un code calculé depuis un secret de démonstration local ; aucun secret réel dans le dépôt. | `e2e/src/session.ts`, E2E ciblés |
-| CA-4 | Les royaumes déjà importés sur OVH reçoivent le flux au déploiement (ADR 0061), sans écraser les comptes. | Essai de connexion OVH (Playwright) |
-| CA-5 | Écrans d'enrôlement et de saisie du code : axe-core à 0, 4 largeurs, cibles de 44 px, français et anglais. | E2E `st73-second-facteur` |
+| CA-1 | Le flux de navigateur de chaque royaume versionné exige un OTP (TOTP 6 chiffres, 30 s) après le mot de passe et le défi anti-robot. | `RoyaumesVersionnesTest` (`identite-oidc`, lecture des quatre royaumes versionnés : flux et politique OTP) |
+| CA-2 | Un compte sans OTP reçoit `CONFIGURE_TOTP` à sa première connexion ; après enrôlement, un code faux refuse la connexion sans dire lequel des facteurs a échoué. | `DefiAntiRobotKeycloakIT` (Keycloak 26.8.2 réel : enrôlement, code juste, code faux), E2E `st14-authentification` |
+| CA-3 | Les E2E ouvrent la session en saisissant un code calculé depuis un secret de démonstration local ; aucun secret réel dans le dépôt. | `e2e/src/secondFacteur.ts` (code RFC 6238 calculé depuis le secret publié par la page d'enrôlement), E2E `st14-authentification` |
+| CA-4 | Les royaumes déjà importés sur OVH reçoivent le flux au déploiement (ADR 0061), sans écraser les comptes. | Étape « second facteur des royaumes » de `deploiement/pipeline/ovh.mjs` et ses tests (exécution rejouée, idempotente) ; essai de connexion OVH après déploiement |
+| CA-5 | Écrans d'enrôlement et de saisie du code : axe-core à 0, 4 largeurs, cibles de 44 px, français et anglais. | E2E `st14-authentification` (axe-core sur le formulaire du code) |
+
+## Conception
+- **Royaumes** (`docker/keycloak/pci-demo-realm.json`, `deploiement/ovh/keycloak/pci-{demo,plateforme}-realm.json`) : politique OTP
+  `totp`, HmacSHA1, 6 chiffres, 30 s, `lookAhead` 1, `codeReusable` faux ; exécution `auth-otp-form` **REQUIRED** (priorité 20) dans le
+  sous-flux `pci-navigateur formulaires`, après le formulaire anti-robot (priorité 10). Un compte sans OTP reçoit l'action requise
+  `CONFIGURE_TOTP` par le formulaire lui-même : aucune action requise à poser compte par compte.
+- **Déploiement OVH** (ADR 0061) : l'import partiel saute les flux existants ; l'étape `etapeSecondFacteur` règle donc la politique OTP
+  et ajoute l'exécution par `kcadm` si elle manque, puis la rend obligatoire. Rejouable sans effet. Les comptes existants enrôlent leur
+  appareil à la connexion suivante ; aucun mot de passe touché.
+- **Message d'échec** : celui de Keycloak (« Code d'authentification invalide ») n'indique pas lequel des facteurs a échoué au-delà de
+  l'étape courante ; le mot de passe a déjà été accepté à ce stade, ce que la page de saisie du code révèle par construction (limite connue
+  de tout second facteur séquentiel, acceptée dans l'ADR 0065).
+
+## Sécurité (OWASP ASVS 5.0, V6)
+- Code à usage unique non rejouable (`codeReusable: false`) ; fenêtre de tolérance d'un pas ; force brute couverte par la protection du
+  royaume (5 échecs → 15 min), qui compte aussi les codes faux.
+- Secret TOTP jamais journalisé ni versionné : les E2E le lisent dans la page d'enrôlement et le perdent à la fin du test.
+- Administration de Keycloak non relayée par nginx (`/oidc/admin` → 404) : la remise à zéro du second facteur passe par la console ou
+  l'API, en direct sur le conteneur.
 
 ## Statut
-À réaliser.
+Réalisé (13 décembre 2026).
+- `RoyaumesVersionnesTest` 8/8 ; `DefiAntiRobotKeycloakIT` 7/7 contre Keycloak 26.8.2 (dont enrôlement, ouverture de session par code,
+  refus d'un code faux) ; `identite-oidc` : portes JaCoCo atteintes.
+- Pipeline OVH : `npm test` 108/108, `ovh.mjs` à 100 %.
+- E2E `st14-authentification` réécrit : premier passage avec enrôlement, connexion suivante par code, refus d'un code faux. Ces tests
+  partagent le compte unique de l'annuaire (`developpeur-local`) : ils s'exécutent à la file, sur la seule largeur 1280 ; le tableau de
+  bord atteint reste contrôlé aux 4 largeurs par `ecrans.spec.ts`.
+- **Écart CA-5** : les pages d'enrôlement et de code sont celles du thème `keycloak.v2` (parent du thème `pci`) ; axe-core est vérifié
+  sur le formulaire du code, pas aux 4 largeurs, et la traduction anglaise est celle de Keycloak.
+- **Écart CA-3** : les E2E de l'application ouvrent toujours leur session par jeton de développement (ADR 0018) ; seul `st14` passe
+  par Keycloak et saisit le code.
+- À faire au déploiement : vérifier la connexion d'un compte de démonstration OVH (enrôlement à la première connexion).

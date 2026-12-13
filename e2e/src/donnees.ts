@@ -413,10 +413,15 @@ exiger(st14.utilisatrice.identifiant !== st14.refus.identifiant, "st14 : l'utili
 exiger(Object.values(st14.fournisseur).every((selecteur) => selecteur.startsWith("#")), "st14 : sélecteurs d'identifiant de la page du fournisseur");
 exiger(st14.defi.termine.length === 2 && st14.defi.refusSansReponse.length === 2,
   "st14 : messages du défi anti-robot en français et en anglais (la langue de la page suit le navigateur)");
+exiger([...Object.values(st14.secondFacteur.enrolement), ...Object.values(st14.secondFacteur.connexion)].every((selecteur) => selecteur.startsWith("#")),
+  "st14 : sélecteurs d'identifiant des pages du second facteur (ST-73)");
 
 /** ST-14 — connexion par le compte de l'organisation : Keycloak de la pile, fédéré à l'annuaire LDAP fictif (ADR 0026). */
 export const ST14 = { ...st14, utilisatrice: { identifiant: texte(st14.utilisatrice.identifiant, "utilisatrice.identifiant"),
-  motDePasse: texte(st14.utilisatrice.motDePasse, "utilisatrice.motDePasse") } };
+  motDePasse: texte(st14.utilisatrice.motDePasse, "utilisatrice.motDePasse") },
+  /** ST-73 — l'administration de Keycloak n'est pas publiée par nginx : adresse directe, celle du conteneur dans la pile E2E. */
+  administrationOidc: { ...st14.secondFacteur.administration,
+    adresse: process.env["PCI_E2E_OIDC"] ?? st14.secondFacteur.administration.adresseParDefaut } };
 
 structureFixe(st16.installation, "installation");
 exiger(st16.admission.segments.some((segment) => segment.startsWith("PV2|")) && st16.admission.segments.some((segment) => segment.startsWith("DG1|")),

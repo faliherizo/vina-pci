@@ -1,6 +1,12 @@
 {
-  "utilisatrice": { "identifiant": "developpeur-local", "motDePasse": "Annuaire-Demo-2026" },
-  "refus": { "identifiant": "e2e-refus", "motDePasse": "mot-de-passe-errone" },
+  "utilisatrice": {
+    "identifiant": "developpeur-local",
+    "motDePasse": "Annuaire-Demo-2026"
+  },
+  "refus": {
+    "identifiant": "e2e-refus",
+    "motDePasse": "mot-de-passe-errone"
+  },
   "fournisseur": {
     "champIdentifiant": "#username",
     "champMotDePasse": "#password",
@@ -12,7 +18,10 @@
     "champReponse": "#pci-defi-reponse",
     "etat": "#pci-defi-etat",
     "alerte": ".pf-v5-c-alert .kc-feedback-text",
-    "termine": ["Vérification anti-robot terminée.", "Anti-bot check complete."],
+    "termine": [
+      "Vérification anti-robot terminée.",
+      "Anti-bot check complete."
+    ],
     "refusSansReponse": [
       "La vérification anti-robot n’a pas été faite : la connexion est refusée.",
       "The anti-bot check was not done, so sign-in was refused."
@@ -21,5 +30,23 @@
   "attendus": {
     "bouton": "Se connecter avec le compte de l'organisation",
     "accueil": "Tableau de bord"
+  },
+  "secondFacteur": {
+    "projet": "largeur-1280",
+    "enrolement": {
+      "formulaire": "#kc-totp-settings-form",
+      "secret": "#totpSecret",
+      "champCode": "#totp"
+    },
+    "connexion": {
+      "formulaire": "#kc-otp-login-form",
+      "champCode": "#otp"
+    },
+    "administration": {
+      "adresseParDefaut": "http://localhost:8095/oidc",
+      "royaume": "pci-demo",
+      "identifiant": "admin",
+      "motDePasse": "admin-keycloak-demo"
+    }
   }
 }
