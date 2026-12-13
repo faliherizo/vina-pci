@@ -44,7 +44,7 @@ public class TraitementAdtGestionnaire {
         String installation = connecteur.installationDe(visite.etablissement(), code -> installations.installationDeCode(locataire, code)
                 .map(InstallationVue::id)).toString();
         switch (message.evenement()) {
-            case "A01" -> {
+            case "A01", "A04" -> {
                 String unite = unite(locataire, installation, visite);
                 parcours.admettre(locataire, new AdmissionVue(rapprochement.rapprocher(connecteur, message.patient()),
                         installation, visite.numero(), unite, visite.moment(), new AdmissionVue.Profil(connecteur.parametres().systemeSource(),
@@ -52,7 +52,7 @@ public class TraitementAdtGestionnaire {
                 completer(connecteur, installation, visite);
                 deces.signaler(connecteur, installation, message);
             }
-            case "A02" -> {
+            case "A02", "A06", "A07" -> {
                 parcours.passer(locataire, new PassageVue(installation, visite.numero(),
                         Optional.of(unite(locataire, installation, visite)), visite.moment()));
                 completer(connecteur, installation, visite);

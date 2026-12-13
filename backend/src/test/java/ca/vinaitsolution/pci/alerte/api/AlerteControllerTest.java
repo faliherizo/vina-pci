@@ -27,6 +27,7 @@ class AlerteControllerTest extends IntegrationPostgres {
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final String ALERTES = "/api/v1/alertes";
     private static final String TRANSFERT = "202611031000";
+    private static final String URGENCE = "202611101400";
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "integration.lire", "integration.administrer",
             "referentiel.lire", "referentiel.administrer", "organisation.lire", "organisation.administrer", "patient.lire",
@@ -76,6 +77,22 @@ class AlerteControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[0].patientId").value(patient))
                 .andExpect(jsonPath("$.elements[0].agentId").value(epc))
                 .andExpect(jsonPath("$.elements[0].nature").value("TRANSFERT"));
+    }
+
+    /** ST-71, CA-2 : un porteur connu inscrit à l'urgence (ADT^A04, Medurge par eClinibase) déclenche l'alerte dès son arrivée. */
+    @Test
+    void doitEmettreUneAlerteALInscriptionDUnPorteurALUrgence() throws Exception {
+        // Arrange
+        declarerPortage().andExpect(status().isCreated());
+        recevoir(Hl7Fabrique.adt("A03", "ADT-2").texte(TRANSFERT)).andExpect(jsonPath("$.statut").value("TRAITE"));
+
+        // Act
+        recevoir(Hl7Fabrique.adt("A04", "ADT-3").visite("V-2002").texte(URGENCE)).andExpect(jsonPath("$.statut").value("TRAITE"));
+
+        // Assert
+        lire(conseillere, ALERTES).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elements[0].patientId").value(patient))
+                .andExpect(jsonPath("$.elements[0].nature").value("ADMISSION"));
     }
 
     @Test

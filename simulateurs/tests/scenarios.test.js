@@ -79,7 +79,7 @@ test("l'urgence Medurge est une inscription A04 de classe E", () => {
   const [message] = messagesDuScenario(DONNEES, "medurge-urgence", VALEURS);
 
   // Assert
-  assert.deepEqual([champ(message, "MSH", 3), champ(message, "MSH", 9), champ(message, "PV1", 2)], ["MEDURGE", "ADT^A04", "E"]);
+  assert.deepEqual([champ(message, "MSH", 3), champ(message, "MSH", 9), champ(message, "PV1", 2)], ["ECLINIBASE", "ADT^A04", "E"]);
 });
 
 test("un scénario inconnu est refusé en nommant les scénarios connus", () => {
