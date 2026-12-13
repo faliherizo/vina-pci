@@ -166,10 +166,10 @@ public final class AnalyseurHl7 {
         }
     }
 
-    /** Admission : PV1-44 ; sortie : PV1-45 ; à défaut (et pour les autres événements), EVN-2. */
+    /** Admission ou inscription à l'urgence (A04, ST-71) : PV1-44 ; sortie : PV1-45 ; à défaut (et pour les autres événements), EVN-2. */
     private static LocalDateTime moment(String evenement, String[] pv1, Optional<String[]> evn) {
         String propre = switch (evenement) {
-            case "A01" -> champ(pv1, 44);
+            case "A01", "A04" -> champ(pv1, 44);
             case "A03" -> champ(pv1, 45);
             default -> "";
         };

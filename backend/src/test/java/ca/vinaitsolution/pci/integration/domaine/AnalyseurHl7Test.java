@@ -202,6 +202,21 @@ class AnalyseurHl7Test {
         assertThat(message.visite().moment()).isEqualTo(LocalDateTime.parse("2026-11-02T08:15"));
     }
 
+    /** ST-71, CA-5 : l'inscription d'une visite à l'urgence prend son moment en PV1-44, comme une admission. */
+    @Test
+    void doitPrendreLeMomentDInscriptionDuPv1PourUnA04() {
+        // Arrange
+        Hl7Fabrique fabrique = Hl7Fabrique.adt("A04", "M1");
+        String brut = String.join("\r", fabrique.entete(), "EVN|A04|202611020900", "PID|1||H-1^^^HULL^MR",
+                fabrique.pv1("202611020815", ""));
+
+        // Act
+        MessageAdt message = (MessageAdt) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(message.visite().moment()).isEqualTo(LocalDateTime.parse("2026-11-02T08:15"));
+    }
+
     @Test
     void doitPrendreLeMomentDeSortieDuPv1PourUnA03() {
         // Arrange

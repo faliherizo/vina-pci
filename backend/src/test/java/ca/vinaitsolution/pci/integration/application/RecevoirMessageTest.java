@@ -148,7 +148,7 @@ class RecevoirMessageTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"A01,ICU", "A01,''", "A02,ICU", "A02,''"})
+    @CsvSource({"A01,ICU", "A01,''", "A02,ICU", "A02,''", "A04,ICU", "A06,ICU", "A07,''"})
     void doitMettreEnExceptionUneUniteInconnueSansRienEnregistrer(String evenement, String unite) {
         // Act
         ReceptionVue vue = recevoir(Hl7Fabrique.adt(evenement, "M1").unite(unite).texte());
@@ -157,6 +157,35 @@ class RecevoirMessageTest {
         assertThat(vue.motif()).contains("integration.unite-inconnue");
         assertThat(voisins.inscrits()).isEmpty();
         assertThat(voisins.passages()).isEmpty();
+    }
+
+    /** ST-71, CA-1 et CA-2 : une visite inscrite à l'urgence (A04, Medurge par eClinibase) ouvre un séjour comme une admission. */
+    @Test
+    void doitOuvrirUnSejourALUrgencePourUnA04() {
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt("A04", "M1").texte());
+
+        // Assert
+        assertThat(vue).isEqualTo(new ReceptionVue("TRAITE", Optional.empty(), false));
+        assertThat(voisins.admissions()).containsExactly(new AdmissionVue(PortsVoisinsFixes.PATIENT_INSCRIT,
+                installation.toString(), "V-1001", urgence.toString(), MOMENT, new AdmissionVue.Profil(connecteur.parametres().systemeSource(),
+                Optional.of("F"), Optional.of(LocalDate.parse("1985-04-12")))));
+    }
+
+    /** ST-71, CA-3 : le changement de classe du patient (A06 externe → hospitalisé, A07 l'inverse) est un passage vers PV1-3. */
+    @ParameterizedTest
+    @CsvSource({"A06", "A07"})
+    void doitDeplacerLeSejourPourUnChangementDeClasse(String evenement) {
+        // Arrange
+        UUID medecine = voisins.unite(installation, "MED");
+
+        // Act
+        ReceptionVue vue = recevoir(Hl7Fabrique.adt(evenement, "M2").unite("MED").texte());
+
+        // Assert
+        assertThat(vue.statut()).isEqualTo("TRAITE");
+        assertThat(voisins.passages()).containsExactly(new PassageVue(installation.toString(), "V-1001",
+                Optional.of(medecine.toString()), MOMENT));
     }
 
     @Test
@@ -197,7 +226,7 @@ class RecevoirMessageTest {
 
     @ParameterizedTest
     @CsvSource({"A08,SANS_EFFET,",
-            "A04,EXCEPTION,integration.evenement-non-pris-en-charge"})
+            "A11,EXCEPTION,integration.evenement-non-pris-en-charge"})
     void doitTraiterChaqueEvenementSelonSaNature(String evenement, String statut, String motif) {
         // Act
         ReceptionVue vue = recevoir(Hl7Fabrique.adt(evenement, "M1").texte());

@@ -38,7 +38,7 @@ affiche l'accusé de chacun. Sans scénario : la liste.
 |---|---|---|
 | `eclinibase-admission` | eClinibase, ADT consolidé (B.7.5) | `ADT^A01` |
 | `eclinibase-sejour` | eClinibase | `A01`, `A02`, `A03` d'un même séjour |
-| `medurge-urgence` | Medurge (Q-103 : hypothèse du flux consolidé) | `ADT^A04` classe `E` |
+| `medurge-urgence` | Medurge, visite à l'urgence transmise par le flux ADT d'eClinibase (E-113, ST-71) | `ADT^A04` classe `E` |
 | `silp-resultat` | SIL-P | `A01` puis `ORU^R01` (culture positive) |
 | `bloc-acte` | Dossier opératoire | `A01` puis `BAR^P12` (un acte `PR1`, ST-46) |
 | `erdv-rendez-vous` | eRDV (D-101) | `A01`, puis `SIU^S12` (rendez-vous à J+7, clinique `AIL-3`), `S13` (déplacé à J+8) et `S15` (annulé), ST-51 |

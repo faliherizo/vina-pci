@@ -20,7 +20,7 @@
       "PV1|1|I|{uniteDestination}^^^{etablissement}||||||||||||||||{visite}|||||||||||||||||||||||||{moment}|{moment}"
     ],
     "urgence": [
-      "MSH|^~\\&|MEDURGE|{etablissement}|PCI|SQO|{moment}||ADT^A04|{controle}|P|2.5",
+      "MSH|^~\\&|ECLINIBASE|{etablissement}|PCI|SQO|{moment}||ADT^A04|{controle}|P|2.5",
       "EVN|A04|{moment}",
       "PID|1||{dossier}^^^{etablissement}^MR~{nam}^^^RAMQ^JHN||{nom}^{prenom}||{naissance}|{sexe}",
       "PV1|1|E|{unite}^^^{etablissement}||||||||||||||||{visite}|||||||||||||||||||||||||{moment}"
