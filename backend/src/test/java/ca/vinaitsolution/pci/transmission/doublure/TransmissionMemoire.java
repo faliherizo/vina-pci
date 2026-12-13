@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Boîte d'envoi et déclencheur en mémoire, même contrat que les adaptateurs JPA. */
 public final class TransmissionMemoire implements TransmissionRepository, TransmissionLecture, DesignationRepository {
@@ -38,16 +39,40 @@ public final class TransmissionMemoire implements TransmissionRepository, Transm
     }
 
     @Override
+    public List<Transmission> aSaisir(LocataireId locataire, int limite) {
+        return transmissions.values().stream().filter(t -> t.identite().locataire().equals(locataire))
+                .filter(t -> t.suivi().statut() == StatutTransmission.A_SAISIR)
+                .sorted(Comparator.comparing((Transmission t) -> t.identite().prepareeLe())).limit(limite).map(TransmissionMemoire::copie).toList();
+    }
+
+    @Override
+    public Optional<Transmission> charger(LocataireId locataire, TransmissionId id) {
+        return Optional.ofNullable(transmissions.get(id)).filter(t -> t.identite().locataire().equals(locataire)).map(TransmissionMemoire::copie);
+    }
+
+    @Override
     public void mettreAJour(Transmission transmission) {
         transmissions.put(transmission.identite().id(), copie(transmission));
     }
 
     @Override
-    public Page<TransmissionVue> lister(LocataireId locataire, Pagination pagination) {
+    public boolean mettreAJourSiEncore(Transmission transmission, StatutTransmission lu) {
+        Transmission actuelle = transmissions.get(transmission.identite().id());
+        if (actuelle == null || actuelle.suivi().statut() != lu) {
+            return false;
+        }
+        mettreAJour(transmission);
+        return true;
+    }
+
+    @Override
+    public Page<TransmissionVue> lister(LocataireId locataire, Optional<StatutTransmission> statut, Pagination pagination) {
         List<TransmissionVue> du = transmissions.values().stream().filter(t -> t.identite().locataire().equals(locataire))
+                .filter(t -> statut.map(filtre -> filtre == t.suivi().statut()).orElse(true))
                 .sorted(Comparator.comparing((Transmission t) -> t.identite().prepareeLe()).reversed()).map(t -> new TransmissionVue(
                         t.identite().id().valeur(), t.identite().destination().name(),
-                        new TransmissionVue.Objet(t.identite().charge().nature().name(), t.identite().charge().objet()),
+                        new TransmissionVue.Objet(t.identite().charge().nature().name(), t.identite().charge().objet(),
+                                t.identite().charge().patient()),
                         new TransmissionVue.Etat(t.suivi().statut().name(), t.suivi().tentatives(), t.suivi().prochainEssai(), t.suivi().motif()),
                         t.identite().prepareeLe())).toList();
         return new Page<>(du.stream().skip(pagination.decalage()).limit(pagination.taille()).toList(), pagination.page(), pagination.taille(),

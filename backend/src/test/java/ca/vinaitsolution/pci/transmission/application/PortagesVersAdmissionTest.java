@@ -46,7 +46,7 @@ class PortagesVersAdmissionTest {
     private final UUID portage = UUID.randomUUID();
 
     private void activer(boolean portagesVersAdmission) {
-        new DefinirDesignationGestionnaire(memoire).traiter(new DefinirDesignationCommande(locataire, null, List.of(), portagesVersAdmission));
+        new DefinirDesignationGestionnaire(memoire).traiter(new DefinirDesignationCommande(locataire, null, List.of(), portagesVersAdmission, false));
     }
 
     private PreparerTransmissionPortageCommande mouvement(ChargePortage.Mouvement mouvement) {
@@ -55,7 +55,7 @@ class PortagesVersAdmissionTest {
     }
 
     private List<TransmissionVue> lister() {
-        return new ListerTransmissionsGestionnaire(memoire).traiter(new ListerTransmissionsRequete(locataire, new Pagination(1, 20))).elements();
+        return new ListerTransmissionsGestionnaire(memoire).traiter(new ListerTransmissionsRequete(locataire, Optional.empty(), new Pagination(1, 20))).elements();
     }
 
     @Test
@@ -72,7 +72,7 @@ class PortagesVersAdmissionTest {
         assertThat(preparee).isPresent();
         assertThat(lister()).singleElement().satisfies(vue -> {
             assertThat(vue.destination()).isEqualTo("ADMISSION");
-            assertThat(vue.objet()).isEqualTo(new TransmissionVue.Objet("PORTAGE", portage));
+            assertThat(vue.objet()).isEqualTo(new TransmissionVue.Objet("PORTAGE", portage, Optional.of(PATIENT)));
             assertThat(vue.etat().statut()).isEqualTo("EN_ATTENTE");
         });
         assertThat(memoire.aDistribuer(locataire, MAINTENANT, 10)).singleElement().extracting(Transmission::identite)
@@ -117,7 +117,7 @@ class PortagesVersAdmissionTest {
                 LocalDate.of(1949, 9, 23), Optional.of("F")));
         DistribuerTransmissionsGestionnaire distribution = new DistribuerTransmissionsGestionnaire(memoire,
                 CanalFixe.rendant(CanalTransmission.Issue.ACCEPTEE), patients,
-                new DistribuerTransmissionsGestionnaire.Services(TransmissionFabrique.horloge(), evenement -> { }));
+                new DistribuerTransmissionsGestionnaire.Services(TransmissionFabrique.horloge(), evenement -> { }, memoire));
 
         // Act
         distribution.traiter(new DistribuerTransmissionsCommande(locataire));

@@ -7,11 +7,14 @@ import ca.vinaitsolution.pci.patient.application.port.DonneesDeclarationPatient;
 import ca.vinaitsolution.pci.patient.application.vue.DonneesDeclarationVue;
 import ca.vinaitsolution.pci.transmission.application.commande.DistribuerTransmissionsCommande;
 import ca.vinaitsolution.pci.transmission.application.port.CanalTransmission;
+import ca.vinaitsolution.pci.transmission.domaine.entite.Designation;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Transmission;
 import ca.vinaitsolution.pci.transmission.domaine.evenement.DonneesPatientTransmises;
+import ca.vinaitsolution.pci.transmission.domaine.port.DesignationRepository;
 import ca.vinaitsolution.pci.transmission.domaine.port.TransmissionRepository;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.Charge;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.PatientTransmis;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.StatutTransmission;
 
 import java.time.Instant;
 import java.util.List;
@@ -21,7 +24,8 @@ import java.util.UUID;
 /**
  * Distribue un lot de transmissions échues du tenant (ST-07 a, règle 3, CA-2) : chaque issue du canal fixe la suite. Les données du
  * patient sont lues au moment de l'envoi vers une destination configurée (ST-07 c, règle 2) ; incomplètes, la transmission passe en exception sans appel ; complètes,
- * leur divulgation est consignée avant l'envoi.
+ * leur divulgation est consignée avant l'envoi. En mode manuel (ST-76), une déclaration SI-SPIN passe « à saisir » sans rien lire ni
+ * envoyer ; revenu au mode automatique, les déclarations encore à saisir sont reprises avant le lot.
  */
 public class DistribuerTransmissionsGestionnaire {
 
@@ -34,8 +38,8 @@ public class DistribuerTransmissionsGestionnaire {
     private final DonneesDeclarationPatient patients;
     private final Services services;
 
-    /** Horloge et publication de la divulgation (journal de consultation). */
-    public record Services(Horloge horloge, PublicateurEvenements publicateur) {
+    /** Horloge, publication de la divulgation (journal de consultation) et désignation du tenant (mode manuel, ST-76). */
+    public record Services(Horloge horloge, PublicateurEvenements publicateur, DesignationRepository designations) {
     }
 
     public DistribuerTransmissionsGestionnaire(TransmissionRepository transmissions, CanalTransmission canal,
@@ -47,12 +51,28 @@ public class DistribuerTransmissionsGestionnaire {
     }
 
     public int traiter(DistribuerTransmissionsCommande commande) {
+        Designation designation = services.designations().charger(commande.locataire());
+        if (!designation.declarationsManuelles()) {
+            reprendre(transmissions.aSaisir(commande.locataire(), LOT));
+        }
         List<Transmission> lot = transmissions.aDistribuer(commande.locataire(), services.horloge().maintenant(), LOT);
-        lot.forEach(this::distribuer);
+        lot.forEach(transmission -> distribuer(transmission, designation));
         return lot.size();
     }
 
-    private void distribuer(Transmission transmission) {
+    private void reprendre(List<Transmission> aSaisir) {
+        aSaisir.forEach(transmission -> {
+            transmission.reprendre(services.horloge().maintenant());
+            transmissions.mettreAJourSiEncore(transmission, StatutTransmission.A_SAISIR);
+        });
+    }
+
+    private void distribuer(Transmission transmission, Designation designation) {
+        if (designation.aSaisirALaMain(transmission.identite().destination())) {
+            transmission.aSaisir(services.horloge().maintenant());
+            transmissions.mettreAJour(transmission);
+            return;
+        }
         String destination = transmission.identite().destination().name();
         if (!canal.estConfiguree(destination)) {
             transmission.nonConfiguree(services.horloge().maintenant());

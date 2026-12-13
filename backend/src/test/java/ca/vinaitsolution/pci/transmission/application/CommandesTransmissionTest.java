@@ -56,7 +56,7 @@ class CommandesTransmissionTest {
 
     private DistribuerTransmissionsGestionnaire distribution(CanalTransmission canal) {
         return new DistribuerTransmissionsGestionnaire(memoire, canal, patients,
-                new DistribuerTransmissionsGestionnaire.Services(TransmissionFabrique.horloge(), evenements::add));
+                new DistribuerTransmissionsGestionnaire.Services(TransmissionFabrique.horloge(), evenements::add, memoire));
     }
 
     private void preparer() {
@@ -70,7 +70,7 @@ class CommandesTransmissionTest {
 
     private void designer() {
         new DefinirDesignationGestionnaire(memoire).traiter(new DefinirDesignationCommande(locataire, " " + ETAT + " ", List.of(PROGRAMME.toString()),
-                true));
+                true, false));
     }
 
     @Test
@@ -242,16 +242,16 @@ class CommandesTransmissionTest {
         Optional<DesignationVue> vue = new LireDesignationGestionnaire(memoire).traiter(new LireDesignationRequete(locataire));
 
         // Assert
-        assertThat(vue).contains(new DesignationVue(Optional.of(ETAT.toString()), List.of(PROGRAMME.toString()), true));
+        assertThat(vue).contains(new DesignationVue(Optional.of(ETAT.toString()), List.of(PROGRAMME.toString()), true, false));
         assertThat(new LireDesignationGestionnaire(memoire).traiter(new LireDesignationRequete(new LocataireId(UUID.randomUUID()))))
-                .contains(new DesignationVue(Optional.empty(), List.of(), false));
+                .contains(new DesignationVue(Optional.empty(), List.of(), false, false));
     }
 
     @Test
     void doitRefuserParChampDesValeursMalFormees() {
         // Arrange
         DefinirDesignationGestionnaire definition = new DefinirDesignationGestionnaire(memoire);
-        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, "pas-un-identifiant", Arrays.asList("x", null), false);
+        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, "pas-un-identifiant", Arrays.asList("x", null), false, false);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definition.traiter(commande)).extracting(ValidationEchouee::erreurs)
@@ -264,7 +264,7 @@ class CommandesTransmissionTest {
         // Arrange
         List<String> programmes = IntStream.rangeClosed(0, DefinirDesignationGestionnaire.PROGRAMMES_MAXIMUM).mapToObj(rang -> UUID.randomUUID().toString())
                 .toList();
-        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, null, programmes, false);
+        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, null, programmes, false, false);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new DefinirDesignationGestionnaire(memoire).traiter(commande))
@@ -272,6 +272,6 @@ class CommandesTransmissionTest {
     }
 
     private List<TransmissionVue> lister() {
-        return new ListerTransmissionsGestionnaire(memoire).traiter(new ListerTransmissionsRequete(locataire, new Pagination(1, 20))).elements();
+        return new ListerTransmissionsGestionnaire(memoire).traiter(new ListerTransmissionsRequete(locataire, Optional.empty(), new Pagination(1, 20))).elements();
     }
 }

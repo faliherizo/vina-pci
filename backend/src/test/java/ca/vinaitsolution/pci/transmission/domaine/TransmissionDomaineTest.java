@@ -35,7 +35,7 @@ class TransmissionDomaineTest {
     @CsvSource({"true, true, true", "false, true, false", "true, false, false"})
     void doitDeclencherSeulementSurLEtatEtUnProgrammeDesignes(boolean bonEtat, boolean bonProgramme, boolean attendu) {
         // Arrange
-        Designation designation = new Designation(LOCATAIRE, Optional.of(ETAT), Set.of(PROGRAMME), false);
+        Designation designation = new Designation(LOCATAIRE, Optional.of(ETAT), Set.of(PROGRAMME), false, false);
         UUID etat = bonEtat ? ETAT : UUID.randomUUID();
         UUID programme = bonProgramme ? PROGRAMME : UUID.randomUUID();
 
@@ -62,7 +62,7 @@ class TransmissionDomaineTest {
 
         // Assert
         assertThat(transmission.suivi()).isEqualTo(new Transmission.Suivi(StatutTransmission.EN_ATTENTE, 0, MAINTENANT, Optional.empty(),
-                Optional.empty()));
+                Optional.empty(), Optional.empty()));
     }
 
     @Test
@@ -85,7 +85,7 @@ class TransmissionDomaineTest {
         // Arrange
         Transmission preparee = TransmissionFabrique.preparee(LOCATAIRE, MAINTENANT);
         Transmission transmission = new Transmission(preparee.identite(), new Transmission.Suivi(StatutTransmission.EN_ATTENTE, 11, MAINTENANT,
-                Optional.empty(), Optional.empty()));
+                Optional.empty(), Optional.empty(), Optional.empty()));
 
         // Act
         transmission.indisponible(MAINTENANT);
@@ -104,7 +104,8 @@ class TransmissionDomaineTest {
 
         // Assert
         assertThat(transmission.suivi()).isEqualTo(new Transmission.Suivi(StatutTransmission.EN_ATTENTE, 0,
-                MAINTENANT.plus(Transmission.REVUE_NON_CONFIGUREE), Optional.of("destination-non-configuree"), Optional.empty()));
+                MAINTENANT.plus(Transmission.REVUE_NON_CONFIGUREE), Optional.of("destination-non-configuree"), Optional.empty(),
+                Optional.empty()));
     }
 
     @Test

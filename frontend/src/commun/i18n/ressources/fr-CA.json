@@ -84,7 +84,8 @@
     "mesBillets": "Mes billets de soutien",
     "billetsSoutien": "Billets de soutien",
     "vueEnsemble": "Vue d'ensemble",
-    "modulesPlateforme": "Modules"
+    "modulesPlateforme": "Modules",
+    "declarationsASaisir": "Déclarations à saisir dans SI-SPIN"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -615,7 +616,10 @@
       "soutien.billet-introuvable": "Ce billet est introuvable.",
       "soutien.capture-absente": "Ce billet n'a pas de capture.",
       "soutien.statut-invalide": "Choisissez le statut « Résolu » ou « Fermé ».",
-      "soutien.fil-complet": "Ce billet compte déjà 200 messages : signalez un nouveau problème."
+      "soutien.fil-complet": "Ce billet compte déjà 200 messages : signalez un nouveau problème.",
+      "transmission.saisie-impossible": "Seule une déclaration SI-SPIN à saisir ou en exception peut être marquée saisie : elle a peut-être déjà été saisie ou transmise.",
+      "transmission.introuvable": "Cette déclaration n'existe pas ou n'est plus accessible.",
+      "transmission.statut-invalide": "Choisissez un statut de transmission connu."
     },
     "liste": {
       "filtrer": "Filtrer la liste : {{liste}}",
@@ -1082,7 +1086,8 @@
       "surveillance.declarer": "Déclarer des cas",
       "surveillance.lire": "Consulter le registre des cas",
       "surveillance.valider": "Valider des cas",
-      "transmission.administrer": "Paramétrer les transmissions externes"
+      "transmission.administrer": "Paramétrer les transmissions externes",
+      "transmission.saisir": "Marquer une déclaration saisie à la main dans SI-SPIN"
     }
   },
   "integration": {
@@ -2918,7 +2923,9 @@
       "enregistrer": "Enregistrer le déclencheur",
       "enregistree": "Déclencheur enregistré.",
       "portagesVersAdmission": "Renvoyer le statut de porteur au système d'admission",
-      "aidePortages": "Chaque marquage et chaque levée de portage est transmis au système d'admission (format provisoire, à confirmer avec l'organisme). Le patient est désigné par son numéro de dossier dans l'installation de son séjour en cours."
+      "aidePortages": "Chaque marquage et chaque levée de portage est transmis au système d'admission (format provisoire, à confirmer avec l'organisme). Le patient est désigné par son numéro de dossier dans l'installation de son séjour en cours.",
+      "declarationsManuelles": "Saisir à la main les déclarations SI-SPIN",
+      "aideDeclarationsManuelles": "À cocher si l'interface avec SI-SPIN n'est pas en service : rien n'est envoyé à SI-SPIN et chaque déclaration apparaît dans « Déclarations à saisir ». Décocher remet en envoi celles qui n'ont pas été saisies ; une déclaration saisie n'est jamais envoyée."
     },
     "file": {
       "titre": "File des transmissions",
@@ -2939,7 +2946,9 @@
     "statut": {
       "EN_ATTENTE": "En attente",
       "TRANSMISE": "Transmise",
-      "EXCEPTION": "En exception"
+      "EXCEPTION": "En exception",
+      "A_SAISIR": "À saisir dans SI-SPIN",
+      "SAISIE_MANUELLE": "Saisie manuellement"
     },
     "motif": {
       "destination-non-configuree": "Destination non configurée : en attente de sa configuration",
@@ -2951,6 +2960,20 @@
     "nature": {
       "CAS": "Décision de cas",
       "PORTAGE": "Statut de porteur"
+    },
+    "aSaisir": {
+      "titre": "Déclarations à saisir dans SI-SPIN",
+      "explication": "L'interface avec SI-SPIN n'est pas en service : reportez chaque déclaration dans SI-SPIN à partir de la fiche du patient, puis marquez-la saisie. Une déclaration saisie n'est jamais envoyée par l'interface.",
+      "tableau": "Déclarations à saisir, de la plus récente à la plus ancienne",
+      "patient": "Patient",
+      "action": "Action",
+      "ouvrirFiche": "Ouvrir la fiche du patient",
+      "patientInconnu": "Patient non précisé : voir le registre des cas",
+      "marquer": "Marquer comme saisie",
+      "confirmer": "Confirmer la saisie dans SI-SPIN",
+      "explicationConfirmation": "La déclaration sera marquée saisie à votre nom, à cette heure. Elle ne sera jamais envoyée par l'interface, même après sa mise en service.",
+      "annuler": "Annuler",
+      "aucune": "Aucune déclaration à saisir."
     }
   },
   "connexion": {
@@ -3758,6 +3781,17 @@
         "Famille : regroupement d'affichage des modules, sans effet sur les droits.",
         "Dépendance : un module requis s'active avec celui qui l'exige ; un module dont d'autres dépendent les entraîne à sa désactivation.",
         "Le serveur applique l'offre souscrite et refuse toute désactivation du socle."
+      ]
+    },
+    "declarationsASaisir": {
+      "titre": "Déclarations à saisir",
+      "objet": "Saisir à la main dans SI-SPIN les déclarations que l'interface n'envoie pas.",
+      "etapes": [
+        "Ouvrez la fiche du patient et reportez la déclaration dans SI-SPIN.",
+        "Marquez la déclaration saisie."
+      ],
+      "notions": [
+        "Déclaration à saisir : cas décidé et déclarable alors que l'interface SI-SPIN n'est pas en service."
       ]
     }
   },

@@ -330,3 +330,19 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid,
 --rollback DELETE FROM identite.attribution WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND id = md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'attribution-gestionnaire-demo-detenteur-information')::uuid;
 --rollback DELETE FROM identite.permission_role WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND role_id = md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-detenteur-information')::uuid;
 --rollback DELETE FROM identite.role WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND code = 'detenteur-information';
+
+--changeset pci:identite:demo-032-saisie-si-spin context:demo
+-- ST-76 (addenda 05, réponses E-115 et E-117) : si l'interface SI-SPIN n'est pas en service, les déclarations se saisissent à la main.
+-- La conseillère, et les profils qui en héritent, marque une déclaration saisie.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-' || r.code)::uuid,
+       'transmission.saisir'
+FROM (VALUES ('conseillere-pci'), ('gestionnaire-pci'), ('super-utilisateur')) AS r(code);
+--rollback DELETE FROM identite.permission_role WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND permission = 'transmission.saisir' AND role_id IN (SELECT md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-' || c)::uuid FROM (VALUES ('conseillere-pci'), ('gestionnaire-pci'), ('super-utilisateur')) AS r(c));
+
+--changeset pci:identite:demo-033-saisie-si-spin-administration context:demo
+-- ST-76 : le rôle d'administration fictif marque aussi une déclaration saisie (sessions des E2E).
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'transmission.saisir'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'transmission.saisir' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));

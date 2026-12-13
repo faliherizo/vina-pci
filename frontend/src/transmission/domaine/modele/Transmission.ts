@@ -14,24 +14,32 @@ export interface ReferentielDesignation {
 
 /**
  * Déclencheurs désignés : état (`null` : aucun, rien n'est transmis) et programmes déclarables vers SI-SPIN ; renvoi du statut de
- * porteur au système d'admission (ST-28, désactivé par défaut).
+ * porteur au système d'admission (ST-28, désactivé par défaut) ; déclarations SI-SPIN saisies à la main (ST-76, désactivé par défaut).
  */
 export interface Designation {
   readonly etatDeclencheur: string | null;
   readonly programmes: readonly string[];
   readonly portagesVersAdmission: boolean;
+  readonly declarationsManuelles: boolean;
 }
+
+/** Statut d'une transmission ; « à saisir » et « saisie manuellement » relèvent du mode manuel SI-SPIN (ST-76). */
+export type StatutTransmission = "EN_ATTENTE" | "TRANSMISE" | "EXCEPTION" | "A_SAISIR" | "SAISIE_MANUELLE";
 
 /** Nature de l'élément transmis : décision de cas (ST-07) ou mouvement de portage (ST-28). */
 export type NatureTransmission = "CAS" | "PORTAGE";
 
-/** Transmission de la file : destination, nature et élément visé, statut, tentatives comptées, prochain essai et motif du dernier écart. */
+/**
+ * Transmission de la file : destination, nature et élément visé, identifiant interne du patient (`null` : inconnu), statut, tentatives
+ * comptées, prochain essai et motif du dernier écart.
+ */
 export interface Transmission {
   readonly id: string;
   readonly destination: string;
   readonly nature: NatureTransmission;
   readonly objet: string;
-  readonly statut: string;
+  readonly patient: string | null;
+  readonly statut: StatutTransmission;
   readonly tentatives: number;
   readonly prochainEssai: string;
   readonly motif: string | null;

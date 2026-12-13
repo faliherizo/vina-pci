@@ -41,7 +41,7 @@ describe("CourbesComparees", () => {
 
     // Assert
     expect(screen.getByText("Une petite courbe par installation, à la même échelle")).toBeInTheDocument();
-    const multiples = within(container.querySelector(".petits-multiples") as HTMLElement).getAllByRole("listitem");
+    const multiples = Array.from(container.querySelectorAll(".petits-multiples > li"));
     expect(multiples.map((multiple) => multiple.querySelector(".titre-multiple")?.textContent))
       .toEqual(liste.map((installation) => `${installation.code} — ${installation.nom}`));
     expect(container.querySelectorAll("svg.courbes-comparees")).toHaveLength(8);

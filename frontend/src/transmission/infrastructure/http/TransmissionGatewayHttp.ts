@@ -1,6 +1,6 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { TransmissionGateway } from "../../application/port/TransmissionGateway";
-import type { Designation, PageTransmissions, ReferentielDesignation } from "../../domaine/modele/Transmission";
+import type { Designation, PageTransmissions, ReferentielDesignation, StatutTransmission } from "../../domaine/modele/Transmission";
 
 const RACINE = "/api/v1/transmissions";
 const TAILLE = 20;
@@ -22,7 +22,12 @@ export class TransmissionGatewayHttp implements TransmissionGateway {
     await this.http.envoyer<unknown>(`${RACINE}/designation`, designation);
   }
 
-  listerTransmissions(page: number): Promise<PageTransmissions> {
-    return this.http.lire<PageTransmissions>(`${RACINE}?page=${String(page)}&taille=${String(TAILLE)}`);
+  listerTransmissions(page: number, statut?: StatutTransmission): Promise<PageTransmissions> {
+    const filtre = statut === undefined ? "" : `&statut=${statut}`;
+    return this.http.lire<PageTransmissions>(`${RACINE}?page=${String(page)}&taille=${String(TAILLE)}${filtre}`);
+  }
+
+  async saisir(transmission: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${RACINE}/${encodeURIComponent(transmission)}/saisie`);
   }
 }

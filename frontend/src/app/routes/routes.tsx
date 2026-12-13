@@ -80,6 +80,7 @@ import { PagePreuves } from "../../audit/ui/page/PagePreuves";
 import { PagePortabilite } from "../../portabilite/ui/page/PagePortabilite";
 import { PageArchives } from "../../retention/ui/page/PageArchives";
 import { PageRetention } from "../../retention/ui/page/PageRetention";
+import { PageDeclarationsASaisir } from "../../transmission/ui/page/PageDeclarationsASaisir";
 import { PageTransmissions } from "../../transmission/ui/page/PageTransmissions";
 import { PageNotifications } from "../../notification/ui/page/PageNotifications";
 import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
@@ -102,7 +103,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/plateforme/arrets", libelle: "arrets", permission: "plateforme.arrets.lire" },
     { chemin: "/plateforme/billets", libelle: "billetsSoutien", permission: "plateforme.soutien.lire" }] },
   { cle: "surveillance", liens: [{ chemin: "/surveillance/cas", libelle: "cas", permission: "surveillance.lire" }, { chemin: "/administration/surveillance", libelle: "surveillance", permission: "surveillance.lire" },
-    { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" }] },
+    { chemin: "/surveillance/denominateurs", libelle: "denominateurs", permission: "exposition.lire" },
+    { chemin: "/surveillance/declarations-a-saisir", libelle: "declarationsASaisir", permission: "transmission.saisir" }] },
   { cle: "patients", liens: [{ chemin: "/patients", libelle: "patients", permission: "patient.lire" }, { chemin: "/alertes", libelle: "alertes", permission: "alerte.lire" },
     { chemin: "/parcours/sejours", libelle: "sejours", permission: "parcours.lire" },
     { chemin: "/parcours/readmissions", libelle: "readmissions", permission: "parcours.lire" },
@@ -276,6 +278,7 @@ export const routes: RouteObject[] = [
       { path: "/patients/:id", element: <PageFichePatient complements={<><SectionParcours /><PagePrecautionsPatient /><PagePortagesPatient /><PageExpositionsPatient /><SectionDeces /><PageEvenementsPatient /><PageCasPatient /></>} />, handle: reperes("patients", "patients", "patientsFiche") },
       { path: "/patients/:id/contacts", element: <PageContactsPatient />, handle: reperes("patients", "patients", "patientsContacts") },
       { path: "/surveillance/cas", element: <PageRegistreCas />, handle: reperes("surveillance", "cas") },
+      { path: "/surveillance/declarations-a-saisir", element: <PageDeclarationsASaisir />, handle: reperes("surveillance", "declarationsASaisir") },
       { path: "/parcours/sejours", element: <PageSejours />, handle: reperes("patients", "sejours") },
       { path: "/parcours/readmissions", element: <PageReadmissions />, handle: reperes("patients", "readmissions") },
       { path: "/parcours/rendez-vous-attendus", element: <PageRendezVousAttendus />, handle: reperes("patients", "rendezVousAttendus") },

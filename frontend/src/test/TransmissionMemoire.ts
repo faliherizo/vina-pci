@@ -1,5 +1,5 @@
 import type { TransmissionGateway } from "../transmission/application/port/TransmissionGateway";
-import type { Designation, PageTransmissions, ReferentielDesignation, Transmission } from "../transmission/domaine/modele/Transmission";
+import type { Designation, PageTransmissions, ReferentielDesignation, StatutTransmission, Transmission } from "../transmission/domaine/modele/Transmission";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const REFUS = new ErreurApi(403, "commun.securite.acces-refuse", []);
@@ -7,7 +7,7 @@ const REFUS = new ErreurApi(403, "commun.securite.acces-refuse", []);
 /** Doublure des transmissions : valeurs, désignation et file fixées par le test ; mêmes refus par champ que l'API. */
 export class TransmissionMemoire implements TransmissionGateway {
   referentiel: ReferentielDesignation = { etats: [], programmes: [] };
-  designation: Designation = { etatDeclencheur: null, programmes: [], portagesVersAdmission: false };
+  designation: Designation = { etatDeclencheur: null, programmes: [], portagesVersAdmission: false, declarationsManuelles: false };
   file: Transmission[] = [];
   /** Simule un utilisateur sans la permission transmission.administrer. */
   estRefuse = false;
@@ -31,9 +31,21 @@ export class TransmissionMemoire implements TransmissionGateway {
     return Promise.resolve();
   }
 
-  listerTransmissions(page: number): Promise<PageTransmissions> {
+  listerTransmissions(page: number, statut?: StatutTransmission): Promise<PageTransmissions> {
     if (this.estRefuse) return Promise.reject(REFUS);
-    return Promise.resolve({ elements: this.file.slice((page - 1) * 20, page * 20), page, totalPages: Math.ceil(this.file.length / 20),
-      total: this.file.length });
+    const retenues = this.file.filter((transmission) => statut === undefined || transmission.statut === statut);
+    return Promise.resolve({ elements: retenues.slice((page - 1) * 20, page * 20), page, totalPages: Math.ceil(retenues.length / 20),
+      total: retenues.length });
+  }
+
+  /** Mêmes règles que l'API : seule une déclaration SI-SPIN à saisir ou en exception se marque saisie (409 sinon). */
+  saisir(transmission: string): Promise<void> {
+    const visee = this.file.find((candidate) => candidate.id === transmission);
+    if (visee === undefined) return Promise.reject(new ErreurApi(404, "transmission.introuvable", []));
+    if (visee.destination !== "SI_SPIN" || !["A_SAISIR", "EXCEPTION"].includes(visee.statut)) {
+      return Promise.reject(new ErreurApi(409, "transmission.saisie-impossible", []));
+    }
+    this.file = this.file.map((candidate) => candidate.id === transmission ? { ...candidate, statut: "SAISIE_MANUELLE" } : candidate);
+    return Promise.resolve();
   }
 }

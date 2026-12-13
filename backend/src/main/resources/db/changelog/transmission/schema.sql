@@ -44,3 +44,13 @@ GRANT SELECT, INSERT, UPDATE ON transmission.transmission, transmission.designat
 -- ST-28 (ADR 0038) : renvoi du statut de porteur au système d'admission, désactivé par défaut.
 ALTER TABLE transmission.designation ADD COLUMN portages_admission boolean NOT NULL DEFAULT false;
 --rollback ALTER TABLE transmission.designation DROP COLUMN portages_admission;
+
+--changeset pci:transmission:003-declarations-manuelles
+-- ST-76 (addenda 05, réponses E-115 et E-117) : déclarations SI-SPIN saisies à la main si l'interface n'est pas en service ; sujet de
+-- la personne qui a saisi la déclaration (le moment est celui de la transmission).
+ALTER TABLE transmission.designation ADD COLUMN declarations_manuelles boolean NOT NULL DEFAULT false;
+ALTER TABLE transmission.transmission ADD COLUMN saisie_par VARCHAR(200);
+CREATE INDEX transmission_statut_ix ON transmission.transmission (locataire_id, statut, preparee_le);
+--rollback DROP INDEX transmission.transmission_statut_ix;
+--rollback ALTER TABLE transmission.transmission DROP COLUMN saisie_par;
+--rollback ALTER TABLE transmission.designation DROP COLUMN declarations_manuelles;

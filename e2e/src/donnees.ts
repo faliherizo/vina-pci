@@ -38,6 +38,7 @@ import mt09c from "../donnees/mt09c-preuves.json" with { type: "json" };
 import mt01bis from "../donnees/mt01bis-console.json" with { type: "json" };
 import st12a from "../donnees/st12a-securite.json" with { type: "json" };
 import st07a from "../donnees/st07a-transmissions.json" with { type: "json" };
+import st76 from "../donnees/st76-spin-manuel.json" with { type: "json" };
 import mt02ter from "../donnees/mt02ter-connexion.json" with { type: "json" };
 import ef002 from "../donnees/ef002-programmes.json" with { type: "json" };
 import ef003 from "../donnees/ef003-procedures.json" with { type: "json" };
@@ -574,6 +575,13 @@ exiger(/^\d{4}-\d{2}-\d{2}$/.test(st07a.debut), "ST-07 a : date de début AAAA-M
 
 /** ST-07 a — déclencheur désigné dans l'interface ; une décision dans l'état désigné prépare une transmission en attente. */
 export const ST07A = { ...st07a, tenant: texte(st07a.tenant, "tenant") };
+
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(st76.debut), "ST-76 : date de début AAAA-MM-JJ");
+exiger(st76.tenant !== st07a.tenant, "ST-76 : tenant distinct de ST-07 a (le mode manuel vaut pour tout le tenant)");
+exiger(st76.attenteDistributionMs > 60_000, "ST-76 : attendre plus d'un cycle de distribution (une minute)");
+
+/** ST-76 — déclarations SI-SPIN saisies à la main, sur le tenant voisin : le mode manuel ne perturbe aucune autre spécification. */
+export const ST76 = { ...st76, tenant: texte(st76.tenant, "tenant") };
 
 exiger(mt02ter.pageProtegee.startsWith("/") && !mt02ter.pageProtegee.startsWith("/connexion"), "MT-02 ter : page protégée interne");
 

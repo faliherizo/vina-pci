@@ -84,7 +84,8 @@
     "mesBillets": "My support tickets",
     "billetsSoutien": "Support tickets",
     "vueEnsemble": "Overview",
-    "modulesPlateforme": "Modules"
+    "modulesPlateforme": "Modules",
+    "declarationsASaisir": "Reports to enter in SI-SPIN"
   },
   "commun": {
     "chargement": "Loading…",
@@ -615,7 +616,10 @@
       "soutien.billet-introuvable": "This ticket cannot be found.",
       "soutien.capture-absente": "This ticket has no screenshot.",
       "soutien.statut-invalide": "Choose the status “Resolved” or “Closed”.",
-      "soutien.fil-complet": "This ticket already has 200 messages: report a new problem."
+      "soutien.fil-complet": "This ticket already has 200 messages: report a new problem.",
+      "transmission.saisie-impossible": "Only an SI-SPIN report to enter or in exception can be marked as entered: it may already have been entered or sent.",
+      "transmission.introuvable": "This report does not exist or is no longer accessible.",
+      "transmission.statut-invalide": "Choose a known transmission status."
     },
     "liste": {
       "filtrer": "Filter the list: {{liste}}",
@@ -1082,7 +1086,8 @@
       "surveillance.declarer": "Report cases",
       "surveillance.lire": "View the case registry",
       "surveillance.valider": "Validate cases",
-      "transmission.administrer": "Configure external transmissions"
+      "transmission.administrer": "Configure external transmissions",
+      "transmission.saisir": "Mark a report as entered manually in SI-SPIN"
     }
   },
   "integration": {
@@ -2918,7 +2923,9 @@
       "enregistrer": "Save the trigger",
       "enregistree": "Trigger saved.",
       "portagesVersAdmission": "Send carrier status to the admission system",
-      "aidePortages": "Each carrier flag and each removal is sent to the admission system (provisional format, to be confirmed with the organization). The patient is identified by their record number at the facility of their current stay."
+      "aidePortages": "Each carrier flag and each removal is sent to the admission system (provisional format, to be confirmed with the organization). The patient is identified by their record number at the facility of their current stay.",
+      "declarationsManuelles": "Enter SI-SPIN reports manually",
+      "aideDeclarationsManuelles": "Check this if the SI-SPIN interface is not in service: nothing is sent to SI-SPIN and each report appears in \"Reports to enter\". Unchecking it queues for sending the reports that were not entered; an entered report is never sent."
     },
     "file": {
       "titre": "Transmission queue",
@@ -2939,7 +2946,9 @@
     "statut": {
       "EN_ATTENTE": "Pending",
       "TRANSMISE": "Transmitted",
-      "EXCEPTION": "In exception"
+      "EXCEPTION": "In exception",
+      "A_SAISIR": "To enter in SI-SPIN",
+      "SAISIE_MANUELLE": "Entered manually"
     },
     "motif": {
       "destination-non-configuree": "Destination not configured: waiting for its configuration",
@@ -2951,6 +2960,20 @@
     "nature": {
       "CAS": "Case decision",
       "PORTAGE": "Carrier status"
+    },
+    "aSaisir": {
+      "titre": "Reports to enter in SI-SPIN",
+      "explication": "The SI-SPIN interface is not in service: enter each report in SI-SPIN from the patient's record, then mark it as entered. An entered report is never sent by the interface.",
+      "tableau": "Reports to enter, from most recent to oldest",
+      "patient": "Patient",
+      "action": "Action",
+      "ouvrirFiche": "Open the patient's record",
+      "patientInconnu": "Patient not specified: see the case registry",
+      "marquer": "Mark as entered",
+      "confirmer": "Confirm the entry in SI-SPIN",
+      "explicationConfirmation": "The report will be marked as entered under your name, at this time. It will never be sent by the interface, even after it is put into service.",
+      "annuler": "Cancel",
+      "aucune": "No report to enter."
     }
   },
   "connexion": {
@@ -3758,6 +3781,17 @@
         "Family: display grouping of modules, with no effect on rights.",
         "Dependency: a required module is enabled with the one that needs it; a module others depend on takes them along when disabled.",
         "The server applies the subscribed offer and refuses to disable the core."
+      ]
+    },
+    "declarationsASaisir": {
+      "titre": "Reports to enter",
+      "objet": "Enter manually in SI-SPIN the reports the interface does not send.",
+      "etapes": [
+        "Open the patient's record and enter the report in SI-SPIN.",
+        "Mark the report as entered."
+      ],
+      "notions": [
+        "Report to enter: a decided, reportable case while the SI-SPIN interface is not in service."
       ]
     }
   },

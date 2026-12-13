@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1120" y="8" width="130" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1136" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">SURVEILLANCE</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Registre des cas</text>
+<rect x="12" y="146" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="146" width="4" height="30" rx="0" fill="#8cc0f5"/>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Déclarations à saisir</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Accueil / Surveillance / Déclarations à saisir dans SI-SPIN</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Déclarations à saisir dans SI-SPIN</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">L'interface avec SI-SPIN n'est pas en service : reportez chaque déclaration dans SI-SPIN, puis marquez-la saisie.</text>
+<rect x="288" y="176" width="1120" height="250" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="204" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Déclarations à saisir, de la plus récente à la plus ancienne</text>
+<text x="312" y="236" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Préparée le</text>
+<text x="560" y="236" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Nature</text>
+<text x="760" y="236" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Patient</text>
+<text x="1100" y="236" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Action</text>
+<line x1="300" y1="248" x2="1396" y2="248" stroke="#c7d1dd"/>
+<text x="312" y="284" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-12-13 09:42</text>
+<text x="560" y="284" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Décision de cas</text>
+<text x="760" y="284" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="400">Ouvrir la fiche du patient</text>
+<rect x="1100" y="256" width="220" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/>
+<text x="1116" y="284" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Marquer comme saisie</text>
+<text x="312" y="348" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-12-12 16:05</text>
+<text x="560" y="348" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Décision de cas</text>
+<text x="760" y="348" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="400">Ouvrir la fiche du patient</text>
+<rect x="1100" y="320" width="220" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/>
+<text x="1116" y="348" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Marquer comme saisie</text>
+<text x="312" y="412" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Page 1 sur 1</text>
+<text x="288" y="470" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="700">(B) Modale native de confirmation</text>
+<rect x="288" y="486" width="620" height="250" rx="6" fill="#ffffff" stroke="#10243a"/>
+<text x="312" y="524" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Confirmer la saisie dans SI-SPIN</text>
+<text x="312" y="560" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">La déclaration sera marquée saisie à votre nom, à cette heure.</text>
+<text x="312" y="582" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Elle ne sera jamais envoyée par l'interface, même après sa mise en service.</text>
+<rect x="312" y="612" width="220" height="44" rx="6" fill="#1f5fa8"/>
+<text x="328" y="640" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Marquer comme saisie</text>
+<rect x="544" y="612" width="120" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/>
+<text x="560" y="640" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Annuler</text>
+<rect x="312" y="672" width="110" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/>
+<text x="328" y="700" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Fermer</text>
+<text x="940" y="470" fill="#3d4f63" font-size="14" font-family="Arial" font-weight="700">(C) Désignation (UI-52) : nouvelle case</text>
+<rect x="940" y="486" width="468" height="150" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<rect x="964" y="512" width="20" height="20" rx="3" fill="#ffffff" stroke="#10243a"/>
+<text x="996" y="527" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Saisir à la main les déclarations SI-SPIN</text>
+<text x="964" y="560" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Rien n'est envoyé à SI-SPIN : chaque déclaration</text>
+<text x="964" y="580" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">apparaît dans « Déclarations à saisir ». Décocher</text>
+<text x="964" y="600" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">remet en envoi celles qui n'ont pas été saisies.</text>
+</svg>

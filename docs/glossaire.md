@@ -42,6 +42,10 @@
 | Type d'admission | Code PV1-4 reçu du système d'admission, conservé sur le séjour avant toute traduction (ST-33) | `TypeAdmissionVue` |
 | Réadmission programmée | Admission dont le type reçu correspond, selon les correspondances du tenant, à une admission planifiée ; exclue du taux de réadmission (ST-33, C-64) | `TypeAdmissionVue`, `MesureReadmissions` |
 | Chirurgien | Professionnel désigné par son code dans le catalogue des chirurgiens du tenant ; son nom vient du catalogue, jamais d'une saisie libre (ST-37, ADR 0046) | `PrecisionsIntervention.Chirurgien` |
+| Transmission | Élément de la boîte d'envoi vers une destination externe (SI-SPIN, système d'admission) : charge minimisée, statut, reprises (ST-07 a, ST-28) | `Transmission`, `StatutTransmission` |
+| Mode manuel SI-SPIN | Choix du tenant, dans la désignation, de saisir à la main les déclarations SI-SPIN quand l'interface n'est pas en service (ST-76, réponses E-115 et E-117) | `Designation.declarationsManuelles` |
+| Déclaration à saisir | Déclaration SI-SPIN que la distribution n'envoie pas en mode manuel ; elle attend d'être reportée à la main dans SI-SPIN (ST-76) | `StatutTransmission.A_SAISIR` |
+| Saisie manuelle | Marquage d'une déclaration reportée à la main dans SI-SPIN, avec son auteur et son moment ; une déclaration saisie n'est jamais envoyée (ST-76) | `Transmission.saisieManuellement`, `StatutTransmission.SAISIE_MANUELLE` |
 
 ## Plateforme
 

@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.transmission.infrastructure.persistance.adaptateur
 
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
+import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.transmission.application.port.TransmissionLecture;
@@ -61,17 +62,42 @@ public class TransmissionRepositoryAdaptateur implements TransmissionRepository,
 
     @Override
     @Transactional
+    public List<Transmission> aSaisir(LocataireId locataire, int limite) {
+        portee.appliquer(locataire);
+        return depot.anciennesDuStatut(locataire.valeur(), StatutTransmission.A_SAISIR.name(), PageRequest.of(0, limite)).stream()
+                .map(this::domaine).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Transmission> charger(LocataireId locataire, TransmissionId id) {
+        portee.appliquer(locataire);
+        return depot.findById(new TransmissionJpa.Cle(locataire.valeur(), id.valeur())).map(this::domaine);
+    }
+
+    @Override
+    @Transactional
     public void mettreAJour(Transmission transmission) {
         portee.appliquer(transmission.identite().locataire());
         entites.merge(jpa(transmission));
     }
 
     @Override
+    @Transactional
+    public boolean mettreAJourSiEncore(Transmission transmission, StatutTransmission lu) {
+        portee.appliquer(transmission.identite().locataire());
+        TransmissionJpa jpa = jpa(transmission);
+        return depot.remplacerSuiviSiEncore(jpa.cle().locataireId(), jpa.cle().id(), jpa.suivi(), lu.name()) == 1;
+    }
+
+    @Override
     @Transactional(readOnly = true)
-    public Page<TransmissionVue> lister(LocataireId locataire, Pagination pagination) {
+    public Page<TransmissionVue> lister(LocataireId locataire, Optional<StatutTransmission> statut, Pagination pagination) {
         portee.appliquer(locataire);
-        org.springframework.data.domain.Page<TransmissionJpa> page = depot.recentes(locataire.valeur(),
-                PageRequest.of(pagination.page() - 1, pagination.taille()));
+        PageRequest demande = PageRequest.of(pagination.page() - 1, pagination.taille());
+        org.springframework.data.domain.Page<TransmissionJpa> page = statut
+                .map(filtre -> depot.recentesDuStatut(locataire.valeur(), filtre.name(), demande))
+                .orElseGet(() -> depot.recentes(locataire.valeur(), demande));
         return new Page<>(page.getContent().stream().map(this::vue).toList(), pagination.page(), pagination.taille(), page.getTotalElements());
     }
 
@@ -81,7 +107,7 @@ public class TransmissionRepositoryAdaptateur implements TransmissionRepository,
         return new TransmissionJpa(new TransmissionJpa.Cle(identite.locataire().valeur(), identite.id().valeur()),
                 new TransmissionJpa.Contenu(identite.destination().name(), ecrire(identite.charge()), identite.prepareeLe()),
                 new TransmissionJpa.Suivi(suivi.statut().name(), suivi.tentatives(), suivi.prochainEssai(), suivi.motif().orElse(null),
-                        suivi.transmiseLe().orElse(null)));
+                        suivi.transmiseLe().orElse(null), suivi.saisiePar().map(Acteur::sujet).orElse(null)));
     }
 
     private Transmission domaine(TransmissionJpa jpa) {
@@ -90,13 +116,14 @@ public class TransmissionRepositoryAdaptateur implements TransmissionRepository,
         return new Transmission(new Transmission.Identite(new TransmissionId(jpa.cle().id()), new LocataireId(jpa.cle().locataireId()),
                 DestinationTransmission.valueOf(contenu.destination()), lire(contenu.charge()), contenu.prepareeLe()),
                 new Transmission.Suivi(StatutTransmission.valueOf(suivi.statut()), suivi.tentatives(), suivi.prochainEssai(),
-                        Optional.ofNullable(suivi.motif()), Optional.ofNullable(suivi.transmiseLe())));
+                        Optional.ofNullable(suivi.motif()), Optional.ofNullable(suivi.transmiseLe()),
+                        Optional.ofNullable(suivi.saisiePar()).map(Acteur::new)));
     }
 
     private TransmissionVue vue(TransmissionJpa jpa) {
         TransmissionJpa.Suivi suivi = jpa.suivi();
         Charge charge = lire(jpa.contenu().charge());
-        return new TransmissionVue(jpa.cle().id(), jpa.contenu().destination(), new TransmissionVue.Objet(charge.nature().name(), charge.objet()),
+        return new TransmissionVue(jpa.cle().id(), jpa.contenu().destination(), new TransmissionVue.Objet(charge.nature().name(), charge.objet(), charge.patient()),
                 new TransmissionVue.Etat(suivi.statut(), suivi.tentatives(), suivi.prochainEssai(), Optional.ofNullable(suivi.motif())),
                 jpa.contenu().prepareeLe());
     }

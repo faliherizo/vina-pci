@@ -37,7 +37,7 @@ class ProfilsDemonstrationTest extends IntegrationPostgres {
 
     private static final Path DEMO = Path.of("src", "main", "resources", "db", "changelog", "identite", "demo.sql");
     private static final Pattern CHANGESET = Pattern.compile(
-            "(?s)--changeset pci:identite:demo-03[01]-(?:profils-metier|detenteur-information).*?(?=\\n--changeset|\\z)");
+            "(?s)--changeset pci:identite:demo-03[0-2]-(?:profils-metier|detenteur-information|saisie-si-spin).*?(?=\\n--changeset|\\z)");
     private static final String DANS_LE_CONTENEUR = "/tmp/profils-metier.sql";
     private static final LocataireId TENANT = new LocataireId(UUID.fromString("0f3c2b1a-0000-4000-8000-00000000d3a0"));
     private static final List<String> SUJETS = List.of("conseillere-demo", "gestionnaire-demo", "pilote-demo", "microbiologiste-demo",
@@ -56,7 +56,7 @@ class ProfilsDemonstrationTest extends IntegrationPostgres {
             "parcours.lire", "laboratoire.lire", "surveillance.lire", "surveillance.declarer", "surveillance.valider",
             "surveillance.administrer", "precaution.lire", "precaution.gerer", "alerte.lire", "alerte.accuser", "alerte.gerer",
             "eclosion.lire", "eclosion.gerer", "exposition.lire", "exposition.gerer", "evenement.lire", "evenement.saisir",
-            "mortalite.lire", "mortalite.declarer", "analytique.lire", "referentiel.lire", "organisation.lire");
+            "mortalite.lire", "mortalite.declarer", "analytique.lire", "referentiel.lire", "organisation.lire", "transmission.saisir");
     private static final Set<String> GESTIONNAIRE = union(CONSEILLERE, "surveillance.approuver", "alerte.administrer",
             "precaution.administrer", "eclosion.administrer", "exposition.administrer", "analytique.administrer",
             "analytique.exporter-nominatif", "analytique.ventiler-medecin", "audit.consultations.lire", "identite.lire",
@@ -102,17 +102,18 @@ class ProfilsDemonstrationTest extends IntegrationPostgres {
         purger("DELETE FROM identite.permission_role WHERE locataire_id = :tenant AND role_id IN "
                 + "(SELECT id FROM identite.role WHERE locataire_id = :tenant AND code IN (:roles))");
         purger("DELETE FROM identite.role WHERE locataire_id = :tenant AND code IN (:roles)");
+        purger("DELETE FROM identite.permission_role WHERE permission = 'transmission.saisir'");
         List<String> changesets = CHANGESET.matcher(Files.readString(DEMO, StandardCharsets.UTF_8)).results()
                 .map(MatchResult::group).toList();
-        Optional.of(changesets).filter(trouves -> trouves.size() == 2)
-                .orElseThrow(() -> new IllegalStateException("Changesets demo-030 et demo-031 introuvables dans " + DEMO));
+        Optional.of(changesets).filter(trouves -> trouves.size() == 3)
+                .orElseThrow(() -> new IllegalStateException("Changesets demo-030 à demo-032 introuvables dans " + DEMO));
         String script = changesets.stream().flatMap(String::lines).filter(ligne -> !ligne.startsWith("--rollback"))
                 .collect(Collectors.joining("\n"));
         POSTGRES.copyFileToContainer(Transferable.of(script), DANS_LE_CONTENEUR);
         ExecResult resultat = POSTGRES.execInContainer("psql", "-q", "-X", "-v", "ON_ERROR_STOP=1", "-U", POSTGRES.getUsername(),
                 "-d", POSTGRES.getDatabaseName(), "-f", DANS_LE_CONTENEUR);
         Optional.of(resultat).filter(joue -> joue.getExitCode() == 0)
-                .orElseThrow(() -> new IllegalStateException("Changesets demo-030 et demo-031 en échec : " + resultat.getStderr()));
+                .orElseThrow(() -> new IllegalStateException("Changesets demo-030 à demo-032 en échec : " + resultat.getStderr()));
     }
 
     private void purger(String sql) {

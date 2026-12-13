@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.DefinirDesignationGestionnaire;
 import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.DistribuerTransmissionsGestionnaire;
 import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.PreparerTransmissionGestionnaire;
+import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.SaisirTransmissionGestionnaire;
 import ca.vinaitsolution.pci.transmission.application.port.TransmissionLecture;
 import ca.vinaitsolution.pci.transmission.application.requete.gestionnaire.LireDesignationGestionnaire;
 import ca.vinaitsolution.pci.transmission.application.requete.gestionnaire.ListerTransmissionsGestionnaire;
@@ -33,8 +34,14 @@ public class ConfigurationTransmission {
     }
 
     @Bean
-    DistribuerTransmissionsGestionnaire.Services servicesDistribution(Horloge horloge, PublicateurEvenements publicateur) {
-        return new DistribuerTransmissionsGestionnaire.Services(horloge, publicateur);
+    DistribuerTransmissionsGestionnaire.Services servicesDistribution(Horloge horloge, PublicateurEvenements publicateur,
+                                                                      DesignationRepository designations) {
+        return new DistribuerTransmissionsGestionnaire.Services(horloge, publicateur, designations);
+    }
+
+    @Bean
+    SaisirTransmissionGestionnaire saisirTransmissionGestionnaire(TransmissionRepository transmissions, Horloge horloge) {
+        return new SaisirTransmissionGestionnaire(transmissions, horloge);
     }
 
     @Bean

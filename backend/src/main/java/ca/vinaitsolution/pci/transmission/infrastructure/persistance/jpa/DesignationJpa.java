@@ -9,7 +9,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.util.UUID;
 
-/** Déclencheur désigné : état (ou null), programmes en JSON, renvoi des portages au système d'admission (ST-28). */
+/** Déclencheur désigné : état (ou null), programmes en JSON, renvoi des portages (ST-28), déclarations manuelles (ST-76). */
 @Entity
 @Table(schema = "transmission", name = "designation")
 public class DesignationJpa {
@@ -28,14 +28,26 @@ public class DesignationJpa {
     @Column(name = "portages_admission", nullable = false)
     private boolean portagesAdmission;
 
+    @Column(name = "declarations_manuelles", nullable = false)
+    private boolean declarationsManuelles;
+
     protected DesignationJpa() {
     }
 
-    public DesignationJpa(UUID locataireId, UUID etatDeclencheur, String programmes, boolean portagesAdmission) {
+    public DesignationJpa(UUID locataireId, UUID etatDeclencheur, String programmes, Modes modes) {
         this.locataireId = locataireId;
         this.etatDeclencheur = etatDeclencheur;
         this.programmes = programmes;
-        this.portagesAdmission = portagesAdmission;
+        this.portagesAdmission = modes.portagesAdmission();
+        this.declarationsManuelles = modes.declarationsManuelles();
+    }
+
+    /** Renvoi des portages au système d'admission (ST-28), déclarations SI-SPIN saisies à la main (ST-76). */
+    public record Modes(boolean portagesAdmission, boolean declarationsManuelles) {
+    }
+
+    public boolean declarationsManuelles() {
+        return declarationsManuelles;
     }
 
     public boolean portagesAdmission() {

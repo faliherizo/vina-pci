@@ -50,7 +50,8 @@ class TransmissionInfrastructureTest {
             servis.add(charge.objet().toString());
             return new Resultat(Issue.ACCEPTEE, java.util.Optional.empty());
         }
-    }, new PatientsFixes(), new DistribuerTransmissionsGestionnaire.Services(TransmissionFabrique.horloge(), evenement -> { }));
+    }, new PatientsFixes(), new DistribuerTransmissionsGestionnaire.Services(TransmissionFabrique.horloge(), evenement -> { },
+            memoire));
 
     /** Gestionnaire de transactions sans base, ou indisponible. */
     private record Transactions(boolean estIndisponible) implements PlatformTransactionManager {

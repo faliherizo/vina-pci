@@ -48,11 +48,11 @@ public class TransmissionJpa {
     public record Contenu(String destination, String charge, Instant prepareeLe) {
     }
 
-    /** Statut, tentatives, prochain essai, motif et moment de la transmission. */
+    /** Statut, tentatives, prochain essai, motif, moment de la transmission ou de la saisie, sujet de qui l'a saisie (ST-76). */
     @Embeddable
     public record Suivi(@Column(nullable = false) String statut, @Column(nullable = false) int tentatives,
                         @Column(name = "prochain_essai", nullable = false) Instant prochainEssai, String motif,
-                        @Column(name = "transmise_le") Instant transmiseLe) {
+                        @Column(name = "transmise_le") Instant transmiseLe, @Column(name = "saisie_par") String saisiePar) {
     }
 
     protected TransmissionJpa() {
