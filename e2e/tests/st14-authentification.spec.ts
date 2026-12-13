@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { ST14 } from "../src/donnees";
-import { codeTotp, oublierSecondFacteur } from "../src/secondFacteur";
+import { codeFaux, codeTotp, oublierSecondFacteur } from "../src/secondFacteur";
 
 /** Un des libellés (français ou anglais : la page du fournisseur suit la langue du navigateur). */
 function unDe(libelles: readonly string[]): RegExp {
@@ -33,6 +33,12 @@ async function seConnecter(page: Page, compte: { readonly identifiant: string; r
   await page.locator(ST14.fournisseur.boutonConnexion).click();
 }
 
+/** Axe-core (WCAG 2.2 AA) limité à un formulaire de la page du fournisseur d'identité. */
+async function violationsDu(page: Page, formulaire: string): Promise<string[]> {
+  const analyse = await new AxeBuilder({ page }).include(formulaire).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  return analyse.violations.map((violation) => `${violation.id} : ${violation.help}`);
+}
+
 /** Première connexion (ST-73) : mot de passe, puis enrôlement du second facteur avec le secret publié par la page de Keycloak. */
 async function premiereConnexion(page: Page): Promise<string> {
   await seConnecter(page, ST14.utilisatrice);
@@ -44,7 +50,7 @@ async function premiereConnexion(page: Page): Promise<string> {
 
 /** Onglet neuf, sans session de la plateforme ni du fournisseur : la connexion suivante redemande mot de passe et code. */
 async function nouvelOnglet(page: Page): Promise<Page> {
-  await expect(page.getByRole("heading", { level: 1, name: ST14.attendus.accueil })).toBeVisible();
+  await page.getByRole("heading", { level: 1, name: ST14.attendus.accueil }).waitFor();
   await page.context().clearCookies();
   return page.context().newPage();
 }
@@ -73,13 +79,26 @@ test.describe("ST-14 et ST-73 — connexion par le compte de l'organisation, sec
     await verifierConformite(page);
   });
 
+  test("un compte sans second facteur reçoit la page d'enrôlement, conforme (ST-73 CA-2, CA-5)", async ({ page }) => {
+    // Arrange
+    await sansSession(page);
+
+    // Act
+    await seConnecter(page, ST14.utilisatrice);
+
+    // Assert
+    await expect(page.locator(ST14.secondFacteur.enrolement.formulaire)).toBeVisible();
+    await expect(page.locator(ST14.secondFacteur.enrolement.secret)).toHaveValue(/\S+/);
+    expect(await violationsDu(page, ST14.secondFacteur.enrolement.formulaire)).toEqual([]);
+  });
+
   test("les connexions suivantes exigent le code à usage unique après le mot de passe (ST-73 CA-1, CA-3)", async ({ page }) => {
     // Arrange
     await sansSession(page);
     const secret = await premiereConnexion(page);
     const onglet = await nouvelOnglet(page);
     await seConnecter(onglet, ST14.utilisatrice);
-    await expect(onglet.locator(ST14.secondFacteur.connexion.formulaire)).toBeVisible();
+    await onglet.locator(ST14.secondFacteur.connexion.formulaire).waitFor();
 
     // Act
     await onglet.locator(ST14.secondFacteur.connexion.champCode).fill(codeTotp(secret, new Date(), 1));
@@ -95,7 +114,7 @@ test.describe("ST-14 et ST-73 — connexion par le compte de l'organisation, sec
     const secret = await premiereConnexion(page);
     const onglet = await nouvelOnglet(page);
     await seConnecter(onglet, ST14.utilisatrice);
-    const faux = String((Number(codeTotp(secret, new Date(), 1)) + 1) % 1_000_000).padStart(6, "0");
+    const faux = codeFaux(secret, new Date());
 
     // Act
     await onglet.locator(ST14.secondFacteur.connexion.champCode).fill(faux);
@@ -104,9 +123,7 @@ test.describe("ST-14 et ST-73 — connexion par le compte de l'organisation, sec
     // Assert
     await expect(onglet.locator(ST14.secondFacteur.connexion.formulaire)).toBeVisible();
     await expect(onglet).toHaveURL(/\/oidc\//);
-    const analyse = await new AxeBuilder({ page: onglet }).include(ST14.secondFacteur.connexion.formulaire)
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-    expect(analyse.violations.map((violation) => `${violation.id} : ${violation.help}`)).toEqual([]);
+    expect(await violationsDu(onglet, ST14.secondFacteur.connexion.formulaire)).toEqual([]);
   });
 });
 

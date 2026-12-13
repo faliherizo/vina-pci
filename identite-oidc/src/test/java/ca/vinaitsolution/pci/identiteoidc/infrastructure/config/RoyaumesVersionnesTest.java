@@ -53,14 +53,17 @@ class RoyaumesVersionnesTest {
     })
     void doitAppliquerLaPolitiqueTotpDesApplicationsDAuthentification(String fichier) throws IOException {
         // Arrange
-        // Act
         RealmRepresentation royaume = lire(fichier);
 
+        // Act
+        String type = royaume.getOtpPolicyType();
+
         // Assert
-        assertThat(royaume.getOtpPolicyType()).isEqualTo("totp");
+        assertThat(type).isEqualTo("totp");
         assertThat(royaume.getOtpPolicyAlgorithm()).isEqualTo("HmacSHA1");
         assertThat(royaume.getOtpPolicyDigits()).isEqualTo(6);
         assertThat(royaume.getOtpPolicyPeriod()).isEqualTo(30);
+        assertThat(royaume.getOtpPolicyLookAheadWindow()).isEqualTo(1);
         assertThat(royaume.isOtpPolicyCodeReusable()).isFalse();
     }
 

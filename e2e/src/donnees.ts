@@ -421,7 +421,9 @@ export const ST14 = { ...st14, utilisatrice: { identifiant: texte(st14.utilisatr
   motDePasse: texte(st14.utilisatrice.motDePasse, "utilisatrice.motDePasse") },
   /** ST-73 — l'administration de Keycloak n'est pas publiée par nginx : adresse directe, celle du conteneur dans la pile E2E. */
   administrationOidc: { ...st14.secondFacteur.administration,
-    adresse: process.env["PCI_E2E_OIDC"] ?? st14.secondFacteur.administration.adresseParDefaut } };
+    adresse: process.env["PCI_E2E_OIDC"] ?? st14.secondFacteur.administration.adresseParDefaut,
+    /** Valeur par défaut : celle de la pile locale (docker-compose.yml) ; un autre palier fournit la sienne, jamais versionnée. */
+    motDePasse: process.env["PCI_E2E_OIDC_MDP"] ?? st14.secondFacteur.administration.motDePasse } };
 
 structureFixe(st16.installation, "installation");
 exiger(st16.admission.segments.some((segment) => segment.startsWith("PV2|")) && st16.admission.segments.some((segment) => segment.startsWith("DG1|")),

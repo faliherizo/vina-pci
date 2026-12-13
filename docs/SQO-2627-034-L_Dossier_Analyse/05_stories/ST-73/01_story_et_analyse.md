@@ -28,8 +28,13 @@ afin qu'un mot de passe dérobé ne suffise pas à accéder à des renseignement
   sous-flux `pci-navigateur formulaires`, après le formulaire anti-robot (priorité 10). Un compte sans OTP reçoit l'action requise
   `CONFIGURE_TOTP` par le formulaire lui-même : aucune action requise à poser compte par compte.
 - **Déploiement OVH** (ADR 0061) : l'import partiel saute les flux existants ; l'étape `etapeSecondFacteur` règle donc la politique OTP
-  et ajoute l'exécution par `kcadm` si elle manque, puis la rend obligatoire. Rejouable sans effet. Les comptes existants enrôlent leur
-  appareil à la connexion suivante ; aucun mot de passe touché.
+  et ajoute l'exécution par `kcadm` si elle manque, puis la rend obligatoire **avec sa priorité (20)** : un PUT sans priorité la remet à
+  0 dans Keycloak 26.8, et l'OTP passerait alors avant l'identification (connexion impossible). L'étape relit enfin le sous-flux et
+  échoue si l'ordre ou l'exigence diffèrent des royaumes versionnés ; une lecture en échec ne crée rien. Rejouable : elle remet en ordre
+  un état partiel. Le retour arrière des images ne défait pas la configuration de Keycloak (en base) : relancer le déploiement suffit.
+  Les comptes existants enrôlent leur appareil à la connexion suivante ; aucun mot de passe touché.
+- **Thème `pci`** : `login-config-totp.ftl` surchargé, copie du gabarit `keycloak.v2` dont les libellés désignaient un identifiant
+  absent (`form-vertical-name`) ; les champs du code et du nom de l'appareil ont désormais leur libellé (axe-core `label`).
 - **Message d'échec** : celui de Keycloak (« Code d'authentification invalide ») n'indique pas lequel des facteurs a échoué au-delà de
   l'étape courante ; le mot de passe a déjà été accepté à ce stade, ce que la page de saisie du code révèle par construction (limite connue
   de tout second facteur séquentiel, acceptée dans l'ADR 0065).
@@ -45,15 +50,20 @@ afin qu'un mot de passe dérobé ne suffise pas à accéder à des renseignement
 Réalisé (13 décembre 2026).
 - `RoyaumesVersionnesTest` 8/8 ; `DefiAntiRobotKeycloakIT` 7/7 contre Keycloak 26.8.2 (dont enrôlement, ouverture de session par code,
   refus d'un code faux) ; `identite-oidc` : portes JaCoCo atteintes.
-- Pipeline OVH : `npm test` 108/108, `ovh.mjs` à 100 %.
+- Pipeline OVH : `npm test` 110/110, `ovh.mjs` à 100 % ; le faux `kcadm` imite Keycloak 26.8 (création DISABLED, priorité remise à 0
+  sans `priority`, lecture triée) : état partiel remis en ordre, lecture en échec sans création.
+- CA-4 contre Keycloak 26.8.2 réel (pile locale, royaume `pci-demo`, partie de l'étape générée) : OTP retiré puis rétabli en priorité
+  20 REQUIRED ; rejouée sans création ; état défectueux de l'ancienne étape (priorité 0) reproduit puis réparé. Non automatisé :
+  l'essai de connexion OVH après déploiement reste à faire.
 - E2E `st14-authentification` réécrit : premier passage avec enrôlement, connexion suivante par code, refus d'un code faux. Ces tests
   partagent le compte unique de l'annuaire (`developpeur-local`) : ils s'exécutent à la file, sur la seule largeur 1280 ; le tableau de
   bord atteint reste contrôlé aux 4 largeurs par `ecrans.spec.ts`.
-  Joué contre la pile conteneurisée : 15 réussis, 9 sautés (tests du compte unique hors largeur 1280).
+  Joué contre la pile conteneurisée : 16 réussis, 12 sautés (tests du compte unique hors largeur 1280), trois fois de suite ; un échec
+  isolé observé juste après le redémarrage de Keycloak. Axe-core à 0 sur les formulaires d'enrôlement et de saisie du code.
 - Image `identite-oidc` : `RoyaumesVersionnesTest` exclu de la construction (contexte limité au module) ; il tourne dans la chaîne, dont
   le filtre de chemins couvre désormais les royaumes de `docker/keycloak/` et `deploiement/ovh/keycloak/`.
-- **Écart CA-5** : les pages d'enrôlement et de code sont celles du thème `keycloak.v2` (parent du thème `pci`) ; axe-core est vérifié
-  sur le formulaire du code, pas aux 4 largeurs, et la traduction anglaise est celle de Keycloak.
+- **Écart CA-5** : les pages d'enrôlement et de code sont celles du thème `keycloak.v2` (parent du thème `pci`, gabarit d'enrôlement
+  corrigé) ; axe-core est vérifié sur leurs deux formulaires en largeur 1280 seulement, et la traduction anglaise est celle de Keycloak.
 - **Écart CA-3** : les E2E de l'application ouvrent toujours leur session par jeton de développement (ADR 0018) ; seul `st14` passe
   par Keycloak et saisit le code.
 - À faire au déploiement : vérifier la connexion d'un compte de démonstration OVH (enrôlement à la première connexion).
