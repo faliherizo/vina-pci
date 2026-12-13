@@ -186,6 +186,45 @@ export function etapeComptesDemonstration(palier) {
   };
 }
 
+/** Politique OTP des royaumes (ST-73, ADR 0065) : TOTP RFC 6238, 6 chiffres, pas de 30 s, HMAC-SHA1, tolérance d'un pas. */
+export const POLITIQUE_OTP = Object.freeze({ otpPolicyType: "totp", otpPolicyAlgorithm: "HmacSHA1", otpPolicyDigits: 6, otpPolicyPeriod: 30,
+  otpPolicyLookAheadWindow: 1, otpPolicyCodeReusable: false });
+/** Sous-flux des formulaires de connexion, où le code suit le mot de passe et le défi anti-robot (alias encodé pour l'URL). */
+const FLUX_FORMULAIRES = "authentication/flows/pci-navigateur%20formulaires/executions";
+/** Priorité de l'OTP dans le sous-flux, après le formulaire anti-robot (10), comme dans les royaumes versionnés. */
+const PRIORITE_OTP = 20;
+/** Exécutions attendues du sous-flux, dans l'ordre (sortie CSV de kcadm aplatie sur une ligne). */
+const FLUX_ATTENDU = "pci-formulaire-connexion-anti-robot,REQUIRED auth-otp-form,REQUIRED ";
+
+/**
+ * Second facteur des royaumes déjà importés (ST-73, ADR 0065) : l'import partiel ne modifie ni un flux ni un réglage existant. Pour
+ * chaque royaume : politique OTP posée, exécution « auth-otp-form » ajoutée au sous-flux des formulaires si elle manque, puis rendue
+ * obligatoire à sa place (priorité 20), puis relu. Idempotente : rejouée, elle ne crée rien de plus et remet en ordre un état partiel
+ * (le retour arrière des images ne défait pas la configuration de Keycloak, qui vit en base). Un compte sans OTP reçoit l'enrôlement à
+ * sa prochaine connexion.
+ */
+export function etapeSecondFacteur(palier) {
+  const politique = Object.entries(POLITIQUE_OTP).map(([cle, valeur]) => `-s ${cle}=${String(valeur)}`).join(" ");
+  const parRoyaume = ROYAUMES.map((royaume) => [
+    `k update realms/${royaume} ${politique}`,
+    // Liste lue d'abord : si la lecture échoue, rien n'est créé à l'aveugle.
+    `fournisseurs=$(k get ${FLUX_FORMULAIRES} -r ${royaume} --fields providerId --format csv --noquotes)`,
+    `{ printf "%s\\n" "$fournisseurs" | grep -qx auth-otp-form || k create ${FLUX_FORMULAIRES}/execution -r ${royaume} -s provider=auth-otp-form; }`,
+    `id=$(k get ${FLUX_FORMULAIRES} -r ${royaume} --fields id,providerId --format csv --noquotes | sed -n "s/,auth-otp-form$//p")`,
+    'test -n "$id"',
+    // Priorité explicite : sans elle, Keycloak 26.8 la remet à 0 et l'OTP passerait avant l'identification (formulaire anti-robot).
+    `k update ${FLUX_FORMULAIRES} -r ${royaume} -b "{\\"id\\":\\"$id\\",\\"requirement\\":\\"REQUIRED\\",\\"priority\\":${PRIORITE_OTP}}"`,
+    // Relecture : l'étape échoue si l'ordre ou l'exigence ne sont pas ceux des royaumes versionnés (jamais d'OTP désactivé en silence).
+    `test "$(k get ${FLUX_FORMULAIRES} -r ${royaume} --fields providerId,requirement --format csv --noquotes | tr "\\n" " ")"`
+      + ` = "${FLUX_ATTENDU}"`,
+  ].join(" && ")).join(" && ");
+  return {
+    nom: "second facteur des royaumes",
+    commande: `${compose(palier)} exec -T identite-oidc bash -c '${CONNEXION_KCADM} && k() { ${KCADM} "$1" "$2" ${CONFIG_KCADM} "\${@:3}"; }`
+      + ` && ${parRoyaume}; code=$?; rm -f /tmp/kcadm.config; exit $code'`,
+  };
+}
+
 /** Étapes du déploiement, dans l'ordre ; `modifie` marque celles après lesquelles un échec impose le retour arrière. */
 export function etapesDeploiement(palier, manifeste, contenus, acces) {
   const { repertoire } = palier;
@@ -204,6 +243,7 @@ export function etapesDeploiement(palier, manifeste, contenus, acces) {
     etapeTirage(palier, acces),
     { nom: "bascule et santé", commande: basculer(palier) },
     etapeComptesDemonstration(palier),
+    etapeSecondFacteur(palier),
     etapeAmorcage(palier),
     etapeFumee(palier),
     {

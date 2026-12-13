@@ -176,6 +176,8 @@ services:
       PCI_E2E_MLLP: api:2575
       PCI_E2E_ENTRA: http://entra-bac-a-sable:8080
       PCI_E2E_ENTRA_API: http://entra-bac-a-sable:8080
+      # ST-73 : administration de Keycloak (non publiée par nginx) pour remettre à zéro le second facteur du compte de l'annuaire.
+      PCI_E2E_OIDC: http://identite-oidc:8080/oidc
       # ST-44 : simulateurs pilotés par st44-simulateurs.spec.ts (vide : spécification ignorée).
       PCI_E2E_SIMULATEURS: ${PCI_E2E_SIMULATEURS:-}
     volumes:

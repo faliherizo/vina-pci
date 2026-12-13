@@ -19,6 +19,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * ST-55 sur un Keycloak 26.8.2 réel (Testcontainers) avec le JAR du module : flux « pci-navigateur », thème « pci », défi refusé ou
- * accepté, et compteur de la détection des attaques par force brute inchangé par un refus du défi.
+ * accepté, et compteur de la détection des attaques par force brute inchangé par un refus du défi. ST-73 (ADR 0065) : après le mot de
+ * passe, enrôlement du TOTP à la première connexion, puis code obligatoire ; un code faux n'ouvre aucune session.
  * Lancement : {@code cd identite-oidc && ./mvnw -Pintegration verify} (Docker requis ; hors de « verify » par défaut).
  */
 @Testcontainers
@@ -43,6 +45,11 @@ class DefiAntiRobotKeycloakIT {
     private static final String ADMINISTRATEUR = "admin";
     private static final String MOT_DE_PASSE_ADMINISTRATEUR = "admin-integration-fictif";
     private static final String RAPPEL = "http://localhost/rappel";
+    private static final String BOB = "bob-integration";
+    private static final String CAROLE = "carole-integration";
+    private static final Pattern SECRET_TOTP = Pattern.compile("name=\"totpSecret\"[^>]*?value=\"([^\"]+)\"");
+    private static final Pattern ACTION_CODE = Pattern.compile(
+        "<form(?=[^>]*\\sid=\"kc-(?:totp-settings|otp-login)-form\")[^>]*?\\saction=\"([^\"]+)\"");
 
     @Container
     private static final GenericContainer<?> KEYCLOAK = new GenericContainer<>("quay.io/keycloak/keycloak:26.8.2")
@@ -144,8 +151,13 @@ class DefiAntiRobotKeycloakIT {
     }
 
     private static HttpResponse<String> soumettre(Page page, String motDePasse, String reponse) throws IOException, InterruptedException {
+        return soumettre(page, COMPTE, motDePasse, reponse);
+    }
+
+    private static HttpResponse<String> soumettre(Page page, String compte, String motDePasse, String reponse)
+        throws IOException, InterruptedException {
         Map<String, String> champs = new LinkedHashMap<>();
-        champs.put("username", COMPTE);
+        champs.put("username", compte);
         champs.put("password", motDePasse);
         if (reponse != null) {
             champs.put("defiAntiRobot", reponse);
@@ -245,15 +257,77 @@ class DefiAntiRobotKeycloakIT {
     }
 
     @Test
-    void doitOuvrirLaSessionQuandLeDefiEstResoluEtLeMotDePasseJuste() throws Exception {
+    void doitDemanderLEnrolementDuSecondFacteurQuandLeDefiEstResoluEtLeMotDePasseJuste() throws Exception {
         // Arrange
         Page page = ouvrirLaPageDeConnexion();
 
         // Act
-        HttpResponse<String> reponse = soumettre(page, MOT_DE_PASSE, solution(page.html()));
+        Page suivante = suivre(page.client(), soumettre(page, MOT_DE_PASSE, solution(page.html())));
 
         // Assert
+        assertThat(suivante.html()).contains("id=\"kc-totp-settings-form\"").contains("name=\"totpSecret\"");
+    }
+
+    @Test
+    void doitOuvrirLaSessionApresLEnrolementPuisAvecLeCodeDuSecondFacteur() throws Exception {
+        // Arrange
+        String secret = enroler(BOB);
+        Page page = ouvrirLaPageDeConnexion();
+        Page codeDemande = suivre(page.client(), soumettre(page, BOB, MOT_DE_PASSE, solution(page.html())));
+
+        // Le code de l'enrôlement ne se rejoue pas (codeReusable: false) : celui de la fenêtre suivante est admis (lookAhead: 1).
+        String code = Totp.code(secret, Instant.now().plusSeconds(30));
+
+        // Act
+        HttpResponse<String> reponse = soumettreCode(codeDemande, Map.of("otp", code));
+
+        // Assert
+        assertThat(codeDemande.html()).contains("id=\"kc-otp-login-form\"");
         assertThat(reponse.statusCode()).isEqualTo(302);
         assertThat(reponse.headers().firstValue("Location")).hasValueSatisfying(lieu -> assertThat(lieu).startsWith(RAPPEL).contains("code="));
+    }
+
+    @Test
+    void doitRefuserUnCodeFauxSansOuvrirDeSession() throws Exception {
+        // Arrange
+        String secret = enroler(CAROLE);
+        Page page = ouvrirLaPageDeConnexion();
+        Page codeDemande = suivre(page.client(), soumettre(page, CAROLE, MOT_DE_PASSE, solution(page.html())));
+
+        // Act
+        HttpResponse<String> reponse = soumettreCode(codeDemande, Map.of("otp", Totp.faux(secret, Instant.now())));
+
+        // Assert
+        assertThat(reponse.statusCode()).isEqualTo(200);
+        assertThat(reponse.body()).contains("id=\"kc-otp-login-form\"").doesNotContain(RAPPEL + "?");
+    }
+
+    /** Première connexion du compte : enrôlement du TOTP avec le secret publié par la page, session ouverte ; rend le secret. */
+    private static String enroler(String compte) throws IOException, InterruptedException {
+        Page page = ouvrirLaPageDeConnexion();
+        Page enrolement = suivre(page.client(), soumettre(page, compte, MOT_DE_PASSE, solution(page.html())));
+        String secret = extraire(SECRET_TOTP, enrolement.html());
+        HttpResponse<String> reponse = soumettreCode(enrolement, Map.of("totp", Totp.code(secret, Instant.now()), "totpSecret", secret,
+            "userLabel", "essai"));
+        assertThat(reponse.statusCode()).as("enrôlement du TOTP de %s", compte).isEqualTo(302);
+        return secret;
+    }
+
+    /** Suit les redirections internes à Keycloak (actions requises) jusqu'à une page ; une redirection vers le rappel s'arrête là. */
+    private static Page suivre(HttpClient client, HttpResponse<String> reponse) throws IOException, InterruptedException {
+        HttpResponse<String> courante = reponse;
+        while (courante.statusCode() == 302 && !courante.headers().firstValue("Location").orElse(RAPPEL).startsWith(RAPPEL)) {
+            String lieu = courante.headers().firstValue("Location").orElseThrow();
+            URI adresse = lieu.startsWith("http") ? URI.create(lieu) : URI.create(base() + lieu);
+            courante = client.send(HttpRequest.newBuilder(adresse).GET().build(), HttpResponse.BodyHandlers.ofString());
+        }
+        return new Page(client, courante.body());
+    }
+
+    private static HttpResponse<String> soumettreCode(Page page, Map<String, String> champs) throws IOException, InterruptedException {
+        HttpRequest requete = HttpRequest.newBuilder(URI.create(extraire(ACTION_CODE, page.html())))
+            .header("Content-Type", "application/x-www-form-urlencoded")
+            .POST(HttpRequest.BodyPublishers.ofString(formulaire(champs))).build();
+        return page.client().send(requete, HttpResponse.BodyHandlers.ofString());
     }
 }

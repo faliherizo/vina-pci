@@ -24,6 +24,12 @@
   "quickLoginCheckMilliSeconds": 1000,
   "maxDeltaTimeSeconds": 43200,
   "loginTheme": "pci",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyLookAheadWindow": 1,
+  "otpPolicyCodeReusable": false,
   "browserFlow": "pci-navigateur",
   "authenticatorConfig": [
     {
@@ -62,7 +68,7 @@
     },
     {
       "alias": "pci-navigateur formulaires",
-      "description": "Identifiant et mot de passe de l'annuaire, après la vérification anti-robot",
+      "description": "Identifiant et mot de passe de l'annuaire, après la vérification anti-robot ; puis code à usage unique (TOTP) obligatoire (ST-73, ADR 0065)",
       "providerId": "basic-flow",
       "topLevel": false,
       "builtIn": false,
@@ -74,6 +80,14 @@
           "autheticatorFlow": false,
           "requirement": "REQUIRED",
           "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "autheticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
           "userSetupAllowed": false
         }
       ]

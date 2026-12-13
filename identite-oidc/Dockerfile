@@ -14,7 +14,9 @@ COPY mvnw pom.xml ./
 # Dépendances dans une couche distincte : un changement de code ne les retélécharge pas.
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B dependency:go-offline
 COPY src/ src/
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B package
+# RoyaumesVersionnesTest (ST-73) lit les royaumes du dépôt (docker/, deploiement/), hors du contexte de cette image : il tourne
+# dans la chaîne (etape-identite-oidc.yml) et par outils/tests.sh, sur le dépôt complet.
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B package -Dtest='!RoyaumesVersionnesTest,!*IT' -Dsurefire.failIfNoSpecifiedTests=false
 
 FROM quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
 COPY --from=construction --chown=keycloak:keycloak /src/target/pci-identite-oidc.jar /opt/keycloak/providers/pci-identite-oidc.jar

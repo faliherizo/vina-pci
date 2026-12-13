@@ -66,6 +66,21 @@ class ThemePciTest {
     }
 
     @Test
+    void doitLierChaqueLibelleDeLEnrolementDuSecondFacteurASonChamp() throws IOException {
+        // Arrange
+        String gabarit = lire(RACINE + "login-config-totp.ftl");
+
+        // Act
+        String sansCommentaire = gabarit.substring(gabarit.indexOf("-->") + 3);
+
+        // Assert
+        assertThat(sansCommentaire)
+            .contains("for=\"totp\"").contains("id=\"totp\"")
+            .contains("for=\"userLabel\"").contains("id=\"userLabel\"")
+            .doesNotContain("form-vertical-name");
+    }
+
+    @Test
     void doitTraduireChaqueMessageEnFrancaisEtEnAnglais() throws IOException {
         // Arrange
         Set<String> attendues = Set.of(MessagesDefi.MANQUANT, MessagesDefi.ECHU, MessagesDefi.REFUSE, "defiAntiRobotEnCours",
