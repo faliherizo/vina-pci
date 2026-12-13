@@ -31,8 +31,12 @@ dont **31** déclarent des politiques RLS ; 41 adaptateurs `JdbcClient`, 73 enti
 - **Changelog** : un changelog Liquibase propre à SQL Server (`db/changelog/sqlserver/`), un fichier par module, types communs (UUID →
   `uniqueidentifier`, `timestamptz` → `datetimeoffset`, `jsonb` → `nvarchar(max)` validé par `ISJSON`, tableaux → table de liaison) ;
   les changesets publiés de PostgreSQL ne sont jamais modifiés. Le contexte `demo` est repris à l'identique.
-- **Dette** : chaque fichier de `DettePortabiliteSgbd` est migré vers JPQL ou vers le dialecte SQL Server
-  (`commun.infrastructure.sgbd.sqlserver`) ; la dette doit atteindre zéro pour SQL Server.
+- **Dépôts en Spring Data JPA** (exigence de l'utilisateur, 13 décembre 2026) : tous les adaptateurs de persistance passent par des
+  dépôts Spring Data JPA (entités `…Jpa`, interfaces `…Depot`, méthodes dérivées, JPQL, `Pageable`), comme l'ADR 0009 le prévoit pour
+  les nouvelles stories. Hibernate traduit vers le dialecte du moteur (`SQLServerDialect`, `OracleDialect`, `PostgreSQLDialect`) :
+  c'est ce qui rend la plateforme portable, et non un SQL réécrit par moteur. Les 41 adaptateurs `JdbcClient` et les 35 fichiers de
+  `DettePortabiliteSgbd` sont migrés module par module ; il ne reste de SQL natif que dans `commun.infrastructure.sgbd.<moteur>`
+  (contexte de session, prédicats de sécurité), et la dette doit atteindre zéro.
 - **Environnements de l'éditeur** : SQL Server 2022 **édition Developer** en conteneur (`mcr.microsoft.com/mssql/server:2022-latest`,
   `MSSQL_PID=Developer`) dans `docker-compose.yml` (service `sqlserver`, profil `sqlserver`), pour le développement, les tests
   Testcontainers, les E2E et la démonstration. L'édition Developer offre toutes les fonctions de l'édition Enterprise, prédicats de

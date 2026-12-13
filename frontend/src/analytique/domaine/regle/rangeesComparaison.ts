@@ -12,6 +12,14 @@ export function rangeesComparaison(comparaison: ComparaisonCourbes): readonly Ra
   }));
 }
 
+/** Au-delà, les motifs de trait s'épuisent et les courbes superposées ne se distinguent plus (WCAG 1.4.1). */
+export const SERIES_SUPERPOSABLES = 6;
+
+/** ST-72 (réponse E-133) : au-delà de six séries, une petite courbe par série plutôt que des courbes superposées. */
+export function estEnPetitsMultiples(comparaison: ComparaisonCourbes): boolean {
+  return comparaison.series.length > SERIES_SUPERPOSABLES;
+}
+
 /** Plus grand nombre de cas d'un pas, toutes séries confondues : l'échelle commune du graphique superposé. */
 export function maximumComparaison(comparaison: ComparaisonCourbes): number {
   return Math.max(0, ...comparaison.series.flatMap((serie) => serie.points.map((point) => point.cas)));

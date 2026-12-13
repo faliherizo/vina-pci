@@ -19,7 +19,7 @@ l'établissement, afin d'héberger et d'exploiter la base sur mes serveurs avec 
 |---|---|---|
 | **ST-70 a** | Service `sqlserver` (édition Developer) dans `docker-compose.yml` ; pilote `mssql-jdbc` ; `CoherenceSgbd` accepte `jdbc:sqlserver:` ; `ContexteSessionSqlServer` (`sp_set_session_context`) ; suite `ContexteSessionContrat` sur SQL Server (Testcontainers) ; profil Maven `sqlserver`. | Contrat vert sur les deux moteurs |
 | **ST-70 b** | Changelog SQL Server du socle (`commun`, `referentiel`, `locataire`, `identite`, `audit`, `organisation`) avec prédicats de sécurité ; démarrage de l'API sur SQL Server ; connexion et console. | Intégration de ces modules sur SQL Server ; `ResidenceTest` |
-| **ST-70 c…** | Un lot par groupe de modules : changelog, prédicats, migration des fichiers de `DettePortabiliteSgbd` ; la dette diminue à chaque lot. | Intégration du module sur SQL Server ; cliquet |
+| **ST-70 c…** | Un lot par groupe de modules : adaptateurs `JdbcClient` et SQL natif migrés vers des **dépôts Spring Data JPA** (méthodes dérivées, JPQL, `Pageable` ; exigence de l'utilisateur du 13 décembre 2026), changelog et prédicats ; la dette diminue à chaque lot. | Intégration du module sur SQL Server ; cliquet |
 | **ST-70 z** | Pile conteneurisée et E2E sur SQL Server ; démonstration ; réponse B.6.3. | E2E complets sur SQL Server (de nuit) |
 
 ## Critères d'acceptation (ST-70 a)

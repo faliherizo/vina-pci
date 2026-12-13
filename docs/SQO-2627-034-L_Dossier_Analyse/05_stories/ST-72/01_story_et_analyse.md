@@ -18,9 +18,9 @@ même période, afin de repérer celui qui s'écarte des autres.
 ## Critères d'acceptation
 | ID | Critère | Test |
 |---|---|---|
-| CA-1 | La comparaison accepte de 2 à **50** installations distinctes ; 50 est une borne technique (OWASP API4), au-delà de toute région. Au-delà ou en deçà : 400 sur `installationId`, message « Choisissez de 2 à 50 installations à comparer ». | `AnalytiqueDomaineComparaisonTest`, `ComparaisonCourbesControllerTest` |
+| CA-1 | La comparaison accepte de 2 à **50** installations distinctes ; 50 est une borne technique (OWASP API4), au-delà de toute région. Au-delà ou en deçà : 400 sur `installationId`, message « Choisissez de 2 à 50 installations à comparer ». | `AnalytiqueDomaineComparaisonTest#doitExigerDeDeuxACinquanteInstallations`, `#doitAccepterCinquanteInstallations` |
 | CA-2 | Jusqu'à 6 séries, le client superpose les courbes (inchangé). | `CourbesComparees.test.tsx` |
-| CA-3 | Au-delà de 6 séries, le client affiche des **petits multiples** : une petite courbe par installation, à l'échelle commune, titrée par le nom de l'installation, dans une grille qui passe à une colonne sur téléphone. | `CourbesComparees.test.tsx`, E2E `st35-comparaison-courbes` |
+| CA-3 | Au-delà de 6 séries, le client affiche des **petits multiples** : une petite courbe par installation, à l'échelle commune, titrée par le nom de l'installation, dans une grille qui passe à une colonne sur téléphone. | `CourbesComparees.test.tsx`, `rangeesComparaison.test.ts`, E2E `st35-comparaison-courbes` |
 | CA-4 | Le tableau des valeurs double toujours le graphique (une colonne par série) et défile horizontalement, focalisable et nommé, sous 768 px. | `CourbesComparees.test.tsx`, E2E aux 4 largeurs |
 | CA-5 | axe-core à 0, aucune superposition ni défilement horizontal de la page aux 4 largeurs, avec 8 installations comparées. | E2E `st35-comparaison-courbes` |
 
@@ -31,4 +31,8 @@ même période, afin de repérer celui qui s'écarte des autres.
 - Messages fr-CA et en-CA (serveur et client) mis à jour.
 
 ## Statut
-À réaliser.
+Livré le 13 décembre 2026.
+- Serveur : `AnalytiqueDomaineComparaisonTest` 15, `ComparaisonCourbesControllerTest` 7, `ComparaisonCourbesTest` 10 — verts.
+- Client : `CourbesComparees.test.tsx` (2, axe-core à 0 avec huit séries), `rangeesComparaison.test.ts` ; module `analytique` 91/91.
+- E2E `st35-comparaison-courbes` : 16/16 aux 4 largeurs, dont le nouveau cas de huit hôpitaux.
+- Composant modifié sans nouvel écran : pas de maquette nouvelle (UI de ST-35 inchangée jusqu'à six séries).

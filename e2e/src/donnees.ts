@@ -750,6 +750,7 @@ export const A74 = { ...a74, tenant: texte(a74.tenant, "tenant"), patient: a74.p
 exiger(st35.installations.length === 2, "ST-35 : deux installations comparées");
 exiger(st35.cas.jour.premiere !== st35.cas.jour.seconde, "ST-35 : des comptes qui distinguent les deux installations");
 exiger(st35.cas.jour.premiere !== st35.cas.anneePrecedente.premiere, "ST-35 : des comptes qui distinguent les deux années");
+exiger(st35.comparaisonEtendue.nombre > 6, "ST-72 : plus de six installations, au-delà des courbes superposables");
 valeursAuGabarit(st35.patient.identifiants[0]?.gabaritValeur ?? "");
 
 /** ST-35 — courbe superposée à l'année précédente, une courbe par installation sur la même période (réponse C-67). */

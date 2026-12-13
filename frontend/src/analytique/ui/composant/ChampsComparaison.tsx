@@ -33,7 +33,7 @@ interface ProprietesInstallations {
   readonly erreur: unknown;
 }
 
-/** Cases à cocher des installations de la portée (de 2 à 6) ; l'erreur de l'API sur `installationId` est reliée au groupe. */
+/** Cases à cocher des installations de la portée (de 2 à 50, ST-72) ; l'erreur de l'API sur `installationId` est reliée au groupe. */
 export function ChampInstallationsComparees({ installations, erreur }: ProprietesInstallations) {
   const { t } = useTranslation();
   const id = useId();

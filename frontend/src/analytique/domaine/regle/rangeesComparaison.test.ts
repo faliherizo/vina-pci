@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ComparaisonCourbes, SerieCourbe } from "../modele/Analytique";
-import { maximumComparaison, rangeesComparaison } from "./rangeesComparaison";
+import { estEnPetitsMultiples, maximumComparaison, rangeesComparaison, SERIES_SUPERPOSABLES } from "./rangeesComparaison";
 
 function serie(debut: string, points: SerieCourbe["points"]): SerieCourbe {
   return { installationId: null, debut, fin: debut, points };
@@ -45,5 +45,18 @@ describe("maximumComparaison", () => {
 
     // Assert
     expect(maximums).toEqual([7, 0]);
+  });
+});
+
+describe("estEnPetitsMultiples", () => {
+  it.each([[SERIES_SUPERPOSABLES, false], [SERIES_SUPERPOSABLES + 1, true]])("%i séries : petits multiples = %s (ST-72)", (nombre, attendu) => {
+    // Arrange
+    const series = Array.from({ length: nombre }, (_, rang) => serie(`2026-03-0${String(rang)}`, []));
+
+    // Act
+    const resultat = estEnPetitsMultiples(comparaison(series));
+
+    // Assert
+    expect(resultat).toBe(attendu);
   });
 });

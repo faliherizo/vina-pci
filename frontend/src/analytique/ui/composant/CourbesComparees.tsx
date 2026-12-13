@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { ComparaisonCourbes, InstallationAnalytique, SerieCourbe } from "../../domaine/modele/Analytique";
 import { hauteurRelative, libelleInstallation } from "../../domaine/regle/libelleAnalytique";
-import { maximumComparaison, rangeesComparaison } from "../../domaine/regle/rangeesComparaison";
+import { estEnPetitsMultiples, maximumComparaison, rangeesComparaison } from "../../domaine/regle/rangeesComparaison";
 import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
 import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 
@@ -62,6 +62,34 @@ function TableauSeries({ comparaison, libelles }: ProprietesTableau) {
   );
 }
 
+interface ProprietesMultiples {
+  readonly comparaison: ComparaisonCourbes;
+  readonly libelles: readonly string[];
+  readonly maximum: number;
+  readonly largeur: number;
+}
+
+/** Petits multiples (ST-72) : une petite courbe par série, à l'échelle commune, nommée en texte ; décoratifs, doublés du tableau. */
+function PetitsMultiples({ comparaison, libelles, maximum, largeur }: ProprietesMultiples) {
+  const { t } = useTranslation();
+  return (
+    <figcaption>
+      <span>{t("analytique.courbe.comparaison.petitsMultiples")}</span>
+      <ul className="petits-multiples">
+        {comparaison.series.map((serie, rang) => (
+          <li key={libelles[rang]}>
+            <span className="titre-multiple">{libelles[rang]}</span>
+            <svg viewBox={`0 0 ${String(largeur)} ${String(HAUTEUR)}`} aria-hidden="true" focusable="false" preserveAspectRatio="none"
+              className="courbe-graphique courbes-comparees">
+              <polyline points={sommets(serie, maximum)} className="serie-0" />
+            </svg>
+          </li>
+        ))}
+      </ul>
+    </figcaption>
+  );
+}
+
 /**
  * Courbes comparées (ST-35) : lignes superposées à l'échelle commune, chacune avec son motif de trait et sa légende textuelle (jamais
  * la seule couleur, WCAG 1.4.1), doublées d'un tableau aligné par rang. Le graphique est décoratif pour les technologies d'assistance.
@@ -73,6 +101,14 @@ export function CourbesComparees({ comparaison, installations }: Proprietes) {
   const libelles = comparaison.series.map((serie) => (comparaison.mode === "INSTALLATIONS" && serie.installationId !== null
     ? libelleInstallation(installations, serie.installationId)
     : t("analytique.courbe.comparaison.periode", { debut: serie.debut, fin: serie.fin })));
+  if (estEnPetitsMultiples(comparaison)) {
+    return (
+      <figure className="courbe">
+        <PetitsMultiples comparaison={comparaison} libelles={libelles} maximum={maximum} largeur={largeur} />
+        <TableauSeries comparaison={comparaison} installations={installations} libelles={libelles} />
+      </figure>
+    );
+  }
   return (
     <figure className="courbe">
       <svg viewBox={`0 0 ${String(largeur)} ${String(HAUTEUR)}`} aria-hidden="true" focusable="false" preserveAspectRatio="none"
