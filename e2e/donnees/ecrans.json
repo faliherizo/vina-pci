@@ -181,6 +181,11 @@
       "titre": "Transmissions externes"
     },
     {
+      "nom": "Déclarations à saisir dans SI-SPIN",
+      "chemin": "/surveillance/declarations-a-saisir",
+      "titre": "Déclarations à saisir dans SI-SPIN"
+    },
+    {
       "nom": "Migration des données",
       "chemin": "/administration/migration",
       "titre": "Migration des données"

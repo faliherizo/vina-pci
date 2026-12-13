@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.support.Jetons;
 import ca.vinaitsolution.pci.surveillance.domaine.evenement.CasDecide;
 import ca.vinaitsolution.pci.transmission.application.commande.DistribuerTransmissionsCommande;
 import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.DistribuerTransmissionsGestionnaire;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -26,14 +27,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * ST-07 a de bout en bout sur PostgreSQL réel : désignation journalisée, décision désignée → transmission en attente dans sa transaction
- * (CA-1), autre programme ignoré (CA-4), destination non configurée → en attente sans tentative (CA-2 bis), refus et isolation (CA-T).
+ * (CA-1), autre programme ignoré (CA-4), destination non configurée → en attente sans tentative (CA-2 bis), refus et isolation (CA-T) ;
+ * mode manuel SI-SPIN, file filtrée et saisie manuelle (ST-76).
  */
 class TransmissionControllerTest extends IntegrationPostgres {
 
     private static final UUID ETAT = UUID.randomUUID();
     private static final UUID PROGRAMME = UUID.randomUUID();
+    private static final UUID PATIENT = UUID.randomUUID();
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "transmission.administrer", "audit.configuration.lire");
+    private final String conseillere = Jetons.porteur(locataire, "transmission.saisir");
 
     @Autowired
     private ApplicationEventPublisher evenements;
@@ -88,8 +92,101 @@ class TransmissionControllerTest extends IntegrationPostgres {
         lire("/api/v1/transmissions/designation").andExpect(jsonPath("$.etatDeclencheur").doesNotExist());
     }
 
+    @Test
+    void doitFaireSaisirALaMainPuisMarquerSaisieUneDeclarationEnModeManuel() throws Exception {
+        // Arrange
+        String id = declarationASaisir();
+
+        // Act
+        ResultActions reponse = saisir(id, conseillere);
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/transmissions?statut=SAISIE_MANUELLE").header(HttpHeaders.AUTHORIZATION, conseillere))
+                .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.elements[0].id").value(id))
+                .andExpect(jsonPath("$.elements[0].patient").value(PATIENT.toString()));
+    }
+
+    @Test
+    void doitRefuserDeSaisirDeuxFoisLaMemeDeclaration() throws Exception {
+        // Arrange
+        String id = declarationASaisir();
+        saisir(id, conseillere).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = saisir(id, conseillere);
+
+        // Assert
+        reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("transmission.saisie-impossible"));
+    }
+
+    @Test
+    void doitRendreLeModeManuelDesigne() throws Exception {
+        // Arrange
+        envoyer("{\"programmes\": [], \"declarationsManuelles\": true}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = lire("/api/v1/transmissions/designation");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.declarationsManuelles").value(true));
+    }
+
+    @Test
+    void doitRefuserLaSaisieSansLaPermissionDeSaisir() throws Exception {
+        // Act
+        ResultActions reponse = saisir(UUID.randomUUID().toString(), administrateur);
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLaDeclarationDUnAutreTenant() throws Exception {
+        // Arrange
+        String id = declarationASaisir();
+
+        // Act
+        ResultActions reponse = saisir(id, Jetons.porteur(UUID.randomUUID(), "transmission.saisir"));
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitReserverLaDesignationAuParametrage() throws Exception {
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/transmissions/designation").header(HttpHeaders.AUTHORIZATION, conseillere));
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRefuserUnStatutInconnu() throws Exception {
+        // Act
+        ResultActions reponse = lire("/api/v1/transmissions?statut=INCONNU");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("statut"));
+    }
+
+    /** Déclencheur en mode manuel, décision désignée, distribution : une déclaration « à saisir », dont l'identifiant est rendu. */
+    private String declarationASaisir() throws Exception {
+        envoyer("{\"etatDeclencheur\": \"" + ETAT + "\", \"programmes\": [\"" + PROGRAMME + "\"], \"declarationsManuelles\": true}")
+                .andExpect(status().isNoContent());
+        decider(PROGRAMME);
+        transaction.executeWithoutResult(etat -> distribution.traiter(new DistribuerTransmissionsCommande(new LocataireId(locataire))));
+        return JsonPath.read(mvc.perform(get("/api/v1/transmissions?statut=A_SAISIR").header(HttpHeaders.AUTHORIZATION, conseillere))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.elements[0].id");
+    }
+
+    private ResultActions saisir(String id, String jeton) throws Exception {
+        return mvc.perform(post("/api/v1/transmissions/" + id + "/saisie").header(HttpHeaders.AUTHORIZATION, jeton));
+    }
+
     private void decider(UUID programme) {
-        transaction.executeWithoutResult(etat -> evenements.publishEvent(new CasDecide(new LocataireId(locataire), UUID.randomUUID(), UUID.randomUUID(),
+        transaction.executeWithoutResult(etat -> evenements.publishEvent(new CasDecide(new LocataireId(locataire), UUID.randomUUID(), PATIENT,
                 new CasDecide.Constat(programme, Optional.empty(), LocalDate.of(2026, 11, 1)), ETAT, Instant.parse("2026-11-12T20:00:00Z"))));
     }
 

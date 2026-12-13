@@ -4463,7 +4463,7 @@
         "tags" : [ "evenement-controller" ]
       },
       "post" : {
-        "operationId" : "saisir",
+        "operationId" : "saisir_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "patient",
@@ -7559,6 +7559,13 @@
             "format" : "int32",
             "default" : 20
           }
+        }, {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -7610,6 +7617,26 @@
           }
         },
         "tags" : [ "designation-transmission-controller" ]
+      }
+    },
+    "/api/v1/transmissions/{id}/saisie" : {
+      "post" : {
+        "operationId" : "saisir",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "transmissions-controller" ]
       }
     }
   },
@@ -9280,6 +9307,9 @@
       "DesignationDemande" : {
         "type" : "object",
         "properties" : {
+          "declarationsManuelles" : {
+            "type" : "boolean"
+          },
           "etatDeclencheur" : {
             "type" : "string"
           },
@@ -9333,6 +9363,9 @@
       "DesignationReponse" : {
         "type" : "object",
         "properties" : {
+          "declarationsManuelles" : {
+            "type" : "boolean"
+          },
           "etatDeclencheur" : {
             "type" : "string"
           },
@@ -14312,6 +14345,10 @@
             "type" : "string"
           },
           "objet" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "patient" : {
             "type" : "string",
             "format" : "uuid"
           },

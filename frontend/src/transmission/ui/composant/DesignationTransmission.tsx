@@ -14,11 +14,11 @@ function libelleAvecCode(valeur: { code: string; libelles: Readonly<Record<strin
   return `${valeur.code} — ${libelleTraduit(valeur.libelles, langue, valeur.code)}`;
 }
 
-/** Désignation saisie : état (vide : aucun), programmes cochés, renvoi des portages coché. */
+/** Désignation saisie : état (vide : aucun), programmes cochés, renvoi des portages et mode manuel cochés. */
 function designationSaisie(formulaire: FormData): Designation {
   const etat = valeurDuChamp(formulaire, "etatDeclencheur");
   return { etatDeclencheur: etat === "" ? null : etat, programmes: formulaire.getAll("programmes").filter((valeur) => typeof valeur === "string"),
-    portagesVersAdmission: formulaire.has("portagesVersAdmission") };
+    portagesVersAdmission: formulaire.has("portagesVersAdmission"), declarationsManuelles: formulaire.has("declarationsManuelles") };
 }
 
 /** Renvoi du statut de porteur au système d'admission (ST-28), décrit par son aide. */
@@ -35,6 +35,20 @@ function CaseRenvoiPortages({ estActif }: { readonly estActif: boolean }) {
   );
 }
 
+/** Déclarations SI-SPIN saisies à la main si l'interface n'est pas en service (ST-76, réponses E-115 et E-117). */
+function CaseDeclarationsManuelles({ estActif }: { readonly estActif: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <label className="case">
+        <input type="checkbox" name="declarationsManuelles" defaultChecked={estActif} aria-describedby="aide-declarations-manuelles" />
+        {` ${t("transmission.designation.declarationsManuelles")}`}
+      </label>
+      <p id="aide-declarations-manuelles">{t("transmission.designation.aideDeclarationsManuelles")}</p>
+    </>
+  );
+}
+
 interface Proprietes {
   readonly referentiel: ReferentielDesignation;
   readonly designation: Designation;
@@ -42,7 +56,8 @@ interface Proprietes {
 
 /**
  * Déclencheur de la transmission (ST-07 a, règle 1) : l'état du workflow qui transmet un cas et les programmes déclarables,
- * choisis parmi les catalogues du tenant. Sans état désigné, rien n'est transmis. Case du renvoi des portages à l'admission (ST-28).
+ * choisis parmi les catalogues du tenant. Sans état désigné, rien n'est transmis. Cases du renvoi des portages à l'admission (ST-28)
+ * et de la saisie manuelle des déclarations SI-SPIN (ST-76).
  */
 export function DesignationTransmission({ referentiel, designation }: Proprietes) {
   const { t, i18n } = useTranslation();
@@ -76,6 +91,7 @@ export function DesignationTransmission({ referentiel, designation }: Proprietes
           {codeProgrammes !== undefined && <p id="erreur-programmes" className="erreur-champ">{t(`commun.erreur.${codeProgrammes}`)}</p>}
         </fieldset>
         <CaseRenvoiPortages estActif={designation.portagesVersAdmission} />
+        <CaseDeclarationsManuelles estActif={designation.declarationsManuelles} />
         <button type="submit" className="principal" disabled={definir.isPending}>{t("transmission.designation.enregistrer")}</button>
       </form>
       {definir.isSuccess && <p role="status">{t("transmission.designation.enregistree")}</p>}

@@ -16,12 +16,28 @@ describe("TransmissionGatewayHttp", () => {
 
     // Act
     const [referentiel, designation, , file] = await Promise.all([transmission.lireReferentiel(), transmission.lireDesignation(),
-      transmission.definirDesignation({ etatDeclencheur: null, programmes: ["p1"], portagesVersAdmission: true }), transmission.listerTransmissions(2)]);
+      transmission.definirDesignation({ etatDeclencheur: null, programmes: ["p1"], portagesVersAdmission: true, declarationsManuelles: true }), transmission.listerTransmissions(2)]);
 
     // Assert
     expect(referentiel).toEqual({ etats: [etat], programmes: [] });
     expect(designation.etatDeclencheur).toBe("e1");
     expect(file.total).toBe(21);
-    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ etatDeclencheur: null, programmes: ["p1"], portagesVersAdmission: true });
+    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ etatDeclencheur: null, programmes: ["p1"], portagesVersAdmission: true, declarationsManuelles: true });
+  });
+
+  it("filtre la file sur les déclarations à saisir et marque une déclaration saisie", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/transmissions?page=1&taille=20&statut=A_SAISIR": () => ({ elements: [], page: 1, totalPages: 0, total: 0 }),
+      "/api/v1/transmissions/t%2F1/saisie": () => undefined,
+    });
+    const transmission = new TransmissionGatewayHttp(http);
+
+    // Act
+    const [file] = await Promise.all([transmission.listerTransmissions(1, "A_SAISIR"), transmission.saisir("t/1")]);
+
+    // Assert
+    expect(file.total).toBe(0);
+    expect(http.appels.map((appel) => appel.chemin)).toContain("/api/v1/transmissions/t%2F1/saisie");
   });
 });

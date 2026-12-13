@@ -686,3 +686,9 @@ types d'identifiant, rôles, signaux).
 | UI-30 extraction (migration) | Bloquée | ST-10 (Q-05) |
 | UI-31 recherche patient | **Intégrée** | `/patients` |
 | UI-32 à UI-92 | **Intégrées** | écrans des stories livrées (tableaux ci-dessus) |
+
+## Écran UI-99 — déclarations SI-SPIN à saisir à la main (ST-76, 13 décembre 2026)
+
+| Écran | Fichier | Exigence | Composants |
+|---|---|---|---|
+| UI-99 (A) « Déclarations à saisir dans SI-SPIN » (`/surveillance/declarations-a-saisir`, groupe Surveillance, permission `transmission.saisir`) : explication, tableau légendé et paginé des seules déclarations « à saisir » (préparée le, nature, lien « Ouvrir la fiche du patient » où lire les données à reporter — jamais un identifiant du patient dans la liste —, bouton « Marquer comme saisie ») ; état vide ; (B) modale native `<dialog>` de confirmation : la déclaration est marquée saisie au nom de la personne, à cette heure, et ne sera jamais envoyée ; (C) case « Saisir à la main les déclarations SI-SPIN » et son aide dans la désignation de UI-52 | `svg/UI-99_declarations_a_saisir_si_spin.svg` | E-115, E-117 (addenda 05), B.7.3, B.7.27 | `PageDeclarationsASaisir`, `ListeDeclarationsASaisir`, `ModaleConfirmationSaisie`, `DesignationTransmission` |

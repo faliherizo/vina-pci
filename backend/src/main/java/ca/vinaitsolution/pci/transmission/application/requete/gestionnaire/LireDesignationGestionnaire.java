@@ -20,6 +20,7 @@ public class LireDesignationGestionnaire {
     public Optional<DesignationVue> traiter(LireDesignationRequete requete) {
         Designation designation = designations.charger(requete.locataire());
         return Optional.of(new DesignationVue(designation.etatDeclencheur().map(UUID::toString),
-                designation.programmes().stream().map(UUID::toString).sorted().toList(), designation.portagesVersAdmission()));
+                designation.programmes().stream().map(UUID::toString).sorted().toList(), designation.portagesVersAdmission(),
+                designation.declarationsManuelles()));
     }
 }

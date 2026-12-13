@@ -1,0 +1,33 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000e2e9",
+  "typeNam": {
+    "code": "NAM",
+    "libelles": { "fr-CA": "Numéro d'assurance maladie" },
+    "portee": "LOCATAIRE",
+    "algorithmeValidation": "MOTIF",
+    "parametreValidation": "[A-Z]{4}[0-9]{8}",
+    "sensibilite": "MODEREE",
+    "caracteresVisibles": 3,
+    "estUnique": true,
+    "exigeMotifDemasquage": false
+  },
+  "installation": {
+    "code": "E2E-SPIN-MANUEL",
+    "nom": "Hôpital E2E (saisie manuelle SI-SPIN)"
+  },
+  "patient": {
+    "gabaritNam": "SPIN########",
+    "nom": "Fictif",
+    "prenom": "Mathilde",
+    "dateNaissance": "1958-09-23"
+  },
+  "debut": "2026-12-01",
+  "attenteDistributionMs": 150000,
+  "attendus": {
+    "page": "/surveillance/declarations-a-saisir",
+    "tableau": "Déclarations à saisir, de la plus récente à la plus ancienne",
+    "marquer": "Marquer comme saisie",
+    "modale": "Confirmer la saisie dans SI-SPIN",
+    "caseManuelle": "Saisir à la main les déclarations SI-SPIN"
+  }
+}
