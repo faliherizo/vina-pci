@@ -1,31 +1,33 @@
 package ca.vinaitsolution.pci.referentiel.infrastructure.persistance.adaptateur;
 
-import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.pci.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.pci.referentiel.domaine.exception.CodeCatalogueDejaUtilise;
 import ca.vinaitsolution.pci.referentiel.domaine.port.CatalogueRepository;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.CatalogueId;
-import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.mappeur.CatalogueLigneMappeur;
-import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.sql.CatalogueSql;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.depot.CatalogueDepot;
+import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.jpa.CatalogueJpa;
+import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.mappeur.CatalogueMappeur;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+/** Unicité du code dans le tenant garantie par la base ; seuls les libellés se modifient. */
 @Repository
 public class CatalogueRepositoryAdaptateur implements CatalogueRepository {
 
-    private final JdbcClient jdbc;
+    private final CatalogueDepot depot;
     private final PorteeLocataire portee;
-    private final CatalogueLigneMappeur lignes;
+    private final CatalogueMappeur mappeur;
 
-    public CatalogueRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee, CatalogueLigneMappeur lignes) {
-        this.jdbc = jdbc;
+    public CatalogueRepositoryAdaptateur(CatalogueDepot depot, PorteeLocataire portee, CatalogueMappeur mappeur) {
+        this.depot = depot;
         this.portee = portee;
-        this.lignes = lignes;
+        this.mappeur = mappeur;
     }
 
     @Override
@@ -33,12 +35,9 @@ public class CatalogueRepositoryAdaptateur implements CatalogueRepository {
     public void ajouter(Catalogue catalogue) {
         portee.appliquer(catalogue.locataire());
         try {
-            jdbc.sql(CatalogueSql.INSERTION_CATALOGUE).param("locataire", catalogue.locataire().valeur())
-                    .param("id", catalogue.id().valeur()).param("code", catalogue.code().valeur())
-                    .param("libelles", lignes.libelles(catalogue.libelles()))
-                    .update();
-        } catch (DuplicateKeyException exception) {
-            throw new CodeCatalogueDejaUtilise(CodeCatalogueDejaUtilise.CATALOGUE);
+            depot.saveAndFlush(mappeur.jpa(catalogue));
+        } catch (DataAccessException erreur) {
+            throw ViolationUnicite.traduire(erreur, () -> new CodeCatalogueDejaUtilise(CodeCatalogueDejaUtilise.CATALOGUE));
         }
     }
 
@@ -46,16 +45,18 @@ public class CatalogueRepositoryAdaptateur implements CatalogueRepository {
     @Transactional
     public void mettreAJour(Catalogue catalogue) {
         portee.appliquer(catalogue.locataire());
-        jdbc.sql(CatalogueSql.MISE_A_JOUR_CATALOGUE).param("libelles", lignes.libelles(catalogue.libelles()))
-                .param("locataire", catalogue.locataire().valeur()).param("id", catalogue.id().valeur())
-                .update();
+        depot.findById(cle(catalogue.locataire(), catalogue.id()))
+                .ifPresent(ligne -> ligne.renommer(mappeur.libelles(catalogue.libelles())));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Catalogue> charger(LocataireId locataire, CatalogueId id) {
         portee.appliquer(locataire);
-        return jdbc.sql(CatalogueSql.CATALOGUE).param("locataire", locataire.valeur()).param("id", id.valeur())
-                .query((ligne, rang) -> lignes.catalogue(ligne)).optional();
+        return depot.findById(cle(locataire, id)).map(mappeur::catalogue);
+    }
+
+    private static CatalogueJpa.Cle cle(LocataireId locataire, CatalogueId id) {
+        return new CatalogueJpa.Cle(locataire.valeur(), id.valeur());
     }
 }
