@@ -1,16 +1,21 @@
 package ca.vinaitsolution.pci.conventions;
 
+import ca.vinaitsolution.pci.commun.infrastructure.proprietes.ProprietesSgbd;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -22,7 +27,11 @@ import java.util.stream.Stream;
 final class InventaireSqlNatif {
 
     static final Path RACINE = Path.of("src/main/java/ca/vinaitsolution/pci");
-    private static final Pattern DIALECTE = Pattern.compile("commun/infrastructure/sgbd/[a-z]+/.+");
+    /** Liste fermée : un paquet de dialecte par moteur connu, jamais un autre sous-paquet de {@code sgbd}. */
+    private static final Pattern DIALECTE = Pattern.compile("commun/infrastructure/sgbd/("
+            + Arrays.stream(ProprietesSgbd.Moteur.values()).map(moteur -> moteur.name().toLowerCase(Locale.ROOT))
+                    .collect(Collectors.joining("|"))
+            + ")/.+");
 
     /** Constructions refusées par SQL Server ou Oracle (ou dont la syntaxe y diffère). */
     static final Map<String, Pattern> CONSTRUCTIONS_POSTGRESQL = constructions();
