@@ -13,10 +13,6 @@ final class DettePortabiliteSgbd {
     /** Fichier → constructions PostgreSQL tolérées, en attente de migration (motif : SQL natif écrit avant l'ADR 0039). */
     static final Map<String, String> SQL_POSTGRESQL = Map.ofEntries(
             Map.entry("alerte/infrastructure/persistance/depot/ParametresAlerteDepot.java", "ON CONFLICT"),
-            Map.entry("audit/infrastructure/isolement/adaptateur/InspectionIsolementAdaptateur.java", "LIMIT"),
-            Map.entry("audit/infrastructure/persistance/depot/TeteJournalConfigurationDepot.java", "ON CONFLICT"),
-            Map.entry("audit/infrastructure/persistance/sql/ConsultationSensibleSql.java", "LIMIT, OFFSET"),
-            Map.entry("audit/infrastructure/persistance/sql/JournalConfigurationSql.java", "LIMIT, OFFSET, transtypage ::"),
             Map.entry("configuration/infrastructure/persistance/depot/TableauDeBordDepot.java", "ON CONFLICT"),
             Map.entry("eclosion/infrastructure/persistance/depot/ParametresEclosionDepot.java", "ON CONFLICT"),
             Map.entry("evenement/infrastructure/persistance/depot/AlertesComplicationDepot.java", "ON CONFLICT"),
@@ -45,11 +41,6 @@ final class DettePortabiliteSgbd {
 
     /** Adaptateurs encore écrits avec {@code JdbcClient} (modules livrés avant l'ADR 0009), à migrer vers Spring Data JPA. */
     static final Set<String> JDBC_CLIENT = Set.of(
-            "audit/infrastructure/isolement/adaptateur/InspectionIsolementAdaptateur.java",
-            "audit/infrastructure/persistance/adaptateur/ConsultationLectureAdaptateur.java",
-            "audit/infrastructure/persistance/adaptateur/ConsultationSensibleRepositoryAdaptateur.java",
-            "audit/infrastructure/persistance/adaptateur/JournalConfigurationLectureAdaptateur.java",
-            "audit/infrastructure/publication/adaptateur/ActiviteConsultationsAdaptateur.java",
             "evenement/infrastructure/persistance/adaptateur/MesureEvenementsAdaptateur.java",
             "exposition/infrastructure/persistance/adaptateur/VentilationInterventionsAdaptateur.java",
             "mortalite/infrastructure/persistance/adaptateur/RegistreDecesAdaptateur.java",

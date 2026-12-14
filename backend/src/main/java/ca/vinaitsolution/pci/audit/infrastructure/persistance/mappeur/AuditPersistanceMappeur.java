@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.audit.infrastructure.persistance.mappeur;
 
+import ca.vinaitsolution.pci.audit.application.vue.EntreeJournalVue;
 import ca.vinaitsolution.pci.audit.domaine.entite.EntreeJournalConfiguration;
 import ca.vinaitsolution.pci.audit.domaine.valeur.Modification;
 import ca.vinaitsolution.pci.audit.infrastructure.persistance.jpa.EntreeJournalConfigurationJpa;
@@ -34,5 +35,12 @@ public class AuditPersistanceMappeur {
 
     public SortedMap<String, String> contenu(String texte) {
         return json.readValue(texte, CONTENU);
+    }
+
+    public EntreeJournalVue vue(EntreeJournalConfigurationJpa ligne) {
+        EntreeJournalConfigurationJpa.Champs champs = ligne.champs();
+        EntreeJournalConfigurationJpa.Suite suite = ligne.suite();
+        return new EntreeJournalVue(ligne.cle().rang(), champs.horodatage(), champs.acteur(), champs.domaine(), suite.objet(),
+                suite.version(), contenu(suite.contenu()), new EntreeJournalVue.Chainage(suite.empreintePrecedente(), suite.empreinte()));
     }
 }

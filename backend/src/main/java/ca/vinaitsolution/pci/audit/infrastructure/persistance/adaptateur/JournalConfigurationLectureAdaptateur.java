@@ -3,34 +3,39 @@ package ca.vinaitsolution.pci.audit.infrastructure.persistance.adaptateur;
 import ca.vinaitsolution.pci.audit.application.critere.CriteresJournal;
 import ca.vinaitsolution.pci.audit.application.port.JournalConfigurationLecture;
 import ca.vinaitsolution.pci.audit.application.vue.EntreeJournalVue;
+import ca.vinaitsolution.pci.audit.infrastructure.persistance.depot.EntreeJournalConfigurationDepot;
+import ca.vinaitsolution.pci.audit.infrastructure.persistance.jpa.EntreeJournalConfigurationJpa;
 import ca.vinaitsolution.pci.audit.infrastructure.persistance.mappeur.AuditPersistanceMappeur;
-import ca.vinaitsolution.pci.audit.infrastructure.persistance.sql.JournalConfigurationSql;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Timestamp;
 import java.time.Clock;
-import java.util.HashMap;
-import java.util.Map;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Optional;
 
-/** Lectures du journal (MT-05) en SQL : filtres, versions d'un objet, chaîne par rang ; jours convertis au fuseau de l'horloge. */
+/** Lectures du journal (MT-05) : filtres, versions d'un objet, chaîne par rang ; jours convertis au fuseau de l'horloge. */
 @Repository
 public class JournalConfigurationLectureAdaptateur implements JournalConfigurationLecture {
 
-    private final JdbcClient jdbc;
+    private static final String RANG = "cle.rang";
+    private static final char ECHAPPEMENT = '\\';
+
+    private final EntreeJournalConfigurationDepot depot;
     private final PorteeLocataire portee;
     private final AuditPersistanceMappeur mappeur;
     private final Clock horloge;
 
-    public JournalConfigurationLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee, AuditPersistanceMappeur mappeur, Clock horloge) {
-        this.jdbc = jdbc;
+    public JournalConfigurationLectureAdaptateur(EntreeJournalConfigurationDepot depot, PorteeLocataire portee,
+                                                 AuditPersistanceMappeur mappeur, Clock horloge) {
+        this.depot = depot;
         this.portee = portee;
         this.mappeur = mappeur;
         this.horloge = horloge;
@@ -39,68 +44,67 @@ public class JournalConfigurationLectureAdaptateur implements JournalConfigurati
     @Override
     @Transactional(readOnly = true)
     public Page<EntreeJournalVue> lister(LocataireId locataire, CriteresJournal criteres, Pagination pagination) {
-        Map<String, Object> parametres = new HashMap<>(Map.of("locataire", locataire.valeur()));
-        StringBuilder filtre = new StringBuilder(JournalConfigurationSql.SOURCE);
-        criteres.famille().ifPresent(famille -> {
-            filtre.append(JournalConfigurationSql.FAMILLE);
-            parametres.put("famille", famille);
-            parametres.put("prefixe", famille + ".");
-        });
-        criteres.objet().ifPresent(objet -> ajouter(filtre, JournalConfigurationSql.OBJET, parametres, Map.of("objet", objet)));
-        criteres.acteur().ifPresent(acteur -> ajouter(filtre, JournalConfigurationSql.ACTEUR, parametres, Map.of("acteur", acteur)));
-        criteres.debut().ifPresent(debut -> ajouter(filtre, JournalConfigurationSql.DEPUIS, parametres,
-                Map.of("depuis", Timestamp.from(debut.atStartOfDay(horloge.getZone()).toInstant()))));
-        criteres.fin().ifPresent(fin -> ajouter(filtre, JournalConfigurationSql.AVANT, parametres,
-                Map.of("avant", Timestamp.from(fin.plusDays(1).atStartOfDay(horloge.getZone()).toInstant()))));
-        return page(locataire, filtre.toString(), JournalConfigurationSql.PLUS_RECENTS, new Lot(parametres, pagination));
+        portee.appliquer(locataire);
+        Specification<EntreeJournalConfigurationJpa> filtre = Specification.<EntreeJournalConfigurationJpa>where(
+                        (racine, requete, cb) -> cb.equal(racine.get("cle").get("locataireId"), locataire.valeur()))
+                .and(criteres.famille().map(JournalConfigurationLectureAdaptateur::famille).orElse(Specification.unrestricted()))
+                .and(criteres.objet().map(objet -> egal("objet", objet)).orElse(Specification.unrestricted()))
+                .and(criteres.acteur().map(acteur -> egal("acteur", acteur)).orElse(Specification.unrestricted()))
+                .and(criteres.debut().map(debut -> depuis(debut(debut))).orElse(Specification.unrestricted()))
+                .and(criteres.fin().map(fin -> avant(debut(fin.plusDays(1)))).orElse(Specification.unrestricted()));
+        return page(depot.findAll(filtre, demande(pagination, Sort.by(Sort.Direction.DESC, RANG))), pagination);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<EntreeJournalVue> versions(LocataireId locataire, String famille, String objet, Pagination pagination) {
-        return page(locataire, JournalConfigurationSql.SOURCE + JournalConfigurationSql.VERSIONS, JournalConfigurationSql.PAR_VERSION,
-                new Lot(Map.of("locataire", locataire.valeur(), "famille", famille, "objet", objet), pagination));
+        portee.appliquer(locataire);
+        return page(depot.findByCleLocataireIdAndFamilleAndObjet(locataire.valeur(), famille, objet,
+                demande(pagination, Sort.by(Sort.Direction.DESC, "version"))), pagination);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<EntreeJournalVue> version(LocataireId locataire, String famille, String objet, int version) {
         portee.appliquer(locataire);
-        return jdbc.sql(JournalConfigurationSql.COLONNES + JournalConfigurationSql.SOURCE + JournalConfigurationSql.VERSION)
-                .params(Map.of("locataire", locataire.valeur(), "famille", famille, "objet", objet, "version", version))
-                .query(ligne()).optional();
+        return depot.findByCleLocataireIdAndFamilleAndObjetAndVersion(locataire.valeur(), famille, objet, version).map(mappeur::vue);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<EntreeJournalVue> chaine(LocataireId locataire, Pagination pagination) {
-        return page(locataire, JournalConfigurationSql.SOURCE, JournalConfigurationSql.PAR_RANG,
-                new Lot(Map.of("locataire", locataire.valeur()), pagination));
-    }
-
-    /** Paramètres du filtre et page demandée. */
-    private record Lot(Map<String, Object> parametres, Pagination pagination) {
-    }
-
-    private Page<EntreeJournalVue> page(LocataireId locataire, String filtre, String ordre, Lot lot) {
         portee.appliquer(locataire);
-        long total = jdbc.sql(JournalConfigurationSql.COMPTER + filtre).params(lot.parametres()).query(Long.class).single();
-        Map<String, Object> parametres = new HashMap<>(lot.parametres());
-        parametres.put("taille", lot.pagination().taille());
-        parametres.put("decalage", lot.pagination().decalage());
-        return new Page<>(jdbc.sql(JournalConfigurationSql.COLONNES + filtre + ordre).params(parametres).query(ligne()).list(),
-                lot.pagination().page(), lot.pagination().taille(), total);
+        return page(depot.findByCleLocataireId(locataire.valeur(), demande(pagination, Sort.by(RANG))), pagination);
     }
 
-    private static void ajouter(StringBuilder filtre, String fragment, Map<String, Object> parametres, Map<String, Object> valeurs) {
-        filtre.append(fragment);
-        parametres.putAll(valeurs);
+    private Page<EntreeJournalVue> page(org.springframework.data.domain.Page<EntreeJournalConfigurationJpa> lues, Pagination pagination) {
+        return new Page<>(lues.stream().map(mappeur::vue).toList(), pagination.page(), pagination.taille(), lues.getTotalElements());
     }
 
-    private RowMapper<EntreeJournalVue> ligne() {
-        return (ligne, rang) -> new EntreeJournalVue(ligne.getLong("rang"), ligne.getTimestamp("horodatage").toInstant(),
-                ligne.getString("acteur"), ligne.getString("domaine"), ligne.getString("objet"), ligne.getInt("version"),
-                mappeur.contenu(ligne.getString("contenu")), new EntreeJournalVue.Chainage(ligne.getString("empreinte_precedente"),
-                ligne.getString("empreinte")));
+    private static PageRequest demande(Pagination pagination, Sort ordre) {
+        return PageRequest.of(pagination.page() - 1, pagination.taille(), ordre);
+    }
+
+    private Instant debut(LocalDate jour) {
+        return jour.atStartOfDay(horloge.getZone()).toInstant();
+    }
+
+    /** La famille elle-même et ses sous-familles ({@code famille.}…) ; les jokers de LIKE sont échappés. */
+    private static Specification<EntreeJournalConfigurationJpa> famille(String famille) {
+        String prefixe = famille.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + ".%";
+        return (racine, requete, cb) -> cb.or(cb.equal(racine.get("famille"), famille),
+                cb.like(racine.get("famille"), prefixe, ECHAPPEMENT));
+    }
+
+    private static Specification<EntreeJournalConfigurationJpa> egal(String attribut, String valeur) {
+        return (racine, requete, cb) -> cb.equal(racine.get(attribut), valeur);
+    }
+
+    private static Specification<EntreeJournalConfigurationJpa> depuis(Instant instant) {
+        return (racine, requete, cb) -> cb.greaterThanOrEqualTo(racine.get("horodatage"), instant);
+    }
+
+    private static Specification<EntreeJournalConfigurationJpa> avant(Instant instant) {
+        return (racine, requete, cb) -> cb.lessThan(racine.get("horodatage"), instant);
     }
 }

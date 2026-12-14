@@ -65,3 +65,9 @@ GRANT SELECT, INSERT, UPDATE ON organisation.parametre_organisation TO ${role_ap
 --rollback REVOKE ALL ON organisation.parametre_organisation FROM ${role_application};
 --rollback REVOKE ALL ON organisation.unite FROM ${role_application};
 --rollback REVOKE ALL ON organisation.installation FROM ${role_application};
+
+--changeset pci:organisation:sqlserver-005-attestation-isolement
+-- ST-70 c (MT-09 c, règle 2) : le login applicatif lit la politique pour attester l'isolement, comme pg_policy sur PostgreSQL.
+-- VIEW DEFINITION ne permet ni de la modifier ni de la désactiver (ALTER ANY SECURITY POLICY reste refusé).
+GRANT VIEW DEFINITION ON OBJECT::organisation.isolation TO ${role_application};
+--rollback REVOKE VIEW DEFINITION ON OBJECT::organisation.isolation FROM ${role_application};
