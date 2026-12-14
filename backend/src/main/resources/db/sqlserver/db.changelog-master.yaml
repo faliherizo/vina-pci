@@ -20,3 +20,17 @@ databaseChangeLog:
   - include:
       file: audit/audit.sql
       relativeToChangelogFile: true
+  # Données FICTIVES de démonstration du socle (contexte demo, profil local) : état final des changesets demo PostgreSQL des
+  # mêmes modules, après tout le schéma, dans l'ordre de dépendance.
+  - include:
+      file: locataire/demo.sql
+      relativeToChangelogFile: true
+  - include:
+      file: organisation/demo.sql
+      relativeToChangelogFile: true
+  - include:
+      file: identite/demo.sql
+      relativeToChangelogFile: true
+  - include:
+      file: referentiel/demo.sql
+      relativeToChangelogFile: true

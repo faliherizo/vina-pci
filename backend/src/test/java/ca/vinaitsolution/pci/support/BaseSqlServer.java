@@ -37,6 +37,10 @@ public final class BaseSqlServer {
     private static final String MOT_DE_PASSE_APPLICATION = "Application-Essai-2026!";
     private static final String MOT_DE_PASSE_PROPRIETAIRE = "Proprietaire-Essai-2026!";
     private static final Path INITIALISATION = Path.of("..", "docker", "sqlserver", "initialisation.sql");
+    // Même contexte que le profil test sur PostgreSQL : les données de démonstration n'entrent pas dans la base des essais.
+    private static final String CONTEXTE_ESSAIS = "test";
+    private static final String CONTEXTE_DEMONSTRATION = "demo";
+    private static final int CHANGESETS_DEMONSTRATION = 4;
     private static final Pattern LOT = Pattern.compile("(?m)^GO\\s*$");
 
     private static MSSQLServerContainer conteneur;
@@ -111,14 +115,36 @@ public final class BaseSqlServer {
     }
 
     private static void migrer() {
+        executer("update", Map.of(), CONTEXTE_ESSAIS);
+    }
+
+    /**
+     * Applique les données fictives de démonstration du socle (contexte {@code demo}, ST-70 c) sur la base déjà migrée : ce que fait
+     * le profil local sur SQL Server. À annuler par {@link #annulerDemonstration()}, la base étant partagée par toute la construction.
+     */
+    public static synchronized void appliquerDemonstration() {
+        preparer();
+        executer("update", Map.of(), CONTEXTE_DEMONSTRATION);
+    }
+
+    /** Annule les changesets de démonstration, les derniers appliqués, par leurs instructions {@code --rollback}. */
+    public static synchronized void annulerDemonstration() {
+        preparer();
+        executer("rollbackCount", Map.of("count", CHANGESETS_DEMONSTRATION), CONTEXTE_DEMONSTRATION);
+    }
+
+    private static void executer(String commande, Map<String, Object> arguments, String contextes) {
         try (Connection connexion = proprietaire.getConnection()) {
             Database base = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(new JdbcConnection(connexion));
             ChangeLogParameters parametres = new ChangeLogParameters(base);
             parametres.set("role_application", APPLICATION);
-            Scope.child(Map.of(), () -> new CommandScope("update")
+            CommandScope etape = new CommandScope(commande);
+            arguments.forEach(etape::addArgumentValue);
+            Scope.child(Map.of(), () -> etape
                     .addArgumentValue("database", base)
                     .addArgumentValue("changelogFile", CHANGELOG)
                     .addArgumentValue("changelogParameters", parametres)
+                    .addArgumentValue("contexts", contextes)
                     .execute());
         } catch (Exception e) {
             throw new IllegalStateException("Migration Liquibase de SQL Server impossible", e);
