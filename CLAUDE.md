@@ -45,6 +45,7 @@ outils/tests.sh serveur:unitaires | serveur:integration | serveur:cible 'Patient
 outils/tests.sh client:verifier | e2e:cible tests/ef020-recherche.spec.ts [-- tout] | rapide
 outils/tests.sh e2e:complet | serveur:mutation | client:mutation | perf st13 10 120 | intrusion | tout   # lents : nuit ou fin de semaine
 docker compose up -d postgres                                   # base locale
+docker compose --profile sqlserver up -d sqlserver             # SQL Server 2022 Developer (ST-70), port 14333, PCI_SQLSERVER_MDP_SA dans .env
 cd backend  && ./mvnw verify                                    # Checkstyle + tests + ArchUnit + portes JaCoCo
 cd backend  && ./mvnw verify -Dopenapi.regenerer=true           # régénère docs/api/openapi.json
 cd backend  && ./mvnw -Ppitest verify                           # mutation (PIT)
