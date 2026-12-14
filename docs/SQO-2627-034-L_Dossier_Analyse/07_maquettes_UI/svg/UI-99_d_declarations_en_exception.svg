@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="1120" y="8" width="130" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1136" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" rx="0" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">SURVEILLANCE</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial" font-weight="400">Registre des cas</text>
+<rect x="12" y="146" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="146" width="4" height="30" rx="0" fill="#8cc0f5"/>
+<text x="28" y="166" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Déclarations à saisir</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Accueil / Surveillance / Déclarations à saisir dans SI-SPIN</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Déclarations à saisir dans SI-SPIN</text>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">L'interface avec SI-SPIN n'est pas en service : reportez chaque déclaration dans SI-SPIN, puis marquez-la saisie.</text>
+<rect x="288" y="176" width="1120" height="250" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="288" y="156" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">… Une déclaration refusée par SI-SPIN (en exception) se saisit de la même façon. Une déclaration saisie n'est jamais envoyée.</text>
+<text x="288" y="196" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">À saisir</text>
+<rect x="288" y="210" width="1120" height="160" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="238" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Déclarations à saisir, de la plus récente à la plus ancienne</text>
+<text x="312" y="270" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Préparée le</text>
+<text x="560" y="270" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Nature</text>
+<text x="760" y="270" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Patient</text>
+<text x="1100" y="270" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Action</text>
+<line x1="300" y1="282" x2="1396" y2="282" stroke="#c7d1dd"/>
+<text x="312" y="318" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-12-13 09:42</text>
+<text x="560" y="318" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Décision de cas</text>
+<text x="760" y="318" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="400">Ouvrir la fiche du patient</text>
+<rect x="1100" y="290" width="220" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/>
+<text x="1116" y="318" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Marquer comme saisie</text>
+<text x="312" y="356" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Page 1 sur 1 (après la saisie du dernier élément d'une page, retour à la dernière page qui existe encore)</text>
+<text x="288" y="414" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">(D) Refusées par SI-SPIN (en exception)</text>
+<rect x="288" y="428" width="1120" height="160" rx="6" fill="#ffffff" stroke="#c7d1dd"/>
+<text x="312" y="456" fill="#10243a" font-size="14" font-family="Arial" font-weight="700">Déclarations refusées par SI-SPIN, de la plus récente à la plus ancienne</text>
+<text x="312" y="488" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Préparée le</text>
+<text x="500" y="488" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Nature</text>
+<text x="640" y="488" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Motif</text>
+<text x="900" y="488" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Patient</text>
+<text x="1100" y="488" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="700">Action</text>
+<line x1="300" y1="500" x2="1396" y2="500" stroke="#c7d1dd"/>
+<text x="312" y="536" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">2026-12-11 14:20</text>
+<text x="500" y="536" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Décision de cas</text>
+<text x="640" y="536" fill="#1b2a3a" font-size="13" font-family="Arial" font-weight="400">Refusée sans motif fourni</text>
+<text x="900" y="536" fill="#1f5fa8" font-size="13" font-family="Arial" font-weight="400">Ouvrir la fiche du patient</text>
+<rect x="1100" y="508" width="220" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8"/>
+<text x="1116" y="536" fill="#1f5fa8" font-size="14" font-family="Arial" font-weight="700">Marquer comme saisie</text>
+<text x="312" y="574" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">Page 1 sur 1 — les renvois au système d'admission (ST-28) n'y paraissent jamais</text>
+<text x="288" y="640" fill="#3d4f63" font-size="13" font-family="Arial" font-weight="400">La modale (B) est la même pour les deux sections.</text>
+</svg>

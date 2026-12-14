@@ -619,7 +619,8 @@
       "soutien.fil-complet": "Ce billet compte déjà 200 messages : signalez un nouveau problème.",
       "transmission.saisie-impossible": "Seule une déclaration SI-SPIN à saisir ou en exception peut être marquée saisie : elle a peut-être déjà été saisie ou transmise.",
       "transmission.introuvable": "Cette déclaration n'existe pas ou n'est plus accessible.",
-      "transmission.statut-invalide": "Choisissez un statut de transmission connu."
+      "transmission.statut-invalide": "Choisissez un statut de transmission connu.",
+      "transmission.destination-invalide": "Choisissez une destination de transmission connue."
     },
     "liste": {
       "filtrer": "Filtrer la liste : {{liste}}",
@@ -2963,8 +2964,7 @@
     },
     "aSaisir": {
       "titre": "Déclarations à saisir dans SI-SPIN",
-      "explication": "L'interface avec SI-SPIN n'est pas en service : reportez chaque déclaration dans SI-SPIN à partir de la fiche du patient, puis marquez-la saisie. Une déclaration saisie n'est jamais envoyée par l'interface.",
-      "tableau": "Déclarations à saisir, de la plus récente à la plus ancienne",
+      "explication": "L'interface avec SI-SPIN n'est pas en service : reportez chaque déclaration dans SI-SPIN à partir de la fiche du patient, puis marquez-la saisie. Une déclaration refusée par SI-SPIN (en exception) se saisit de la même façon. Une déclaration saisie n'est jamais envoyée par l'interface.",
       "patient": "Patient",
       "action": "Action",
       "ouvrirFiche": "Ouvrir la fiche du patient",
@@ -2973,7 +2973,18 @@
       "confirmer": "Confirmer la saisie dans SI-SPIN",
       "explicationConfirmation": "La déclaration sera marquée saisie à votre nom, à cette heure. Elle ne sera jamais envoyée par l'interface, même après sa mise en service.",
       "annuler": "Annuler",
-      "aucune": "Aucune déclaration à saisir."
+      "section": {
+        "A_SAISIR": {
+          "titre": "À saisir",
+          "tableau": "Déclarations à saisir, de la plus récente à la plus ancienne",
+          "aucune": "Aucune déclaration à saisir."
+        },
+        "EXCEPTION": {
+          "titre": "Refusées par SI-SPIN (en exception)",
+          "tableau": "Déclarations refusées par SI-SPIN, de la plus récente à la plus ancienne",
+          "aucune": "Aucune déclaration refusée par SI-SPIN."
+        }
+      }
     }
   },
   "connexion": {
