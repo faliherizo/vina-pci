@@ -70,6 +70,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0063](0063-sql-server-moteur-de-livraison.md) | SQL Server 2022 moteur de livraison (addenda 05, E-121) ; édition Developer en conteneur pour l'éditeur ; révise l'ADR 0039 (ST-70) | Accepté (moteur) |
 | [0064](0064-acces-odbc-schema-de-rapports-desidentifie.md) | Accès ODBC en lecture à un schéma de rapports dé-identifié, compte par tenant (B.2.5, E-118, E-119) ; révise l'ADR 0049 (ST-74) | Proposé |
 | [0065](0065-second-facteur-obligatoire-a-la-connexion.md) | Second facteur (TOTP) obligatoire dans le flux de connexion Keycloak (E-143, ST-73) | Accepté |
+| [0066](0066-socle-de-l-image-keycloak-reconstruit.md) | Socle de l'image du fournisseur d'identité reconstruit sur UBI 9 à jour (glibc corrigée) plutôt qu'exempter la porte Trivy ; distribution Keycloak officielle épinglée | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à

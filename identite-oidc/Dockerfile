@@ -18,7 +18,30 @@ COPY src/ src/
 # dans la chaîne (etape-identite-oidc.yml) et par outils/tests.sh, sur le dépôt complet.
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B package -Dtest='!RoyaumesVersionnesTest,!*IT' -Dsurefire.failIfNoSpecifiedTests=false
 
-FROM quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+# Socle d'exécution reconstruit, comme le fait le Containerfile officiel de Keycloak : paquets installés dans une racine vierge depuis
+# UBI 9, puis copiés sur UBI 9 micro. Raison : l'image officielle 26.8.2 (dernière publiée, 7 décembre 2026) embarque
+# glibc 2.34-290.el9_9, touchée par CVE-2026-136270 (élévation de privilèges, élevée, corrigée en 2.34-290.el9_9.2) que la porte
+# Trivy refuse. Reconstruire prend les correctifs Red Hat du jour sans attendre une nouvelle image de Keycloak. La distribution
+# Keycloak elle-même (/opt/keycloak) reste celle de l'image officielle épinglée. À revenir à « FROM keycloak » dès qu'une image
+# officielle passe la porte (ADR 0066).
+FROM registry.access.redhat.com/ubi9@sha256:b53a088876cc7b894a4facb45f9e9833bd13f33c017208932ad24d263314c7b9 AS socle
+RUN mkdir -p /mnt/rootfs \
+    && dnf install --installroot /mnt/rootfs java-21-openjdk-headless glibc-langpack-en findutils \
+        --releasever 9 --setopt install_weak_deps=false --nodocs -y \
+    && dnf --installroot /mnt/rootfs clean all \
+    && rpm --root /mnt/rootfs -e --nodeps setup
+
+FROM quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43 AS keycloak
+
+FROM registry.access.redhat.com/ubi9-micro@sha256:9a20f9b755ac6d976f5259bc482b244d61afc340fd3b435f4465d5b4c7ba6d50
+ENV LANG=en_US.UTF-8 KC_RUN_IN_CONTAINER=true
+COPY --from=socle /mnt/rootfs/ /
+COPY --from=keycloak --chown=1000:0 /opt/keycloak /opt/keycloak
+RUN echo "keycloak:x:0:root" >> /etc/group \
+    && echo "keycloak:x:1000:0:keycloak user:/opt/keycloak:/sbin/nologin" >> /etc/passwd
+USER 1000
+EXPOSE 8080 8443 9000
+ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
 COPY --from=construction --chown=keycloak:keycloak /src/target/pci-identite-oidc.jar /opt/keycloak/providers/pci-identite-oidc.jar
 # CVE-2026-102554 (Guava, déni de service, élevée) : Keycloak 26.8.2, dernière version publiée, embarque Guava 33.6.0. Le jar est
 # remplacé par la 33.7.2-jre corrigée (empreinte SHA-256 épinglée, recoupée avec le SHA-1 de Maven Central), SOUS LE MÊME NOM : la
