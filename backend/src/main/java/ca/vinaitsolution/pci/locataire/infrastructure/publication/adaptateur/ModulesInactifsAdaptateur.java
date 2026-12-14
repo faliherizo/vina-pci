@@ -4,8 +4,7 @@ import ca.vinaitsolution.pci.commun.application.port.ModulesInactifs;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.locataire.infrastructure.persistance.mappeur.ListeModulesMappeur;
-import ca.vinaitsolution.pci.locataire.infrastructure.persistance.sql.LocataireSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.locataire.infrastructure.persistance.depot.LocataireDepot;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,11 +17,11 @@ import java.util.Set;
 @Component
 public class ModulesInactifsAdaptateur implements ModulesInactifs {
 
-    private final JdbcClient jdbc;
+    private final LocataireDepot depot;
     private final PorteeLocataire portee;
 
-    public ModulesInactifsAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public ModulesInactifsAdaptateur(LocataireDepot depot, PorteeLocataire portee) {
+        this.depot = depot;
         this.portee = portee;
     }
 
@@ -30,8 +29,7 @@ public class ModulesInactifsAdaptateur implements ModulesInactifs {
     @Transactional(readOnly = true)
     public Set<String> modulesInactifs(LocataireId locataire) {
         portee.appliquer(locataire);
-        return jdbc.sql(LocataireSql.MODULES_INACTIFS).param("id", locataire.valeur()).query(String.class).optional()
-                .map(ListeModulesMappeur::codes)
+        return depot.modulesInactifs(locataire.valeur()).map(ListeModulesMappeur::codes)
                 .orElse(Set.of());
     }
 }

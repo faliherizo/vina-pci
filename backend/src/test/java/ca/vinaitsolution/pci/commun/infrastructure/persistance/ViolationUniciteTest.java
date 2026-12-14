@@ -1,6 +1,8 @@
 package ca.vinaitsolution.pci.commun.infrastructure.persistance;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.dao.DuplicateKeyException;
 
 import java.sql.SQLException;
@@ -32,6 +34,31 @@ class ViolationUniciteTest {
 
         // Assert
         assertThat(unicite).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2627, 2601})
+    void doitReconnaitreLesErreursDUniciteDeSqlServer(int code) {
+        // Arrange
+        RuntimeException hibernate = new IllegalStateException("flush", new SQLException("doublon", "23000", code));
+
+        // Act
+        boolean unicite = ViolationUnicite.estEnCause(hibernate);
+
+        // Assert
+        assertThat(unicite).isTrue();
+    }
+
+    @Test
+    void doitIgnorerUneAutreErreurDIntegriteDeSqlServer() {
+        // Arrange
+        RuntimeException contrainte = new IllegalStateException("flush", new SQLException("clé étrangère", "23000", 547));
+
+        // Act
+        boolean unicite = ViolationUnicite.estEnCause(contrainte);
+
+        // Assert
+        assertThat(unicite).isFalse();
     }
 
     @Test

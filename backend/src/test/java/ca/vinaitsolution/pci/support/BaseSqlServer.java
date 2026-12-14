@@ -64,6 +64,11 @@ public final class BaseSqlServer {
         return pool(APPLICATION, MOT_DE_PASSE_APPLICATION, taille);
     }
 
+    /** Mot de passe de {@code pci_application} dans le conteneur d'essai (valeur de test, publique par nature). */
+    public static String motDePasseApplication() {
+        return MOT_DE_PASSE_APPLICATION;
+    }
+
     /** Adresse JDBC de la base {@code pci}. */
     public static synchronized String url() {
         preparer();

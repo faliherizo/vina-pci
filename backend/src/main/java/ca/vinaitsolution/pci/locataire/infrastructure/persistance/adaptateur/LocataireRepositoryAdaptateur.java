@@ -1,15 +1,16 @@
 package ca.vinaitsolution.pci.locataire.infrastructure.persistance.adaptateur;
 
-import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteePlateforme;
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteePlateforme;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.pci.locataire.domaine.entite.Locataire;
 import ca.vinaitsolution.pci.locataire.domaine.exception.CodeLocataireDejaUtilise;
 import ca.vinaitsolution.pci.locataire.domaine.port.LocataireRepository;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.MotifSuspension;
-import ca.vinaitsolution.pci.locataire.infrastructure.persistance.mappeur.LocataireLigneMappeur;
-import ca.vinaitsolution.pci.locataire.infrastructure.persistance.sql.LocataireSql;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.locataire.infrastructure.persistance.depot.LocataireDepot;
+import ca.vinaitsolution.pci.locataire.infrastructure.persistance.mappeur.LocataireMappeur;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,12 +20,14 @@ import java.util.Optional;
 @Repository
 public class LocataireRepositoryAdaptateur implements LocataireRepository {
 
-    private final JdbcClient jdbc;
+    private final LocataireDepot depot;
     private final PorteePlateforme portee;
+    private final Horloge horloge;
 
-    public LocataireRepositoryAdaptateur(JdbcClient jdbc, PorteePlateforme portee) {
-        this.jdbc = jdbc;
+    public LocataireRepositoryAdaptateur(LocataireDepot depot, PorteePlateforme portee, Horloge horloge) {
+        this.depot = depot;
         this.portee = portee;
+        this.horloge = horloge;
     }
 
     @Override
@@ -32,15 +35,9 @@ public class LocataireRepositoryAdaptateur implements LocataireRepository {
     public void ajouter(Locataire locataire) {
         portee.appliquer();
         try {
-            jdbc.sql(LocataireSql.INSERTION).param("id", locataire.id().valeur())
-                    .param("code", locataire.profil().code().valeur()).param("nom", locataire.profil().nom().valeur())
-                    .param("langues", String.join(LocataireLigneMappeur.SEPARATEUR, locataire.profil().langues().valeurs()))
-                    .param("fuseau", locataire.profil().fuseau().valeur())
-                    .param("administrateur", locataire.administrateurInitial().valeur())
-                    .param("motif", locataire.suspension().map(MotifSuspension::texte).orElse(null))
-                    .update();
-        } catch (DuplicateKeyException exception) {
-            throw new CodeLocataireDejaUtilise();
+            depot.saveAndFlush(LocataireMappeur.jpa(locataire, horloge.maintenant()));
+        } catch (DataAccessException erreur) {
+            throw ViolationUnicite.traduire(erreur, CodeLocataireDejaUtilise::new);
         }
     }
 
@@ -48,17 +45,14 @@ public class LocataireRepositoryAdaptateur implements LocataireRepository {
     @Transactional
     public void mettreAJour(Locataire locataire) {
         portee.appliquer();
-        jdbc.sql(LocataireSql.MISE_A_JOUR_SUSPENSION)
-                .param("motif", locataire.suspension().map(MotifSuspension::texte).orElse(null))
-                .param("id", locataire.id().valeur())
-                .update();
+        depot.findById(locataire.id().valeur()).ifPresent(ligne ->
+                ligne.suspendre(locataire.suspension().map(MotifSuspension::texte).orElse(null), horloge.maintenant()));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Locataire> charger(LocataireId id) {
         portee.appliquer();
-        return jdbc.sql(LocataireSql.PAR_IDENTIFIANT).param("id", id.valeur())
-                .query((ligne, rang) -> LocataireLigneMappeur.locataire(ligne)).optional();
+        return depot.findById(id.valeur()).map(LocataireMappeur::locataire);
     }
 }

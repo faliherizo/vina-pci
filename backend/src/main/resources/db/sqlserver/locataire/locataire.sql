@@ -253,3 +253,12 @@ END;
 --changeset pci:locataire:sqlserver-009-destruction-droits
 GRANT EXECUTE ON locataire.detruire_tenant TO ${role_application};
 --rollback REVOKE EXECUTE ON locataire.detruire_tenant FROM ${role_application};
+
+--changeset pci:locataire:sqlserver-010-fournisseur-colonnes-calculees
+-- Critères de recherche du fournisseur d'identité dérivés du document JSON (voir le changeset PostgreSQL 011, ST-70 c).
+ALTER TABLE locataire.locataire ADD
+    emetteur AS CONVERT(VARCHAR(500), JSON_VALUE(fournisseur_identite, '$.emetteur')) PERSISTED,
+    fournisseur_actif AS CONVERT(BIT, CASE WHEN JSON_VALUE(fournisseur_identite, '$.estActif') = 'true' THEN 1 ELSE 0 END) PERSISTED,
+    visible_au_choix AS CONVERT(BIT, CASE WHEN JSON_VALUE(fournisseur_identite, '$.estVisibleAuChoix') = 'true' THEN 1 ELSE 0 END)
+        PERSISTED;
+--rollback ALTER TABLE locataire.locataire DROP COLUMN visible_au_choix, fournisseur_actif, emetteur;

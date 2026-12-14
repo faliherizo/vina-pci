@@ -96,6 +96,16 @@ l'établissement, afin d'héberger et d'exploiter la base sur mes serveurs avec 
     `EntitesJpaSqlServerTest` 4, `SourceEffacantLeContexteTest` 4, `ContexteEffaceALEmpruntTest` 3, `ContexteSessionSqlServerTest` 8 ;
   - écarts au schéma PostgreSQL consignés dans l'ADR 0067 (tableaux en XML, colonne calculée pour les index sur expression, clé
     « émetteur sinon tenant », `CHAR` → `VARCHAR` contrôlé).
-- **ST-70 c et suivants à réaliser** : migration des adaptateurs `JdbcClient` du module `locataire` vers Spring Data JPA, données de
-  démonstration et démarrage de l'API sur SQL Server (c), puis changelog SQL Server et migration JPA des autres modules par lots (d…). La portée démontrée au dépôt du 22 décembre est une décision de la direction (ADR 0063,
-  Conséquences).
+- **ST-70 c, première partie, réalisée** (14 décembre 2026) :
+  - les 9 adaptateurs `JdbcClient` du module `locataire` passent en Spring Data JPA : entité `LocataireJpa`, dépôt `LocataireDepot`
+    en JPQL et méthodes dérivées ; `LocataireSql` supprimé, requêtes natives d'`OffreDepot` réécrites en JPQL ; la dette de
+    portabilité perd 10 entrées ;
+  - colonnes dérivées du fournisseur d'identité (changesets `locataire:011` et `sqlserver-010`) ; `ViolationUnicite` reconnaît
+    SQL Server ; `ContexteSessionSqlServer` écrit les entités en attente avant d'effacer le contexte ([ADR 0067](../../../adr/0067-schema-et-isolation-sur-sql-server.md), Conséquences) ;
+  - **l'API complète démarre sur SQL Server** (`IntegrationSqlServer` : rôle applicatif, politiques de sécurité, adresse JDBC de
+    production) et les contrats du module y passent : registre, console (recherche, filtre, pagination), accès fonctionnel,
+    destruction, fournisseur d'identité, lectures dans la portée du tenant, soit 25 essais, en plus des mêmes contrats sur PostgreSQL.
+- **ST-70 c, suite** : données de démonstration du socle sur SQL Server, pile Docker démarrée sur SQL Server, connexion et console
+  vérifiées à la main ; migration des 22 fichiers restants de `referentiel`, `audit` et `organisation`.
+- **ST-70 d et suivants** : changelog SQL Server et migration JPA des autres modules par lots. La portée démontrée au dépôt du
+  22 décembre est une décision de la direction (ADR 0063, Conséquences).
