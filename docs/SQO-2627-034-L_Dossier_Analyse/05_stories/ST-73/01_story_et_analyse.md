@@ -66,4 +66,8 @@ Réalisé (13 décembre 2026).
   corrigé) ; axe-core est vérifié sur leurs deux formulaires en largeur 1280 seulement, et la traduction anglaise est celle de Keycloak.
 - **Écart CA-3** : les E2E de l'application ouvrent toujours leur session par jeton de développement (ADR 0018) ; seul `st14` passe
   par Keycloak et saisit le code.
-- À faire au déploiement : vérifier la connexion d'un compte de démonstration OVH (enrôlement à la première connexion).
+- **Déployé sur OVH** (13 décembre 2026, livraison 49183321973) : étape « second facteur des royaumes » réussie, relecture comprise ;
+  connexion de `conseillere-demo` vérifiée par Playwright jusqu'à la page d'enrôlement (`required-action`, libellé du code lié), sans
+  enrôler d'appareil. **Chaque compte de démonstration OVH enrôle désormais une application d'authentification à sa première
+  connexion** ; les films de démonstration qui passent par Keycloak devront en tenir compte.
+- La livraison a d'abord été bloquée par CVE-2026-136270 (glibc de l'image officielle Keycloak), levée par l'[ADR 0066](../../../adr/0066-socle-de-l-image-keycloak-reconstruit.md).
