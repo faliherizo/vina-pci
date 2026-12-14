@@ -29,6 +29,7 @@ import { useMortaliteGateway } from "../mortalite/application/cas-utilisation/us
 import { useNotificationGateway } from "../notification/application/cas-utilisation/useNotificationGateway";
 import { useAvisGateway } from "../notification/application/cas-utilisation/useAvis";
 import { useExtractionGateway } from "../extraction/application/cas-utilisation/useExtraction";
+import { useComptesOdbcGateway } from "../extraction/application/cas-utilisation/useComptesOdbc";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 import { useSoutienGateway } from "../soutien/application/cas-utilisation/useSoutien";
 import { useBilletsPlateformeGateway } from "../soutien/application/cas-utilisation/useBilletsPlateforme";
@@ -41,7 +42,7 @@ describe("contextes de composition", () => {
     ["précautions", usePrecautionGateway], ["surveillance", useSurveillanceGateway], ["alertes", useAlerteGateway],
     ["éclosions", useEclosionGateway],
     ["expositions", useExpositionGateway], ["analytique", useAnalytiqueGateway], ["audit", useAuditGateway], ["configuration", useConfigurationGateway], ["evenement", useEvenementGateway],
-    ["notification", useNotificationGateway], ["avis", useAvisGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["arrêts planifiés", useArretsPlanifiesGateway], ["incident", useIncidentGateway], ["extraction", useExtractionGateway],
+    ["notification", useNotificationGateway], ["avis", useAvisGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["arrêts planifiés", useArretsPlanifiesGateway], ["incident", useIncidentGateway], ["extraction", useExtractionGateway], ["comptes ODBC", useComptesOdbcGateway],
     ["transmission", useTransmissionGateway], ["mortalite", useMortaliteGateway],
     ["soutien", useSoutienGateway], ["billets de la plateforme", useBilletsPlateformeGateway], ["capture d'écran", useCaptureEcran],
     ["connexion", useConnexionGateway], ["fournisseur d'identité", useFournisseurIdentite]])(

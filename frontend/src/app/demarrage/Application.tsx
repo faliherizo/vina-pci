@@ -17,6 +17,7 @@ import { ContexteIncident } from "../../incident/application/cas-utilisation/use
 import { ContextePlateforme } from "../../locataire/application/cas-utilisation/usePlateformeGateway";
 import { ContexteAvis } from "../../notification/application/cas-utilisation/useAvis";
 import { ContexteExtraction } from "../../extraction/application/cas-utilisation/useExtraction";
+import { ContexteComptesOdbc } from "../../extraction/application/cas-utilisation/useComptesOdbc";
 import { ContexteArretsPlanifies } from "../../locataire/application/cas-utilisation/useArretsPlanifies";
 import { ContextePortabilite } from "../../portabilite/application/cas-utilisation/usePortabiliteGateway";
 import { ContexteRetention } from "../../retention/application/cas-utilisation/useRetentionGateway";
@@ -68,6 +69,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteAvis, dependances.avis),
     avec(ContexteIncident, dependances.incident),
     avec(ContexteExtraction, dependances.extraction),
+    avec(ContexteComptesOdbc, dependances.comptesOdbc),
     avec(ContexteSoutien, dependances.soutien),
     avec(ContexteBilletsPlateforme, dependances.billetsPlateforme),
     avec(ContexteCaptureEcran, dependances.captureEcran)];

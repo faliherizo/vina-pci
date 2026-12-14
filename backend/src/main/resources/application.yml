@@ -46,6 +46,12 @@ springdoc:
   paths-to-exclude: /error
 
 pci:
+  # Point d'accès ODBC publié aux pilotes des tenants (ST-74, ADR 0064) : hôte et port exposés aux postes, base de production.
+  extraction:
+    odbc:
+      hote: ${PCI_ODBC_HOTE:localhost}
+      port: ${PCI_ODBC_PORT:55433}
+      base: ${PCI_ODBC_BASE:pci}
   # Moteur de base de données : postgresql (livré), sqlserver ou oracle (dialecte à réaliser, ADR 0039).
   sgbd:
     moteur: ${PCI_SGBD:postgresql}

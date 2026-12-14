@@ -10,6 +10,16 @@ import ca.vinaitsolution.pci.extraction.application.requete.gestionnaire.ListerC
 import ca.vinaitsolution.pci.extraction.domaine.port.CleExtractionRepository;
 import ca.vinaitsolution.pci.extraction.infrastructure.secret.adaptateur.GenerateurSecretAdaptateur;
 import ca.vinaitsolution.pci.extraction.application.port.GenerateurSecret;
+import ca.vinaitsolution.pci.extraction.application.commande.gestionnaire.CreerCompteOdbcGestionnaire;
+import ca.vinaitsolution.pci.extraction.application.commande.gestionnaire.RenouvelerCompteOdbcGestionnaire;
+import ca.vinaitsolution.pci.extraction.application.commande.gestionnaire.RevoquerCompteOdbcGestionnaire;
+import ca.vinaitsolution.pci.extraction.application.port.ComptesOdbc;
+import ca.vinaitsolution.pci.extraction.application.port.ComptesOdbcLecture;
+import ca.vinaitsolution.pci.extraction.application.port.GenerateurCompteOdbc;
+import ca.vinaitsolution.pci.extraction.application.requete.gestionnaire.ListerComptesOdbcGestionnaire;
+import ca.vinaitsolution.pci.extraction.infrastructure.odbc.VerificateurScram;
+import ca.vinaitsolution.pci.extraction.infrastructure.odbc.adaptateur.GenerateurCompteOdbcAdaptateur;
+import ca.vinaitsolution.pci.extraction.infrastructure.proprietes.ProprietesOdbc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -41,5 +51,36 @@ public class ConfigurationExtraction {
     @Bean
     ListerClesExtractionGestionnaire listerClesExtractionGestionnaire(ClesExtractionLecture lecture, Horloge horloge) {
         return new ListerClesExtractionGestionnaire(lecture, horloge);
+    }
+
+    @Bean
+    VerificateurScram verificateurScram() {
+        return new VerificateurScram(VerificateurScram.PBKDF2);
+    }
+
+    @Bean
+    GenerateurCompteOdbc generateurCompteOdbc() {
+        return new GenerateurCompteOdbcAdaptateur();
+    }
+
+    @Bean
+    CreerCompteOdbcGestionnaire creerCompteOdbcGestionnaire(ComptesOdbc comptes, ComptesOdbcLecture lecture, GenerateurCompteOdbc generateur) {
+        return new CreerCompteOdbcGestionnaire(comptes, lecture, generateur);
+    }
+
+    @Bean
+    RenouvelerCompteOdbcGestionnaire renouvelerCompteOdbcGestionnaire(ComptesOdbc comptes, ComptesOdbcLecture lecture,
+                                                                      GenerateurCompteOdbc generateur) {
+        return new RenouvelerCompteOdbcGestionnaire(comptes, lecture, generateur);
+    }
+
+    @Bean
+    RevoquerCompteOdbcGestionnaire revoquerCompteOdbcGestionnaire(ComptesOdbc comptes, ComptesOdbcLecture lecture) {
+        return new RevoquerCompteOdbcGestionnaire(comptes, lecture);
+    }
+
+    @Bean
+    ListerComptesOdbcGestionnaire listerComptesOdbcGestionnaire(ComptesOdbcLecture lecture, ProprietesOdbc proprietes) {
+        return new ListerComptesOdbcGestionnaire(lecture, proprietes.pointAcces());
     }
 }

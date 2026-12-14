@@ -85,7 +85,8 @@
     "billetsSoutien": "Support tickets",
     "vueEnsemble": "Overview",
     "modulesPlateforme": "Modules",
-    "declarationsASaisir": "Reports to enter in SI-SPIN"
+    "declarationsASaisir": "Reports to enter in SI-SPIN",
+    "comptesOdbc": "ODBC accounts (reports)"
   },
   "commun": {
     "chargement": "Loading…",
@@ -620,7 +621,10 @@
       "transmission.saisie-impossible": "Only an SI-SPIN report to enter or in exception can be marked as entered: it may already have been entered or sent.",
       "transmission.introuvable": "This report does not exist or is no longer accessible.",
       "transmission.statut-invalide": "Choose a known transmission status.",
-      "transmission.destination-invalide": "Choose a known transmission destination."
+      "transmission.destination-invalide": "Choose a known transmission destination.",
+      "extraction.compte-odbc-introuvable": "ODBC account not found.",
+      "extraction.compte-odbc-invalide": "Invalid ODBC account name.",
+      "extraction.plafond-comptes-odbc": "The tenant already holds 5 active ODBC accounts: revoke one before creating another."
     },
     "liste": {
       "filtrer": "Filter the list: {{liste}}",
@@ -1088,7 +1092,8 @@
       "surveillance.lire": "View the case registry",
       "surveillance.valider": "Validate cases",
       "transmission.administrer": "Configure external transmissions",
-      "transmission.saisir": "Mark a report as entered manually in SI-SPIN"
+      "transmission.saisir": "Mark a report as entered manually in SI-SPIN",
+      "extraction.odbc.gerer": "Manage ODBC accounts"
     }
   },
   "integration": {
@@ -3804,6 +3809,22 @@
       "notions": [
         "Report to enter: a decided, reportable case while the SI-SPIN interface is not in service."
       ]
+    },
+    "comptesOdbc": {
+      "titre": "ODBC accounts (reports)",
+      "objet": "Connect Excel or Power BI through ODBC to your organization's de-identified reporting schema, read-only.",
+      "etapes": [
+        "Create an account: name it after the tool or team that will use it.",
+        "Copy the user name, password and connection string shown: the password is shown only once.",
+        "In Excel: Data, Get Data, From Other Sources, From ODBC; paste the connection string and choose the views of the “rapports” schema.",
+        "Renew the password if it may have been disclosed; revoke an account you no longer need."
+      ],
+      "notions": [
+        "The account reads only the views of the “rapports” schema and only your organization's data; it cannot change anything.",
+        "The views contain no name, health insurance number, chart number, date of birth or free text: each patient carries a stable pseudonym specific to your organization.",
+        "Every creation, renewal and revocation is recorded in the configuration log.",
+        "At most 5 active accounts per organization."
+      ]
     }
   },
   "mortalite": {
@@ -3914,7 +3935,7 @@
   },
   "extraction": {
     "titre": "Extraction keys (Excel, Power BI)",
-    "explication": "A personal key lets Excel (Power Query) or Power BI read the solution's de-identified feeds, read-only and on your behalf. It replaces an ODBC link to the database, which would bypass encryption and logging.",
+    "explication": "A personal key lets Excel (Power Query) or Power BI read the solution's de-identified feeds, read-only and on your behalf. The pilot can also open ODBC accounts on the de-identified reporting schema.",
     "emettre": "Issue a key",
     "aucune": "You have not issued any key.",
     "jamais": "Never",
@@ -4102,6 +4123,55 @@
         "message": "A closed ticket no longer accepts replies.",
         "action": "Close the ticket"
       }
+    }
+  },
+  "comptesOdbc": {
+    "titre": "ODBC accounts (reports)",
+    "explication": "An ODBC account lets Excel or Power BI read your organization's de-identified reporting schema directly, read-only: cases, carriers, precautions, outbreaks, exposures and stays, without names or health insurance numbers.",
+    "creer": "Create an ODBC account",
+    "aucun": "No active ODBC account.",
+    "jamais": "Never",
+    "plafond": "Your organization already holds {{plafond}} active accounts: revoke one before creating another.",
+    "renouveler": "Renew password: {{libelle}}",
+    "revoquer": "Revoke: {{libelle}}",
+    "point": {
+      "hote": "Server",
+      "port": "Port",
+      "base": "Database",
+      "schema": "Schema"
+    },
+    "tableau": {
+      "titre": "Active ODBC accounts",
+      "libelle": "Label",
+      "nom": "User name",
+      "creeLe": "Created",
+      "renouveleLe": "Password renewed",
+      "actions": "Actions"
+    },
+    "champ": {
+      "libelle": "Account label"
+    },
+    "creation": {
+      "titre": "Create an ODBC account",
+      "explication": "Name the account after the tool or team that will use it, so you can recognize it if you need to revoke it.",
+      "creer": "Create the account"
+    },
+    "remis": {
+      "avertissement": "Copy these credentials now: the password will never be shown again.",
+      "nom": "User name",
+      "motDePasse": "Password",
+      "chaine": "ODBC connection string",
+      "schema": "Choose the views of the “{{schema}}” schema."
+    },
+    "renouvellement": {
+      "titre": "Renew the password",
+      "explication": "The password of the “{{libelle}}” account will be replaced: the old one will stop working at once in the workbooks and reports that use it.",
+      "confirmer": "Renew the password"
+    },
+    "revocation": {
+      "titre": "Revoke the ODBC account",
+      "explication": "The “{{libelle}}” account will no longer be able to connect and will leave the list.",
+      "confirmer": "Confirm revocation"
     }
   }
 }
