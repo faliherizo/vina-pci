@@ -46,6 +46,8 @@ import type { RetentionGateway } from "../retention/application/port/RetentionGa
 import { RetentionMemoire } from "./RetentionMemoire";
 import type { MortaliteGateway } from "../mortalite/application/port/MortaliteGateway";
 import type { ExtractionGateway } from "../extraction/application/port/ExtractionGateway";
+import type { ComptesOdbcGateway } from "../extraction/application/port/ComptesOdbcGateway";
+import { ComptesOdbcMemoire } from "./ComptesOdbcMemoire";
 import { ExtractionMemoire } from "./ExtractionMemoire";
 import { MortaliteMemoire } from "./MortaliteMemoire";
 import type { TransmissionGateway } from "../transmission/application/port/TransmissionGateway";
@@ -114,6 +116,7 @@ interface Options {
   readonly avis?: AvisGateway;
   readonly incident?: IncidentGateway;
   readonly extraction?: ExtractionGateway;
+  readonly comptesOdbc?: ComptesOdbcGateway;
   readonly soutien?: SoutienGateway;
   readonly billetsPlateforme?: BilletsPlateformeGateway;
   readonly captureEcran?: CaptureEcran;
@@ -141,6 +144,7 @@ function defauts() {
     avis: new AvisMemoire(),
     incident: new IncidentMemoire(),
     extraction: new ExtractionMemoire(),
+    comptesOdbc: new ComptesOdbcMemoire(),
     soutien: new SoutienMemoire(),
     billetsPlateforme: new SoutienMemoire(),
     captureEcran: new CaptureEcranFactice(),

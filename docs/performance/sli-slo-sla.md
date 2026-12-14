@@ -188,6 +188,10 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/extraction/cles` | L2 | 300 ms | nominal (`st45.jmx`, 6 déc. 2026) : 61 ms ✔ — clés de la personne, paginées (index `locataire_id, proprietaire, emise_le`) |
 | `POST /api/v1/extraction/cles` | E1 | 500 ms | nominal (`st45.jmx`, 6 déc. 2026) : 72 ms ✔ — un tirage aléatoire, une empreinte, une insertion |
 | `POST /api/v1/extraction/cles/{cle}/revocation` | E1 | 500 ms | nominal (`st45.jmx`, 6 déc. 2026) : 70 ms ✔ |
+| `GET /api/v1/extraction/comptes-odbc` | L2 | 300 ms | à mesurer (ST-74) — au plus 5 comptes actifs, index de la clé primaire `(locataire_id, nom_role)` |
+| `POST /api/v1/extraction/comptes-odbc` | E1 | 500 ms | à mesurer (ST-74) — dérivation SCRAM (PBKDF2, 4 096 itérations), `CREATE ROLE`, deux insertions |
+| `POST /api/v1/extraction/comptes-odbc/{nom}/renouvellement` | E1 | 500 ms | à mesurer (ST-74) — dérivation SCRAM, `ALTER ROLE` |
+| `POST /api/v1/extraction/comptes-odbc/{nom}/revocation` | E1 | 500 ms | à mesurer (ST-74) — `DROP ROLE`, une mise à jour |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — chaîne entière, par pages de 100 |

@@ -85,7 +85,8 @@
     "billetsSoutien": "Billets de soutien",
     "vueEnsemble": "Vue d'ensemble",
     "modulesPlateforme": "Modules",
-    "declarationsASaisir": "Déclarations à saisir dans SI-SPIN"
+    "declarationsASaisir": "Déclarations à saisir dans SI-SPIN",
+    "comptesOdbc": "Comptes ODBC (rapports)"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -620,7 +621,10 @@
       "transmission.saisie-impossible": "Seule une déclaration SI-SPIN à saisir ou en exception peut être marquée saisie : elle a peut-être déjà été saisie ou transmise.",
       "transmission.introuvable": "Cette déclaration n'existe pas ou n'est plus accessible.",
       "transmission.statut-invalide": "Choisissez un statut de transmission connu.",
-      "transmission.destination-invalide": "Choisissez une destination de transmission connue."
+      "transmission.destination-invalide": "Choisissez une destination de transmission connue.",
+      "extraction.compte-odbc-introuvable": "Compte ODBC introuvable.",
+      "extraction.compte-odbc-invalide": "Nom de compte ODBC invalide.",
+      "extraction.plafond-comptes-odbc": "Le tenant détient déjà 5 comptes ODBC actifs : révoquez-en un avant d'en créer un autre."
     },
     "liste": {
       "filtrer": "Filtrer la liste : {{liste}}",
@@ -1088,7 +1092,8 @@
       "surveillance.lire": "Consulter le registre des cas",
       "surveillance.valider": "Valider des cas",
       "transmission.administrer": "Paramétrer les transmissions externes",
-      "transmission.saisir": "Marquer une déclaration saisie à la main dans SI-SPIN"
+      "transmission.saisir": "Marquer une déclaration saisie à la main dans SI-SPIN",
+      "extraction.odbc.gerer": "Gérer les comptes ODBC"
     }
   },
   "integration": {
@@ -3804,6 +3809,22 @@
       "notions": [
         "Déclaration à saisir : cas décidé et déclarable alors que l'interface SI-SPIN n'est pas en service."
       ]
+    },
+    "comptesOdbc": {
+      "titre": "Comptes ODBC (rapports)",
+      "objet": "Relier Excel ou Power BI par ODBC au schéma de rapports dé-identifié de votre organisation, en lecture seule.",
+      "etapes": [
+        "Créez un compte : nommez-le d'après l'outil ou l'équipe qui l'utilisera.",
+        "Copiez le nom, le mot de passe et la chaîne de connexion affichés : le mot de passe n'est montré qu'une fois.",
+        "Dans Excel : Données, Obtenir des données, À partir d'autres sources, À partir d'ODBC ; collez la chaîne de connexion et choisissez les vues du schéma « rapports ».",
+        "Renouvelez le mot de passe s'il a pu être divulgué ; révoquez le compte dont vous n'avez plus besoin."
+      ],
+      "notions": [
+        "Le compte ne lit que les vues du schéma « rapports » et les seules données de votre organisation ; il ne peut rien modifier.",
+        "Les vues ne contiennent ni nom, ni NAM, ni numéro de dossier, ni date de naissance, ni texte libre : chaque usager y porte un pseudonyme stable propre à votre organisation.",
+        "Chaque création, renouvellement et révocation est inscrit au journal de configuration.",
+        "Au plus 5 comptes actifs par organisation."
+      ]
     }
   },
   "mortalite": {
@@ -3914,7 +3935,7 @@
   },
   "extraction": {
     "titre": "Clés d'extraction (Excel, Power BI)",
-    "explication": "Une clé personnelle permet à Excel (Power Query) ou à Power BI de lire les flux dé-identifiés de la solution, en lecture seule et en votre nom. Elle remplace un lien ODBC sur la base de données, qui contournerait le chiffrement et la journalisation.",
+    "explication": "Une clé personnelle permet à Excel (Power Query) ou à Power BI de lire les flux dé-identifiés de la solution, en lecture seule et en votre nom. Le pilote peut aussi ouvrir des comptes ODBC sur le schéma de rapports dé-identifié.",
     "emettre": "Émettre une clé",
     "aucune": "Vous n'avez émis aucune clé.",
     "jamais": "Jamais",
@@ -4102,6 +4123,55 @@
         "message": "Un billet fermé ne reçoit plus de réponse.",
         "action": "Fermer le billet"
       }
+    }
+  },
+  "comptesOdbc": {
+    "titre": "Comptes ODBC (rapports)",
+    "explication": "Un compte ODBC permet à Excel ou à Power BI de lire directement le schéma de rapports dé-identifié de votre organisation, en lecture seule : cas, portages, précautions, éclosions, expositions et séjours, sans nom ni NAM.",
+    "creer": "Créer un compte ODBC",
+    "aucun": "Aucun compte ODBC actif.",
+    "jamais": "Jamais",
+    "plafond": "Votre organisation détient déjà {{plafond}} comptes actifs : révoquez-en un avant d'en créer un autre.",
+    "renouveler": "Renouveler le mot de passe : {{libelle}}",
+    "revoquer": "Révoquer : {{libelle}}",
+    "point": {
+      "hote": "Serveur",
+      "port": "Port",
+      "base": "Base de données",
+      "schema": "Schéma"
+    },
+    "tableau": {
+      "titre": "Comptes ODBC actifs",
+      "libelle": "Libellé",
+      "nom": "Nom de connexion",
+      "creeLe": "Créé le",
+      "renouveleLe": "Mot de passe renouvelé le",
+      "actions": "Actions"
+    },
+    "champ": {
+      "libelle": "Libellé du compte"
+    },
+    "creation": {
+      "titre": "Créer un compte ODBC",
+      "explication": "Nommez le compte d'après l'outil ou l'équipe qui l'utilisera, pour le reconnaître si vous devez le révoquer.",
+      "creer": "Créer le compte"
+    },
+    "remis": {
+      "avertissement": "Copiez ces identifiants maintenant : le mot de passe ne sera plus jamais affiché.",
+      "nom": "Nom de connexion",
+      "motDePasse": "Mot de passe",
+      "chaine": "Chaîne de connexion ODBC",
+      "schema": "Choisissez les vues du schéma « {{schema}} »."
+    },
+    "renouvellement": {
+      "titre": "Renouveler le mot de passe",
+      "explication": "Le mot de passe du compte « {{libelle}} » sera remplacé : l'ancien cessera aussitôt de fonctionner dans les classeurs et rapports qui l'utilisent.",
+      "confirmer": "Renouveler le mot de passe"
+    },
+    "revocation": {
+      "titre": "Révoquer le compte ODBC",
+      "explication": "Le compte « {{libelle}} » ne pourra plus se connecter et quittera la liste.",
+      "confirmer": "Confirmer la révocation"
     }
   }
 }

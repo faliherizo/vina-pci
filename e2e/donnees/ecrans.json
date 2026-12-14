@@ -237,6 +237,11 @@
       "titre": "Clés d'extraction (Excel, Power BI)"
     },
     {
+      "nom": "Comptes ODBC",
+      "chemin": "/analytique/comptes-odbc",
+      "titre": "Comptes ODBC (rapports)"
+    },
+    {
       "nom": "Avis",
       "chemin": "/avis",
       "titre": "Avis"

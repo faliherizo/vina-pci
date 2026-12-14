@@ -10,6 +10,8 @@ import type { AvisGateway } from "../../notification/application/port/AvisGatewa
 import { AvisGatewayHttp } from "../../notification/infrastructure/http/AvisGatewayHttp";
 import type { ExtractionGateway } from "../../extraction/application/port/ExtractionGateway";
 import { ExtractionGatewayHttp } from "../../extraction/infrastructure/http/ExtractionGatewayHttp";
+import type { ComptesOdbcGateway } from "../../extraction/application/port/ComptesOdbcGateway";
+import { ComptesOdbcGatewayHttp } from "../../extraction/infrastructure/http/ComptesOdbcGatewayHttp";
 import type { ArretsPlanifiesGateway } from "../../locataire/application/port/ArretsPlanifiesGateway";
 import { ArretsPlanifiesGatewayHttp } from "../../locataire/infrastructure/http/ArretsPlanifiesGatewayHttp";
 import type { PortabiliteGateway } from "../../portabilite/application/port/PortabiliteGateway";
@@ -102,6 +104,8 @@ export interface Dependances {
   readonly avis: AvisGateway;
   /** Clés d'extraction pour Excel et Power BI (ST-45, ADR 0049). */
   readonly extraction: ExtractionGateway;
+  /** Comptes ODBC du tenant sur le schéma de rapports dé-identifié (ST-74, ADR 0064). */
+  readonly comptesOdbc: ComptesOdbcGateway;
   readonly incident: IncidentGateway;
   /** Billets de soutien du demandeur, file de l'éditeur et capture de l'écran (ST-68, ADR 0060). */
   readonly soutien: SoutienGateway;
@@ -141,6 +145,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     arretsPlanifies: new ArretsPlanifiesGatewayHttp(http),
     avis: new AvisGatewayHttp(http),
     extraction: new ExtractionGatewayHttp(http),
+    comptesOdbc: new ComptesOdbcGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
     soutien: new SoutienGatewayHttp(http),
     billetsPlateforme: new BilletsPlateformeGatewayHttp(http),

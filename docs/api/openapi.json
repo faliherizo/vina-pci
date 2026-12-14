@@ -51,7 +51,7 @@
         "tags" : [ "role-controller" ]
       },
       "post" : {
-        "operationId" : "creer_13",
+        "operationId" : "creer_14",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -166,7 +166,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_26",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -229,7 +229,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_28",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -342,7 +342,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/identites" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_27",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -482,7 +482,7 @@
     },
     "/api/v1/alertes" : {
       "get" : {
-        "operationId" : "lister_54",
+        "operationId" : "lister_55",
         "parameters" : [ {
           "in" : "query",
           "name" : "enAttente",
@@ -792,7 +792,7 @@
     },
     "/api/v1/analytique/exercices" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_25",
         "responses" : {
           "200" : {
             "content" : {
@@ -1009,7 +1009,7 @@
     },
     "/api/v1/analytique/indicateurs" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_24",
         "responses" : {
           "200" : {
             "content" : {
@@ -1028,7 +1028,7 @@
         "tags" : [ "indicateur-controller" ]
       },
       "post" : {
-        "operationId" : "creer_12",
+        "operationId" : "creer_13",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1395,7 +1395,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_53",
+        "operationId" : "lister_54",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1555,7 +1555,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_52",
+        "operationId" : "lister_53",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1660,7 +1660,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_51",
+        "operationId" : "lister_52",
         "responses" : {
           "200" : {
             "content" : {
@@ -1753,7 +1753,7 @@
     },
     "/api/v1/configuration/formulaires" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_23",
         "responses" : {
           "200" : {
             "content" : {
@@ -1772,7 +1772,7 @@
         "tags" : [ "formulaire-controller" ]
       },
       "post" : {
-        "operationId" : "creer_11",
+        "operationId" : "creer_12",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1944,7 +1944,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_50",
+        "operationId" : "lister_51",
         "responses" : {
           "200" : {
             "content" : {
@@ -2058,7 +2058,7 @@
     },
     "/api/v1/eclosions" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_22",
         "parameters" : [ {
           "in" : "query",
           "name" : "ouvertes",
@@ -2189,7 +2189,7 @@
     },
     "/api/v1/eclosions/signaux" : {
       "get" : {
-        "operationId" : "lister_49",
+        "operationId" : "lister_50",
         "responses" : {
           "200" : {
             "content" : {
@@ -2364,7 +2364,7 @@
     },
     "/api/v1/evenements/formulaires" : {
       "get" : {
-        "operationId" : "lister_48",
+        "operationId" : "lister_49",
         "responses" : {
           "200" : {
             "content" : {
@@ -2562,7 +2562,7 @@
     },
     "/api/v1/extraction/cles" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2625,7 +2625,7 @@
     },
     "/api/v1/extraction/cles/{cle}/revocation" : {
       "post" : {
-        "operationId" : "revoquer",
+        "operationId" : "revoquer_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -2641,6 +2641,95 @@
           }
         },
         "tags" : [ "revocation-cle-extraction-controller" ]
+      }
+    },
+    "/api/v1/extraction/comptes-odbc" : {
+      "get" : {
+        "operationId" : "lister_20",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComptesOdbcReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "comptes-odbc-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_11",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompteOdbcDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompteOdbcEmisReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "comptes-odbc-controller" ]
+      }
+    },
+    "/api/v1/extraction/comptes-odbc/{nom}/renouvellement" : {
+      "post" : {
+        "operationId" : "renouveler",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "nom",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompteOdbcEmisReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "compte-odbc-controller" ]
+      }
+    },
+    "/api/v1/extraction/comptes-odbc/{nom}/revocation" : {
+      "post" : {
+        "operationId" : "revoquer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "nom",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "compte-odbc-controller" ]
       }
     },
     "/api/v1/installations" : {
@@ -2692,7 +2781,7 @@
     },
     "/api/v1/installations/clienteles" : {
       "get" : {
-        "operationId" : "lister_47",
+        "operationId" : "lister_48",
         "responses" : {
           "200" : {
             "content" : {
@@ -2771,7 +2860,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_46",
+        "operationId" : "lister_47",
         "responses" : {
           "200" : {
             "content" : {
@@ -3084,7 +3173,7 @@
     },
     "/api/v1/integration/ecouteurs" : {
       "get" : {
-        "operationId" : "lister_45",
+        "operationId" : "lister_46",
         "responses" : {
           "200" : {
             "content" : {
@@ -3105,7 +3194,7 @@
     },
     "/api/v1/integration/exceptions" : {
       "get" : {
-        "operationId" : "lister_44",
+        "operationId" : "lister_45",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3142,7 +3231,7 @@
     },
     "/api/v1/integration/lots" : {
       "get" : {
-        "operationId" : "lister_43",
+        "operationId" : "lister_44",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3179,7 +3268,7 @@
     },
     "/api/v1/integration/reprises" : {
       "get" : {
-        "operationId" : "lister_41",
+        "operationId" : "lister_42",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3404,7 +3493,7 @@
     },
     "/api/v1/integration/reprises/{reprise}/rejets" : {
       "get" : {
-        "operationId" : "lister_42",
+        "operationId" : "lister_43",
         "parameters" : [ {
           "in" : "path",
           "name" : "reprise",
@@ -3538,7 +3627,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_39",
+        "operationId" : "lister_40",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3575,7 +3664,7 @@
     },
     "/api/v1/notifications/avis" : {
       "get" : {
-        "operationId" : "lister_40",
+        "operationId" : "lister_41",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3802,7 +3891,7 @@
     },
     "/api/v1/parcours/rendez-vous-attendus" : {
       "get" : {
-        "operationId" : "lister_38",
+        "operationId" : "lister_39",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3839,7 +3928,7 @@
     },
     "/api/v1/parcours/sejours" : {
       "get" : {
-        "operationId" : "lister_37",
+        "operationId" : "lister_38",
         "parameters" : [ {
           "in" : "query",
           "name" : "installationId",
@@ -4217,7 +4306,7 @@
     },
     "/api/v1/patients/{id}/resultats" : {
       "get" : {
-        "operationId" : "lister_36",
+        "operationId" : "lister_37",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4262,7 +4351,7 @@
     },
     "/api/v1/patients/{id}/sejours" : {
       "get" : {
-        "operationId" : "lister_35",
+        "operationId" : "lister_36",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4819,7 +4908,7 @@
     },
     "/api/v1/plateforme/billets" : {
       "get" : {
-        "operationId" : "lister_34",
+        "operationId" : "lister_35",
         "parameters" : [ {
           "in" : "query",
           "name" : "filtres",
@@ -5432,7 +5521,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_33",
+        "operationId" : "lister_34",
         "responses" : {
           "200" : {
             "content" : {
@@ -5604,7 +5693,7 @@
     },
     "/api/v1/plateforme/prefactures" : {
       "get" : {
-        "operationId" : "lister_32",
+        "operationId" : "lister_33",
         "parameters" : [ {
           "in" : "query",
           "name" : "periode",
@@ -6514,7 +6603,7 @@
     },
     "/api/v1/retention/archives" : {
       "get" : {
-        "operationId" : "lister_31",
+        "operationId" : "lister_32",
         "parameters" : [ {
           "in" : "query",
           "name" : "categorie",
@@ -6712,7 +6801,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_30",
+        "operationId" : "lister_31",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -6749,7 +6838,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_29",
+        "operationId" : "lister_30",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -7540,7 +7629,7 @@
     },
     "/api/v1/transmissions" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_29",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -8731,11 +8820,70 @@
           }
         }
       },
+      "CompteOdbcDemande" : {
+        "type" : "object",
+        "properties" : {
+          "libelle" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CompteOdbcEmisReponse" : {
+        "type" : "object",
+        "properties" : {
+          "motDePasse" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CompteOdbcReponse" : {
+        "type" : "object",
+        "properties" : {
+          "creeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "creePar" : {
+            "type" : "string"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "renouveleLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "CompteReponse" : {
         "type" : "object",
         "properties" : {
           "estRattache" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ComptesOdbcReponse" : {
+        "type" : "object",
+        "properties" : {
+          "comptes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CompteOdbcReponse"
+            }
+          },
+          "plafond" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pointAcces" : {
+            "$ref" : "#/components/schemas/PointAccesOdbcReponse"
           }
         }
       },
@@ -12943,6 +13091,24 @@
           "numero" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "PointAccesOdbcReponse" : {
+        "type" : "object",
+        "properties" : {
+          "base" : {
+            "type" : "string"
+          },
+          "hote" : {
+            "type" : "string"
+          },
+          "port" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "schema" : {
+            "type" : "string"
           }
         }
       },

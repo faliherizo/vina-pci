@@ -346,3 +346,13 @@ INSERT INTO identite.permission_role (locataire_id, role_id, permission)
 SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'transmission.saisir'
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
 --rollback DELETE FROM identite.permission_role WHERE permission = 'transmission.saisir' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+
+--changeset pci:identite:demo-034-comptes-odbc context:demo
+-- ST-74 (ADR 0064) : le rôle d'administration fictif et le pilote gèrent les comptes ODBC du tenant.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'extraction.odbc.gerer'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-pilote-applicatif')::uuid,
+        'extraction.odbc.gerer');
+--rollback DELETE FROM identite.permission_role WHERE permission = 'extraction.odbc.gerer';

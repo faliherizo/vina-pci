@@ -57,6 +57,7 @@ import { PageFichePatient } from "../../patient/ui/page/PageFichePatient";
 import { PageDecesPatient } from "../../mortalite/ui/page/PageDecesPatient";
 import { PageRapportMortalite } from "../../mortalite/ui/page/PageRapportMortalite";
 import { PageClesExtraction } from "../../extraction/ui/page/PageClesExtraction";
+import { PageComptesOdbc } from "../../extraction/ui/page/PageComptesOdbc";
 import { PageRapportEvenements } from "../../evenement/ui/page/PageRapportEvenements";
 import { PageReadmissions } from "../../parcours/ui/page/PageReadmissions";
 import { PageRendezVousAttendus } from "../../parcours/ui/page/PageRendezVousAttendus";
@@ -118,7 +119,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "analytique", liens: [{ chemin: "/analytique/rapports", libelle: "rapports", permission: "analytique.lire" }, { chemin: "/analytique/exports", libelle: "exports", permission: "analytique.lire" },
     { chemin: "/analytique/evenements", libelle: "rapportEvenements", permission: "evenement.lire" },
     { chemin: "/analytique/mortalite", libelle: "rapportMortalite", permission: "mortalite.lire" },
-    { chemin: "/analytique/extraction", libelle: "extraction", permission: "extraction.utiliser" }] },
+    { chemin: "/analytique/extraction", libelle: "extraction", permission: "extraction.utiliser" },
+    { chemin: "/analytique/comptes-odbc", libelle: "comptesOdbc", permission: "extraction.odbc.gerer" }] },
   { cle: "configuration", liens: [{ chemin: "/administration/catalogues", libelle: "catalogues", permission: "referentiel.lire" },
     { chemin: "/administration/types-identifiant", libelle: "typesIdentifiant", permission: "referentiel.lire" },
     { chemin: "/administration/patients", libelle: "parametresPatients", permission: "patient.lire" }, { chemin: "/administration/precautions", libelle: "precautions", permission: "precaution.lire" },
@@ -303,6 +305,7 @@ export const routes: RouteObject[] = [
       { path: "/analytique/evenements", element: <PageRapportEvenements />, handle: reperes("analytique", "rapportEvenements") },
       { path: "/analytique/mortalite", element: <PageRapportMortalite />, handle: reperes("analytique", "rapportMortalite") },
       { path: "/analytique/extraction", element: <PageClesExtraction />, handle: reperes("analytique", "extraction") },
+      { path: "/analytique/comptes-odbc", element: <PageComptesOdbc />, handle: reperes("analytique", "comptesOdbc") },
       { path: "/administration/indicateurs", element: <PageIndicateurs />, handle: reperes("configuration", "indicateurs") },
       { path: "/administration/calendrier-financier", element: <PageCalendrierFinancier />, handle: reperes("configuration", "calendrierFinancier") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },

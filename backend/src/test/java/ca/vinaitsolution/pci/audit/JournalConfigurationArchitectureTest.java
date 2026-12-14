@@ -38,7 +38,8 @@ class JournalConfigurationArchitectureTest {
             "DefinirTableauDeBordGestionnaire", "DefinirComplementAideGestionnaire", "RetirerComplementAideGestionnaire", "CreerFormulaireGestionnaire", "RedigerFormulaireGestionnaire", "PublierFormulaireGestionnaire",
             "DefinirDestinatairesGestionnaire", "DesignerAlertesComplicationGestionnaire", "DefinirDureesGestionnaire", "CompleterRubriquesGestionnaire", "CloreEvenementGestionnaire",
             "DefinirSeuilsGestionnaire", "DefinirDesignationGestionnaire", "DesignerCatalogueClientelesGestionnaire",
-            "AttribuerClienteleGestionnaire", "DefinirTranchesAgeGestionnaire");
+            "AttribuerClienteleGestionnaire", "DefinirTranchesAgeGestionnaire",
+            "CreerCompteOdbcGestionnaire", "RenouvelerCompteOdbcGestionnaire", "RevoquerCompteOdbcGestionnaire");
 
     private static final List<String> MODULES_CLINIQUES = List.of(".patient.", ".parcours.");
 
