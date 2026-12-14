@@ -2,30 +2,29 @@ package ca.vinaitsolution.pci.organisation.infrastructure.persistance.adaptateur
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.pci.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.pci.organisation.domaine.exception.CodeDejaUtilise;
 import ca.vinaitsolution.pci.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
-import ca.vinaitsolution.pci.organisation.domaine.valeur.TypeInstallationId;
-import ca.vinaitsolution.pci.organisation.infrastructure.persistance.mappeur.OrganisationLigneMappeur;
-import ca.vinaitsolution.pci.organisation.infrastructure.persistance.sql.OrganisationSql;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.organisation.infrastructure.persistance.depot.InstallationDepot;
+import ca.vinaitsolution.pci.organisation.infrastructure.persistance.jpa.InstallationJpa;
+import ca.vinaitsolution.pci.organisation.infrastructure.persistance.mappeur.OrganisationMappeur;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Types;
-import java.time.LocalDate;
 import java.util.Optional;
 
+/** Unicité du code dans le tenant garantie par la base ; seule la fermeture se met à jour. */
 @Repository
 public class InstallationRepositoryAdaptateur implements InstallationRepository {
 
-    private final JdbcClient jdbc;
+    private final InstallationDepot depot;
     private final PorteeLocataire portee;
 
-    public InstallationRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public InstallationRepositoryAdaptateur(InstallationDepot depot, PorteeLocataire portee) {
+        this.depot = depot;
         this.portee = portee;
     }
 
@@ -34,16 +33,9 @@ public class InstallationRepositoryAdaptateur implements InstallationRepository 
     public void ajouter(Installation installation) {
         portee.appliquer(installation.locataire());
         try {
-            jdbc.sql(OrganisationSql.INSERTION_INSTALLATION)
-                    .param("locataire", installation.locataire().valeur()).param("id", installation.id().valeur())
-                    .param("code", installation.description().code().valeur())
-                    .param("nom", installation.description().nom().valeur())
-                    .param("activeDu", installation.periode().activeDu())
-                    .param("activeAu", installation.periode().activeAu().orElse(null), Types.DATE)
-                    .param("type", installation.type().map(TypeInstallationId::valeur).orElse(null), Types.OTHER)
-                    .update();
-        } catch (DuplicateKeyException exception) {
-            throw new CodeDejaUtilise(CodeDejaUtilise.INSTALLATION);
+            depot.saveAndFlush(OrganisationMappeur.jpa(installation));
+        } catch (DataAccessException erreur) {
+            throw ViolationUnicite.traduire(erreur, () -> new CodeDejaUtilise(CodeDejaUtilise.INSTALLATION));
         }
     }
 
@@ -51,17 +43,18 @@ public class InstallationRepositoryAdaptateur implements InstallationRepository 
     @Transactional
     public void mettreAJour(Installation installation) {
         portee.appliquer(installation.locataire());
-        LocalDate fermeture = installation.periode().activeAu().orElse(null);
-        jdbc.sql(OrganisationSql.FERMETURE).param("activeAu", fermeture, Types.DATE)
-                .param("locataire", installation.locataire().valeur()).param("id", installation.id().valeur())
-                .update();
+        depot.findById(cle(installation.locataire(), installation.id()))
+                .ifPresent(ligne -> ligne.fermer(installation.periode().activeAu().orElse(null)));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Installation> charger(LocataireId locataire, InstallationId id) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.INSTALLATION).param("locataire", locataire.valeur()).param("id", id.valeur())
-                .query((ligne, rang) -> OrganisationLigneMappeur.installation(ligne)).optional();
+        return depot.findById(cle(locataire, id)).map(OrganisationMappeur::installation);
+    }
+
+    private static InstallationJpa.Cle cle(LocataireId locataire, InstallationId id) {
+        return new InstallationJpa.Cle(locataire.valeur(), id.valeur());
     }
 }
