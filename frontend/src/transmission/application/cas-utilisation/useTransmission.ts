@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Designation, PageTransmissions, ReferentielDesignation, StatutTransmission } from "../../domaine/modele/Transmission";
+import type { Designation, FiltreFile, PageTransmissions, ReferentielDesignation } from "../../domaine/modele/Transmission";
 import { clesTransmission } from "../cle/clesTransmission";
 import { useTransmissionGateway } from "./useTransmissionGateway";
 
@@ -16,10 +16,11 @@ export function useDesignation(): UseQueryResult<Designation> {
   return useQuery({ queryKey: clesTransmission.designation(session.locataire()), queryFn: () => gateway.lireDesignation() });
 }
 
-export function useFileTransmissions(page: number, statut?: StatutTransmission): UseQueryResult<PageTransmissions> {
+export function useFileTransmissions(page: number, filtre: FiltreFile = {}): UseQueryResult<PageTransmissions> {
   const gateway = useTransmissionGateway();
   const session = useSession();
-  return useQuery({ queryKey: clesTransmission.file(session.locataire(), page, statut), queryFn: () => gateway.listerTransmissions(page, statut) });
+  return useQuery({ queryKey: clesTransmission.file(session.locataire(), page, filtre.statut, filtre.destination),
+    queryFn: () => gateway.listerTransmissions(page, filtre) });
 }
 
 /** Déclaration saisie à la main dans SI-SPIN (ST-76) : la file est relue, la déclaration n'est plus « à saisir ». */

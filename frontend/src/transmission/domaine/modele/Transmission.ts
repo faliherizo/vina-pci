@@ -26,6 +26,18 @@ export interface Designation {
 /** Statut d'une transmission ; « à saisir » et « saisie manuellement » relèvent du mode manuel SI-SPIN (ST-76). */
 export type StatutTransmission = "EN_ATTENTE" | "TRANSMISE" | "EXCEPTION" | "A_SAISIR" | "SAISIE_MANUELLE";
 
+/** Destination externe : surveillance provinciale (SI-SPIN) ou système d'admission (ST-28). */
+export type DestinationTransmission = "SI_SPIN" | "ADMISSION";
+
+/**
+ * Filtres de la file (ST-76), chacun facultatif. Sans la permission de paramétrer, le serveur ne rend de toute façon que les
+ * déclarations destinées à SI-SPIN.
+ */
+export interface FiltreFile {
+  readonly statut?: StatutTransmission;
+  readonly destination?: DestinationTransmission;
+}
+
 /** Nature de l'élément transmis : décision de cas (ST-07) ou mouvement de portage (ST-28). */
 export type NatureTransmission = "CAS" | "PORTAGE";
 

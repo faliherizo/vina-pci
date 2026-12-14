@@ -23,8 +23,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * File des transmissions du tenant, de la plus récente à la plus ancienne (ST-07 a, règle 4), filtrable sur un statut ; saisie
- * manuelle d'une déclaration dans SI-SPIN (ST-76).
+ * File des transmissions du tenant, de la plus récente à la plus ancienne (ST-07 a, règle 4), filtrable sur un statut et une
+ * destination ; saisie manuelle d'une déclaration dans SI-SPIN (ST-76).
  */
 @RestController
 @RequestMapping("/api/v1/transmissions")
@@ -45,9 +45,10 @@ public class TransmissionsController {
 
     @GetMapping
     public PageReponse<TransmissionReponse> lister(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int taille,
-                                                   @RequestParam(required = false) String statut) {
+                                                   @RequestParam(required = false) String statut,
+                                                   @RequestParam(required = false) String destination) {
         Page<TransmissionVue> lues = liste.traiter(new ListerTransmissionsRequete(contexte.locataireId(), Optional.ofNullable(statut),
-                new Pagination(page, taille)));
+                Optional.ofNullable(destination), new Pagination(page, taille)));
         return new PageReponse<>(lues.elements().stream().map(TransmissionsController::reponse).toList(), lues.page(), lues.taille(), lues.total(),
                 lues.totalPages());
     }

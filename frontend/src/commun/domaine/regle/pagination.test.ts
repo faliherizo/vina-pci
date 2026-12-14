@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { correspond, decouper, TAILLE_PAGE } from "./pagination";
+import { correspond, decouper, pageExistante, TAILLE_PAGE } from "./pagination";
 
 const ELEMENTS = Array.from({ length: 23 }, (_, rang) => rang);
 
@@ -19,6 +19,16 @@ describe("decouper", () => {
 
     // Assert
     expect(pages).toEqual([3, 1, 1]);
+  });
+});
+
+describe("pageExistante", () => {
+  it("revient à la dernière page qui existe encore, à la première pour une liste vide, et garde une page valide", () => {
+    // Act
+    const pages = [pageExistante(3, 2), pageExistante(2, 0), pageExistante(2, 3)];
+
+    // Assert
+    expect(pages).toEqual([2, 1, 2]);
   });
 });
 

@@ -619,7 +619,8 @@
       "soutien.fil-complet": "This ticket already has 200 messages: report a new problem.",
       "transmission.saisie-impossible": "Only an SI-SPIN report to enter or in exception can be marked as entered: it may already have been entered or sent.",
       "transmission.introuvable": "This report does not exist or is no longer accessible.",
-      "transmission.statut-invalide": "Choose a known transmission status."
+      "transmission.statut-invalide": "Choose a known transmission status.",
+      "transmission.destination-invalide": "Choose a known transmission destination."
     },
     "liste": {
       "filtrer": "Filter the list: {{liste}}",
@@ -2963,8 +2964,7 @@
     },
     "aSaisir": {
       "titre": "Reports to enter in SI-SPIN",
-      "explication": "The SI-SPIN interface is not in service: enter each report in SI-SPIN from the patient's record, then mark it as entered. An entered report is never sent by the interface.",
-      "tableau": "Reports to enter, from most recent to oldest",
+      "explication": "The SI-SPIN interface is not in service: enter each report in SI-SPIN from the patient's record, then mark it as entered. A report rejected by SI-SPIN (exception) is entered the same way. An entered report is never sent by the interface.",
       "patient": "Patient",
       "action": "Action",
       "ouvrirFiche": "Open the patient's record",
@@ -2973,7 +2973,18 @@
       "confirmer": "Confirm the entry in SI-SPIN",
       "explicationConfirmation": "The report will be marked as entered under your name, at this time. It will never be sent by the interface, even after it is put into service.",
       "annuler": "Cancel",
-      "aucune": "No report to enter."
+      "section": {
+        "A_SAISIR": {
+          "titre": "To enter",
+          "tableau": "Reports to enter, from most recent to oldest",
+          "aucune": "No report to enter."
+        },
+        "EXCEPTION": {
+          "titre": "Rejected by SI-SPIN (exceptions)",
+          "tableau": "Reports rejected by SI-SPIN, from most recent to oldest",
+          "aucune": "No report rejected by SI-SPIN."
+        }
+      }
     }
   },
   "connexion": {

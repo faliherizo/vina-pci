@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.transmission.application.critere.CriteresFileTransmissions;
 import ca.vinaitsolution.pci.transmission.application.port.TransmissionLecture;
 import ca.vinaitsolution.pci.transmission.application.vue.TransmissionVue;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Transmission;
@@ -27,6 +28,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Boîte d'envoi des transmissions sur Spring Data JPA (ADR 0009) : lot échu verrouillé, lecture paginée ; tenant appliqué (RLS). */
 @Repository
@@ -92,13 +94,21 @@ public class TransmissionRepositoryAdaptateur implements TransmissionRepository,
 
     @Override
     @Transactional(readOnly = true)
-    public Page<TransmissionVue> lister(LocataireId locataire, Optional<StatutTransmission> statut, Pagination pagination) {
+    public Page<TransmissionVue> lister(LocataireId locataire, CriteresFileTransmissions criteres, Pagination pagination) {
         portee.appliquer(locataire);
         PageRequest demande = PageRequest.of(pagination.page() - 1, pagination.taille());
-        org.springframework.data.domain.Page<TransmissionJpa> page = statut
-                .map(filtre -> depot.recentesDuStatut(locataire.valeur(), filtre.name(), demande))
-                .orElseGet(() -> depot.recentes(locataire.valeur(), demande));
+        org.springframework.data.domain.Page<TransmissionJpa> page = recentes(locataire.valeur(), criteres, demande);
         return new Page<>(page.getContent().stream().map(this::vue).toList(), pagination.page(), pagination.taille(), page.getTotalElements());
+    }
+
+    /** Une requête par combinaison de filtres : chacune garde l'usage de l'index (tenant, statut, préparation). */
+    private org.springframework.data.domain.Page<TransmissionJpa> recentes(UUID locataire, CriteresFileTransmissions criteres, PageRequest demande) {
+        Optional<String> statut = criteres.statut().map(Enum::name);
+        return criteres.destination().map(Enum::name)
+                .map(destination -> statut.map(filtre -> depot.recentesDuStatutVers(locataire, filtre, destination, demande))
+                        .orElseGet(() -> depot.recentesVers(locataire, destination, demande)))
+                .orElseGet(() -> statut.map(filtre -> depot.recentesDuStatut(locataire, filtre, demande))
+                        .orElseGet(() -> depot.recentes(locataire, demande)));
     }
 
     private TransmissionJpa jpa(Transmission transmission) {

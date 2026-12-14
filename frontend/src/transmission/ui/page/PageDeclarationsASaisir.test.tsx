@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { Transmission } from "../../domaine/modele/Transmission";
@@ -9,6 +9,7 @@ import { rendreRoute } from "../../../test/rendu";
 const CHEMIN = "/surveillance/declarations-a-saisir";
 const ATTENTE = { timeout: 5000 };
 const TABLEAU = { name: "Déclarations à saisir, de la plus récente à la plus ancienne" };
+const EXCEPTIONS = { name: "Déclarations refusées par SI-SPIN, de la plus récente à la plus ancienne" };
 
 const declaration = (id: string, statut: Transmission["statut"], patient: string | null = "p-1"): Transmission => ({ id,
   destination: "SI_SPIN", nature: "CAS", objet: `c-${id}`, patient, statut, tentatives: 0, prochainEssai: "2026-12-13T09:00:00Z",
@@ -87,6 +88,52 @@ describe("PageDeclarationsASaisir", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("montre les déclarations SI-SPIN en exception avec leur motif, sans les renvois au système d'admission", async () => {
+    // Act
+    const { container } = rendreRoute(CHEMIN, { transmission: memoire({ ...declaration("t-1", "EXCEPTION"), motif: "refus-sans-motif" },
+      { ...declaration("t-2", "EXCEPTION"), destination: "ADMISSION" }) });
+
+    // Assert
+    const tableau = await screen.findByRole("table", EXCEPTIONS, ATTENTE);
+    expect(within(tableau).getAllByRole("row")).toHaveLength(2);
+    expect(within(tableau).getByText("Refusée sans motif fourni")).toBeInTheDocument();
+    expect(screen.getByText("Aucune déclaration à saisir.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("marque saisie une déclaration en exception", async () => {
+    // Arrange
+    const transmissions = memoire(declaration("t-1", "EXCEPTION"));
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { transmission: transmissions });
+    await utilisateur.click(within(await screen.findByRole("table", EXCEPTIONS, ATTENTE)).getByRole("button", { name: "Marquer comme saisie" }));
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Marquer comme saisie" }));
+
+    // Assert
+    expect(await screen.findByText("Aucune déclaration refusée par SI-SPIN.")).toBeInTheDocument();
+    expect(transmissions.file[0]?.statut).toBe("SAISIE_MANUELLE");
+  });
+
+  it("revient à la dernière page qui existe encore après la saisie du dernier élément d'une page", async () => {
+    // Arrange
+    const transmissions = memoire(...Array.from({ length: 21 }, (_, rang) => declaration(`t-${String(rang)}`, "A_SAISIR")));
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { transmission: transmissions });
+    const section = await screen.findByRole("region", { name: "À saisir" }, ATTENTE);
+    await utilisateur.click(await within(section).findByRole("button", { name: "Page suivante" }, ATTENTE));
+    expect(await within(section).findByText("Page 2 sur 2")).toBeInTheDocument();
+    await utilisateur.click(within(within(section).getByRole("table")).getByRole("button", { name: "Marquer comme saisie" }));
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Marquer comme saisie" }));
+
+    // Assert
+    expect(await within(section).findByText("Page 1 sur 1")).toBeInTheDocument();
+    expect(within(within(section).getByRole("table")).getAllByRole("row")).toHaveLength(21);
+  });
+
   it("signale un refus d'accès", async () => {
     // Arrange
     const refusee = memoire();
@@ -96,6 +143,6 @@ describe("PageDeclarationsASaisir", () => {
     rendreRoute(CHEMIN, { transmission: refusee });
 
     // Assert
-    expect(await screen.findByRole("alert", {}, ATTENTE)).toBeInTheDocument();
+    await waitFor(() => { expect(screen.getAllByRole("alert")).toHaveLength(2); }, ATTENTE);
   });
 });

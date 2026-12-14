@@ -32,6 +32,16 @@ public interface TransmissionDepot extends JpaRepository<TransmissionJpa, Transm
     @Query("SELECT t FROM TransmissionJpa t WHERE t.locataireId = :locataire AND t.suivi.statut = :statut ORDER BY t.prepareeLe DESC, t.id")
     Page<TransmissionJpa> recentesDuStatut(@Param("locataire") UUID locataire, @Param("statut") String statut, Pageable page);
 
+    /** File limitée à une destination (ST-76 : déclarations SI-SPIN seulement, sans `transmission.administrer`). */
+    @Query("SELECT t FROM TransmissionJpa t WHERE t.locataireId = :locataire AND t.destination = :destination ORDER BY t.prepareeLe DESC, t.id")
+    Page<TransmissionJpa> recentesVers(@Param("locataire") UUID locataire, @Param("destination") String destination, Pageable page);
+
+    /** File filtrée sur un statut et limitée à une destination (ST-76 : déclarations SI-SPIN à saisir ou en exception). */
+    @Query("SELECT t FROM TransmissionJpa t WHERE t.locataireId = :locataire AND t.suivi.statut = :statut AND t.destination = :destination "
+            + "ORDER BY t.prepareeLe DESC, t.id")
+    Page<TransmissionJpa> recentesDuStatutVers(@Param("locataire") UUID locataire, @Param("statut") String statut,
+                                               @Param("destination") String destination, Pageable page);
+
     /** Déclarations d'un statut, les plus anciennes d'abord (ST-76 : reprise des déclarations à saisir). */
     @Query("SELECT t FROM TransmissionJpa t WHERE t.locataireId = :locataire AND t.suivi.statut = :statut ORDER BY t.prepareeLe, t.id")
     List<TransmissionJpa> anciennesDuStatut(@Param("locataire") UUID locataire, @Param("statut") String statut, Pageable page);

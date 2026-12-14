@@ -1,5 +1,5 @@
 import type { TransmissionGateway } from "../transmission/application/port/TransmissionGateway";
-import type { Designation, PageTransmissions, ReferentielDesignation, StatutTransmission, Transmission } from "../transmission/domaine/modele/Transmission";
+import type { Designation, FiltreFile, PageTransmissions, ReferentielDesignation, Transmission } from "../transmission/domaine/modele/Transmission";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const REFUS = new ErreurApi(403, "commun.securite.acces-refuse", []);
@@ -31,9 +31,10 @@ export class TransmissionMemoire implements TransmissionGateway {
     return Promise.resolve();
   }
 
-  listerTransmissions(page: number, statut?: StatutTransmission): Promise<PageTransmissions> {
+  listerTransmissions(page: number, filtre: FiltreFile = {}): Promise<PageTransmissions> {
     if (this.estRefuse) return Promise.reject(REFUS);
-    const retenues = this.file.filter((transmission) => statut === undefined || transmission.statut === statut);
+    const retenues = this.file.filter((transmission) => (filtre.statut === undefined || transmission.statut === filtre.statut)
+      && (filtre.destination === undefined || transmission.destination === filtre.destination));
     return Promise.resolve({ elements: retenues.slice((page - 1) * 20, page * 20), page, totalPages: Math.ceil(retenues.length / 20),
       total: retenues.length });
   }
