@@ -232,7 +232,7 @@
 | ID | Obligatoire | Réponse proposée | Justification (référence) |
 |---|---|---|---|
 | B.10.1 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
-| B.10.2 | Oui | Engagement au développement dans les délais | À confirmer au niveau de l'entreprise (ISO 27001 ou SOC 2 type II). |
+| B.10.2 | Oui | Engagement au développement dans les délais | ISO 27001 couverte par l'hébergeur partenaire, Microsoft Azure (décision du 14 décembre 2026) ; joindre la certification d'Azure et la matrice de responsabilité partagée. Risque : l'exigence vise le soumissionnaire. |
 | B.10.3 | Oui | Oui | Balayage Tenable des serveurs et des images ; dépendances auditées. |
 | B.10.4 | Oui | Oui | Engagement : gestion des rustines et des vulnérabilités. |
 | B.10.5 | Oui | Oui | Chiffrement au repos du volume ; identifiants chiffrés en application (AES-GCM). |

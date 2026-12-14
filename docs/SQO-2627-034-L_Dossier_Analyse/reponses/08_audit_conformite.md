@@ -37,7 +37,7 @@ Grille de réponses : **173 « Oui », 1 « Oui par une solution de rechange » 
 | **B.10.19** CAPTCHA à l'authentification des services externes | Oui | **Livré** | **ST-55** : défi anti-robot par preuve de travail sur la page de connexion (accessible, WCAG 3.3.8, sans service tiers), ADR 0055 — intégration Keycloak 5/5, E2E 16/16 |
 | **B.11.1** Fonctionnel et performant sur WAN (> 100 ms, 10 Mb/s) | Oui | **Livré** | **ST-56** : compression des ressources statiques, E2E sous lien simulé (150 ms, 10 Mb/s), ADR 0056 — 20/20 sur la pile conteneurisée |
 | **B.10.18**, ENF-017, ENF-031 Performance et montée en charge | Oui | Outillage livré (plans JMeter par story, tableau SLO) ; 35 routes mesurées sur 236, toutes sous 2 s | Campagne de tirs complète **de nuit ou en fin de semaine** (cadence des tests lourds) ; tests d'intrusion rejoués le 6 décembre |
-| **B.10.2** Certification de l'entreprise (ISO 27001, SOC 2 type II…) | Oui | Hors logiciel | **Décision de la direction** : aucun code ne peut y répondre ; risque de non-conformité au dépôt si la certification n'est pas obtenue ou en démarche attestée |
+| **B.10.2** Certification de l'entreprise (ISO 27001, SOC 2 type II…) | Oui | Hors logiciel | **Décision de la direction (14 décembre 2026)** : ISO 27001 couverte par l'hébergeur partenaire, Microsoft Azure. Risque résiduel : l'exigence vise le soumissionnaire, une lecture stricte pourrait ne pas accepter la certification de l'hébergeur ou en démarche attestée |
 | **B.1.3** Certification Santé Québec | Souhaitable | « Non » | Démarche d'homologation à décider par la direction |
 
 ## Hypothèses prises faute de réponse (implémentation de base livrée)

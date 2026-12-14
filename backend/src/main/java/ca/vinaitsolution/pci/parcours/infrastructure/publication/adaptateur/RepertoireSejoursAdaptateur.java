@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.parcours.application.port.RepertoireSejours;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourRefVue;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.depot.SejourDepot;
 import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.SejourJpa;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,7 +45,8 @@ public class RepertoireSejoursAdaptateur implements RepertoireSejours {
     @Transactional(readOnly = true)
     public Optional<SejourRefVue> enCoursLe(LocataireId locataire, String patientId, LocalDateTime moment) {
         portee.appliquer(locataire);
-        return depot.enCoursLe(locataire.valeur(), UUID.fromString(patientId), moment).map(RepertoireSejoursAdaptateur::vue);
+        return depot.enCoursLe(locataire.valeur(), UUID.fromString(patientId), moment, Limit.of(1)).stream().findFirst()
+                .map(RepertoireSejoursAdaptateur::vue);
     }
 
     private static SejourRefVue vue(SejourJpa sejour) {
