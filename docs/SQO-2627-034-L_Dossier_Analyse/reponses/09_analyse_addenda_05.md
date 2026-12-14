@@ -100,14 +100,14 @@ reposent désormais sur le devis, le contrat et les addendas 01 à 05. Les dispo
 | **§ 16.1** — déclaration d'intégrité | p. 21 | Pièce de la soumission. |
 | **§ 12** — modification de contrat accessoire, écrite, de consentement mutuel | p. 19 | Encadre les évolutions après adjudication (SI-SPIN, E-117). |
 | **RCTI art. 82** — évaluation de rendement du fournisseur, commentaires sous 30 jours | p. 36-37 | À prévoir dans le plan de gestion du contrat. |
-| **RCTI art. 4 et 6** — ISO 9001:2015 exigée pour des services professionnels TI de 2 M$ ou plus | p. 38 | À vérifier contre le montant de l'offre (décision de la direction). |
+| **RCTI art. 4 et 6** — cités seulement pour désigner qui peut autoriser une dérogation à l'article 4 (ISO 9001:2015 pour des services professionnels TI de 2 M$ ou plus) | p. 38 | **Aucune exigence pour cette soumission.** La politique ne fait que déléguer le pouvoir de dérogation au sein de Santé Québec ; ni le devis, ni la régie, ni le contrat, ni le formulaire, ni les addendas 01 à 05 ne demandent ISO 9001 (vérifié le 14 décembre 2026 sur le texte des PDF : seules mentions d'ISO, la 27001 de l'addenda 03 SQ-EXI02 et les « certifications ISO » de la réponse 142, voir E-142). Aucune décision de la direction requise. |
 
 ## 5. Décisions et pièces hors logiciel (direction)
 
 | Réponse | Sujet | Effet sur l'offre |
 |---|---|---|
 | **E-141** | « La solution doit [être] certifiée selon le Bureau de la certification et de l'homologation (BCH) du MSSS. » | B.1.3 (souhaitable) était répondu « Non ». La réponse en fait une attente : **décision de la direction** sur la démarche d'homologation BCH et son échéancier, à déclarer dans l'offre. |
-| **E-142** | Pièces de sécurité : architecture complète, flux de données, matrice de contrôles, rapport de tests d'intrusion, certifications ISO. | Architecture, flux et tests d'intrusion existent ([rapport](../../securite/rapport-tests-penetration.md)) ; la **matrice de contrôles** est à assembler pour l'offre ; ISO 27001 rejoint B.10.2 (décision de la direction). |
+| **E-142** | Pièces de sécurité : architecture complète, flux de données, matrice de contrôles, rapport de tests d'intrusion, certifications ISO. | Architecture, flux et tests d'intrusion existent ([rapport](../../securite/rapport-tests-penetration.md)) ; la **matrice de contrôles** est à assembler pour l'offre ; ISO 27001 : **couverte par l'hébergeur partenaire, Microsoft Azure** (décision de la direction, 14 décembre 2026). Réserve : B.10.2 vise « le SOUMISSIONNAIRE » ; l'offre présente la certification de l'hébergeur avec la matrice de responsabilité partagée (infrastructure certifiée Azure, application et exploitation sous la responsabilité de Vina), et le risque d'une lecture stricte demeure. |
 | **E-140** | Sous-contrat : se conformer aux exigences de Santé Québec et du MCN. | Hébergement et composants tiers déclarés dans l'offre. |
 | **E-127, E-128** | Service F (RITM) pour l'accès du fournisseur ; postes derrière un mandataire, inspection TLS et certificat. | Soutien à distance par le RITM ; la plateforme n'emploie ni WebSocket ni flux continu, compatible avec l'inspection TLS. |
 | **E-139** | Politique de gouvernance des renseignements de santé et de services sociaux du MSSS. | Référence ajoutée à la réponse CT-10.15.03 c. |
