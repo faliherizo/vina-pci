@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.precaution.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.precaution.domaine.entite.ParametresPrecaution;
 import ca.vinaitsolution.pci.precaution.domaine.port.ParametresPrecautionRepository;
 import ca.vinaitsolution.pci.precaution.infrastructure.persistance.depot.ParametresPrecautionDepot;
@@ -38,7 +39,7 @@ public class ParametresPrecautionRepositoryAdaptateur implements ParametresPreca
     @Transactional
     public void enregistrer(ParametresPrecaution parametres) {
         portee.appliquer(parametres.locataire());
-        depot.initialiser(parametres.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, ParametresPrecautionJpa.class, parametres.locataire().valeur());
         entites.merge(new ParametresPrecautionJpa(parametres));
     }
 }

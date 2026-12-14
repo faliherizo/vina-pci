@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.configuration.infrastructure.persistance.adaptateu
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.configuration.domaine.entite.TableauDeBord;
 import ca.vinaitsolution.pci.configuration.domaine.port.TableauDeBordRepository;
 import ca.vinaitsolution.pci.configuration.domaine.valeur.IndicateurTableau;
@@ -51,7 +52,7 @@ public class TableauDeBordRepositoryAdaptateur implements TableauDeBordRepositor
     @Transactional
     public void enregistrer(TableauDeBord tableau) {
         portee.appliquer(tableau.locataire());
-        depot.initialiser(tableau.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, TableauDeBordJpa.class, tableau.locataire().valeur());
         entites.merge(new TableauDeBordJpa(tableau.locataire().valeur(),
                 json.writeValueAsString(tableau.indicateurs().stream().map(Enum::name).toList())));
     }

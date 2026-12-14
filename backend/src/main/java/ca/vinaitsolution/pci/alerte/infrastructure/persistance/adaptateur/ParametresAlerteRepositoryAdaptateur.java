@@ -3,9 +3,11 @@ package ca.vinaitsolution.pci.alerte.infrastructure.persistance.adaptateur;
 import ca.vinaitsolution.pci.alerte.domaine.entite.ParametresAlerte;
 import ca.vinaitsolution.pci.alerte.domaine.port.ParametresAlerteRepository;
 import ca.vinaitsolution.pci.alerte.infrastructure.persistance.depot.ParametresAlerteDepot;
+import ca.vinaitsolution.pci.alerte.infrastructure.persistance.jpa.ParametresAlerteJpa;
 import ca.vinaitsolution.pci.alerte.infrastructure.persistance.mappeur.AlertePersistanceMappeur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,7 +38,7 @@ public class ParametresAlerteRepositoryAdaptateur implements ParametresAlerteRep
     @Transactional
     public void enregistrer(ParametresAlerte parametres) {
         portee.appliquer(parametres.locataire());
-        depot.initialiser(parametres.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, ParametresAlerteJpa.class, parametres.locataire().valeur());
         entites.merge(AlertePersistanceMappeur.versJpa(parametres));
     }
 }

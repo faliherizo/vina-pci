@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.evenement.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.evenement.domaine.entite.AlertesComplication;
 import ca.vinaitsolution.pci.evenement.domaine.port.AlertesComplicationRepository;
 import ca.vinaitsolution.pci.evenement.domaine.valeur.FormulaireId;
@@ -49,7 +50,7 @@ public class AlertesComplicationRepositoryAdaptateur implements AlertesComplicat
     @Transactional
     public void enregistrer(AlertesComplication alertes) {
         portee.appliquer(alertes.locataire());
-        depot.initialiser(alertes.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, AlertesComplicationJpa.class, alertes.locataire().valeur());
         List<UUID> formulaires = alertes.formulaires().stream().map(FormulaireId::valeur).sorted().toList();
         entites.merge(new AlertesComplicationJpa(alertes.locataire().valeur(), json.writeValueAsString(formulaires)));
     }

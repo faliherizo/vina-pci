@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.transmission.infrastructure.persistance.adaptateur
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Designation;
 import ca.vinaitsolution.pci.transmission.domaine.port.DesignationRepository;
 import ca.vinaitsolution.pci.transmission.infrastructure.persistance.depot.DesignationDepot;
@@ -50,7 +51,7 @@ public class DesignationRepositoryAdaptateur implements DesignationRepository {
     @Transactional
     public void enregistrer(Designation designation) {
         portee.appliquer(designation.locataire());
-        depot.initialiser(designation.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, DesignationJpa.class, designation.locataire().valeur());
         entites.merge(new DesignationJpa(designation.locataire().valeur(), designation.etatDeclencheur().orElse(null),
                 json.writeValueAsString(designation.programmes().stream().sorted().collect(Collectors.toList())),
                 new DesignationJpa.Modes(designation.portagesVersAdmission(), designation.declarationsManuelles())));

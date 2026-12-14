@@ -126,5 +126,11 @@ l'établissement, afin d'héberger et d'exploiter la base sur mes serveurs avec 
     servis sans erreur.
 - **ST-70 c, reste** : les écrans des modules non encore migrés échouent sur SQL Server (tables absentes) : le client complet sur
   SQL Server attend ST-70 d et suivants.
-- **ST-70 d et suivants** : changelog SQL Server et migration JPA des autres modules par lots. La portée démontrée au dépôt du
+- **ST-70 d, premier lot, réalisé** (14 décembre 2026) : les 12 insertions natives à clause de conflit (ligne de paramètres
+  d'un tenant de `alerte`, `configuration`, `eclosion`, `evenement`, `exposition`, `laboratoire`, `notification`, `precaution`,
+  `retention`, `surveillance`, `transmission` ; seuils de `incident`) passent par la clause de conflit de Hibernate (Criteria) :
+  `LigneDuTenant.creerSiAbsente` lit l'attribut identifiant dans le métamodèle ; les seuils sont remplacés par
+  `onConflictDoUpdate`. Le contrat `LigneDuTenantContrat` s'exécute sur PostgreSQL et SQL Server ; la dette de portabilité perd
+  12 entrées (reste : 14 fichiers de SQL natif, 15 adaptateurs `JdbcClient`).
+- **ST-70 d, lots suivants** : changelog SQL Server et migration JPA des autres modules par lots. La portée démontrée au dépôt du
   22 décembre est une décision de la direction (ADR 0063, Conséquences).
