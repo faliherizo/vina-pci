@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.laboratoire.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.laboratoire.domaine.entite.ParametresLaboratoire;
 import ca.vinaitsolution.pci.laboratoire.domaine.port.ParametresLaboratoireRepository;
 import ca.vinaitsolution.pci.laboratoire.infrastructure.persistance.depot.ParametresLaboratoireDepot;
@@ -38,7 +39,7 @@ public class ParametresLaboratoireRepositoryAdaptateur implements ParametresLabo
     @Transactional
     public void enregistrer(ParametresLaboratoire parametres) {
         portee.appliquer(parametres.locataire());
-        depot.initialiser(parametres.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, ParametresLaboratoireJpa.class, parametres.locataire().valeur());
         entites.merge(new ParametresLaboratoireJpa(parametres));
     }
 }

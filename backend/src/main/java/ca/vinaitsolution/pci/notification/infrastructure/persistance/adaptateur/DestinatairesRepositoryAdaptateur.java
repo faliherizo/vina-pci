@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.notification.infrastructure.persistance.adaptateur
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.notification.domaine.entite.Destinataires;
 import ca.vinaitsolution.pci.notification.domaine.port.DestinatairesRepository;
 import ca.vinaitsolution.pci.notification.domaine.valeur.AdresseCourriel;
@@ -56,7 +57,7 @@ public class DestinatairesRepositoryAdaptateur implements DestinatairesRepositor
     @Transactional
     public void enregistrer(Destinataires destinataires) {
         portee.appliquer(destinataires.locataire());
-        depot.initialiser(destinataires.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, DestinatairesJpa.class, destinataires.locataire().valeur());
         Map<String, List<String>> parType = new TreeMap<>();
         destinataires.parType().forEach((type, adresses) -> parType.put(type.name(), adresses.stream().map(AdresseCourriel::valeur).sorted().toList()));
         entites.merge(new DestinatairesJpa(destinataires.locataire().valeur(), json.writeValueAsString(parType)));

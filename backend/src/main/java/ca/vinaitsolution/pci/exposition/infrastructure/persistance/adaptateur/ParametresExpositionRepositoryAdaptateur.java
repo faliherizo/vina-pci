@@ -2,9 +2,11 @@ package ca.vinaitsolution.pci.exposition.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.exposition.domaine.entite.ParametresExposition;
 import ca.vinaitsolution.pci.exposition.domaine.port.ParametresExpositionRepository;
 import ca.vinaitsolution.pci.exposition.infrastructure.persistance.depot.ParametresExpositionDepot;
+import ca.vinaitsolution.pci.exposition.infrastructure.persistance.jpa.ParametresExpositionJpa;
 import ca.vinaitsolution.pci.exposition.infrastructure.persistance.mappeur.ExpositionPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -39,7 +41,7 @@ public class ParametresExpositionRepositoryAdaptateur implements ParametresExpos
     @Transactional
     public void enregistrer(ParametresExposition parametres) {
         portee.appliquer(parametres.locataire());
-        depot.initialiser(parametres.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, ParametresExpositionJpa.class, parametres.locataire().valeur());
         entites.merge(mappeur.versJpa(parametres));
     }
 }

@@ -12,17 +12,9 @@ final class DettePortabiliteSgbd {
 
     /** Fichier → constructions PostgreSQL tolérées, en attente de migration (motif : SQL natif écrit avant l'ADR 0039). */
     static final Map<String, String> SQL_POSTGRESQL = Map.ofEntries(
-            Map.entry("alerte/infrastructure/persistance/depot/ParametresAlerteDepot.java", "ON CONFLICT"),
-            Map.entry("configuration/infrastructure/persistance/depot/TableauDeBordDepot.java", "ON CONFLICT"),
-            Map.entry("eclosion/infrastructure/persistance/depot/ParametresEclosionDepot.java", "ON CONFLICT"),
-            Map.entry("evenement/infrastructure/persistance/depot/AlertesComplicationDepot.java", "ON CONFLICT"),
             Map.entry("evenement/infrastructure/persistance/sql/RapportEvenementsSql.java", "LIMIT, OFFSET"),
             Map.entry("exposition/infrastructure/persistance/depot/ExpositionDepot.java", "FILTER (WHERE"),
-            Map.entry("exposition/infrastructure/persistance/depot/ParametresExpositionDepot.java", "ON CONFLICT"),
-            Map.entry("incident/infrastructure/persistance/depot/SeuilsDetectionDepot.java", "ON CONFLICT"),
-            Map.entry("laboratoire/infrastructure/persistance/depot/ParametresLaboratoireDepot.java", "ON CONFLICT"),
             Map.entry("mortalite/infrastructure/persistance/sql/DecesSql.java", "LIMIT"),
-            Map.entry("notification/infrastructure/persistance/depot/DestinatairesDepot.java", "ON CONFLICT"),
             Map.entry("notification/infrastructure/persistance/depot/NotificationDepot.java", "LIMIT"),
             Map.entry("parcours/infrastructure/persistance/depot/SejourDepot.java", "LIMIT"),
             Map.entry("parcours/infrastructure/persistance/sql/CoPresencesSql.java", "LIMIT, transtypage ::"),
@@ -30,13 +22,9 @@ final class DettePortabiliteSgbd {
             Map.entry("parcours/infrastructure/persistance/sql/SejoursInstallationSql.java", "EXTRACT(EPOCH, LIMIT, OFFSET"),
             Map.entry("patient/infrastructure/persistance/sql/DonneesDeclarationSql.java", "LIMIT"),
             Map.entry("patient/infrastructure/persistance/sql/PatientLectureSql.java", "LIMIT, OFFSET"),
-            Map.entry("precaution/infrastructure/persistance/depot/ParametresPrecautionDepot.java", "ON CONFLICT"),
-            Map.entry("retention/infrastructure/persistance/depot/DureesRetentionDepot.java", "ON CONFLICT"),
             Map.entry("retention/infrastructure/persistance/sql/ArchiveSql.java", "LIMIT, OFFSET, transtypage ::"),
-            Map.entry("surveillance/infrastructure/persistance/depot/ParametresSurveillanceDepot.java", "ON CONFLICT"),
             Map.entry("surveillance/infrastructure/persistance/sql/DiagnosticsPatientsSql.java", "LIMIT"),
             Map.entry("surveillance/infrastructure/persistance/sql/StatistiquesCasSql.java", "LIMIT"),
-            Map.entry("transmission/infrastructure/persistance/depot/DesignationDepot.java", "ON CONFLICT"),
             Map.entry("transmission/infrastructure/persistance/depot/TransmissionDepot.java", "LIMIT"));
 
     /** Adaptateurs encore écrits avec {@code JdbcClient} (modules livrés avant l'ADR 0009), à migrer vers Spring Data JPA. */

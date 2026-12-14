@@ -2,9 +2,11 @@ package ca.vinaitsolution.pci.surveillance.infrastructure.persistance.adaptateur
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.ParametresSurveillance;
 import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.depot.ParametresSurveillanceDepot;
+import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.ParametresSurveillanceJpa;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.mappeur.SurveillancePersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -39,7 +41,7 @@ public class ParametresSurveillanceRepositoryAdaptateur implements ParametresSur
     @Transactional
     public void enregistrer(ParametresSurveillance parametres) {
         portee.appliquer(parametres.locataire());
-        depot.initialiser(parametres.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, ParametresSurveillanceJpa.class, parametres.locataire().valeur());
         entites.merge(mappeur.versJpa(parametres));
     }
 }

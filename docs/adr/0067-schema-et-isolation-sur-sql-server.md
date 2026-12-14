@@ -74,9 +74,10 @@ PostgreSQL se traduit, comment l'isolation est garantie, et quels comptes migren
 - L'adresse JDBC de l'API porte `sendStringParametersAsUnicode=false` (ci-dessus) ; les essais SQL Server démarrent l'API avec ce
   réglage, accents compris (`IntegrationSqlServer`).
 - **Insertion « si absente » (ST-70 c)** : `ON CONFLICT DO NOTHING` cède la place à la clause de conflit de l'API Criteria de
-  Hibernate (`onConflict().onConflictDoNothing()`), que chaque dialecte traduit ; la variante `onConflictDoUpdate` servira aux
-  paramètres encore écrits en `ON CONFLICT … DO UPDATE`. Un filtre facultatif s'écrit en deux requêtes plutôt qu'en
-  `:date IS NULL OR …` : PostgreSQL ne sait pas typer un paramètre lié seul dans `? IS NULL`.
+  Hibernate (`onConflict().onConflictDoNothing()`), que chaque dialecte traduit ; la ligne de paramètres d'un tenant passe par
+  `LigneDuTenant.creerSiAbsente` (ST-70 d), un remplacement par `onConflictDoUpdate` (seuils de détection). Un filtre facultatif
+  s'écrit en deux requêtes plutôt qu'en `:date IS NULL OR …` : PostgreSQL ne sait pas typer un paramètre lié seul dans
+  `? IS NULL`.
 - **Attestation d'isolement (ST-70 c, MT-09 c)** : le catalogue se lit par dialecte (`CatalogueIsolement`). Sur SQL Server, une table
   est « active » si une politique activée la vise, « forcée » si elle porte des prédicats `BLOCK` (l'équivalent de `WITH CHECK` et de
   la RLS forcée), et le login contourne l'isolement s'il est `sysadmin`, `db_owner` ou titulaire de `ALTER ANY SECURITY POLICY`.

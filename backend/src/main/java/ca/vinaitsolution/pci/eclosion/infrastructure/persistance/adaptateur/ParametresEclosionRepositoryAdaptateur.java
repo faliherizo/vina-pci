@@ -2,9 +2,11 @@ package ca.vinaitsolution.pci.eclosion.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.eclosion.domaine.entite.ParametresEclosion;
 import ca.vinaitsolution.pci.eclosion.domaine.port.ParametresEclosionRepository;
 import ca.vinaitsolution.pci.eclosion.infrastructure.persistance.depot.ParametresEclosionDepot;
+import ca.vinaitsolution.pci.eclosion.infrastructure.persistance.jpa.ParametresEclosionJpa;
 import ca.vinaitsolution.pci.eclosion.infrastructure.persistance.mappeur.EclosionPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -39,7 +41,7 @@ public class ParametresEclosionRepositoryAdaptateur implements ParametresEclosio
     @Transactional
     public void enregistrer(ParametresEclosion parametres) {
         portee.appliquer(parametres.locataire());
-        depot.initialiser(parametres.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, ParametresEclosionJpa.class, parametres.locataire().valeur());
         entites.merge(mappeur.versJpa(parametres));
     }
 }

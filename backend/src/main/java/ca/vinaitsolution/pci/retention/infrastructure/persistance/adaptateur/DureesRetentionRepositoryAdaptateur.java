@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.retention.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.LigneDuTenant;
 import ca.vinaitsolution.pci.retention.domaine.entite.DureesRetention;
 import ca.vinaitsolution.pci.retention.domaine.port.DureesRetentionRepository;
 import ca.vinaitsolution.pci.retention.domaine.valeur.CategorieRetention;
@@ -14,8 +15,8 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
-import java.util.function.BiPredicate;
 import java.util.TreeMap;
+import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
 
 /**
@@ -67,7 +68,7 @@ public class DureesRetentionRepositoryAdaptateur implements DureesRetentionRepos
     @Transactional
     public void enregistrer(DureesRetention politique) {
         portee.appliquer(politique.locataire());
-        depot.initialiser(politique.locataire().valeur());
+        LigneDuTenant.creerSiAbsente(entites, DureesRetentionJpa.class, politique.locataire().valeur());
         entites.merge(new DureesRetentionJpa(politique.locataire().valeur(), ecrire(politique.durees()), ecrire(politique.archivages())));
     }
 }
