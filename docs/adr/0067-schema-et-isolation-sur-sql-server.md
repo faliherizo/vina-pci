@@ -73,6 +73,15 @@ PostgreSQL se traduit, comment l'isolation est garantie, et quels comptes migren
   `ViolationUnicite` reconnaît les deux moteurs.
 - L'adresse JDBC de l'API porte `sendStringParametersAsUnicode=false` (ci-dessus) ; les essais SQL Server démarrent l'API avec ce
   réglage, accents compris (`IntegrationSqlServer`).
+- **Insertion « si absente » (ST-70 c)** : `ON CONFLICT DO NOTHING` cède la place à la clause de conflit de l'API Criteria de
+  Hibernate (`onConflict().onConflictDoNothing()`), que chaque dialecte traduit ; la variante `onConflictDoUpdate` servira aux
+  paramètres encore écrits en `ON CONFLICT … DO UPDATE`. Un filtre facultatif s'écrit en deux requêtes plutôt qu'en
+  `:date IS NULL OR …` : PostgreSQL ne sait pas typer un paramètre lié seul dans `? IS NULL`.
+- **Attestation d'isolement (ST-70 c, MT-09 c)** : le catalogue se lit par dialecte (`CatalogueIsolement`). Sur SQL Server, une table
+  est « active » si une politique activée la vise, « forcée » si elle porte des prédicats `BLOCK` (l'équivalent de `WITH CHECK` et de
+  la RLS forcée), et le login contourne l'isolement s'il est `sysadmin`, `db_owner` ou titulaire de `ALTER ANY SECURITY POLICY`.
+  Le login applicatif ne voit les métadonnées d'une politique qu'avec `VIEW DEFINITION` sur celle-ci, accordé par changeset ; ce
+  droit ne permet ni de la modifier ni de la désactiver.
 - Option 2 écartée : réécrire 48 changelogs publiés, ou les doubler de `dbms:` sur les deux moteurs, alourdit sans gain, le SQL des
   politiques restant de toute façon propre à chaque moteur. Option 3 écartée : Hibernate ne crée ni contraintes `CHECK` métier, ni
   politiques, ni droits, et l'ADR 0009 interdit `ddl-auto`.

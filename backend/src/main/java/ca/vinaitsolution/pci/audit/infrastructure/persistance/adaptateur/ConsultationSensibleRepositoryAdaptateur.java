@@ -3,23 +3,24 @@ package ca.vinaitsolution.pci.audit.infrastructure.persistance.adaptateur;
 import ca.vinaitsolution.pci.audit.domaine.entite.ConsultationSensible;
 import ca.vinaitsolution.pci.audit.domaine.port.ConsultationSensibleRepository;
 import ca.vinaitsolution.pci.audit.domaine.valeur.Consultation;
-import ca.vinaitsolution.pci.audit.infrastructure.persistance.sql.ConsultationSensibleSql;
+import ca.vinaitsolution.pci.audit.infrastructure.persistance.jpa.ConsultationSensibleJpa;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Timestamp;
-
-/** Insertion seule ; le rôle applicatif n'a pas le droit UPDATE/DELETE sur la table (preuve inaltérable). */
+/**
+ * Insertion seule ({@code persist}, jamais {@code merge}) ; le rôle applicatif n'a pas le droit UPDATE/DELETE sur la table (preuve
+ * inaltérable).
+ */
 @Repository
 public class ConsultationSensibleRepositoryAdaptateur implements ConsultationSensibleRepository {
 
-    private final JdbcClient jdbc;
+    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public ConsultationSensibleRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public ConsultationSensibleRepositoryAdaptateur(EntityManager entites, PorteeLocataire portee) {
+        this.entites = entites;
         this.portee = portee;
     }
 
@@ -28,11 +29,8 @@ public class ConsultationSensibleRepositoryAdaptateur implements ConsultationSen
     public void ajouter(ConsultationSensible consultation) {
         portee.appliquer(consultation.locataire());
         Consultation detail = consultation.consultation();
-        jdbc.sql(ConsultationSensibleSql.INSERTION)
-                .param("locataire", consultation.locataire().valeur()).param("id", consultation.id().valeur())
-                .param("acteur", consultation.acteur().sujet()).param("nature", detail.nature().name())
-                .param("patient", detail.patient()).param("element", detail.element())
-                .param("motif", detail.motif().orElse(null)).param("horodatage", Timestamp.from(detail.moment()))
-                .update();
+        entites.persist(new ConsultationSensibleJpa(new ConsultationSensibleJpa.Cle(consultation.locataire().valeur(),
+                consultation.id().valeur()), new ConsultationSensibleJpa.Detail(consultation.acteur().sujet(), detail.nature().name(),
+                detail.patient(), detail.element(), detail.motif().orElse(null), detail.moment())));
     }
 }

@@ -52,7 +52,7 @@ class PublicationLocataireSqlServerTest extends IntegrationSqlServer {
         // Arrange
         Locataire locataire = LocataireFabrique.locataire(LocataireFabrique.codeUnique());
         registre.ajouter(locataire);
-        modules.enregistrer(new ModulesLocataire(locataire.id(), Set.of(new CodeModule("alerte"))));
+        modules.enregistrer(new ModulesLocataire(locataire.id(), Set.of(new CodeModule("alerte"), new CodeModule("eclosion"))));
 
         // Act
         boolean estActif = registreActifs.estActif(locataire.id());
@@ -61,7 +61,7 @@ class PublicationLocataireSqlServerTest extends IntegrationSqlServer {
         assertThat(estActif).isTrue();
         assertThat(registreActifs.estAdministrateurInitial(locataire.id(), "admin@cisss-outaouais")).isTrue();
         assertThat(registreActifs.estAdministrateurInitial(locataire.id(), "autre@cisss-outaouais")).isFalse();
-        assertThat(inactifs.modulesInactifs(locataire.id())).containsExactly("alerte");
+        assertThat(inactifs.modulesInactifs(locataire.id())).containsExactlyInAnyOrder("alerte", "eclosion");
         assertThat(plafond.plafond(locataire.id())).isEmpty();
     }
 

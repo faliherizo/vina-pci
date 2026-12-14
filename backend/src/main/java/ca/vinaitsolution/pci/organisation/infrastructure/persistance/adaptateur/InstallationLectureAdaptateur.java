@@ -7,9 +7,11 @@ import ca.vinaitsolution.pci.organisation.application.port.InstallationLecture;
 import ca.vinaitsolution.pci.organisation.application.vue.InstallationVue;
 import ca.vinaitsolution.pci.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.InstallationId;
-import ca.vinaitsolution.pci.organisation.infrastructure.persistance.mappeur.OrganisationLigneMappeur;
-import ca.vinaitsolution.pci.organisation.infrastructure.persistance.sql.OrganisationSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.organisation.infrastructure.persistance.depot.InstallationDepot;
+import ca.vinaitsolution.pci.organisation.infrastructure.persistance.depot.UniteDepot;
+import ca.vinaitsolution.pci.organisation.infrastructure.persistance.jpa.InstallationJpa;
+import ca.vinaitsolution.pci.organisation.infrastructure.persistance.mappeur.OrganisationMappeur;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +22,13 @@ import java.util.Optional;
 @Repository
 public class InstallationLectureAdaptateur implements InstallationLecture {
 
-    private final JdbcClient jdbc;
+    private final InstallationDepot installations;
+    private final UniteDepot unites;
     private final PorteeLocataire portee;
 
-    public InstallationLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public InstallationLectureAdaptateur(InstallationDepot installations, UniteDepot unites, PorteeLocataire portee) {
+        this.installations = installations;
+        this.unites = unites;
         this.portee = portee;
     }
 
@@ -33,18 +37,16 @@ public class InstallationLectureAdaptateur implements InstallationLecture {
     @Transactional(readOnly = true)
     public List<InstallationVue> lister(LocataireId locataire, LocalDate aujourdhui) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.LISTE).param("locataire", locataire.valeur()).param("jour", aujourdhui)
-                .param("limite", ReferentielBorne.MAXIMUM)
-                .query((ligne, rang) -> OrganisationLigneMappeur.vue(ligne)).list();
+        return installations.findByLocataireIdOrderByCodeAsc(locataire.valeur(), Limit.of(ReferentielBorne.MAXIMUM)).stream()
+                .map(ligne -> OrganisationMappeur.vue(ligne, aujourdhui)).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<InstallationVue> parIdentifiant(LocataireId locataire, InstallationId id, LocalDate aujourdhui) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.VUE_PAR_IDENTIFIANT).param("locataire", locataire.valeur())
-                .param("jour", aujourdhui).param("id", id.valeur())
-                .query((ligne, rang) -> OrganisationLigneMappeur.vue(ligne)).optional();
+        return installations.findById(new InstallationJpa.Cle(locataire.valeur(), id.valeur()))
+                .map(ligne -> OrganisationMappeur.vue(ligne, aujourdhui));
     }
 
     @Override
@@ -52,9 +54,8 @@ public class InstallationLectureAdaptateur implements InstallationLecture {
     @Transactional(readOnly = true)
     public List<UniteVue> unites(LocataireId locataire, InstallationId installation) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.UNITES).param("locataire", locataire.valeur())
-                .param("installation", installation.valeur()).param("limite", ReferentielBorne.MAXIMUM)
-                .query((ligne, rang) -> OrganisationLigneMappeur.unite(ligne)).list();
+        return unites.findByLocataireIdAndInstallationIdOrderByCodeAsc(locataire.valeur(), installation.valeur(),
+                Limit.of(ReferentielBorne.MAXIMUM)).stream().map(OrganisationMappeur::vue).toList();
     }
 
     @Override

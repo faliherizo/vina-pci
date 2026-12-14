@@ -1,49 +1,55 @@
 package ca.vinaitsolution.pci.organisation.infrastructure.persistance.adaptateur;
 
-import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.organisation.domaine.entite.ParametresOrganisation;
 import ca.vinaitsolution.pci.organisation.domaine.port.ParametresOrganisationRepository;
 import ca.vinaitsolution.pci.organisation.domaine.valeur.CatalogueTypesId;
-import ca.vinaitsolution.pci.organisation.infrastructure.persistance.sql.OrganisationSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.organisation.infrastructure.persistance.depot.ParametresOrganisationDepot;
+import ca.vinaitsolution.pci.organisation.infrastructure.persistance.jpa.ParametresOrganisationJpa;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Types;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Une ligne par tenant, créée à la première désignation (insertion ou mise à jour). */
+/** Une ligne par tenant, créée à la première désignation, modifiée ensuite. */
 @Repository
 public class ParametresOrganisationRepositoryAdaptateur implements ParametresOrganisationRepository {
 
-    private final JdbcClient jdbc;
+    private final ParametresOrganisationDepot depot;
     private final PorteeLocataire portee;
+    private final Horloge horloge;
 
-    public ParametresOrganisationRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public ParametresOrganisationRepositoryAdaptateur(ParametresOrganisationDepot depot, PorteeLocataire portee, Horloge horloge) {
+        this.depot = depot;
         this.portee = portee;
+        this.horloge = horloge;
     }
 
     @Override
     @Transactional(readOnly = true)
     public ParametresOrganisation charger(LocataireId locataire) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.PARAMETRES).param("locataire", locataire.valeur())
-                .query((ligne, rang) -> new ParametresOrganisation(locataire,
-                        Optional.ofNullable(ligne.getObject("catalogue_types_installation_id", UUID.class)).map(CatalogueTypesId::new),
-                        Optional.ofNullable(ligne.getObject("catalogue_clienteles_id", UUID.class)).map(CatalogueTypesId::new)))
-                .optional().orElseGet(() -> ParametresOrganisation.initiaux(locataire));
+        return depot.findById(locataire.valeur())
+                .map(ligne -> new ParametresOrganisation(locataire, catalogue(ligne.catalogueTypes()),
+                        catalogue(ligne.catalogueClienteles())))
+                .orElseGet(() -> ParametresOrganisation.initiaux(locataire));
     }
 
     @Override
     @Transactional
     public void enregistrer(ParametresOrganisation parametres) {
         portee.appliquer(parametres.locataire());
-        jdbc.sql(OrganisationSql.ENREGISTREMENT_PARAMETRES).param("locataire", parametres.locataire().valeur())
-                .param("catalogue", parametres.catalogueTypes().map(CatalogueTypesId::valeur).orElse(null), Types.OTHER)
-                .param("clienteles", parametres.catalogueClienteles().map(CatalogueTypesId::valeur).orElse(null), Types.OTHER)
-                .update();
+        ParametresOrganisationJpa ligne = depot.findById(parametres.locataire().valeur())
+                .orElseGet(() -> new ParametresOrganisationJpa(parametres.locataire().valeur()));
+        ligne.designer(parametres.catalogueTypes().map(CatalogueTypesId::valeur).orElse(null),
+                parametres.catalogueClienteles().map(CatalogueTypesId::valeur).orElse(null), horloge.maintenant());
+        depot.save(ligne);
+    }
+
+    private static Optional<CatalogueTypesId> catalogue(UUID valeur) {
+        return Optional.ofNullable(valeur).map(CatalogueTypesId::new);
     }
 }

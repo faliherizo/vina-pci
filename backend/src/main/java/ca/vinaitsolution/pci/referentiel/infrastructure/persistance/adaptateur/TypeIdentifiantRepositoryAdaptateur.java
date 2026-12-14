@@ -2,52 +2,44 @@ package ca.vinaitsolution.pci.referentiel.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.pci.referentiel.domaine.entite.TypeIdentifiant;
 import ca.vinaitsolution.pci.referentiel.domaine.exception.CodeTypeIdentifiantDejaUtilise;
 import ca.vinaitsolution.pci.referentiel.domaine.port.TypeIdentifiantRepository;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.TypeIdentifiantId;
+import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.depot.TypeIdentifiantDepot;
 import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.enregistrement.TypeIdentifiantEnregistrement;
-import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.mappeur.TypeIdentifiantLigneMappeur;
+import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.jpa.CatalogueJpa;
+import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.mappeur.TypeIdentifiantJpaMappeur;
 import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.mappeur.TypeIdentifiantPersistanceMappeur;
-import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.sql.TypeIdentifiantSql;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-/** Chaque requête filtre explicitement sur le tenant ; la RLS le garantit en second rideau (ADR 0004). */
+/** Chaque lecture filtre explicitement sur le tenant ; la RLS le garantit en second rideau (ADR 0004). */
 @Repository
 public class TypeIdentifiantRepositoryAdaptateur implements TypeIdentifiantRepository {
 
-    private final JdbcClient jdbc;
+    private final TypeIdentifiantDepot depot;
     private final PorteeLocataire portee;
-    private final TypeIdentifiantLigneMappeur lignes;
+    private final TypeIdentifiantJpaMappeur mappeur;
 
-    public TypeIdentifiantRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee,
-                                               TypeIdentifiantLigneMappeur lignes) {
-        this.jdbc = jdbc;
+    public TypeIdentifiantRepositoryAdaptateur(TypeIdentifiantDepot depot, PorteeLocataire portee, TypeIdentifiantJpaMappeur mappeur) {
+        this.depot = depot;
         this.portee = portee;
-        this.lignes = lignes;
+        this.mappeur = mappeur;
     }
 
     @Override
     @Transactional
     public void ajouter(TypeIdentifiant type) {
         portee.appliquer(type.locataire());
-        TypeIdentifiantEnregistrement ligne = TypeIdentifiantPersistanceMappeur.enregistrement(type);
         try {
-            jdbc.sql(TypeIdentifiantSql.INSERTION)
-                    .param("id", ligne.id()).param("locataire", ligne.locataireId()).param("code", ligne.code())
-                    .param("libelles", lignes.libelles(ligne.libelles())).param("portee", ligne.portee())
-                    .param("algorithme", ligne.algorithmeValidation()).param("parametre", ligne.parametreValidation())
-                    .param("sensibilite", ligne.sensibilite()).param("visibles", ligne.caracteresVisibles())
-                    .param("unique", ligne.estUnique()).param("motif", ligne.exigeMotifDemasquage())
-                    .param("actif", ligne.estActif()).param("justification", ligne.justificationActivation())
-                    .update();
-        } catch (DuplicateKeyException exception) {
-            throw new CodeTypeIdentifiantDejaUtilise();
+            depot.saveAndFlush(mappeur.jpa(TypeIdentifiantPersistanceMappeur.enregistrement(type)));
+        } catch (DataAccessException erreur) {
+            throw ViolationUnicite.traduire(erreur, CodeTypeIdentifiantDejaUtilise::new);
         }
     }
 
@@ -56,19 +48,15 @@ public class TypeIdentifiantRepositoryAdaptateur implements TypeIdentifiantRepos
     public void mettreAJour(TypeIdentifiant type) {
         portee.appliquer(type.locataire());
         TypeIdentifiantEnregistrement ligne = TypeIdentifiantPersistanceMappeur.enregistrement(type);
-        jdbc.sql(TypeIdentifiantSql.MISE_A_JOUR_ACTIVATION)
-                .param("actif", ligne.estActif()).param("justification", ligne.justificationActivation())
-                .param("locataire", ligne.locataireId()).param("id", ligne.id())
-                .update();
+        depot.findById(new CatalogueJpa.Cle(ligne.locataireId(), ligne.id()))
+                .ifPresent(existant -> existant.activer(ligne.estActif(), ligne.justificationActivation()));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<TypeIdentifiant> charger(LocataireId locataire, TypeIdentifiantId id) {
         portee.appliquer(locataire);
-        return jdbc.sql(TypeIdentifiantSql.PAR_IDENTIFIANT)
-                .param("locataire", locataire.valeur()).param("id", id.valeur())
-                .query(lignes).optional()
-                .map(TypeIdentifiantPersistanceMappeur::agregat);
+        return depot.findById(new CatalogueJpa.Cle(locataire.valeur(), id.valeur()))
+                .map(mappeur::enregistrement).map(TypeIdentifiantPersistanceMappeur::agregat);
     }
 }

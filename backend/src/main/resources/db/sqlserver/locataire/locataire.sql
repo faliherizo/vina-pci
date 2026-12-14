@@ -262,3 +262,9 @@ ALTER TABLE locataire.locataire ADD
     visible_au_choix AS CONVERT(BIT, CASE WHEN JSON_VALUE(fournisseur_identite, '$.estVisibleAuChoix') = 'true' THEN 1 ELSE 0 END)
         PERSISTED;
 --rollback ALTER TABLE locataire.locataire DROP COLUMN visible_au_choix, fournisseur_actif, emetteur;
+
+--changeset pci:locataire:sqlserver-011-attestation-isolement
+-- ST-70 c (MT-09 c, règle 2) : le login applicatif lit la politique pour attester l'isolement, comme pg_policy sur PostgreSQL.
+-- VIEW DEFINITION ne permet ni de la modifier ni de la désactiver (ALTER ANY SECURITY POLICY reste refusé).
+GRANT VIEW DEFINITION ON OBJECT::locataire.isolation TO ${role_application};
+--rollback REVOKE VIEW DEFINITION ON OBJECT::locataire.isolation FROM ${role_application};
