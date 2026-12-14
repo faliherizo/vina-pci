@@ -132,5 +132,6 @@ l'établissement, afin d'héberger et d'exploiter la base sur mes serveurs avec 
   `LigneDuTenant.creerSiAbsente` lit l'attribut identifiant dans le métamodèle ; les seuils sont remplacés par
   `onConflictDoUpdate`. Le contrat `LigneDuTenantContrat` s'exécute sur PostgreSQL et SQL Server ; la dette de portabilité perd
   12 entrées (reste : 14 fichiers de SQL natif, 15 adaptateurs `JdbcClient`).
-- **ST-70 d, lots suivants** : changelog SQL Server et migration JPA des autres modules par lots. La portée démontrée au dépôt du
+- **ST-70 d, lots suivants** : un module ou un groupe de modules par lot, suivis dans la
+  [feuille de route](02_feuille_de_route_st70d.md) ; lot 2 (`patient`) réalisé le 14 décembre 2026. La portée démontrée au dépôt du
   22 décembre est une décision de la direction (ADR 0063, Conséquences).

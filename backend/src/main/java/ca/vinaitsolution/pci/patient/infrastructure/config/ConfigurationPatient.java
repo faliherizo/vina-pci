@@ -21,6 +21,8 @@ import ca.vinaitsolution.pci.patient.application.validator.SexeValidator;
 import ca.vinaitsolution.pci.patient.domaine.port.PatientRepository;
 import ca.vinaitsolution.pci.referentiel.application.port.DesignationsCatalogues;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.depot.IdentifiantPatientDepot;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.depot.PatientDepot;
 import ca.vinaitsolution.pci.patient.infrastructure.publication.adaptateur.DonneesDeclarationPatientAdaptateur;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -76,6 +78,11 @@ public class ConfigurationPatient {
     @Bean
     DonneesDeclarationPatientAdaptateur.Referentiel referentielDeclaration(DesignationsCatalogues designations, ValeursCatalogue valeurs) {
         return new DonneesDeclarationPatientAdaptateur.Referentiel(designations, valeurs);
+    }
+
+    @Bean
+    DonneesDeclarationPatientAdaptateur.Lignes lignesDeclaration(PatientDepot patients, IdentifiantPatientDepot identifiants) {
+        return new DonneesDeclarationPatientAdaptateur.Lignes(patients, identifiants);
     }
 
     @Bean
