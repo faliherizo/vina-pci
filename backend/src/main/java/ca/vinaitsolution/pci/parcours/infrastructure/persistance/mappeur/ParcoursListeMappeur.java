@@ -2,30 +2,29 @@ package ca.vinaitsolution.pci.parcours.infrastructure.persistance.mappeur;
 
 import ca.vinaitsolution.pci.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.pci.parcours.application.vue.SejourListeVue;
+import ca.vinaitsolution.pci.parcours.infrastructure.persistance.enregistrement.SejourListeEnregistrement;
+import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.ContexteCliniqueJpa;
+import ca.vinaitsolution.pci.parcours.infrastructure.persistance.jpa.SejourJpa;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
-/** Ligne de la liste des séjours (ST-16 a) → vue ; le diagnostic n'est pas lu (il n'est pas affiché dans une liste). */
+/** Ligne de la liste des séjours d'une installation → vue (ST-16 a, ST-20) : codes tels que reçus, traduits plus haut. */
 public final class ParcoursListeMappeur {
 
     private ParcoursListeMappeur() {
     }
 
-    public static SejourListeVue sejour(ResultSet ligne) throws SQLException {
-        String medecinNom = ligne.getString("medecin_nom");
-        return new SejourListeVue(ligne.getObject("id", UUID.class), ligne.getObject("patient_id", UUID.class), ligne.getString("numero_visite"),
-                ligne.getTimestamp("admis_le").toLocalDateTime(), Optional.ofNullable(ligne.getTimestamp("sorti_le")).map(Timestamp::toLocalDateTime),
-                ligne.getLong("duree_jours"), new CliniqueVue(Optional.ofNullable(ligne.getString("medecin_code"))
+    public static SejourListeVue sejour(SejourListeEnregistrement ligne) {
+        SejourJpa sejour = ligne.sejour();
+        ContexteCliniqueJpa clinique = Optional.ofNullable(sejour.clinique()).orElse(ContexteCliniqueJpa.VIDE);
+        String medecinNom = clinique.medecinNom();
+        return new SejourListeVue(sejour.id(), sejour.patientId(), sejour.numeroVisite(), sejour.admisLe(), Optional.ofNullable(sejour.sortiLe()),
+                ligne.dureeJours(), new CliniqueVue(Optional.ofNullable(clinique.medecinCode())
                 .map(code -> new CliniqueVue.MedecinVue(code, medecinNom == null ? "" : medecinNom)),
-                code(ligne.getString("specialite_systeme"), ligne.getString("specialite_code")),
-                code(ligne.getString("raison_systeme"), ligne.getString("raison_code")), Optional.empty()),
-                new SejourListeVue.ProfilVue(Optional.ofNullable(ligne.getString("sexe_code")),
-                        Optional.ofNullable(ligne.getObject("age_admission", Integer.class))));
+                code(clinique.specialiteSysteme(), clinique.specialiteCode()), code(clinique.raisonSysteme(), clinique.raisonCode()),
+                Optional.empty()),
+                new SejourListeVue.ProfilVue(Optional.ofNullable(sejour.sexeCode()), Optional.ofNullable(sejour.ageAdmission())));
     }
 
     private static Optional<CliniqueVue.CodeVue> code(String systeme, String code) {

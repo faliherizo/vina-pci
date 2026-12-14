@@ -26,9 +26,10 @@ public interface SejourDepot extends JpaRepository<SejourJpa, UUID> {
     List<SejourJpa> findFirst200ByLocataireIdAndPatientIdInOrderByAdmisLeDesc(UUID locataireId, Collection<UUID> patientIds);
 
     /** Séjour en cours à ce moment (ST-17) : admis au plus tard à ce moment, sorti après ou pas encore sorti ; le plus récent. */
-    @Query(value = "SELECT * FROM parcours.sejour s WHERE s.locataire_id = :locataire AND s.patient_id = :patient AND s.admis_le <= :moment "
-            + "AND (s.sorti_le IS NULL OR s.sorti_le > :moment) ORDER BY s.admis_le DESC LIMIT 1", nativeQuery = true)
-    Optional<SejourJpa> enCoursLe(@Param("locataire") UUID locataire, @Param("patient") UUID patient, @Param("moment") LocalDateTime moment);
+    @Query("SELECT s FROM SejourJpa s WHERE s.locataireId = :locataire AND s.patientId = :patient AND s.admisLe <= :moment "
+            + "AND (s.sortiLe IS NULL OR s.sortiLe > :moment) ORDER BY s.admisLe DESC, s.id")
+    List<SejourJpa> enCoursLe(@Param("locataire") UUID locataire, @Param("patient") UUID patient, @Param("moment") LocalDateTime moment,
+                              Limit limite);
 
     /** Patients-jours (ST-03 bis) : agrégat SQL, jour d'admission compté, jour de sortie non compté, {@code apres} exclu. */
     @Query(value = "SELECT COALESCE(SUM(GREATEST(0, LEAST(COALESCE(CAST(s.sorti_le AS date), :apres), :apres) "

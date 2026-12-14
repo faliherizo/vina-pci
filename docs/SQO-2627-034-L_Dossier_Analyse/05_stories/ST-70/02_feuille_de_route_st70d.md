@@ -27,7 +27,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 |---|---|---:|---:|---:|---|
 | 1 | Insertions à clause de conflit (11 modules) | — | 12 requêtes | — | **Fait** (b1d6a77) |
 | 2 | `patient` | 4 | 3 | 6 | **Fait** (14 décembre) |
-| 3 | `parcours` | 3 | 4 | 4 | À faire |
+| 3 | `parcours` | 3 | 4 | 4 | **3 a fait** (14 décembre) ; 3 b et 3 c à faire |
 | 4 | `integration` | 5 | 0 | 0 | À faire |
 | 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | À faire |
 | 6 | `surveillance` | 6 | 2 | 2 | À faire |
@@ -61,3 +61,10 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   (11 essais : fiche, autre tenant, nom accentué, identifiant, pagination, fusions, valeur protégée, identités, lots en clair,
   déclaration) et contrats d'écriture et de fusion, sur PostgreSQL et SQL Server ; entités validées contre le schéma SQL Server
   (`organisation` ajouté au passage). Aucune donnée de démonstration en état final (la table des paramètres est supprimée par 005).
+- **Lot 3 a, `parcours` (schéma et requêtes simples)** : schéma `db/sqlserver/parcours/parcours.sql` (séjour, mouvement,
+  rendez-vous, index filtré des séjours en cours, politique `parcours.isolation`). Liste des séjours d'une installation en HQL
+  (`SejoursInstallationDepot`) : durée en jours entiers par `(fin - debut) by second`, tri `nulls last` à clé totale, filtres
+  ajoutés par fragments constants, jamais par concaténation de valeurs. Séjour en cours d'un patient en JPQL avec `Limit`.
+  Nouveau contrat `ListeSejoursContrat` (6 essais) et contrats d'écriture et de rendez-vous, sur PostgreSQL et SQL Server.
+  Reste à 3 b : `SejourDepot.patientsJours` est encore natif et soustrait deux dates, ce que SQL Server refuse ; le détecteur de
+  portabilité ne reconnaît pas cette construction, il n'est donc pas un garde-fou pour ce cas.

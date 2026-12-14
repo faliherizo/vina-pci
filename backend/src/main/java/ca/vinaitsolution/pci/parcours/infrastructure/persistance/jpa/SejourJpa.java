@@ -103,6 +103,10 @@ public class SejourJpa {
         return admisLe;
     }
 
+    public LocalDateTime sortiLe() {
+        return sortiLe;
+    }
+
     public ContexteCliniqueJpa clinique() {
         return clinique;
     }

@@ -16,6 +16,9 @@ public record ContexteCliniqueJpa(@Column(name = "medecin_systeme") String medec
                                   @Column(name = "type_admission_systeme") String typeAdmissionSysteme,
                                   @Column(name = "type_admission_code") String typeAdmissionCode) {
 
+    /** Hibernate rend {@code null} pour un contexte dont toutes les colonnes sont vides : la lecture le remplace par celui-ci. */
+    public static final ContexteCliniqueJpa VIDE = new ContexteCliniqueJpa(null, null, null, null, null, null, null, null, null, null, null, null);
+
     @Override
     public String toString() {
         return "ContexteCliniqueJpa[***]";
