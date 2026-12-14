@@ -4,12 +4,14 @@ import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.transmission.application.critere.CriteresFileTransmissions;
 import ca.vinaitsolution.pci.transmission.application.port.TransmissionLecture;
 import ca.vinaitsolution.pci.transmission.application.vue.TransmissionVue;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Designation;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Transmission;
 import ca.vinaitsolution.pci.transmission.domaine.port.DesignationRepository;
 import ca.vinaitsolution.pci.transmission.domaine.port.TransmissionRepository;
+import ca.vinaitsolution.pci.transmission.domaine.valeur.DestinationTransmission;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.StatutTransmission;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Contrat de la boîte d'envoi et du déclencheur (CA-T), exécuté contre la doublure et contre Spring Data JPA. */
 public interface TransmissionContrat {
+
+    CriteresFileTransmissions TOUTES = new CriteresFileTransmissions(Optional.empty(), Optional.empty());
 
     TransmissionRepository transmissions();
 
@@ -51,7 +55,7 @@ public interface TransmissionContrat {
             assertThat(t.identite().id()).isEqualTo(echue.identite().id());
             assertThat(t.identite().charge()).isEqualTo(echue.identite().charge());
         });
-        Page<TransmissionVue> page = lecture().lister(locataire, Optional.empty(), new Pagination(1, 1));
+        Page<TransmissionVue> page = lecture().lister(locataire, TOUTES, new Pagination(1, 1));
         assertThat(page.total()).isEqualTo(2);
         assertThat(page.elements()).singleElement().satisfies(vue -> {
             assertThat(vue.etat().motif()).isEqualTo(Optional.of("destination-non-configuree"));
@@ -86,7 +90,7 @@ public interface TransmissionContrat {
         // Assert
         assertThat(transmissions().aDistribuer(locataire, MAINTENANT, 10)).singleElement()
                 .satisfies(lue -> assertThat(lue.identite().charge()).isEqualTo(portage.identite().charge()));
-        assertThat(lecture().lister(locataire, Optional.empty(), new Pagination(1, 10)).elements()).singleElement().satisfies(vue -> {
+        assertThat(lecture().lister(locataire, TOUTES, new Pagination(1, 10)).elements()).singleElement().satisfies(vue -> {
             assertThat(vue.objet()).isEqualTo(new TransmissionVue.Objet("PORTAGE", portage.identite().charge().objet(),
                     portage.identite().charge().patient()));
             assertThat(vue.destination()).isEqualTo("ADMISSION");
@@ -111,10 +115,38 @@ public interface TransmissionContrat {
 
         // Assert
         assertThat(lues).singleElement().satisfies(t -> assertThat(t.identite().id()).isEqualTo(aSaisir.identite().id()));
-        assertThat(lecture().lister(locataire, Optional.of(StatutTransmission.A_SAISIR), new Pagination(1, 10)).elements())
+        assertThat(lecture().lister(locataire, new CriteresFileTransmissions(Optional.of(StatutTransmission.A_SAISIR), Optional.empty()),
+                new Pagination(1, 10)).elements())
                 .singleElement().satisfies(vue -> assertThat(vue.id()).isEqualTo(aSaisir.identite().id().valeur()));
         assertThat(transmissions().aDistribuer(locataire, MAINTENANT, 10)).singleElement()
                 .satisfies(t -> assertThat(t.identite().id()).isEqualTo(enAttente.identite().id()));
+    }
+
+    @Test
+    default void doitLimiterLaFileAUneDestinationAvecOuSansStatut() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Transmission enException = TransmissionFabrique.preparee(locataire, MAINTENANT.minusSeconds(600));
+        Transmission enAttente = TransmissionFabrique.preparee(locataire, MAINTENANT.minusSeconds(300));
+        Transmission portage = TransmissionFabrique.portagePrepare(locataire, MAINTENANT.minusSeconds(200));
+        Transmission portageEnException = TransmissionFabrique.portagePrepare(locataire, MAINTENANT.minusSeconds(100));
+        List.of(enException, enAttente, portage, portageEnException).forEach(transmissions()::ajouter);
+        List.of(enException, portageEnException).forEach(transmission -> {
+            transmission.refusee("refus-sans-motif", MAINTENANT);
+            transmissions().mettreAJour(transmission);
+        });
+        CriteresFileTransmissions siSpin = new CriteresFileTransmissions(Optional.empty(), Optional.of(DestinationTransmission.SI_SPIN));
+
+        // Act
+        Page<TransmissionVue> declarations = lecture().lister(locataire, siSpin, new Pagination(1, 10));
+
+        // Assert
+        assertThat(declarations.elements()).extracting(TransmissionVue::id)
+                .containsExactly(enAttente.identite().id().valeur(), enException.identite().id().valeur());
+        assertThat(lecture().lister(locataire, new CriteresFileTransmissions(Optional.of(StatutTransmission.EXCEPTION),
+                Optional.of(DestinationTransmission.SI_SPIN)), new Pagination(1, 10)).elements()).singleElement()
+                .satisfies(vue -> assertThat(vue.id()).isEqualTo(enException.identite().id().valeur()));
+        assertThat(lecture().lister(new LocataireId(UUID.randomUUID()), siSpin, new Pagination(1, 10)).total()).isZero();
     }
 
     @Test

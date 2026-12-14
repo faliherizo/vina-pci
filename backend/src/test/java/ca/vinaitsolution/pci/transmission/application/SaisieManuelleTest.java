@@ -25,6 +25,7 @@ import ca.vinaitsolution.pci.transmission.domaine.exception.SaisieManuelleImposs
 import ca.vinaitsolution.pci.transmission.domaine.valeur.StatutTransmission;
 import ca.vinaitsolution.pci.transmission.doublure.CanalFixe;
 import ca.vinaitsolution.pci.transmission.doublure.PatientsFixes;
+import ca.vinaitsolution.pci.transmission.doublure.PorteesFixes;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionFabrique;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionMemoire;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionMemoireDecalee;
@@ -71,8 +72,8 @@ class SaisieManuelleTest {
     }
 
     private List<TransmissionVue> lister(String statut) {
-        return new ListerTransmissionsGestionnaire(memoire).traiter(new ListerTransmissionsRequete(locataire, Optional.ofNullable(statut),
-                new Pagination(1, 20))).elements();
+        return new ListerTransmissionsGestionnaire(memoire, PorteesFixes.administrateur()).traiter(new ListerTransmissionsRequete(locataire,
+                Optional.ofNullable(statut), Optional.empty(), new Pagination(1, 20))).elements();
     }
 
     @Test

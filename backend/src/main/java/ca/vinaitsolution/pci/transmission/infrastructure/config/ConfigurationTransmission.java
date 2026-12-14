@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.transmission.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
+import ca.vinaitsolution.pci.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.DefinirDesignationGestionnaire;
 import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.DistribuerTransmissionsGestionnaire;
 import ca.vinaitsolution.pci.transmission.application.commande.gestionnaire.PreparerTransmissionGestionnaire;
@@ -82,7 +83,7 @@ public class ConfigurationTransmission {
     }
 
     @Bean
-    ListerTransmissionsGestionnaire listerTransmissionsGestionnaire(TransmissionLecture lecture) {
-        return new ListerTransmissionsGestionnaire(lecture);
+    ListerTransmissionsGestionnaire listerTransmissionsGestionnaire(TransmissionLecture lecture, PorteeUtilisateur portee) {
+        return new ListerTransmissionsGestionnaire(lecture, portee);
     }
 }

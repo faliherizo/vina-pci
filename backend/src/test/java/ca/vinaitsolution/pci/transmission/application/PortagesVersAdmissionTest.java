@@ -19,6 +19,7 @@ import ca.vinaitsolution.pci.transmission.domaine.valeur.ChargePortage;
 import ca.vinaitsolution.pci.transmission.domaine.valeur.TransmissionId;
 import ca.vinaitsolution.pci.transmission.doublure.CanalFixe;
 import ca.vinaitsolution.pci.transmission.doublure.PatientsFixes;
+import ca.vinaitsolution.pci.transmission.doublure.PorteesFixes;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionFabrique;
 import ca.vinaitsolution.pci.transmission.doublure.TransmissionMemoire;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,8 @@ class PortagesVersAdmissionTest {
     }
 
     private List<TransmissionVue> lister() {
-        return new ListerTransmissionsGestionnaire(memoire).traiter(new ListerTransmissionsRequete(locataire, Optional.empty(), new Pagination(1, 20))).elements();
+        return new ListerTransmissionsGestionnaire(memoire, PorteesFixes.administrateur()).traiter(new ListerTransmissionsRequete(locataire, Optional.empty(),
+                Optional.empty(), new Pagination(1, 20))).elements();
     }
 
     @Test

@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.transmission.doublure;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.transmission.application.critere.CriteresFileTransmissions;
 import ca.vinaitsolution.pci.transmission.application.port.TransmissionLecture;
 import ca.vinaitsolution.pci.transmission.application.vue.TransmissionVue;
 import ca.vinaitsolution.pci.transmission.domaine.entite.Designation;
@@ -66,9 +67,10 @@ public final class TransmissionMemoire implements TransmissionRepository, Transm
     }
 
     @Override
-    public Page<TransmissionVue> lister(LocataireId locataire, Optional<StatutTransmission> statut, Pagination pagination) {
+    public Page<TransmissionVue> lister(LocataireId locataire, CriteresFileTransmissions criteres, Pagination pagination) {
         List<TransmissionVue> du = transmissions.values().stream().filter(t -> t.identite().locataire().equals(locataire))
-                .filter(t -> statut.map(filtre -> filtre == t.suivi().statut()).orElse(true))
+                .filter(t -> criteres.statut().map(filtre -> filtre == t.suivi().statut()).orElse(true))
+                .filter(t -> criteres.destination().map(filtre -> filtre == t.identite().destination()).orElse(true))
                 .sorted(Comparator.comparing((Transmission t) -> t.identite().prepareeLe()).reversed()).map(t -> new TransmissionVue(
                         t.identite().id().valeur(), t.identite().destination().name(),
                         new TransmissionVue.Objet(t.identite().charge().nature().name(), t.identite().charge().objet(),

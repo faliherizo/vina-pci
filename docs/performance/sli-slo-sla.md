@@ -237,7 +237,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/securite/evenements/{id}` | L1 | 150 ms | à mesurer (ST-12 a, fin de semaine) |
 | `POST /api/v1/securite/evenements/{id}/rubriques` | E1 | 500 ms | à mesurer (ST-12 a, fin de semaine) |
 | `POST /api/v1/securite/evenements/{id}/cloture` | E1 | 500 ms | à mesurer (ST-12 a, fin de semaine) |
-| `GET /api/v1/transmissions` | L2 | 300 ms | à mesurer (ST-07 a, fin de semaine) |
+| `GET /api/v1/transmissions` | L2 | 300 ms | à mesurer (ST-07 a ; filtres statut et destination, ST-76 ; fin de semaine) |
 | `GET /api/v1/transmissions/designation` | L1 | 150 ms | à mesurer (ST-07 a, fin de semaine) |
 | `POST /api/v1/transmissions/designation` | E1 | 500 ms | à mesurer (ST-07 a, fin de semaine) |
 | `POST /api/v1/transmissions/{id}/saisie` | E1 | 500 ms | à mesurer (ST-76, fin de semaine) |

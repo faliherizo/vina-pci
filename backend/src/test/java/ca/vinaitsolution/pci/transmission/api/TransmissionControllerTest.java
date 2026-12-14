@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.transmission.api;
 
+import ca.vinaitsolution.pci.alerte.domaine.evenement.PortageSignale;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
@@ -28,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * ST-07 a de bout en bout sur PostgreSQL réel : désignation journalisée, décision désignée → transmission en attente dans sa transaction
  * (CA-1), autre programme ignoré (CA-4), destination non configurée → en attente sans tentative (CA-2 bis), refus et isolation (CA-T) ;
- * mode manuel SI-SPIN, file filtrée et saisie manuelle (ST-76).
+ * mode manuel SI-SPIN, file filtrée, limitée aux déclarations SI-SPIN sans le paramétrage, et saisie manuelle (ST-76).
  */
 class TransmissionControllerTest extends IntegrationPostgres {
 
@@ -169,6 +170,63 @@ class TransmissionControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("statut"));
+    }
+
+    @Test
+    void doitLimiterLaFileDeLaConseillereAuxDeclarationsSiSpin() throws Exception {
+        // Arrange
+        declarationEtRenvoiAuSystemeDAdmission();
+
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/transmissions").header(HttpHeaders.AUTHORIZATION, conseillere));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elements[0].destination").value("SI_SPIN"));
+    }
+
+    @Test
+    void doitNeRienRendreALaConseillereQuiDemandeLesRenvoisAuSystemeDAdmission() throws Exception {
+        // Arrange
+        declarationEtRenvoiAuSystemeDAdmission();
+
+        // Act
+        ResultActions reponse = mvc.perform(get("/api/v1/transmissions?destination=ADMISSION").header(HttpHeaders.AUTHORIZATION, conseillere));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.elements").isEmpty());
+    }
+
+    @Test
+    void doitRendreToutesLesDestinationsAuParametrage() throws Exception {
+        // Arrange
+        declarationEtRenvoiAuSystemeDAdmission();
+
+        // Act
+        ResultActions reponse = lire("/api/v1/transmissions?destination=ADMISSION");
+
+        // Assert
+        reponse.andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.elements[0].destination").value("ADMISSION"));
+        lire("/api/v1/transmissions").andExpect(jsonPath("$.total").value(2));
+    }
+
+    @Test
+    void doitRefuserUneDestinationInconnue() throws Exception {
+        // Act
+        ResultActions reponse = lire("/api/v1/transmissions?destination=INCONNUE");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("destination"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("transmission.destination-invalide"));
+    }
+
+    /** Une décision désignée (vers SI-SPIN) et un mouvement de portage renvoyé au système d'admission (ST-28). */
+    private void declarationEtRenvoiAuSystemeDAdmission() throws Exception {
+        envoyer("{\"etatDeclencheur\": \"" + ETAT + "\", \"programmes\": [\"" + PROGRAMME + "\"], \"portagesVersAdmission\": true}")
+                .andExpect(status().isNoContent());
+        decider(PROGRAMME);
+        transaction.executeWithoutResult(etat -> evenements.publishEvent(new PortageSignale(new LocataireId(locataire), UUID.randomUUID(), PATIENT,
+                UUID.randomUUID(), PortageSignale.Mouvement.DEBUT, LocalDate.of(2026, 11, 10), Instant.parse("2026-11-12T21:00:00Z"))));
     }
 
     /** Déclencheur en mode manuel, décision désignée, distribution : une déclaration « à saisir », dont l'identifiant est rendu. */
