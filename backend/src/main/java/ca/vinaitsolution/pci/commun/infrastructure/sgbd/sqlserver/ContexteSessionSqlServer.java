@@ -4,6 +4,7 @@ import ca.vinaitsolution.pci.commun.infrastructure.locataire.ContexteSession;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.VariableSession;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.orm.jpa.EntityManagerHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -52,8 +53,18 @@ public class ContexteSessionSqlServer implements ContexteSession {
         return cles;
     }
 
-    /** Une seule par transaction, quel que soit le nombre de déclarations : efface les deux clés. */
+    /**
+     * Une seule par transaction, quel que soit le nombre de déclarations : efface les deux clés. À la validation, les écritures JPA
+     * en attente partent d'abord ({@code beforeCommit}) : Hibernate ne les enverrait qu'à la validation elle-même, après l'effacement,
+     * et les prédicats de sécurité leur masqueraient alors les lignes (ST-70 c). À l'annulation, rien n'est écrit.
+     */
     private final class Effacement implements TransactionSynchronization {
+
+        @Override
+        public void beforeCommit(boolean lectureSeule) {
+            TransactionSynchronizationManager.getResourceMap().values().stream().filter(EntityManagerHolder.class::isInstance)
+                    .map(EntityManagerHolder.class::cast).forEach(detenteur -> detenteur.getEntityManager().flush());
+        }
 
         @Override
         public void beforeCompletion() {

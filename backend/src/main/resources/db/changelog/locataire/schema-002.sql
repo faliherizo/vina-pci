@@ -50,3 +50,15 @@ GRANT SELECT, INSERT ON plateforme.avis_arret_cible TO ${role_application};
 --rollback REVOKE ALL ON plateforme.avis_arret FROM ${role_application};
 --rollback DROP POLICY isolation_plateforme ON plateforme.avis_arret_cible;
 --rollback DROP POLICY isolation_plateforme ON plateforme.avis_arret;
+
+--changeset pci:locataire:011-fournisseur-colonnes-generees
+-- Le fournisseur d'identité reste un document JSON, seule source de vérité ; ses trois critères de recherche en sont dérivés par la
+-- base pour que les requêtes restent en JPQL portable, sans fonction JSON propre à un moteur (ADR 0039, ST-70 c). Même procédé que
+-- la colonne calculée cle_emetteur de SQL Server.
+ALTER TABLE locataire.locataire
+    ADD COLUMN emetteur VARCHAR(500) GENERATED ALWAYS AS (fournisseur_identite ->> 'emetteur') STORED,
+    ADD COLUMN fournisseur_actif BOOLEAN GENERATED ALWAYS AS
+        (COALESCE(CAST(fournisseur_identite ->> 'estActif' AS BOOLEAN), false)) STORED,
+    ADD COLUMN visible_au_choix BOOLEAN GENERATED ALWAYS AS
+        (COALESCE(CAST(fournisseur_identite ->> 'estVisibleAuChoix' AS BOOLEAN), false)) STORED;
+--rollback ALTER TABLE locataire.locataire DROP COLUMN visible_au_choix, DROP COLUMN fournisseur_actif, DROP COLUMN emetteur;

@@ -60,6 +60,19 @@ PostgreSQL se traduit, comment l'isolation est garantie, et quels comptes migren
 - L'adresse JDBC de l'API sur SQL Server portera `sendStringParametersAsUnicode=false` : les colonnes sont en `VARCHAR` UTF-8, et un
   paramètre `NVARCHAR` forcerait une conversion qui empêche l'usage des index (réglage du démarrage de l'API, ST-70 c).
 - Une colonne XML est peu commode pour un outil ODBC : le schéma de rapports (ST-74) l'aplatit.
+- **Écritures JPA et contexte de session (ST-70 c)** : Hibernate n'envoie les entités modifiées qu'à la validation, après les
+  synchronisations de transaction. `ContexteSessionSqlServer` vide donc le contexte de persistance (`beforeCommit`) avant d'effacer
+  ses deux clés (`beforeCompletion`) : sans cela, l'`UPDATE` partirait sans tenant et le prédicat lui masquerait la ligne (0 ligne
+  modifiée). À l'annulation, rien n'est écrit. Une synchronisation qui modifierait encore une entité après ce vidage échouerait de
+  même : aucune ne le fait.
+- **Documents JSON interrogés (ST-70 c)** : les critères de recherche d'un document (émetteur, fournisseur actif, visible au choix)
+  sont des colonnes dérivées par la base (`GENERATED … STORED` sur PostgreSQL, calculées `PERSISTED` sur SQL Server), lues par du
+  JPQL ordinaire. Les fonctions JSON de HQL (`json_value`) sont écartées : Hibernate 7 les livre en « tech preview », désactivées par
+  défaut.
+- **Unicité** : SQL Server signale une violation par son code d'erreur (2627 contrainte, 2601 index) sous l'état générique `23000` ;
+  `ViolationUnicite` reconnaît les deux moteurs.
+- L'adresse JDBC de l'API porte `sendStringParametersAsUnicode=false` (ci-dessus) ; les essais SQL Server démarrent l'API avec ce
+  réglage, accents compris (`IntegrationSqlServer`).
 - Option 2 écartée : réécrire 48 changelogs publiés, ou les doubler de `dbms:` sur les deux moteurs, alourdit sans gain, le SQL des
   politiques restant de toute façon propre à chaque moteur. Option 3 écartée : Hibernate ne crée ni contraintes `CHECK` métier, ni
   politiques, ni droits, et l'ADR 0009 interdit `ddl-auto`.

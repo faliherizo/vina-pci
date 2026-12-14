@@ -4,22 +4,23 @@ import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteePlateforme;
 import ca.vinaitsolution.pci.locataire.application.port.RepertoireLocatairesActifs;
-import ca.vinaitsolution.pci.locataire.infrastructure.persistance.sql.LocataireSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.locataire.infrastructure.persistance.depot.LocataireDepot;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.UUID;
 
 /** Tenants actifs pour les traitements planifiés (MT-08), lus dans la portée plateforme (ADR 0011). */
 @Component
 public class RepertoireLocatairesActifsAdaptateur implements RepertoireLocatairesActifs {
 
-    private final JdbcClient jdbc;
+    private final LocataireDepot depot;
     private final PorteePlateforme portee;
 
-    public RepertoireLocatairesActifsAdaptateur(JdbcClient jdbc, PorteePlateforme portee) {
-        this.jdbc = jdbc;
+    public RepertoireLocatairesActifsAdaptateur(LocataireDepot depot, PorteePlateforme portee) {
+        this.depot = depot;
         this.portee = portee;
     }
 
@@ -27,9 +28,8 @@ public class RepertoireLocatairesActifsAdaptateur implements RepertoireLocataire
     @Transactional(readOnly = true)
     public Page<String> actifs(Pagination pagination) {
         portee.appliquer();
-        List<String> actifs = jdbc.sql(LocataireSql.ACTIFS).param("taille", pagination.taille()).param("decalage", pagination.decalage())
-                .query(String.class).list();
-        long total = jdbc.sql(LocataireSql.NOMBRE_ACTIFS).query(Long.class).single();
-        return new Page<>(actifs, pagination.page(), pagination.taille(), total);
+        org.springframework.data.domain.Page<UUID> actifs = depot.actifs(PageRequest.of(pagination.page() - 1, pagination.taille(),
+                Sort.by("locataireId")));
+        return new Page<>(actifs.map(UUID::toString).getContent(), pagination.page(), pagination.taille(), actifs.getTotalElements());
     }
 }

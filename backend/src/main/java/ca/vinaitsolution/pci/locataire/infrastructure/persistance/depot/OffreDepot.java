@@ -15,10 +15,9 @@ public interface OffreDepot extends JpaRepository<OffreJpa, UUID> {
 
     List<OffreJpa> findAllByOrderByCodeAsc(Limit limite);
 
-    @Query(value = "SELECT EXISTS (SELECT 1 FROM locataire.locataire WHERE offre_id = :offre)", nativeQuery = true)
+    @Query("SELECT COUNT(l) > 0 FROM LocataireJpa l WHERE l.offreId = :offre")
     boolean estAttribuee(@Param("offre") UUID offre);
 
-    @Query(value = "SELECT o.* FROM plateforme.offre o JOIN locataire.locataire l ON l.offre_id = o.offre_id "
-            + "WHERE l.locataire_id = :locataire", nativeQuery = true)
+    @Query("SELECT o FROM OffreJpa o JOIN LocataireJpa l ON l.offreId = o.offreId WHERE l.locataireId = :locataire")
     Optional<OffreJpa> souscritePar(@Param("locataire") UUID locataire);
 }
