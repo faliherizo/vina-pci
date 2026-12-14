@@ -114,7 +114,17 @@ l'établissement, afin d'héberger et d'exploiter la base sur mes serveurs avec 
     recevant `VIEW DEFINITION` sur chaque politique ([ADR 0067](../../../adr/0067-schema-et-isolation-sur-sql-server.md), Conséquences) ;
   - l'essai de l'attestation sur SQL Server a révélé qu'elle aurait déclaré toutes les tables non isolées, faute de droit de lecture
     des politiques : corrigé avant toute démonstration.
-- **ST-70 c, suite** : données de démonstration du socle sur SQL Server, pile Docker démarrée sur SQL Server, connexion et console
-  vérifiées à la main.
+- **ST-70 c, troisième partie, réalisée** (14 décembre 2026) : données FICTIVES de démonstration du socle sur SQL Server.
+  - `db/sqlserver/<module>/demo.sql` (contexte `demo`) pour `locataire`, `organisation`, `identite` et `referentiel` : état final
+    des changesets `demo` PostgreSQL des mêmes modules, appliqués sur une base jetable puis relus ; chaque insertion pose le contexte
+    de session du tenant (ou la portée plateforme pour le registre), et chaque annulation aussi, faute de quoi les prédicats en échec
+    fermé ne laisseraient rien supprimer ;
+  - la base des essais SQL Server migre désormais avec le contexte `test`, comme PostgreSQL ; `DonneesDemonstrationSqlServerTest`
+    applique le contexte `demo`, vérifie registre, accents, profils, catalogues et isolement entre les deux tenants, puis l'annule ;
+  - vérifié à la main : API du profil local démarrée sur SQL Server 2022 (conteneur `sqlserver`, port 8095) ; session de
+    démonstration ouverte, installations, types, paramètres, rôles, catalogues et console plateforme (registre des tenants)
+    servis sans erreur.
+- **ST-70 c, reste** : les écrans des modules non encore migrés échouent sur SQL Server (tables absentes) : le client complet sur
+  SQL Server attend ST-70 d et suivants.
 - **ST-70 d et suivants** : changelog SQL Server et migration JPA des autres modules par lots. La portée démontrée au dépôt du
   22 décembre est une décision de la direction (ADR 0063, Conséquences).

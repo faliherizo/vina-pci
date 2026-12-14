@@ -47,6 +47,10 @@ outils/tests.sh e2e:complet | serveur:mutation | client:mutation | perf st13 10 
 docker compose up -d postgres                                   # base locale
 docker compose --profile sqlserver up -d sqlserver             # SQL Server 2022 Developer (ST-70), port 14333, PCI_SQLSERVER_MDP_SA dans .env
 docker compose --profile sqlserver up sqlserver-initialisation # base pci et connexions (ADR 0067), PCI_SQLSERVER_MDP_PROPRIETAIRE/_APPLICATION
+# API du profil local sur SQL Server (socle et démo seulement, ST-70 c) : PCI_SGBD=sqlserver
+#   PCI_LIQUIBASE_CHANGELOG=classpath:db/sqlserver/db.changelog-master.yaml PCI_DB_URL='jdbc:sqlserver://localhost:14333;databaseName=pci;
+#   encrypt=true;trustServerCertificate=true;sendStringParametersAsUnicode=false', SPRING_DATASOURCE_PASSWORD et SPRING_LIQUIBASE_PASSWORD
+#   tirés du .env, puis java -jar target/pci-api-*.jar --spring.profiles.active=local --server.port=8095
 cd backend  && ./mvnw verify                                    # Checkstyle + tests + ArchUnit + portes JaCoCo
 cd backend  && ./mvnw verify -Dopenapi.regenerer=true           # régénère docs/api/openapi.json
 cd backend  && ./mvnw -Ppitest verify                           # mutation (PIT)

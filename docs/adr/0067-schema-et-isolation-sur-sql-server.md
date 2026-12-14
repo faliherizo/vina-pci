@@ -82,6 +82,10 @@ PostgreSQL se traduit, comment l'isolation est garantie, et quels comptes migren
   la RLS forcée), et le login contourne l'isolement s'il est `sysadmin`, `db_owner` ou titulaire de `ALTER ANY SECURITY POLICY`.
   Le login applicatif ne voit les métadonnées d'une politique qu'avec `VIEW DEFINITION` sur celle-ci, accordé par changeset ; ce
   droit ne permet ni de la modifier ni de la désactiver.
+- **Données de démonstration (ST-70 c)** : un fichier `demo.sql` par module migré, contexte `demo`, inclus après tout le schéma. Il
+  reproduit l'état final des changesets `demo` PostgreSQL (relus sur une base jetable) plutôt que de les traduire un à un. Insertions
+  **et annulations** posent le contexte de session, puisque les prédicats laissent un propriétaire sans contexte ne rien voir ni
+  supprimer. La base des essais migre avec le contexte `test`, comme sur PostgreSQL.
 - Option 2 écartée : réécrire 48 changelogs publiés, ou les doubler de `dbms:` sur les deux moteurs, alourdit sans gain, le SQL des
   politiques restant de toute façon propre à chaque moteur. Option 3 écartée : Hibernate ne crée ni contraintes `CHECK` métier, ni
   politiques, ni droits, et l'ADR 0009 interdit `ddl-auto`.
