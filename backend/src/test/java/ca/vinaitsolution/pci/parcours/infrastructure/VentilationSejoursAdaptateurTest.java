@@ -6,7 +6,7 @@ import ca.vinaitsolution.pci.parcours.doublure.VentilationSejoursContrat;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Contrat de la ventilation des séjours contre l'adaptateur JdbcClient et PostgreSQL réel, sous RLS (ST-16 b, ADR 0027). */
+/** Contrat de la ventilation des séjours contre l'adaptateur HQL et PostgreSQL réel, sous RLS (ST-16 b, ADR 0027). */
 class VentilationSejoursAdaptateurTest extends IntegrationPostgres implements VentilationSejoursContrat {
 
     @Autowired

@@ -9,13 +9,10 @@ import ca.vinaitsolution.pci.parcours.application.vue.CliniqueVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PeriodePresenceVue;
 import ca.vinaitsolution.pci.parcours.application.vue.PresenceAxeVue;
 import ca.vinaitsolution.pci.parcours.application.vue.ValeurAxeVue;
-import ca.vinaitsolution.pci.parcours.infrastructure.persistance.sql.VentilationSejoursSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.parcours.infrastructure.persistance.depot.PatientsJoursDepot;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,16 +21,16 @@ import java.util.UUID;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
-/** Ventilation des séjours en base (ST-16 b) : agrégats SQL filtrés par tenant ; la RLS reste le second rideau. */
+/** Ventilation des séjours en base (ST-16 b) : agrégats HQL filtrés par tenant ; la RLS reste le second rideau. */
 @Repository
 public class VentilationSejoursAdaptateur implements VentilationSejours {
 
-    private final JdbcClient jdbc;
+    private final PatientsJoursDepot depot;
     private final PorteeLocataire portee;
     private final TraductionCliniqueGestionnaire traduction;
 
-    public VentilationSejoursAdaptateur(JdbcClient jdbc, PorteeLocataire portee, TraductionCliniqueGestionnaire traduction) {
-        this.jdbc = jdbc;
+    public VentilationSejoursAdaptateur(PatientsJoursDepot depot, PorteeLocataire portee, TraductionCliniqueGestionnaire traduction) {
+        this.depot = depot;
         this.portee = portee;
         this.traduction = traduction;
     }
@@ -46,9 +43,8 @@ public class VentilationSejoursAdaptateur implements VentilationSejours {
         }
         portee.appliquer(locataire);
         UnaryOperator<ValeurAxeVue> traducteur = traducteur(locataire, axe);
-        return jdbc.sql(VentilationSejoursSql.valeurs(axe)).param("locataire", locataire.valeur()).param("sejours", sejours)
-                .query((ligne, rang) -> Map.entry(ligne.getObject("id", UUID.class), valeur(ligne))).list().stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, entree -> traducteur.apply(entree.getValue())));
+        return depot.valeurs(locataire.valeur(), axe, sejours).stream()
+                .collect(Collectors.toMap(PatientsJoursDepot.ValeurSejour::sejour, ligne -> traducteur.apply(valeur(ligne.valeur()))));
     }
 
     @Override
@@ -56,10 +52,10 @@ public class VentilationSejoursAdaptateur implements VentilationSejours {
     public List<PresenceAxeVue> patientsJours(LocataireId locataire, AxeSejourVue axe, PeriodePresenceVue periode) {
         portee.appliquer(locataire);
         UnaryOperator<ValeurAxeVue> traducteur = traducteur(locataire, axe);
-        return jdbc.sql(VentilationSejoursSql.patientsJours(axe)).param("locataire", locataire.valeur())
-                .param("installation", periode.installationId()).param("debut", periode.debut())
-                .param("apres", periode.fin().plusDays(1))
-                .query((ligne, rang) -> new PresenceAxeVue(traducteur.apply(valeur(ligne)), ligne.getLong("jours"))).list();
+        PatientsJoursDepot.Fenetre fenetre = new PatientsJoursDepot.Fenetre(periode.installationId(), periode.debut(),
+                periode.fin().plusDays(1));
+        return depot.parAxe(locataire.valeur(), axe, fenetre).stream()
+                .map(ligne -> new PresenceAxeVue(traducteur.apply(valeur(ligne.valeur())), ligne.jours())).toList();
     }
 
     private UnaryOperator<ValeurAxeVue> traducteur(LocataireId locataire, AxeSejourVue axe) {
@@ -74,9 +70,7 @@ public class VentilationSejoursAdaptateur implements VentilationSejours {
         };
     }
 
-    private static ValeurAxeVue valeur(ResultSet ligne) throws SQLException {
-        String systeme = ligne.getString("systeme");
-        String code = ligne.getString("code");
-        return new ValeurAxeVue(systeme + "|" + code, code, Optional.ofNullable(ligne.getString("nom")), Map.of());
+    private static ValeurAxeVue valeur(PatientsJoursDepot.ValeurAxe ligne) {
+        return new ValeurAxeVue(ligne.systeme() + "|" + ligne.code(), ligne.code(), Optional.ofNullable(ligne.nom()), Map.of());
     }
 }

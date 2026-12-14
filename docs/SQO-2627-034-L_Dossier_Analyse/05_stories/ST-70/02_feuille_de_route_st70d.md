@@ -27,7 +27,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 |---|---|---:|---:|---:|---|
 | 1 | Insertions à clause de conflit (11 modules) | — | 12 requêtes | — | **Fait** (b1d6a77) |
 | 2 | `patient` | 4 | 3 | 6 | **Fait** (14 décembre) |
-| 3 | `parcours` | 3 | 4 | 4 | **3 a fait** (14 décembre) ; 3 b et 3 c à faire |
+| 3 | `parcours` | 3 | 4 | 4 | **3 a et 3 b faits** (14 décembre) ; 3 c à faire |
 | 4 | `integration` | 5 | 0 | 0 | À faire |
 | 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | À faire |
 | 6 | `surveillance` | 6 | 2 | 2 | À faire |
@@ -68,3 +68,8 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   Nouveau contrat `ListeSejoursContrat` (6 essais) et contrats d'écriture et de rendez-vous, sur PostgreSQL et SQL Server.
   Reste à 3 b : `SejourDepot.patientsJours` est encore natif et soustrait deux dates, ce que SQL Server refuse ; le détecteur de
   portabilité ne reconnaît pas cette construction, il n'est donc pas un garde-fou pour ce cas.
+- **Lot 3 b, `parcours` (patients-jours et ventilation)** : `PatientsJoursDepot` en HQL remplace la requête native de
+  `SejourDepot` et `VentilationSejoursSql` : jours par `(fin - debut) by day` entre dates bornées par `least`/`greatest`, fenêtre
+  filtrée sur les instants (sans transtypage de colonne dans le `where`), colonnes d'axe sur liste blanche ; valeurs des séjours
+  lues par lots de 1 000 (SQL Server refuse plus de 2 100 paramètres). Nouveau contrat `PresenceSejoursContrat` (3 essais) ; les
+  contrats de ventilation (dont un essai à 2 500 séjours demandés) et d'occupation des unités tournent aussi sur SQL Server.
