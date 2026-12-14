@@ -6,7 +6,7 @@ import ca.vinaitsolution.pci.parcours.doublure.MesureReadmissionsContrat;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Contrat des réadmissions contre l'adaptateur JdbcClient et PostgreSQL réel, sous RLS. */
+/** Contrat des réadmissions contre l'adaptateur HQL et PostgreSQL réel, sous RLS. */
 class MesureReadmissionsAdaptateurTest extends IntegrationPostgres implements MesureReadmissionsContrat {
 
     @Autowired
