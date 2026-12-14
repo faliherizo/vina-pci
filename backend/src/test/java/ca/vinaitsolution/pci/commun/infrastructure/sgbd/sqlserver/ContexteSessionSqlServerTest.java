@@ -3,8 +3,8 @@ package ca.vinaitsolution.pci.commun.infrastructure.sgbd.sqlserver;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.ContexteSession;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.ContexteSessionContrat;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.VariableSession;
+import ca.vinaitsolution.pci.support.BaseSqlServer;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
-import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.mssqlserver.MSSQLServerContainer;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -41,10 +40,6 @@ class ContexteSessionSqlServerTest implements ContexteSessionContrat {
             VariableSession.PORTEE, "app.portee");
     private static final String LIRE = "SELECT CAST(SESSION_CONTEXT(N'app.locataire_id') AS NVARCHAR(64))";
 
-    /** Même image que le service « sqlserver » de docker-compose.yml, épinglée par empreinte (SQL Server 2022, 16.0.4315.2). */
-    private static final String IMAGE =
-            "mcr.microsoft.com/mssql/server@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd";
-    private static final MSSQLServerContainer SQL_SERVER = demarrer();
     private static final HikariDataSource UNE_CONNEXION = pool(1);
     private static final JdbcClient JDBC = JdbcClient.create(UNE_CONNEXION);
     private static final TransactionTemplate TRANSACTION = new TransactionTemplate(new DataSourceTransactionManager(UNE_CONNEXION));
@@ -185,18 +180,6 @@ class ContexteSessionSqlServerTest implements ContexteSessionContrat {
     }
 
     private static HikariDataSource pool(int taille) {
-        HikariConfig configuration = new HikariConfig();
-        configuration.setJdbcUrl(SQL_SERVER.getJdbcUrl());
-        configuration.setUsername(SQL_SERVER.getUsername());
-        configuration.setPassword(SQL_SERVER.getPassword());
-        configuration.setMaximumPoolSize(taille);
-        configuration.setMinimumIdle(taille);
-        return new HikariDataSource(configuration);
-    }
-
-    private static MSSQLServerContainer demarrer() {
-        MSSQLServerContainer conteneur = new MSSQLServerContainer(IMAGE).acceptLicense();
-        conteneur.start();
-        return conteneur;
+        return BaseSqlServer.nouveauPoolApplication(taille);
     }
 }

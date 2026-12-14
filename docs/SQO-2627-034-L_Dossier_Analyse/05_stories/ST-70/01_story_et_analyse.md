@@ -18,8 +18,9 @@ l'établissement, afin d'héberger et d'exploiter la base sur mes serveurs avec 
 | Lot | Contenu | Preuve |
 |---|---|---|
 | **ST-70 a** | Service `sqlserver` (édition Developer) dans `docker-compose.yml` ; pilote `mssql-jdbc` ; `CoherenceSgbd` accepte `jdbc:sqlserver:` ; `ContexteSessionSqlServer` (`sp_set_session_context`) ; suite `ContexteSessionContrat` sur SQL Server (Testcontainers) ; profil Maven `sqlserver`. | Contrat vert sur les deux moteurs |
-| **ST-70 b** | Changelog SQL Server du socle (`commun`, `referentiel`, `locataire`, `identite`, `audit`, `organisation`) avec prédicats de sécurité ; démarrage de l'API sur SQL Server ; connexion et console. | Intégration de ces modules sur SQL Server ; `ResidenceTest` |
-| **ST-70 c…** | Un lot par groupe de modules : adaptateurs `JdbcClient` et SQL natif migrés vers des **dépôts Spring Data JPA** (méthodes dérivées, JPQL, `Pageable` ; exigence de l'utilisateur du 13 décembre 2026), changelog et prédicats ; la dette diminue à chaque lot. | Intégration du module sur SQL Server ; cliquet |
+| **ST-70 b** | Changelog SQL Server du socle (`locataire`/`plateforme`, `organisation`, `identite`, `referentiel`, `audit`) avec politiques de sécurité ; base et connexions (`pci_proprietaire`, `pci_application`) ; effacement du contexte à l'emprunt ; entités JPA du socle validées contre ce schéma ([ADR 0067](../../../adr/0067-schema-et-isolation-sur-sql-server.md)). | `SchemaSocleSqlServerTest`, `EntitesJpaSqlServerTest`, `SourceEffacantLeContexteTest` |
+| **ST-70 c** | Module `locataire` : adaptateurs `JdbcClient` migrés vers Spring Data JPA ; données `demo` du socle ; **démarrage de l'API sur SQL Server**, connexion et console. | Contrats des adaptateurs sur les deux moteurs ; démarrage |
+| **ST-70 d…** | Un lot par groupe de modules : adaptateurs `JdbcClient` et SQL natif migrés vers des **dépôts Spring Data JPA** (méthodes dérivées, JPQL, `Pageable` ; exigence de l'utilisateur du 13 décembre 2026), changelog et prédicats ; la dette diminue à chaque lot. | Intégration du module sur SQL Server ; cliquet |
 | **ST-70 z** | Pile conteneurisée et E2E sur SQL Server ; démonstration ; réponse B.6.3. | E2E complets sur SQL Server (de nuit) |
 
 ## Critères d'acceptation (ST-70 a)
@@ -28,6 +29,17 @@ l'établissement, afin d'héberger et d'exploiter la base sur mes serveurs avec 
 | CA-1 | `docker compose --profile sqlserver up -d sqlserver` démarre SQL Server 2022 édition Developer sur un port local réservé ; le mot de passe `sa` vient de `.env`, jamais du dépôt. | Vérification manuelle documentée |
 | CA-2 | `pci.sgbd.moteur=sqlserver` avec une URL `jdbc:sqlserver:` démarre ; une URL d'un autre moteur fait échouer le démarrage. | `CoherenceSgbdTest` |
 | CA-3 | `ContexteSessionSqlServer` déclare le tenant pour la transaction réelle et l'efface avant sa fin (validation, annulation, erreur SQL, transaction imbriquée) ; aucune déclaration sans transaction réelle ; contrat identique à PostgreSQL. La clause « un autre tenant ne voit rien » exige les prédicats de sécurité : **reportée à ST-70 b**. | `ContexteSessionSqlServerTest` (suite `ContexteSessionContrat`, Testcontainers, pools Hikari réels) |
+
+## Critères d'acceptation (ST-70 b)
+| ID | Critère | Test |
+|---|---|---|
+| CA-4 | Liquibase applique le changelog SQL Server du socle avec `pci_proprietaire`, sur une base créée par `docker/sqlserver/initialisation.sql` (idempotent). | `BaseSqlServer` (préparation de chaque essai), vérification Compose documentée |
+| CA-5 | Toute table de SQL Server porte un filtre de sécurité actif ; toute table portant `locataire_id`, en plus, un blocage à l'insertion et à la mise à jour. | `SchemaSocleSqlServerTest` (inspection du catalogue) |
+| CA-6 | Un tenant ne voit ni n'écrit les lignes d'un autre ; sans tenant déclaré, rien n'est visible ; le registre, l'offre et la portée plateforme se comportent comme sur PostgreSQL (reprend la clause de CA-3). | `SchemaSocleSqlServerTest` |
+| CA-7 | `pci_application` ne peut ni désactiver une politique ni effacer la preuve des consultations. | `SchemaSocleSqlServerTest` |
+| CA-8 | La destruction d'un tenant exige la portée plateforme et un tenant suspendu, détruit ses données selon les clés étrangères, épargne les autres tenants, renvoie le décompte. | `SchemaSocleSqlServerTest` |
+| CA-9 | Une connexion rendue au pool avec un contexte en ressort sans lui ; un effacement en échec rend la connexion et propage l'erreur. | `SourceEffacantLeContexteTest`, `ContexteEffaceALEmpruntTest` |
+| CA-10 | Les entités JPA de `locataire`, `identite`, `referentiel` et `audit` sont validées par Hibernate contre le schéma SQL Server. | `EntitesJpaSqlServerTest` |
 
 ## Conception (ST-70 a)
 - **Service `sqlserver`** (profil Compose `sqlserver`, conteneur `pci-sqlserver`) : SQL Server 2022 16.0.4315.2 épinglé par empreinte
@@ -74,6 +86,16 @@ l'établissement, afin d'héberger et d'exploiter la base sur mes serveurs avec 
   - l'API se connecte par un login applicatif dédié, jamais `sa`, sans droit sur les politiques de sécurité (équivalent du rôle
     `pci_application` soumis à la RLS) ;
   - `mssql-jdbc` entre dans l'artefact de production : à suivre dans l'inventaire des dépendances (SBOM, Trivy).
-- **ST-70 b et suivants à réaliser** : changelog SQL Server et prédicats de sécurité, démarrage de l'API, migration des adaptateurs
-  `JdbcClient` vers Spring Data JPA par lots. La portée démontrée au dépôt du 22 décembre est une décision de la direction (ADR 0063,
+- **ST-70 b réalisé** (13 décembre 2026, [ADR 0067](../../../adr/0067-schema-et-isolation-sur-sql-server.md)) :
+  - changelog `db/sqlserver/` (schéma `securite` des prédicats, puis `locataire`/`plateforme`, `organisation`, `identite`,
+    `referentiel`, `audit`) : 29 changesets, 5 politiques, 72 prédicats ;
+  - `docker/sqlserver/initialisation.sql` et service Compose `sqlserver-initialisation` (vérifié dans un projet Compose jetable,
+    sortie 0, rejoué sans erreur) ;
+  - `ContexteEffaceALEmprunt` / `SourceEffacantLeContexte` : la seconde défense annoncée en ST-70 a ;
+  - essais sur SQL Server 2022 réel, conteneur partagé (`BaseSqlServer`) : `SchemaSocleSqlServerTest` 22,
+    `EntitesJpaSqlServerTest` 4, `SourceEffacantLeContexteTest` 4, `ContexteEffaceALEmpruntTest` 3, `ContexteSessionSqlServerTest` 8 ;
+  - écarts au schéma PostgreSQL consignés dans l'ADR 0067 (tableaux en XML, colonne calculée pour les index sur expression, clé
+    « émetteur sinon tenant », `CHAR` → `VARCHAR` contrôlé).
+- **ST-70 c et suivants à réaliser** : migration des adaptateurs `JdbcClient` du module `locataire` vers Spring Data JPA, données de
+  démonstration et démarrage de l'API sur SQL Server (c), puis changelog SQL Server et migration JPA des autres modules par lots (d…). La portée démontrée au dépôt du 22 décembre est une décision de la direction (ADR 0063,
   Conséquences).

@@ -1,0 +1,22 @@
+# Changelog maître SQL Server (ST-70, ADR 0063, ADR 0067), choisi par PCI_LIQUIBASE_CHANGELOG quand pci.sgbd.moteur=sqlserver. Même
+# règle que le changelog PostgreSQL (ADR 0008) : un fichier par module, dans l'ordre de dépendance, changeset publié jamais modifié.
+# Les modules s'y ajoutent lot par lot (ST-70 c et suivants) ; le schéma securite porte les prédicats partagés.
+databaseChangeLog:
+  - include:
+      file: securite/securite.sql
+      relativeToChangelogFile: true
+  - include:
+      file: locataire/locataire.sql
+      relativeToChangelogFile: true
+  - include:
+      file: organisation/organisation.sql
+      relativeToChangelogFile: true
+  - include:
+      file: identite/identite.sql
+      relativeToChangelogFile: true
+  - include:
+      file: referentiel/referentiel.sql
+      relativeToChangelogFile: true
+  - include:
+      file: audit/audit.sql
+      relativeToChangelogFile: true
