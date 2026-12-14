@@ -59,4 +59,18 @@ class ModulesLocataireRepositoryAdaptateurTest extends IntegrationPostgres imple
         assertThat(lus).containsExactly("alerte");
         assertThat(inactifs.modulesInactifs(new LocataireId(UUID.randomUUID()))).isEmpty();
     }
+
+    @Test
+    void doitLireTousLesModulesDesactivesQuandIlsSontPlusieurs() {
+        // Arrange
+        LocataireId locataire = tenantInscrit();
+        modules.enregistrer(new ModulesLocataire(locataire, Set.of(new CodeModule("alerte"), new CodeModule("eclosion"),
+                new CodeModule("exposition"))));
+
+        // Act
+        Set<String> lus = inactifs.modulesInactifs(locataire);
+
+        // Assert
+        assertThat(lus).containsExactlyInAnyOrder("alerte", "eclosion", "exposition");
+    }
 }

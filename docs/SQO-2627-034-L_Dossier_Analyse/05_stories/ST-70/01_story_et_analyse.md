@@ -105,7 +105,16 @@ l'établissement, afin d'héberger et d'exploiter la base sur mes serveurs avec 
   - **l'API complète démarre sur SQL Server** (`IntegrationSqlServer` : rôle applicatif, politiques de sécurité, adresse JDBC de
     production) et les contrats du module y passent : registre, console (recherche, filtre, pagination), accès fonctionnel,
     destruction, fournisseur d'identité, lectures dans la portée du tenant, soit 25 essais, en plus des mêmes contrats sur PostgreSQL.
+- **ST-70 c, deuxième partie, réalisée** (14 décembre 2026) : modules `organisation`, `referentiel` et `audit` en Spring Data JPA,
+  sans `JdbcClient` ni SQL propre à PostgreSQL ; la dette de portabilité perd 22 entrées.
+  - nouvelles suites de contrat, exécutées sur PostgreSQL **et** SQL Server : lecture des installations, lecture des catalogues
+    (pagination, filtre de date, résolution d'un code source), lecture des types d'identifiant, consultations sensibles ; les
+    contrats d'écriture existants (installations, paramètres, catalogues, types, désignations, journal) passent aussi sur SQL Server ;
+  - tête du journal créée par la clause de conflit de Hibernate ; attestation d'isolement lue par dialecte, le login SQL Server
+    recevant `VIEW DEFINITION` sur chaque politique ([ADR 0067](../../../adr/0067-schema-et-isolation-sur-sql-server.md), Conséquences) ;
+  - l'essai de l'attestation sur SQL Server a révélé qu'elle aurait déclaré toutes les tables non isolées, faute de droit de lecture
+    des politiques : corrigé avant toute démonstration.
 - **ST-70 c, suite** : données de démonstration du socle sur SQL Server, pile Docker démarrée sur SQL Server, connexion et console
-  vérifiées à la main ; migration des 22 fichiers restants de `referentiel`, `audit` et `organisation`.
+  vérifiées à la main.
 - **ST-70 d et suivants** : changelog SQL Server et migration JPA des autres modules par lots. La portée démontrée au dépôt du
   22 décembre est une décision de la direction (ADR 0063, Conséquences).

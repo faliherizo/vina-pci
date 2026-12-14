@@ -29,7 +29,7 @@ public class ModulesInactifsAdaptateur implements ModulesInactifs {
     @Transactional(readOnly = true)
     public Set<String> modulesInactifs(LocataireId locataire) {
         portee.appliquer(locataire);
-        return depot.modulesInactifs(locataire.valeur()).map(ListeModulesMappeur::codes)
+        return depot.modulesInactifs(locataire.valeur()).map(ligne -> ListeModulesMappeur.codes(ligne.codes()))
                 .orElse(Set.of());
     }
 }

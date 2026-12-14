@@ -36,8 +36,16 @@ public interface LocataireDepot extends JpaRepository<LocataireJpa, UUID> {
     Optional<Boolean> estActif(@Param("id") UUID id);
 
     /** Lu à chaque requête (ADR 0019) : la seule colonne utile, sans les documents JSON de la ligne. */
-    @Query("SELECT l.modulesInactifs FROM LocataireJpa l WHERE l.locataireId = :id")
-    Optional<String[]> modulesInactifs(@Param("id") UUID id);
+    @Query("SELECT new ca.vinaitsolution.pci.locataire.infrastructure.persistance.depot.LocataireDepot$ModulesInactifs(l.modulesInactifs) "
+            + "FROM LocataireJpa l WHERE l.locataireId = :id")
+    Optional<ModulesInactifs> modulesInactifs(@Param("id") UUID id);
+
+    /**
+     * Enveloppe de la colonne tableau : un {@code String[]} rendu seul serait pris par Spring Data pour une ligne de plusieurs
+     * colonnes, et le tableau perdu.
+     */
+    record ModulesInactifs(String[] codes) {
+    }
 
     @Query("SELECT l.administrateurInitial = :sujet FROM LocataireJpa l WHERE l.locataireId = :id")
     Optional<Boolean> estAdministrateurInitial(@Param("id") UUID id, @Param("sujet") String sujet);

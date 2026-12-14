@@ -3,7 +3,7 @@ package ca.vinaitsolution.pci.audit.infrastructure.persistance.adaptateur;
 import ca.vinaitsolution.pci.audit.domaine.entite.EntreeJournalConfiguration;
 import ca.vinaitsolution.pci.audit.domaine.port.JournalConfigurationRepository;
 import ca.vinaitsolution.pci.audit.domaine.valeur.TeteChaine;
-import ca.vinaitsolution.pci.audit.infrastructure.persistance.depot.DepotsJournal;
+import ca.vinaitsolution.pci.audit.infrastructure.persistance.depot.JournalConfigurationDepot;
 import ca.vinaitsolution.pci.audit.infrastructure.persistance.depot.EntreeJournalConfigurationDepot;
 import ca.vinaitsolution.pci.audit.infrastructure.persistance.depot.TeteJournalConfigurationDepot;
 import ca.vinaitsolution.pci.audit.infrastructure.persistance.jpa.TeteJournalConfigurationJpa;
@@ -34,7 +34,7 @@ public class JournalConfigurationRepositoryAdaptateur implements JournalConfigur
     private final AuditPersistanceMappeur mappeur;
     private final EntityManager entites;
 
-    public JournalConfigurationRepositoryAdaptateur(DepotsJournal depots, PorteeLocataire portee, AuditPersistanceMappeur mappeur,
+    public JournalConfigurationRepositoryAdaptateur(JournalConfigurationDepot depots, PorteeLocataire portee, AuditPersistanceMappeur mappeur,
                                                     EntityManager entites) {
         this.tetes = depots.tetes();
         this.entrees = depots.entrees();

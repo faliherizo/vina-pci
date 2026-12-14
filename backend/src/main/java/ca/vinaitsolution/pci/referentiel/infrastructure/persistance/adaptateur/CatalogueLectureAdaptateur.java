@@ -13,7 +13,7 @@ import ca.vinaitsolution.pci.referentiel.application.vue.ValeurCatalogueVue;
 import ca.vinaitsolution.pci.referentiel.domaine.entite.Correspondance;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.CatalogueId;
 import ca.vinaitsolution.pci.referentiel.domaine.valeur.CodeCatalogue;
-import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.depot.DepotsCatalogue;
+import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.depot.LectureCataloguesDepot;
 import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.depot.ValeurCatalogueDepot;
 import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.jpa.CatalogueJpa;
 import ca.vinaitsolution.pci.referentiel.infrastructure.persistance.mappeur.CatalogueMappeur;
@@ -33,11 +33,11 @@ public class CatalogueLectureAdaptateur implements CatalogueLecture {
 
     private static final Sort ORDRE_DES_VALEURS = Sort.by("ordre", "code");
 
-    private final DepotsCatalogue depots;
+    private final LectureCataloguesDepot depots;
     private final PorteeLocataire portee;
     private final CatalogueMappeur mappeur;
 
-    public CatalogueLectureAdaptateur(DepotsCatalogue depots, PorteeLocataire portee, CatalogueMappeur mappeur) {
+    public CatalogueLectureAdaptateur(LectureCataloguesDepot depots, PorteeLocataire portee, CatalogueMappeur mappeur) {
         this.depots = depots;
         this.portee = portee;
         this.mappeur = mappeur;
