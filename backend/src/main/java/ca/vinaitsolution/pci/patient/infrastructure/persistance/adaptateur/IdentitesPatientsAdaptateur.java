@@ -6,15 +6,13 @@ import ca.vinaitsolution.pci.patient.application.port.ChiffrementNoms;
 import ca.vinaitsolution.pci.patient.application.port.IdentitesPatients;
 import ca.vinaitsolution.pci.patient.application.vue.IdentiteVue;
 import ca.vinaitsolution.pci.patient.domaine.valeur.NomPatient;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.depot.PatientDepot;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.jpa.PatientJpa;
 import ca.vinaitsolution.pci.patient.infrastructure.persistance.mappeur.PatientVueMappeur;
-import ca.vinaitsolution.pci.patient.infrastructure.persistance.sql.PatientLectureSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -30,31 +28,30 @@ public class IdentitesPatientsAdaptateur implements IdentitesPatients {
             .thenComparing(identite -> NomPatient.normaliser(identite.prenom()))
             .thenComparing(IdentiteVue::id);
 
-    private final JdbcClient jdbc;
+    private final PatientDepot patients;
     private final PorteeLocataire portee;
     private final ChiffrementNoms noms;
 
-    public IdentitesPatientsAdaptateur(JdbcClient jdbc, PorteeLocataire portee, ChiffrementNoms noms) {
-        this.jdbc = jdbc;
+    public IdentitesPatientsAdaptateur(PatientDepot patients, PorteeLocataire portee, ChiffrementNoms noms) {
+        this.patients = patients;
         this.portee = portee;
         this.noms = noms;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<IdentiteVue> identites(LocataireId locataire, Set<String> patients) {
+    public List<IdentiteVue> identites(LocataireId locataire, Set<String> demandes) {
         portee.appliquer(locataire);
-        if (patients.isEmpty()) {
+        if (demandes.isEmpty()) {
             return List.of();
         }
-        return jdbc.sql(PatientLectureSql.IDENTITES).param("locataire", locataire.valeur())
-                .param("patients", patients.stream().map(UUID::fromString).limit(BORNE).toList()).param("borne", BORNE)
-                .query((ligne, rang) -> identite(ligne, locataire)).list().stream().sorted(ORDRE).toList();
+        List<UUID> ids = demandes.stream().map(UUID::fromString).limit(BORNE).toList();
+        return patients.findByLocataireIdAndIdInOrderByIdAsc(locataire.valeur(), ids, Limit.of(BORNE)).stream()
+                .map(ligne -> identite(ligne, locataire)).sorted(ORDRE).toList();
     }
 
-    private IdentiteVue identite(ResultSet ligne, LocataireId locataire) throws SQLException {
+    private IdentiteVue identite(PatientJpa ligne, LocataireId locataire) {
         NomPatient nom = PatientVueMappeur.nom(ligne, locataire, noms);
-        return new IdentiteVue(ligne.getObject("id", UUID.class), nom.nom(), nom.prenom(),
-                ligne.getObject("date_naissance", LocalDate.class));
+        return new IdentiteVue(ligne.id(), nom.nom(), nom.prenom(), ligne.dateNaissance());
     }
 }

@@ -1,0 +1,63 @@
+# ST-70 d — Feuille de route : les 20 modules restants sur SQL Server
+
+Suite de [la fiche ST-70](01_story_et_analyse.md). Le socle (`locataire`, `organisation`, `identite`, `referentiel`, `audit`)
+tourne sur SQL Server depuis ST-70 c ; ST-70 d y amène les 20 autres modules, **un lot à la fois, une branche par lot**,
+fusionné dans `develop` seulement quand ses portes sont vertes.
+
+## Règles de chaque lot
+
+1. **Schéma SQL Server** : `db/sqlserver/<module>/<module>.sql`, traduction des changesets PostgreSQL du module (types,
+   contraintes, index), politique de sécurité `<module>.isolation` (filtre + deux blocages par table, prédicats du schéma
+   `securite`), droits de `pci_application`, `VIEW DEFINITION` pour l'attestation d'isolement ([ADR 0067](../../../adr/0067-schema-et-isolation-sur-sql-server.md)).
+   Inclus dans `db/sqlserver/db.changelog-master.yaml` dans l'ordre de dépendance de PostgreSQL.
+2. **Requêtes portables** : plus de `JdbcClient` ni de SQL natif dans le module. Spring Data JPA, méthodes dérivées, JPQL/HQL,
+   `Specification`, `Pageable`/`Limit` ; seul le SQL propre au moteur vit dans `commun.infrastructure.sgbd.<moteur>`
+   ([ADR 0039](../../../adr/0039-persistance-portable-entre-sgbd.md)). Les entrées du module sortent de `DettePortabiliteSgbd`.
+3. **Contrats sur les deux moteurs** : chaque port de données du module a sa suite de contrat, exécutée sur PostgreSQL
+   **et** sur SQL Server (`IntegrationSqlServer`) ; `EntitesJpaSqlServerTest` valide les entités contre le schéma.
+4. **Données de démonstration** : `db/sqlserver/<module>/demo.sql` (contexte `demo`) si le module en a sur PostgreSQL.
+5. **Portes** : `./mvnw verify` vert (couverture ≥ 96 % agrégée et par classe, ArchUnit, Checkstyle), analyse GitNexus,
+   fiche et ADR à jour.
+
+## Lots, dans l'ordre de dépendance
+
+Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`, classes utilisant `JdbcClient`.
+
+| Lot | Module(s) | Tables | SQL natif | `JdbcClient` | Statut |
+|---|---|---:|---:|---:|---|
+| 1 | Insertions à clause de conflit (11 modules) | — | 12 requêtes | — | **Fait** (b1d6a77) |
+| 2 | `patient` | 4 | 3 | 6 | **Fait** (14 décembre) |
+| 3 | `parcours` | 3 | 4 | 4 | À faire |
+| 4 | `integration` | 5 | 0 | 0 | À faire |
+| 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | À faire |
+| 6 | `surveillance` | 6 | 2 | 2 | À faire |
+| 7 | `alerte`, `eclosion` | 8 | 0 | 0 | À faire |
+| 8 | `exposition` | 2 | 1 | 1 | À faire |
+| 9 | `analytique`, `configuration` | 7 | 0 | 0 | À faire |
+| 10 | `evenement`, `notification` | 8 | 1 | 1 | À faire |
+| 11 | `retention`, `portabilite`, `incident` | 7 | 2 | 1 | À faire |
+| 12 | `transmission`, `mortalite` | 3 | 1 | 1 | À faire |
+| 13 | `extraction` (vues et comptes ODBC, ST-74 sur SQL Server), `soutien` | 7 | 0 | 0 | À faire |
+| 14 | Clôture : dette de portabilité à zéro (liste supprimée, contrôle strict), pile Docker et E2E ciblés sur SQL Server | — | — | — | À faire |
+
+## Points d'attention connus
+
+- **Pagination** : `LIMIT`/`OFFSET` deviennent `Pageable` ou `Limit` ; le tri doit être total (clé en dernier) pour que les
+  pages soient stables sur les deux moteurs.
+- **Agrégats PostgreSQL** (`FILTER (WHERE`, `make_interval`, `EXTRACT(EPOCH`, transtypage `::`) : `CASE WHEN` en JPQL, ou
+  calcul en Java sur une projection bornée ; jamais un second dialecte écrit à la main hors de `commun.infrastructure.sgbd`.
+- **Renseignements de santé** (`patient`) : nom, prénom et valeurs d'identifiant restent chiffrés, recherche par empreinte ;
+  les colonnes binaires deviennent `VARBINARY` sur SQL Server ([ADR 0040](../../../adr/0040-nom-du-patient-chiffre.md)).
+- **Colonnes JSON** : `NVARCHAR(MAX)` avec contrainte `ISJSON` sur SQL Server, `@JdbcTypeCode(SqlTypes.JSON)` côté entité.
+- **Tableaux PostgreSQL** (`text[]`) : XML `<Collection>` sur SQL Server, comme `locataire.modules_inactifs`.
+
+## Journal des lots
+
+- **Lot 2, `patient`** : entités `PatientJpa` (complétée) et `IdentifiantPatientJpa`, dépôts Spring Data (méthodes dérivées,
+  `Limit`, `JpaSpecificationExecutor`) ; recherche multicritère en `Specification` (sous-requêtes `EXISTS` pour l'identifiant et
+  les fusions actives), pagination `PageRequest` à tri total ; violation de l'index des valeurs uniques reconnue sur les deux
+  moteurs. Schéma `db/sqlserver/patient/patient.sql` : index unique filtré `WHERE est_unique = 1` (SQL Server tient deux NULL
+  pour égaux, comme `NULLS NOT DISTINCT`), contrainte du nom protégé réécrite en `CASE`. Nouveau contrat `LecturesPatientsContrat`
+  (11 essais : fiche, autre tenant, nom accentué, identifiant, pagination, fusions, valeur protégée, identités, lots en clair,
+  déclaration) et contrats d'écriture et de fusion, sur PostgreSQL et SQL Server ; entités validées contre le schéma SQL Server
+  (`organisation` ajouté au passage). Aucune donnée de démonstration en état final (la table des paramètres est supprimée par 005).

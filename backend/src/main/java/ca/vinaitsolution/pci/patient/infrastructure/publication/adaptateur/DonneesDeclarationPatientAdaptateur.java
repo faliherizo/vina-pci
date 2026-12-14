@@ -7,17 +7,16 @@ import ca.vinaitsolution.pci.patient.application.port.DonneesDeclarationPatient;
 import ca.vinaitsolution.pci.patient.application.validator.SexeValidator;
 import ca.vinaitsolution.pci.patient.application.vue.DonneesDeclarationVue;
 import ca.vinaitsolution.pci.patient.domaine.valeur.TypeIdentifiantRef;
-import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurChiffree;
-import ca.vinaitsolution.pci.patient.infrastructure.persistance.sql.DonneesDeclarationSql;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.depot.IdentifiantPatientDepot;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.depot.PatientDepot;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.jpa.PatientJpa;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.mappeur.PatientVueMappeur;
 import ca.vinaitsolution.pci.referentiel.application.port.DesignationsCatalogues;
 import ca.vinaitsolution.pci.referentiel.application.port.ValeursCatalogue;
 import ca.vinaitsolution.pci.referentiel.application.vue.ValeurCatalogueVue;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,7 +27,7 @@ import java.util.UUID;
 @Component
 public class DonneesDeclarationPatientAdaptateur implements DonneesDeclarationPatient {
 
-    private final JdbcClient jdbc;
+    private final Lignes lignes;
     private final PorteeLocataire portee;
     private final ChiffrementIdentifiants chiffrement;
     private final Referentiel referentiel;
@@ -37,9 +36,13 @@ public class DonneesDeclarationPatientAdaptateur implements DonneesDeclarationPa
     public record Referentiel(DesignationsCatalogues designations, ValeursCatalogue valeurs) {
     }
 
-    public DonneesDeclarationPatientAdaptateur(JdbcClient jdbc, PorteeLocataire portee, ChiffrementIdentifiants chiffrement,
+    /** Patients et identifiants du module, lus dans le tenant. */
+    public record Lignes(PatientDepot patients, IdentifiantPatientDepot identifiants) {
+    }
+
+    public DonneesDeclarationPatientAdaptateur(Lignes lignes, PorteeLocataire portee, ChiffrementIdentifiants chiffrement,
                                                Referentiel referentiel) {
-        this.jdbc = jdbc;
+        this.lignes = lignes;
         this.portee = portee;
         this.chiffrement = chiffrement;
         this.referentiel = referentiel;
@@ -51,22 +54,16 @@ public class DonneesDeclarationPatientAdaptateur implements DonneesDeclarationPa
         portee.appliquer(locataire);
         UUID patient = UUID.fromString(patientId);
         Optional<UUID> installation = installationId.map(UUID::fromString);
-        return jdbc.sql(DonneesDeclarationSql.PATIENT).param("locataire", locataire.valeur()).param("patient", patient)
-                .query((ligne, rang) -> new Fiche(ligne.getObject("date_naissance", LocalDate.class),
-                        Optional.ofNullable(ligne.getObject("sexe_id", UUID.class)))).optional()
-                .map(fiche -> new DonneesDeclarationVue(installation.flatMap(lieu -> dossier(locataire, patient, lieu)), fiche.naissance(),
-                        fiche.sexe().flatMap(sexe -> code(locataire, sexe))));
-    }
-
-    /** Date de naissance et valeur de sexe du patient. */
-    private record Fiche(LocalDate naissance, Optional<UUID> sexe) {
+        return lignes.patients().findById(new PatientJpa.Cle(locataire.valeur(), patient))
+                .map(fiche -> new DonneesDeclarationVue(installation.flatMap(lieu -> dossier(locataire, patient, lieu)), fiche.dateNaissance(),
+                        Optional.ofNullable(fiche.sexeId()).flatMap(sexe -> code(locataire, sexe))));
     }
 
     private Optional<String> dossier(LocataireId locataire, UUID patient, UUID installation) {
-        return jdbc.sql(DonneesDeclarationSql.DOSSIER).param("locataire", locataire.valeur()).param("patient", patient)
-                .param("installation", installation)
-                .query((ligne, rang) -> chiffrement.dechiffrer(locataire, new TypeIdentifiantRef(ligne.getObject("type_identifiant_id", UUID.class)),
-                        new ValeurChiffree(Base64.getEncoder().encodeToString(ligne.getBytes("valeur_chiffree"))))).optional();
+        return lignes.identifiants().findFirstByLocataireIdAndPatientIdAndInstallationIdOrderByCreeLeAscIdAsc(locataire.valeur(), patient,
+                        installation)
+                .map(ligne -> chiffrement.dechiffrer(locataire, new TypeIdentifiantRef(ligne.typeIdentifiantId()),
+                        PatientVueMappeur.chiffree(ligne.valeurChiffree())));
     }
 
     private Optional<String> code(LocataireId locataire, UUID sexe) {

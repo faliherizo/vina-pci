@@ -13,25 +13,42 @@ import ca.vinaitsolution.pci.patient.application.port.PatientLecture;
 import ca.vinaitsolution.pci.patient.application.vue.PatientResumeVue;
 import ca.vinaitsolution.pci.patient.application.vue.PatientVue;
 import ca.vinaitsolution.pci.patient.domaine.valeur.PatientId;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.depot.IdentifiantPatientDepot;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.depot.PatientDepot;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.jpa.FusionPatientsJpa;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.jpa.IdentifiantPatientJpa;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.jpa.PatientJpa;
 import ca.vinaitsolution.pci.patient.infrastructure.persistance.mappeur.PatientVueMappeur;
-import ca.vinaitsolution.pci.patient.infrastructure.persistance.sql.PatientLectureSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
-/** Projections des patients, toujours restreintes au tenant, noms déchiffrés ; tri par correspondance codée champ → colonne. */
+/**
+ * Projections des patients, toujours restreintes au tenant, noms déchiffrés (ST-70 d, Spring Data JPA). Seuls les critères présents
+ * deviennent des prédicats : un filtre facultatif écrit « :x IS NULL OR … » empêchait PostgreSQL d'utiliser un index (16 s mesurées
+ * sur le jeu « volume »). Le tri vient d'une correspondance codée champ → attribut, jamais du texte reçu.
+ */
 @Repository
 public class PatientLectureAdaptateur implements PatientLecture {
 
-    private final JdbcClient jdbc;
+    private final PatientDepot patients;
+    private final IdentifiantPatientDepot identifiants;
     private final PorteeLocataire portee;
     private final ChiffrementNoms noms;
 
-    public PatientLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee, ChiffrementNoms noms) {
-        this.jdbc = jdbc;
+    public PatientLectureAdaptateur(PatientDepot patients, IdentifiantPatientDepot identifiants, PorteeLocataire portee,
+                                    ChiffrementNoms noms) {
+        this.patients = patients;
+        this.identifiants = identifiants;
         this.portee = portee;
         this.noms = noms;
     }
@@ -40,12 +57,10 @@ public class PatientLectureAdaptateur implements PatientLecture {
     @Transactional(readOnly = true)
     public Optional<PatientVue> consulter(LocataireId locataire, PatientId patient) {
         portee.appliquer(locataire);
-        return jdbc.sql(PatientLectureSql.PATIENT)
-                .param("locataire", locataire.valeur()).param("id", patient.valeur())
-                .query((ligne, rang) -> PatientVueMappeur.fiche(ligne, locataire, noms)).optional()
-                .map(fiche -> PatientVueMappeur.avecIdentifiants(fiche, jdbc.sql(PatientLectureSql.IDENTIFIANTS)
-                        .param("locataire", locataire.valeur()).param("patient", patient.valeur())
-                        .query((ligne, rang) -> PatientVueMappeur.identifiant(ligne)).list()));
+        return patients.findById(new PatientJpa.Cle(locataire.valeur(), patient.valeur()))
+                .map(ligne -> PatientVueMappeur.fiche(ligne, locataire, noms, identifiants
+                        .findByLocataireIdAndPatientIdOrderByTypeIdentifiantIdAscIdAsc(locataire.valeur(), patient.valeur()).stream()
+                        .map(PatientVueMappeur::identifiant).toList()));
     }
 
     @Override
@@ -53,46 +68,68 @@ public class PatientLectureAdaptateur implements PatientLecture {
     public Page<PatientResumeVue> rechercher(LocataireId locataire, CriteresLecturePatients criteres) {
         portee.appliquer(locataire);
         Pagination pagination = criteres.page().pagination();
-        String filtres = filtres(criteres);
-        String selection = PatientLectureSql.RECHERCHE + filtres + " ORDER BY " + ordre(criteres.page().tri())
-                + PatientLectureSql.PAGINATION;
-        var elements = parametrer(selection, locataire, criteres)
-                .param("taille", pagination.taille()).param("decalage", pagination.decalage())
-                .query((ligne, rang) -> PatientVueMappeur.resume(ligne, locataire, noms)).list();
-        long total = parametrer(PatientLectureSql.DENOMBREMENT + filtres, locataire, criteres).query(Long.class)
-                .single();
-        return new Page<>(elements, pagination.page(), pagination.taille(), total);
+        org.springframework.data.domain.Page<PatientJpa> page = patients.findAll(filtres(locataire.valeur(), criteres),
+                PageRequest.of(pagination.page() - 1, pagination.taille(), ordre(criteres.page().tri())));
+        return new Page<>(page.map(ligne -> PatientVueMappeur.resume(ligne, locataire, noms)).getContent(), pagination.page(),
+                pagination.taille(), page.getTotalElements());
     }
 
-    /** Seuls des fragments constants sont assemblés ; les valeurs restent des paramètres nommés. */
-    static String filtres(CriteresLecturePatients criteres) {
-        return PatientLectureSql.FILTRE_LOCATAIRE
-                + (criteres.page().perimetre() == CriteresRecherchePatients.Perimetre.DOSSIERS_COURANTS ? PatientLectureSql.FILTRE_NON_ABSORBE : "")
-                + (criteres.empreinteNom().isPresent() ? PatientLectureSql.FILTRE_NOM : "")
-                + (criteres.dateNaissance().isPresent() ? PatientLectureSql.FILTRE_NAISSANCE : "")
-                + (criteres.identifiant().isPresent() ? PatientLectureSql.FILTRE_IDENTIFIANT : "");
+    static Specification<PatientJpa> filtres(UUID locataire, CriteresLecturePatients criteres) {
+        Specification<PatientJpa> filtre = (patient, requete, cb) -> cb.equal(patient.get("locataireId"), locataire);
+        if (criteres.page().perimetre() == CriteresRecherchePatients.Perimetre.DOSSIERS_COURANTS) {
+            filtre = filtre.and(nonAbsorbe());
+        }
+        Optional<Specification<PatientJpa>> nom = criteres.empreinteNom().map(empreinte -> egal("empreinteNom", octets(empreinte.encodee())));
+        Optional<Specification<PatientJpa>> naissance = criteres.dateNaissance().map(date -> egal("dateNaissance", date));
+        Optional<Specification<PatientJpa>> identifiant = criteres.identifiant().map(PatientLectureAdaptateur::porteLIdentifiant);
+        for (Optional<Specification<PatientJpa>> critere : List.of(nom, naissance, identifiant)) {
+            filtre = critere.map(filtre::and).orElse(filtre);
+        }
+        return filtre;
     }
 
-    private JdbcClient.StatementSpec parametrer(String sql, LocataireId locataire, CriteresLecturePatients criteres) {
-        JdbcClient.StatementSpec requete = jdbc.sql(sql).param("locataire", locataire.valeur());
-        criteres.empreinteNom().ifPresent(nom -> requete.param("empreinteNom",
-                Base64.getDecoder().decode(nom.encodee())));
-        criteres.dateNaissance().ifPresent(naissance -> requete.param("naissance", naissance));
-        criteres.identifiant().ifPresent(identifiant -> requete.param("type", identifiant.type().valeur())
-                .param("empreinte", Base64.getDecoder().decode(identifiant.empreinte().encodee())));
-        return requete;
+    private static Specification<PatientJpa> egal(String attribut, Object valeur) {
+        return (patient, requete, cb) -> cb.equal(patient.get(attribut), valeur);
+    }
+
+    /** Dossiers courants seulement : un dossier absorbé par une fusion active n'est plus proposé à l'écran (ST-38, ADR 0041). */
+    private static Specification<PatientJpa> nonAbsorbe() {
+        return (patient, requete, cb) -> {
+            Subquery<Integer> fusion = requete.subquery(Integer.class);
+            Root<FusionPatientsJpa> f = fusion.from(FusionPatientsJpa.class);
+            fusion.select(cb.literal(1)).where(cb.equal(f.get("locataireId"), patient.get("locataireId")),
+                    cb.equal(f.get("absorbeId"), patient.get("id")), cb.isNull(f.get("defaiteLe")));
+            return cb.not(cb.exists(fusion));
+        };
+    }
+
+    /** Valeur exacte d'un identifiant d'un type donné, par son empreinte (ADR 0006). */
+    private static Specification<PatientJpa> porteLIdentifiant(CriteresLecturePatients.Empreintes recherche) {
+        return (patient, requete, cb) -> {
+            Subquery<Integer> sous = requete.subquery(Integer.class);
+            Root<IdentifiantPatientJpa> i = sous.from(IdentifiantPatientJpa.class);
+            sous.select(cb.literal(1)).where(cb.equal(i.get("locataireId"), patient.get("locataireId")),
+                    cb.equal(i.get("patientId"), patient.get("id")),
+                    cb.equal(i.get("typeIdentifiantId"), recherche.type().valeur()),
+                    cb.equal(i.get("empreinte"), octets(recherche.empreinte().encodee())));
+            return cb.exists(sous);
+        };
+    }
+
+    private static byte[] octets(String base64) {
+        return Base64.getDecoder().decode(base64);
     }
 
     /**
-     * Correspondance codée en dur champ → colonnes, identifiant en dernier pour un ordre stable entre les pages. Le nom, chiffré
+     * Correspondance codée en dur champ → attributs, identifiant en dernier pour un ordre stable entre les pages. Le nom, chiffré
      * (ADR 0040), ne se trie pas en base ; la création est servie par l'index (locataire_id, cree_le, id).
      */
-    static String ordre(Tri<ChampTriPatient> tri) {
-        String sens = tri.estDecroissant() ? " DESC" : " ASC";
-        String colonnes = switch (tri.champ()) {
-            case CREATION -> "p.cree_le" + sens;
-            case DATE_NAISSANCE -> "p.date_naissance" + sens;
+    static Sort ordre(Tri<ChampTriPatient> tri) {
+        Sort.Direction sens = tri.estDecroissant() ? Sort.Direction.DESC : Sort.Direction.ASC;
+        String attribut = switch (tri.champ()) {
+            case CREATION -> "creeLe";
+            case DATE_NAISSANCE -> "dateNaissance";
         };
-        return colonnes + ", p.id" + sens;
+        return Sort.by(sens, attribut).and(Sort.by(sens, "id"));
     }
 }

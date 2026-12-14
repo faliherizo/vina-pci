@@ -11,63 +11,53 @@ import ca.vinaitsolution.pci.patient.domaine.valeur.PatientId;
 import ca.vinaitsolution.pci.patient.domaine.valeur.TypeIdentifiantRef;
 import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurChiffree;
 import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurMasquee;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.jpa.IdentifiantPatientJpa;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.jpa.PatientJpa;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
-/** Lignes SQL → vues ; le masque est recalculé à partir de la longueur et du suffixe, jamais de la valeur. */
+/** Lignes JPA → vues du module patient, noms déchiffrés (ADR 0040), identifiants masqués (ADR 0006). */
 public final class PatientVueMappeur {
 
     private PatientVueMappeur() {
     }
 
-    public static PatientResumeVue resume(ResultSet ligne, LocataireId locataire, ChiffrementNoms noms) throws SQLException {
+    public static PatientResumeVue resume(PatientJpa ligne, LocataireId locataire, ChiffrementNoms noms) {
         NomPatient nom = nom(ligne, locataire, noms);
-        return new PatientResumeVue(ligne.getObject("id", UUID.class), nom.nom(), nom.prenom(),
-                ligne.getObject("date_naissance", LocalDate.class), ligne.getString("etat_identite"));
+        return new PatientResumeVue(ligne.id(), nom.nom(), nom.prenom(), ligne.dateNaissance(), ligne.etatIdentite());
     }
 
-    /** Fiche sans ses identifiants, lus par une seconde requête. */
-    public static PatientVue fiche(ResultSet ligne, LocataireId locataire, ChiffrementNoms noms) throws SQLException {
+    public static PatientVue fiche(PatientJpa ligne, LocataireId locataire, ChiffrementNoms noms, List<IdentifiantMasqueVue> identifiants) {
         PatientResumeVue patient = resume(ligne, locataire, noms);
-        return new PatientVue(patient.id(), patient.nom(), patient.prenom(), patient.dateNaissance(), patient.etatIdentite(), List.of(),
-                Optional.ofNullable(ligne.getObject("sexe_id", UUID.class)));
+        return new PatientVue(patient.id(), patient.nom(), patient.prenom(), patient.dateNaissance(), patient.etatIdentite(), identifiants,
+                Optional.ofNullable(ligne.sexeId()));
     }
 
-    public static PatientVue avecIdentifiants(PatientVue fiche, List<IdentifiantMasqueVue> identifiants) {
-        return new PatientVue(fiche.id(), fiche.nom(), fiche.prenom(), fiche.dateNaissance(), fiche.etatIdentite(), identifiants,
-                fiche.sexeId());
-    }
-
-    public static IdentifiantMasqueVue identifiant(ResultSet ligne) throws SQLException {
-        ValeurMasquee masque = new ValeurMasquee(ligne.getInt("longueur"), ligne.getString("suffixe_visible"));
-        return new IdentifiantMasqueVue(ligne.getObject("id", UUID.class),
-                ligne.getObject("type_identifiant_id", UUID.class),
-                Optional.ofNullable(ligne.getObject("installation_id", UUID.class)), masque.afficher());
+    public static IdentifiantMasqueVue identifiant(IdentifiantPatientJpa ligne) {
+        IdentifiantPatientJpa.Masque masque = ligne.masque();
+        return new IdentifiantMasqueVue(ligne.id(), ligne.typeIdentifiantId(), Optional.ofNullable(ligne.installationId()),
+                new ValeurMasquee(masque.longueur(), masque.suffixeVisible()).afficher());
     }
 
     /**
      * Nom déchiffré (ADR 0040). Une ligne écrite avant le chiffrement garde son nom en clair jusqu'au passage de la migration
      * planifiée ({@code ChiffrementNomsPlanifieAdaptateur}) : elle est lue telle quelle d'ici là.
      */
-    public static NomPatient nom(ResultSet ligne, LocataireId locataire, ChiffrementNoms noms) throws SQLException {
-        byte[] nomChiffre = ligne.getBytes("nom_chiffre");
+    public static NomPatient nom(PatientJpa ligne, LocataireId locataire, ChiffrementNoms noms) {
+        byte[] nomChiffre = ligne.nomChiffre();
         if (nomChiffre == null) {
-            return new NomPatient(ligne.getString("nom"), ligne.getString("prenom"));
+            return new NomPatient(ligne.nom(), ligne.prenom());
         }
-        Base64.Encoder base64 = Base64.getEncoder();
-        return noms.devoiler(locataire, new PatientId(ligne.getObject("id", UUID.class)),
-                new ValeurChiffree(base64.encodeToString(nomChiffre)),
-                new ValeurChiffree(base64.encodeToString(ligne.getBytes("prenom_chiffre"))));
+        return noms.devoiler(locataire, new PatientId(ligne.id()), chiffree(nomChiffre), chiffree(ligne.prenomChiffre()));
     }
 
-    public static IdentifiantProtegeVue protege(ResultSet ligne) throws SQLException {
-        return new IdentifiantProtegeVue(new TypeIdentifiantRef(ligne.getObject("type_identifiant_id", UUID.class)),
-                new ValeurChiffree(Base64.getEncoder().encodeToString(ligne.getBytes("valeur_chiffree"))));
+    public static IdentifiantProtegeVue protege(IdentifiantPatientJpa ligne) {
+        return new IdentifiantProtegeVue(new TypeIdentifiantRef(ligne.typeIdentifiantId()), chiffree(ligne.valeurChiffree()));
+    }
+
+    public static ValeurChiffree chiffree(byte[] octets) {
+        return new ValeurChiffree(Base64.getEncoder().encodeToString(octets));
     }
 }

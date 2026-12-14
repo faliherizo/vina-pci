@@ -7,11 +7,13 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 
 import java.io.Serializable;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Vue JPA restreinte de {@code patient.patient} : les seules colonnes du nom, pour la migration vers la forme chiffrée (ADR 0040).
- * Les autres colonnes restent écrites par {@code PatientRepositoryAdaptateur}.
+ * Ligne de {@code patient.patient} (ST-70 d, ADR 0009) : nom et prénom écrits chiffrés avec l'empreinte du nom (ADR 0040) ; les
+ * colonnes en clair ne servent plus qu'aux lignes antérieures au chiffrement, que la migration planifiée protège.
  */
 @Entity
 @Table(schema = "patient", name = "patient")
@@ -41,6 +43,19 @@ public class PatientJpa {
     @Column(name = "empreinte_nom")
     private byte[] empreinteNom;
 
+    @Column(name = "date_naissance", nullable = false, updatable = false)
+    private LocalDate dateNaissance;
+
+    @Column(name = "etat_identite", nullable = false)
+    private String etatIdentite;
+
+    @Column(name = "sexe_id")
+    private UUID sexeId;
+
+    /** Posée par la base à l'insertion. */
+    @Column(name = "cree_le", insertable = false, updatable = false)
+    private Instant creeLe;
+
     /** Clé composée. */
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
@@ -49,7 +64,21 @@ public class PatientJpa {
     public record FormeProtegee(byte[] nom, byte[] prenom, byte[] empreinte) {
     }
 
+    /** Données d'état civil et d'identité, hors nom. */
+    public record Fiche(LocalDate dateNaissance, String etatIdentite, UUID sexeId) {
+    }
+
     protected PatientJpa() {
+    }
+
+    /** Nouveau patient : le nom n'est écrit que protégé. */
+    public PatientJpa(Cle cle, FormeProtegee forme, Fiche fiche) {
+        this.locataireId = cle.locataireId();
+        this.id = cle.id();
+        this.dateNaissance = fiche.dateNaissance();
+        this.etatIdentite = fiche.etatIdentite();
+        this.sexeId = fiche.sexeId();
+        proteger(forme);
     }
 
     public UUID id() {
@@ -62,6 +91,26 @@ public class PatientJpa {
 
     public String prenom() {
         return prenom;
+    }
+
+    public byte[] nomChiffre() {
+        return nomChiffre == null ? null : nomChiffre.clone();
+    }
+
+    public byte[] prenomChiffre() {
+        return prenomChiffre == null ? null : prenomChiffre.clone();
+    }
+
+    public LocalDate dateNaissance() {
+        return dateNaissance;
+    }
+
+    public String etatIdentite() {
+        return etatIdentite;
+    }
+
+    public UUID sexeId() {
+        return sexeId;
     }
 
     /** Remplace le nom en clair par sa forme protégée : les trois colonnes en clair sont vidées dans la même écriture. */

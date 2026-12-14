@@ -32,7 +32,7 @@ class EntitesJpaSqlServerTest {
     private static final String RACINE = "ca.vinaitsolution.pci.";
 
     @ParameterizedTest
-    @ValueSource(strings = {"locataire", "identite", "referentiel", "audit"})
+    @ValueSource(strings = {"locataire", "organisation", "identite", "referentiel", "audit", "patient"})
     void doitValiderLesEntitesDuModuleContreLeSchemaSqlServer(String module) {
         // Arrange
         List<Class<?>> entites = entites(module);

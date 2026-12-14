@@ -6,16 +6,13 @@ import ca.vinaitsolution.pci.patient.application.port.ChiffrementIdentifiants;
 import ca.vinaitsolution.pci.patient.application.port.IdentifiantsEnClair;
 import ca.vinaitsolution.pci.patient.application.vue.IdentifiantEnClairVue;
 import ca.vinaitsolution.pci.patient.domaine.valeur.TypeIdentifiantRef;
-import ca.vinaitsolution.pci.patient.domaine.valeur.ValeurChiffree;
-import ca.vinaitsolution.pci.patient.infrastructure.persistance.sql.PatientLectureSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.depot.IdentifiantPatientDepot;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.jpa.IdentifiantPatientJpa;
+import ca.vinaitsolution.pci.patient.infrastructure.persistance.mappeur.PatientVueMappeur;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.OffsetDateTime;
-import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,14 +21,15 @@ import java.util.UUID;
 @Component
 public class IdentifiantsEnClairAdaptateur implements IdentifiantsEnClair {
 
-    private static final String AVANT_TOUT = new UUID(0L, 0L).toString();
+    /** Plus petit identifiant sur les deux moteurs : le premier lot commence avant tout. */
+    private static final UUID AVANT_TOUT = new UUID(0L, 0L);
 
-    private final JdbcClient jdbc;
+    private final IdentifiantPatientDepot depot;
     private final PorteeLocataire portee;
     private final ChiffrementIdentifiants chiffrement;
 
-    public IdentifiantsEnClairAdaptateur(JdbcClient jdbc, PorteeLocataire portee, ChiffrementIdentifiants chiffrement) {
-        this.jdbc = jdbc;
+    public IdentifiantsEnClairAdaptateur(IdentifiantPatientDepot depot, PorteeLocataire portee, ChiffrementIdentifiants chiffrement) {
+        this.depot = depot;
         this.portee = portee;
         this.chiffrement = chiffrement;
     }
@@ -43,16 +41,14 @@ public class IdentifiantsEnClairAdaptateur implements IdentifiantsEnClair {
             throw new IllegalArgumentException("lot hors 1-" + LOT_MAXIMAL);
         }
         portee.appliquer(locataire);
-        return jdbc.sql(PatientLectureSql.IDENTIFIANTS_SUIVANTS).param("locataire", locataire.valeur())
-                .param("apres", apres.orElse(AVANT_TOUT)).param("limite", limite)
-                .query((ligne, rang) -> enClair(locataire, ligne)).list();
+        return depot.findByLocataireIdAndIdGreaterThanOrderByIdAsc(locataire.valeur(), apres.map(UUID::fromString).orElse(AVANT_TOUT),
+                Limit.of(limite)).stream().map(ligne -> enClair(locataire, ligne)).toList();
     }
 
-    private IdentifiantEnClairVue enClair(LocataireId locataire, ResultSet ligne) throws SQLException {
-        UUID type = ligne.getObject("type_identifiant_id", UUID.class);
-        String valeur = chiffrement.dechiffrer(locataire, new TypeIdentifiantRef(type),
-                new ValeurChiffree(Base64.getEncoder().encodeToString(ligne.getBytes("valeur_chiffree"))));
-        return new IdentifiantEnClairVue(ligne.getString("id"), ligne.getString("patient_id"), type.toString(),
-                Optional.ofNullable(ligne.getString("installation_id")), valeur, ligne.getObject("cree_le", OffsetDateTime.class).toInstant());
+    private IdentifiantEnClairVue enClair(LocataireId locataire, IdentifiantPatientJpa ligne) {
+        UUID type = ligne.typeIdentifiantId();
+        String valeur = chiffrement.dechiffrer(locataire, new TypeIdentifiantRef(type), PatientVueMappeur.chiffree(ligne.valeurChiffree()));
+        return new IdentifiantEnClairVue(ligne.id().toString(), ligne.patientId().toString(), type.toString(),
+                Optional.ofNullable(ligne.installationId()).map(UUID::toString), valeur, ligne.creeLe());
     }
 }

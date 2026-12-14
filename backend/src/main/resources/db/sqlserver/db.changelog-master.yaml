@@ -18,6 +18,9 @@ databaseChangeLog:
       file: referentiel/referentiel.sql
       relativeToChangelogFile: true
   - include:
+      file: patient/patient.sql
+      relativeToChangelogFile: true
+  - include:
       file: audit/audit.sql
       relativeToChangelogFile: true
   # Données FICTIVES de démonstration du socle (contexte demo, profil local) : état final des changesets demo PostgreSQL des
