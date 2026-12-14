@@ -28,13 +28,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Contrat du port publié {@link VentilationSejours} (ST-16 b, ADR 0027), exécuté contre la doublure et contre l'adaptateur PostgreSQL
- * (LSP) : valeur de l'axe des seuls séjours qui en portent une, patients-jours bornés à la période et à l'installation, autre tenant.
+ * Contrat du port publié {@link VentilationSejours} (ST-16 b, ADR 0027), exécuté contre la doublure et contre l'adaptateur sur PostgreSQL
+ * et SQL Server (LSP) : valeur de l'axe des seuls séjours qui en portent une, patients-jours bornés à la période et à l'installation, autre tenant.
  */
 public interface VentilationSejoursContrat {
 
@@ -95,6 +97,21 @@ public interface VentilationSejoursContrat {
         // Assert
         assertThat(valeurs).containsExactly(Map.entry(tremblay.id().valeur(),
                 new ValeurAxeVue("CLINIBASE|M1", "M1", Optional.of("Tremblay"), Map.of())));
+    }
+
+    @Test
+    default void doitLireLesValeursDePlusDeMilleSejoursDemandesEnUneFois() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Sejour medecine = sejour(locataire, HULL, "2026-03-10T09:00", specialite("MED"));
+        Set<UUID> demandes = Stream.concat(Stream.of(medecine.id().valeur()), Stream.generate(UUID::randomUUID).limit(2500))
+                .collect(Collectors.toSet());
+
+        // Act
+        Map<UUID, ValeurAxeVue> valeurs = ventilation().valeurs(locataire, AxeSejourVue.SPECIALITE, demandes);
+
+        // Assert
+        assertThat(valeurs).containsOnlyKeys(medecine.id().valeur());
     }
 
     @Test

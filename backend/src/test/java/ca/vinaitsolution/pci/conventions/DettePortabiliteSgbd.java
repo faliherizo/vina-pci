@@ -30,7 +30,6 @@ final class DettePortabiliteSgbd {
             "mortalite/infrastructure/persistance/adaptateur/RegistreDecesAdaptateur.java",
             "parcours/infrastructure/persistance/adaptateur/CoPresencesAdaptateur.java",
             "parcours/infrastructure/persistance/adaptateur/MesureReadmissionsAdaptateur.java",
-            "parcours/infrastructure/persistance/adaptateur/VentilationSejoursAdaptateur.java",
             "retention/infrastructure/persistance/adaptateur/ArchiveLectureAdaptateur.java",
             "surveillance/infrastructure/persistance/adaptateur/DiagnosticsPatientsAdaptateur.java",
             "surveillance/infrastructure/persistance/adaptateur/StatistiquesCasAdaptateur.java");
