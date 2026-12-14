@@ -23,7 +23,7 @@ import java.util.Map;
 public class ContexteSessionSqlServer implements ContexteSession {
 
     private static final Map<VariableSession, String> CLES = cles();
-    private static final String EFFACER = "EXEC sp_set_session_context @key = N'app.locataire_id', @value = NULL; "
+    static final String EFFACER = "EXEC sp_set_session_context @key = N'app.locataire_id', @value = NULL; "
             + "EXEC sp_set_session_context @key = N'app.portee', @value = NULL";
 
     private final JdbcClient jdbc;

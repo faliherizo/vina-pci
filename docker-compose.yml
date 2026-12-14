@@ -12,7 +12,9 @@
 #   docker compose --profile perf run --rm perf st13 10 120   tir JMeter (outils/executer.sh) contre l'API conteneurisée
 #   docker compose --profile e2e --profile perf build   construit toutes les images, outillage compris (chaîne d'intégration)
 #   docker compose --profile sqlserver up -d sqlserver   SQL Server 2022 édition Developer (ST-70, ADR 0063) sur le port 14333 ;
-#                                                        mot de passe « sa » : PCI_SQLSERVER_MDP_SA dans .env (jamais versionné)
+#                                                        mot de passe « sa » : PCI_SQLSERVER_MDP_SA dans .env (jamais versionné) ;
+#   docker compose --profile sqlserver up sqlserver-initialisation   base pci et connexions (ST-70 b) : PCI_SQLSERVER_MDP_PROPRIETAIRE,
+#                                                        PCI_SQLSERVER_MDP_APPLICATION dans .env
 services:
   # ST-70 (ADR 0063, réponse E-121) : SQL Server, moteur de livraison. Édition Developer (gratuite, réservée au développement et aux
   # essais) ; la production tourne chez l'organisme sur sa licence. Sans PCI_SQLSERVER_MDP_SA, le conteneur refuse de démarrer.
@@ -36,6 +38,24 @@ services:
       timeout: 5s
       retries: 30
       start_period: 60s
+
+  # ST-70 b (ADR 0067) : base « pci » et connexions pci_proprietaire (migre) et pci_application (API, soumise aux politiques de
+  # sécurité), créées une fois par docker/sqlserver/initialisation.sql (idempotent). Mots de passe de .env, lus par sqlcmd comme
+  # variables de script : PCI_SQLSERVER_MDP_PROPRIETAIRE et PCI_SQLSERVER_MDP_APPLICATION.
+  sqlserver-initialisation:
+    profiles: ["sqlserver"]
+    image: mcr.microsoft.com/mssql/server@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: ${PCI_SQLSERVER_MDP_SA:-}
+      PCI_DB_PROPRIETAIRE_MOT_DE_PASSE: ${PCI_SQLSERVER_MDP_PROPRIETAIRE:-}
+      PCI_DB_MOT_DE_PASSE: ${PCI_SQLSERVER_MDP_APPLICATION:-}
+    volumes:
+      - ./docker/sqlserver/initialisation.sql:/initialisation.sql:ro
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "sqlserver", "-U", "sa", "-b", "-i", "/initialisation.sql"]
+    restart: "no"
 
   postgres:
     image: postgres:17
