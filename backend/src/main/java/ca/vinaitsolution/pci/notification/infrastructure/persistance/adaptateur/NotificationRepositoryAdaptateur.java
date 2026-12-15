@@ -15,6 +15,7 @@ import ca.vinaitsolution.pci.notification.domaine.valeur.TypeNotification;
 import ca.vinaitsolution.pci.notification.infrastructure.persistance.depot.NotificationDepot;
 import ca.vinaitsolution.pci.notification.infrastructure.persistance.jpa.NotificationJpa;
 import jakarta.persistence.EntityManager;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,7 +48,8 @@ public class NotificationRepositoryAdaptateur implements NotificationRepository,
     @Transactional
     public List<Notification> enAttente(LocataireId locataire, int limite) {
         portee.appliquer(locataire);
-        return depot.enAttente(locataire.valeur(), limite).stream().map(NotificationRepositoryAdaptateur::domaine).toList();
+        return depot.findByLocataireIdAndSuiviStatutOrderByPrepareeAscIdAsc(locataire.valeur(), StatutNotification.EN_ATTENTE.name(),
+                Limit.of(limite)).stream().map(NotificationRepositoryAdaptateur::domaine).toList();
     }
 
     @Override

@@ -34,7 +34,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 7 | `alerte`, `eclosion` | 8 | 0 | 0 | **Fait** (14 décembre) |
 | 8 | `exposition` | 2 | 1 | 1 | **Fait** (14 décembre) |
 | 9 | `analytique`, `configuration` | 7 | 0 | 0 | **Fait** (14 décembre) |
-| 10 | `evenement`, `notification` | 8 | 1 | 1 | À faire |
+| 10 | `evenement`, `notification` | 8 | 1 | 1 | Fait |
 | 11 | `retention`, `portabilite`, `incident` | 7 | 2 | 1 | À faire |
 | 12 | `transmission`, `mortalite` | 3 | 1 | 1 | À faire |
 | 13 | `extraction` (vues et comptes ODBC, ST-74 sur SQL Server), `soutien` | 7 | 0 | 0 | À faire |
@@ -122,3 +122,11 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   `IntegrationSqlServer#enTenant` : accès direct du propriétaire sous le contexte d'un tenant, la politique de sécurité
   s'appliquant à lui aussi. Contrats des indicateurs, exercices, tranches d'âge, formulaires, compléments d'aide et tableau de bord
   exécutés sur SQL Server.
+- **Lot 10, `evenement` et `notification`** : rapport des événements en HQL (dénombrement, détail paginé trié par moment puis
+  identifiant) ; la répartition des valeurs d'un champ lit les valeurs JSON en Java et non par `json_value`, fonction JSON de
+  Hibernate encore en préversion technique (désactivée par défaut). Lot d'expédition réservé par une requête dérivée Spring Data
+  (`@Lock(PESSIMISTIC_WRITE)` et délai de verrou `-2`, soit `SKIP LOCKED` sur PostgreSQL et `UPDLOCK, READPAST` sur SQL Server).
+  Nouveau contrat `ReservationNotificationsContrat` (une instance passe le lot réservé par l'autre, sans attente) ; il a révélé que
+  SQL Server verrouille chaque ligne lue : l'index de file d'attente y est ordonné `(locataire_id, statut, preparee, id)` et
+  couvrant, pour que `TOP n` ne lise que ses n lignes. `RapportEvenementsSql` supprimé ; dette des deux modules soldée. Schémas
+  SQL Server (valeurs et listes en JSON contrôlées par `ISJSON … OBJECT/ARRAY`) ; contrats exécutés sur SQL Server.

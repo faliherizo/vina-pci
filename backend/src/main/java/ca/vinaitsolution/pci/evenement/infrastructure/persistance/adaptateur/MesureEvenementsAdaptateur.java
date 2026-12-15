@@ -7,58 +7,69 @@ import ca.vinaitsolution.pci.evenement.application.critere.CriteresRapportEvenem
 import ca.vinaitsolution.pci.evenement.application.port.MesureEvenements;
 import ca.vinaitsolution.pci.evenement.application.vue.CompteValeurVue;
 import ca.vinaitsolution.pci.evenement.application.vue.EvenementRapporteVue;
+import ca.vinaitsolution.pci.evenement.infrastructure.persistance.depot.RapportEvenementsDepot;
 import ca.vinaitsolution.pci.evenement.infrastructure.persistance.mappeur.RapportEvenementsMappeur;
-import ca.vinaitsolution.pci.evenement.infrastructure.persistance.sql.RapportEvenementsSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-/** Rapport des événements sur PostgreSQL (ST-19) : requêtes paramétrées dans la portée du tenant (RLS). */
+/**
+ * Rapport des événements (ST-19 ; HQL portable, ST-70 d), dans la portée du tenant. La valeur du champ est lue en Java dans le
+ * document JSON de chaque événement, puis comptée : la répartition et son ordre (du plus fréquent au moins fréquent, valeur ensuite,
+ * valeur absente en dernier) sont les mêmes sur chaque moteur.
+ */
 @Repository
 public class MesureEvenementsAdaptateur implements MesureEvenements {
 
-    private final JdbcClient jdbc;
-    private final PorteeLocataire portee;
+    private static final TypeReference<Map<String, String>> VALEURS = new TypeReference<>() {
+    };
+    private static final Comparator<Optional<String>> ABSENTE_EN_DERNIER =
+            Comparator.comparing(valeur -> valeur.orElse(null), Comparator.nullsLast(Comparator.naturalOrder()));
+    private static final Comparator<CompteValeurVue> ORDRE =
+            Comparator.comparingLong(CompteValeurVue::nombre).reversed().thenComparing(CompteValeurVue::valeur, ABSENTE_EN_DERNIER);
 
-    public MesureEvenementsAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    private final RapportEvenementsDepot depot;
+    private final PorteeLocataire portee;
+    private final JsonMapper json;
+
+    public MesureEvenementsAdaptateur(RapportEvenementsDepot depot, PorteeLocataire portee, JsonMapper json) {
+        this.depot = depot;
         this.portee = portee;
+        this.json = json;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CompteValeurVue> repartition(LocataireId locataire, CriteresRapportEvenements criteres) {
         portee.appliquer(locataire);
-        Map<String, Object> parametres = parametres(locataire, criteres);
-        parametres.put("maximum", VALEURS_MAXIMALES);
-        return jdbc.sql(RapportEvenementsSql.REPARTITION).params(parametres).query((ligne, rang) -> RapportEvenementsMappeur.compte(ligne)).list();
+        try (Stream<String> documents = depot.documents(locataire.valeur(), criteres)) {
+            Map<Optional<String>, Long> comptes = documents.map(document -> valeur(document, criteres.champ()))
+                    .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+            return comptes.entrySet().stream().map(compte -> new CompteValeurVue(compte.getKey(), compte.getValue())).sorted(ORDRE)
+                    .limit(VALEURS_MAXIMALES).toList();
+        }
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<EvenementRapporteVue> detail(LocataireId locataire, CriteresRapportEvenements criteres) {
         portee.appliquer(locataire);
-        Map<String, Object> parametres = parametres(locataire, criteres);
-        long total = jdbc.sql(RapportEvenementsSql.DENOMBREMENT).params(parametres).query(Long.class).single();
-        parametres.put("limite", criteres.pagination().taille());
-        parametres.put("decalage", criteres.pagination().decalage());
-        List<EvenementRapporteVue> elements = jdbc.sql(RapportEvenementsSql.DETAIL).params(parametres)
-                .query((ligne, rang) -> RapportEvenementsMappeur.evenement(ligne)).list();
+        long total = depot.denombrement(locataire.valeur(), criteres);
+        List<EvenementRapporteVue> elements = depot.detail(locataire.valeur(), criteres).stream()
+                .map(ligne -> RapportEvenementsMappeur.evenement(ligne, valeur((String) ligne[4], criteres.champ()))).toList();
         return new Page<>(elements, criteres.pagination().page(), criteres.pagination().taille(), total);
     }
 
-    private static Map<String, Object> parametres(LocataireId locataire, CriteresRapportEvenements criteres) {
-        Map<String, Object> parametres = new HashMap<>();
-        parametres.put("locataire", locataire.valeur());
-        parametres.put("formulaire", criteres.formulaire());
-        parametres.put("installation", criteres.installation());
-        parametres.put("champ", criteres.champ());
-        parametres.put("debut", criteres.debut().atStartOfDay());
-        parametres.put("fin", criteres.fin().plusDays(1).atStartOfDay());
-        return parametres;
+    private Optional<String> valeur(String document, String champ) {
+        return Optional.ofNullable(json.readValue(document, VALEURS).get(champ));
     }
 }
