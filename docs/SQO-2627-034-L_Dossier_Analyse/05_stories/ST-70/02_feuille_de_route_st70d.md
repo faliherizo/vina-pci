@@ -37,7 +37,8 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 10 | `evenement`, `notification` | 8 | 1 | 1 | Fait |
 | 11 | `retention`, `portabilite`, `incident` | 7 | 2 | 1 | Fait |
 | 12 | `transmission`, `mortalite` | 3 | 1 | 1 | Fait |
-| 13 | `extraction` (vues et comptes ODBC, ST-74 sur SQL Server), `soutien` | 7 | 0 | 0 | À faire |
+| 13 a | `soutien` | 4 | 0 | 0 | Fait |
+| 13 b | `extraction` (vues et comptes ODBC, ST-74 sur SQL Server) | 3 | 0 | 0 | À faire (modèle des comptes ODBC à trancher) |
 | 14 | Clôture : dette de portabilité à zéro (liste supprimée, contrôle strict), pile Docker et E2E ciblés sur SQL Server | — | — | — | À faire |
 
 ## Points d'attention connus
@@ -146,3 +147,9 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   Java ; `DecesSql` supprimé, `RegistreDecesAdaptateur` sorti de JdbcClient. **La liste de dette de portabilité est vide** : plus aucun
   SQL natif PostgreSQL ni JdbcClient hors `commun.infrastructure.sgbd`. Schémas SQL Server des deux modules (décès actif unique par
   index filtré) ; contrats exécutés sur SQL Server, y compris la relecture d'une charge antérieure sans patient (`JSON_MODIFY`).
+- **Lot 13 a, `soutien`** : schéma SQL Server des billets de soutien. Les quatre politiques PostgreSQL (lecture par le tenant ou la
+  portée plateforme, insertion d'un billet et de sa capture par le tenant seul, consultation de capture consignée par l'éditeur seul)
+  deviennent des prédicats de filtre et de blocage choisis table par table (`predicat_registre`, `predicat_locataire`,
+  `predicat_plateforme`). L'index d'expression de la file de l'éditeur devient une colonne calculée persistée. Aucun code changé ;
+  contrats d'écriture et de lecture exécutés sur SQL Server. `extraction` est séparé en lot 13 b : ses comptes ODBC sont des rôles
+  PostgreSQL créés par vérificateur SCRAM, sans équivalent direct sur SQL Server (décision à prendre).
