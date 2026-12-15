@@ -24,12 +24,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Contrat du port publié {@link VentilationInterventions} (ST-21, ADR 0033), exécuté contre la doublure et contre l'adaptateur
- * PostgreSQL (LSP) : attribution à l'intervention la plus récente des 30 jours, dénombrement par valeur, autre tenant. Codes
+ * sur PostgreSQL et SQL Server (LSP) : attribution à l'intervention la plus récente des 30 jours, dénombrement par valeur, autre tenant. Codes
  * seulement : aucun nom n'est conservé dans l'exposition (ST-37).
  */
 public interface VentilationInterventionsContrat {
@@ -82,6 +83,24 @@ public interface VentilationInterventionsContrat {
 
         // Act
         Map<UUID, ValeurInterventionVue> valeurs = ventilation().attribuer(locataire, demande(AxeInterventionVue.CHIRURGIEN, cas));
+
+        // Assert
+        assertThat(valeurs).containsExactly(Map.entry(cas.id(), new ValeurInterventionVue("C200", "C200", Optional.empty())));
+    }
+
+    @Test
+    default void doitAttribuerLesCasDePlusDeMillePatients() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID patient = UUID.randomUUID();
+        intervention(locataire, aHull(patient, "2026-03-05T08:00"), chirurgien("C200", "GENOU"));
+        CasAttribuableVue cas = new CasAttribuableVue(UUID.randomUUID(), patient, HULL.valeur(), DEBUT_CAS);
+        List<CasAttribuableVue> tous = Stream.concat(Stream.generate(() -> new CasAttribuableVue(UUID.randomUUID(), UUID.randomUUID(),
+                HULL.valeur(), DEBUT_CAS)).limit(2_500), Stream.of(cas)).toList();
+
+        // Act
+        Map<UUID, ValeurInterventionVue> valeurs = ventilation().attribuer(locataire,
+                new AttributionInterventionsVue(INTERVENTION.valeur(), AxeInterventionVue.CHIRURGIEN, tous));
 
         // Assert
         assertThat(valeurs).containsExactly(Map.entry(cas.id(), new ValeurInterventionVue("C200", "C200", Optional.empty())));

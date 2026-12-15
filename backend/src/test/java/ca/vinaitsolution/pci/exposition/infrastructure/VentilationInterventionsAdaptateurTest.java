@@ -7,7 +7,7 @@ import ca.vinaitsolution.pci.exposition.infrastructure.persistance.adaptateur.Ve
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Contrat de la ventilation par intervention contre Spring Data JPA et PostgreSQL réel, sous RLS (ST-21, ADR 0033). */
+/** {@link VentilationInterventionsContrat} contre l'adaptateur JPQL et PostgreSQL réel, sous RLS. */
 class VentilationInterventionsAdaptateurTest extends IntegrationPostgres implements VentilationInterventionsContrat {
 
     @Autowired

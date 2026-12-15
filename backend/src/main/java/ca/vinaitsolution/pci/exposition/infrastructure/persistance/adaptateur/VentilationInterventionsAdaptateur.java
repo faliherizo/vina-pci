@@ -16,8 +16,6 @@ import ca.vinaitsolution.pci.exposition.domaine.valeur.InstallationRef;
 import ca.vinaitsolution.pci.exposition.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.exposition.infrastructure.persistance.depot.ExpositionDepot;
 import ca.vinaitsolution.pci.exposition.infrastructure.persistance.mappeur.ExpositionPersistanceMappeur;
-import ca.vinaitsolution.pci.exposition.infrastructure.persistance.sql.InterventionsSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,24 +25,24 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
- * Ventilation par intervention sur PostgreSQL (ST-21, Spring Data JPA, ADR 0009 et 0033), dans la portée du tenant (RLS) : codes
- * seulement, nommés par {@code NommageChirurgiensGestionnaire} (ST-37).
+ * Ventilation par intervention (ST-21, Spring Data JPA, ADR 0009 et 0033 ; JPQL portable, ST-70 d), dans la portée du tenant : codes
+ * seulement, nommés par {@code NommageChirurgiensGestionnaire} (ST-37). Les candidates sont lues par lots de {@value #LOT} patients :
+ * SQL Server n'accepte pas plus de 2 100 paramètres par requête.
  */
 @Repository
 public class VentilationInterventionsAdaptateur implements VentilationInterventions {
 
+    static final int LOT = 1_000;
+
     private final ExpositionDepot depot;
-    private final JdbcClient jdbc;
     private final PorteeLocataire portee;
 
-    public VentilationInterventionsAdaptateur(ExpositionDepot depot, JdbcClient jdbc, PorteeLocataire portee) {
+    public VentilationInterventionsAdaptateur(ExpositionDepot depot, PorteeLocataire portee) {
         this.depot = depot;
-        this.jdbc = jdbc;
         this.portee = portee;
     }
 
@@ -55,10 +53,13 @@ public class VentilationInterventionsAdaptateur implements VentilationInterventi
             return Map.of();
         }
         portee.appliquer(locataire);
-        Set<UUID> patients = demande.cas().stream().map(CasAttribuableVue::patientId).collect(Collectors.toSet());
-        LocalDate premier = demande.cas().stream().map(CasAttribuableVue::debut).min(Comparator.naturalOrder()).orElseThrow();
-        List<Exposition> candidates = depot.candidates(locataire.valeur(), demande.typeId(), patients,
-                premier.minusDays(AttributionIntervention.FENETRE_JOURS)).stream().map(ExpositionPersistanceMappeur::exposition).toList();
+        List<UUID> patients = demande.cas().stream().map(CasAttribuableVue::patientId).distinct().toList();
+        LocalDate depuis = demande.cas().stream().map(CasAttribuableVue::debut).min(Comparator.naturalOrder()).orElseThrow()
+                .minusDays(AttributionIntervention.FENETRE_JOURS);
+        List<Exposition> candidates = IntStream.iterate(0, debut -> debut < patients.size(), debut -> debut + LOT)
+                .mapToObj(debut -> depot.candidates(locataire.valeur(), demande.typeId(),
+                        patients.subList(debut, Math.min(debut + LOT, patients.size())), depuis))
+                .flatMap(List::stream).map(ExpositionPersistanceMappeur::exposition).toList();
         Map<UUID, ValeurInterventionVue> valeurs = new HashMap<>();
         for (CasAttribuableVue cas : demande.cas()) {
             AttributionIntervention.attribuee(candidates, new PatientRef(cas.patientId()), new InstallationRef(cas.installationId()), cas.debut())
@@ -72,10 +73,9 @@ public class VentilationInterventionsAdaptateur implements VentilationInterventi
     @Transactional(readOnly = true)
     public List<CompteInterventionsVue> interventions(LocataireId locataire, AxeInterventionVue axe, PeriodeInterventionsVue periode) {
         portee.appliquer(locataire);
-        String requete = AxeInterventionVue.CHIRURGIEN.equals(axe) ? InterventionsSql.PAR_CHIRURGIEN : InterventionsSql.PAR_TYPE_CHIRURGIE;
-        return jdbc.sql(requete).param("locataire", locataire.valeur()).param("type", periode.typeId())
-                .param("installation", periode.installationId()).param("debut", periode.debut()).param("fin", periode.fin())
-                .query((ligne, rang) -> new CompteInterventionsVue(ValeurInterventionMappeur.valeur(ligne.getString("code"),
-                        Optional.empty()), ligne.getLong("nombre"))).list();
+        List<Object[]> lignes = AxeInterventionVue.CHIRURGIEN.equals(axe) ? depot.parChirurgien(locataire.valeur(), periode)
+                : depot.parTypeChirurgie(locataire.valeur(), periode);
+        return lignes.stream().map(ligne -> new CompteInterventionsVue(ValeurInterventionMappeur.valeur((String) ligne[0], Optional.empty()),
+                (Long) ligne[1])).toList();
     }
 }

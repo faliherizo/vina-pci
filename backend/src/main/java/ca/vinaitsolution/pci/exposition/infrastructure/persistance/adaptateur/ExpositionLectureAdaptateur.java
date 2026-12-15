@@ -20,6 +20,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,6 +28,9 @@ import java.util.UUID;
 /** Lectures du module (fiche patient, cumuls des dénominateurs) et port publié à la surveillance. */
 @Repository
 public class ExpositionLectureAdaptateur implements ExpositionLecture, RepertoireExpositions {
+
+    /** Tri par la forme textuelle du type, qui reproduit l'ordre des UUID de PostgreSQL sur chaque moteur (ST-70 d). */
+    private static final Comparator<CumulVue> PAR_TYPE = Comparator.comparing(cumul -> cumul.typeId().toString());
 
     private final ExpositionDepot expositions;
     private final ParametresExpositionDepot parametres;
@@ -53,7 +57,8 @@ public class ExpositionLectureAdaptateur implements ExpositionLecture, Repertoir
     public List<CumulVue> cumuls(LocataireId locataire, InstallationRef installation, Periode periode) {
         portee.appliquer(locataire);
         return expositions.cumuls(locataire.valeur(), installation.valeur(), periode.debut(), periode.fin().plusDays(1)).stream()
-                .map(ligne -> new CumulVue((UUID) ligne[0], ((Number) ligne[1]).longValue(), ((Number) ligne[2]).longValue())).toList();
+                .map(ligne -> new CumulVue((UUID) ligne[0], ((Number) ligne[1]).longValue(), ((Number) ligne[2]).longValue()))
+                .sorted(PAR_TYPE).toList();
     }
 
     @Override

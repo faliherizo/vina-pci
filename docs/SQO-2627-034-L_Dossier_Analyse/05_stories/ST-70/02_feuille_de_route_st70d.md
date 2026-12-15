@@ -32,7 +32,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | **Fait** (14 décembre) |
 | 6 | `surveillance` | 6 | 2 | 2 | **Fait** (14 décembre) |
 | 7 | `alerte`, `eclosion` | 8 | 0 | 0 | **Fait** (14 décembre) |
-| 8 | `exposition` | 2 | 1 | 1 | À faire |
+| 8 | `exposition` | 2 | 1 | 1 | **Fait** (14 décembre) |
 | 9 | `analytique`, `configuration` | 7 | 0 | 0 | À faire |
 | 10 | `evenement`, `notification` | 8 | 1 | 1 | À faire |
 | 11 | `retention`, `portabilite`, `incident` | 7 | 2 | 1 | À faire |
@@ -107,3 +107,9 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   (`(fin IS NULL) = (… IS NULL)`) sont réécrites en disjonction. Aucun SQL natif dans ces modules : contrats et lectures des
   portages, alertes, statut porteur et éclosions exécutés sur SQL Server sans changement de code. Les reprises (orchestration par
   l'API) restent vérifiées sur PostgreSQL.
+- **Lot 8, `exposition`** : cumuls des dénominateurs en HQL (jours d'exposition par différence de dates `by day`, comptage des
+  expositions commencées par `sum(case …)` au lieu de `COUNT(*) FILTER (WHERE …)`), candidates à l'attribution en JPQL par lots de
+  1 000 patients, interventions par code de chirurgien ou de type de chirurgie en JPQL (période passée par SpEL). Cumuls triés par la
+  forme textuelle du type, ordre de PostgreSQL. `InterventionsSql` supprimé ; dette du module soldée. Schéma SQL Server de
+  l'exposition. Nouvel essai du contrat de ventilation sur 2 500 patients ; contrats exécutés sur SQL Server. L'enregistrement des
+  actes (orchestration par l'API) reste vérifié sur PostgreSQL.
