@@ -9,11 +9,14 @@
 --
 -- Collation sensible à la casse et aux accents, en UTF-8 : mêmes comparaisons et mêmes contraintes d'unicité que PostgreSQL
 -- (un code « ABC » diffère de « abc »), texte multilingue en VARCHAR. Lecture validée par instantané (READ_COMMITTED_SNAPSHOT) :
--- une lecture n'attend pas une écriture, comme sous le MVCC de PostgreSQL.
+-- une lecture n'attend pas une écriture, comme sous le MVCC de PostgreSQL. Isolation SNAPSHOT permise (ST-70 d) : l'export de
+-- portabilité lit toute la base dans un même instantané, l'équivalent du REPEATABLE READ de PostgreSQL (InstantaneLectureSqlServer).
 IF DB_ID(N'pci') IS NULL
     CREATE DATABASE pci COLLATE French_100_CS_AS_SC_UTF8;
 GO
 ALTER DATABASE pci SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;
+GO
+ALTER DATABASE pci SET ALLOW_SNAPSHOT_ISOLATION ON;
 GO
 IF SUSER_ID(N'pci_proprietaire') IS NULL
     CREATE LOGIN pci_proprietaire WITH PASSWORD = N'$(PCI_DB_PROPRIETAIRE_MOT_DE_PASSE)', DEFAULT_DATABASE = pci;

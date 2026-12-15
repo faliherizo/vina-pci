@@ -7,14 +7,12 @@ import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.retention.application.port.ArchiveLecture;
 import ca.vinaitsolution.pci.retention.application.vue.ContenuArchiveVue;
 import ca.vinaitsolution.pci.retention.application.vue.DocumentArchiveVue;
-import ca.vinaitsolution.pci.retention.infrastructure.persistance.sql.ArchiveSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.retention.infrastructure.persistance.depot.DocumentArchiveDepot;
+import ca.vinaitsolution.pci.retention.infrastructure.persistance.jpa.DocumentArchiveJpa;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,11 +20,11 @@ import java.util.UUID;
 @Repository
 public class ArchiveLectureAdaptateur implements ArchiveLecture {
 
-    private final JdbcClient jdbc;
+    private final DocumentArchiveDepot documents;
     private final PorteeLocataire portee;
 
-    public ArchiveLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public ArchiveLectureAdaptateur(DocumentArchiveDepot documents, PorteeLocataire portee) {
+        this.documents = documents;
         this.portee = portee;
     }
 
@@ -34,29 +32,21 @@ public class ArchiveLectureAdaptateur implements ArchiveLecture {
     @Transactional(readOnly = true)
     public Page<DocumentArchiveVue> lister(LocataireId locataire, Optional<String> categorie, Pagination pagination) {
         portee.appliquer(locataire);
-        String filtre = categorie.isPresent() ? ArchiveSql.CATEGORIE : "";
-        long total = parametres(jdbc.sql(ArchiveSql.DENOMBREMENT + filtre), locataire, categorie).query(Long.class).single();
-        return new Page<>(parametres(jdbc.sql(ArchiveSql.LISTE + filtre + ArchiveSql.PAGE), locataire, categorie)
-                .param("limite", pagination.taille()).param("decalage", (pagination.page() - 1) * pagination.taille())
-                .query((ligne, rang) -> document(ligne)).list(), pagination.page(), pagination.taille(), total);
+        String filtre = categorie.orElse(null);
+        long total = documents.denombrer(locataire.valeur(), filtre);
+        return new Page<>(documents.page(locataire.valeur(), filtre, PageRequest.of(pagination.page() - 1, pagination.taille())),
+                pagination.page(), pagination.taille(), total);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<ContenuArchiveVue> contenu(LocataireId locataire, String document) {
         portee.appliquer(locataire);
-        return jdbc.sql(ArchiveSql.CONTENU).param("locataire", locataire.valeur()).param("document", UUID.fromString(document))
-                .query((ligne, rang) -> new ContenuArchiveVue(document(ligne), ligne.getString("contenu"))).optional();
+        return documents.findByLocataireIdAndId(locataire.valeur(), UUID.fromString(document)).map(ArchiveLectureAdaptateur::contenu);
     }
 
-    private static JdbcClient.StatementSpec parametres(JdbcClient.StatementSpec requete, LocataireId locataire, Optional<String> categorie) {
-        JdbcClient.StatementSpec complete = requete.param("locataire", locataire.valeur());
-        return categorie.map(valeur -> complete.param("categorie", valeur)).orElse(complete);
-    }
-
-    private static DocumentArchiveVue document(ResultSet ligne) throws SQLException {
-        return new DocumentArchiveVue(ligne.getObject("id", UUID.class), ligne.getString("famille"), ligne.getString("categorie"),
-                ligne.getObject("source_id", UUID.class), ligne.getObject("reference_le", OffsetDateTime.class).toInstant(),
-                ligne.getObject("archive_le", OffsetDateTime.class).toInstant());
+    private static ContenuArchiveVue contenu(DocumentArchiveJpa document) {
+        return new ContenuArchiveVue(new DocumentArchiveVue(document.id(), document.famille(), document.categorie(), document.sourceId(),
+                document.referenceLe(), document.archiveLe()), document.contenu());
     }
 }

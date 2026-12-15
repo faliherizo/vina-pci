@@ -3,8 +3,10 @@ package ca.vinaitsolution.pci.retention.infrastructure;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.retention.application.port.Destruction;
+import ca.vinaitsolution.pci.retention.infrastructure.persistance.depot.RoutinesRetentionDepot;
+import ca.vinaitsolution.pci.retention.infrastructure.persistance.depot.RoutinesRetentionDepot.Lot;
+import ca.vinaitsolution.pci.retention.infrastructure.persistance.depot.RoutinesRetentionDepot.Routine;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
- * Fonction {@code retention.purger} (ADR 0015) sur lignes antidatées : états terminés seulement (CA-1), autre tenant intact (CA-T),
+ * Routine {@code retention.purger} (ADR 0015) sur lignes antidatées : états terminés seulement (CA-1), autre tenant intact (CA-T),
  * lot borné, catégorie inconnue et tenant étranger refusés ; le rôle applicatif n'a aucun DELETE direct.
  */
 class PurgeAdaptateurTest extends IntegrationPostgres {
@@ -38,7 +40,7 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     private TransactionTemplate transaction;
 
     @Autowired
-    private EntityManager entites;
+    private RoutinesRetentionDepot routines;
 
     @Autowired
     private JdbcClient applicatif;
@@ -124,10 +126,9 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
         }));
     }
 
-    /** Appel direct de la fonction, sous la portée déjà appliquée, pour un autre tenant que celui de la transaction. */
+    /** Appel direct de la routine, sous la portée déjà appliquée, pour un autre tenant que celui de la transaction. */
     private void appelerPour(UUID cible) {
-        entites.createNativeQuery("SELECT retention.purger('NOTIFICATIONS', :l, now(), 10)").setParameter("l", cible)
-                .getSingleResult();
+        routines.executer(Routine.PURGER, new Lot(new LocataireId(cible), "NOTIFICATIONS", LIMITE, 10));
     }
 
     private UUID connecteur(UUID tenant) {
