@@ -1,7 +1,10 @@
 package ca.vinaitsolution.pci.extraction.infrastructure.persistance.jpa;
 
+import ca.vinaitsolution.pci.extraction.domaine.valeur.ModeCompteOdbc;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
@@ -41,6 +44,10 @@ public class CompteOdbcJpa {
     @Column(name = "revoque_le")
     private Instant revoqueLe;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ModeCompteOdbc mode;
+
     protected CompteOdbcJpa() {
         // Requis par JPA.
     }
@@ -63,6 +70,10 @@ public class CompteOdbcJpa {
 
     public Instant renouveleLe() {
         return renouveleLe;
+    }
+
+    public ModeCompteOdbc mode() {
+        return mode;
     }
 
     public record Cle(UUID locataireId, String nomRole) implements Serializable {

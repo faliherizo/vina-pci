@@ -22,7 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * ST-74 CA-2 de bout en bout sur PostgreSQL réel : le pilote crée, liste, renouvelle et révoque les comptes ODBC de son tenant ; le
+ * ST-74 CA-2 et ST-77 de bout en bout sur PostgreSQL réel : le pilote crée, liste, renouvelle et révoque les comptes ODBC de son
+ * tenant ; le rattachement Entra y est refusé par un code stable (mode non offert) et une identité hors motif par un 400 sur son champ ; le
  * mot de passe n'est rendu qu'une fois, sans mise en cache ; chaque geste est au journal de configuration, sans le mot de passe ; sans
  * la permission ou dans un autre tenant, rien n'est accessible.
  */
@@ -57,7 +58,50 @@ class ComptesOdbcControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.comptes[0].nom").value(nom))
                 .andExpect(jsonPath("$.comptes[0].libelle").value("Excel")).andExpect(jsonPath("$.comptes[0].motDePasse").doesNotExist())
                 .andExpect(jsonPath("$.pointAcces.schema").value("rapports")).andExpect(jsonPath("$.pointAcces.base").value("pci"))
-                .andExpect(jsonPath("$.plafond").value(5));
+                .andExpect(jsonPath("$.plafond").value(5)).andExpect(jsonPath("$.comptes[0].mode").value("MOT_DE_PASSE"))
+                .andExpect(jsonPath("$.modesOfferts").value(org.hamcrest.Matchers.contains("MOT_DE_PASSE")));
+    }
+
+    @Test
+    void doitRefuserLeRattachementEntraQuandLInstallationNeLOffrePas() throws Exception {
+        // Act
+        ResultActions reponse = rattacher(pilote, "analyste@organisme.ca");
+
+        // Assert
+        reponse.andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("extraction.compte-odbc-mode-non-offert"));
+        lister(pilote).andExpect(jsonPath("$.comptes").isEmpty());
+    }
+
+    @Test
+    void doitRefuserUneIdentiteEntraHorsMotifSurSonChamp() throws Exception {
+        // Act
+        ResultActions reponse = rattacher(pilote, "analyste]; DROP USER x; --");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("identite"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("extraction.identite-entra-invalide"));
+    }
+
+    @Test
+    void doitRefuserLeRattachementSansLaPermission() throws Exception {
+        // Act
+        ResultActions reponse = rattacher(analyste, "analyste@organisme.ca");
+
+        // Assert
+        reponse.andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitRetirerLaRevocationParLURL() throws Exception {
+        // Arrange
+        String nom = nom(creer(pilote, "Excel"));
+
+        // Act
+        ResultActions reponse = mvc.perform(post(COMPTES + "/" + nom + "/revocation").header(HttpHeaders.AUTHORIZATION, pilote));
+
+        // Assert
+        reponse.andExpect(status().is4xxClientError());
+        lister(pilote).andExpect(jsonPath("$.comptes[0].nom").value(nom));
     }
 
     @Test
@@ -81,7 +125,7 @@ class ComptesOdbcControllerTest extends IntegrationPostgres {
         String nom = nom(creer(pilote, "Excel"));
 
         // Act
-        ResultActions reponse = mvc.perform(post(COMPTES + "/" + nom + "/revocation").header(HttpHeaders.AUTHORIZATION, pilote));
+        ResultActions reponse = revoquer(pilote, nom);
 
         // Assert
         reponse.andExpect(status().isNoContent());
@@ -94,7 +138,7 @@ class ComptesOdbcControllerTest extends IntegrationPostgres {
         String nom = nom(creer(pilote, "Excel"));
 
         // Act
-        ResultActions reponse = mvc.perform(post(COMPTES + "/" + nom + "/revocation").header(HttpHeaders.AUTHORIZATION, voisin));
+        ResultActions reponse = revoquer(voisin, nom);
 
         // Assert
         reponse.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("extraction.compte-odbc-introuvable"));
@@ -103,7 +147,7 @@ class ComptesOdbcControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnNomHorsDuMotif() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(post(COMPTES + "/pci_application/revocation").header(HttpHeaders.AUTHORIZATION, pilote));
+        ResultActions reponse = revoquer(pilote, "pci_application");
 
         // Assert
         reponse.andExpect(status().isBadRequest());
@@ -137,7 +181,7 @@ class ComptesOdbcControllerTest extends IntegrationPostgres {
         String nom = nom(cree);
         String motDePasse = JsonPath.read(cree.andReturn().getResponse().getContentAsString(), "$.motDePasse");
         mvc.perform(post(COMPTES + "/" + nom + "/renouvellement").header(HttpHeaders.AUTHORIZATION, pilote));
-        mvc.perform(post(COMPTES + "/" + nom + "/revocation").header(HttpHeaders.AUTHORIZATION, pilote));
+        revoquer(pilote, nom);
 
         // Act
         List<Map<String, Object>> entrees = proprietaire().sql("SELECT domaine, objet, contenu::text AS contenu FROM "
@@ -162,6 +206,16 @@ class ComptesOdbcControllerTest extends IntegrationPostgres {
     private ResultActions creer(String jeton, String libelle) throws Exception {
         return mvc.perform(post(COMPTES).header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"libelle\":\"" + libelle + "\"}"));
+    }
+
+    private ResultActions rattacher(String jeton, String identite) throws Exception {
+        return mvc.perform(post(COMPTES + "/identites-entra").header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"identite\":\"" + identite + "\",\"libelle\":\"Power BI\"}"));
+    }
+
+    private ResultActions revoquer(String jeton, String nom) throws Exception {
+        return mvc.perform(post(COMPTES + "/revocation").header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nom\":\"" + nom + "\"}"));
     }
 
     private ResultActions lister(String jeton) throws Exception {

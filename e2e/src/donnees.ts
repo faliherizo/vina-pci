@@ -86,6 +86,7 @@ import st49 from "../donnees/st49-reprise-cas.json" with { type: "json" };
 import st50 from "../donnees/st50-reprise-eclosions.json" with { type: "json" };
 import st51 from "../donnees/st51-rendez-vous-attendus.json" with { type: "json" };
 import st68 from "../donnees/st68-billetterie.json" with { type: "json" };
+import st77 from "../donnees/st77-comptes-odbc.json" with { type: "json" };
 import st67 from "../donnees/st67-profils-demonstration.json" with { type: "json" };
 import a41 from "../donnees/a41-organismes-resistants.json" with { type: "json" };
 import a52 from "../donnees/a52-revision-definition.json" with { type: "json" };
@@ -1250,3 +1251,14 @@ exiger([st67.lecture.page, st67.sansPatient.page].every((page) => page.startsWit
 
 /** ST-67 — profils métier de démonstration : proposés à la connexion locale, chacun avec ses seuls droits. */
 export const ST67 = st67;
+
+exiger(st77.ecran.startsWith("/") && !st77.ecran.includes("?"), "st77 : écran = chemin interne, sans chaîne de requête");
+exiger(/#/.test(st77.gabaritLibelle) && st77.gabaritLibelle.length <= 80, "st77 : libellé unique de 1 à 80 caractères");
+exiger(/^[A-Za-z0-9.#_-]+@[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/.test(st77.gabaritIdentite), "st77 : identité Entra au motif du serveur");
+exiger(!/^[A-Za-z0-9._-]+@[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/.test(st77.identiteHorsMotif), "st77 : identité hors motif réellement invalide");
+exiger(st77.libelles.revoquer.includes("{libelle}"), "st77 : bouton de révocation nommé d'après le libellé");
+exiger([...Object.values(st77.libelles), ...Object.values(st77.attendus)].every((texte) => texte.trim().length > 0),
+  "st77 : libellés et attendus renseignés");
+/** ST-77 — comptes ODBC en mode MOT_DE_PASSE et rattachement Entra ID (quand l'installation l'offre). */
+export const ST77 = st77;
+

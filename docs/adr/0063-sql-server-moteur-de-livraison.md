@@ -55,6 +55,14 @@ dont **31** déclarent des politiques RLS ; 41 adaptateurs `JdbcClient`, 73 enti
 - Le pilote JDBC `mssql-jdbc` entre dans les dépendances (audit OWASP Dependency-Check, Trivy).
 - La réponse à B.6.3 décrit SQL Server 2022 Standard (licences par cœur ou serveur + CAL, à chiffrer) ; Q-88 est close.
 
+## Évolution (ST-77) — effacement du contexte à la validation
+Le contexte de session est effacé dans `beforeCommit`, après l'envoi des écritures JPA, et non plus dans `beforeCompletion`. Spring
+journalise sans la propager une erreur levée dans `beforeCompletion`. Une transaction victime d'un interblocage pendant l'effacement
+(erreur 1205) était donc annulée par SQL Server, mais passait pour validée auprès de l'appelant : l'écriture était perdue sans
+signal. Les gestes ODBC concurrents l'ont révélé (`ComptesOdbcConcurrenceSqlServerTest`). Désormais, l'erreur annule la transaction et
+remonte à l'appelant (`ContexteSessionSqlServerTest`). `beforeCompletion` n'efface plus que sur le chemin de l'annulation. Les gestes
+qui changent les principaux de la base sont rejoués par `TransactionDuTenant`.
+
 ## Options écartées
 - **Oracle 19c** : licences plus coûteuses pour l'organisme, pilote ODBC moins répandu sur les postes, image de conteneur plus lourde
   pour les tests ; aucun avantage d'isolation (VPD ≈ prédicats de sécurité).

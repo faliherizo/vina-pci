@@ -191,7 +191,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `EngagementsServiceDocumentatio
 | `GET /api/v1/extraction/comptes-odbc` | L2 | 300 ms | à mesurer (ST-74) — au plus 5 comptes actifs, index de la clé primaire `(locataire_id, nom_role)` |
 | `POST /api/v1/extraction/comptes-odbc` | E1 | 500 ms | à mesurer (ST-74) — dérivation SCRAM (PBKDF2, 4 096 itérations), `CREATE ROLE`, deux insertions |
 | `POST /api/v1/extraction/comptes-odbc/{nom}/renouvellement` | E1 | 500 ms | à mesurer (ST-74) — dérivation SCRAM, `ALTER ROLE` |
-| `POST /api/v1/extraction/comptes-odbc/{nom}/revocation` | E1 | 500 ms | à mesurer (ST-74) — `DROP ROLE`, une mise à jour |
+| `POST /api/v1/extraction/comptes-odbc/revocation` | E1 | 500 ms | à mesurer (ST-77) — nom dans le corps ; `DROP ROLE` ou `DROP USER`, une mise à jour ; rejouée si interblocage |
+| `POST /api/v1/extraction/comptes-odbc/identites-entra` | E1 | 800 ms | à mesurer sur Azure SQL (ST-77) — `CREATE USER FROM EXTERNAL PROVIDER` (résolution dans Entra ID), une insertion |
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (MT-05, fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (MT-05, fin de semaine) — chaîne entière, par pages de 100 |

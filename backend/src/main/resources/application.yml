@@ -52,6 +52,9 @@ pci:
       hote: ${PCI_ODBC_HOTE:localhost}
       port: ${PCI_ODBC_PORT:55433}
       base: ${PCI_ODBC_BASE:pci}
+      # Modes de compte offerts (ST-77, ADR 0064) : ENTRA seul en production sur Azure SQL, MOT_DE_PASSE ailleurs (démonstration,
+      # installation sans Entra ID). ENTRA est refusé au démarrage sur PostgreSQL.
+      modes: ${PCI_ODBC_MODES:MOT_DE_PASSE}
   # Moteur de base de données : postgresql (livré), sqlserver ou oracle (dialecte à réaliser, ADR 0039).
   sgbd:
     moteur: ${PCI_SGBD:postgresql}

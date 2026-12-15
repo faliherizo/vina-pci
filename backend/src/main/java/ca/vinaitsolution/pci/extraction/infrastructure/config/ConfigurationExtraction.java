@@ -1,5 +1,13 @@
 package ca.vinaitsolution.pci.extraction.infrastructure.config;
 
+import ca.vinaitsolution.pci.commun.infrastructure.locataire.TransactionDuTenant;
+import ca.vinaitsolution.pci.extraction.application.commande.gestionnaire.RattacherIdentiteEntraGestionnaire;
+import ca.vinaitsolution.pci.extraction.application.port.IdentitesEntraOdbc;
+import ca.vinaitsolution.pci.extraction.domaine.valeur.ModeCompteOdbc;
+import ca.vinaitsolution.pci.extraction.domaine.valeur.ModesComptesOdbc;
+import ca.vinaitsolution.pci.extraction.infrastructure.persistance.adaptateur.IdentitesEntraAdaptateur;
+import ca.vinaitsolution.pci.extraction.infrastructure.persistance.adaptateur.IdentitesEntraIndisponiblesAdaptateur;
+import jakarta.persistence.EntityManager;
 import ca.vinaitsolution.pci.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.extraction.application.commande.gestionnaire.EmettreCleExtractionGestionnaire;
@@ -69,14 +77,50 @@ public class ConfigurationExtraction {
         return new RemiseEnClair();
     }
 
+    /** PostgreSQL ne connaît pas Entra ID (ST-77, CA-4) : offrir ENTRA y fait échouer le démarrage, plutôt qu'un refus à l'usage. */
+    @Bean
+    @ConditionalOnProperty(name = "pci.sgbd.moteur", havingValue = "postgresql", matchIfMissing = true)
+    ModesComptesOdbc modesComptesOdbcPostgresql(ProprietesOdbc proprietes) {
+        ModesComptesOdbc modes = proprietes.modesOfferts();
+        if (modes.offerts().contains(ModeCompteOdbc.ENTRA)) {
+            throw new IllegalStateException("pci.extraction.odbc.modes : ENTRA exige Azure SQL (pci.sgbd.moteur=sqlserver)");
+        }
+        return modes;
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "pci.sgbd.moteur", havingValue = "sqlserver")
+    ModesComptesOdbc modesComptesOdbcSqlServer(ProprietesOdbc proprietes) {
+        return proprietes.modesOfferts();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "pci.sgbd.moteur", havingValue = "postgresql", matchIfMissing = true)
+    IdentitesEntraOdbc identitesEntraIndisponibles() {
+        return new IdentitesEntraIndisponiblesAdaptateur();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "pci.sgbd.moteur", havingValue = "sqlserver")
+    IdentitesEntraOdbc identitesEntra(EntityManager entites, TransactionDuTenant transaction) {
+        return new IdentitesEntraAdaptateur(entites, transaction);
+    }
+
+    @Bean
+    RattacherIdentiteEntraGestionnaire rattacherIdentiteEntraGestionnaire(IdentitesEntraOdbc identites, ComptesOdbcLecture lecture,
+                                                                          ModesComptesOdbc modes) {
+        return new RattacherIdentiteEntraGestionnaire(identites, lecture, modes);
+    }
+
     @Bean
     GenerateurCompteOdbc generateurCompteOdbc() {
         return new GenerateurCompteOdbcAdaptateur();
     }
 
     @Bean
-    CreerCompteOdbcGestionnaire creerCompteOdbcGestionnaire(ComptesOdbc comptes, ComptesOdbcLecture lecture, GenerateurCompteOdbc generateur) {
-        return new CreerCompteOdbcGestionnaire(comptes, lecture, generateur);
+    CreerCompteOdbcGestionnaire creerCompteOdbcGestionnaire(ComptesOdbc comptes, ComptesOdbcLecture lecture, GenerateurCompteOdbc generateur,
+                                                            ModesComptesOdbc modes) {
+        return new CreerCompteOdbcGestionnaire(comptes, lecture, generateur, modes);
     }
 
     @Bean
@@ -91,7 +135,8 @@ public class ConfigurationExtraction {
     }
 
     @Bean
-    ListerComptesOdbcGestionnaire listerComptesOdbcGestionnaire(ComptesOdbcLecture lecture, ProprietesOdbc proprietes) {
-        return new ListerComptesOdbcGestionnaire(lecture, proprietes.pointAcces());
+    ListerComptesOdbcGestionnaire listerComptesOdbcGestionnaire(ComptesOdbcLecture lecture, ProprietesOdbc proprietes,
+                                                                ModesComptesOdbc modes) {
+        return new ListerComptesOdbcGestionnaire(lecture, proprietes.pointAcces(), modes);
     }
 }

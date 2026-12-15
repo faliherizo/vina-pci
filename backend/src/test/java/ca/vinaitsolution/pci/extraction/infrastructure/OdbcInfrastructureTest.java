@@ -117,7 +117,7 @@ class OdbcInfrastructureTest {
     @Test
     void doitPublierLePointDAccesConfigure() {
         // Act
-        PointAccesOdbcVue point = new ProprietesOdbc("bd.exemple.local", 5432, "pci").pointAcces();
+        PointAccesOdbcVue point = new ProprietesOdbc("bd.exemple.local", 5432, "pci", null).pointAcces();
 
         // Assert
         assertThat(point).isEqualTo(new PointAccesOdbcVue("bd.exemple.local", 5432, "pci"));

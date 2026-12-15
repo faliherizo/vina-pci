@@ -22,10 +22,12 @@ public final class CompteOdbcMappeur {
 
     public static ComptesOdbcReponse comptes(ComptesOdbcVue vue) {
         return new ComptesOdbcReponse(vue.comptes().stream().map(CompteOdbcMappeur::compte).toList(),
-                new PointAccesOdbcReponse(vue.pointAcces().hote(), vue.pointAcces().port(), vue.pointAcces().base(), SCHEMA), vue.plafond());
+                new PointAccesOdbcReponse(vue.pointAcces().hote(), vue.pointAcces().port(), vue.pointAcces().base(), SCHEMA), vue.plafond(),
+                vue.modesOfferts().stream().sorted().map(Enum::name).toList());
     }
 
     private static CompteOdbcReponse compte(CompteOdbcVue compte) {
-        return new CompteOdbcReponse(compte.nom(), compte.libelle(), compte.creePar(), compte.creeLe(), compte.renouveleLe().orElse(null));
+        return new CompteOdbcReponse(compte.nom(), compte.libelle(), compte.creePar(), compte.creeLe(), compte.renouveleLe().orElse(null),
+                compte.mode().name());
     }
 }

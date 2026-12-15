@@ -55,20 +55,33 @@ public class ContexteSessionSqlServer implements ContexteSession {
 
     /**
      * Une seule par transaction, quel que soit le nombre de déclarations : efface les deux clés. À la validation, les écritures JPA
-     * en attente partent d'abord ({@code beforeCommit}) : Hibernate ne les enverrait qu'à la validation elle-même, après l'effacement,
-     * et les prédicats de sécurité leur masqueraient alors les lignes (ST-70 c). À l'annulation, rien n'est écrit.
+     * en attente partent d'abord : Hibernate ne les enverrait qu'à la validation elle-même, après l'effacement, et les prédicats de
+     * sécurité leur masqueraient alors les lignes (ST-70 c). L'effacement se fait ensuite dans {@code beforeCommit}, dont une erreur
+     * annule la transaction et remonte à l'appelant ; dans {@code beforeCompletion}, Spring la journaliserait sans la propager, et une
+     * victime d'interblocage, que le moteur a déjà annulée, passerait pour validée (écriture perdue sans signal, ST-77).
+     * {@code beforeCompletion} n'efface donc que sur le chemin de l'annulation.
      */
     private final class Effacement implements TransactionSynchronization {
+
+        private boolean isEfface;
 
         @Override
         public void beforeCommit(boolean lectureSeule) {
             TransactionSynchronizationManager.getResourceMap().values().stream().filter(EntityManagerHolder.class::isInstance)
                     .map(EntityManagerHolder.class::cast).forEach(detenteur -> detenteur.getEntityManager().flush());
+            effacer();
         }
 
         @Override
         public void beforeCompletion() {
+            if (!isEfface) {
+                effacer();
+            }
+        }
+
+        private void effacer() {
             jdbc.sql(EFFACER).update();
+            isEfface = true;
         }
     }
 }

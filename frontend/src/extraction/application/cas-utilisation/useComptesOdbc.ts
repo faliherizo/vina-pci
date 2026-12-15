@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { CompteOdbcEmis, ComptesOdbc } from "../../domaine/modele/CompteOdbc";
+import type { CompteOdbcEmis, CompteOdbcRattache, ComptesOdbc } from "../../domaine/modele/CompteOdbc";
 import { clesExtraction } from "../cle/clesExtraction";
 import type { ComptesOdbcGateway } from "../port/ComptesOdbcGateway";
 
@@ -29,6 +29,17 @@ function useInvalidation(): () => Promise<void> {
 export function useCreerCompteOdbc(): UseMutationResult<CompteOdbcEmis, Error, string> {
   const gateway = useComptesOdbcGateway();
   return useMutation({ mutationFn: (libelle: string) => gateway.creer(libelle), onSuccess: useInvalidation(), gcTime: 0 });
+}
+
+/** Identité et libellé de l'identité Entra ID à rattacher (ST-77). */
+export interface Rattachement {
+  readonly identite: string;
+  readonly libelle: string;
+}
+
+export function useRattacherIdentiteEntra(): UseMutationResult<CompteOdbcRattache, Error, Rattachement> {
+  const gateway = useComptesOdbcGateway();
+  return useMutation({ mutationFn: ({ identite, libelle }: Rattachement) => gateway.rattacher(identite, libelle), onSuccess: useInvalidation() });
 }
 
 export function useRenouvelerCompteOdbc(nom: string): UseMutationResult<CompteOdbcEmis, Error, void> {

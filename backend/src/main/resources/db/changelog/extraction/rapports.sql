@@ -320,3 +320,11 @@ CREATE TRIGGER role_supprime_avec_le_compte
     EXECUTE FUNCTION rapports_interne.supprimer_role_du_compte();
 --rollback DROP TRIGGER role_supprime_avec_le_compte ON rapports_interne.compte_odbc;
 --rollback DROP FUNCTION rapports_interne.supprimer_role_du_compte();
+
+--changeset pci:extraction:009-mode-du-compte
+-- Mode du compte (ST-77, ADR 0064), colonne commune aux deux moteurs : PostgreSQL ne connaît que MOT_DE_PASSE (rôle à vérificateur
+-- SCRAM) ; ENTRA, identité Entra ID rattachée, n'existe que sur Azure SQL.
+ALTER TABLE rapports_interne.compte_odbc ADD COLUMN mode VARCHAR(20) NOT NULL DEFAULT 'MOT_DE_PASSE';
+ALTER TABLE rapports_interne.compte_odbc ADD CONSTRAINT compte_odbc_mode_ck CHECK (mode = 'MOT_DE_PASSE');
+--rollback ALTER TABLE rapports_interne.compte_odbc DROP CONSTRAINT compte_odbc_mode_ck;
+--rollback ALTER TABLE rapports_interne.compte_odbc DROP COLUMN mode;

@@ -1,0 +1,25 @@
+{
+  "ecran": "/analytique/comptes-odbc",
+  "gabaritLibelle": "Excel E2E #####",
+  "gabaritIdentite": "analyste.e2e.#####@exemple.ca",
+  "identiteHorsMotif": "analyste]; DROP USER x; --",
+  "libelles": {
+    "creer": "Créer un compte ODBC",
+    "creerLeCompte": "Créer le compte",
+    "rattacher": "Rattacher une identité Entra ID",
+    "rattacherIdentite": "Rattacher l'identité",
+    "identite": "Identité Entra ID",
+    "libelle": "Libellé du compte",
+    "fermer": "Fermer",
+    "revoquer": "Révoquer : {libelle}",
+    "confirmerRevocation": "Confirmer la révocation"
+  },
+  "attendus": {
+    "modaleCreation": "Créer un compte ODBC",
+    "modaleRattachement": "Rattacher une identité Entra ID",
+    "modaleRevocation": "Révoquer le compte ODBC",
+    "modeMotDePasse": "Mot de passe",
+    "avertissementMotDePasse": "ne sera plus jamais affiché",
+    "identiteInconnue": "Entra ID ne reconnaît pas cette identité"
+  }
+}

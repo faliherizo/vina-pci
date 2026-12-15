@@ -12,6 +12,7 @@
 - [reponses/02_analyse_addenda_01.md](reponses/02_analyse_addenda_01.md)
 - [reponses/03_analyse_pieces_manquantes.md](reponses/03_analyse_pieces_manquantes.md)
 - [reponses/04_reponses_proposees_conformite.md](reponses/04_reponses_proposees_conformite.md)
+- [reponses/10_references_entreprise.md](reponses/10_references_entreprise.md) — références de l’entreprise (critère 1 : trois mandats en santé encore à trouver)
 - [01_analyse/01_synthese_besoins_metier.md](01_analyse/01_synthese_besoins_metier.md)
 - [01_analyse/02_perimetre_acteurs_processus.md](01_analyse/02_perimetre_acteurs_processus.md)
 - [01_analyse/03_validation_appel_offres.md](01_analyse/03_validation_appel_offres.md) — **à lire en premier**
