@@ -2,6 +2,8 @@ package ca.vinaitsolution.pci.extraction.infrastructure;
 
 import ca.vinaitsolution.pci.extraction.domaine.valeur.MotDePasseOdbc;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.NomCompteOdbc;
+import ca.vinaitsolution.pci.extraction.infrastructure.odbc.RemiseEnClair;
+import ca.vinaitsolution.pci.extraction.infrastructure.odbc.RemiseScram;
 import ca.vinaitsolution.pci.extraction.infrastructure.odbc.VerificateurScram;
 import ca.vinaitsolution.pci.extraction.infrastructure.odbc.adaptateur.GenerateurCompteOdbcAdaptateur;
 import ca.vinaitsolution.pci.extraction.infrastructure.proprietes.ProprietesOdbc;
@@ -9,7 +11,9 @@ import ca.vinaitsolution.pci.extraction.application.vue.PointAccesOdbcVue;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.Random;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -77,11 +81,66 @@ class OdbcInfrastructureTest {
     }
 
     @Test
+    void doitTirerANouveauUnMotDePasseDeMoinsDeTroisFamillesDeCaracteres() {
+        // Arrange
+        GenerateurCompteOdbcAdaptateur generateur = new GenerateurCompteOdbcAdaptateur(new AleaNulPuisFixe());
+
+        // Act
+        MotDePasseOdbc motDePasse = generateur.motDePasse();
+
+        // Assert
+        assertThat(motDePasse.valeur()).isEqualTo(Base64.getUrlEncoder().withoutPadding().encodeToString(AleaNulPuisFixe.SECOND));
+    }
+
+    @Test
+    void doitRemettreAPostgresqlUnVerificateurScramDeSelNeuf() {
+        // Arrange
+        RemiseScram remise = new RemiseScram(SCRAM);
+        MotDePasseOdbc motDePasse = new MotDePasseOdbc("pencil");
+
+        // Act
+        String remis = remise.remettre(motDePasse);
+
+        // Assert
+        assertThat(remis).startsWith("SCRAM-SHA-256$4096:").doesNotContain("pencil").isNotEqualTo(remise.remettre(motDePasse));
+    }
+
+    @Test
+    void doitRemettreASqlServerLeMotDePasseLuiMeme() {
+        // Act
+        String remis = new RemiseEnClair().remettre(new MotDePasseOdbc("pencil"));
+
+        // Assert
+        assertThat(remis).isEqualTo("pencil");
+    }
+
+    @Test
     void doitPublierLePointDAccesConfigure() {
         // Act
         PointAccesOdbcVue point = new ProprietesOdbc("bd.exemple.local", 5432, "pci").pointAcces();
 
         // Assert
         assertThat(point).isEqualTo(new PointAccesOdbcVue("bd.exemple.local", 5432, "pci"));
+    }
+
+    /** Premier tirage nul (« AAAA… », une seule famille), puis des octets donnant les quatre familles. */
+    private static final class AleaNulPuisFixe extends Random {
+
+        static final byte[] SECOND = second();
+        private int tirages;
+
+        @Override
+        public void nextBytes(byte[] octets) {
+            byte[] source = tirages++ == 0 ? new byte[octets.length] : SECOND;
+            System.arraycopy(source, 0, octets, 0, octets.length);
+        }
+
+        private static byte[] second() {
+            byte[] octets = new byte[32];
+            Arrays.fill(octets, (byte) 0xFB);
+            octets[0] = (byte) 0x04;
+            octets[3] = (byte) 0x6B;
+            return octets;
+        }
     }
 }

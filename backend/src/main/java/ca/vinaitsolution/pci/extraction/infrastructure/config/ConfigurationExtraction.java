@@ -17,9 +17,13 @@ import ca.vinaitsolution.pci.extraction.application.port.ComptesOdbc;
 import ca.vinaitsolution.pci.extraction.application.port.ComptesOdbcLecture;
 import ca.vinaitsolution.pci.extraction.application.port.GenerateurCompteOdbc;
 import ca.vinaitsolution.pci.extraction.application.requete.gestionnaire.ListerComptesOdbcGestionnaire;
+import ca.vinaitsolution.pci.extraction.infrastructure.odbc.RemiseEnClair;
+import ca.vinaitsolution.pci.extraction.infrastructure.odbc.RemiseMotDePasseOdbc;
+import ca.vinaitsolution.pci.extraction.infrastructure.odbc.RemiseScram;
 import ca.vinaitsolution.pci.extraction.infrastructure.odbc.VerificateurScram;
 import ca.vinaitsolution.pci.extraction.infrastructure.odbc.adaptateur.GenerateurCompteOdbcAdaptateur;
 import ca.vinaitsolution.pci.extraction.infrastructure.proprietes.ProprietesOdbc;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -54,8 +58,15 @@ public class ConfigurationExtraction {
     }
 
     @Bean
-    VerificateurScram verificateurScram() {
-        return new VerificateurScram(VerificateurScram.PBKDF2);
+    @ConditionalOnProperty(name = "pci.sgbd.moteur", havingValue = "postgresql", matchIfMissing = true)
+    RemiseMotDePasseOdbc remiseScram() {
+        return new RemiseScram(new VerificateurScram(VerificateurScram.PBKDF2));
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "pci.sgbd.moteur", havingValue = "sqlserver")
+    RemiseMotDePasseOdbc remiseEnClair() {
+        return new RemiseEnClair();
     }
 
     @Bean

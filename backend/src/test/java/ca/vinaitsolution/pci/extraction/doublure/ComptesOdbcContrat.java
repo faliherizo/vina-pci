@@ -19,11 +19,11 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Contrat des comptes ODBC (ST-74), exécuté contre la doublure et contre les fonctions de gestion de PostgreSQL (LSP). */
+/** Contrat des comptes ODBC (ST-74), exécuté contre la doublure et contre les procédures de gestion de PostgreSQL et de SQL Server (LSP). */
 public interface ComptesOdbcContrat {
 
     Acteur PILOTE = new Acteur("pilote-1");
-    MotDePasseOdbc MOT_DE_PASSE = new MotDePasseOdbc("Mot-de-passe-du-contrat-0001");
+    MotDePasseOdbc MOT_DE_PASSE = new MotDePasseOdbc("Mot-de-passe-du-contrat-0001-ODBC");
 
     ComptesOdbc comptes();
 
@@ -87,7 +87,7 @@ public interface ComptesOdbcContrat {
         comptes().creer(locataire, new CompteOdbc(nom, new LibelleCle("Excel"), PILOTE), MOT_DE_PASSE);
 
         // Act
-        comptes().renouveler(locataire, nom, new MotDePasseOdbc("Mot-de-passe-renouvele-0002"));
+        comptes().renouveler(locataire, nom, new MotDePasseOdbc("Mot-de-passe-renouvele-0002-ODBC"));
 
         // Assert
         assertThat(lecture().actifs(locataire)).singleElement().satisfies(compte -> assertThat(compte.renouveleLe()).isPresent());
