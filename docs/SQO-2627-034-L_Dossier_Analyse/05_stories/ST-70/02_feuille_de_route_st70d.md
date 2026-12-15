@@ -174,3 +174,13 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   erreur au journal de l'API. Constat consigné à l'ADR 0067 : la création « si absente » se rend sur SQL Server par un `INSERT` dont
   Hibernate neutralise la violation de clé, d'où des avertissements attendus au journal. Restent à ST-70 z : suite E2E complète sur
   SQL Server (de nuit), pile entièrement conteneurisée sur ce moteur, et réponse B.6.3.
+
+## ST-70 z — pile conteneurisée et réponse B.6.3 (15 décembre 2026)
+- `docker-compose.sqlserver.yml` superpose la pile sur SQL Server : base `pci` et connexions créées par `sqlserver-initialisation`
+  avant l'API, changelog SQL Server et données de démonstration appliqués au démarrage, PostgreSQL écarté. Vérifié : API en bonne
+  santé, client servi.
+- Réponse B.6.3 réécrite (licences : incluses en SaaS Azure ; sinon Standard au cœur, au moins 4 cœurs, sans CAL ; Express exclu).
+- **Reste** : la suite E2E complète contre cette pile. Le premier essai a échoué faute de mémoire dans la machine virtuelle Docker
+  (7,6 Go, dont plus de 4 Go pris par d'autres projets) : SQL Server lève l'erreur 17300. À relancer de nuit, quand la mémoire est
+  libre, ou après avoir porté la mémoire de Docker Desktop à 12 Go.
+

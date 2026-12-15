@@ -1,0 +1,31 @@
+# ST-70 z (ADR 0063, réponse E-121) : la pile conteneurisée sur SQL Server 2022, moteur de livraison, au lieu de PostgreSQL.
+# Superpose ce fichier au fichier principal ; les mots de passe viennent de .env (jamais versionné), comme pour le profil sqlserver :
+#
+#   docker compose -f docker-compose.yml -f docker-compose.sqlserver.yml up -d --build      base SQL Server, API (8093), client (5182)
+#   docker compose -f docker-compose.yml -f docker-compose.sqlserver.yml --profile e2e run --rm e2e   E2E sur SQL Server
+#
+# La base « pci » et ses connexions sont créées par sqlserver-initialisation (idempotent) avant le démarrage de l'API, dont Liquibase
+# applique ensuite le changelog SQL Server et, sous le profil local, les données de démonstration. PostgreSQL ne démarre pas.
+services:
+  postgres:
+    profiles: ["postgresql"]
+
+  sqlserver:
+    profiles: !reset []
+
+  sqlserver-initialisation:
+    profiles: !reset []
+
+  api:
+    depends_on: !override
+      sqlserver-initialisation:
+        condition: service_completed_successfully
+    environment:
+      PCI_SGBD: sqlserver
+      PCI_LIQUIBASE_CHANGELOG: classpath:db/sqlserver/db.changelog-master.yaml
+      PCI_DB_URL: "jdbc:sqlserver://sqlserver:1433;databaseName=pci;encrypt=true;trustServerCertificate=true;sendStringParametersAsUnicode=false"
+      SPRING_DATASOURCE_PASSWORD: ${PCI_SQLSERVER_MDP_APPLICATION:?PCI_SQLSERVER_MDP_APPLICATION manquant dans .env}
+      SPRING_LIQUIBASE_PASSWORD: ${PCI_SQLSERVER_MDP_PROPRIETAIRE:?PCI_SQLSERVER_MDP_PROPRIETAIRE manquant dans .env}
+      # Point d'accès ODBC vu des postes (écran UI-100) : le port publié de SQL Server sur le poste.
+      PCI_ODBC_HOTE: localhost
+      PCI_ODBC_PORT: "14333"

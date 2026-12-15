@@ -62,6 +62,7 @@ cd e2e      && npm install && npx playwright install && npm test
 docker compose up -d --build                                    # application complète : base, API 8093, client 5182 (ADR 0010)
 docker compose --profile e2e --profile perf build               # toutes les images, outillage E2E et JMeter compris
 docker compose --profile e2e run --rm e2e                       # E2E contre la pile conteneurisée (base de démonstration)
+docker compose -f docker-compose.yml -f docker-compose.sqlserver.yml up -d --build   # pile complète sur SQL Server (ST-70 z, .env)
 docker exec pci-postgres dropdb -U pci_proprietaire --if-exists pci_e2e && docker exec pci-postgres createdb -U pci_proprietaire pci_e2e
 PCI_BASE=pci_e2e docker compose --profile e2e run --rm e2e     # E2E sur une base neuve (PCI_BASE à exporter pour toute la séquence)
 PCI_PROFILS=local,perf PCI_BASE=pci_perf docker compose --profile perf run --rm perf mt04 10 120   # tir JMeter
