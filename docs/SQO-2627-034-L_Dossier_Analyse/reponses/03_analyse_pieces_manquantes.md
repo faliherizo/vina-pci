@@ -10,7 +10,7 @@
 
 | Critère | Poids | Seuil | Ce que nous montrons |
 |---|---|---|---|
-| 1. Expérience et réalisations comparables (3 mandats en santé, 10 ans, lettres de recommandation) | 10 % | — | Pièce d'entreprise (hors logiciel) |
+| 1. Expérience et réalisations comparables (3 mandats en santé, 10 ans, lettres de recommandation) | 10 % | — | Pièce d'entreprise (hors logiciel) ; inventaire des réalisations web : [10_references_entreprise.md](10_references_entreprise.md) (aucun mandat en santé) |
 | 2. Compréhension du mandat et stratégie (implantation progressive multisite, interfaces, chargement, formation, risques) | 10 % | — | Plan de projet (B.13.2), ADR, planificateur |
 | **3. Recherche avancée et détection des cas à risque** (nosocomial vs communautaire : date d'admission, durée de séjour… ; contacts intrahospitaliers ; signaux d'éclosion ; liste rapide de cas et de contacts) | **15 %** | **Éliminatoire, 70 %** | Évaluation des définitions (ST-03, critère de délai depuis l'admission), registre des cas filtrable, éclosions (ST-06). **Manque : recherche de contacts et recherche avancée combinée** → story ST-17 |
 | **4. Soutien (10 %) et formation (10 %)** | **20 %** | **Éliminatoire, 70 %** | Organisation de soutien, plans de formation (pilotes, super-utilisateurs, utilisateurs), tenant de formation (MT-01, B.1.15) |
