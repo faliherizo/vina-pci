@@ -6,7 +6,7 @@ import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
 import ca.vinaitsolution.pci.surveillance.doublure.DiagnosticsPatientsContrat;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Contrat des cas des patients contre l'adaptateur JdbcClient et PostgreSQL réel, sous RLS. */
+/** Contrat des cas des patients contre l'adaptateur JPQL et PostgreSQL réel, sous RLS. */
 class DiagnosticsPatientsAdaptateurTest extends IntegrationPostgres implements DiagnosticsPatientsContrat {
 
     @Autowired

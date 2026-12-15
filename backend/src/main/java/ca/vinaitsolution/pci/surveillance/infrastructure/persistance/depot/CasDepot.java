@@ -1,12 +1,17 @@
 package ca.vinaitsolution.pci.surveillance.infrastructure.persistance.depot;
 
+import ca.vinaitsolution.pci.surveillance.application.port.DiagnosticsPatients;
+import ca.vinaitsolution.pci.surveillance.application.vue.CasPatientVue;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.CasJpa;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -50,4 +55,11 @@ public interface CasDepot extends JpaRepository<CasJpa, UUID>, JpaSpecificationE
                                                                                              Collection<UUID> patientIds,
                                                                                            Collection<UUID> installations,
                                                                                            Pageable pagination);
+
+    /** Cas d'un lot de patients débutés dans la période, bornes incluses (ST-22 ; ST-70 d), par patient puis du plus récent. */
+    @Query("select new ca.vinaitsolution.pci.surveillance.application.vue.CasPatientVue(c.id, c.patientId, c.programmeId, c.debut,"
+            + " c.acquisition) from CasJpa c where c.locataireId = :locataire and c.patientId in :patients"
+            + " and c.debut between :#{#periode.debut()} and :#{#periode.fin()} order by c.patientId, c.debut desc, c.id")
+    List<CasPatientVue> casDesPatients(@Param("locataire") UUID locataire, @Param("patients") Collection<UUID> patients,
+                                       @Param("periode") DiagnosticsPatients.Periode periode, Limit borne);
 }
