@@ -36,7 +36,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 9 | `analytique`, `configuration` | 7 | 0 | 0 | **Fait** (14 décembre) |
 | 10 | `evenement`, `notification` | 8 | 1 | 1 | Fait |
 | 11 | `retention`, `portabilite`, `incident` | 7 | 2 | 1 | Fait |
-| 12 | `transmission`, `mortalite` | 3 | 1 | 1 | À faire |
+| 12 | `transmission`, `mortalite` | 3 | 1 | 1 | Fait |
 | 13 | `extraction` (vues et comptes ODBC, ST-74 sur SQL Server), `soutien` | 7 | 0 | 0 | À faire |
 | 14 | Clôture : dette de portabilité à zéro (liste supprimée, contrôle strict), pile Docker et E2E ciblés sur SQL Server | — | — | — | À faire |
 
@@ -139,3 +139,10 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   PostgreSQL, `SNAPSHOT` sur SQL Server, permise par le script d'initialisation), avec un contrat exécuté sur les deux moteurs.
   Schémas SQL Server des trois modules ; contrats, routines, archive et export exécutés sur SQL Server. Le parcours complet de
   l'export par l'API (patients, identifiants en clair) reste éprouvé sur PostgreSQL. ADR 0067 complété.
+- **Lot 12, `transmission` et `mortalite`** : lot échu des transmissions réservé en JPQL verrouillé (`@Lock(PESSIMISTIC_WRITE)`,
+  délai `-2`, `Limit`), comme la file des notifications, avec son contrat de concurrence `ReservationTransmissionsContrat` exécuté
+  sur les deux moteurs ; index de la file ordonné `(locataire_id, statut, preparee_le, id)` portant l'échéance sur SQL Server. Registre
+  des décès par période en JPQL (période passée par SpEL, installations visibles en second requête), ordre de PostgreSQL rétabli en
+  Java ; `DecesSql` supprimé, `RegistreDecesAdaptateur` sorti de JdbcClient. **La liste de dette de portabilité est vide** : plus aucun
+  SQL natif PostgreSQL ni JdbcClient hors `commun.infrastructure.sgbd`. Schémas SQL Server des deux modules (décès actif unique par
+  index filtré) ; contrats exécutés sur SQL Server, y compris la relecture d'une charge antérieure sans patient (`JSON_MODIFY`).

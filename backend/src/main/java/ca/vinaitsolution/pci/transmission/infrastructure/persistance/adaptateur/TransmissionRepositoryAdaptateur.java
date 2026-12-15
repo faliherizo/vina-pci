@@ -19,6 +19,7 @@ import ca.vinaitsolution.pci.transmission.domaine.valeur.TransmissionId;
 import ca.vinaitsolution.pci.transmission.infrastructure.persistance.depot.TransmissionDepot;
 import ca.vinaitsolution.pci.transmission.infrastructure.persistance.jpa.TransmissionJpa;
 import jakarta.persistence.EntityManager;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,7 +60,7 @@ public class TransmissionRepositoryAdaptateur implements TransmissionRepository,
     @Transactional
     public List<Transmission> aDistribuer(LocataireId locataire, Instant maintenant, int limite) {
         portee.appliquer(locataire);
-        return depot.echues(locataire.valeur(), maintenant, limite).stream().map(this::domaine).toList();
+        return depot.echues(locataire.valeur(), maintenant, Limit.of(limite)).stream().map(this::domaine).toList();
     }
 
     @Override
