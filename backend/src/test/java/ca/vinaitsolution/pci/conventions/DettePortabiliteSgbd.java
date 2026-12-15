@@ -16,8 +16,6 @@ final class DettePortabiliteSgbd {
             Map.entry("exposition/infrastructure/persistance/depot/ExpositionDepot.java", "FILTER (WHERE"),
             Map.entry("mortalite/infrastructure/persistance/sql/DecesSql.java", "LIMIT"),
             Map.entry("notification/infrastructure/persistance/depot/NotificationDepot.java", "LIMIT"),
-            Map.entry("parcours/infrastructure/persistance/sql/CoPresencesSql.java", "LIMIT, transtypage ::"),
-            Map.entry("parcours/infrastructure/persistance/sql/ReadmissionsSql.java", "LIMIT, OFFSET, make_interval"),
             Map.entry("retention/infrastructure/persistance/sql/ArchiveSql.java", "LIMIT, OFFSET, transtypage ::"),
             Map.entry("surveillance/infrastructure/persistance/sql/DiagnosticsPatientsSql.java", "LIMIT"),
             Map.entry("surveillance/infrastructure/persistance/sql/StatistiquesCasSql.java", "LIMIT"),
@@ -28,8 +26,6 @@ final class DettePortabiliteSgbd {
             "evenement/infrastructure/persistance/adaptateur/MesureEvenementsAdaptateur.java",
             "exposition/infrastructure/persistance/adaptateur/VentilationInterventionsAdaptateur.java",
             "mortalite/infrastructure/persistance/adaptateur/RegistreDecesAdaptateur.java",
-            "parcours/infrastructure/persistance/adaptateur/CoPresencesAdaptateur.java",
-            "parcours/infrastructure/persistance/adaptateur/MesureReadmissionsAdaptateur.java",
             "retention/infrastructure/persistance/adaptateur/ArchiveLectureAdaptateur.java",
             "surveillance/infrastructure/persistance/adaptateur/DiagnosticsPatientsAdaptateur.java",
             "surveillance/infrastructure/persistance/adaptateur/StatistiquesCasAdaptateur.java");

@@ -27,7 +27,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 |---|---|---:|---:|---:|---|
 | 1 | Insertions à clause de conflit (11 modules) | — | 12 requêtes | — | **Fait** (b1d6a77) |
 | 2 | `patient` | 4 | 3 | 6 | **Fait** (14 décembre) |
-| 3 | `parcours` | 3 | 4 | 4 | **3 a et 3 b faits** (14 décembre) ; 3 c à faire |
+| 3 | `parcours` | 3 | 4 | 4 | **Fait** (14 décembre : 3 a, 3 b, 3 c) |
 | 4 | `integration` | 5 | 0 | 0 | À faire |
 | 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | À faire |
 | 6 | `surveillance` | 6 | 2 | 2 | À faire |
@@ -73,3 +73,9 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   filtrée sur les instants (sans transtypage de colonne dans le `where`), colonnes d'axe sur liste blanche ; valeurs des séjours
   lues par lots de 1 000 (SQL Server refuse plus de 2 100 paramètres). Nouveau contrat `PresenceSejoursContrat` (3 essais) ; les
   contrats de ventilation (dont un essai à 2 500 séjours demandés) et d'occupation des unités tournent aussi sur SQL Server.
+- **Lot 3 c, `parcours` (co-présences et réadmissions)** : réadmissions en HQL (`ReadmissionsDepot`) : la première réadmission est
+  celle qu'aucune autre admission admissible ne précède (`not exists`), à la place d'une jointure latérale ; délai comparé en
+  secondes. Deux admissions au même instant se départagent par l'identifiant, dont l'ordre suit le moteur. Co-présences : séjours du
+  patient index et séjours voisins lus en JPQL par pages bornées, intervalles calculés par le nouveau service de domaine
+  `CoPresence` (fenêtre glissante `LEAD` remplacée par l'historique trié). Nouveau contrat `CoPresencesContrat` (5 essais) ; contrats
+  des réadmissions et des co-présences sur PostgreSQL et SQL Server. **Module `parcours` : plus aucune entrée de dette.**
