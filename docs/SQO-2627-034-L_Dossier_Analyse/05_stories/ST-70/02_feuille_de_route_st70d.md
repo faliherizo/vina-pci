@@ -29,7 +29,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 2 | `patient` | 4 | 3 | 6 | **Fait** (14 décembre) |
 | 3 | `parcours` | 3 | 4 | 4 | **Fait** (14 décembre : 3 a, 3 b, 3 c) |
 | 4 | `integration` | 5 | 0 | 0 | **Fait** (14 décembre) |
-| 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | À faire |
+| 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | **Fait** (14 décembre) |
 | 6 | `surveillance` | 6 | 2 | 2 | À faire |
 | 7 | `alerte`, `eclosion` | 8 | 0 | 0 | À faire |
 | 8 | `exposition` | 2 | 1 | 1 | À faire |
@@ -85,3 +85,11 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   total (`recuLe` décroissant puis identifiant) pour un ordre identique sur les deux moteurs. Nouveau contrat
   `IntegrationLectureContrat` ; contrats des connecteurs (code déjà utilisé compris), des lots de migration et des reprises exécutés
   sur PostgreSQL et SQL Server. Aucune dette de portabilité dans ce module.
+- **Lot 5, `laboratoire` et `precaution`** : schémas SQL Server et politiques `laboratoire.isolation` et `precaution.isolation`
+  (un filtre et deux blocages par table). Les tableaux `TEXT[]` et `UUID[]` deviennent des colonnes `XML` au format des tableaux
+  Hibernate, sans changement des entités (`@JdbcTypeCode(SqlTypes.ARRAY)`). Le plafond de 20 codes d'observation, contrôlé par
+  `CHECK` sur PostgreSQL, repose sur l'objet valeur `CodesObservation` : SQL Server refuse les méthodes XML dans un `CHECK`. La
+  contrainte de levée `(fin IS NULL) = (motif_levee_id IS NULL)` est réécrite en disjonction. Contrats du laboratoire, des
+  précautions (origine des reprises comprise), du statut « sous précautions » et de l'historique des organismes exécutés sur
+  SQL Server ; la reprise des précautions (orchestration par l'API) reste vérifiée sur PostgreSQL, sa persistance passant par
+  le contrat des précautions.
