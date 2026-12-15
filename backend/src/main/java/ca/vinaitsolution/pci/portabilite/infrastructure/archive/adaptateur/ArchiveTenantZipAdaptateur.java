@@ -3,6 +3,7 @@ package ca.vinaitsolution.pci.portabilite.infrastructure.archive.adaptateur;
 import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.sgbd.InstantaneLecture;
 import ca.vinaitsolution.pci.patient.application.port.IdentifiantsEnClair;
 import ca.vinaitsolution.pci.patient.application.vue.IdentifiantEnClairVue;
 import ca.vinaitsolution.pci.portabilite.application.port.ArchiveTenant;
@@ -10,9 +11,6 @@ import ca.vinaitsolution.pci.portabilite.infrastructure.archive.EntreeEmpreinte;
 import ca.vinaitsolution.pci.portabilite.infrastructure.persistance.sql.CatalogueExportSql;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
-import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.OutputStream;
@@ -32,7 +30,7 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Archive ZIP du tenant (MT-09 a, ADR 0016) : catalogue lu sous la RLS, un CSV par table dans un instantané en lecture seule
- * (REPEATABLE READ), identifiants en clair par le module patient, manifeste des empreintes en dernier.
+ * ({@link InstantaneLecture}, selon le moteur), identifiants en clair par le module patient, manifeste des empreintes en dernier.
  */
 @Component
 public class ArchiveTenantZipAdaptateur implements ArchiveTenant {
@@ -47,26 +45,24 @@ public class ArchiveTenantZipAdaptateur implements ArchiveTenant {
     private static final int LIGNES_PAR_LECTURE = 500;
 
     private final JdbcTemplate jdbc;
-    private final TransactionTemplate instantane;
+    private final InstantaneLecture instantane;
     private final Dependances dependances;
 
     /** Portée du tenant, identifiants en clair, horloge et sérialisation du manifeste. */
     public record Dependances(PorteeLocataire portee, IdentifiantsEnClair identifiants, Horloge horloge, JsonMapper json) {
     }
 
-    public ArchiveTenantZipAdaptateur(JdbcTemplate jdbc, PlatformTransactionManager transactions, Dependances dependances) {
+    public ArchiveTenantZipAdaptateur(JdbcTemplate jdbc, InstantaneLecture instantane, Dependances dependances) {
         this.jdbc = new JdbcTemplate(jdbc.getDataSource());
         this.jdbc.setFetchSize(LIGNES_PAR_LECTURE);
-        this.instantane = new TransactionTemplate(transactions);
-        this.instantane.setReadOnly(true);
-        this.instantane.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
+        this.instantane = instantane;
         this.dependances = dependances;
     }
 
     @Override
     public void ecrire(LocataireId locataire, OutputStream sortie) {
         ZipOutputStream zip = new ZipOutputStream(sortie);
-        instantane.executeWithoutResult(etat -> {
+        instantane.executer(() -> {
             dependances.portee().appliquer(locataire);
             List<EntreeEmpreinte.Bilan> bilans = new ArrayList<>();
             tables().stream().filter(table -> !EXCLUSIONS.containsKey(table)).forEach(table -> bilans.add(table(zip, table)));
@@ -78,7 +74,8 @@ public class ArchiveTenantZipAdaptateur implements ArchiveTenant {
 
     /** Tables du tenant dans le catalogue, noms validés (aucune saisie n'entre dans le SQL). */
     public List<String> tables() {
-        return jdbc.queryForList(CatalogueExportSql.TABLES_DU_TENANT, String.class).stream().filter(NOM_SUR.asMatchPredicate()).toList();
+        return jdbc.query(CatalogueExportSql.TABLES_DU_TENANT, (ligne, rang) -> ligne.getString(1) + "." + ligne.getString(2)).stream()
+                .filter(NOM_SUR.asMatchPredicate()).toList();
     }
 
     private EntreeEmpreinte.Bilan table(ZipOutputStream zip, String table) {
@@ -116,8 +113,7 @@ public class ArchiveTenantZipAdaptateur implements ArchiveTenant {
 
     private List<String> colonnes(String table) {
         String[] parties = table.split("\\.");
-        return jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_schema = ? AND table_name = ? "
-                + "ORDER BY ordinal_position", String.class, parties[0], parties[1]);
+        return jdbc.queryForList(CatalogueExportSql.COLONNES, String.class, parties[0], parties[1]);
     }
 
     private EntreeEmpreinte.Bilan identifiants(ZipOutputStream zip, LocataireId locataire) {

@@ -35,7 +35,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 8 | `exposition` | 2 | 1 | 1 | **Fait** (14 décembre) |
 | 9 | `analytique`, `configuration` | 7 | 0 | 0 | **Fait** (14 décembre) |
 | 10 | `evenement`, `notification` | 8 | 1 | 1 | Fait |
-| 11 | `retention`, `portabilite`, `incident` | 7 | 2 | 1 | À faire |
+| 11 | `retention`, `portabilite`, `incident` | 7 | 2 | 1 | Fait |
 | 12 | `transmission`, `mortalite` | 3 | 1 | 1 | À faire |
 | 13 | `extraction` (vues et comptes ODBC, ST-74 sur SQL Server), `soutien` | 7 | 0 | 0 | À faire |
 | 14 | Clôture : dette de portabilité à zéro (liste supprimée, contrôle strict), pile Docker et E2E ciblés sur SQL Server | — | — | — | À faire |
@@ -130,3 +130,12 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   SQL Server verrouille chaque ligne lue : l'index de file d'attente y est ordonné `(locataire_id, statut, preparee, id)` et
   couvrant, pour que `TOP n` ne lise que ses n lignes. `RapportEvenementsSql` supprimé ; dette des deux modules soldée. Schémas
   SQL Server (valeurs et listes en JSON contrôlées par `ISJSON … OBJECT/ARRAY`) ; contrats exécutés sur SQL Server.
+- **Lot 11, `retention`, `portabilite` et `incident`** : les fonctions de purge, d'archivage et de disposition deviennent sur
+  SQL Server des procédures `EXECUTE AS OWNER` de même contrat ; l'API les appelle par `RoutinesRetentionDepot`, appel JPA de
+  procédure sans SQL natif (`select f(…)` sur PostgreSQL, `{?=call p(…)}` sur SQL Server, volume rendu par un `SELECT` final).
+  Lecture de l'archive en Spring Data (entité en lecture seule `DocumentArchiveJpa`, page par `Pageable`) ; `ArchiveSql` supprimé et
+  `ArchiveLectureAdaptateur` sorti de la dette JdbcClient. Export de portabilité : catalogue `INFORMATION_SCHEMA` portable (majuscules
+  non citées, collation sensible à la casse de SQL Server) et instantané par moteur (`InstantaneLecture` : `REPEATABLE READ` sur
+  PostgreSQL, `SNAPSHOT` sur SQL Server, permise par le script d'initialisation), avec un contrat exécuté sur les deux moteurs.
+  Schémas SQL Server des trois modules ; contrats, routines, archive et export exécutés sur SQL Server. Le parcours complet de
+  l'export par l'API (patients, identifiants en clair) reste éprouvé sur PostgreSQL. ADR 0067 complété.

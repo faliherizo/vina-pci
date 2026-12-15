@@ -87,6 +87,21 @@ PostgreSQL se traduit, comment l'isolation est garantie, et quels comptes migren
   reproduit l'état final des changesets `demo` PostgreSQL (relus sur une base jetable) plutôt que de les traduire un à un. Insertions
   **et annulations** posent le contexte de session, puisque les prédicats laissent un propriétaire sans contexte ne rien voir ni
   supprimer. La base des essais migre avec le contexte `test`, comme sur PostgreSQL.
+- **Routines de conservation (ST-70 d)** : `retention.purger`, `archiver` et `disposer` deviennent des procédures `EXECUTE AS OWNER`,
+  même contrat que les fonctions PostgreSQL (liste blanche, tenant du contexte, lot borné de 1 à 5 000). L'API les appelle par
+  l'API JPA des procédures (`markAsFunctionCall`), sans SQL natif : `select retention.purger(…)` sur PostgreSQL,
+  `{?=call retention.purger(…)}` sur SQL Server. Hibernate ne rendant le code de retour d'une procédure que comme paramètre de
+  sortie, chaque procédure rend aussi son volume par un `SELECT` final, lu comme le résultat de la fonction PostgreSQL. Le contenu
+  archivé est le JSON de la ligne (`FOR JSON PATH, INCLUDE_NULL_VALUES`) : mêmes clés que `to_jsonb`, mais formats propres au moteur
+  (identifiants en majuscules, dates avec décalage).
+- **Instantané de lecture (ST-70 d)** : l'export de portabilité (ADR 0016) lit toute la base dans un même instantané. Le
+  `REPEATABLE READ` de SQL Server poserait un verrou partagé sur chaque ligne lue et bloquerait les écritures pendant l'export ; la
+  base permet donc l'isolation `SNAPSHOT` (`ALLOW_SNAPSHOT_ISOLATION ON`, script d'initialisation), posée par
+  `InstantaneLectureSqlServer`. Le catalogue de l'export se lit dans `INFORMATION_SCHEMA` en majuscules non citées, accepté par les deux
+  moteurs malgré la collation sensible à la casse.
+- **File d'attente des notifications (ST-70 d)** : SQL Server verrouille chaque ligne *lue* par `UPDLOCK, READPAST`, non seulement
+  chaque ligne rendue. L'index de la file y est ordonné et couvrant pour que `TOP n` ne lise que ses n lignes ; sans lui, une instance
+  réserverait toute la file du tenant.
 - Option 2 écartée : réécrire 48 changelogs publiés, ou les doubler de `dbms:` sur les deux moteurs, alourdit sans gain, le SQL des
   politiques restant de toute façon propre à chaque moteur. Option 3 écartée : Hibernate ne crée ni contraintes `CHECK` métier, ni
   politiques, ni droits, et l'ADR 0009 interdit `ddl-auto`.

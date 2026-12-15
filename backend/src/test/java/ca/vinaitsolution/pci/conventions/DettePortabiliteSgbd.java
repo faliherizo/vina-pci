@@ -13,13 +13,11 @@ final class DettePortabiliteSgbd {
     /** Fichier → constructions PostgreSQL tolérées, en attente de migration (motif : SQL natif écrit avant l'ADR 0039). */
     static final Map<String, String> SQL_POSTGRESQL = Map.ofEntries(
             Map.entry("mortalite/infrastructure/persistance/sql/DecesSql.java", "LIMIT"),
-            Map.entry("retention/infrastructure/persistance/sql/ArchiveSql.java", "LIMIT, OFFSET, transtypage ::"),
             Map.entry("transmission/infrastructure/persistance/depot/TransmissionDepot.java", "LIMIT"));
 
     /** Adaptateurs encore écrits avec {@code JdbcClient} (modules livrés avant l'ADR 0009), à migrer vers Spring Data JPA. */
     static final Set<String> JDBC_CLIENT = Set.of(
-            "mortalite/infrastructure/persistance/adaptateur/RegistreDecesAdaptateur.java",
-            "retention/infrastructure/persistance/adaptateur/ArchiveLectureAdaptateur.java");
+            "mortalite/infrastructure/persistance/adaptateur/RegistreDecesAdaptateur.java");
 
     private DettePortabiliteSgbd() {
     }
