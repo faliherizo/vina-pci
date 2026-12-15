@@ -30,7 +30,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 3 | `parcours` | 3 | 4 | 4 | **Fait** (14 décembre : 3 a, 3 b, 3 c) |
 | 4 | `integration` | 5 | 0 | 0 | **Fait** (14 décembre) |
 | 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | **Fait** (14 décembre) |
-| 6 | `surveillance` | 6 | 2 | 2 | À faire |
+| 6 | `surveillance` | 6 | 2 | 2 | **Fait** (14 décembre) |
 | 7 | `alerte`, `eclosion` | 8 | 0 | 0 | À faire |
 | 8 | `exposition` | 2 | 1 | 1 | À faire |
 | 9 | `analytique`, `configuration` | 7 | 0 | 0 | À faire |
@@ -93,3 +93,12 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   précautions (origine des reprises comprise), du statut « sous précautions » et de l'historique des organismes exécutés sur
   SQL Server ; la reprise des précautions (orchestration par l'API) reste vérifiée sur PostgreSQL, sa persistance passant par
   le contrat des précautions.
+- **Lot 6, `surveillance`** : agrégats des cas en HQL (`StatistiquesCasDepot`, fragments constants ; les cas sans décision sont
+  retenus par le choix du fragment, SQL Server n'acceptant pas un paramètre booléen comme prédicat), cas des patients publiés à la
+  mortalité en JPQL par lots de 1 000 patients, fusionnés dans l'ordre du port. Les identifiants à départager sont triés en Java par
+  leur forme textuelle, qui reproduit l'ordre de PostgreSQL : l'ordre rendu est le même sur les deux moteurs. `StatistiquesCasSql`
+  et `DiagnosticsPatientsSql` supprimés ; dette du module soldée. Schéma SQL Server : l'unicité d'une détection
+  `(definition_id, resultat_id)` devient un index unique filtré, car SQL Server tient deux `NULL` pour égaux et refuserait le
+  deuxième cas déclaré d'un tenant. Nouveau contrat `StatistiquesCasContrat` ; contrats et lectures de la surveillance, de
+  l'observation et des diagnostics (plus de 1 000 patients) exécutés sur SQL Server. La reprise des cas (orchestration par l'API)
+  reste vérifiée sur PostgreSQL.

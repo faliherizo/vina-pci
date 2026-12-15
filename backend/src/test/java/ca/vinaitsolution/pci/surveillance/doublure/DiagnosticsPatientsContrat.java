@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -64,6 +66,24 @@ public interface DiagnosticsPatientsContrat {
         assertThat(bornes).extracting(CasPatientVue::debut).containsExactly(LocalDate.parse("2026-10-20"));
         assertThat(diagnostics().cas(new LocataireId(UUID.randomUUID()), Set.of(patient), OCTOBRE, 10)).isEmpty();
         assertThat(diagnostics().cas(locataire, Set.of(), OCTOBRE, 10)).isEmpty();
+    }
+
+    @Test
+    default void doitLireAuDelaDeMillePatientsDansLOrdreDuPort() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID premier = UUID.fromString("00000000-0000-4000-8000-000000000001");
+        UUID second = UUID.fromString("ffffffff-0000-4000-8000-000000000001");
+        declarer(locataire, second, LocalDate.parse("2026-10-05"), AcquisitionCas.NOSOCOMIALE);
+        declarer(locataire, premier, LocalDate.parse("2026-10-06"), AcquisitionCas.NOSOCOMIALE);
+        Set<UUID> patients = Stream.concat(Stream.generate(UUID::randomUUID).limit(2_500), Stream.of(premier, second))
+                .collect(Collectors.toSet());
+
+        // Act
+        List<CasPatientVue> rendus = diagnostics().cas(locataire, patients, OCTOBRE, 10);
+
+        // Assert
+        assertThat(rendus).extracting(CasPatientVue::patientId).containsExactly(premier, second);
     }
 
     private Cas declarer(LocataireId locataire, UUID patient, LocalDate debut, AcquisitionCas acquisition) {

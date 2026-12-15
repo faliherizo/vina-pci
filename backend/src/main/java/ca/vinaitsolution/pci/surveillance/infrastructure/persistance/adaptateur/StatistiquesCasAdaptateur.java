@@ -14,27 +14,36 @@ import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRep
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.CatalogueRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ReglesWorkflow;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ValeurRef;
-import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.sql.StatistiquesCasSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.depot.StatistiquesCasDepot;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Agrégats des cas en base (ST-08, ADR de ST-08) : filtrés par tenant, portée et période ; la RLS reste le second rideau. */
+/**
+ * Agrégats des cas en base (ST-08, ADR de ST-08 ; ST-70 d) : HQL portable filtré par tenant, portée et période ; la RLS ou la politique
+ * de sécurité reste le second rideau. Les identifiants à départager sont triés par leur forme textuelle, qui suit l'ordre de
+ * PostgreSQL : l'ordre rendu est le même sur chaque moteur.
+ */
 @Repository
 public class StatistiquesCasAdaptateur implements StatistiquesCas {
 
-    private final JdbcClient jdbc;
+    private static final Comparator<Optional<UUID>> SANS_SEJOUR_D_ABORD =
+            Comparator.comparing((Optional<UUID> sejour) -> sejour.isPresent()).thenComparing(sejour -> sejour.map(UUID::toString).orElse(""));
+    private static final Comparator<CasListeVue> ORDRE_LISTE =
+            Comparator.comparing(CasListeVue::debut).thenComparing(ligne -> ligne.casId().toString());
+
+    private final StatistiquesCasDepot depot;
     private final PorteeLocataire portee;
     private final ParametresSurveillanceRepository parametres;
 
-    public StatistiquesCasAdaptateur(JdbcClient jdbc, PorteeLocataire portee, ParametresSurveillanceRepository parametres) {
-        this.jdbc = jdbc;
+    public StatistiquesCasAdaptateur(StatistiquesCasDepot depot, PorteeLocataire portee, ParametresSurveillanceRepository parametres) {
+        this.depot = depot;
         this.portee = portee;
         this.parametres = parametres;
     }
@@ -43,86 +52,66 @@ public class StatistiquesCasAdaptateur implements StatistiquesCas {
     @Transactional(readOnly = true)
     public long compter(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats) {
         portee.appliquer(locataire);
-        return etats(StatistiquesCasSql.COMPTER, "", new Demande(locataire, filtre, etats)).query(Long.class).single();
+        return depot.compter(selection(locataire, filtre, etats));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CompteSejourVue> parSejour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats) {
         portee.appliquer(locataire);
-        return etats(StatistiquesCasSql.PAR_SEJOUR, StatistiquesCasSql.GROUPER_SEJOUR, new Demande(locataire, filtre, etats))
-                .query((ligne, rang) -> new CompteSejourVue(Optional.ofNullable(ligne.getObject("sejour_id", UUID.class)),
-                        ligne.getLong("cas"))).list();
+        return depot.lignes(StatistiquesCasDepot.PAR_SEJOUR, StatistiquesCasDepot.GROUPER_SEJOUR, selection(locataire, filtre, etats))
+                .getResultList().stream().map(ligne -> new CompteSejourVue(Optional.ofNullable((UUID) ligne[0]), (Long) ligne[1]))
+                .sorted(Comparator.comparing(CompteSejourVue::sejourId, SANS_SEJOUR_D_ABORD)).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CompteSejourJourVue> parSejourEtJour(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats) {
         portee.appliquer(locataire);
-        return etats(StatistiquesCasSql.PAR_SEJOUR_ET_JOUR, StatistiquesCasSql.GROUPER_SEJOUR_ET_JOUR, new Demande(locataire, filtre, etats))
-                .query((ligne, rang) -> new CompteSejourJourVue(Optional.ofNullable(ligne.getObject("sejour_id", UUID.class)),
-                        ligne.getObject("debut", LocalDate.class), ligne.getLong("cas"))).list();
-    }
-
-    /** Une agrégation filtrée sur les états retenus : tenant, filtre, états (vide : tous). */
-    private record Demande(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats) {
-    }
-
-    private JdbcClient.StatementSpec etats(String selection, String regroupement, Demande demande) {
-        String texte = selection + filtre(demande.filtre()) + (demande.etats().isEmpty() ? "" : StatistiquesCasSql.ETATS) + regroupement;
-        JdbcClient.StatementSpec requete = parametres(jdbc.sql(texte), demande.locataire(), demande.filtre());
-        if (demande.etats().isEmpty()) {
-            return requete;
-        }
-        Optional<UUID> initial = parametres.charger(demande.locataire()).workflow().regles().map(ReglesWorkflow::etatInitial)
-                .map(ValeurRef::valeur);
-        return requete.param("etats", demande.etats()).param("inclureSansDecision", initial.filter(demande.etats()::contains).isPresent());
+        return depot.lignes(StatistiquesCasDepot.PAR_SEJOUR_ET_JOUR, StatistiquesCasDepot.GROUPER_SEJOUR_ET_JOUR,
+                        selection(locataire, filtre, etats)).getResultList().stream()
+                .map(ligne -> new CompteSejourJourVue(Optional.ofNullable((UUID) ligne[0]), (LocalDate) ligne[1], (Long) ligne[2])).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CompteJourVue> parJour(LocataireId locataire, FiltreStatistiquesVue filtre) {
         portee.appliquer(locataire);
-        return parametres(jdbc.sql(StatistiquesCasSql.PAR_JOUR + filtre(filtre) + StatistiquesCasSql.GROUPER_JOUR), locataire, filtre)
-                .query((ligne, rang) -> new CompteJourVue(ligne.getObject("debut", LocalDate.class), ligne.getLong("cas"))).list();
+        return depot.lignes(StatistiquesCasDepot.PAR_JOUR, StatistiquesCasDepot.GROUPER_JOUR, tous(locataire, filtre)).getResultList()
+                .stream().map(ligne -> new CompteJourVue((LocalDate) ligne[0], (Long) ligne[1])).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CompteInstallationVue> parInstallation(LocataireId locataire, FiltreStatistiquesVue filtre) {
         portee.appliquer(locataire);
-        return parametres(jdbc.sql(StatistiquesCasSql.PAR_INSTALLATION + filtre(filtre) + StatistiquesCasSql.GROUPER_INSTALLATION),
-                locataire, filtre).query((ligne, rang) -> new CompteInstallationVue(ligne.getObject("installation_id", UUID.class),
-                ligne.getLong("cas"))).list();
+        return depot.lignes(StatistiquesCasDepot.PAR_INSTALLATION, StatistiquesCasDepot.GROUPER_INSTALLATION, tous(locataire, filtre))
+                .getResultList().stream().map(ligne -> new CompteInstallationVue((UUID) ligne[0], (Long) ligne[1]))
+                .sorted(Comparator.comparingLong(CompteInstallationVue::cas).reversed()
+                        .thenComparing(compte -> compte.installationId().toString())).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CasListeVue> casRetenus(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats, int borne) {
         portee.appliquer(locataire);
-        return etats(StatistiquesCasSql.LISTE, StatistiquesCasSql.ORDONNER_LISTE, new Demande(locataire, filtre, etats)).param("borne", borne)
-                .query((ligne, rang) -> new CasListeVue(ligne.getObject("id", UUID.class), ligne.getObject("patient_id", UUID.class),
-                        Optional.ofNullable(ligne.getObject("installation_id", UUID.class)), ligne.getObject("debut", LocalDate.class),
-                        Optional.ofNullable(ligne.getObject("etat_id", UUID.class)))).list();
+        return liste(selection(locataire, filtre, etats), borne);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CasResultatVue> resultatsDeclencheurs(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats, int borne) {
         portee.appliquer(locataire);
-        return etats(StatistiquesCasSql.RESULTATS, StatistiquesCasSql.ORDONNER_LISTE, new Demande(locataire, filtre, etats)).param("borne", borne)
-                .query((ligne, rang) -> new CasResultatVue(ligne.getObject("id", UUID.class),
-                        Optional.ofNullable(ligne.getObject("resultat_id", UUID.class)))).list();
+        return depot.lignes(StatistiquesCasDepot.RESULTATS, StatistiquesCasDepot.ORDONNER_LISTE, selection(locataire, filtre, etats))
+                .setMaxResults(borne).getResultList().stream()
+                .map(ligne -> new CasResultatVue((UUID) ligne[0], Optional.ofNullable((UUID) ligne[1]))).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CasListeVue> liste(LocataireId locataire, FiltreStatistiquesVue filtre, int borne) {
         portee.appliquer(locataire);
-        return parametres(jdbc.sql(StatistiquesCasSql.LISTE + filtre(filtre) + StatistiquesCasSql.ORDONNER_LISTE), locataire, filtre)
-                .param("borne", borne).query((ligne, rang) -> new CasListeVue(ligne.getObject("id", UUID.class),
-                        ligne.getObject("patient_id", UUID.class), Optional.ofNullable(ligne.getObject("installation_id", UUID.class)),
-                        ligne.getObject("debut", LocalDate.class), Optional.ofNullable(ligne.getObject("etat_id", UUID.class)))).list();
+        return liste(tous(locataire, filtre), borne);
     }
 
     @Override
@@ -137,14 +126,23 @@ public class StatistiquesCasAdaptateur implements StatistiquesCas {
         return parametres.charger(locataire).workflow().etats().map(CatalogueRef::valeur).map(UUID::toString);
     }
 
-    private static String filtre(FiltreStatistiquesVue filtre) {
-        return StatistiquesCasSql.FILTRE + (filtre.installations().isPresent() ? StatistiquesCasSql.INSTALLATIONS : "");
+    private List<CasListeVue> liste(StatistiquesCasDepot.Selection selection, int borne) {
+        return depot.lignes(StatistiquesCasDepot.LISTE, StatistiquesCasDepot.ORDONNER_LISTE, selection).setMaxResults(borne)
+                .getResultList().stream().map(ligne -> new CasListeVue((UUID) ligne[0], (UUID) ligne[1], Optional.ofNullable((UUID) ligne[2]),
+                        (LocalDate) ligne[3], Optional.ofNullable((UUID) ligne[4]))).sorted(ORDRE_LISTE).toList();
     }
 
-    private static JdbcClient.StatementSpec parametres(JdbcClient.StatementSpec requete, LocataireId locataire,
-                                                       FiltreStatistiquesVue filtre) {
-        JdbcClient.StatementSpec complete = requete.param("locataire", locataire.valeur()).param("programme", filtre.programme())
-                .param("debut", filtre.debut()).param("fin", filtre.fin());
-        return filtre.installations().map(installations -> complete.param("installations", installations)).orElse(complete);
+    private static StatistiquesCasDepot.Selection tous(LocataireId locataire, FiltreStatistiquesVue filtre) {
+        return new StatistiquesCasDepot.Selection(locataire.valeur(), filtre, Set.of(), false);
+    }
+
+    /** Les cas sans décision sont à l'état initial du workflow : retenus seulement si cet état l'est. */
+    private StatistiquesCasDepot.Selection selection(LocataireId locataire, FiltreStatistiquesVue filtre, Set<UUID> etats) {
+        if (etats.isEmpty()) {
+            return tous(locataire, filtre);
+        }
+        boolean sansDecision = parametres.charger(locataire).workflow().regles().map(ReglesWorkflow::etatInitial).map(ValeurRef::valeur)
+                .filter(etats::contains).isPresent();
+        return new StatistiquesCasDepot.Selection(locataire.valeur(), filtre, etats, sansDecision);
     }
 }
