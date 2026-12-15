@@ -12,7 +12,7 @@ fusionné dans `develop` seulement quand ses portes sont vertes.
    Inclus dans `db/sqlserver/db.changelog-master.yaml` dans l'ordre de dépendance de PostgreSQL.
 2. **Requêtes portables** : plus de `JdbcClient` ni de SQL natif dans le module. Spring Data JPA, méthodes dérivées, JPQL/HQL,
    `Specification`, `Pageable`/`Limit` ; seul le SQL propre au moteur vit dans `commun.infrastructure.sgbd.<moteur>`
-   ([ADR 0039](../../../adr/0039-persistance-portable-entre-sgbd.md)). Les entrées du module sortent de `DettePortabiliteSgbd`.
+   ([ADR 0039](../../../adr/0039-persistance-portable-entre-sgbd.md)). Depuis le lot 14, `PortabiliteSgbdTest` exige zéro écart.
 3. **Contrats sur les deux moteurs** : chaque port de données du module a sa suite de contrat, exécutée sur PostgreSQL
    **et** sur SQL Server (`IntegrationSqlServer`) ; `EntitesJpaSqlServerTest` valide les entités contre le schéma.
 4. **Données de démonstration** : `db/sqlserver/<module>/demo.sql` (contexte `demo`) si le module en a sur PostgreSQL.
@@ -39,7 +39,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 12 | `transmission`, `mortalite` | 3 | 1 | 1 | Fait |
 | 13 a | `soutien` | 4 | 0 | 0 | Fait |
 | 13 b | `extraction` (vues et comptes ODBC, ST-74 sur SQL Server) | 3 | 0 | 0 | Fait (deux modes, ADR 0064 ; API du mode ENTRA : ST-77) |
-| 14 | Clôture : dette de portabilité à zéro (liste supprimée, contrôle strict), pile Docker et E2E ciblés sur SQL Server | — | — | — | À faire |
+| 14 | Clôture : dette de portabilité à zéro (liste supprimée, contrôle strict), pile Docker et E2E ciblés sur SQL Server | — | 1 | — | Fait (15 décembre) |
 
 ## Points d'attention connus
 
@@ -163,3 +163,14 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   révocation, mode ENTRA sans rien consigner hors Azure, destruction du tenant). Deux défauts trouvés et corrigés en chemin : conflit
   de collation de `USER_NAME()` dans une base contenue, et compte consigné sans utilisateur quand l'instruction dynamique échouait
   à la compilation en validation automatique.
+- **Lot 14, clôture** : la dernière requête native (`EffacementTenantAdaptateur`, `CAST(locataire.detruire_tenant(…) AS text)`, que le
+  détecteur de constructions ne reconnaissait pas) devient un appel de routine JPA portable (`select f(?)` sur PostgreSQL,
+  `{?=call p(?)}` sur SQL Server), éprouvé par `EffacementTenantSqlServerTest`. `DettePortabiliteSgbd` est supprimée ;
+  `PortabiliteSgbdTest` exige un inventaire vide hors des paquets de dialecte et détecte en plus les requêtes natives JPA et Spring
+  Data (`createNativeQuery`, `nativeQuery = true`, `@NativeQuery`). Pile vérifiée : API du profil local démarrée sur SQL Server 2022
+  (conteneur `sqlserver`, base contenue), changelog complet appliqué avec les données de démonstration, puis 14 spécifications E2E
+  ciblées à 1 280 px (écrans, recherche patient, parcours, cas, éclosions, indicateurs, événements, mortalité, extraction,
+  destruction, rétention, catalogues, soutien, transmissions) : **188 réussies, 1 ignorée par construction (largeur), 0 échec**, aucune
+  erreur au journal de l'API. Constat consigné à l'ADR 0067 : la création « si absente » se rend sur SQL Server par un `INSERT` dont
+  Hibernate neutralise la violation de clé, d'où des avertissements attendus au journal. Restent à ST-70 z : suite E2E complète sur
+  SQL Server (de nuit), pile entièrement conteneurisée sur ce moteur, et réponse B.6.3.

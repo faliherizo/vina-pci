@@ -19,8 +19,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Inventaire du code de production qui lie la plateforme à PostgreSQL (ADR 0039) : constructions SQL propres à ce moteur, et
- * emploi de {@code JdbcClient} (SQL écrit à la main) plutôt que Spring Data. Les paquets des dialectes
+ * Inventaire du code de production qui lie la plateforme à un moteur (ADR 0039) : constructions SQL propres à PostgreSQL, emploi de
+ * {@code JdbcClient} (SQL écrit à la main) plutôt que Spring Data, et requêtes natives JPA, dont le texte échappe au dialecte. Les paquets des dialectes
  * ({@code commun.infrastructure.sgbd.<moteur>} : PostgreSQL, SQL Server depuis ST-70) en sont exclus : c'est là que le SQL propre à
  * un moteur doit vivre.
  */
@@ -32,6 +32,9 @@ final class InventaireSqlNatif {
             + Arrays.stream(ProprietesSgbd.Moteur.values()).map(moteur -> moteur.name().toLowerCase(Locale.ROOT))
                     .collect(Collectors.joining("|"))
             + ")/.+");
+
+    /** Requêtes natives JPA ou Spring Data : leur SQL n'est pas traduit par le dialecte, quel que soit son contenu. */
+    private static final Pattern REQUETE_NATIVE = Pattern.compile("createNativeQuery|nativeQuery\\s*=\\s*true|@NativeQuery\\b");
 
     /** Constructions refusées par SQL Server ou Oracle (ou dont la syntaxe y diffère). */
     static final Map<String, Pattern> CONSTRUCTIONS_POSTGRESQL = constructions();
@@ -85,6 +88,21 @@ final class InventaireSqlNatif {
             }
         });
         return trouvees;
+    }
+
+    /** Fichiers qui passent du SQL natif à JPA ou à Spring Data. */
+    static Set<String> requetesNatives() {
+        Set<String> fichiers = new TreeSet<>();
+        sources().forEach((fichier, texte) -> {
+            if (estNatif(texte)) {
+                fichiers.add(fichier);
+            }
+        });
+        return fichiers;
+    }
+
+    static boolean estNatif(String texte) {
+        return REQUETE_NATIVE.matcher(texte).find();
     }
 
     /** Fichiers qui écrivent leur SQL avec {@code JdbcClient}. */

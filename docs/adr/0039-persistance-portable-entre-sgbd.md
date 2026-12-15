@@ -44,3 +44,12 @@ la migration n'est utile que si le contrat est gagné.
 - Les nouvelles stories écrivent un code portable ; la migration des modules livrés (`JdbcClient`) est conduite module par module
   (stories techniques), chaque migration retirant ses fichiers de la dette.
 - La réponse à B.6.3 décrit PostgreSQL 17 et cet engagement de portabilité ; Q-88 demande au client si PostgreSQL est conforme.
+
+## Évolution (ST-70 d, lot 14) — contrôle strict
+
+La dette recensée le 4 décembre 2026 est soldée : tous les modules passent par Spring Data JPA (méthodes dérivées, JPQL/HQL,
+`Specification`, appels de routine JPA), et la dernière requête native (`EffacementTenantAdaptateur`, transtypage `AS text`) devient un
+appel de routine portable. `DettePortabiliteSgbd` est supprimée ; `PortabiliteSgbdTest` exige désormais un inventaire **vide** hors
+des paquets `commun.infrastructure.sgbd.<moteur>`, et détecte aussi les requêtes natives JPA et Spring Data (`createNativeQuery`,
+`nativeQuery = true`, `@NativeQuery`), que le détecteur de constructions ne reconnaissait pas quand leur texte était neutre. Une
+exception future exige un ADR, jamais le retour d'une liste de tolérance.
