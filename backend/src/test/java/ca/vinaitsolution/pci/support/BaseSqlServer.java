@@ -40,7 +40,7 @@ public final class BaseSqlServer {
     // Même contexte que le profil test sur PostgreSQL : les données de démonstration n'entrent pas dans la base des essais.
     private static final String CONTEXTE_ESSAIS = "test";
     private static final String CONTEXTE_DEMONSTRATION = "demo";
-    private static final int CHANGESETS_DEMONSTRATION = 4;
+    private static final int CHANGESETS_DEMONSTRATION = 5;
     private static final Pattern LOT = Pattern.compile("(?m)^GO\\s*$");
 
     private static MSSQLServerContainer conteneur;

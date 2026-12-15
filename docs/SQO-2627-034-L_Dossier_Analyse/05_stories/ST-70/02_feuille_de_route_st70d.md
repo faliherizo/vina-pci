@@ -33,7 +33,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 6 | `surveillance` | 6 | 2 | 2 | **Fait** (14 décembre) |
 | 7 | `alerte`, `eclosion` | 8 | 0 | 0 | **Fait** (14 décembre) |
 | 8 | `exposition` | 2 | 1 | 1 | **Fait** (14 décembre) |
-| 9 | `analytique`, `configuration` | 7 | 0 | 0 | À faire |
+| 9 | `analytique`, `configuration` | 7 | 0 | 0 | **Fait** (14 décembre) |
 | 10 | `evenement`, `notification` | 8 | 1 | 1 | À faire |
 | 11 | `retention`, `portabilite`, `incident` | 7 | 2 | 1 | À faire |
 | 12 | `transmission`, `mortalite` | 3 | 1 | 1 | À faire |
@@ -113,3 +113,12 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   forme textuelle du type, ordre de PostgreSQL. `InterventionsSql` supprimé ; dette du module soldée. Schéma SQL Server de
   l'exposition. Nouvel essai du contrat de ventilation sur 2 500 patients ; contrats exécutés sur SQL Server. L'enregistrement des
   actes (orchestration par l'API) reste vérifié sur PostgreSQL.
+- **Lot 9, `analytique` et `configuration`** : schémas SQL Server (état final : `parametre_ventilation` sans la liste texte, bornes
+  en lignes ; reprise PostgreSQL 006 sans objet). Les périodes d'un exercice sont contrôlées comme tableau JSON
+  (`ISJSON(…, ARRAY)`, SQL Server 2022) ; leur nombre (1 à 53) repose sur `ExerciceFinancier`, SQL Server ne comptant pas les
+  éléments d'un tableau JSON dans un `CHECK`. Données de démonstration de `configuration` (complément d'aide des deux tenants
+  fictifs) dans `configuration/demo.sql`, vérifiées et annulées par `DonneesDemonstrationSqlServerTest`. Le module `patient` n'en a
+  pas : sa table de paramètres est supprimée sur PostgreSQL (`schema-002`). Nouvel utilitaire d'essai
+  `IntegrationSqlServer#enTenant` : accès direct du propriétaire sous le contexte d'un tenant, la politique de sécurité
+  s'appliquant à lui aussi. Contrats des indicateurs, exercices, tranches d'âge, formulaires, compléments d'aide et tableau de bord
+  exécutés sur SQL Server.
