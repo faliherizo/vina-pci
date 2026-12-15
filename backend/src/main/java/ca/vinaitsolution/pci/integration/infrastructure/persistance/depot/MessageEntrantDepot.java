@@ -13,5 +13,5 @@ public interface MessageEntrantDepot extends JpaRepository<MessageEntrantJpa, UU
     Optional<MessageEntrantJpa> findByLocataireIdAndConnecteurIdAndControle(UUID locataireId, UUID connecteurId,
                                                                             String controle);
 
-    Page<MessageEntrantJpa> findByLocataireIdAndStatutOrderByRecuLeDesc(UUID locataireId, String statut, Pageable page);
+    Page<MessageEntrantJpa> findByLocataireIdAndStatutOrderByRecuLeDescIdAsc(UUID locataireId, String statut, Pageable page);
 }

@@ -44,7 +44,7 @@ public class IntegrationLectureAdaptateur implements IntegrationLecture {
     @Transactional(readOnly = true)
     public Page<MessageVue> exceptions(LocataireId locataire, Pagination pagination) {
         portee.appliquer(locataire);
-        org.springframework.data.domain.Page<MessageVue> page = messages.findByLocataireIdAndStatutOrderByRecuLeDesc(
+        org.springframework.data.domain.Page<MessageVue> page = messages.findByLocataireIdAndStatutOrderByRecuLeDescIdAsc(
                 locataire.valeur(), StatutMessage.EXCEPTION.name(), PageRequest.of(pagination.page() - 1,
                         pagination.taille())).map(IntegrationPersistanceMappeur::messageVue);
         return new Page<>(page.getContent(), pagination.page(), pagination.taille(), page.getTotalElements());

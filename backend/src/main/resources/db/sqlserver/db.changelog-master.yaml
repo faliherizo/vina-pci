@@ -26,6 +26,9 @@ databaseChangeLog:
   - include:
       file: parcours/parcours.sql
       relativeToChangelogFile: true
+  - include:
+      file: integration/integration.sql
+      relativeToChangelogFile: true
   # Données FICTIVES de démonstration du socle (contexte demo, profil local) : état final des changesets demo PostgreSQL des
   # mêmes modules, après tout le schéma, dans l'ordre de dépendance.
   - include:

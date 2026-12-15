@@ -28,7 +28,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 1 | Insertions à clause de conflit (11 modules) | — | 12 requêtes | — | **Fait** (b1d6a77) |
 | 2 | `patient` | 4 | 3 | 6 | **Fait** (14 décembre) |
 | 3 | `parcours` | 3 | 4 | 4 | **Fait** (14 décembre : 3 a, 3 b, 3 c) |
-| 4 | `integration` | 5 | 0 | 0 | À faire |
+| 4 | `integration` | 5 | 0 | 0 | **Fait** (14 décembre) |
 | 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | À faire |
 | 6 | `surveillance` | 6 | 2 | 2 | À faire |
 | 7 | `alerte`, `eclosion` | 8 | 0 | 0 | À faire |
@@ -79,3 +79,9 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   patient index et séjours voisins lus en JPQL par pages bornées, intervalles calculés par le nouveau service de domaine
   `CoPresence` (fenêtre glissante `LEAD` remplacée par l'historique trié). Nouveau contrat `CoPresencesContrat` (5 essais) ; contrats
   des réadmissions et des co-présences sur PostgreSQL et SQL Server. **Module `parcours` : plus aucune entrée de dette.**
+- **Lot 4, `integration`** : schéma SQL Server (`connecteur`, `message`, `lot_migration`, `reprise`, `reprise_rejet`), politique
+  `integration.isolation` à un filtre et deux blocages sur chaque table, y compris celles que l'application ne met jamais à jour
+  (défense en profondeur exigée par `SchemaSocleSqlServerTest`), droits calqués sur PostgreSQL. Tri des messages en exception rendu
+  total (`recuLe` décroissant puis identifiant) pour un ordre identique sur les deux moteurs. Nouveau contrat
+  `IntegrationLectureContrat` ; contrats des connecteurs (code déjà utilisé compris), des lots de migration et des reprises exécutés
+  sur PostgreSQL et SQL Server. Aucune dette de portabilité dans ce module.
