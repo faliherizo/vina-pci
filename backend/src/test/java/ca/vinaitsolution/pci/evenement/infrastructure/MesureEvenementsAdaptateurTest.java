@@ -6,7 +6,7 @@ import ca.vinaitsolution.pci.evenement.doublure.MesureEvenementsContrat;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Contrat du rapport des événements contre l'adaptateur JdbcClient et PostgreSQL réel, sous RLS. */
+/** Contrat du rapport des événements contre l'adaptateur HQL et PostgreSQL réel, sous RLS. */
 class MesureEvenementsAdaptateurTest extends IntegrationPostgres implements MesureEvenementsContrat {
 
     @Autowired
