@@ -102,6 +102,12 @@ PostgreSQL se traduit, comment l'isolation est garantie, et quels comptes migren
 - **File d'attente des notifications (ST-70 d)** : SQL Server verrouille chaque ligne *lue* par `UPDLOCK, READPAST`, non seulement
   chaque ligne rendue. L'index de la file y est ordonné et couvrant pour que `TOP n` ne lise que ses n lignes ; sans lui, une instance
   réserverait toute la file du tenant.
+- **Création « si absente » (lot 14, constaté sur la pile E2E)** : sur SQL Server, Hibernate rend la clause de conflit « ne rien
+  faire » par un `INSERT` simple et neutralise la violation de clé qui en résulte (0 ligne), là où PostgreSQL emploie
+  `ON CONFLICT DO NOTHING`. Le résultat est sûr en concurrence (l'unicité est garantie par la clé), plus qu'un `MERGE` sans
+  `HOLDLOCK` ; la violation reste toutefois consignée en avertissement (`org.hibernate.orm.jdbc.error`, codes 2627/2601) à chaque
+  première écriture d'un tenant. Ces avertissements sont attendus et ne doivent pas être pris pour des incidents ; on ne baisse pas
+  le niveau de ce journal, qui porte aussi les vraies erreurs SQL.
 - Option 2 écartée : réécrire 48 changelogs publiés, ou les doubler de `dbms:` sur les deux moteurs, alourdit sans gain, le SQL des
   politiques restant de toute façon propre à chaque moteur. Option 3 écartée : Hibernate ne crée ni contraintes `CHECK` métier, ni
   politiques, ni droits, et l'ADR 0009 interdit `ddl-auto`.

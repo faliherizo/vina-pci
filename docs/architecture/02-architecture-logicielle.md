@@ -114,8 +114,8 @@ Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant
 > **Portabilité ([ADR 0039](../adr/0039-persistance-portable-entre-sgbd.md), 4 décembre 2026) :** PostgreSQL au dépôt, SQL Server
 > ou Oracle après adjudication. Moteur choisi par `pci.sgbd.moteur` (contrôlé contre l'URL au démarrage) ; variables de session de
 > l'isolation déclarées par le port `ContexteSession` (une implémentation par moteur) ; SQL natif réservé au paquet
-> `commun.infrastructure.sgbd.<moteur>` ; dette existante recensée dans `DettePortabiliteSgbd` et bornée par le cliquet
-> `PortabiliteSgbdTest`.
+> `commun.infrastructure.sgbd.<moteur>`, vérifié strictement par `PortabiliteSgbdTest` (aucune construction PostgreSQL, aucun
+> `JdbcClient`, aucune requête native ailleurs ; dette soldée par ST-70 d).
 
 ## 6. Configuration dynamique et identifiants patient
 

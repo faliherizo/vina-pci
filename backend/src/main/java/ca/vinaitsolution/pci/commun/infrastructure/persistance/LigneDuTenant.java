@@ -11,7 +11,9 @@ import java.util.UUID;
 /**
  * Ligne de paramètres d'un tenant, clé = tenant, colonnes à leur valeur par défaut (ST-70 d, ADR 0039) : la créer si elle manque,
  * en une instruction, pour que deux premières désignations concurrentes n'en insèrent qu'une. La clause de conflit de Hibernate
- * est traduite par le dialecte de chaque moteur ({@code MERGE} sur SQL Server) ; aucun SQL propre à un moteur.
+ * est traduite par le dialecte de chaque moteur ; aucun SQL propre à un moteur. Sur SQL Server, « ne rien faire » devient un
+ * {@code INSERT} simple dont Hibernate neutralise la violation de clé (0 ligne) : sûr en concurrence, contrairement à un
+ * {@code MERGE} sans {@code HOLDLOCK}, mais la violation reste consignée en avertissement par {@code org.hibernate.orm.jdbc.error}.
  */
 public final class LigneDuTenant {
 
