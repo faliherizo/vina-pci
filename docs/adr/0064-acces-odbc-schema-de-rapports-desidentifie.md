@@ -51,6 +51,36 @@ Le moteur en service au dépôt est PostgreSQL ; la transposition à SQL Server 
 - **Exploitation** : le rôle qui migre doit pouvoir créer des rôles ; le port du SGBD reste fermé tant que l'organisme ne demande pas
   l'accès, puis s'ouvre aux seuls postes, en TLS ([guide](../exploitation/acces-odbc-rapports.md)).
 
+## Réalisation (ST-70 d, SQL Server) — deux modes de compte
+Décision du 15 décembre 2026 : l'organisme sera vraisemblablement sur Entra ID (Azure SQL) ; le compte ODBC doit y fonctionner et
+respecter ses normes de sécurité, sans exclure une installation sans Entra ni la démonstration.
+
+- **Mode ENTRA (production, par défaut)** : le pilote rattache au tenant une **identité Entra ID existante** (utilisateur ou groupe,
+  par son nom d'utilisateur principal) ; la procédure `rattacher_identite` crée l'utilisateur de base `FROM EXTERNAL PROVIDER` et ne
+  lui donne que l'appartenance à `pci_odbc`. Aucun secret ne transite par la plateforme ; authentification, MFA, accès conditionnel,
+  expiration et révocation sont ceux d'Entra (Excel et Power BI s'y connectent par « Microsoft Entra ID »). Le motif du nom est
+  vérifié avant l'instruction dynamique, qui le cite par `QUOTENAME`. Seul Azure SQL connaît `FROM EXTERNAL PROVIDER` : sur le
+  conteneur d'essai, la procédure échoue et **rien n'est consigné** (essai automatisé), l'essai réel se fait sur Azure.
+- **Mode MOT_DE_PASSE (démonstration, installation sans Entra)** : **utilisateur contenu** `odbc_<16 hex>` d'une base partiellement
+  contenue (`CONTAINMENT = PARTIAL`, `docker/sqlserver/initialisation.sql`) : sans connexion d'instance, il n'atteint que la base
+  `pci`. SQL Server n'admettant pas de hachage importé pour un utilisateur de base, le mot de passe généré (256 bits, Base64 URL) est
+  remis **une seule fois**, sur la connexion TLS de l'API, à la procédure `creer_compte` qui en valide la forme ; le moteur n'en garde
+  que le hachage. La forme de remise est une stratégie choisie par le moteur (`RemiseMotDePasseOdbc` : `RemiseScram` pour PostgreSQL,
+  `RemiseEnClair` pour SQL Server). Le générateur garantit trois familles de caractères, exigence de la politique de complexité de
+  SQL Server, qui refuse aussi un mot de passe contenant le nom du compte.
+- **Isolation** : prédicats `securite.predicat_compte_odbc` (un compte ne voit que sa ligne) et `securite.predicat_rapports` (substitué
+  au filtre des neuf tables lues par les vues) : une session ordinaire voit son tenant de session, un membre de `pci_odbc` le tenant de
+  son compte **non révoqué**, jamais celui qu'il déclarerait par `sp_set_session_context`. `USER_NAME()` a la collation du catalogue
+  d'une base contenue : la comparaison est faite dans celle de la base.
+- **Procédures** `creer_compte`, `renouveler_compte` (mode MOT_DE_PASSE seul), `revoquer_compte` (supprime l'utilisateur),
+  `rattacher_identite`, en `EXECUTE AS OWNER`, chacune dans sa propre transaction annulée entière à la moindre erreur. Un déclencheur
+  supprime l'utilisateur d'un compte effacé par la destruction du tenant.
+- **Pseudonyme** identique à PostgreSQL : `SHA2_256(sel ‖ identifiant en minuscules)`, en hexadécimal minuscule.
+- **SAG** (authentification gouvernementale) ne s'applique pas à une connexion directe à un SGBD : elle fédère les applications web,
+  dont la plateforme elle-même ; pour l'ODBC, la fédération passe par Entra ID.
+- **À livrer** : la création d'un compte en mode ENTRA depuis l'API et l'écran UI-100 (ST-77) ; jusque-là, l'API crée des comptes
+  MOT_DE_PASSE sur les deux moteurs.
+
 ## Conséquences
 - B.2.5 passe de « Oui, par une solution de rechange » à « Oui ».
 - Les vues font partie du contrat de données : une colonne retirée est un changement cassant, signalé dans le registre des changements.
@@ -61,6 +91,9 @@ Le moteur en service au dépôt est PostgreSQL ; la transposition à SQL Server 
 - Ouvrir le port du SGBD aux postes est une décision d'exploitation propre à chaque organisme (B.10.11).
 - L'archive du tenant (portabilité) exclut le sel des pseudonymes (`rapports_interne.sel_locataire`) : l'exporter permettrait de relier
   chaque pseudonyme à son patient et rendrait la pseudonymisation réversible hors de la plateforme.
+- Mode MOT_DE_PASSE sur SQL Server : le mot de passe figure en paramètre de l'appel de procédure ; une trace étendue des appels RPC,
+  réservée aux administrateurs du serveur, pourrait le voir. Risque résiduel accepté pour la démonstration et les installations sans
+  Entra ; il n'existe pas en mode ENTRA, recommandé en production.
 - La destruction d'un tenant (ADR 0017) supprime aussi les rôles de connexion de ses comptes encore actifs : un déclencheur sur
   `rapports_interne.compte_odbc` évite qu'un rôle orphelin garde son mot de passe.
 

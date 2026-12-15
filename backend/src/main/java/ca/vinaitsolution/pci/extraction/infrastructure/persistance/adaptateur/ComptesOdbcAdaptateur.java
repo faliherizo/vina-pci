@@ -9,7 +9,7 @@ import ca.vinaitsolution.pci.extraction.application.vue.CompteOdbcVue;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.CompteOdbc;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.MotDePasseOdbc;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.NomCompteOdbc;
-import ca.vinaitsolution.pci.extraction.infrastructure.odbc.VerificateurScram;
+import ca.vinaitsolution.pci.extraction.infrastructure.odbc.RemiseMotDePasseOdbc;
 import ca.vinaitsolution.pci.extraction.infrastructure.persistance.depot.CompteOdbcDepot;
 import ca.vinaitsolution.pci.extraction.infrastructure.persistance.jpa.CompteOdbcJpa;
 import jakarta.persistence.EntityManager;
@@ -19,30 +19,28 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Comptes ODBC par les procédures de gestion de la base (ST-74, ADR 0064), appelées en procédures stockées JPA (aucun SQL natif) dans
- * la portée du tenant : la base en tire le tenant, jamais d'un paramètre. Le mot de passe n'y arrive qu'en vérificateur SCRAM.
+ * la portée du tenant : la base en tire le tenant, jamais d'un paramètre. Le mot de passe y est remis sous la forme propre au moteur
+ * ({@link RemiseMotDePasseOdbc}).
  */
 @Repository
 public class ComptesOdbcAdaptateur implements ComptesOdbc, ComptesOdbcLecture {
 
-    static final int OCTETS_SEL = 16;
-
     private final EntityManager entites;
     private final CompteOdbcDepot depot;
     private final PorteeLocataire portee;
-    private final VerificateurScram scram;
-    private final SecureRandom aleatoire = new SecureRandom();
+    private final RemiseMotDePasseOdbc remise;
 
-    public ComptesOdbcAdaptateur(EntityManager entites, CompteOdbcDepot depot, PorteeLocataire portee, VerificateurScram scram) {
+    public ComptesOdbcAdaptateur(EntityManager entites, CompteOdbcDepot depot, PorteeLocataire portee,
+                                 RemiseMotDePasseOdbc remise) {
         this.entites = entites;
         this.depot = depot;
         this.portee = portee;
-        this.scram = scram;
+        this.remise = remise;
     }
 
     @Override
@@ -51,7 +49,7 @@ public class ComptesOdbcAdaptateur implements ComptesOdbc, ComptesOdbcLecture {
         portee.appliquer(locataire);
         StoredProcedureQuery appel = procedure("rapports_interne.creer_compte", 4);
         appel.setParameter(1, compte.nom().valeur()).setParameter(2, compte.libelle().valeur()).setParameter(3, compte.creePar().sujet())
-                .setParameter(4, verificateur(motDePasse));
+                .setParameter(4, remise.remettre(motDePasse));
         appel.execute();
     }
 
@@ -60,7 +58,7 @@ public class ComptesOdbcAdaptateur implements ComptesOdbc, ComptesOdbcLecture {
     public void renouveler(LocataireId locataire, NomCompteOdbc nom, MotDePasseOdbc motDePasse) {
         portee.appliquer(locataire);
         StoredProcedureQuery appel = procedure("rapports_interne.renouveler_compte", 2);
-        appel.setParameter(1, nom.valeur()).setParameter(2, verificateur(motDePasse));
+        appel.setParameter(1, nom.valeur()).setParameter(2, remise.remettre(motDePasse));
         appel.execute();
     }
 
@@ -93,12 +91,6 @@ public class ComptesOdbcAdaptateur implements ComptesOdbc, ComptesOdbcLecture {
             appel.registerStoredProcedureParameter(rang, String.class, ParameterMode.IN);
         }
         return appel;
-    }
-
-    private String verificateur(MotDePasseOdbc motDePasse) {
-        byte[] sel = new byte[OCTETS_SEL];
-        aleatoire.nextBytes(sel);
-        return scram.calculer(motDePasse.valeur(), sel);
     }
 
     private static CompteOdbcVue vue(CompteOdbcJpa compte) {

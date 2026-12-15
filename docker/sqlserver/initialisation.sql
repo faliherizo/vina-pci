@@ -18,6 +18,15 @@ ALTER DATABASE pci SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;
 GO
 ALTER DATABASE pci SET ALLOW_SNAPSHOT_ISOLATION ON;
 GO
+-- Base partiellement contenue (ST-70 d, ADR 0064) : un compte ODBC en mode MOT_DE_PASSE est un utilisateur de la base, sans
+-- connexion au niveau de l'instance ; il n'atteint que cette base. Azure SQL Database l'admet d'office ; le mode ENTRA n'en a pas
+-- besoin.
+EXEC sp_configure N'contained database authentication', 1;
+RECONFIGURE;
+GO
+IF (SELECT containment FROM sys.databases WHERE name = N'pci') = 0
+    ALTER DATABASE pci SET CONTAINMENT = PARTIAL WITH ROLLBACK IMMEDIATE;
+GO
 IF SUSER_ID(N'pci_proprietaire') IS NULL
     CREATE LOGIN pci_proprietaire WITH PASSWORD = N'$(PCI_DB_PROPRIETAIRE_MOT_DE_PASSE)', DEFAULT_DATABASE = pci;
 IF SUSER_ID(N'pci_application') IS NULL

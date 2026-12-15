@@ -38,7 +38,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 11 | `retention`, `portabilite`, `incident` | 7 | 2 | 1 | Fait |
 | 12 | `transmission`, `mortalite` | 3 | 1 | 1 | Fait |
 | 13 a | `soutien` | 4 | 0 | 0 | Fait |
-| 13 b | `extraction` (vues et comptes ODBC, ST-74 sur SQL Server) | 3 | 0 | 0 | À faire (modèle des comptes ODBC à trancher) |
+| 13 b | `extraction` (vues et comptes ODBC, ST-74 sur SQL Server) | 3 | 0 | 0 | Fait (deux modes, ADR 0064 ; API du mode ENTRA : ST-77) |
 | 14 | Clôture : dette de portabilité à zéro (liste supprimée, contrôle strict), pile Docker et E2E ciblés sur SQL Server | — | — | — | À faire |
 
 ## Points d'attention connus
@@ -153,3 +153,13 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   `predicat_plateforme`). L'index d'expression de la file de l'éditeur devient une colonne calculée persistée. Aucun code changé ;
   contrats d'écriture et de lecture exécutés sur SQL Server. `extraction` est séparé en lot 13 b : ses comptes ODBC sont des rôles
   PostgreSQL créés par vérificateur SCRAM, sans équivalent direct sur SQL Server (décision à prendre).
+- **Lot 13 b, `extraction`** : décision « deux modes » (ADR 0064) — identité Entra ID rattachée (production, Azure SQL) ou utilisateur
+  contenu à mot de passe (démonstration, installation sans Entra) ; base partiellement contenue. Schéma SQL Server : clés d'extraction,
+  comptes, sel, six vues dé-identifiées au pseudonyme identique à PostgreSQL, prédicats `predicat_compte_odbc` et `predicat_rapports`
+  (substitué au filtre des neuf tables lues par les vues), quatre procédures transactionnelles et déclencheur de destruction. Côté
+  Java, la forme de remise du mot de passe devient une stratégie par moteur (`RemiseMotDePasseOdbc`) et le générateur garantit la
+  complexité exigée par SQL Server. Contrats des clés et des comptes exécutés sur SQL Server ; isolation prouvée en se connectant
+  avec le compte ODBC (tenant du compte seul, contexte de session ignoré, table, sel, écriture et création refusés, renouvellement,
+  révocation, mode ENTRA sans rien consigner hors Azure, destruction du tenant). Deux défauts trouvés et corrigés en chemin : conflit
+  de collation de `USER_NAME()` dans une base contenue, et compte consigné sans utilisateur quand l'instruction dynamique échouait
+  à la compilation en validation automatique.

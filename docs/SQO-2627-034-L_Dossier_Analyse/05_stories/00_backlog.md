@@ -96,3 +96,4 @@ Analyse : [09_analyse_addenda_05.md](../reponses/09_analyse_addenda_05.md).
 - ST-74 — Accès ODBC à un schéma de rapports dé-identifié (B.2.5, E-118, E-119, ADR 0064) — [fiche](ST-74/01_story_et_analyse.md).
 - ST-75 — Journaux consultables par le pilote et le détenteur de l'information (E-144) — [fiche](ST-75/01_story_et_analyse.md).
 - ST-76 — Déclarations SI-SPIN en mode manuel (E-115, E-117) — [fiche](ST-76/01_story_et_analyse.md).
+- ST-77 — Comptes ODBC en identité Entra ID (B.2.5, ADR 0064) : rattacher une identité Entra existante depuis UI-100, sans secret géré par la plateforme — [fiche](ST-77/01_story_et_analyse.md).
