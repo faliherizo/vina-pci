@@ -624,7 +624,12 @@
       "transmission.destination-invalide": "Choisissez une destination de transmission connue.",
       "extraction.compte-odbc-introuvable": "Compte ODBC introuvable.",
       "extraction.compte-odbc-invalide": "Nom de compte ODBC invalide.",
-      "extraction.plafond-comptes-odbc": "Le tenant détient déjà 5 comptes ODBC actifs : révoquez-en un avant d'en créer un autre."
+      "extraction.plafond-comptes-odbc": "Le tenant détient déjà 5 comptes ODBC actifs : révoquez-en un avant d'en créer un autre.",
+      "extraction.identite-entra-invalide": "Identité Entra invalide : saisissez le nom d'utilisateur principal, par exemple analyste@organisme.ca.",
+      "extraction.identite-entra-deja-rattachee": "Cette identité Entra a déjà un compte ODBC dans la plateforme.",
+      "extraction.identite-entra-introuvable": "Entra ID ne reconnaît pas cette identité : vérifiez le nom d'utilisateur principal auprès de l'administrateur Entra de l'organisation.",
+      "extraction.compte-odbc-mode-non-offert": "Cette installation n'offre pas ce mode de compte ODBC.",
+      "extraction.compte-odbc-sans-mot-de-passe": "Un compte rattaché à Entra ID n'a pas de mot de passe à renouveler : son accès se gère dans Entra ID."
     },
     "liste": {
       "filtrer": "Filtrer la liste : {{liste}}",
@@ -4146,10 +4151,12 @@
       "nom": "Nom de connexion",
       "creeLe": "Créé le",
       "renouveleLe": "Mot de passe renouvelé le",
-      "actions": "Actions"
+      "actions": "Actions",
+      "mode": "Mode"
     },
     "champ": {
-      "libelle": "Libellé du compte"
+      "libelle": "Libellé du compte",
+      "identite": "Identité Entra ID"
     },
     "creation": {
       "titre": "Créer un compte ODBC",
@@ -4172,6 +4179,19 @@
       "titre": "Révoquer le compte ODBC",
       "explication": "Le compte « {{libelle}} » ne pourra plus se connecter et quittera la liste.",
       "confirmer": "Confirmer la révocation"
+    },
+    "mode": {
+      "MOT_DE_PASSE": "Mot de passe",
+      "ENTRA": "Entra ID"
+    },
+    "entra": {
+      "ouvrir": "Rattacher une identité Entra ID",
+      "titre": "Rattacher une identité Entra ID",
+      "explication": "L'analyste se connectera avec son propre compte de l'organisation, sa MFA et ses règles d'accès conditionnel : la plateforme ne détient aucun mot de passe. L'identité doit exister dans Entra ID.",
+      "aideIdentite": "Nom d'utilisateur principal, par exemple analyste@organisme.ca",
+      "rattacher": "Rattacher l'identité",
+      "rattache": "L'identité {{identite}} peut maintenant lire les rapports.",
+      "connexion": "Dans Excel ou Power BI, choisissez la source SQL Server ou ODBC, puis l'authentification « Microsoft Entra ID » (interactive, avec MFA). Aucun mot de passe n'est à saisir ici."
     }
   }
 }

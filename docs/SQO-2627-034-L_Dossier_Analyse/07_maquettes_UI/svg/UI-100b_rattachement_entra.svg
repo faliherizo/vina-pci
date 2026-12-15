@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000" role="img" aria-labelledby="titre-ui100b"><title id="titre-ui100b">UI-100 b — Comptes ODBC en identité Entra ID : colonne Mode, rattachement d'une identité dans une modale native, erreurs de champ et refus du serveur (ST-77)</title>
+<rect x="0" y="0" width="1440" height="1000" fill="#f4f6fa"/><rect x="0" y="0" width="1440" height="60" fill="#10243a"/>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="0" y="60" width="256" height="940" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ANALYTIQUE</text>
+<rect x="12" y="110" width="232" height="30" rx="6" fill="#24476e"/>
+<text x="28" y="130" fill="#ffffff" font-size="13" font-family="Arial" font-weight="700">Comptes ODBC (rapports)</text>
+<text x="288" y="92" fill="#4a5868" font-size="13" font-family="Arial">(A) Page « Comptes ODBC (rapports) » quand l'installation offre ENTRA (PCI_ODBC_MODES) — ST-77, B.2.5, ADR 0064</text>
+<text x="288" y="130" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Comptes ODBC (rapports)</text>
+<rect x="288" y="150" width="300" height="44" rx="6" fill="#1d5fa8"/>
+<text x="306" y="178" fill="#ffffff" font-size="15" font-family="Arial" font-weight="700">Rattacher une identité Entra ID</text>
+<text x="604" y="178" fill="#4a5868" font-size="13" font-family="Arial">Un bouton par mode offert ; « Créer un compte ODBC » seulement si MOT_DE_PASSE l'est aussi.</text>
+<rect x="288" y="214" width="1110" height="150" rx="6" fill="#ffffff" stroke="#8a97a6"/>
+<text x="304" y="240" fill="#10243a" font-size="15" font-family="Arial" font-weight="700">Comptes ODBC actifs</text>
+<text x="304" y="270" fill="#1b2633" font-size="13" font-family="Arial" font-weight="700">Libellé</text>
+<text x="520" y="270" fill="#1b2633" font-size="13" font-family="Arial" font-weight="700">Nom de connexion</text>
+<text x="820" y="270" fill="#1b2633" font-size="13" font-family="Arial" font-weight="700">Mode</text>
+<text x="960" y="270" fill="#1b2633" font-size="13" font-family="Arial" font-weight="700">Créé le</text>
+<text x="1120" y="270" fill="#1b2633" font-size="13" font-family="Arial" font-weight="700">Actions</text>
+<line x1="300" y1="280" x2="1386" y2="280" stroke="#8a97a6"/>
+<text x="304" y="306" fill="#1b2633" font-size="13" font-family="Arial">Excel de la PCI</text>
+<text x="520" y="306" fill="#1b2633" font-size="13" font-family="Arial">analyste@organisme.example</text>
+<text x="820" y="306" fill="#1b2633" font-size="13" font-family="Arial">Entra ID</text>
+<text x="960" y="306" fill="#1b2633" font-size="13" font-family="Arial">2026-12-15 10:00</text>
+<rect x="1120" y="290" width="110" height="44" rx="6" fill="#ffffff" stroke="#a3262a"/>
+<text x="1140" y="318" fill="#a3262a" font-size="14" font-family="Arial" font-weight="700">Révoquer</text>
+<text x="304" y="352" fill="#4a5868" font-size="12" font-family="Arial">Compte ENTRA : aucun bouton « Renouveler le mot de passe » (CA-5). Révocation : nom transmis dans le corps, jamais dans l'URL.</text>
+<text x="288" y="410" fill="#4a5868" font-size="13" font-family="Arial">(B) Modale native &lt;dialog&gt; « Rattacher une identité Entra ID » — champ en erreur, puis refus du serveur</text>
+<rect x="288" y="426" width="620" height="440" rx="8" fill="#ffffff" stroke="#10243a" stroke-width="2"/>
+<text x="312" y="462" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Rattacher une identité Entra ID</text>
+<text x="312" y="492" fill="#1b2633" font-size="13" font-family="Arial">L'identité doit exister dans Entra ID ; l'analyste se connectera avec son propre compte,</text>
+<text x="312" y="510" fill="#1b2633" font-size="13" font-family="Arial">MFA et accès conditionnel compris. Aucun mot de passe n'est géré par la plateforme.</text>
+<text x="312" y="546" fill="#1b2633" font-size="14" font-family="Arial" font-weight="700">Identité Entra ID (nom d'utilisateur principal)</text>
+<rect x="312" y="556" width="572" height="44" rx="4" fill="#ffffff" stroke="#a3262a" stroke-width="2"/>
+<text x="326" y="584" fill="#1b2633" font-size="14" font-family="Arial">analyste sans domaine</text>
+<text x="312" y="620" fill="#a3262a" font-size="13" font-family="Arial">Saisissez un nom d'utilisateur principal, par exemple prenom.nom@organisme.example.</text>
+<text x="312" y="656" fill="#1b2633" font-size="14" font-family="Arial" font-weight="700">Libellé</text>
+<rect x="312" y="666" width="572" height="44" rx="4" fill="#ffffff" stroke="#5b6876"/>
+<text x="326" y="694" fill="#1b2633" font-size="14" font-family="Arial">Excel de la PCI</text>
+<rect x="312" y="726" width="572" height="52" rx="4" fill="#fdecec" stroke="#a3262a"/>
+<text x="326" y="756" fill="#7a1a1d" font-size="13" font-family="Arial" font-weight="700">role="alert" : Entra ID ne reconnaît pas cette identité.</text>
+<rect x="312" y="796" width="140" height="44" rx="6" fill="#1d5fa8"/>
+<text x="338" y="824" fill="#ffffff" font-size="15" font-family="Arial" font-weight="700">Rattacher</text>
+<rect x="466" y="796" width="120" height="44" rx="6" fill="#ffffff" stroke="#5b6876"/>
+<text x="492" y="824" fill="#1b2633" font-size="15" font-family="Arial" font-weight="700">Annuler</text>
+<text x="940" y="450" fill="#4a5868" font-size="13" font-family="Arial">(C) Après rattachement : chaîne de connexion remise</text>
+<rect x="940" y="466" width="458" height="210" rx="8" fill="#ffffff" stroke="#10243a" stroke-width="2"/>
+<text x="960" y="500" fill="#10243a" font-size="18" font-family="Arial" font-weight="700">Identité rattachée</text>
+<text x="960" y="530" fill="#1b2633" font-size="13" font-family="Arial">Nom de connexion : analyste@organisme.example</text>
+<text x="960" y="560" fill="#1b2633" font-size="13" font-family="Arial" font-weight="700">Chaîne de connexion (lecture seule) :</text>
+<text x="960" y="584" fill="#1b2633" font-size="12" font-family="Arial">Driver={ODBC Driver 18 for SQL Server};</text>
+<text x="960" y="602" fill="#1b2633" font-size="12" font-family="Arial">Server=tcp:&lt;serveur&gt;,&lt;port&gt;;Database=&lt;base&gt;;Uid=&lt;nom&gt;;</text>
+<text x="960" y="620" fill="#1b2633" font-size="12" font-family="Arial">Authentication=ActiveDirectoryInteractive;Encrypt=yes;</text>
+<text x="960" y="654" fill="#1b2633" font-size="13" font-family="Arial">Dans Excel : « Microsoft Entra ID » à l'invite.</text>
+<text x="940" y="720" fill="#4a5868" font-size="12" font-family="Arial">Refus à code stable : identité déjà rattachée (409), introuvable (422),</text>
+<text x="940" y="738" fill="#4a5868" font-size="12" font-family="Arial">mode non offert (422). Cibles ≥ 44 px ; axe-core à 0 dans chaque état.</text>
+</svg>

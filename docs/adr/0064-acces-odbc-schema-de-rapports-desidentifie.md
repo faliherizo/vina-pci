@@ -78,8 +78,14 @@ respecter ses normes de sécurité, sans exclure une installation sans Entra ni 
 - **Pseudonyme** identique à PostgreSQL : `SHA2_256(sel ‖ identifiant en minuscules)`, en hexadécimal minuscule.
 - **SAG** (authentification gouvernementale) ne s'applique pas à une connexion directe à un SGBD : elle fédère les applications web,
   dont la plateforme elle-même ; pour l'ODBC, la fédération passe par Entra ID.
-- **À livrer** : la création d'un compte en mode ENTRA depuis l'API et l'écran UI-100 (ST-77) ; jusque-là, l'API crée des comptes
-  MOT_DE_PASSE sur les deux moteurs.
+- **Livré par ST-77** : rattachement d'une identité ENTRA depuis l'API (`POST …/comptes-odbc/identites-entra`) et l'écran UI-100.
+  Les modes offerts sont une donnée d'installation (`pci.extraction.odbc.modes`), refusée au démarrage si ENTRA est configuré sur
+  PostgreSQL. La révocation transmet le nom dans le corps (`POST …/comptes-odbc/revocation`), jamais dans l'URL : un nom ENTRA est
+  une adresse professionnelle.
+- **Concurrence** : les gestes sur les principaux (`CREATE USER`, `DROP USER`) sont sérialisés par un verrou applicatif. Ils se
+  désignent victimes d'interblocage (`DEADLOCK_PRIORITY LOW`) et sont rejoués par l'API (`TransactionDuTenant`, trois tentatives).
+  Le verrou ne suffit pas : l'invalidation du cache de sécurité interbloque aussi des sessions étrangères aux comptes, sur des verrous
+  de métadonnées (graphe d'interblocage relevé le 15 décembre 2026).
 
 ## Conséquences
 - B.2.5 passe de « Oui, par une solution de rechange » à « Oui ».

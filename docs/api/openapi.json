@@ -370,7 +370,7 @@
         "tags" : [ "identite-externe-controller" ]
       },
       "post" : {
-        "operationId" : "rattacher_1",
+        "operationId" : "rattacher_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2237,7 +2237,7 @@
     },
     "/api/v1/eclosions/{id}/cas" : {
       "post" : {
-        "operationId" : "rattacher",
+        "operationId" : "rattacher_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2687,6 +2687,55 @@
         "tags" : [ "comptes-odbc-controller" ]
       }
     },
+    "/api/v1/extraction/comptes-odbc/identites-entra" : {
+      "post" : {
+        "operationId" : "rattacher",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IdentiteEntraDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CompteOdbcRattacheReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "identites-entra-odbc-controller" ]
+      }
+    },
+    "/api/v1/extraction/comptes-odbc/revocation" : {
+      "post" : {
+        "operationId" : "revoquer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RevocationCompteOdbcDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "revocation-compte-odbc-controller" ]
+      }
+    },
     "/api/v1/extraction/comptes-odbc/{nom}/renouvellement" : {
       "post" : {
         "operationId" : "renouveler",
@@ -2707,25 +2756,6 @@
                 }
               }
             },
-            "description" : "OK"
-          }
-        },
-        "tags" : [ "compte-odbc-controller" ]
-      }
-    },
-    "/api/v1/extraction/comptes-odbc/{nom}/revocation" : {
-      "post" : {
-        "operationId" : "revoquer",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "nom",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
             "description" : "OK"
           }
         },
@@ -8839,6 +8869,14 @@
           }
         }
       },
+      "CompteOdbcRattacheReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "CompteOdbcReponse" : {
         "type" : "object",
         "properties" : {
@@ -8850,6 +8888,9 @@
             "type" : "string"
           },
           "libelle" : {
+            "type" : "string"
+          },
+          "mode" : {
             "type" : "string"
           },
           "nom" : {
@@ -8876,6 +8917,12 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/CompteOdbcReponse"
+            }
+          },
+          "modesOfferts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
             }
           },
           "plafond" : {
@@ -10687,6 +10734,17 @@
             "format" : "uuid"
           },
           "valeur" : {
+            "type" : "string"
+          }
+        }
+      },
+      "IdentiteEntraDemande" : {
+        "type" : "object",
+        "properties" : {
+          "identite" : {
+            "type" : "string"
+          },
+          "libelle" : {
             "type" : "string"
           }
         }
@@ -13854,6 +13912,14 @@
           "date" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "RevocationCompteOdbcDemande" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
           }
         }
       },

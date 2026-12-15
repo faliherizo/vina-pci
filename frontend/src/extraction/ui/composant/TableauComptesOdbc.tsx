@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { PaginationSiLongue } from "../../../commun/ui/composant/PaginationSiLongue";
 import { SANS_FILTRE, useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import type { CompteOdbc } from "../../domaine/modele/CompteOdbc";
+import { LigneCompteOdbc } from "./LigneCompteOdbc";
 
 interface Proprietes {
   readonly comptes: readonly CompteOdbc[];
@@ -10,7 +11,8 @@ interface Proprietes {
 }
 
 /**
- * Comptes ODBC actifs du tenant, du plus ancien au plus récent (ST-74) : rotation du mot de passe et révocation. Bornée par le plafond,
+ * Comptes ODBC actifs du tenant, du plus ancien au plus récent (ST-74) : rotation du mot de passe (comptes MOT_DE_PASSE seulement,
+ * ST-77) et révocation. Bornée par le plafond,
  * la liste arrive entière ; elle se pagine côté client si elle dépasse une page (ST-58).
  */
 export function TableauComptesOdbc({ comptes, onRenouveler, onRevoquer }: Proprietes) {
@@ -26,6 +28,7 @@ export function TableauComptesOdbc({ comptes, onRenouveler, onRevoquer }: Propri
           <tr>
             <th scope="col">{t("comptesOdbc.tableau.libelle")}</th>
             <th scope="col">{t("comptesOdbc.tableau.nom")}</th>
+            <th scope="col">{t("comptesOdbc.tableau.mode")}</th>
             <th scope="col">{t("comptesOdbc.tableau.creeLe")}</th>
             <th scope="col">{t("comptesOdbc.tableau.renouveleLe")}</th>
             <th scope="col">{t("comptesOdbc.tableau.actions")}</th>
@@ -33,16 +36,7 @@ export function TableauComptesOdbc({ comptes, onRenouveler, onRevoquer }: Propri
         </thead>
         <tbody>
           {pages.visibles.map((compte) => (
-            <tr key={compte.nom}>
-              <th scope="row">{compte.libelle}</th>
-              <td>{compte.nom}</td>
-              <td>{date(compte.creeLe)}</td>
-              <td>{date(compte.renouveleLe)}</td>
-              <td>
-                <button type="button" onClick={() => onRenouveler(compte)}>{t("comptesOdbc.renouveler", { libelle: compte.libelle })}</button>
-                <button type="button" onClick={() => onRevoquer(compte)}>{t("comptesOdbc.revoquer", { libelle: compte.libelle })}</button>
-              </td>
-            </tr>
+            <LigneCompteOdbc key={compte.nom} compte={compte} date={date} onRenouveler={onRenouveler} onRevoquer={onRevoquer} />
           ))}
         </tbody>
       </table>

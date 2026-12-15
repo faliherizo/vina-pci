@@ -11,7 +11,7 @@ import java.util.Set;
 
 /**
  * Matrice route × permission du module extraction (ST-45) : émettre, lister et révoquer ses propres clés ; gérer les comptes ODBC du
- * tenant (ST-74). Les flux lus avec une clé
+ * tenant (ST-74) et y rattacher des identités Entra ID (ST-77). Les flux lus avec une clé
  * relèvent du module analytique ({@code /api/v1/analytique/flux/**}).
  */
 @Component
@@ -33,7 +33,8 @@ public class ReglesAccesExtraction implements ReglesAcces {
         autorisations.requestMatchers(HttpMethod.GET, CLES).hasAuthority(UTILISER)
                 .requestMatchers(HttpMethod.POST, CLES, CLES + "/*/revocation").hasAuthority(UTILISER)
                 .requestMatchers(HttpMethod.GET, COMPTES_ODBC).hasAuthority(GERER_ODBC)
-                .requestMatchers(HttpMethod.POST, COMPTES_ODBC, COMPTES_ODBC + "/*/renouvellement", COMPTES_ODBC + "/*/revocation")
+                .requestMatchers(HttpMethod.POST, COMPTES_ODBC, COMPTES_ODBC + "/*/renouvellement", COMPTES_ODBC + "/revocation",
+                        COMPTES_ODBC + "/identites-entra")
                 .hasAuthority(GERER_ODBC);
     }
 }

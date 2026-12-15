@@ -419,3 +419,279 @@ GRANT SELECT ON SCHEMA::rapports TO pci_odbc;
 --rollback REVOKE EXECUTE ON rapports_interne.creer_compte FROM ${role_application};
 --rollback REVOKE ALL ON rapports_interne.compte_odbc FROM ${role_application};
 --rollback REVOKE ALL ON extraction.cle_extraction FROM ${role_application};
+
+--changeset pci:extraction:sqlserver-031-creer-compte-serialisee splitStatements:false
+-- creer_compte : verrou applicatif et victime désignée des interblocages (ST-77, ComptesOdbcConcurrenceSqlServerTest).
+CREATE OR ALTER PROCEDURE rapports_interne.creer_compte @p_nom VARCHAR(128), @p_libelle VARCHAR(80), @p_cree_par VARCHAR(255),
+    @p_mot_de_passe VARCHAR(128)
+WITH EXECUTE AS OWNER
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    -- Victime désignée d'un interblocage sur le cache de sécurité, plutôt qu'une requête clinique : le geste est rejoué par l'API.
+    SET DEADLOCK_PRIORITY LOW;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        -- Gestes sérialisés (ST-77) : CREATE, ALTER et DROP USER concurrents s'interbloquaient sur les verrous du catalogue des
+        -- principaux. Verrou de transaction, libéré à la validation de la transaction de l'API.
+        DECLARE @verrou INT;
+        EXEC @verrou = sp_getapplock @Resource = N'rapports_interne.comptes_odbc', @LockMode = N'Exclusive', @LockOwner = N'Transaction',
+            @LockTimeout = 30000;
+        IF @verrou < 0
+            THROW 50206, N'gestion des comptes ODBC occupée', 1;
+        DECLARE @tenant UNIQUEIDENTIFIER = TRY_CONVERT(UNIQUEIDENTIFIER, CONVERT(NVARCHAR(36), SESSION_CONTEXT(N'app.locataire_id')));
+        IF @tenant IS NULL
+            THROW 50201, N'tenant de la session absent', 1;
+        IF @p_nom IS NULL OR LEN(@p_nom) <> 21 OR @p_nom NOT LIKE 'odbc_[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+            THROW 50202, N'nom de compte ODBC invalide', 1;
+        IF @p_mot_de_passe IS NULL OR LEN(@p_mot_de_passe) < 32 OR @p_mot_de_passe LIKE '%[^A-Za-z0-9_-]%'
+            THROW 50203, N'mot de passe de compte ODBC invalide', 1;
+        DECLARE @sql NVARCHAR(MAX) = N'CREATE USER ' + QUOTENAME(@p_nom) + N' WITH PASSWORD = ' + QUOTENAME(@p_mot_de_passe, N'''')
+            + N', DEFAULT_SCHEMA = rapports';
+        EXEC sp_executesql @sql;
+        SET @sql = N'ALTER ROLE pci_odbc ADD MEMBER ' + QUOTENAME(@p_nom);
+        EXEC sp_executesql @sql;
+        INSERT INTO rapports_interne.compte_odbc (locataire_id, nom_role, libelle, cree_par, cree_le)
+        VALUES (@tenant, @p_nom, @p_libelle, @p_cree_par, SYSDATETIMEOFFSET());
+        IF NOT EXISTS (SELECT 1 FROM rapports_interne.sel_locataire WHERE locataire_id = @tenant)
+            INSERT INTO rapports_interne.sel_locataire (locataire_id, sel) VALUES (@tenant, CRYPT_GEN_RANDOM(32));
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+END;
+--rollback CREATE OR ALTER PROCEDURE rapports_interne.creer_compte @p_nom VARCHAR(128), @p_libelle VARCHAR(80), @p_cree_par VARCHAR(255),
+--rollback     @p_mot_de_passe VARCHAR(128)
+--rollback WITH EXECUTE AS OWNER
+--rollback AS
+--rollback BEGIN
+--rollback     SET NOCOUNT ON;
+--rollback     SET XACT_ABORT ON;
+--rollback     BEGIN TRY
+--rollback         BEGIN TRANSACTION;
+--rollback         DECLARE @tenant UNIQUEIDENTIFIER = TRY_CONVERT(UNIQUEIDENTIFIER, CONVERT(NVARCHAR(36), SESSION_CONTEXT(N'app.locataire_id')));
+--rollback         IF @tenant IS NULL
+--rollback             THROW 50201, N'tenant de la session absent', 1;
+--rollback         IF @p_nom IS NULL OR LEN(@p_nom) <> 21 OR @p_nom NOT LIKE 'odbc_[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+--rollback             THROW 50202, N'nom de compte ODBC invalide', 1;
+--rollback         IF @p_mot_de_passe IS NULL OR LEN(@p_mot_de_passe) < 32 OR @p_mot_de_passe LIKE '%[^A-Za-z0-9_-]%'
+--rollback             THROW 50203, N'mot de passe de compte ODBC invalide', 1;
+--rollback         DECLARE @sql NVARCHAR(MAX) = N'CREATE USER ' + QUOTENAME(@p_nom) + N' WITH PASSWORD = ' + QUOTENAME(@p_mot_de_passe, N'''')
+--rollback             + N', DEFAULT_SCHEMA = rapports';
+--rollback         EXEC sp_executesql @sql;
+--rollback         SET @sql = N'ALTER ROLE pci_odbc ADD MEMBER ' + QUOTENAME(@p_nom);
+--rollback         EXEC sp_executesql @sql;
+--rollback         INSERT INTO rapports_interne.compte_odbc (locataire_id, nom_role, libelle, cree_par, cree_le)
+--rollback         VALUES (@tenant, @p_nom, @p_libelle, @p_cree_par, SYSDATETIMEOFFSET());
+--rollback         IF NOT EXISTS (SELECT 1 FROM rapports_interne.sel_locataire WHERE locataire_id = @tenant)
+--rollback             INSERT INTO rapports_interne.sel_locataire (locataire_id, sel) VALUES (@tenant, CRYPT_GEN_RANDOM(32));
+--rollback         COMMIT TRANSACTION;
+--rollback     END TRY
+--rollback     BEGIN CATCH
+--rollback         IF @@TRANCOUNT > 0
+--rollback             ROLLBACK TRANSACTION;
+--rollback         THROW;
+--rollback     END CATCH;
+--rollback END;
+
+--changeset pci:extraction:sqlserver-032-renouveler-compte-serialisee splitStatements:false
+-- renouveler_compte : verrou applicatif et victime désignée des interblocages (ST-77, ComptesOdbcConcurrenceSqlServerTest).
+CREATE OR ALTER PROCEDURE rapports_interne.renouveler_compte @p_nom VARCHAR(128), @p_mot_de_passe VARCHAR(128)
+WITH EXECUTE AS OWNER
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    -- Victime désignée d'un interblocage sur le cache de sécurité, plutôt qu'une requête clinique : le geste est rejoué par l'API.
+    SET DEADLOCK_PRIORITY LOW;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        -- Gestes sérialisés (ST-77) : CREATE, ALTER et DROP USER concurrents s'interbloquaient sur les verrous du catalogue des
+        -- principaux. Verrou de transaction, libéré à la validation de la transaction de l'API.
+        DECLARE @verrou INT;
+        EXEC @verrou = sp_getapplock @Resource = N'rapports_interne.comptes_odbc', @LockMode = N'Exclusive', @LockOwner = N'Transaction',
+            @LockTimeout = 30000;
+        IF @verrou < 0
+            THROW 50206, N'gestion des comptes ODBC occupée', 1;
+        DECLARE @tenant UNIQUEIDENTIFIER = TRY_CONVERT(UNIQUEIDENTIFIER, CONVERT(NVARCHAR(36), SESSION_CONTEXT(N'app.locataire_id')));
+        IF @tenant IS NULL
+            THROW 50201, N'tenant de la session absent', 1;
+        IF @p_mot_de_passe IS NULL OR LEN(@p_mot_de_passe) < 32 OR @p_mot_de_passe LIKE '%[^A-Za-z0-9_-]%'
+            THROW 50203, N'mot de passe de compte ODBC invalide', 1;
+        UPDATE rapports_interne.compte_odbc SET renouvele_le = SYSDATETIMEOFFSET()
+        WHERE locataire_id = @tenant AND nom_role = @p_nom AND revoque_le IS NULL AND mode = 'MOT_DE_PASSE';
+        IF @@ROWCOUNT = 0
+            THROW 50204, N'compte ODBC introuvable', 1;
+        DECLARE @sql NVARCHAR(MAX) = N'ALTER USER ' + QUOTENAME(@p_nom) + N' WITH PASSWORD = ' + QUOTENAME(@p_mot_de_passe, N'''');
+        EXEC sp_executesql @sql;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+END;
+--rollback CREATE OR ALTER PROCEDURE rapports_interne.renouveler_compte @p_nom VARCHAR(128), @p_mot_de_passe VARCHAR(128)
+--rollback WITH EXECUTE AS OWNER
+--rollback AS
+--rollback BEGIN
+--rollback     SET NOCOUNT ON;
+--rollback     SET XACT_ABORT ON;
+--rollback     BEGIN TRY
+--rollback         BEGIN TRANSACTION;
+--rollback         DECLARE @tenant UNIQUEIDENTIFIER = TRY_CONVERT(UNIQUEIDENTIFIER, CONVERT(NVARCHAR(36), SESSION_CONTEXT(N'app.locataire_id')));
+--rollback         IF @tenant IS NULL
+--rollback             THROW 50201, N'tenant de la session absent', 1;
+--rollback         IF @p_mot_de_passe IS NULL OR LEN(@p_mot_de_passe) < 32 OR @p_mot_de_passe LIKE '%[^A-Za-z0-9_-]%'
+--rollback             THROW 50203, N'mot de passe de compte ODBC invalide', 1;
+--rollback         UPDATE rapports_interne.compte_odbc SET renouvele_le = SYSDATETIMEOFFSET()
+--rollback         WHERE locataire_id = @tenant AND nom_role = @p_nom AND revoque_le IS NULL AND mode = 'MOT_DE_PASSE';
+--rollback         IF @@ROWCOUNT = 0
+--rollback             THROW 50204, N'compte ODBC introuvable', 1;
+--rollback         DECLARE @sql NVARCHAR(MAX) = N'ALTER USER ' + QUOTENAME(@p_nom) + N' WITH PASSWORD = ' + QUOTENAME(@p_mot_de_passe, N'''');
+--rollback         EXEC sp_executesql @sql;
+--rollback         COMMIT TRANSACTION;
+--rollback     END TRY
+--rollback     BEGIN CATCH
+--rollback         IF @@TRANCOUNT > 0
+--rollback             ROLLBACK TRANSACTION;
+--rollback         THROW;
+--rollback     END CATCH;
+--rollback END;
+
+--changeset pci:extraction:sqlserver-033-revoquer-compte-serialisee splitStatements:false
+-- revoquer_compte : verrou applicatif et victime désignée des interblocages (ST-77, ComptesOdbcConcurrenceSqlServerTest).
+CREATE OR ALTER PROCEDURE rapports_interne.revoquer_compte @p_nom VARCHAR(128)
+WITH EXECUTE AS OWNER
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    -- Victime désignée d'un interblocage sur le cache de sécurité, plutôt qu'une requête clinique : le geste est rejoué par l'API.
+    SET DEADLOCK_PRIORITY LOW;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        -- Gestes sérialisés (ST-77) : CREATE, ALTER et DROP USER concurrents s'interbloquaient sur les verrous du catalogue des
+        -- principaux. Verrou de transaction, libéré à la validation de la transaction de l'API.
+        DECLARE @verrou INT;
+        EXEC @verrou = sp_getapplock @Resource = N'rapports_interne.comptes_odbc', @LockMode = N'Exclusive', @LockOwner = N'Transaction',
+            @LockTimeout = 30000;
+        IF @verrou < 0
+            THROW 50206, N'gestion des comptes ODBC occupée', 1;
+        DECLARE @tenant UNIQUEIDENTIFIER = TRY_CONVERT(UNIQUEIDENTIFIER, CONVERT(NVARCHAR(36), SESSION_CONTEXT(N'app.locataire_id')));
+        IF @tenant IS NULL
+            THROW 50201, N'tenant de la session absent', 1;
+        UPDATE rapports_interne.compte_odbc SET revoque_le = SYSDATETIMEOFFSET()
+        WHERE locataire_id = @tenant AND nom_role = @p_nom AND revoque_le IS NULL;
+        IF @@ROWCOUNT = 0
+            THROW 50204, N'compte ODBC introuvable', 1;
+        DECLARE @sql NVARCHAR(MAX) = N'DROP USER ' + QUOTENAME(@p_nom);
+        EXEC sp_executesql @sql;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+END;
+--rollback CREATE OR ALTER PROCEDURE rapports_interne.revoquer_compte @p_nom VARCHAR(128)
+--rollback WITH EXECUTE AS OWNER
+--rollback AS
+--rollback BEGIN
+--rollback     SET NOCOUNT ON;
+--rollback     SET XACT_ABORT ON;
+--rollback     BEGIN TRY
+--rollback         BEGIN TRANSACTION;
+--rollback         DECLARE @tenant UNIQUEIDENTIFIER = TRY_CONVERT(UNIQUEIDENTIFIER, CONVERT(NVARCHAR(36), SESSION_CONTEXT(N'app.locataire_id')));
+--rollback         IF @tenant IS NULL
+--rollback             THROW 50201, N'tenant de la session absent', 1;
+--rollback         UPDATE rapports_interne.compte_odbc SET revoque_le = SYSDATETIMEOFFSET()
+--rollback         WHERE locataire_id = @tenant AND nom_role = @p_nom AND revoque_le IS NULL;
+--rollback         IF @@ROWCOUNT = 0
+--rollback             THROW 50204, N'compte ODBC introuvable', 1;
+--rollback         DECLARE @sql NVARCHAR(MAX) = N'DROP USER ' + QUOTENAME(@p_nom);
+--rollback         EXEC sp_executesql @sql;
+--rollback         COMMIT TRANSACTION;
+--rollback     END TRY
+--rollback     BEGIN CATCH
+--rollback         IF @@TRANCOUNT > 0
+--rollback             ROLLBACK TRANSACTION;
+--rollback         THROW;
+--rollback     END CATCH;
+--rollback END;
+
+--changeset pci:extraction:sqlserver-034-rattacher-identite-serialisee splitStatements:false
+-- rattacher_identite : verrou applicatif et victime désignée des interblocages (ST-77, ComptesOdbcConcurrenceSqlServerTest).
+CREATE OR ALTER PROCEDURE rapports_interne.rattacher_identite @p_nom VARCHAR(128), @p_libelle VARCHAR(80), @p_cree_par VARCHAR(255)
+WITH EXECUTE AS OWNER
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    -- Victime désignée d'un interblocage sur le cache de sécurité, plutôt qu'une requête clinique : le geste est rejoué par l'API.
+    SET DEADLOCK_PRIORITY LOW;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        -- Gestes sérialisés (ST-77) : CREATE, ALTER et DROP USER concurrents s'interbloquaient sur les verrous du catalogue des
+        -- principaux. Verrou de transaction, libéré à la validation de la transaction de l'API.
+        DECLARE @verrou INT;
+        EXEC @verrou = sp_getapplock @Resource = N'rapports_interne.comptes_odbc', @LockMode = N'Exclusive', @LockOwner = N'Transaction',
+            @LockTimeout = 30000;
+        IF @verrou < 0
+            THROW 50206, N'gestion des comptes ODBC occupée', 1;
+        DECLARE @tenant UNIQUEIDENTIFIER = TRY_CONVERT(UNIQUEIDENTIFIER, CONVERT(NVARCHAR(36), SESSION_CONTEXT(N'app.locataire_id')));
+        IF @tenant IS NULL
+            THROW 50201, N'tenant de la session absent', 1;
+        IF @p_nom IS NULL OR LEN(@p_nom) > 128 OR @p_nom NOT LIKE '_%@_%._%' OR @p_nom LIKE '%[^A-Za-z0-9.@_-]%'
+            THROW 50205, N'identité Entra invalide', 1;
+        INSERT INTO rapports_interne.compte_odbc (locataire_id, nom_role, libelle, cree_par, cree_le, mode)
+        VALUES (@tenant, @p_nom, @p_libelle, @p_cree_par, SYSDATETIMEOFFSET(), 'ENTRA');
+        IF NOT EXISTS (SELECT 1 FROM rapports_interne.sel_locataire WHERE locataire_id = @tenant)
+            INSERT INTO rapports_interne.sel_locataire (locataire_id, sel) VALUES (@tenant, CRYPT_GEN_RANDOM(32));
+        DECLARE @sql NVARCHAR(MAX) = N'CREATE USER ' + QUOTENAME(@p_nom) + N' FROM EXTERNAL PROVIDER WITH DEFAULT_SCHEMA = rapports';
+        EXEC sp_executesql @sql;
+        SET @sql = N'ALTER ROLE pci_odbc ADD MEMBER ' + QUOTENAME(@p_nom);
+        EXEC sp_executesql @sql;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+END;
+--rollback CREATE OR ALTER PROCEDURE rapports_interne.rattacher_identite @p_nom VARCHAR(128), @p_libelle VARCHAR(80), @p_cree_par VARCHAR(255)
+--rollback WITH EXECUTE AS OWNER
+--rollback AS
+--rollback BEGIN
+--rollback     SET NOCOUNT ON;
+--rollback     SET XACT_ABORT ON;
+--rollback     BEGIN TRY
+--rollback         BEGIN TRANSACTION;
+--rollback         DECLARE @tenant UNIQUEIDENTIFIER = TRY_CONVERT(UNIQUEIDENTIFIER, CONVERT(NVARCHAR(36), SESSION_CONTEXT(N'app.locataire_id')));
+--rollback         IF @tenant IS NULL
+--rollback             THROW 50201, N'tenant de la session absent', 1;
+--rollback         IF @p_nom IS NULL OR LEN(@p_nom) > 128 OR @p_nom NOT LIKE '_%@_%._%' OR @p_nom LIKE '%[^A-Za-z0-9.@_-]%'
+--rollback             THROW 50205, N'identité Entra invalide', 1;
+--rollback         INSERT INTO rapports_interne.compte_odbc (locataire_id, nom_role, libelle, cree_par, cree_le, mode)
+--rollback         VALUES (@tenant, @p_nom, @p_libelle, @p_cree_par, SYSDATETIMEOFFSET(), 'ENTRA');
+--rollback         IF NOT EXISTS (SELECT 1 FROM rapports_interne.sel_locataire WHERE locataire_id = @tenant)
+--rollback             INSERT INTO rapports_interne.sel_locataire (locataire_id, sel) VALUES (@tenant, CRYPT_GEN_RANDOM(32));
+--rollback         DECLARE @sql NVARCHAR(MAX) = N'CREATE USER ' + QUOTENAME(@p_nom) + N' FROM EXTERNAL PROVIDER WITH DEFAULT_SCHEMA = rapports';
+--rollback         EXEC sp_executesql @sql;
+--rollback         SET @sql = N'ALTER ROLE pci_odbc ADD MEMBER ' + QUOTENAME(@p_nom);
+--rollback         EXEC sp_executesql @sql;
+--rollback         COMMIT TRANSACTION;
+--rollback     END TRY
+--rollback     BEGIN CATCH
+--rollback         IF @@TRANCOUNT > 0
+--rollback             ROLLBACK TRANSACTION;
+--rollback         THROW;
+--rollback     END CATCH;
+--rollback END;

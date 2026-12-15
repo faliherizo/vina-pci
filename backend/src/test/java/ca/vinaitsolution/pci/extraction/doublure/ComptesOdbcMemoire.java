@@ -3,8 +3,11 @@ package ca.vinaitsolution.pci.extraction.doublure;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.extraction.application.port.ComptesOdbc;
 import ca.vinaitsolution.pci.extraction.application.port.ComptesOdbcLecture;
+import ca.vinaitsolution.pci.extraction.application.port.IdentitesEntraOdbc;
 import ca.vinaitsolution.pci.extraction.application.vue.CompteOdbcVue;
+import ca.vinaitsolution.pci.extraction.domaine.exception.IdentiteEntraDejaRattachee;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.CompteOdbc;
+import ca.vinaitsolution.pci.extraction.domaine.valeur.ModeCompteOdbc;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.MotDePasseOdbc;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.NomCompteOdbc;
 
@@ -15,8 +18,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Comptes ODBC en mémoire (ST-74) : même contrat que les fonctions de gestion de la base ; garde le dernier mot de passe reçu. */
-public class ComptesOdbcMemoire implements ComptesOdbc, ComptesOdbcLecture {
+/**
+ * Comptes ODBC en mémoire (ST-74) : même contrat que les fonctions de gestion de la base ; garde le dernier mot de passe reçu. Rattache
+ * aussi les identités Entra (ST-77) comme le fait Azure SQL : une identité n'a qu'un compte dans la base, tous tenants confondus.
+ */
+public class ComptesOdbcMemoire implements ComptesOdbc, ComptesOdbcLecture, IdentitesEntraOdbc {
 
     public static final Instant CREE = Instant.parse("2026-12-14T09:00:00Z");
     public static final Instant RENOUVELE = Instant.parse("2026-12-15T09:00:00Z");
@@ -26,9 +32,21 @@ public class ComptesOdbcMemoire implements ComptesOdbc, ComptesOdbcLecture {
 
     @Override
     public void creer(LocataireId locataire, CompteOdbc compte, MotDePasseOdbc motDePasse) {
-        lignes.add(new Ligne(locataire, new CompteOdbcVue(compte.nom().valeur(), compte.libelle().valeur(), compte.creePar().sujet(),
-                CREE.plusSeconds(lignes.size()), Optional.empty())));
+        ajouter(locataire, compte, ModeCompteOdbc.MOT_DE_PASSE);
         motsDePasse.put(compte.nom().valeur(), motDePasse);
+    }
+
+    @Override
+    public void rattacher(LocataireId locataire, CompteOdbc compte) {
+        if (lignes.stream().anyMatch(ligne -> ligne.compte().nom().equals(compte.nom().valeur()))) {
+            throw new IdentiteEntraDejaRattachee();
+        }
+        ajouter(locataire, compte, ModeCompteOdbc.ENTRA);
+    }
+
+    private void ajouter(LocataireId locataire, CompteOdbc compte, ModeCompteOdbc mode) {
+        lignes.add(new Ligne(locataire, new CompteOdbcVue(compte.nom().valeur(), compte.libelle().valeur(), compte.creePar().sujet(),
+                CREE.plusSeconds(lignes.size()), Optional.empty(), mode)));
     }
 
     @Override
@@ -65,7 +83,7 @@ public class ComptesOdbcMemoire implements ComptesOdbc, ComptesOdbcLecture {
 
         Ligne renouvelee() {
             return new Ligne(locataire, new CompteOdbcVue(compte.nom(), compte.libelle(), compte.creePar(), compte.creeLe(),
-                    Optional.of(RENOUVELE)));
+                    Optional.of(RENOUVELE), compte.mode()));
         }
     }
 }

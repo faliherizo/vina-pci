@@ -26,18 +26,38 @@ aucun compte consigné quand le serveur ne connaît pas Entra.
 ## Critères d'acceptation
 | ID | Critère | Test |
 |---|---|---|
-| CA-1 | Le pilote (`extraction.odbc.gerer`) rattache une identité Entra (nom d'utilisateur principal ou nom de groupe) ; le compte apparaît en mode ENTRA, sans mot de passe rendu. Geste journalisé (MT-05). | domaine, gestionnaire, `ComptesOdbcContrat`, `ComptesOdbcControllerTest` |
-| CA-2 | Un nom hors motif est refusé par un 400 RFC 9457 sur son champ, avant tout appel à la base. | `ValeursComptesOdbcTest`, `ComptesOdbcControllerTest` |
-| CA-3 | Le mode offert dépend de la configuration de l'installation (`pci.extraction.odbc.modes`) : ENTRA seul en production Azure, MOT_DE_PASSE seul ailleurs ; aucune condition sur le moteur dans le code métier. | `ConfigurationExtraction`, `ComptesOdbcControllerTest` |
-| CA-4 | Sur PostgreSQL, le mode ENTRA n'est pas offert (refus explicite, code stable). | `ComptesOdbcAdaptateurTest` |
-| CA-5 | Le renouvellement n'est pas proposé pour un compte ENTRA ; la révocation l'est. | `ComptesOdbcContrat`, `PageComptesOdbc.test.tsx` |
-| CA-6 | UI-100 : choix du mode dans la modale native, aide expliquant la connexion « Microsoft Entra ID » d'Excel ; axe-core à 0, 4 largeurs sans superposition. | E2E `st74-comptes-odbc` |
+| CA-1 | Le pilote (`extraction.odbc.gerer`) rattache une identité Entra (nom d'utilisateur principal ; les groupes sont hors champ) ; le compte apparaît en mode ENTRA, sans mot de passe rendu. Geste journalisé (MT-05). | domaine, gestionnaire, `ComptesOdbcContrat`, `ComptesOdbcControllerTest` |
+| CA-2 | Un nom hors motif est refusé par un 400 RFC 9457 sur son champ, avant tout appel à la base. | `ValeursIdentiteEntraTest`, `ComptesOdbcControllerTest` |
+| CA-3 | Le mode offert dépend de la configuration de l'installation (`pci.extraction.odbc.modes`) : ENTRA seul en production Azure, MOT_DE_PASSE seul ailleurs ; aucune condition sur le moteur dans le code métier. | `ConfigurationExtractionModesTest`, `GestionnairesComptesOdbcTest` |
+| CA-4 | Sur PostgreSQL, le mode ENTRA n'est pas offert : démarrage refusé s'il est configuré, et adaptateur qui refuse (422, `extraction.compte-odbc-mode-non-offert`). | `ConfigurationExtractionModesTest`, `IdentitesEntraAdaptateurTest`, `ComptesOdbcControllerTest` |
+| CA-5 | Le renouvellement n'est pas proposé pour un compte ENTRA ; la révocation l'est. | `GestionnairesComptesOdbcTest`, `PageComptesOdbc.test.tsx` |
+| CA-6 | UI-100 : une modale native par mode offert (création à mot de passe, rattachement Entra), aide expliquant la connexion « Microsoft Entra ID » d'Excel ; axe-core à 0, 4 largeurs sans superposition. | E2E `st77-comptes-odbc`, `ecrans` |
 | CA-7 | Essai réel sur Azure SQL (identité de test du locataire Entra de Vina) : connexion depuis Excel, lecture du seul tenant, révocation effective. | procédure d'essai consignée dans le guide d'exploitation |
 
-## Conception (à préciser à l'ouverture)
-- `ModeCompteOdbc` (valeur du domaine) ; `CompteOdbc` porte son mode ; `IdentiteEntra` (objet valeur, motif du nom).
-- Port `ComptesOdbc.rattacher(locataire, compte)` ; adaptateur par procédure stockée JPA, comme les autres gestes.
-- `CompteOdbcVue` expose le mode ; OpenAPI mise à jour.
+## Réalisation (15 décembre 2026)
+- **Domaine** : `ModeCompteOdbc` (MOT_DE_PASSE, ENTRA), `IdentiteEntra` (motif d'un nom d'utilisateur principal, 128 caractères au
+  plus), `ModesComptesOdbc` (modes offerts, `exiger`) ; `NomCompteOdbc` admet `odbc_<16 hex>` ou un nom d'utilisateur principal.
+  Exceptions à code stable : mode non offert (422), identité déjà rattachée (409), identité introuvable (422), renouvellement sans mot
+  de passe (422).
+- **Application** : `RattacherIdentiteEntraGestionnaire` (journalisé, `extraction.compte-odbc.rattacher`), port `IdentitesEntraOdbc` ;
+  la création exige MOT_DE_PASSE, le rattachement ENTRA ; même plafond de comptes actifs pour les deux modes.
+- **Configuration** : `pci.extraction.odbc.modes` (`PCI_ODBC_MODES`, défaut `MOT_DE_PASSE`). Sur PostgreSQL, ENTRA configuré refuse
+  le démarrage ; l'adaptateur `IdentitesEntraIndisponiblesAdaptateur` refuse tout rattachement.
+- **API** : `POST /api/v1/extraction/comptes-odbc/identites-entra` (201) ; la révocation devient
+  `POST /api/v1/extraction/comptes-odbc/revocation` avec le nom **dans le corps** : un nom ENTRA est une adresse professionnelle, qui
+  n'a pas sa place dans une URL (journaux d'accès). La liste expose le mode de chaque compte et les modes offerts.
+- **Base** : colonne `mode` (PostgreSQL : contrainte MOT_DE_PASSE seul) ; SQL Server : procédure `rattacher_identite`. Les erreurs 2627
+  et 2601 deviennent « déjà rattachée », 33130 (Azure) et 37525 (instance sans Entra) « introuvable ».
+- **Concurrence (défaut trouvé par l'E2E)** : sur SQL Server, des gestes simultanés s'interbloquaient. `CREATE USER` et `DROP USER`
+  invalident le cache de sécurité, dont la remise en cohérence prend des verrous de métadonnées. Correctifs :
+  - les quatre procédures prennent un verrou applicatif exclusif (`sp_getapplock`) et se désignent victimes (`DEADLOCK_PRIORITY LOW`)
+    plutôt qu'une requête clinique ;
+  - les adaptateurs passent par `TransactionDuTenant`, qui rejoue jusqu'à trois fois une transaction victime d'un interblocage (1205,
+    `40P01`).
+
+  `ComptesOdbcConcurrenceSqlServerTest` le vérifie. Ce défaut existait depuis ST-70 d (lot 13 b).
+- **Client** : colonne Mode, renouvellement réservé à MOT_DE_PASSE, modale `ModaleRattachementEntra`, chaîne de connexion
+  `Authentication=ActiveDirectoryInteractive` remise au rattachement.
 
 ## Hors champ
 - Création des identités dans Entra ID : faite par l'organisme.

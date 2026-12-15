@@ -624,7 +624,12 @@
       "transmission.destination-invalide": "Choose a known transmission destination.",
       "extraction.compte-odbc-introuvable": "ODBC account not found.",
       "extraction.compte-odbc-invalide": "Invalid ODBC account name.",
-      "extraction.plafond-comptes-odbc": "The tenant already holds 5 active ODBC accounts: revoke one before creating another."
+      "extraction.plafond-comptes-odbc": "The tenant already holds 5 active ODBC accounts: revoke one before creating another.",
+      "extraction.identite-entra-invalide": "Invalid Entra identity: enter the user principal name, for example analyst@organization.ca.",
+      "extraction.identite-entra-deja-rattachee": "This Entra identity already has an ODBC account on the platform.",
+      "extraction.identite-entra-introuvable": "Entra ID does not recognize this identity: check the user principal name with your organization's Entra administrator.",
+      "extraction.compte-odbc-mode-non-offert": "This installation does not offer this ODBC account mode.",
+      "extraction.compte-odbc-sans-mot-de-passe": "An account linked to Entra ID has no password to renew: its access is managed in Entra ID."
     },
     "liste": {
       "filtrer": "Filter the list: {{liste}}",
@@ -4146,10 +4151,12 @@
       "nom": "User name",
       "creeLe": "Created",
       "renouveleLe": "Password renewed",
-      "actions": "Actions"
+      "actions": "Actions",
+      "mode": "Mode"
     },
     "champ": {
-      "libelle": "Account label"
+      "libelle": "Account label",
+      "identite": "Entra ID identity"
     },
     "creation": {
       "titre": "Create an ODBC account",
@@ -4172,6 +4179,19 @@
       "titre": "Revoke the ODBC account",
       "explication": "The “{{libelle}}” account will no longer be able to connect and will leave the list.",
       "confirmer": "Confirm revocation"
+    },
+    "mode": {
+      "MOT_DE_PASSE": "Password",
+      "ENTRA": "Entra ID"
+    },
+    "entra": {
+      "ouvrir": "Link an Entra ID identity",
+      "titre": "Link an Entra ID identity",
+      "explication": "The analyst will sign in with their own organization account, MFA and conditional access rules: the platform holds no password. The identity must exist in Entra ID.",
+      "aideIdentite": "User principal name, for example analyst@organization.ca",
+      "rattacher": "Link the identity",
+      "rattache": "The identity {{identite}} can now read the reports.",
+      "connexion": "In Excel or Power BI, choose the SQL Server or ODBC source, then the “Microsoft Entra ID” authentication (interactive, with MFA). No password is entered here."
     }
   }
 }

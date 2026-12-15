@@ -7,6 +7,7 @@ import ca.vinaitsolution.pci.extraction.application.port.ComptesOdbcLecture;
 import ca.vinaitsolution.pci.extraction.application.vue.CompteOdbcVue;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.CompteOdbc;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.LibelleCle;
+import ca.vinaitsolution.pci.extraction.domaine.valeur.ModeCompteOdbc;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.MotDePasseOdbc;
 import ca.vinaitsolution.pci.extraction.domaine.valeur.NomCompteOdbc;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,7 @@ public interface ComptesOdbcContrat {
             assertThat(compte.libelle()).isEqualTo("Power BI");
             assertThat(compte.creePar()).isEqualTo(PILOTE.sujet());
             assertThat(compte.renouveleLe()).isEmpty();
+            assertThat(compte.mode()).isEqualTo(ModeCompteOdbc.MOT_DE_PASSE);
         });
         assertThat(lecture().actifs(new LocataireId(UUID.randomUUID()))).isEmpty();
     }

@@ -8,12 +8,15 @@ import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.core.simple.JdbcClient.StatementSpec;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -25,6 +28,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Contrat de {@link ContexteSession} contre SQL Server 2022 réel (ADR 0063), à travers de vrais pools Hikari. Le contrat tourne sur un
@@ -149,6 +153,34 @@ class ContexteSessionSqlServerTest implements ContexteSessionContrat {
         // Act & Assert
         assertThatIllegalStateException().isThrownBy(() -> session.declarer(VariableSession.LOCATAIRE, locataire))
                 .withMessageContaining("hors transaction");
+    }
+
+    @Test
+    void doitFaireEchouerLaValidationSiLEffacementEchoue() {
+        // Arrange
+        ContexteSession effacementEnEchec = new ContexteSessionSqlServer(effacementInterbloque());
+        String locataire = UUID.randomUUID().toString();
+
+        // Act
+        Throwable erreur = catchThrowable(() -> TRANSACTION.executeWithoutResult(
+                statut -> effacementEnEchec.declarer(VariableSession.LOCATAIRE, locataire)));
+
+        // Assert
+        assertThat(erreur).isInstanceOf(CannotAcquireLockException.class);
+    }
+
+    /**
+     * Client JDBC dont l'effacement est choisi comme victime d'un interblocage (ST-77) : la validation doit échouer, jamais passer pour
+     * réussie alors que le moteur a annulé la transaction.
+     */
+    private static JdbcClient effacementInterbloque() {
+        StatementSpec enEchec = (StatementSpec) Proxy.newProxyInstance(StatementSpec.class.getClassLoader(),
+                new Class<?>[] {StatementSpec.class}, (proxy, methode, arguments) -> {
+                    throw new CannotAcquireLockException("victime d'interblocage");
+                });
+        return (JdbcClient) Proxy.newProxyInstance(JdbcClient.class.getClassLoader(), new Class<?>[] {JdbcClient.class},
+                (proxy, methode, arguments) -> ContexteSessionSqlServer.EFFACER.equals(arguments[0]) ? enEchec
+                        : methode.invoke(JDBC, arguments));
     }
 
     /** Déclare le tenant puis provoque une erreur sous XACT_ABORT : SQL Server condamne la transaction, Spring l'annule. */
