@@ -31,7 +31,7 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
 | 4 | `integration` | 5 | 0 | 0 | **Fait** (14 décembre) |
 | 5 | `laboratoire`, `precaution` | 6 | 0 | 0 | **Fait** (14 décembre) |
 | 6 | `surveillance` | 6 | 2 | 2 | **Fait** (14 décembre) |
-| 7 | `alerte`, `eclosion` | 8 | 0 | 0 | À faire |
+| 7 | `alerte`, `eclosion` | 8 | 0 | 0 | **Fait** (14 décembre) |
 | 8 | `exposition` | 2 | 1 | 1 | À faire |
 | 9 | `analytique`, `configuration` | 7 | 0 | 0 | À faire |
 | 10 | `evenement`, `notification` | 8 | 1 | 1 | À faire |
@@ -102,3 +102,8 @@ Inventaire du 14 décembre 2026 : tables PostgreSQL, fichiers `persistance/sql`,
   deuxième cas déclaré d'un tenant. Nouveau contrat `StatistiquesCasContrat` ; contrats et lectures de la surveillance, de
   l'observation et des diagnostics (plus de 1 000 patients) exécutés sur SQL Server. La reprise des cas (orchestration par l'API)
   reste vérifiée sur PostgreSQL.
+- **Lot 7, `alerte` et `eclosion`** : schémas SQL Server et politiques d'isolation (un filtre et deux blocages par table), droits
+  calqués sur PostgreSQL ; règles du signal en JSON contrôlé par `ISJSON`. Les contraintes d'égalité de nullité
+  (`(fin IS NULL) = (… IS NULL)`) sont réécrites en disjonction. Aucun SQL natif dans ces modules : contrats et lectures des
+  portages, alertes, statut porteur et éclosions exécutés sur SQL Server sans changement de code. Les reprises (orchestration par
+  l'API) restent vérifiées sur PostgreSQL.
