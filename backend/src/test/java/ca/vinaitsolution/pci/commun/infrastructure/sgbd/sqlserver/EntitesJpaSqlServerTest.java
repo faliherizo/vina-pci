@@ -33,7 +33,8 @@ class EntitesJpaSqlServerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"locataire", "organisation", "identite", "referentiel", "audit", "patient", "parcours", "integration",
-        "laboratoire", "precaution", "surveillance", "alerte", "eclosion"})
+        "laboratoire", "precaution", "surveillance", "alerte", "eclosion",
+        "exposition"})
     void doitValiderLesEntitesDuModuleContreLeSchemaSqlServer(String module) {
         // Arrange
         List<Class<?>> entites = entites(module);
