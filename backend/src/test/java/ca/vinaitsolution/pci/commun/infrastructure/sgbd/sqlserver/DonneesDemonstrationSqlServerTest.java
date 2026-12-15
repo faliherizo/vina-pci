@@ -98,11 +98,25 @@ class DonneesDemonstrationSqlServerTest {
 
     @Test
     @Order(5)
+    void doitDonnerAuxDeuxTenantsLeComplementDAideDuRegistreDesCas() {
+        // Arrange
+        String requete = "SELECT JSON_VALUE(blocs, '$.\"fr-CA\"[0].texte') FROM configuration.complement_aide WHERE cle_ecran = 'cas'";
+
+        // Act
+        List<String> textes = enTenant(BOUT_EN_BOUT, jdbc -> jdbc.sql(requete).query(String.class).list());
+
+        // Assert
+        assertThat(textes).containsExactly("Joindre l'équipe PCI au poste 1234 avant de confirmer un cas de C. difficile.");
+    }
+
+    @Test
+    @Order(6)
     void doitRetirerToutesLesDonneesDeDemonstrationALAnnulation() {
         // Arrange
         String requete = """
                 SELECT (SELECT COUNT(*) FROM identite.permission_role) + (SELECT COUNT(*) FROM referentiel.valeur_catalogue)
                      + (SELECT COUNT(*) FROM organisation.installation) + (SELECT COUNT(*) FROM locataire.locataire)
+                     + (SELECT COUNT(*) FROM configuration.complement_aide)
                 """;
 
         // Act

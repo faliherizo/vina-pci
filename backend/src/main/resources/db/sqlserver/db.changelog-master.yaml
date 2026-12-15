@@ -47,6 +47,12 @@ databaseChangeLog:
   - include:
       file: exposition/exposition.sql
       relativeToChangelogFile: true
+  - include:
+      file: analytique/analytique.sql
+      relativeToChangelogFile: true
+  - include:
+      file: configuration/configuration.sql
+      relativeToChangelogFile: true
   # Données FICTIVES de démonstration du socle (contexte demo, profil local) : état final des changesets demo PostgreSQL des
   # mêmes modules, après tout le schéma, dans l'ordre de dépendance.
   - include:
@@ -60,4 +66,7 @@ databaseChangeLog:
       relativeToChangelogFile: true
   - include:
       file: referentiel/demo.sql
+      relativeToChangelogFile: true
+  - include:
+      file: configuration/demo.sql
       relativeToChangelogFile: true
