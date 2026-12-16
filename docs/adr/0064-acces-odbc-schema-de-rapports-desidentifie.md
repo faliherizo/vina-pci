@@ -83,9 +83,10 @@ respecter ses normes de sécurité, sans exclure une installation sans Entra ni 
   PostgreSQL. La révocation transmet le nom dans le corps (`POST …/comptes-odbc/revocation`), jamais dans l'URL : un nom ENTRA est
   une adresse professionnelle.
 - **Concurrence** : les gestes sur les principaux (`CREATE USER`, `DROP USER`) sont sérialisés par un verrou applicatif. Ils se
-  désignent victimes d'interblocage (`DEADLOCK_PRIORITY LOW`) et sont rejoués par l'API (`TransactionDuTenant`, trois tentatives).
-  Le verrou ne suffit pas : l'invalidation du cache de sécurité interbloque aussi des sessions étrangères aux comptes, sur des verrous
-  de métadonnées (graphe d'interblocage relevé le 15 décembre 2026).
+  désignent victimes d'interblocage (`DEADLOCK_PRIORITY LOW`). Le verrou ne suffit pas : l'invalidation du cache de sécurité
+  interbloque aussi des sessions étrangères aux comptes, sur des verrous de métadonnées (graphe d'interblocage relevé le
+  15 décembre 2026). Le rejeu de la victime, d'abord propre à `TransactionDuTenant`, est généralisé à toute commande et toute
+  requête par l'[ADR 0068](0068-rejeu-des-victimes-d-interblocage.md).
 
 ## Conséquences
 - B.2.5 passe de « Oui, par une solution de rechange » à « Oui ».

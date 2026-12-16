@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.commun.infrastructure.locataire;
 
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.RejeuInterblocage;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
@@ -16,8 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
- * ST-77 : une transaction victime d'un interblocage est rejouée à sa frontière, dans la portée du tenant, au plus
- * {@value TransactionDuTenant#TENTATIVES} fois ; toute autre erreur, ou une transaction imbriquée, ne l'est jamais.
+ * ST-77, ADR 0068 : une transaction victime d'un interblocage est rejouée à sa frontière, dans la portée du tenant ; imbriquée, elle
+ * laisse la transaction appelante rejouer l'ensemble ; toute autre erreur ne l'est jamais. Le décompte des tentatives et les attentes
+ * relèvent de {@code RejeuInterblocageTest}.
  */
 class TransactionDuTenantTest {
 
@@ -26,7 +28,8 @@ class TransactionDuTenantTest {
     private final List<String> declarations = new ArrayList<>();
     private final List<Long> attentes = new ArrayList<>();
     private final PorteeLocataire portee = new PorteeLocataire((variable, valeur) -> declarations.add(valeur));
-    private final TransactionDuTenant transaction = new TransactionDuTenant(new TransactionsFactices(), portee, attentes::add);
+    private final RejeuInterblocage rejeu = new RejeuInterblocage(attentes::add);
+    private final TransactionDuTenant transaction = new TransactionDuTenant(new TransactionsFactices(), portee, rejeu);
 
     @Test
     void doitRejouerLaVictimeDUnInterblocageDansLaPorteeDuTenant() {
@@ -39,39 +42,7 @@ class TransactionDuTenantTest {
         // Assert
         assertThat(resultat).isEqualTo("fait");
         assertThat(declarations).containsExactly(LOCATAIRE.valeur().toString(), LOCATAIRE.valeur().toString());
-    }
-
-    @Test
-    void doitAbandonnerApresLeNombreDeTentatives() {
-        // Arrange
-        AtomicInteger essais = new AtomicInteger();
-
-        // Act
-        Throwable erreur = catchThrowable(() -> transaction.executer(LOCATAIRE, () -> {
-            essais.incrementAndGet();
-            throw interblocage();
-        }));
-
-        // Assert
-        assertThat(erreur).hasRootCauseInstanceOf(SQLException.class);
-        assertThat(essais).hasValue(TransactionDuTenant.TENTATIVES);
-        assertThat(attentes).containsExactly(200L, 400L, 600L, 800L);
-    }
-
-    @Test
-    void doitAttendreReellementPuisSInterrompreSansPerdreLaDemande() {
-        // Arrange
-        TransactionDuTenant reelle = new TransactionDuTenant(new TransactionsFactices(), portee);
-        Thread.currentThread().interrupt();
-
-        // Act
-        Throwable erreur = catchThrowable(() -> reelle.executer(LOCATAIRE, () -> {
-            throw interblocage();
-        }));
-
-        // Assert
-        assertThat(erreur).isInstanceOf(IllegalStateException.class).hasCauseInstanceOf(InterruptedException.class);
-        assertThat(Thread.interrupted()).isTrue();
+        assertThat(attentes).containsExactly(200L);
     }
 
     @Test
@@ -103,7 +74,7 @@ class TransactionDuTenantTest {
 
         // Assert
         assertThat(erreur).hasRootCauseInstanceOf(SQLException.class);
-        assertThat(essais).hasValue(TransactionDuTenant.TENTATIVES);
+        assertThat(essais).hasValue(5);
     }
 
     private static String victimeUneFois(AtomicInteger essais) {

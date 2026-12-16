@@ -1,0 +1,157 @@
+package ca.vinaitsolution.pci.commun.infrastructure.persistance;
+
+import ca.vinaitsolution.pci.commun.application.commande.gestionnaire.EssaiRejeuGestionnaire;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.AbstractPlatformTransactionManager;
+import org.springframework.transaction.support.DefaultTransactionStatus;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.io.IOException;
+import java.sql.SQLException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+
+/**
+ * ADR 0068 : l'intercepteur de rejeu enveloppe tout gestionnaire, et il est le plus extérieur. Un aspect transactionnel, comme
+ * celui du journal de configuration, s'exécute dedans : sinon la victime serait imbriquée dans une transaction ouverte et ne
+ * serait jamais rejouée.
+ */
+class RejeuInterblocageIntercepteurTest {
+
+    private final AnnotationConfigApplicationContext contexte = new AnnotationConfigApplicationContext(Montage.class);
+    private final EssaiRejeuGestionnaire gestionnaire = contexte.getBean(EssaiRejeuGestionnaire.class);
+
+    @AfterEach
+    void fermer() {
+        contexte.close();
+    }
+
+    @Test
+    void doitRejouerLeGestionnaireEnveloppantLaTransactionDUnAspectSansOrdre() throws Throwable {
+        // Arrange
+        gestionnaire.echouerAvec(new CannotAcquireLockException("victime", new SQLException("deadlock", "40001", 1205)));
+
+        // Act
+        String resultat = gestionnaire.traiter("commande");
+
+        // Assert
+        assertThat(resultat).isEqualTo("commande");
+        assertThat(gestionnaire.appels()).isEqualTo(2);
+    }
+
+    @Test
+    void doitConvertirUneExceptionVerifieeInattendueSansLaRejouer() {
+        // Arrange
+        gestionnaire.echouerAvec(new IOException("inattendue"));
+
+        // Act
+        Throwable erreur = catchThrowable(() -> gestionnaire.traiter("commande"));
+
+        // Assert
+        assertThat(erreur).isInstanceOf(IllegalStateException.class).hasCauseInstanceOf(IOException.class);
+        assertThat(gestionnaire.appels()).isEqualTo(1);
+    }
+
+    @Test
+    void doitPropagerUneErreurTelleQuelle() {
+        // Arrange
+        gestionnaire.echouerAvec(new AssertionError("erreur"));
+
+        // Act
+        Throwable erreur = catchThrowable(() -> gestionnaire.traiter("commande"));
+
+        // Assert
+        assertThat(erreur).isInstanceOf(AssertionError.class);
+        assertThat(gestionnaire.appels()).isEqualTo(1);
+    }
+
+    @Configuration
+    @EnableAspectJAutoProxy(proxyTargetClass = true)
+    static class Montage {
+
+        @Bean
+        RejeuInterblocage rejeuInterblocage() {
+            return new RejeuInterblocage(attente -> { });
+        }
+
+        @Bean
+        RejeuInterblocageIntercepteur rejeuInterblocageIntercepteur(RejeuInterblocage rejeu) {
+            return new RejeuInterblocageIntercepteur(rejeu);
+        }
+
+        @Bean
+        PlatformTransactionManager transactions(RejeuInterblocage rejeu) {
+            TransactionsFactices transactions = new TransactionsFactices();
+            transactions.addListener(rejeu);
+            return transactions;
+        }
+
+        @Bean
+        TransactionEnveloppante transactionEnveloppante(PlatformTransactionManager transactions) {
+            return new TransactionEnveloppante(new TransactionTemplate(transactions));
+        }
+
+        @Bean
+        EssaiRejeuGestionnaire essaiRejeuGestionnaire() {
+            return new EssaiRejeuGestionnaire();
+        }
+    }
+
+    /**
+     * Aspect qui ouvre une transaction autour du gestionnaire, comme le journal de configuration (MT-05). Il se place juste après le
+     * rejeu, avant tout autre : le rejeu doit rester strictement le premier, quel que soit l'ordre d'enregistrement des aspects.
+     */
+    @Aspect
+    @Order(Ordered.HIGHEST_PRECEDENCE + 1)
+    static class TransactionEnveloppante {
+
+        private final TransactionTemplate transaction;
+
+        TransactionEnveloppante(TransactionTemplate transaction) {
+            this.transaction = transaction;
+        }
+
+        @Around("execution(public * ca.vinaitsolution.pci..application.*.gestionnaire.*Gestionnaire.traiter(..))")
+        public Object envelopper(ProceedingJoinPoint point) {
+            return transaction.execute(statut -> RejeuInterblocageIntercepteur.poursuivre(point));
+        }
+    }
+
+    /** Gestionnaire sans base : ouvre une transaction réelle au sens des synchronisations. */
+    private static final class TransactionsFactices extends AbstractPlatformTransactionManager {
+
+        @Override
+        protected Object doGetTransaction() {
+            return new Object();
+        }
+
+        @Override
+        protected void doBegin(Object transaction, TransactionDefinition definition) {
+            // Aucune ressource.
+        }
+
+        @Override
+        protected void doCommit(DefaultTransactionStatus statut) {
+            // Rien à valider.
+        }
+
+        @Override
+        protected void doRollback(DefaultTransactionStatus statut) {
+            // Rien à annuler.
+        }
+    }
+}
