@@ -3,6 +3,8 @@ import { ADRESSE_API, jetonOperateur, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { ST41 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.13.8
+
 const ARRETS = `${ADRESSE_API}/api/v1/plateforme/arrets`;
 const HEURE = 60 * 60 * 1000;
 const operateur = () => jetonOperateur(ST41.operateur.sujet, ST41.operateur.permissions);

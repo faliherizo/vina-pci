@@ -3,6 +3,8 @@ import { creerConnecteur, creerInstallation, creerUnite, nomUnique, valeurUnique
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST01, ST10 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.6.10, B.7.7, B.7.11, B.7.12
+
 /** ST-10 — un lot d'historique HL7 rejoué par l'écran de migration : rapport de réconciliation, rejet motivé, rejeu sans doublon. */
 test.describe("ST-10 — migration des données historiques", () => {
   test("le rapport du lot compte le message traité et le rejet motivé ; le rejeu ne crée aucun doublon (CA-1 à CA-3)",

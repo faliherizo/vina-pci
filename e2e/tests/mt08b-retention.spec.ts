@@ -2,6 +2,8 @@ import { expect, test } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { MT08B } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.6.7, B.9.3, B.14.1
+
 /**
  * MT-08 b — durées de conservation fixées dans l'interface (règle 1) ; durée hors bornes refusée sur son champ (CA-4). La durée
  * enregistrée est la même à chaque largeur : le scénario converge. La destruction elle-même est prouvée en intégration.

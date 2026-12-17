@@ -5,6 +5,8 @@ import { allerJusqua } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { MT07 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.12, B.8.2, B.8.8
+
 /** MT-07 — rôles, utilisateurs, attributions dans l'interface ; droits vérifiés par l'API avec le jeton de l'utilisateur. */
 test.describe("MT-07 — accès et rôles", () => {
   test("un rôle attribué dans l'interface donne ses droits, et les retire à la révocation (CA-1, CA-4)", async ({ page, request }) => {

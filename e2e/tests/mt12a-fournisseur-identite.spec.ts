@@ -3,6 +3,8 @@ import { ADRESSE_API, jetonOperateur, jetonSujet, valeurUnique } from "../src/ap
 import { verifierConformite } from "../src/conformite";
 import { MT12A } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.8.1
+
 const PLATEFORME = `${ADRESSE_API}/api/v1/plateforme`;
 const ACCES = `${ADRESSE_API}/api/v1/acces`;
 const operateur = () => ({ Authorization: `Bearer ${jetonOperateur(MT12A.operateur.sujet, MT12A.operateur.permissions)}` });

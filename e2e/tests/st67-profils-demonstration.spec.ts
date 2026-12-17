@@ -2,6 +2,8 @@ import { CLE_JETON, expect, test, type Browser, type BrowserContext, type Page, 
 import { verifierConformite } from "../src/conformite";
 import { ST67 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.11, B.1.15
+
 /** Contextes ouverts par l'essai en cours, fermés après lui quelle que soit son issue. */
 const ouverts: BrowserContext[] = [];
 

@@ -4,6 +4,8 @@ import { envoyerHl7, installationFixe, nomUnique, patientDuDossier, valeurUnique
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST04, ST16 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.7.11
+
 /** Installation et connecteur CLINIBASE fixes ; une admission enrichie d'une patiente unique. */
 async function admettre(request: APIRequestContext): Promise<string> {
   await installationFixe(request, ST16.tenant, { ...ST16.installation, unites: [ST04.unites.urgence],

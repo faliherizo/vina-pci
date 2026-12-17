@@ -3,6 +3,8 @@ import { expect, test } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { MT09C } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.9.1
+
 /** Noms des fichiers d'une archive ZIP, lus dans son répertoire central (signature 0x02014b50). */
 function nomsDansLArchive(zip: Buffer): string[] {
   const signature = Buffer.from([0x50, 0x4b, 0x01, 0x02]);

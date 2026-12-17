@@ -7,6 +7,8 @@ import { MT05 } from "../src/donnees";
 import { allerJusqua } from "../src/listes";
 import { joursAvant } from "../src/aides";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.9.2
+
 /** Une valeur ajoutée par l'API (commande de configuration journalisée) ; rend son identifiant. */
 async function modifierLaConfiguration(request: APIRequestContext): Promise<string> {
   const catalogue = await catalogueFixe(request, MT05.tenant, MT05.catalogue.code, MT05.catalogue.libelle);

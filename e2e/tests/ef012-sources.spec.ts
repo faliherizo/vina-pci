@@ -4,6 +4,8 @@ import { envoyerHl7, installationFixe, nomUnique, patientDuDossier, valeurUnique
 import { verifierConformite } from "../src/conformite";
 import { EF012, messageHl7 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.7.5, B.7.10, B.7.14, B.7.26, B.7.28
+
 /**
  * EF-012 — les systèmes d'admission du devis (Clinibase CI, Clinibase MDAA, SICHELD) alimentent la plateforme : un connecteur par
  * système et par installation (paramétré, aucun système figé), une admission ADT^A01 reçue devient un séjour de la fiche patient.

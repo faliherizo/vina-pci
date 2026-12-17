@@ -3,6 +3,8 @@ import { expect, test } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { ECRANS, TABLEAU_DEBORDANT } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.1, B.1.4, B.1.5, B.1.9
+
 /** Tout écran ajouté à donnees/ecrans.json est contrôlé ici, à chaque largeur de référence. */
 for (const ecran of ECRANS) {
   test(`${ecran.nom} : accessible, sans débordement, cibles ≥ 44 px`, async ({ page }) => {

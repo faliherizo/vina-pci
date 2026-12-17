@@ -5,6 +5,8 @@ import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { ST13 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.10.5, B.10.10, B.14.1
+
 /** ST-13 — identifiants patient configurables : critères CA-3, CA-5, CA-7 et types configurés (UI-31 à UI-33). */
 test.describe("ST-13 — identifiants patient", () => {
   for (const gabarit of ST13.patients) {

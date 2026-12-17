@@ -7,6 +7,8 @@ import { libelleValeur } from "../src/aides";
 import { verifierConformite } from "../src/conformite";
 import { A74, ST02, ST03 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.2.2
+
 const JOUR_MS = 24 * 3600 * 1000;
 
 /** Jour propre au tir, entre 2020 et 2025 : les cas d'un autre tir ne tombent pas le même jour dans la même installation. */

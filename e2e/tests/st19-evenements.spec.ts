@@ -5,6 +5,8 @@ import {
 import { verifierConformite } from "../src/conformite";
 import { ST19 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.2.3
+
 /** Jour propre au tir, dans une année révolue : le rapport de ce jour ne compte que les événements de ce tir. */
 function jourDesEvenements(): string {
   const decalage = Number(valeurUnique("###")) % 360;

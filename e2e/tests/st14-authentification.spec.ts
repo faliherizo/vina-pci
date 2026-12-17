@@ -4,6 +4,8 @@ import { verifierConformite } from "../src/conformite";
 import { ST14 } from "../src/donnees";
 import { codeFaux, codeTotp, oublierSecondFacteur } from "../src/secondFacteur";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.8.1, B.8.3, B.8.5
+
 /** Un des libellés (français ou anglais : la page du fournisseur suit la langue du navigateur). */
 function unDe(libelles: readonly string[]): RegExp {
   return new RegExp(libelles.map((libelle) => libelle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"));

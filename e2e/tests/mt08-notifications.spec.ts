@@ -3,6 +3,8 @@ import { creerConnecteur, creerInstallation, creerUnite, envoyerHl7, nomUnique, 
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, MT08, ST01 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.7.8
+
 /**
  * MT-08 a — les adresses désignées pour les messages en exception reçoivent une notification (CA-3) ; sans canal SMTP (pile locale),
  * l'expédition planifiée la marque en échec motivé. La désignation est la même à chaque largeur : le scénario converge.

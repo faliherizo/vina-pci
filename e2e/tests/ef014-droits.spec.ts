@@ -3,6 +3,8 @@ import { expect, test } from "../src/session";
 import { ADRESSE_API, jetonSujet } from "../src/api";
 import { EF014 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.8.2, B.8.7
+
 /**
  * EF-014 — création, modification et validation selon les droits accordés : un même tenant, deux utilisateurs de démonstration ;
  * chaque accès est jugé par le serveur d'après les rôles du sujet (MT-07), jamais d'après l'interface.

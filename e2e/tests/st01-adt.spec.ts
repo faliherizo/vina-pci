@@ -5,6 +5,8 @@ import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST01 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.7.1, B.7.4, B.7.15, B.7.17, B.7.18
+
 /** ST-01 — connecteur configuré dans l'interface ; messages ADT déposés par l'API comme le ferait le moteur d'interface. */
 test.describe("ST-01 — réception des messages ADT", () => {
   test("un connecteur créé dans l'interface admet puis fait sortir un patient (CA-1, CA-2, CA-6)", async ({ page, request }) => {

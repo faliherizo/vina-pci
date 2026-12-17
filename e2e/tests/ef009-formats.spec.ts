@@ -6,6 +6,8 @@ import { joursAvant, libelleValeur } from "../src/aides";
 import { verifierConformite } from "../src/conformite";
 import { EF009, ST02, ST03 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.8, B.2.4
+
 /**
  * EF-009 — extraction vers Word, Excel et PowerPoint : la liste des cas d'un programme est remise dans chaque format proposé,
  * fichier nommé d'après la période, au contenu du format attendu (archive OOXML « PK » pour la suite Microsoft).

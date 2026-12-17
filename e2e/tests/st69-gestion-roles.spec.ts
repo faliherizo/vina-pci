@@ -4,6 +4,8 @@ import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { ST69 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.12, B.8.8
+
 const ACCES = `${ADRESSE_API}/api/v1/acces`;
 
 /** Rôle créé par l'API pour l'essai : nom unique, une permission. */

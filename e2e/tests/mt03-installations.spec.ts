@@ -4,6 +4,8 @@ import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { MT03 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.13
+
 const { creation: CREATION, doublon: DOUBLON, fermeture: FERMETURE } = MT03;
 
 /** MT-03 — installations et unités : critères CA-1 à CA-4 et CA-6 (console d'administration du tenant). */

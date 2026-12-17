@@ -3,6 +3,8 @@ import { envoyerHl7, installationFixe, nomUnique, patientDuDossier, valeurUnique
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST38B } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.7.15
+
 interface Dossier { readonly id: string; readonly dossier: string; readonly visite: string }
 
 const PATIENT = { nom: nomUnique(ST38B.patient.nom), prenom: ST38B.patient.prenom, naissance: ST38B.patient.naissance };

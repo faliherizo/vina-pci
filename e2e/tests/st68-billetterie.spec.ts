@@ -3,6 +3,8 @@ import { ADRESSE_API, jetonOperateur, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { ST68 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.10, B.13.7
+
 const { libelles, attendus } = ST68;
 
 function jetonDeLOperateur(): string {

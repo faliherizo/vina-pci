@@ -7,6 +7,8 @@ import {
 import { verifierConformite } from "../src/conformite";
 import { EF017, ST02, ST03 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.2
+
 const CLE_JETON = "pci.jeton-developpement";
 
 interface Preparation { readonly patient: string; readonly gatineau: string }
