@@ -155,3 +155,8 @@ ALTER TABLE identite.utilisateur ADD version_ligne BIGINT NOT NULL CONSTRAINT df
 --rollback ALTER TABLE identite.invitation DROP CONSTRAINT df_invitation_version_ligne; ALTER TABLE identite.invitation DROP COLUMN version_ligne;
 --rollback ALTER TABLE identite.identite_externe DROP CONSTRAINT df_identite_externe_version_ligne; ALTER TABLE identite.identite_externe DROP COLUMN version_ligne;
 --rollback ALTER TABLE identite.attribution DROP CONSTRAINT df_attribution_version_ligne; ALTER TABLE identite.attribution DROP COLUMN version_ligne;
+
+--changeset pci:identite:sqlserver-version-ligne-droits
+-- ADR 0069 : le rôle applicatif ne modifie que le nom d'un rôle (sqlserver-004-droits) ; Hibernate incrémente aussi sa version.
+GRANT UPDATE ON identite.role (version_ligne) TO ${role_application};
+--rollback REVOKE UPDATE ON identite.role (version_ligne) FROM ${role_application};
