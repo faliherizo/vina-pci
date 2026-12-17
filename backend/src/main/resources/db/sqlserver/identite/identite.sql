@@ -139,3 +139,19 @@ GRANT SELECT, INSERT, UPDATE ON identite.parametres_session TO ${role_applicatio
 -- VIEW DEFINITION ne permet ni de la modifier ni de la désactiver (ALTER ANY SECURITY POLICY reste refusé).
 GRANT VIEW DEFINITION ON OBJECT::identite.isolation TO ${role_application};
 --rollback REVOKE VIEW DEFINITION ON OBJECT::identite.isolation FROM ${role_application};
+
+--changeset pci:identite:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE identite.attribution ADD version_ligne BIGINT NOT NULL CONSTRAINT df_attribution_version_ligne DEFAULT 0;
+ALTER TABLE identite.identite_externe ADD version_ligne BIGINT NOT NULL CONSTRAINT df_identite_externe_version_ligne DEFAULT 0;
+ALTER TABLE identite.invitation ADD version_ligne BIGINT NOT NULL CONSTRAINT df_invitation_version_ligne DEFAULT 0;
+ALTER TABLE identite.parametres_session ADD version_ligne BIGINT NOT NULL CONSTRAINT df_parametres_session_version_ligne DEFAULT 0;
+ALTER TABLE identite.role ADD version_ligne BIGINT NOT NULL CONSTRAINT df_role_version_ligne DEFAULT 0;
+ALTER TABLE identite.utilisateur ADD version_ligne BIGINT NOT NULL CONSTRAINT df_utilisateur_version_ligne DEFAULT 0;
+--rollback ALTER TABLE identite.utilisateur DROP CONSTRAINT df_utilisateur_version_ligne; ALTER TABLE identite.utilisateur DROP COLUMN version_ligne;
+--rollback ALTER TABLE identite.role DROP CONSTRAINT df_role_version_ligne; ALTER TABLE identite.role DROP COLUMN version_ligne;
+--rollback ALTER TABLE identite.parametres_session DROP CONSTRAINT df_parametres_session_version_ligne; ALTER TABLE identite.parametres_session DROP COLUMN version_ligne;
+--rollback ALTER TABLE identite.invitation DROP CONSTRAINT df_invitation_version_ligne; ALTER TABLE identite.invitation DROP COLUMN version_ligne;
+--rollback ALTER TABLE identite.identite_externe DROP CONSTRAINT df_identite_externe_version_ligne; ALTER TABLE identite.identite_externe DROP COLUMN version_ligne;
+--rollback ALTER TABLE identite.attribution DROP CONSTRAINT df_attribution_version_ligne; ALTER TABLE identite.attribution DROP COLUMN version_ligne;

@@ -1,8 +1,10 @@
 package ca.vinaitsolution.pci.commun.infrastructure.persistance;
 
+import ca.vinaitsolution.pci.commun.domaine.exception.ModificationConcurrente;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 import org.springframework.transaction.support.DefaultTransactionStatus;
@@ -89,6 +91,63 @@ class RejeuInterblocageTest {
     }
 
     /** Une autre violation d'intégrité (clé étrangère, 547 sur SQL Server) n'est pas un conflit de concurrence. */
+    @Test
+    void doitRejouerLaPerdanteDUneEcritureSurUneVersionPerimee() {
+        // Arrange
+        AtomicInteger essais = new AtomicInteger();
+        RuntimeException perimee = new ObjectOptimisticLockingFailureException("PrecautionJpa", "id");
+
+        // Act
+        String resultat = rejeu.rejouer(() -> perdanteUneFois(essais, perimee));
+
+        // Assert
+        assertThat(resultat).isEqualTo("fait");
+        assertThat(essais).hasValue(2);
+    }
+
+    @Test
+    void doitRepondreParUnConflitQuandUneVersionResteToujoursPerimee() {
+        // Arrange
+        AtomicInteger essais = new AtomicInteger();
+
+        // Act
+        Throwable erreur = catchThrowable(() -> rejeu.rejouer(() -> toujoursPerimee(essais)));
+
+        // Assert
+        assertThat(erreur).isInstanceOf(ModificationConcurrente.class);
+        assertThat(essais).hasValue(RejeuInterblocage.TENTATIVES);
+    }
+
+    @Test
+    void doitRepondreParUnConflitQuandUneVersionPerimeeSuitUneEcritureValidee() {
+        // Arrange
+        AtomicInteger essais = new AtomicInteger();
+
+        // Act
+        Throwable erreur = catchThrowable(() -> rejeu.rejouer(() -> {
+            ecriture.executeWithoutResult(statut -> essais.incrementAndGet());
+            return ecriture.execute(statut -> toujoursPerimee(essais));
+        }));
+
+        // Assert
+        assertThat(erreur).isInstanceOf(ModificationConcurrente.class);
+        assertThat(essais).hasValue(2);
+    }
+
+    @Test
+    void doitOffrirDesVersionsLuesPropresAChaqueTentative() {
+        // Arrange
+        List<VersionsLues> vues = new ArrayList<>();
+
+        // Act
+        rejeu.rejouer(() -> noterPuisPerdreUneFois(vues));
+
+        // Assert
+        assertThat(vues).hasSize(2).doesNotHaveDuplicates();
+        assertThat(vues.getLast().lue(LIGNE)).isEmpty();
+        assertThat(RejeuInterblocage.versionsEnCours()).isEmpty();
+    }
+
     @Test
     void doitPropagerUneAutreViolationDIntegriteSansLaRejouer() {
         // Arrange
@@ -231,6 +290,23 @@ class RejeuInterblocageTest {
     private static String perdanteUneFois(AtomicInteger essais, RuntimeException erreur) {
         if (essais.incrementAndGet() == 1) {
             throw erreur;
+        }
+        return "fait";
+    }
+
+    private static final VersionsLues.Ligne LIGNE = new VersionsLues.Ligne("PrecautionJpa", "p-1");
+
+    private static String toujoursPerimee(AtomicInteger essais) {
+        essais.incrementAndGet();
+        throw new ObjectOptimisticLockingFailureException("PrecautionJpa", "id");
+    }
+
+    private static String noterPuisPerdreUneFois(List<VersionsLues> vues) {
+        VersionsLues courantes = RejeuInterblocage.versionsEnCours().orElseThrow();
+        vues.add(courantes);
+        if (vues.size() == 1) {
+            courantes.noterLecture(LIGNE, 3L);
+            throw new ObjectOptimisticLockingFailureException("PrecautionJpa", "id");
         }
         return "fait";
     }

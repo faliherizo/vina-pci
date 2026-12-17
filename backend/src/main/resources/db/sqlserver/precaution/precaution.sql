@@ -68,3 +68,13 @@ GRANT VIEW DEFINITION ON OBJECT::precaution.isolation TO ${role_application};
 --rollback REVOKE ALL ON precaution.origine_reprise FROM ${role_application};
 --rollback REVOKE ALL ON precaution.precaution FROM ${role_application};
 --rollback REVOKE ALL ON precaution.parametres FROM ${role_application};
+
+--changeset pci:precaution:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE precaution.origine_reprise ADD version_ligne BIGINT NOT NULL CONSTRAINT df_origine_reprise_version_ligne DEFAULT 0;
+ALTER TABLE precaution.parametres ADD version_ligne BIGINT NOT NULL CONSTRAINT df_parametres_version_ligne DEFAULT 0;
+ALTER TABLE precaution.precaution ADD version_ligne BIGINT NOT NULL CONSTRAINT df_precaution_version_ligne DEFAULT 0;
+--rollback ALTER TABLE precaution.precaution DROP CONSTRAINT df_precaution_version_ligne; ALTER TABLE precaution.precaution DROP COLUMN version_ligne;
+--rollback ALTER TABLE precaution.parametres DROP CONSTRAINT df_parametres_version_ligne; ALTER TABLE precaution.parametres DROP COLUMN version_ligne;
+--rollback ALTER TABLE precaution.origine_reprise DROP CONSTRAINT df_origine_reprise_version_ligne; ALTER TABLE precaution.origine_reprise DROP COLUMN version_ligne;

@@ -268,3 +268,17 @@ ALTER TABLE locataire.locataire ADD
 -- VIEW DEFINITION ne permet ni de la modifier ni de la désactiver (ALTER ANY SECURITY POLICY reste refusé).
 GRANT VIEW DEFINITION ON OBJECT::locataire.isolation TO ${role_application};
 --rollback REVOKE VIEW DEFINITION ON OBJECT::locataire.isolation FROM ${role_application};
+
+--changeset pci:locataire:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE plateforme.avis_arret ADD version_ligne BIGINT NOT NULL CONSTRAINT df_avis_arret_version_ligne DEFAULT 0;
+ALTER TABLE locataire.locataire ADD version_ligne BIGINT NOT NULL CONSTRAINT df_locataire_version_ligne DEFAULT 0;
+ALTER TABLE plateforme.offre ADD version_ligne BIGINT NOT NULL CONSTRAINT df_offre_version_ligne DEFAULT 0;
+ALTER TABLE plateforme.prefacture ADD version_ligne BIGINT NOT NULL CONSTRAINT df_prefacture_version_ligne DEFAULT 0;
+ALTER TABLE plateforme.taxe ADD version_ligne BIGINT NOT NULL CONSTRAINT df_taxe_version_ligne DEFAULT 0;
+--rollback ALTER TABLE plateforme.taxe DROP CONSTRAINT df_taxe_version_ligne; ALTER TABLE plateforme.taxe DROP COLUMN version_ligne;
+--rollback ALTER TABLE plateforme.prefacture DROP CONSTRAINT df_prefacture_version_ligne; ALTER TABLE plateforme.prefacture DROP COLUMN version_ligne;
+--rollback ALTER TABLE plateforme.offre DROP CONSTRAINT df_offre_version_ligne; ALTER TABLE plateforme.offre DROP COLUMN version_ligne;
+--rollback ALTER TABLE locataire.locataire DROP CONSTRAINT df_locataire_version_ligne; ALTER TABLE locataire.locataire DROP COLUMN version_ligne;
+--rollback ALTER TABLE plateforme.avis_arret DROP CONSTRAINT df_avis_arret_version_ligne; ALTER TABLE plateforme.avis_arret DROP COLUMN version_ligne;

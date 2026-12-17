@@ -54,3 +54,9 @@ GRANT SELECT, INSERT, UPDATE ON mortalite.deces TO ${role_application};
 GRANT VIEW DEFINITION ON OBJECT::mortalite.isolation TO ${role_application};
 --rollback REVOKE VIEW DEFINITION ON OBJECT::mortalite.isolation FROM ${role_application};
 --rollback REVOKE ALL ON mortalite.deces FROM ${role_application};
+
+--changeset pci:mortalite:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE mortalite.deces ADD version_ligne BIGINT NOT NULL CONSTRAINT df_deces_version_ligne DEFAULT 0;
+--rollback ALTER TABLE mortalite.deces DROP CONSTRAINT df_deces_version_ligne; ALTER TABLE mortalite.deces DROP COLUMN version_ligne;

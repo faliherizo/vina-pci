@@ -106,3 +106,11 @@ GRANT VIEW DEFINITION ON OBJECT::eclosion.isolation TO ${role_application};
 --rollback REVOKE ALL ON eclosion.lieu FROM ${role_application};
 --rollback REVOKE ALL ON eclosion.eclosion FROM ${role_application};
 --rollback REVOKE ALL ON eclosion.parametres FROM ${role_application};
+
+--changeset pci:eclosion:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE eclosion.eclosion ADD version_ligne BIGINT NOT NULL CONSTRAINT df_eclosion_version_ligne DEFAULT 0;
+ALTER TABLE eclosion.parametres ADD version_ligne BIGINT NOT NULL CONSTRAINT df_parametres_version_ligne DEFAULT 0;
+--rollback ALTER TABLE eclosion.parametres DROP CONSTRAINT df_parametres_version_ligne; ALTER TABLE eclosion.parametres DROP COLUMN version_ligne;
+--rollback ALTER TABLE eclosion.eclosion DROP CONSTRAINT df_eclosion_version_ligne; ALTER TABLE eclosion.eclosion DROP COLUMN version_ligne;

@@ -235,3 +235,9 @@ GRANT VIEW DEFINITION ON OBJECT::retention.isolation TO ${role_application};
 --rollback REVOKE ALL ON retention.disposition FROM ${role_application};
 --rollback REVOKE ALL ON retention.purge FROM ${role_application};
 --rollback REVOKE ALL ON retention.politique FROM ${role_application};
+
+--changeset pci:retention:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE retention.politique ADD version_ligne BIGINT NOT NULL CONSTRAINT df_politique_version_ligne DEFAULT 0;
+--rollback ALTER TABLE retention.politique DROP CONSTRAINT df_politique_version_ligne; ALTER TABLE retention.politique DROP COLUMN version_ligne;

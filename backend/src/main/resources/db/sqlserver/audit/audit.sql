@@ -75,3 +75,9 @@ GRANT SELECT, INSERT ON audit.entree_journal_configuration TO ${role_application
 -- VIEW DEFINITION ne permet ni de la modifier ni de la désactiver (ALTER ANY SECURITY POLICY reste refusé).
 GRANT VIEW DEFINITION ON OBJECT::audit.isolation TO ${role_application};
 --rollback REVOKE VIEW DEFINITION ON OBJECT::audit.isolation FROM ${role_application};
+
+--changeset pci:audit:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE audit.tete_journal_configuration ADD version_ligne BIGINT NOT NULL CONSTRAINT df_tete_journal_configuration_version_ligne DEFAULT 0;
+--rollback ALTER TABLE audit.tete_journal_configuration DROP CONSTRAINT df_tete_journal_configuration_version_ligne; ALTER TABLE audit.tete_journal_configuration DROP COLUMN version_ligne;

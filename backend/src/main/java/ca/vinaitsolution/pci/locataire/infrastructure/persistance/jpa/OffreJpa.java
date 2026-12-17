@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -18,6 +19,11 @@ public class OffreJpa {
     @Id
     @Column(name = "offre_id")
     private UUID offreId;
+
+    /** Verrouillage optimiste (ADR 0069) : version technique de la ligne, distincte de toute version métier. */
+    @Version
+    @Column(name = "version_ligne", nullable = false)
+    private long versionLigne;
 
     @Column(nullable = false, updatable = false)
     private String code;
