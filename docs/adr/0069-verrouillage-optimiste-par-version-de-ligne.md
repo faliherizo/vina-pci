@@ -57,6 +57,11 @@ lue comparée sous verrou). Les autres, une cinquantaine, non.
   retrouver et de restaurer la valeur écrasée. Étendre `versionAttendue` à ces écrans est possible sans revenir sur cette décision.
 - **Coût** : une lecture de version (`SELECT version_ligne`) avant la fusion d'une ligne que la tentative n'a pas lue ; la fusion
   relisait déjà la ligne avant cette décision.
+- **Droits par colonne** : Hibernate incrémente `version_ligne` à chaque mise à jour. Une table dont le rôle applicatif ne modifie
+  que certaines colonnes (le nom d'un rôle, `identite.role`) doit lui accorder aussi `version_ligne`, sur chaque moteur ; l'oubli,
+  côté SQL Server, a fait échouer toute redéfinition de rôle (E2E ST-69) avant le changeset `sqlserver-version-ligne-droits`.
+  `DroitsVersionLigneContrat`, exécuté sous le rôle applicatif des deux moteurs, refuse désormais toute table versionnée que ce
+  rôle modifie sans pouvoir en modifier la version.
 - **Archives de rétention** : les archives JSON des lignes contiennent désormais `version_ligne`, sans effet sur leur lecture.
 - **Tests** : `LeveesConcurrentesContrat` (PostgreSQL et SQL Server : la seconde de deux levées simultanées est refusée ; il échoue
   si `@Version` est retiré de `PrecautionJpa` ou si l'écouteur ignore la version lue), `RejeuInterblocageTest` (version périmée
