@@ -252,6 +252,9 @@ MT07 = plan("MT-07 — accès (résolution des permissions à chaque requête, a
                      ACCES + "/utilisateurs/${nouvelUtilisateur}/attributions", "200")
            + requete("POST /api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait",
                      ACCES + "/utilisateurs/${nouvelUtilisateur}/attributions/${nouvelleAttribution}/retrait", "204", "{}")
+           + requete("PUT /api/v1/acces/roles/{id}", ACCES + "/roles/${nouveauRole}", "204",
+                     '{"nom": "Rôle de mesure redéfini", "permissions": ["organisation.lire", "referentiel.lire"]}')
+           + requete("POST /api/v1/acces/roles/{id}/retrait", ACCES + "/roles/${nouveauRole}/retrait", "204", "{}")
            + requete("POST /api/v1/acces/utilisateurs/{id}/desactivation",
                      ACCES + "/utilisateurs/${nouvelUtilisateur}/desactivation", "204", "{}")
            + requete("POST /api/v1/acces/utilisateurs/{id}/reactivation",

@@ -69,3 +69,11 @@ GRANT VIEW DEFINITION ON OBJECT::laboratoire.isolation TO ${role_application};
 --rollback REVOKE ALL ON laboratoire.version_resultat FROM ${role_application};
 --rollback REVOKE ALL ON laboratoire.resultat FROM ${role_application};
 --rollback REVOKE ALL ON laboratoire.parametres FROM ${role_application};
+
+--changeset pci:laboratoire:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE laboratoire.parametres ADD version_ligne BIGINT NOT NULL CONSTRAINT df_parametres_version_ligne DEFAULT 0;
+ALTER TABLE laboratoire.resultat ADD version_ligne BIGINT NOT NULL CONSTRAINT df_resultat_version_ligne DEFAULT 0;
+--rollback ALTER TABLE laboratoire.resultat DROP CONSTRAINT df_resultat_version_ligne; ALTER TABLE laboratoire.resultat DROP COLUMN version_ligne;
+--rollback ALTER TABLE laboratoire.parametres DROP CONSTRAINT df_parametres_version_ligne; ALTER TABLE laboratoire.parametres DROP COLUMN version_ligne;

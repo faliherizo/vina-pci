@@ -24,6 +24,7 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
+import jakarta.persistence.Version;
 import org.hibernate.annotations.PartitionKey;
 import org.springframework.context.annotation.Profile;
 
@@ -80,6 +81,21 @@ class ArchitectureTest {
     static final ArchRule colonneDuTenantEnCleDePartition = fields().that().haveName("locataireId")
             .and().areNotAnnotatedWith(Id.class).and().areDeclaredInClassesThat(ENTITES_A_IDENTIFIANT_SIMPLE)
             .should().beAnnotatedWith(PartitionKey.class);
+
+    /**
+     * Règle 1 ter (ADR 0069) : chaque entité à identifiant simple porte une version de ligne ({@code @Version}) ; sans elle, deux
+     * gestes qui modifient la même ligne en même temps s'écrasent sans qu'aucun ne le sache.
+     */
+    @ArchTest
+    static final ArchRule versionDeLigne = classes().that(ENTITES_A_IDENTIFIANT_SIMPLE)
+            .should(new ArchCondition<>("porter une version de ligne (@Version)") {
+                @Override
+                public void check(JavaClass entite, ConditionEvents evenements) {
+                    if (entite.getFields().stream().noneMatch(champ -> champ.isAnnotatedWith(Version.class))) {
+                        evenements.add(SimpleConditionEvent.violated(entite, entite.getName() + " n'a pas de version de ligne"));
+                    }
+                }
+            });
 
     // Règle 2 — l'application ne connaît ni l'infrastructure, ni l'API, ni le web, ni la persistance.
     @ArchTest

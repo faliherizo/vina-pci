@@ -5,3 +5,6 @@ databaseChangeLog:
   - include:
       file: reprise.sql
       relativeToChangelogFile: true
+  - include:
+      file: version-ligne.sql
+      relativeToChangelogFile: true

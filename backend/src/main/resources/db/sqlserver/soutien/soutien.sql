@@ -97,3 +97,15 @@ GRANT VIEW DEFINITION ON OBJECT::soutien.isolation TO ${role_application};
 --rollback REVOKE ALL ON soutien.capture_billet FROM ${role_application};
 --rollback REVOKE ALL ON soutien.message_billet FROM ${role_application};
 --rollback REVOKE ALL ON soutien.billet FROM ${role_application};
+
+--changeset pci:soutien:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE soutien.billet ADD version_ligne BIGINT NOT NULL CONSTRAINT df_billet_version_ligne DEFAULT 0;
+ALTER TABLE soutien.capture_billet ADD version_ligne BIGINT NOT NULL CONSTRAINT df_capture_billet_version_ligne DEFAULT 0;
+ALTER TABLE soutien.consultation_capture ADD version_ligne BIGINT NOT NULL CONSTRAINT df_consultation_capture_version_ligne DEFAULT 0;
+ALTER TABLE soutien.message_billet ADD version_ligne BIGINT NOT NULL CONSTRAINT df_message_billet_version_ligne DEFAULT 0;
+--rollback ALTER TABLE soutien.message_billet DROP CONSTRAINT df_message_billet_version_ligne; ALTER TABLE soutien.message_billet DROP COLUMN version_ligne;
+--rollback ALTER TABLE soutien.consultation_capture DROP CONSTRAINT df_consultation_capture_version_ligne; ALTER TABLE soutien.consultation_capture DROP COLUMN version_ligne;
+--rollback ALTER TABLE soutien.capture_billet DROP CONSTRAINT df_capture_billet_version_ligne; ALTER TABLE soutien.capture_billet DROP COLUMN version_ligne;
+--rollback ALTER TABLE soutien.billet DROP CONSTRAINT df_billet_version_ligne; ALTER TABLE soutien.billet DROP COLUMN version_ligne;

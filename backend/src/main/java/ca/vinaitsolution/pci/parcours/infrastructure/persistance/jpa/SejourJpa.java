@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import org.hibernate.annotations.PartitionKey;
 
 import java.time.LocalDateTime;
@@ -25,6 +26,11 @@ public class SejourJpa {
 
     @Id
     private UUID id;
+
+    /** Verrouillage optimiste (ADR 0069) : version technique de la ligne, distincte de toute version métier. */
+    @Version
+    @Column(name = "version_ligne", nullable = false)
+    private long versionLigne;
 
     @PartitionKey
     @Column(name = "locataire_id", nullable = false, updatable = false)

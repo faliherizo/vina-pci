@@ -81,11 +81,12 @@ Ces interblocages sont propres à la concurrence, non à une donnée fautive : l
   avant cette décision, puisque la tâche planifiée suivante le reprenait faute de statut. Dès qu'un statut est validé, la tentative
   n'est plus rejouée (règle « rien de validé »). Tout nouvel appel externe direct dans un gestionnaire doit être idempotent.
 - **Latence** : une victime attend au plus 2 s avant sa dernière tentative ; au-delà, l'erreur remonte comme avant.
-- **Interblocage ADT (3)** : le rejeu le masque ; l'ordre de mise à jour des séjours reste à stabiliser si la fréquence croît en
-  production (à suivre par le journal, où chaque rejeu laisse l'avertissement du pilote).
-- **Mises à jour concurrentes d'une même ligne** : hors du champ de cette décision. Aucune entité n'a de version (`@Version`) ;
-  deux personnes qui modifient la même fiche en même temps, la dernière écrase l'autre sans avertissement. À trancher par un ADR
-  distinct (verrouillage optimiste et réponse 409 à l'interface).
+- **Interblocage ADT (3)** : même cause que celle des cas, révélée par les graphes d'interblocage de SQL Server (17 décembre 2026) :
+  `UPDATE parcours.sejour … WHERE id = ?` balayait l'index cluster et chaque transaction attendait la ligne de l'autre. Corrigé par
+  la clé de partition (« Mises à jour restreintes par le tenant ») : aucun interblocage pendant le tir suivant, ADT compris
+  (`SejourRepositorySqlServerTest`, sept établissements en parallèle). Le rejeu reste le filet de sécurité.
+- **Mises à jour concurrentes d'une même ligne** : traitées par l'[ADR 0069](0069-verrouillage-optimiste-par-version-de-ligne.md)
+  (version de ligne comparée à l'écriture, perdante rejouée, sinon 409).
 - **Tests** : `RejeuInterblocageTest` (règles, doublons SQL Server et PostgreSQL rejoués, clé étrangère propagée),
   `DesignationsConcurrentesContrat` (huit désignations simultanées du même rôle par la frontière de rejeu, sur PostgreSQL et
   SQL Server ; il échoue sur les deux moteurs sans la règle), `RejeuInterblocageIntercepteurTest` (ordre face à un aspect transactionnel sans

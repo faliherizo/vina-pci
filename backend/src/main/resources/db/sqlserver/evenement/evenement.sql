@@ -52,3 +52,11 @@ GRANT VIEW DEFINITION ON OBJECT::evenement.isolation TO ${role_application};
 --rollback REVOKE VIEW DEFINITION ON OBJECT::evenement.isolation FROM ${role_application};
 --rollback REVOKE ALL ON evenement.alertes_complication FROM ${role_application};
 --rollback REVOKE ALL ON evenement.evenement FROM ${role_application};
+
+--changeset pci:evenement:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE evenement.alertes_complication ADD version_ligne BIGINT NOT NULL CONSTRAINT df_alertes_complication_version_ligne DEFAULT 0;
+ALTER TABLE evenement.evenement ADD version_ligne BIGINT NOT NULL CONSTRAINT df_evenement_version_ligne DEFAULT 0;
+--rollback ALTER TABLE evenement.evenement DROP CONSTRAINT df_evenement_version_ligne; ALTER TABLE evenement.evenement DROP COLUMN version_ligne;
+--rollback ALTER TABLE evenement.alertes_complication DROP CONSTRAINT df_alertes_complication_version_ligne; ALTER TABLE evenement.alertes_complication DROP COLUMN version_ligne;

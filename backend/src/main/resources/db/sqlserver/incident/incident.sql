@@ -52,3 +52,9 @@ GRANT VIEW DEFINITION ON OBJECT::incident.isolation TO ${role_application};
 --rollback REVOKE VIEW DEFINITION ON OBJECT::incident.isolation FROM ${role_application};
 --rollback REVOKE ALL ON incident.seuils_detection FROM ${role_application};
 --rollback REVOKE ALL ON incident.evenement_securite FROM ${role_application};
+
+--changeset pci:incident:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE incident.seuils_detection ADD version_ligne BIGINT NOT NULL CONSTRAINT df_seuils_detection_version_ligne DEFAULT 0;
+--rollback ALTER TABLE incident.seuils_detection DROP CONSTRAINT df_seuils_detection_version_ligne; ALTER TABLE incident.seuils_detection DROP COLUMN version_ligne;

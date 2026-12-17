@@ -85,3 +85,13 @@ GRANT VIEW DEFINITION ON OBJECT::alerte.isolation TO ${role_application};
 --rollback REVOKE ALL ON alerte.alerte FROM ${role_application};
 --rollback REVOKE ALL ON alerte.portage FROM ${role_application};
 --rollback REVOKE ALL ON alerte.parametres FROM ${role_application};
+
+--changeset pci:alerte:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE alerte.alerte ADD version_ligne BIGINT NOT NULL CONSTRAINT df_alerte_version_ligne DEFAULT 0;
+ALTER TABLE alerte.parametres ADD version_ligne BIGINT NOT NULL CONSTRAINT df_parametres_version_ligne DEFAULT 0;
+ALTER TABLE alerte.portage ADD version_ligne BIGINT NOT NULL CONSTRAINT df_portage_version_ligne DEFAULT 0;
+--rollback ALTER TABLE alerte.portage DROP CONSTRAINT df_portage_version_ligne; ALTER TABLE alerte.portage DROP COLUMN version_ligne;
+--rollback ALTER TABLE alerte.parametres DROP CONSTRAINT df_parametres_version_ligne; ALTER TABLE alerte.parametres DROP COLUMN version_ligne;
+--rollback ALTER TABLE alerte.alerte DROP CONSTRAINT df_alerte_version_ligne; ALTER TABLE alerte.alerte DROP COLUMN version_ligne;

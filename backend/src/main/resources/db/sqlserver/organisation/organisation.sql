@@ -71,3 +71,9 @@ GRANT SELECT, INSERT, UPDATE ON organisation.parametre_organisation TO ${role_ap
 -- VIEW DEFINITION ne permet ni de la modifier ni de la désactiver (ALTER ANY SECURITY POLICY reste refusé).
 GRANT VIEW DEFINITION ON OBJECT::organisation.isolation TO ${role_application};
 --rollback REVOKE VIEW DEFINITION ON OBJECT::organisation.isolation FROM ${role_application};
+
+--changeset pci:organisation:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE organisation.parametre_organisation ADD version_ligne BIGINT NOT NULL CONSTRAINT df_parametre_organisation_version_ligne DEFAULT 0;
+--rollback ALTER TABLE organisation.parametre_organisation DROP CONSTRAINT df_parametre_organisation_version_ligne; ALTER TABLE organisation.parametre_organisation DROP COLUMN version_ligne;

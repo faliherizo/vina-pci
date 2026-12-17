@@ -57,3 +57,9 @@ GRANT VIEW DEFINITION ON OBJECT::transmission.isolation TO ${role_application};
 --rollback REVOKE VIEW DEFINITION ON OBJECT::transmission.isolation FROM ${role_application};
 --rollback REVOKE ALL ON transmission.designation FROM ${role_application};
 --rollback REVOKE ALL ON transmission.transmission FROM ${role_application};
+
+--changeset pci:transmission:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE transmission.designation ADD version_ligne BIGINT NOT NULL CONSTRAINT df_designation_version_ligne DEFAULT 0;
+--rollback ALTER TABLE transmission.designation DROP CONSTRAINT df_designation_version_ligne; ALTER TABLE transmission.designation DROP COLUMN version_ligne;

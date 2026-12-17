@@ -150,3 +150,17 @@ GRANT VIEW DEFINITION ON OBJECT::surveillance.isolation TO ${role_application};
 --rollback REVOKE ALL ON surveillance.version_definition FROM ${role_application};
 --rollback REVOKE ALL ON surveillance.definition FROM ${role_application};
 --rollback REVOKE ALL ON surveillance.parametres FROM ${role_application};
+
+--changeset pci:surveillance:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE surveillance.cas ADD version_ligne BIGINT NOT NULL CONSTRAINT df_cas_version_ligne DEFAULT 0;
+ALTER TABLE surveillance.decision_cas ADD version_ligne BIGINT NOT NULL CONSTRAINT df_decision_cas_version_ligne DEFAULT 0;
+ALTER TABLE surveillance.definition ADD version_ligne BIGINT NOT NULL CONSTRAINT df_definition_version_ligne DEFAULT 0;
+ALTER TABLE surveillance.evaluation ADD version_ligne BIGINT NOT NULL CONSTRAINT df_evaluation_version_ligne DEFAULT 0;
+ALTER TABLE surveillance.parametres ADD version_ligne BIGINT NOT NULL CONSTRAINT df_parametres_version_ligne DEFAULT 0;
+--rollback ALTER TABLE surveillance.parametres DROP CONSTRAINT df_parametres_version_ligne; ALTER TABLE surveillance.parametres DROP COLUMN version_ligne;
+--rollback ALTER TABLE surveillance.evaluation DROP CONSTRAINT df_evaluation_version_ligne; ALTER TABLE surveillance.evaluation DROP COLUMN version_ligne;
+--rollback ALTER TABLE surveillance.definition DROP CONSTRAINT df_definition_version_ligne; ALTER TABLE surveillance.definition DROP COLUMN version_ligne;
+--rollback ALTER TABLE surveillance.decision_cas DROP CONSTRAINT df_decision_cas_version_ligne; ALTER TABLE surveillance.decision_cas DROP COLUMN version_ligne;
+--rollback ALTER TABLE surveillance.cas DROP CONSTRAINT df_cas_version_ligne; ALTER TABLE surveillance.cas DROP COLUMN version_ligne;

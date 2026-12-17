@@ -106,3 +106,11 @@ GRANT VIEW DEFINITION ON OBJECT::parcours.isolation TO ${role_application};
 --rollback REVOKE ALL ON parcours.rendez_vous FROM ${role_application};
 --rollback REVOKE ALL ON parcours.mouvement FROM ${role_application};
 --rollback REVOKE ALL ON parcours.sejour FROM ${role_application};
+
+--changeset pci:parcours:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE parcours.rendez_vous ADD version_ligne BIGINT NOT NULL CONSTRAINT df_rendez_vous_version_ligne DEFAULT 0;
+ALTER TABLE parcours.sejour ADD version_ligne BIGINT NOT NULL CONSTRAINT df_sejour_version_ligne DEFAULT 0;
+--rollback ALTER TABLE parcours.sejour DROP CONSTRAINT df_sejour_version_ligne; ALTER TABLE parcours.sejour DROP COLUMN version_ligne;
+--rollback ALTER TABLE parcours.rendez_vous DROP CONSTRAINT df_rendez_vous_version_ligne; ALTER TABLE parcours.rendez_vous DROP COLUMN version_ligne;

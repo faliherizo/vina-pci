@@ -1,11 +1,13 @@
 package ca.vinaitsolution.pci.commun.infrastructure.persistance;
 
+import ca.vinaitsolution.pci.commun.domaine.exception.ModificationConcurrente;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.TransactionExecution;
 import org.springframework.transaction.TransactionExecutionListener;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.util.Optional;
 import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 
@@ -16,7 +18,10 @@ import java.util.function.Supplier;
  *   <li>violation d'unicité non traitée par l'adaptateur : deux premières écritures simultanées d'une même clé naturelle (paramètres
  *       d'un tenant, désignation d'un rôle…) lisent toutes deux « absente » puis insèrent ; au second essai, la ligne est trouvée et
  *       mise à jour, ou le contrôle métier du doublon répond comme il le doit. Un doublon que l'adaptateur traduit en exception
- *       métier n'est pas concerné : il n'est jamais rejoué.</li>
+ *       métier n'est pas concerné : il n'est jamais rejoué ;</li>
+ *   <li>version périmée (ADR 0069) : une autre écriture a modifié une ligne entre sa lecture par la tentative et son enregistrement ;
+ *       la tentative suivante relit l'état à jour et le domaine décide de nouveau. Si le geste ne peut plus être rejoué, l'appelant
+ *       reçoit {@link ModificationConcurrente} (409) au lieu d'une erreur technique.</li>
  * </ul>
  * La transaction perdante est annulée entière ; rejouer le geste n'est sûr que si rien d'autre n'a été validé avant elle. D'où trois
  * règles :
@@ -63,7 +68,7 @@ public class RejeuInterblocage implements TransactionExecutionListener {
                 return geste.get();
             } catch (RuntimeException erreur) {
                 if (tentative == TENTATIVES || courante.isValidee() || !estConflitDeConcurrence(erreur)) {
-                    throw erreur;
+                    throw VersionPerimee.estEnCause(erreur) ? new ModificationConcurrente() : erreur;
                 }
             } finally {
                 TransactionSynchronizationManager.unbindResource(EN_COURS);
@@ -73,7 +78,13 @@ public class RejeuInterblocage implements TransactionExecutionListener {
     }
 
     static boolean estConflitDeConcurrence(RuntimeException erreur) {
-        return Interblocage.estEnCause(erreur) || ViolationUnicite.estEnCause(erreur);
+        return Interblocage.estEnCause(erreur) || ViolationUnicite.estEnCause(erreur) || VersionPerimee.estEnCause(erreur);
+    }
+
+    /** Versions lues par la tentative en cours sur ce fil ; vide hors de toute frontière de rejeu. */
+    static Optional<VersionsLues> versionsEnCours() {
+        return TransactionSynchronizationManager.getResource(EN_COURS) instanceof Tentative courante
+                ? Optional.of(courante.versions()) : Optional.empty();
     }
 
     /**
@@ -100,7 +111,12 @@ public class RejeuInterblocage implements TransactionExecutionListener {
     /** État d'une seule tentative, propre au fil qui l'exécute. */
     private static final class Tentative {
 
+        private final VersionsLues versions = new VersionsLues();
         private boolean validee;
+
+        VersionsLues versions() {
+            return versions;
+        }
 
         boolean isValidee() {
             return validee;

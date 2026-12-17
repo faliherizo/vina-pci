@@ -88,3 +88,13 @@ GRANT VIEW DEFINITION ON OBJECT::analytique.isolation TO ${role_application};
 --rollback REVOKE ALL ON analytique.parametre_ventilation FROM ${role_application};
 --rollback REVOKE ALL ON analytique.exercice_financier FROM ${role_application};
 --rollback REVOKE ALL ON analytique.indicateur FROM ${role_application};
+
+--changeset pci:analytique:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE analytique.exercice_financier ADD version_ligne BIGINT NOT NULL CONSTRAINT df_exercice_financier_version_ligne DEFAULT 0;
+ALTER TABLE analytique.indicateur ADD version_ligne BIGINT NOT NULL CONSTRAINT df_indicateur_version_ligne DEFAULT 0;
+ALTER TABLE analytique.parametre_ventilation ADD version_ligne BIGINT NOT NULL CONSTRAINT df_parametre_ventilation_version_ligne DEFAULT 0;
+--rollback ALTER TABLE analytique.parametre_ventilation DROP CONSTRAINT df_parametre_ventilation_version_ligne; ALTER TABLE analytique.parametre_ventilation DROP COLUMN version_ligne;
+--rollback ALTER TABLE analytique.indicateur DROP CONSTRAINT df_indicateur_version_ligne; ALTER TABLE analytique.indicateur DROP COLUMN version_ligne;
+--rollback ALTER TABLE analytique.exercice_financier DROP CONSTRAINT df_exercice_financier_version_ligne; ALTER TABLE analytique.exercice_financier DROP COLUMN version_ligne;

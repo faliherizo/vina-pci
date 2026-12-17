@@ -58,3 +58,11 @@ GRANT VIEW DEFINITION ON OBJECT::configuration.isolation TO ${role_application};
 --rollback REVOKE ALL ON configuration.complement_aide FROM ${role_application};
 --rollback REVOKE ALL ON configuration.formulaire FROM ${role_application};
 --rollback REVOKE ALL ON configuration.tableau_de_bord FROM ${role_application};
+
+--changeset pci:configuration:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE configuration.formulaire ADD version_ligne BIGINT NOT NULL CONSTRAINT df_formulaire_version_ligne DEFAULT 0;
+ALTER TABLE configuration.tableau_de_bord ADD version_ligne BIGINT NOT NULL CONSTRAINT df_tableau_de_bord_version_ligne DEFAULT 0;
+--rollback ALTER TABLE configuration.tableau_de_bord DROP CONSTRAINT df_tableau_de_bord_version_ligne; ALTER TABLE configuration.tableau_de_bord DROP COLUMN version_ligne;
+--rollback ALTER TABLE configuration.formulaire DROP CONSTRAINT df_formulaire_version_ligne; ALTER TABLE configuration.formulaire DROP COLUMN version_ligne;

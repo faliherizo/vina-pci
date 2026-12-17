@@ -118,3 +118,13 @@ GRANT VIEW DEFINITION ON OBJECT::integration.isolation TO ${role_application};
 --rollback REVOKE ALL ON integration.lot_migration FROM ${role_application};
 --rollback REVOKE ALL ON integration.message FROM ${role_application};
 --rollback REVOKE ALL ON integration.connecteur FROM ${role_application};
+
+--changeset pci:integration:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE integration.connecteur ADD version_ligne BIGINT NOT NULL CONSTRAINT df_connecteur_version_ligne DEFAULT 0;
+ALTER TABLE integration.lot_migration ADD version_ligne BIGINT NOT NULL CONSTRAINT df_lot_migration_version_ligne DEFAULT 0;
+ALTER TABLE integration.message ADD version_ligne BIGINT NOT NULL CONSTRAINT df_message_version_ligne DEFAULT 0;
+--rollback ALTER TABLE integration.message DROP CONSTRAINT df_message_version_ligne; ALTER TABLE integration.message DROP COLUMN version_ligne;
+--rollback ALTER TABLE integration.lot_migration DROP CONSTRAINT df_lot_migration_version_ligne; ALTER TABLE integration.lot_migration DROP COLUMN version_ligne;
+--rollback ALTER TABLE integration.connecteur DROP CONSTRAINT df_connecteur_version_ligne; ALTER TABLE integration.connecteur DROP COLUMN version_ligne;

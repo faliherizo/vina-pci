@@ -105,3 +105,11 @@ GRANT VIEW DEFINITION ON OBJECT::notification.isolation TO ${role_application};
 --rollback REVOKE ALL ON notification.avis FROM ${role_application};
 --rollback REVOKE ALL ON notification.notification FROM ${role_application};
 --rollback REVOKE ALL ON notification.destinataires FROM ${role_application};
+
+--changeset pci:notification:sqlserver-version-ligne
+-- ADR 0069 : version technique de chaque ligne d'agrégat à identifiant simple, comparée à l'écriture (verrouillage optimiste) ;
+-- distincte de toute version métier. Les lignes existantes partent de 0.
+ALTER TABLE notification.destinataires ADD version_ligne BIGINT NOT NULL CONSTRAINT df_destinataires_version_ligne DEFAULT 0;
+ALTER TABLE notification.parametres ADD version_ligne BIGINT NOT NULL CONSTRAINT df_parametres_version_ligne DEFAULT 0;
+--rollback ALTER TABLE notification.parametres DROP CONSTRAINT df_parametres_version_ligne; ALTER TABLE notification.parametres DROP COLUMN version_ligne;
+--rollback ALTER TABLE notification.destinataires DROP CONSTRAINT df_destinataires_version_ligne; ALTER TABLE notification.destinataires DROP COLUMN version_ligne;
