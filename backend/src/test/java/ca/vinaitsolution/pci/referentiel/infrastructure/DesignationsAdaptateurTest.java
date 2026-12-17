@@ -7,7 +7,6 @@ import ca.vinaitsolution.pci.referentiel.domaine.entite.DesignationCatalogue;
 import ca.vinaitsolution.pci.referentiel.domaine.port.CatalogueRepository;
 import ca.vinaitsolution.pci.referentiel.domaine.port.DesignationCatalogueRepository;
 import ca.vinaitsolution.pci.referentiel.doublure.CatalogueFabrique;
-import ca.vinaitsolution.pci.referentiel.doublure.DesignationsContrat;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +17,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Contrat des désignations contre Spring Data JPA et PostgreSQL réel (RLS forcée), et port publié aux autres modules. */
-class DesignationsAdaptateurTest extends IntegrationPostgres implements DesignationsContrat {
+class DesignationsAdaptateurTest extends IntegrationPostgres implements DesignationsConcurrentesContrat {
 
     @Autowired
     private DesignationCatalogueRepository designations;

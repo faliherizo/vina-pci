@@ -4,7 +4,9 @@
 set -euo pipefail
 RACINE="$(cd "$(dirname "$0")/.." && pwd)"
 PLAN="${1:?plan attendu (ex. st13)}"; FILS="${2:-10}"; DUREE="${3:-120}"
-TENANT_VOLUME="0f3c2b1a-0000-4000-8000-0000000001f0"
+# PCI_PERF_TENANT : tenant visé à la place de celui du jeu « volume », pour une pile sans ce jeu (pile SQL Server : tenant de
+# démonstration). Seuls les plans qui préparent leurs propres données ont alors un sens.
+TENANT_VOLUME="${PCI_PERF_TENANT:-0f3c2b1a-0000-4000-8000-0000000001f0}"
 JETON="$("$RACINE/../backend/outils/jeton-dev.sh" "$TENANT_VOLUME")"
 JETON_PLATEFORME="$("$RACINE/../backend/outils/jeton-dev.sh" --plateforme)"
 # Second sujet (fictif, jeu « volume ») : une définition de surveillance est publiée par une autre personne que son auteur (ST-03).

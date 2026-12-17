@@ -5,6 +5,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.PartitionKey;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,6 +17,7 @@ public class InvitationJpa {
 
     @Id
     private String empreinte;
+    @PartitionKey
     @Column(name = "locataire_id", nullable = false, updatable = false)
     private UUID locataireId;
     @Column(name = "utilisateur_id", nullable = false, updatable = false)

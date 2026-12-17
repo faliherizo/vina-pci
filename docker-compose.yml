@@ -27,6 +27,9 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
       MSSQL_SA_PASSWORD: ${PCI_SQLSERVER_MDP_SA:-}
+      # Sans limite, SQL Server prend toute la mémoire de la VM Docker partagée et finit en erreur 701 puis 17300 sous la charge
+      # de l'E2E complet (constat du 16/12/2026). 2 048 Mo est le minimum supporté par SQL Server 2022.
+      MSSQL_MEMORY_LIMIT_MB: ${PCI_SQLSERVER_MEMOIRE_MO:-2048}
     ports:
       - "127.0.0.1:14333:1433"
     volumes:

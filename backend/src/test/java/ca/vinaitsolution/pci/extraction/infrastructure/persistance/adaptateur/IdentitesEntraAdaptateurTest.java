@@ -11,6 +11,7 @@ import ca.vinaitsolution.pci.extraction.domaine.valeur.LibelleCle;
 import jakarta.persistence.PersistenceException;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.pci.commun.infrastructure.locataire.TransactionDuTenant;
+import ca.vinaitsolution.pci.commun.infrastructure.persistance.RejeuInterblocage;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.StoredProcedureQuery;
 import org.springframework.transaction.TransactionDefinition;
@@ -106,7 +107,7 @@ class IdentitesEntraAdaptateurTest {
         Map<Object, Object> parametres = new TreeMap<>();
         List<String> procedures = new ArrayList<>();
         TransactionDuTenant transaction = new TransactionDuTenant(new TransactionsFactices(),
-                new PorteeLocataire((variable, valeur) -> portees.add(valeur)));
+                new PorteeLocataire((variable, valeur) -> portees.add(valeur)), new RejeuInterblocage());
         IdentitesEntraAdaptateur adaptateur = new IdentitesEntraAdaptateur(entites(procedures, parametres), transaction);
         CompteOdbc compte = new CompteOdbc(new IdentiteEntra("analyste@organisme.example").nom(), new LibelleCle("Excel"),
                 new Acteur("pilote-1"));
