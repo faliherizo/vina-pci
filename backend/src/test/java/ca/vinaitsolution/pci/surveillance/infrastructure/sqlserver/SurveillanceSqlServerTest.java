@@ -31,10 +31,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -207,5 +211,58 @@ class SurveillanceSqlServerTest extends IntegrationSqlServer implements Surveill
             assertThat(lu.decisions()).allSatisfy(decision -> assertThat(decision.numeroVersion()).isEmpty());
         });
         assertThat(lecture.cas(new LocataireId(UUID.randomUUID()), declare.id())).isEmpty();
+    }
+
+    /**
+     * ADR 0068, tir de concurrence du 17 décembre 2026 : sept établissements d'un même tenant corrigent chacun leurs cas en même
+     * temps. Hibernate écrit {@code UPDATE surveillance.cas … WHERE id = ?} ; sans index sur {@code id}, SQL Server parcourait la clé
+     * primaire en verrouillant chaque ligne lue et deux corrections de cas différents s'interbloquaient. L'adaptateur est appelé
+     * directement, hors de toute frontière de rejeu : aucun interblocage ne doit survenir, pas seulement être rejoué.
+     */
+    @Test
+    void doitCorrigerEnParalleleLesCasDeSeptEtablissementsSansInterblocage() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        List<Cas> casDesEtablissements = declarerUnCasParEtablissement(locataire);
+
+        // Act
+        List<Throwable> echecs = corrigerEnParallele(casDesEtablissements);
+
+        // Assert
+        assertThat(echecs).isEmpty();
+        assertThat(casDesEtablissements).allSatisfy(un -> assertThat(cas().charger(locataire, un.id())).get()
+                .extracting(relu -> relu.suivi().version()).isEqualTo(CORRECTIONS));
+    }
+
+    private static final int ETABLISSEMENTS = 7;
+    private static final int CORRECTIONS = 10;
+
+    private List<Cas> declarerUnCasParEtablissement(LocataireId locataire) {
+        List<Cas> declares = IntStream.range(0, ETABLISSEMENTS).mapToObj(rang -> SurveillanceFabrique.declare(locataire)).toList();
+        declares.forEach(cas()::ajouter);
+        return declares;
+    }
+
+    private List<Throwable> corrigerEnParallele(List<Cas> declares) {
+        List<CompletableFuture<Void>> etablissements = declares.stream()
+                .map(declare -> CompletableFuture.runAsync(() -> corrigerPlusieursFois(declare))).toList();
+        return etablissements.stream().map(SurveillanceSqlServerTest::echec).flatMap(Optional::stream).toList();
+    }
+
+    private void corrigerPlusieursFois(Cas declare) {
+        for (int version = 0; version < CORRECTIONS; version++) {
+            Cas courant = cas().charger(declare.locataire(), declare.id()).orElseThrow();
+            courant.corriger(SurveillanceFabrique.constat(LocalDate.parse("2026-02-01").plusDays(version)), version);
+            cas().mettreAJour(courant, Optional.empty());
+        }
+    }
+
+    private static Optional<Throwable> echec(CompletableFuture<Void> etablissement) {
+        try {
+            etablissement.join();
+            return Optional.empty();
+        } catch (CompletionException erreur) {
+            return Optional.of(erreur.getCause());
+        }
     }
 }

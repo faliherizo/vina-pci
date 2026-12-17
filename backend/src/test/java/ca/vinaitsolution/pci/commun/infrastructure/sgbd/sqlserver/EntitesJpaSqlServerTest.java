@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.commun.infrastructure.sgbd.sqlserver;
 
+import ca.vinaitsolution.pci.commun.infrastructure.config.ConfigurationDialecte;
 import ca.vinaitsolution.pci.support.BaseSqlServer;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import jakarta.persistence.Entity;
@@ -44,6 +45,7 @@ class EntitesJpaSqlServerTest {
                 .applySetting("hibernate.hbm2ddl.auto", "validate")
                 .applySetting("hibernate.physical_naming_strategy", CamelCaseToUnderscoresNamingStrategy.class.getName())
                 .applySetting("hibernate.implicit_naming_strategy", SpringImplicitNamingStrategy.class.getName())
+                .applySetting("hibernate.dialect_resolvers", ConfigurationDialecte.class.getName())
                 .build();
         MetadataSources sources = new MetadataSources(registre);
         entites.forEach(sources::addAnnotatedClass);

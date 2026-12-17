@@ -20,6 +20,11 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
+import org.hibernate.annotations.PartitionKey;
 import org.springframework.context.annotation.Profile;
 
 import java.time.Instant;
@@ -35,6 +40,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
@@ -44,6 +50,9 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 class ArchitectureTest {
 
     static final String RACINE = "ca.vinaitsolution.pci";
+    private static final DescribedPredicate<JavaClass> ENTITES_A_IDENTIFIANT_SIMPLE = DescribedPredicate.describe(
+            "des entités à identifiant simple", classe -> classe.isAnnotatedWith(Entity.class) && !classe.isAnnotatedWith(IdClass.class)
+                    && classe.getFields().stream().noneMatch(champ -> champ.isAnnotatedWith(EmbeddedId.class)));
     // ADR 0020 — identifiants des données de l'éditeur, admis à la place du tenant dans les ports du catalogue (liste nominative).
     private static final List<Class<?>> IDENTIFIANTS_EDITEUR = List.of(OffreId.class, TaxeId.class, PrefactureId.class,
             AvisArretId.class);
@@ -60,6 +69,17 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule domaineSansDependanceTechnique = classes().that().resideInAPackage("..domaine..")
             .should().onlyDependOnClassesThat().resideInAnyPackage("java..", RACINE + "..domaine..");
+
+    /**
+     * ADR 0068 : la colonne du tenant d'une entité à identifiant simple est sa clé de partition. Hibernate l'ajoute alors au
+     * {@code WHERE} de ses mises à jour et suppressions, qui visent la clé primaire {@code (locataire_id, id)} entière. Sans elle,
+     * SQL Server parcourt la table quand elle est petite (tenant neuf), verrouille chaque ligne lue, et deux établissements qui
+     * écrivent en même temps des lignes différentes s'interbloquent (tir de concurrence du 17 décembre 2026).
+     */
+    @ArchTest
+    static final ArchRule colonneDuTenantEnCleDePartition = fields().that().haveName("locataireId")
+            .and().areNotAnnotatedWith(Id.class).and().areDeclaredInClassesThat(ENTITES_A_IDENTIFIANT_SIMPLE)
+            .should().beAnnotatedWith(PartitionKey.class);
 
     // Règle 2 — l'application ne connaît ni l'infrastructure, ni l'API, ni le web, ni la persistance.
     @ArchTest

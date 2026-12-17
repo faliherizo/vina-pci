@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.commun.infrastructure.persistance;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 import org.springframework.transaction.support.DefaultTransactionStatus;
@@ -17,8 +18,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
- * ADR 0068 : un geste victime d'un interblocage est rejoué à sa frontière extérieure, au plus {@value RejeuInterblocage#TENTATIVES}
- * fois, tant qu'aucune transaction d'écriture de la tentative n'a été validée ; toute autre erreur ne l'est jamais.
+ * ADR 0068 : un geste victime d'un interblocage, ou perdant d'une première écriture simultanée (violation d'unicité), est rejoué
+ * à sa frontière extérieure, au plus {@value RejeuInterblocage#TENTATIVES} fois, tant qu'aucune transaction d'écriture de la
+ * tentative n'a été validée ; toute autre erreur ne l'est jamais.
  */
 class RejeuInterblocageTest {
 
@@ -54,6 +56,51 @@ class RejeuInterblocageTest {
         assertThat(erreur).hasRootCauseInstanceOf(SQLException.class);
         assertThat(essais).hasValue(RejeuInterblocage.TENTATIVES);
         assertThat(attentes).containsExactly(200L, 400L, 600L, 800L);
+    }
+
+    /** Deux premières écritures simultanées d'une même clé naturelle sur SQL Server : clé primaire (2627) violée par la perdante. */
+    @Test
+    void doitRejouerLaPerdanteDUnePremiereEcritureSimultaneeSurSqlServer() {
+        // Arrange
+        AtomicInteger essais = new AtomicInteger();
+        RuntimeException doublon = new DataIntegrityViolationException("doublon", new SQLException("duplicate key", "23000", 2627));
+
+        // Act
+        String resultat = rejeu.rejouer(() -> perdanteUneFois(essais, doublon));
+
+        // Assert
+        assertThat(resultat).isEqualTo("fait");
+        assertThat(essais).hasValue(2);
+    }
+
+    /** La même course sur PostgreSQL : état SQL 23505. */
+    @Test
+    void doitRejouerLaPerdanteDUnePremiereEcritureSimultaneeSurPostgresql() {
+        // Arrange
+        AtomicInteger essais = new AtomicInteger();
+        RuntimeException doublon = new DataIntegrityViolationException("doublon", new SQLException("duplicate key", "23505"));
+
+        // Act
+        String resultat = rejeu.rejouer(() -> perdanteUneFois(essais, doublon));
+
+        // Assert
+        assertThat(resultat).isEqualTo("fait");
+        assertThat(essais).hasValue(2);
+    }
+
+    /** Une autre violation d'intégrité (clé étrangère, 547 sur SQL Server) n'est pas un conflit de concurrence. */
+    @Test
+    void doitPropagerUneAutreViolationDIntegriteSansLaRejouer() {
+        // Arrange
+        AtomicInteger essais = new AtomicInteger();
+        RuntimeException etrangere = new DataIntegrityViolationException("référence", new SQLException("foreign key", "23000", 547));
+
+        // Act
+        Throwable erreur = catchThrowable(() -> rejeu.rejouer(() -> perdanteUneFois(essais, etrangere)));
+
+        // Assert
+        assertThat(erreur).isSameAs(etrangere);
+        assertThat(essais).hasValue(1);
     }
 
     @Test
@@ -177,6 +224,13 @@ class RejeuInterblocageTest {
     private static String victimeUneFois(AtomicInteger essais) {
         if (essais.incrementAndGet() == 1) {
             throw interblocage();
+        }
+        return "fait";
+    }
+
+    private static String perdanteUneFois(AtomicInteger essais, RuntimeException erreur) {
+        if (essais.incrementAndGet() == 1) {
+            throw erreur;
         }
         return "fait";
     }

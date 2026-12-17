@@ -28,6 +28,14 @@ def extraire(variable, expression):
             f'{chaine("JSONPostProcessor.defaultValues", "AUCUN")}</JSONPostProcessor><hashTree/>')
 
 
+def script_apres(nom, code):
+    """Script joué APRÈS la réponse, donc après les extractions qui le précèdent : partage d'une valeur extraite de la même requête
+    (un pré-processeur la lirait avant qu'elle existe)."""
+    return (f'<JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="{nom}" enabled="true">'
+            f'{chaine("scriptLanguage", "groovy")}{chaine("parameters", "")}{chaine("filename", "")}'
+            f'{chaine("cacheKey", "true")}{chaine("script", code)}</JSR223PostProcessor><hashTree/>')
+
+
 def script(nom, code):
     return (f'<JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="{nom}" enabled="true">'
             f'{chaine("scriptLanguage", "groovy")}{chaine("parameters", "")}{chaine("filename", "")}'
@@ -701,7 +709,7 @@ ST08 = plan("ST-08 — cas déclarés ; taux d'un indicateur, courbe, exports (a
                 + requete("POST /api/v1/analytique/indicateurs", ANALYTIQUE + "/indicateurs", "201",
                           '{"code": "perf-${__P(tir)}", "libelles": {"fr-CA": "Taux de mesure ST-08"}, "formule": {"programmeId": '
                           '"${programmeSt08}", "etats": [], "denominateur": "PATIENTS_JOURS", "multiplicateur": 1000}}',
-                          extraire("indicateurSt08", "$.id") + script("Partage des identifiants du tir", PARTAGE_ST08))),
+                          extraire("indicateurSt08", "$.id") + script_apres("Partage des identifiants du tir", PARTAGE_ST08))),
     groupe("Conseillères PCI (un patient par fil, un cas déclaré par itération)", "${__P(fils,10)}", "${__P(duree,120)}",
            csv("Débuts des cas", "st08-cas.csv")
            + une_fois("Patient du fil",
@@ -732,7 +740,7 @@ MT05 = plan("MT-05 — écritures de configuration journalisées (tête de chaî
     preparation("Catalogue du tir",
                 requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
                         '{"code": "perf-${__P(tir)}-mt05", "libelles": {"fr-CA": "Catalogue de mesure MT-05"}}',
-                        extraire("catalogueMt05", "$.id") + script("Partage du catalogue du tir",
+                        extraire("catalogueMt05", "$.id") + script_apres("Partage du catalogue du tir",
                                                                     "props.put('catalogueMt05', vars.get('catalogueMt05'))"))),
     groupe("Administrateurs (une valeur ajoutée puis renommée par itération)", "${__P(fils,10)}", "${__P(duree,120)}",
            csv("Codes et libellés des valeurs", "mt05-valeurs.csv") + compteur("compteurValeur")

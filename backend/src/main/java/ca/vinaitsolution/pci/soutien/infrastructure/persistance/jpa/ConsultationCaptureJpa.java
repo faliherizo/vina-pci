@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.PartitionKey;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,6 +17,7 @@ public class ConsultationCaptureJpa {
     @Id
     private UUID id;
 
+    @PartitionKey
     @Column(name = "locataire_id", nullable = false, updatable = false)
     private UUID locataireId;
 

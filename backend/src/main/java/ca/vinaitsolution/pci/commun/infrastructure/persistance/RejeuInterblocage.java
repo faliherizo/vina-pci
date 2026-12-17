@@ -10,8 +10,16 @@ import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 
 /**
- * Rejeu d'un geste dont la transaction a été choisie comme victime d'un interblocage (ADR 0068). Le moteur a annulé cette
- * transaction entière ; rejouer le geste n'est sûr que si rien d'autre n'a été validé avant elle. D'où trois règles :
+ * Rejeu d'un geste dont la transaction a perdu un conflit de concurrence (ADR 0068) :
+ * <ul>
+ *   <li>victime d'un interblocage, choisie par le moteur ;</li>
+ *   <li>violation d'unicité non traitée par l'adaptateur : deux premières écritures simultanées d'une même clé naturelle (paramètres
+ *       d'un tenant, désignation d'un rôle…) lisent toutes deux « absente » puis insèrent ; au second essai, la ligne est trouvée et
+ *       mise à jour, ou le contrôle métier du doublon répond comme il le doit. Un doublon que l'adaptateur traduit en exception
+ *       métier n'est pas concerné : il n'est jamais rejoué.</li>
+ * </ul>
+ * La transaction perdante est annulée entière ; rejouer le geste n'est sûr que si rien d'autre n'a été validé avant elle. D'où trois
+ * règles :
  * <ul>
  *   <li>le rejeu se fait à la frontière extérieure : imbriqué dans une transaction ouverte ou dans un rejeu en cours, le geste
  *       s'exécute une fois et laisse l'appelant rejouer l'ensemble (sans quoi deux rejeux imbriqués multiplieraient les
@@ -54,7 +62,7 @@ public class RejeuInterblocage implements TransactionExecutionListener {
             try {
                 return geste.get();
             } catch (RuntimeException erreur) {
-                if (tentative == TENTATIVES || courante.isValidee() || !Interblocage.estEnCause(erreur)) {
+                if (tentative == TENTATIVES || courante.isValidee() || !estConflitDeConcurrence(erreur)) {
                     throw erreur;
                 }
             } finally {
@@ -62,6 +70,10 @@ public class RejeuInterblocage implements TransactionExecutionListener {
             }
             attente.accept(tentative * PAS_MS);
         }
+    }
+
+    static boolean estConflitDeConcurrence(RuntimeException erreur) {
+        return Interblocage.estEnCause(erreur) || ViolationUnicite.estEnCause(erreur);
     }
 
     /**

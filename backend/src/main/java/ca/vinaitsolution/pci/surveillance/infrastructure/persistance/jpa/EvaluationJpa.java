@@ -7,6 +7,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.PartitionKey;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -21,6 +22,7 @@ public class EvaluationJpa {
     @Id
     private UUID id;
 
+    @PartitionKey
     @Column(name = "locataire_id", nullable = false, updatable = false)
     private UUID locataireId;
 

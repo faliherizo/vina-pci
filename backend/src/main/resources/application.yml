@@ -25,6 +25,9 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: none
+    # ADR 0068 : dialecte de la plateforme, clé de partition du tenant hors de la clé primaire du modèle Hibernate.
+    properties:
+      hibernate.dialect_resolvers: ca.vinaitsolution.pci.commun.infrastructure.config.ConfigurationDialecte
   messages:
     basename: messages
     fallback-to-system-locale: false

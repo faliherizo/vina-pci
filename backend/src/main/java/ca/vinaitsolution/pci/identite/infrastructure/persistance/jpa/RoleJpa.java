@@ -8,6 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.PartitionKey;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -25,6 +26,7 @@ public class RoleJpa {
     @Id
     private UUID id;
 
+    @PartitionKey
     @Column(name = "locataire_id", nullable = false, updatable = false)
     private UUID locataireId;
 
