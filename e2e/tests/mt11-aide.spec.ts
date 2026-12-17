@@ -3,6 +3,8 @@ import { verifierConformite } from "../src/conformite";
 import { ADRESSE_API, jeton } from "../src/api";
 import { ecranAjoutMt11, MT11 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.1, B.1.16
+
 /**
  * MT-11 — aide en ligne : l'aide de l'écran s'ouvre en modale sans quitter l'écran, consignes de l'organisation comprises (règles 1 à 4) ;
  * la page « Aide » indexe les écrans permis (règle 7) ; l'organisation ajoute un complément, lien non sûr refusé sur son champ (CA-5).

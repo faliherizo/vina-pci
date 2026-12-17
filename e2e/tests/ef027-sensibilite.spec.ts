@@ -2,6 +2,8 @@ import { expect, test } from "../src/session";
 import { ADRESSE_API, jeton } from "../src/api";
 import { EF027 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.10.10
+
 /**
  * EF-027 — principe de nécessité : le type de sensibilité élevée (NAS) est inactif par défaut et son activation sans justification
  * est refusée sur le champ « justification ». Le refus ne modifie rien : le NAS reste inactif pour les autres scénarios (ST-13).

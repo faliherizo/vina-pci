@@ -5,6 +5,8 @@ import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { MT04 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.12, B.7.6
+
 const { premiereValeur: SARM, secondeValeur: ERV, attendus: ATTENDUS } = MT04;
 const CATALOGUES = `${ADRESSE_API}/api/v1/referentiels/catalogues`;
 

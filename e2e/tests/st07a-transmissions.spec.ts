@@ -7,6 +7,8 @@ import { verifierConformite } from "../src/conformite";
 import { ST02, ST07A } from "../src/donnees";
 import { preparerWorkflow, transmissionsDuCas } from "../src/transmissions";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.7.3
+
 test.describe("ST-07 a — transmissions vers SI-SPIN", () => {
   test("le déclencheur désigné dans l'interface prépare une transmission en attente à la décision d'un cas (règle 1, CA-1, CA-2 bis ; "
     + "ST-28 CA-5)",

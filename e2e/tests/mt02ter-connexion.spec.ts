@@ -2,6 +2,8 @@ import { CLE_JETON, expect, test, type Browser, type Page, type TestInfo } from 
 import { verifierConformite } from "../src/conformite";
 import { MT02TER } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.15, B.8.3
+
 /** Onglet d'un visiteur sans session (aucune connexion préalable), même appareil que le projet en cours (adresse, écran, mobile). */
 async function visiteur(navigateur: Browser, info: TestInfo, jetonInitial?: string): Promise<Page> {
   const { baseURL, viewport, isMobile, hasTouch, deviceScaleFactor, userAgent, locale } = info.project.use;

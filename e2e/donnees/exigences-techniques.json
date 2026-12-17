@@ -1,0 +1,1454 @@
+{
+  "_description": "Matrice des exigences techniques, d'exploitation et contractuelles de l'annexe 7.00 (section B, critères de conformité SQO-2627-034-L) : chaque critère, la réponse proposée, les spécifications Playwright qui le montrent à l'écran (e2e/tests/<nom>.spec.ts, chacune cite l'identifiant) et les pièces du dépôt qui le prouvent ; pieceAProduire nomme la pièce annoncée par la réponse qui reste à joindre à l'offre. Contrôlée par a00-exigences-fonctionnelles.spec.ts ; sert aussi de table des codes affichés dans la vidéo de démonstration.",
+  "source": "docs/SQO-2627-034-L_Dossier_Analyse/00_sources/07_criteres_de_conformite.md",
+  "exigences": [
+    {
+      "id": "B.1.1",
+      "exigence": "Interface et documentation en français de qualité",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Interface et documentation en français (fr-CA de référence).",
+      "specifications": [
+        "ecrans",
+        "mt11-aide"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.1.2",
+      "exigence": "Multi-installations, rapports et requêtes par installation",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Souhaitable : multi-installations et portées par installation (MT-03, MT-07).",
+      "specifications": [
+        "ef017-portee-installation",
+        "st35-comparaison-courbes"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.1.3",
+      "exigence": "Certification Santé Québec (souhaitable)",
+      "obligatoire": false,
+      "reponse": "Non",
+      "justification": "Souhaitable : aucune certification du bureau d'homologation à ce jour.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.1.4",
+      "exigence": "Appareils mobiles (souhaitable)",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Souhaitable : interfaces adaptatives (390 px à 1 680 px) sur navigateur mobile, sans application native.",
+      "specifications": [
+        "ecrans"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.1.5",
+      "exigence": "Navigateur Web, notamment Edge",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Application Web ; Edge pris en charge.",
+      "specifications": [
+        "ecrans"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.1.6",
+      "exigence": "Mode client local avec fonctionnalités complémentaires",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Application Web, aucun poste à installer : conforme selon l'addenda 03 (réponse C-55 à Q-63).",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0024-modes-d-installation.md"
+      ]
+    },
+    {
+      "id": "B.1.7",
+      "exigence": "Windows 11",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Poste client : navigateur (Windows 11) ; serveurs en conteneurs sur Windows Server 2019+ ou Linux virtualisé.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/03_architecture/02_diagrammes_architecture.md"
+      ]
+    },
+    {
+      "id": "B.1.8",
+      "exigence": "MS Office 2016 et plus",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Exports XLSX, DOCX, CSV ouverts par Office 2016+.",
+      "specifications": [
+        "ef009-formats"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.1.9",
+      "exigence": "Résolution d'écran optimale",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Optimal dès 1 280 × 720 ; utilisable de 390 px à 1 680 px.",
+      "specifications": [
+        "ecrans"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.1.10",
+      "exigence": "Plusieurs utilisateurs concurrents en temps réel",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Multi-utilisateurs concurrents (tirs JMeter).",
+      "specifications": [
+        "st02-cas",
+        "st68-billetterie"
+      ],
+      "preuves": [
+        "perf/rapports/2026-12-17_191932_st02/verdict.md"
+      ]
+    },
+    {
+      "id": "B.1.11",
+      "exigence": "Profil personnalisé selon le rôle (souhaitable)",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Souhaitable : tableaux de bord et menus par rôle (MT-06 a).",
+      "specifications": [
+        "mt06-tableau-de-bord",
+        "st67-profils-demonstration"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.1.12",
+      "exigence": "Pilote et super-utilisateur autonomes (rôles, catalogues, règles…)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Comptes, rôles, catalogues, définitions, rapports gérés par le pilote (MT-07, MT-04, ST-03, ST-08).",
+      "specifications": [
+        "mt07-acces",
+        "st69-gestion-roles",
+        "mt04-catalogues",
+        "st03-surveillance"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.1.13",
+      "exigence": "Environnement de production robuste",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Configuration par installation et par unité (MT-03, MT-06).",
+      "specifications": [
+        "mt03-installations"
+      ],
+      "preuves": [
+        "docs/adr/0024-modes-d-installation.md",
+        "docs/adr/0068-rejeu-des-victimes-d-interblocage.md",
+        "docs/adr/0069-verrouillage-optimiste-par-version-de-ligne.md"
+      ]
+    },
+    {
+      "id": "B.1.14",
+      "exigence": "Environnement de test isolé",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Environnement de test isolé (instance ou tenant distinct), données fictives ou copie (ADR 0024).",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0024-modes-d-installation.md"
+      ]
+    },
+    {
+      "id": "B.1.15",
+      "exigence": "Environnement de formation (données fictives)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Tenant de formation à données fictives, mêmes configurations (MT-01, A-9).",
+      "specifications": [
+        "st67-profils-demonstration",
+        "mt02ter-connexion"
+      ],
+      "preuves": [
+        "docs/connexion-demonstration.md"
+      ]
+    },
+    {
+      "id": "B.1.16",
+      "exigence": "Aide contextuelle en français",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Aide de champ livrée ; aide contextuelle par écran : MT-11. Livré (audit du 7 décembre 2026) — preuve : BDD 08-configuration-multitenant « Aide de l'organisation » ; E2E mt11-aide, ecrans.",
+      "specifications": [
+        "mt11-aide"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.2.1",
+      "exigence": "Histogrammes, courbes, nuages de points",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Histogrammes et courbes (ST-08).",
+      "specifications": [
+        "st08-indicateurs"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.2.2",
+      "exigence": "Comparer des courbes de tendances (souhaitable)",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Souhaitable : comparaison de périodes (ST-08).",
+      "specifications": [
+        "a74-comparaison-courbes",
+        "st35-comparaison-courbes"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.2.3",
+      "exigence": "Gabarits de rapports prêts à l'emploi",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Rapports préconfigurés (ST-08).",
+      "specifications": [
+        "st08-indicateurs",
+        "st19-evenements"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.2.4",
+      "exigence": "Export en fichiers utilisables et modifiables",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Excel, Word, CSV livrés (ST-08) ; PDF : ST-08 bis. Livré (audit du 7 décembre 2026) — preuve : BDD 02-indicateurs « Exports par format ».",
+      "specifications": [
+        "st08-indicateurs",
+        "ef009-formats"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.2.5",
+      "exigence": "Lien ODBC (souhaitable)",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Accès ODBC en lecture à un schéma de rapports dé-identifié (addenda 05, E-118 et E-119 ; ST-74, ADR 0064) : un compte par tenant, à mot de passe ou par identité Entra ID (ST-77), révocable et journalisé ; Excel et Power BI s'y relient par le pilote ODBC de SQL Server. Flux Power Query dé-identifiés à clé personnelle en complément (ST-45, ADR 0049). Preuve : E2E st77-comptes-odbc, st45-extraction ; guide.",
+      "specifications": [
+        "st77-comptes-odbc",
+        "st45-extraction"
+      ],
+      "preuves": [
+        "docs/exploitation/acces-odbc-rapports.md",
+        "docs/adr/0064-acces-odbc-schema-de-rapports-desidentifie.md"
+      ]
+    },
+    {
+      "id": "B.2.6",
+      "exigence": "Autonomie de manipulation, archivage, forage (souhaitable)",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Souhaitable : en option. Livré (audit du 7 décembre 2026) — preuve : BDD 02-indicateurs ; E2E st27-ventilation-par-periode ; forage axe × période (hypothèse Q-84).",
+      "specifications": [
+        "st27-ventilation-par-periode"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.3.1",
+      "exigence": "Formations en français (pilotes, utilisateurs, mises à niveau, technique)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : formation en français (plans et curriculums joints).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "plan et curriculums de formation en français"
+    },
+    {
+      "id": "B.3.2",
+      "exigence": "Formations en français (pilotes, utilisateurs, mises à niveau, technique)",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Engagement : formation en français (plans et curriculums joints).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "plan de formation à la création d'alarmes"
+    },
+    {
+      "id": "B.3.3",
+      "exigence": "Formations en français (pilotes, utilisateurs, mises à niveau, technique)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : formation en français (plans et curriculums joints).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "curriculum de formation des pilotes et administrateurs"
+    },
+    {
+      "id": "B.3.4",
+      "exigence": "Formations en français (pilotes, utilisateurs, mises à niveau, technique)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : formation en français (plans et curriculums joints).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "curriculum de formation des utilisateurs et taille des groupes"
+    },
+    {
+      "id": "B.3.5",
+      "exigence": "Formations en français (pilotes, utilisateurs, mises à niveau, technique)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : formation en français (plans et curriculums joints).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "engagement de formation sans frais aux mises à niveau"
+    },
+    {
+      "id": "B.3.6",
+      "exigence": "Formations en français (pilotes, utilisateurs, mises à niveau, technique)",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Engagement : formation en français (plans et curriculums joints).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "plan de formation technique (lieu, durée, prérequis, calendrier)"
+    },
+    {
+      "id": "B.4.1",
+      "exigence": "Manuels et guides en français",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : manuels en français.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "manuels d'utilisation et guides de formation en français"
+    },
+    {
+      "id": "B.5.1",
+      "exigence": "Hébergement sur les serveurs de l'organisme, virtualisation",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Installation dédiée sur les serveurs de l'organisme, gérée par nous (ADR 0024) ; schéma d'architecture joint.",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0024-modes-d-installation.md"
+      ]
+    },
+    {
+      "id": "B.5.2",
+      "exigence": "Hébergement sur les serveurs de l'organisme, virtualisation",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Conteneurs sur machines virtuelles VMware ESXi 7+ ou Hyper-V.",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0010-images-conteneurs.md"
+      ]
+    },
+    {
+      "id": "B.5.3",
+      "exigence": "Hébergement sur les serveurs de l'organisme, virtualisation",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Souhaitable : client Web compatible VMware Horizon.",
+      "specifications": [],
+      "preuves": [
+        "docs/architecture/03-design-ux-accessibilite.md"
+      ]
+    },
+    {
+      "id": "B.6.1",
+      "exigence": "Base hébergée chez l'organisme",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Base SQL Server sur les serveurs de l'organisme, ou Azure SQL en mode hébergé, administrée par nous (E-121, ADR 0063, ADR 0067).",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0063-sql-server-moteur-de-livraison.md",
+        "docs/adr/0067-schema-et-isolation-sur-sql-server.md"
+      ]
+    },
+    {
+      "id": "B.6.2",
+      "exigence": "SGBD récent et reconnu (moins de 2 ans)",
+      "obligatoire": true,
+      "reponse": "Oui, sous réserve de l'essai SQL Server 2025",
+      "justification": "Microsoft SQL Server, SGBD relationnel reconnu. SQL Server 2022 (novembre 2022) vérifié par toute la suite automatisée ; au dépôt du 22 décembre 2026, seule SQL Server 2025 (novembre 2025) a moins de 2 ans : même dialecte, visée, essai à mener avant le dépôt pour répondre sans réserve.",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0063-sql-server-moteur-de-livraison.md"
+      ]
+    },
+    {
+      "id": "B.6.3",
+      "exigence": "Licences SQL Server, compatibilité 2022+ / 2025 / Oracle",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "SQL Server 2022, moteur de livraison (E-121, ADR 0063, ST-70 livrée le 15 décembre 2026) : schéma, isolation des tenants par prédicats de sécurité et chaque requête vérifiés par la suite automatisée sur SQL Server 2022 réel. Licences : en SaaS sur Azure (hébergement retenu), la licence SQL Server est incluse dans le service Azure SQL et l'établissement n'en acquiert aucune. Si l'établissement héberge la base, il faut SQL Server 2022 Standard au cœur : au moins 4 licences de cœur par serveur ou machine virtuelle (paquets de 2), sans CAL, car le modèle au cœur couvre tous les utilisateurs ; le nombre exact suit le dimensionnement retenu. Le modèle Serveur + CAL exigerait une CAL par utilisateur clinique, même à travers l'API (multiplexage), d'où notre préférence pour le modèle au cœur. La réplique passive de relève est sans licence sous Software Assurance. SQL Express est exclu (base limitée à 10 Go). Compatibilité : SQL Server 2022 vérifié ; 2025 visé (même dialecte), essai à mener avant la mise en service. Oracle 19c et plus : persistance portable (JPA/HQL, aucun SQL natif hors de la couche du moteur, PortabiliteSgbdTest), changelog Oracle à livrer sur demande. Q-88 close.",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0063-sql-server-moteur-de-livraison.md"
+      ]
+    },
+    {
+      "id": "B.6.4",
+      "exigence": "Plan de maintenance de la base",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Procédures fournies (maintenance, restauration, RPO/RTO).",
+      "specifications": [],
+      "preuves": [
+        "docs/exploitation/chaine-de-livraison.md"
+      ],
+      "pieceAProduire": "plan et procédure de maintenance de la base de données"
+    },
+    {
+      "id": "B.6.5",
+      "exigence": "Données propriété de l'organisme, extraction sur demande",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Procédures fournies (maintenance, restauration, RPO/RTO).",
+      "specifications": [
+        "mt09-export"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.6.6",
+      "exigence": "Procédure d'archivage",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Rétention configurable (MT-08 b) ; archivage par famille, historique ≥ 2 ans : MT-08 c. Livré (audit du 7 décembre 2026) — preuve : BDD 07-droits-securite « Conservation et archivage » ; E2E mt08c-archivage.",
+      "specifications": [
+        "mt08c-archivage"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.6.7",
+      "exigence": "Épuration ou archivage des journaux",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Purge des traces livrée (MT-08 b) ; archivage des journaux : MT-08 c. Livré (audit du 7 décembre 2026) — preuve : BDD 07-droits-securite « Conservation et archivage » ; E2E mt08b-retention.",
+      "specifications": [
+        "mt08b-retention"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.6.8",
+      "exigence": "Procédure de restauration",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Procédures fournies (maintenance, restauration, RPO/RTO).",
+      "specifications": [],
+      "preuves": [
+        "docs/exploitation/chaine-de-livraison.md"
+      ],
+      "pieceAProduire": "procédure de restauration des données et de l'environnement"
+    },
+    {
+      "id": "B.6.9",
+      "exigence": "Perte maximale de données et remise en production (RPO/RTO)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Procédures fournies (maintenance, restauration, RPO/RTO).",
+      "specifications": [],
+      "preuves": [
+        "docs/performance/sli-slo-sla.md"
+      ]
+    },
+    {
+      "id": "B.6.10",
+      "exigence": "Chargement initial index patient et ADT",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Lots de migration rejoués (ST-10, ADR 0023), en collaboration avec la DTBI.",
+      "specifications": [
+        "st10-migration",
+        "st47-reprise"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.1",
+      "exigence": "HL7 v2.3 et plus ; MLLP sur TCP/IP privilégié",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "HL7 v2 (2.3+) reçu en HTTPS (ST-01) ; MLLP : ST-15. Livré (audit du 7 décembre 2026) — preuve : BDD 06-interoperabilite « Réception ADT » ; INT ReceptionMllpIntegrationTest ; E2E st15-mllp.",
+      "specifications": [
+        "st15-mllp",
+        "st01-adt"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.2",
+      "exigence": "Interface directe source ↔ ESV2 ↔ solution",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Réception en temps réel via l'engin régional (ST-01).",
+      "specifications": [
+        "st15-mllp"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.3",
+      "exigence": "Interface SI-SPIN (transfert automatisé)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Voir A.3.3 : transfert automatisé vers SI-SPIN livré et démontré sur simulateur (ST-07 c, ST-44, ADR 0022) ; format officiel : Q-98, Q-99.",
+      "specifications": [
+        "st44-simulateurs",
+        "st07a-transmissions",
+        "st76-spin-manuel"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.4",
+      "exigence": "Intégration en temps réel",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Traitement message par message, en temps réel (ST-01).",
+      "specifications": [
+        "st01-adt"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.5",
+      "exigence": "Interface eClinibase (index patient, ADT)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Connecteur eClinibase (ST-01) ; index patient et ADT.",
+      "specifications": [
+        "ef012-sources",
+        "ef012-flux-consolide"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.6",
+      "exigence": "Synchronisation des tables de pilotage",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Tables de pilotage par correspondances synchronisées (MT-04).",
+      "specifications": [
+        "mt04-catalogues"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.7",
+      "exigence": "Chargement initial complet (index, ADT)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Chargement initial par lots (ST-10).",
+      "specifications": [
+        "st10-migration"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.8",
+      "exigence": "Surveillance des interfaces et alerte à l'arrêt",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Métriques par tenant et connecteur (ST-12 b) ; alerte d'arrêt par l'outil de supervision.",
+      "specifications": [
+        "mt08-notifications"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.9",
+      "exigence": "Architecture des interfaces documentée",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0022-canal-si-spin-provisoire.md",
+        "docs/adr/0023-lots-de-migration-hl7.md",
+        "docs/adr/0030-reception-hl7-par-mllp.md",
+        "docs/api/openapi.json"
+      ]
+    },
+    {
+      "id": "B.7.10",
+      "exigence": "Interfaces pour chaque installation listée",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Un connecteur par installation émettrice (ST-01, MT-03).",
+      "specifications": [
+        "ef012-sources"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.11",
+      "exigence": "Historique ADT 2 ans",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Chargement de l'historique ADT livré : lots HL7 rejoués (ST-10, ADR 0023) et extraction CSV d'eClinibase décrite par le tenant (ST-29) — transferts et historique, diagnostic, raison, médecin et spécialité (ST-16), statut porteur (ST-05, reprise ST-47 et ST-52). Volumes (Q-56) et colonnes exactes (Q-86) à confirmer. Preuve : BDD 06-interoperabilite « Lot de migration », E2E st10-migration.",
+      "specifications": [
+        "st10-migration",
+        "st16-sejours"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.12",
+      "exigence": "Historique SIL-P 2 ans",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Chargement de l'historique SIL-P livré : lots ORU^R01 rejoués message par message, idempotents (ST-10, ADR 0023) ; volumes et forme de l'extraction à confirmer (Q-05, Q-61). Preuve : BDD 06-interoperabilite « Lot de migration ».",
+      "specifications": [
+        "st10-migration"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.13",
+      "exigence": "Collaboration avec les autres fournisseurs",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.7.14",
+      "exigence": "Interopérer avec tous les systèmes requis",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [
+        "ef012-flux-consolide",
+        "ef012-sources"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.15",
+      "exigence": "Intégrer l'information dans le bon dossier patient",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Rapprochement d'identité par identifiants (ST-01, ST-13).",
+      "specifications": [
+        "st01-adt",
+        "st38b-vue-consolidee"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.16",
+      "exigence": "Transit par l'engin organisationnel",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Toutes les interfaces passent par l'engin organisationnel, en HL7.",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0030-reception-hl7-par-mllp.md"
+      ]
+    },
+    {
+      "id": "B.7.17",
+      "exigence": "Traitement en temps réel, pas en lot (sauf chargement initial)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Temps réel ; lots réservés au chargement initial (ST-10).",
+      "specifications": [
+        "st01-adt"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.18",
+      "exigence": "Rapport des transactions HL7 en échec",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "File des exceptions motivées (UI-23) ; relance : à concevoir (Q-66). Livré (audit du 7 décembre 2026) — preuve : BDD 06-interoperabilite « Exceptions » ; E2E st01-adt.",
+      "specifications": [
+        "st01-adt"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.19",
+      "exigence": "Spécifications, diagrammes, pilotage, tolérance aux pannes des interfaces",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [],
+      "preuves": [
+        "docs/api/openapi.json",
+        "docs/adr/0030-reception-hl7-par-mllp.md"
+      ]
+    },
+    {
+      "id": "B.7.20",
+      "exigence": "Tests des interfaces en environnement TEST",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [],
+      "preuves": [
+        "docs/adr/0024-modes-d-installation.md"
+      ]
+    },
+    {
+      "id": "B.7.21",
+      "exigence": "Spécifications, diagrammes, pilotage, tolérance aux pannes des interfaces",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [],
+      "preuves": [
+        "docs/api/openapi.json"
+      ]
+    },
+    {
+      "id": "B.7.23",
+      "exigence": "Spécifications, diagrammes, pilotage, tolérance aux pannes des interfaces",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/03_architecture/02_diagrammes_architecture.md"
+      ]
+    },
+    {
+      "id": "B.7.24",
+      "exigence": "Spécifications, diagrammes, pilotage, tolérance aux pannes des interfaces",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/03_architecture/05_securite_et_integration.md"
+      ]
+    },
+    {
+      "id": "B.7.25",
+      "exigence": "Spécifications, diagrammes, pilotage, tolérance aux pannes des interfaces",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/03_architecture/05_securite_et_integration.md"
+      ]
+    },
+    {
+      "id": "B.7.26",
+      "exigence": "Interfaces avec des solutions futures, ajout d'interfaces",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [
+        "ef012-sources"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.7.27",
+      "exigence": "Coûts des interfaces",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.7.28",
+      "exigence": "Interfaces avec des solutions futures, ajout d'interfaces",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Spécifications d'interface et diagrammes de flux fournis (ST-01, ADR 0022, ADR 0023).",
+      "specifications": [
+        "ef012-sources"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.8.1",
+      "exigence": "Single Sign-On (souhaitable)",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Souhaitable : fédération OIDC ou SAML (ST-14). Livré (audit du 7 décembre 2026) — preuve : INT ; E2E st14-authentification.",
+      "specifications": [
+        "st14-authentification",
+        "mt12a-fournisseur-identite"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.8.2",
+      "exigence": "Restriction des droits selon le profil",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Permissions par rôle et par installation (MT-07).",
+      "specifications": [
+        "ef014-droits",
+        "mt07-acces"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.8.3",
+      "exigence": "Fin de session après inactivité paramétrable",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Session bornée (MT-02 ter) ; inactivité paramétrable : ST-14. Livré (audit du 7 décembre 2026) — preuve : INT ParametresSessionControllerTest ; client SectionSession, PageRetourOrganisation ; E2E st14-authentification ; ST-25 (hypothèses H-1 à H-4).",
+      "specifications": [
+        "st14-authentification",
+        "mt02ter-connexion"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.8.4",
+      "exigence": "Réseau RITM pour le soutien",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : Service F et passerelles RDP de SQO.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.8.5",
+      "exigence": "LDAP / Active Directory",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Identifiant et mot de passe uniques par l'Active Directory de l'organisme via LDAP : Keycloak livré avec la solution, fédéré en LDAP (ST-14, ADR 0026) ; liaison LDAP directe acceptée par l'addenda 03 (Q-65). Preuve : E2E st14-authentification (annuaire de démonstration OpenLDAP).",
+      "specifications": [
+        "st14-authentification"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.8.6",
+      "exigence": "Prévenir les essais répétitifs de mots de passe",
+      "obligatoire": false,
+      "reponse": "Oui",
+      "justification": "Politique de verrouillage d'Active Directory ; compteur applicatif : ST-14. Livré (audit du 7 décembre 2026) — preuve : BDD 07-droits-securite « Événements de sécurité » ; E2E st12a-securite.",
+      "specifications": [
+        "st12a-securite"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.8.7",
+      "exigence": "Aucune élévation de privilèges",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Aucune élévation de privilège ; refus par défaut (ADR 0007).",
+      "specifications": [
+        "ef014-droits"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.8.8",
+      "exigence": "Réviser, suspendre, révoquer les privilèges",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Révocation et désactivation centrales, effet à la requête suivante (MT-07).",
+      "specifications": [
+        "mt07-acces",
+        "st69-gestion-roles"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.9.1",
+      "exigence": "Identifier toute activité d'accès, lecture, modification, destruction",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Journal de configuration (MT-05) et journal de consultation (ST-13, MT-09 c).",
+      "specifications": [
+        "mt09c-preuves"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.9.2",
+      "exigence": "Journal des opérations (date, heure, utilisateur, opération)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Date, activité, utilisateur, changements de droits journalisés (MT-05, MT-07).",
+      "specifications": [
+        "mt05-journal"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.9.3",
+      "exigence": "12 mois de journaux, archivage 5 ans",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Conservation configurable (MT-08 b) ; 12 mois en ligne puis archives 5 ans : MT-08 c. Livré (audit du 7 décembre 2026) — preuve : BDD 07-droits-securite « Conservation et archivage ».",
+      "specifications": [
+        "mt08b-retention",
+        "mt08c-archivage"
+      ],
+      "preuves": [
+        "docs/adr/0031-archivage-dans-un-schema-dedie.md"
+      ]
+    },
+    {
+      "id": "B.10.1",
+      "exigence": "Rustines de sécurité",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : gestion des rustines et des vulnérabilités.",
+      "specifications": [],
+      "preuves": [
+        "docs/exploitation/chaine-de-livraison.md"
+      ]
+    },
+    {
+      "id": "B.10.2",
+      "exigence": "Certification ISO 27001 / SOC2",
+      "obligatoire": true,
+      "reponse": "Engagement au développement dans les délais",
+      "justification": "ISO 27001 couverte par l'hébergeur partenaire, Microsoft Azure (décision du 14 décembre 2026) ; joindre la certification d'Azure et la matrice de responsabilité partagée. Risque : l'exigence vise le soumissionnaire.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "attestation ISO/IEC 27001 de l'hébergeur et matrice de responsabilité partagée"
+    },
+    {
+      "id": "B.10.3",
+      "exigence": "Balayage de vulnérabilités (Tenable)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Balayage Tenable des serveurs et des images ; dépendances auditées.",
+      "specifications": [],
+      "preuves": [
+        "docs/securite/rapport-tests-penetration.md"
+      ]
+    },
+    {
+      "id": "B.10.4",
+      "exigence": "Rustines de sécurité",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : gestion des rustines et des vulnérabilités.",
+      "specifications": [],
+      "preuves": [
+        "docs/exploitation/chaine-de-livraison.md"
+      ]
+    },
+    {
+      "id": "B.10.5",
+      "exigence": "Chiffrement au repos",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Chiffrement au repos du volume ; identifiants chiffrés en application (AES-GCM).",
+      "specifications": [
+        "st13-identifiants"
+      ],
+      "preuves": [
+        "docs/adr/0040-nom-du-patient-chiffre.md"
+      ]
+    },
+    {
+      "id": "B.10.6",
+      "exigence": "Compatibilité Defender, antivirus, HIPS",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Exclusions Defender fournies au déploiement.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "liste écrite des exclusions Microsoft Defender"
+    },
+    {
+      "id": "B.10.7",
+      "exigence": "Communication des vulnérabilités et incidents, délais",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : gestion des rustines et des vulnérabilités.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.10.8",
+      "exigence": "Rustines de sécurité",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : gestion des rustines et des vulnérabilités.",
+      "specifications": [],
+      "preuves": [
+        "docs/exploitation/chaine-de-livraison.md"
+      ]
+    },
+    {
+      "id": "B.10.9",
+      "exigence": "Communication des vulnérabilités et incidents, délais",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : gestion des rustines et des vulnérabilités.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.10.10",
+      "exigence": "Renseignements personnels chiffrés sur le serveur",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Nom, prénom et identifiants (NAM, dossier) chiffrés AES-GCM, clé par tenant hors base (ADR 0006, ADR 0040, ST-39) ; recherche par empreinte HMAC, illisibles par les administrateurs (réponse 63). Livré (audit du 7 décembre 2026) — preuve : BDD 04-parcours-patients « Identifiants chiffrés ».",
+      "specifications": [
+        "st13-identifiants",
+        "ef027-sensibilite"
+      ],
+      "preuves": [
+        "docs/adr/0040-nom-du-patient-chiffre.md"
+      ]
+    },
+    {
+      "id": "B.10.11",
+      "exigence": "Communication Web chiffrée",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "TLS de bout en bout.",
+      "specifications": [],
+      "preuves": [
+        "docs/securite/oidc.md",
+        "docs/securite/rapport-tests-penetration.md"
+      ]
+    },
+    {
+      "id": "B.10.12",
+      "exigence": "SPI / SDI",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "IPS/IDS de l'infrastructure ; événements applicatifs (ST-12 a).",
+      "specifications": [],
+      "preuves": [
+        "docs/exploitation/siem.md"
+      ]
+    },
+    {
+      "id": "B.10.13",
+      "exigence": "Gestion et enregistrement des incidents de sécurité",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Registre et signalement des événements de sécurité (ST-12 a).",
+      "specifications": [
+        "st12a-securite"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.10.14",
+      "exigence": "Gestion et enregistrement des incidents de sécurité",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Gravité et rapport post-événement (ST-12 a).",
+      "specifications": [
+        "st12a-securite"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.10.15",
+      "exigence": "Communication des vulnérabilités et incidents, délais",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Signalement sous 4 heures (ST-12 a, CT-10.15.04).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.10.16",
+      "exigence": "Communication des vulnérabilités et incidents, délais",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : gestion des rustines et des vulnérabilités.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.10.17",
+      "exigence": "Compatibilité Defender, antivirus, HIPS",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Defender EDR compatible.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.10.18",
+      "exigence": "Tests d'intrusion, performance, montée en charge",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Tests d'intrusion, de performance (JMeter) et de charge avant la mise en ligne.",
+      "specifications": [],
+      "preuves": [
+        "docs/securite/rapport-tests-penetration.md",
+        "docs/performance/sli-slo-sla.md"
+      ]
+    },
+    {
+      "id": "B.10.19",
+      "exigence": "CAPTCHA des services externes",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Livré (audit du 7 décembre 2026) — preuve : défi anti-robot accessible sur la page de connexion (ST-55, ADR 0055), DefiAntiRobotKeycloakIT et E2E st14-authentification verts (portée Q-65).",
+      "specifications": [
+        "st14-authentification"
+      ],
+      "preuves": [
+        "docs/exploitation/defi-anti-robot.md"
+      ]
+    },
+    {
+      "id": "B.11.1",
+      "exigence": "Fonctionnel sur WAN (latence)",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Application Web légère, TLS ; preuve : E2E b111-reseau-etendu sous lien émulé 150 ms / 10 Mbit/s, ressources statiques compressées (ST-56, ADR 0056).",
+      "specifications": [
+        "b111-reseau-etendu"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.11.2",
+      "exigence": "Normes réseau Ethernet TCP/IP",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Application Web légère, TLS ; réseau de l'organisme.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/03_architecture/02_diagrammes_architecture.md"
+      ]
+    },
+    {
+      "id": "B.11.3",
+      "exigence": "Réseaux filaires et sans fil du RITM",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Application Web légère, TLS ; réseau de l'organisme.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.12.1",
+      "exigence": "Aucune extraction sans consentement",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Aucune extraction sans consentement ; export complet tracé (MT-09 a).",
+      "specifications": [
+        "st08-indicateurs"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.12.2",
+      "exigence": "Sous-traitance autorisée",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Autorisation préalable de tout sous-traitant (A-2, Q-59).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.12.3",
+      "exigence": "Essais du plan de relève",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement : plan de relève testé annuellement.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "plan de relève et calendrier des essais"
+    },
+    {
+      "id": "B.12.4",
+      "exigence": "Surveillance préventive des anomalies",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Sondes de santé et métriques (ST-12 b).",
+      "specifications": [],
+      "preuves": [
+        "docs/exploitation/surveillance-preventive.md",
+        "docs/exploitation/alertes-prometheus.yml"
+      ]
+    },
+    {
+      "id": "B.13.1",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.2",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "plan de projet et échéancier"
+    },
+    {
+      "id": "B.13.3",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "procédure d'installation"
+    },
+    {
+      "id": "B.13.4",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.5",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.6",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.7",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [
+        "st68-billetterie"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.13.8",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [
+        "st41-bandeau-arret"
+      ],
+      "preuves": []
+    },
+    {
+      "id": "B.13.9",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.10",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.11",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Objectifs de 150 à 500 ms au 95e centile, mesurés (JMeter, SLO).",
+      "specifications": [],
+      "preuves": [
+        "docs/performance/sli-slo-sla.md"
+      ]
+    },
+    {
+      "id": "B.13.12",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.13",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "schéma d'escalade et délais de résolution"
+    },
+    {
+      "id": "B.13.14",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.15",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.16",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.13.17",
+      "exigence": "Projet, installation, soutien en français, SLA, temps de réponse 2 s, maintenance, vulnérabilités",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement contractuel (plan de projet, soutien, maintenance).",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ]
+    },
+    {
+      "id": "B.14.1",
+      "exigence": "Loi 25 : collecte, utilisation, conservation, communication, destruction",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Loi 25 : nécessité, chiffrement, journal de consultation, rétention, export, destruction attestée (ADR 0006, MT-08, MT-09).",
+      "specifications": [
+        "st13-identifiants",
+        "mt08b-retention",
+        "mt09b-destruction"
+      ],
+      "preuves": [
+        "docs/adr/0006-identifiants-patient-configurables.md"
+      ]
+    },
+    {
+      "id": "B.15.1",
+      "exigence": "Développement durable",
+      "obligatoire": true,
+      "reponse": "Oui",
+      "justification": "Engagement d'entreprise.",
+      "specifications": [],
+      "preuves": [
+        "docs/SQO-2627-034-L_Dossier_Analyse/reponses/04_reponses_proposees_conformite.md"
+      ],
+      "pieceAProduire": "engagement de développement durable de l'entreprise"
+    }
+  ]
+}

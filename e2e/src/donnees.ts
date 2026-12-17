@@ -93,6 +93,7 @@ import a52 from "../donnees/a52-revision-definition.json" with { type: "json" };
 import a31 from "../donnees/a31-nomenclature-spin.json" with { type: "json" };
 import exigencesFonctionnelles from "../donnees/exigences-fonctionnelles.json" with { type: "json" };
 import exigencesCatalogue from "../donnees/exigences-catalogue.json" with { type: "json" };
+import exigencesTechniques from "../donnees/exigences-techniques.json" with { type: "json" };
 import st45 from "../donnees/st45-extraction.json" with { type: "json" };
 import ef023 from "../donnees/ef023-patient-refus.json" with { type: "json" };
 import ef001 from "../donnees/ef001-surveillance-refus.json" with { type: "json" };
@@ -1226,6 +1227,25 @@ exiger(exigencesCatalogue.exigences.every((exigence) => exigence.specifications.
 /** Matrice du catalogue de travail (02_exigences/01_exigences_fonctionnelles.md) → spécifications. */
 export const EXIGENCES_CATALOGUE = { source: texte(exigencesCatalogue.source, "source"),
   exigences: exigencesCatalogue.exigences as readonly ExigenceCatalogue[] };
+
+/**
+ * Critère de l'annexe 7.00 (section B) : réponse proposée, spécifications qui le montrent à l'écran, pièces du dépôt qui le prouvent ;
+ * pieceAProduire nomme la pièce annoncée par la réponse qui reste à joindre à l'offre.
+ */
+export interface ExigenceTechnique {
+  readonly id: string; readonly exigence: string; readonly obligatoire: boolean; readonly reponse: string; readonly justification: string;
+  readonly specifications: readonly string[]; readonly preuves: readonly string[]; readonly pieceAProduire?: string;
+}
+
+exiger(exigencesTechniques.exigences.every((exigence) => /^B\.\d+\.\d+$/.test(exigence.id)), "section B : identifiants B.x.y");
+exiger(new Set(exigencesTechniques.exigences.map((exigence) => exigence.id)).size === exigencesTechniques.exigences.length,
+  "section B : identifiants distincts");
+exiger(exigencesTechniques.exigences.every((exigence) => exigence.specifications.length + exigence.preuves.length > 0),
+  "section B : au moins une spécification ou une pièce");
+
+/** Matrice des exigences techniques (annexe 7.00, section B) → spécifications et pièces. */
+export const EXIGENCES_TECHNIQUES = { source: texte(exigencesTechniques.source, "source"),
+  exigences: exigencesTechniques.exigences as readonly ExigenceTechnique[] };
 
 exiger(st68.ecranSignale.startsWith("/") && !st68.ecranSignale.includes("?"), "st68 : écran signalé = chemin interne, sans chaîne de requête");
 exiger(/#/.test(st68.billet.gabaritTitre) && st68.billet.gabaritTitre.length <= 120, "st68 : titre unique de 1 à 120 caractères");

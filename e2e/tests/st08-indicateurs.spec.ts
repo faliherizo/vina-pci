@@ -9,6 +9,8 @@ import { filtrerListe } from "../src/listes";
 import { messageHl7, ST02, ST03, ST04, ST08 } from "../src/donnees";
 import { joursAvant } from "../src/aides";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.2.1, B.2.3, B.2.4, B.12.1
+
 const libelle = (valeur: { readonly code: string; readonly libelle: string }) => `${valeur.code} — ${valeur.libelle}`;
 const installation = `${ST08.installation.code} — ${ST08.installation.nom}`;
 

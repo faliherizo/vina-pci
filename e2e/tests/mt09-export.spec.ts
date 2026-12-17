@@ -4,6 +4,8 @@ import { valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { MT09 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.6.5
+
 /** Noms des fichiers d'une archive ZIP, lus dans son répertoire central (signature 0x02014b50). */
 function nomsDansLArchive(zip: Buffer): string[] {
   const noms: string[] = [];

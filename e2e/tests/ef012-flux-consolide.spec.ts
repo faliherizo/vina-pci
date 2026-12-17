@@ -5,6 +5,8 @@ import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { EF012_CONSOLIDE as JEU, messageHl7 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.7.5, B.7.14
+
 type Nature = keyof typeof JEU.connecteur.prefixes;
 
 /** Les deux installations fixes, chacune avec l'unité reçue ; rend leurs identifiants. */

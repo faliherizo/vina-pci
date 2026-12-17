@@ -2,6 +2,8 @@ import { expect, test } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { MT08C } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.6.6, B.9.3
+
 /**
  * MT-08 c — disposition des archives cliniques : la demande est confirmée en modale et reste en attente ; la personne qui l'a demandée
  * ne peut pas l'approuver (CA-2). L'archivage et la destruction approuvée sont prouvés en intégration (fonctions de base, ADR 0031).

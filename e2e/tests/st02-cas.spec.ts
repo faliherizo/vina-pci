@@ -7,6 +7,8 @@ import { verifierConformite } from "../src/conformite";
 import { ST02, ST03 } from "../src/donnees";
 import { joursAvant } from "../src/aides";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.10
+
 const libelle = (valeur: { readonly code: string; readonly libelle: string }) => `${valeur.code} — ${valeur.libelle}`;
 
 /** Catalogues fixes du tenant de démonstration (programmes de ST-03, états, motifs), identiques pour toutes les largeurs ; rend le motif. */

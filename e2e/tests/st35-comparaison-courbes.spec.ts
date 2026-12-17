@@ -6,6 +6,8 @@ import { libelleValeur } from "../src/aides";
 import { verifierConformite } from "../src/conformite";
 import { ST02, ST03, ST35 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.2, B.2.2
+
 const JOUR_MS = 24 * 3600 * 1000;
 
 /**

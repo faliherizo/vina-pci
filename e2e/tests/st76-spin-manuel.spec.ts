@@ -7,6 +7,8 @@ import { ST76 } from "../src/donnees";
 import { preparerWorkflow, transmissionsDuCas, type Workflow } from "../src/transmissions";
 import type { APIRequestContext, Page } from "../src/session";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.7.3
+
 /**
  * Désignation identique dans les deux essais (les largeurs s'exécutent en parallèle sur le même tenant) : état confirmé, programme de
  * ST-02, déclarations saisies à la main.

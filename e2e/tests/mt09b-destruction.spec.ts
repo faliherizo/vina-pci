@@ -2,6 +2,8 @@ import { expect, test } from "../src/session";
 import { ADRESSE_API, jetonOperateur, valeurUnique } from "../src/api";
 import { MT09B } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.14.1
+
 const LOCATAIRES = `${ADRESSE_API}/api/v1/plateforme/locataires`;
 
 /** MT-09 b — destruction d'un tenant fictif par la console plateforme, par l'API (l'écran viendra avec MT-01 bis). */

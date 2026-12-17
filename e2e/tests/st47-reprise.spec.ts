@@ -4,6 +4,8 @@ import { catalogueFixe, envoyerHl7, installationFixe, nomUnique, patientDeLIdent
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST04, ST05, ST47 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.6.10
+
 const libelle = (valeur: { readonly code: string; readonly libelle: string }) => `${valeur.code} — ${valeur.libelle}`;
 
 /** Catalogues des agents et des motifs de ST-05, avec la correspondance des codes du système maison. */

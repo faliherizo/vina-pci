@@ -3,6 +3,8 @@ import { valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { ST77 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.2.5
+
 const { libelles, attendus } = ST77;
 
 /** Chargement de la liste ou validation du champ : l'API d'un premier passage à froid dépasse le délai par défaut de 5 s. */

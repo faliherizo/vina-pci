@@ -1,5 +1,5 @@
 import { expect, test } from "../src/session";
-import { criteresDeLAnnexe, ecartsDeLaMatrice, ecartsDuCatalogue, exigencesDuCatalogue } from "../src/exigences";
+import { criteresDeLAnnexe, criteresTechniques, ecartsDeLaMatrice, ecartsDuCatalogue, ecartsTechniques, exigencesDuCatalogue } from "../src/exigences";
 
 /**
  * Annexe 7.00, section A — chaque exigence fonctionnelle a au moins une spécification E2E qui la cite, et sa fiche de scénarios ;
@@ -31,6 +31,23 @@ test.describe("Catalogue de travail (EF, EFT) — matrice des exigences", () => 
 
     // Assert
     expect(exigencesDuCatalogue().length).toBeGreaterThan(0);
+    expect(ecarts).toEqual([]);
+  });
+});
+
+/**
+ * Annexe 7.00, section B — chaque critère technique, d'exploitation ou contractuel est montré par une spécification qui le cite ou
+ * prouvé par une pièce du dépôt ; matrice : e2e/donnees/exigences-techniques.json (table des codes de la vidéo de démonstration).
+ */
+test.describe("Annexe 7.00 (B) — matrice des exigences techniques", () => {
+  test("chaque critère technique est montré par une spécification qui le cite ou prouvé par une pièce du dépôt", () => {
+    test.skip(test.info().project.name !== "largeur-1280", "contrôle de fichiers : une seule largeur");
+
+    // Act
+    const ecarts = ecartsTechniques();
+
+    // Assert
+    expect(criteresTechniques().length).toBeGreaterThan(0);
     expect(ecarts).toEqual([]);
   });
 });

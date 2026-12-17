@@ -3,6 +3,8 @@ import { ADRESSE_API, creerPatient, jeton } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { ST12A, ST13 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.8.6, B.10.13, B.10.14
+
 /** Démasque le premier identifiant d'un patient créé pour l'occasion, sous le jeton de développement (Arrange). */
 async function demasquer(api: APIRequestContext): Promise<void> {
   const autorisation = { Authorization: `Bearer ${jeton(ST12A.tenant)}` };

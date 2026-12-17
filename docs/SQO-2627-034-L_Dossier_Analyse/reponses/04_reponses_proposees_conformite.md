@@ -131,7 +131,7 @@
 | B.2.2 | Souhaitable | Oui | Souhaitable : comparaison de périodes (ST-08). |
 | B.2.3 | Oui | Oui | Rapports préconfigurés (ST-08). |
 | B.2.4 | Oui | Oui | Excel, Word, CSV livrés (ST-08) ; PDF : ST-08 bis. **Livré** (audit du 7 décembre 2026) — preuve : BDD `02-indicateurs` « Exports par format ». |
-| B.2.5 | Souhaitable | Oui, par une solution de rechange (Q-95) | Pas de lien ODBC direct, contraire à B.10.10, B.9.1 et B.10.11 : Excel (Power Query) et Power BI lisent des flux dé-identifiés avec une clé personnelle, révocable et journalisée (ST-45, ADR 0049) ; entrepôt dé-identifié ouvert en ODBC en option après adjudication (Q-96). |
+| B.2.5 | Souhaitable | Oui | Accès ODBC en lecture à un schéma de rapports **dé-identifié** (addenda 05, E-118 et E-119 ; ST-74, ADR 0064) : un compte par tenant, à mot de passe ou par identité Entra ID (ST-77), révocable et journalisé ; Excel et Power BI s'y relient par le pilote ODBC de SQL Server. Flux Power Query dé-identifiés à clé personnelle en complément (ST-45, ADR 0049). Preuve : E2E `st77-comptes-odbc`, `st45-extraction` ; [guide](../../exploitation/acces-odbc-rapports.md). |
 | B.2.6 | Souhaitable | Oui | Souhaitable : en option. **Livré** (audit du 7 décembre 2026) — preuve : BDD `02-indicateurs` ; E2E `st27-ventilation-par-periode` ; forage axe × période (hypothèse Q-84). |
 
 ## B.3 - Formation
@@ -163,8 +163,8 @@
 
 | ID | Obligatoire | Réponse proposée | Justification (référence) |
 |---|---|---|---|
-| B.6.1 | Oui | Oui | Base PostgreSQL sur les serveurs de l'organisme, administrée par nous. |
-| B.6.2 | Oui | Oui | PostgreSQL 17 (2024). |
+| B.6.1 | Oui | Oui | Base **SQL Server** sur les serveurs de l'organisme, ou Azure SQL en mode hébergé, administrée par nous (E-121, ADR 0063, ADR 0067). |
+| B.6.2 | Oui | Oui, sous réserve de l'essai SQL Server 2025 | Microsoft SQL Server, SGBD relationnel reconnu. **SQL Server 2022** (novembre 2022) vérifié par toute la suite automatisée ; au dépôt du 22 décembre 2026, seule **SQL Server 2025** (novembre 2025) a moins de 2 ans : même dialecte, visée, **essai à mener** avant le dépôt pour répondre sans réserve. |
 | B.6.3 | Oui | Oui | **SQL Server 2022, moteur de livraison** (E-121, ADR 0063, ST-70 livrée le 15 décembre 2026) : schéma, isolation des tenants par prédicats de sécurité et chaque requête vérifiés par la suite automatisée sur SQL Server 2022 réel. **Licences** : en SaaS sur Azure (hébergement retenu), la licence SQL Server est incluse dans le service Azure SQL et l'établissement n'en acquiert aucune. Si l'établissement héberge la base, il faut SQL Server 2022 **Standard** au cœur : au moins 4 licences de cœur par serveur ou machine virtuelle (paquets de 2), sans CAL, car le modèle au cœur couvre tous les utilisateurs ; le nombre exact suit le dimensionnement retenu. Le modèle Serveur + CAL exigerait une CAL par utilisateur clinique, même à travers l'API (multiplexage), d'où notre préférence pour le modèle au cœur. La réplique passive de relève est sans licence sous Software Assurance. **SQL Express est exclu** (base limitée à 10 Go). **Compatibilité** : SQL Server 2022 vérifié ; 2025 visé (même dialecte), essai à mener avant la mise en service. Oracle 19c et plus : persistance portable (JPA/HQL, aucun SQL natif hors de la couche du moteur, `PortabiliteSgbdTest`), changelog Oracle à livrer sur demande. Q-88 close. |
 | B.6.4 | Oui | Oui | Procédures fournies (maintenance, restauration, RPO/RTO). |
 | B.6.5 | Oui | Oui | Procédures fournies (maintenance, restauration, RPO/RTO). |

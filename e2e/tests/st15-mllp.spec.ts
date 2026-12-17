@@ -5,6 +5,8 @@ import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST15 } from "../src/donnees";
 import { envoyerMllp } from "../src/mllp";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.7.1, B.7.2
+
 /**
  * ST-15 — réception HL7 par MLLP sur la pile conteneurisée : l'écouteur de démonstration (tenant local, connecteur E2E-MLLP) reçoit un
  * A01 comme le ferait le moteur d'interface, l'accuse AA et l'applique (CA-1) ; l'écran Intégration montre l'écouteur (règle 11).

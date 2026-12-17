@@ -10,6 +10,8 @@ import { filtrerListe } from "../src/listes";
 import { verifierConformite } from "../src/conformite";
 import { messageHl7, ST01BIS, ST03 } from "../src/donnees";
 
+// Critères B de l'annexe 7.00 montrés ici (donnees/exigences-techniques.json) : B.1.12
+
 /** Moment HL7 (AAAAMMJJHHMM) relatif à maintenant : les résultats restent dans la fenêtre des 90 derniers jours. */
 function hl7(moment: Date): string {
   const deux = (nombre: number) => String(nombre).padStart(2, "0");
