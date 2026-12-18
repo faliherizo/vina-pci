@@ -136,6 +136,34 @@ describe("fichiers de la composition", () => {
   });
 });
 
+describe("comptes des royaumes", () => {
+  const UUID_CANONIQUE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+  const lireRoyaume = async (nom) => JSON.parse(await readFile(new URL(`../ovh/keycloak/${nom}-realm.json`, import.meta.url), "utf8"));
+
+  it("donne à chaque compte un identifiant UUID canonique, celui que l'amorçage rattache par « sub »", async () => {
+    // Arrange
+    const royaumes = await Promise.all(["pci-plateforme", "pci-demo"].map(lireRoyaume));
+
+    // Act
+    const invalides = royaumes.flatMap((royaume) => royaume.users).filter((compte) => !UUID_CANONIQUE.test(compte.id));
+
+    // Assert
+    assert.deepEqual(invalides.map((compte) => compte.username), []);
+  });
+
+  it("ne rattache dans l'amorçage que des sujets qui existent dans le royaume de démonstration", async () => {
+    // Arrange
+    const amorcage = await readFile(new URL("../ovh/amorcage/demonstration.sql", import.meta.url), "utf8");
+    const identifiants = new Set((await lireRoyaume("pci-demo")).users.map((compte) => compte.id));
+
+    // Act
+    const absents = [...amorcage.matchAll(/'(5c1f0e10-[0-9a-f-]+)'/gu)].map(([, sub]) => sub).filter((sub) => !identifiants.has(sub));
+
+    // Assert
+    assert.deepEqual(absents, []);
+  });
+});
+
 describe("etapeFumee", () => {
   it("exige que la route de session de démonstration n'existe pas (401 ou 404)", () => {
     // Act
