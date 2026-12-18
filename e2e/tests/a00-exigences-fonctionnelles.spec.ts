@@ -1,4 +1,7 @@
 import { expect, test } from "../src/session";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { DOSSIER_FICHES, ecartsDesCasDeTests, fichesAttendues } from "../src/casDeTests";
 import { criteresDeLAnnexe, criteresTechniques, ecartsDeLaMatrice, ecartsDuCatalogue, ecartsTechniques, exigencesDuCatalogue } from "../src/exigences";
 
 /**
@@ -15,6 +18,36 @@ test.describe("Annexe 7.00 (A) — matrice des exigences fonctionnelles", () => 
     // Assert
     expect(criteresDeLAnnexe().length).toBeGreaterThan(0);
     expect(ecarts).toEqual([]);
+  });
+});
+
+/**
+ * Section A — une fiche de cas de tests par critère (e2e/cas-de-tests/A.x.y.md), générée depuis donnees/cas-de-tests-a.json : chaque
+ * fonctionnalité vérifiée renvoie à un cas, chaque cas à un test Playwright qui existe et dont les données viennent d'un JSON.
+ */
+test.describe("Annexe 7.00 (A) — fiches de cas de tests par critère", () => {
+  test("chaque cas cite un test existant, nourri d'un jeu de données JSON, et couvre les spécifications de la matrice", () => {
+    test.skip(test.info().project.name !== "largeur-1280", "contrôle de fichiers : une seule largeur");
+
+    // Act
+    const ecarts = ecartsDesCasDeTests();
+
+    // Assert
+    expect(ecarts).toEqual([]);
+  });
+
+  test("chaque critère a sa fiche, à jour de sa source (npm run cas-de-tests)", () => {
+    test.skip(test.info().project.name !== "largeur-1280", "contrôle de fichiers : une seule largeur");
+
+    // Arrange
+    const attendues = fichesAttendues();
+
+    // Act
+    const presentes = new Map(readdirSync(DOSSIER_FICHES).map((nom) => [nom, readFileSync(join(DOSSIER_FICHES, nom), "utf8")]));
+
+    // Assert
+    expect([...presentes.keys()].sort()).toEqual([...attendues.keys()].sort());
+    expect([...attendues].filter(([nom, contenu]) => presentes.get(nom) !== contenu).map(([nom]) => nom)).toEqual([]);
   });
 });
 

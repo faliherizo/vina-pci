@@ -1,0 +1,1990 @@
+{
+  "_description": "Cas de tests par critère de la section A (annexe 7.00) : fonctionnalités vérifiées, chacune prouvée par un cas, et chaque cas par un test Playwright (spécification et titre exacts) dont le jeu de données est un JSON de e2e/donnees. Les fiches e2e/cas-de-tests/A.x.y.md en sont générées (npm run cas-de-tests) ; a00 en contrôle la cohérence.",
+  "criteres": {
+    "A.1.1": [
+      {
+        "fonctionnalite": "Un résultat de laboratoire conforme crée un cas en temps réel, sans action humaine",
+        "cas": [
+          "CT-ST03-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Chaque BMR surveillée fait naître son cas candidat, signalé dans la fiche (alerte visuelle)",
+        "cas": [
+          "CT-A51-A.1.2.4",
+          "CT-A51-A.1.2.5",
+          "CT-A51-A.1.2.6",
+          "CT-A51-A.1.2.9",
+          "CT-A51-A.1.2.8"
+        ]
+      },
+      {
+        "fonctionnalite": "Le porteur déclenche une alerte visuelle dans la file, accusée puis consultable",
+        "cas": [
+          "CT-ST05-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Analyse rétrospective : courbe épidémique sur une période passée",
+        "cas": [
+          "CT-ST08-03"
+        ]
+      },
+      {
+        "fonctionnalite": "Analyse prospective : une règle publiée pour une date future n'agit qu'à cette date",
+        "cas": [
+          "CT-EF019-02"
+        ]
+      }
+    ],
+    "A.1.2": [
+      {
+        "fonctionnalite": "Chaque programme SI-SPIN est une valeur du catalogue du tenant, à laquelle un cas se déclare",
+        "cas": [
+          "CT-EF002-DACD",
+          "CT-EF002-SARM",
+          "CT-EF002-ERV",
+          "CT-EF002-EPC",
+          "CT-EF002-BACT",
+          "CT-EF002-INFLUENZA",
+          "CT-EF002-GASTRO",
+          "CT-EF002-SYNDROMIQUE"
+        ]
+      },
+      {
+        "fonctionnalite": "Chaque programme à surveillance automatisée fait naître ses cas",
+        "cas": [
+          "CT-A51-A.1.2.4",
+          "CT-A51-A.1.2.5",
+          "CT-A51-A.1.2.6",
+          "CT-A51-A.1.2.9",
+          "CT-A51-A.1.2.8"
+        ]
+      },
+      {
+        "fonctionnalite": "Complications DACD : saisie et alerte au destinataire",
+        "cas": [
+          "CT-ST23-01",
+          "CT-ST23-02"
+        ]
+      }
+    ],
+    "A.1.2.1": [
+      {
+        "fonctionnalite": "Le programme « Bactériémies » existe au catalogue et reçoit ses cas, présentés dans la fiche",
+        "cas": [
+          "CT-EF002-BACT"
+        ]
+      },
+      {
+        "fonctionnalite": "Le cas né d'un résultat conforme est signalé dans la fiche (alerte visuelle)",
+        "cas": [
+          "CT-ST03-01"
+        ]
+      }
+    ],
+    "A.1.2.2": [
+      {
+        "fonctionnalite": "L'exposition au dispositif est déclarée puis retirée dans la fiche",
+        "cas": [
+          "CT-ST03BIS-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Les jours d'exposition alimentent le dénominateur de la période",
+        "cas": [
+          "CT-ST03BIS-01"
+        ]
+      }
+    ],
+    "A.1.2.3": [
+      {
+        "fonctionnalite": "L'exposition « Cathéter d'hémodialyse » se déclare dans la fiche",
+        "cas": [
+          "CT-EF003-HEMODIALYSE"
+        ]
+      },
+      {
+        "fonctionnalite": "Les jours d'exposition comptent au dénominateur",
+        "cas": [
+          "CT-ST03BIS-01"
+        ]
+      }
+    ],
+    "A.1.2.4": [
+      {
+        "fonctionnalite": "Un SARM conforme fait naître un cas candidat du programme",
+        "cas": [
+          "CT-A51-A.1.2.4"
+        ]
+      },
+      {
+        "fonctionnalite": "Le programme SARM (colonisation et infection) reçoit ses cas dans la fiche",
+        "cas": [
+          "CT-EF002-SARM"
+        ]
+      }
+    ],
+    "A.1.2.5": [
+      {
+        "fonctionnalite": "Un ERV conforme fait naître un cas candidat du programme",
+        "cas": [
+          "CT-A51-A.1.2.5"
+        ]
+      },
+      {
+        "fonctionnalite": "Le programme ERV (colonisation et infection) reçoit ses cas dans la fiche",
+        "cas": [
+          "CT-EF002-ERV"
+        ]
+      }
+    ],
+    "A.1.2.6": [
+      {
+        "fonctionnalite": "Un BGNPC conforme fait naître un cas candidat du programme",
+        "cas": [
+          "CT-A51-A.1.2.6"
+        ]
+      },
+      {
+        "fonctionnalite": "Le programme EPC (colonisation et infection) reçoit ses cas dans la fiche",
+        "cas": [
+          "CT-EF002-EPC"
+        ]
+      }
+    ],
+    "A.1.2.7": [
+      {
+        "fonctionnalite": "Le programme DACD reçoit ses cas dans la fiche",
+        "cas": [
+          "CT-EF002-DACD"
+        ]
+      },
+      {
+        "fonctionnalite": "Une complication (décès, colectomie) se saisit avec un formulaire publié",
+        "cas": [
+          "CT-MT06B-01",
+          "CT-MT06B-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Le rapport des complications répartit les issues, sans renseignement nominatif",
+        "cas": [
+          "CT-ST19-01",
+          "CT-ST19-02"
+        ]
+      }
+    ],
+    "A.1.2.8": [
+      {
+        "fonctionnalite": "Un résultat COVID-19 reçu en texte fait naître un cas candidat",
+        "cas": [
+          "CT-A51-A.1.2.8"
+        ]
+      }
+    ],
+    "A.1.2.9": [
+      {
+        "fonctionnalite": "Un BGNMR conforme fait naître un cas candidat du programme",
+        "cas": [
+          "CT-A51-A.1.2.9"
+        ]
+      }
+    ],
+    "A.1.3": [
+      {
+        "fonctionnalite": "Une intervention chirurgicale se déclare avec son type de chirurgie",
+        "cas": [
+          "CT-ST21-01",
+          "CT-EF003-INTERVENTION"
+        ]
+      },
+      {
+        "fonctionnalite": "Le taux d'ISO se ventile par chirurgien",
+        "cas": [
+          "CT-ST37-03"
+        ]
+      }
+    ],
+    "A.1.4": [
+      {
+        "fonctionnalite": "L'exposition « Sonde urinaire » se déclare dans la fiche",
+        "cas": [
+          "CT-EF003-SONDE"
+        ]
+      },
+      {
+        "fonctionnalite": "Les jours d'exposition comptent au dénominateur",
+        "cas": [
+          "CT-ST03BIS-01"
+        ]
+      }
+    ],
+    "A.1.5": [
+      {
+        "fonctionnalite": "Le taux se ventile par spécialité (groupe de patients, médecin)",
+        "cas": [
+          "CT-A15-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Le taux se ventile par période financière, paginé",
+        "cas": [
+          "CT-ST16B-01",
+          "CT-ST16B-02",
+          "CT-ST16B-03"
+        ]
+      }
+    ],
+    "A.1.6": [
+      {
+        "fonctionnalite": "Un pathogène émergent ajouté au catalogue est surveillé sans redéploiement",
+        "cas": [
+          "CT-A51-EMERGENT"
+        ]
+      },
+      {
+        "fonctionnalite": "Influenza, gastroentérite, BGN résistants, COVID-19 sont des programmes du catalogue",
+        "cas": [
+          "CT-EF002-INFLUENZA",
+          "CT-EF002-GASTRO",
+          "CT-A51-A.1.2.9",
+          "CT-A51-A.1.2.8"
+        ]
+      }
+    ],
+    "A.1.7": [
+      {
+        "fonctionnalite": "Le parcours d'un patient est suivi d'une installation à l'autre",
+        "cas": [
+          "CT-ST04-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Une précaution (isolement) se déclare et se lève avec ses catalogues",
+        "cas": [
+          "CT-ST04-02"
+        ]
+      }
+    ],
+    "A.1.7.1": [
+      {
+        "fonctionnalite": "La liste des cas s'exporte en Excel, Word, PowerPoint et CSV",
+        "cas": [
+          "CT-EF009-XLSX",
+          "CT-EF009-DOCX",
+          "CT-EF009-PPTX",
+          "CT-EF009-CSV"
+        ]
+      },
+      {
+        "fonctionnalite": "La liste des cas s'exporte en PDF accessible, dé-identifiée par défaut",
+        "cas": [
+          "CT-ST08-04",
+          "CT-ST08-05",
+          "CT-ST08-06"
+        ]
+      },
+      {
+        "fonctionnalite": "Le taux d'un indicateur s'exporte en Excel",
+        "cas": [
+          "CT-ST08-02"
+        ]
+      }
+    ],
+    "A.1.7.2": [
+      {
+        "fonctionnalite": "La courbe épidémique se trace par pas et par installation",
+        "cas": [
+          "CT-ST08-03"
+        ]
+      },
+      {
+        "fonctionnalite": "Deux courbes se comparent pas par pas",
+        "cas": [
+          "CT-A74-01",
+          "CT-A74-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Le résultat d'un indicateur s'exporte",
+        "cas": [
+          "CT-ST08-02"
+        ]
+      }
+    ],
+    "A.1.7.3": [
+      {
+        "fonctionnalite": "Le dénominateur (jours d'exposition) se calcule par installation et période",
+        "cas": [
+          "CT-ST03BIS-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Chaque procédure à risque se déclare",
+        "cas": [
+          "CT-EF003-VENTILATION",
+          "CT-EF003-HEMODIALYSE",
+          "CT-EF003-SONDE",
+          "CT-EF003-INTERVENTION"
+        ]
+      },
+      {
+        "fonctionnalite": "Une intervention garde son type de chirurgie ; le chirurgien vient du catalogue",
+        "cas": [
+          "CT-ST21-01",
+          "CT-ST37-01",
+          "CT-ST37-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Numérateur et dénominateur s'affichent par chirurgien",
+        "cas": [
+          "CT-ST37-03"
+        ]
+      }
+    ],
+    "A.1.8": [
+      {
+        "fonctionnalite": "Un taux se calcule par 1 000 patients-jours, par installation et période",
+        "cas": [
+          "CT-A41-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Le taux se ventile par période financière",
+        "cas": [
+          "CT-ST16B-01",
+          "CT-ST16B-02",
+          "CT-ST16B-03"
+        ]
+      }
+    ],
+    "A.2.1": [
+      {
+        "fonctionnalite": "Les contacts d'un cas sont trouvés avec leur temps d'exposition, mis sous suivi et alertés",
+        "cas": [
+          "CT-ST17-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Le seuil d'acquisition nosocomiale se paramètre et filtre le registre",
+        "cas": [
+          "CT-ST17-02"
+        ]
+      }
+    ],
+    "A.3.1": [
+      {
+        "fonctionnalite": "Le jeu de référence se traduit dans la nomenclature SPIN de l'organisation",
+        "cas": [
+          "CT-A31-01"
+        ]
+      }
+    ],
+    "A.3.2": [
+      {
+        "fonctionnalite": "La décision d'un cas prépare une transmission SI-SPIN classée selon sa nature",
+        "cas": [
+          "CT-ST07A-01"
+        ]
+      },
+      {
+        "fonctionnalite": "La transmission est envoyée et accusée automatiquement",
+        "cas": [
+          "CT-ST44-01"
+        ]
+      }
+    ],
+    "A.3.3": [
+      {
+        "fonctionnalite": "SI-SPIN accepte le message (MSA AA)",
+        "cas": [
+          "CT-ST44-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Un refus de SI-SPIN est mis en exception avec son motif",
+        "cas": [
+          "CT-ST44-02"
+        ]
+      }
+    ],
+    "A.3.4": [
+      {
+        "fonctionnalite": "Une définition est versionnée et révisable par l'organisme",
+        "cas": [
+          "CT-A52-01"
+        ]
+      }
+    ],
+    "A.3.5": [
+      {
+        "fonctionnalite": "Une version publiée pour une date future n'agit qu'à cette date",
+        "cas": [
+          "CT-EF019-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Une version se simule avant sa publication",
+        "cas": [
+          "CT-EF019-01"
+        ]
+      }
+    ],
+    "A.4.1": [
+      {
+        "fonctionnalite": "Chaque patient porteur d'un organisme résistant compte au numérateur",
+        "cas": [
+          "CT-A41-01"
+        ]
+      }
+    ],
+    "A.4.2": [
+      {
+        "fonctionnalite": "Le porteur est marqué manuellement dans la fiche et déclenche une alerte",
+        "cas": [
+          "CT-ST05-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Un nouvel agent ajouté au catalogue marque ses porteurs",
+        "cas": [
+          "CT-A77-01"
+        ]
+      }
+    ],
+    "A.4.3": [
+      {
+        "fonctionnalite": "Le portage déclaré est renvoyé au système d'admission",
+        "cas": [
+          "CT-EF006-01"
+        ]
+      },
+      {
+        "fonctionnalite": "La transmission vers un système externe est préparée par un déclencheur désigné",
+        "cas": [
+          "CT-ST07A-01"
+        ]
+      },
+      {
+        "fonctionnalite": "La levée du portage est renvoyée aussi",
+        "cas": [
+          "CT-EF006-02"
+        ]
+      }
+    ],
+    "A.4.4": [
+      {
+        "fonctionnalite": "Le nombre total et le taux des porteurs d'organismes résistants s'affichent",
+        "cas": [
+          "CT-A41-01"
+        ]
+      }
+    ],
+    "A.4.5": [
+      {
+        "fonctionnalite": "Toutes les installations s'interrogent ; la portée limite la vue",
+        "cas": [
+          "CT-EF017-01",
+          "CT-EF017-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Le taux se filtre par installation et se ventile par spécialité",
+        "cas": [
+          "CT-A15-01"
+        ]
+      }
+    ],
+    "A.4.6": [
+      {
+        "fonctionnalite": "Le décès se déclare dans la fiche ou se reçoit de l'ADT",
+        "cas": [
+          "CT-ST22-01",
+          "CT-ST22-03"
+        ]
+      }
+    ],
+    "A.4.7": [
+      {
+        "fonctionnalite": "Le taux d'ISO se ventile par chirurgien",
+        "cas": [
+          "CT-ST37-03"
+        ]
+      },
+      {
+        "fonctionnalite": "Le taux se ventile par pathogène",
+        "cas": [
+          "CT-EF007-01"
+        ]
+      },
+      {
+        "fonctionnalite": "L'intervention garde son type de chirurgie (site)",
+        "cas": [
+          "CT-ST21-01"
+        ]
+      }
+    ],
+    "A.4.8": [
+      {
+        "fonctionnalite": "Le rapport de mortalité présente cause et diagnostic des 30 jours, par installation",
+        "cas": [
+          "CT-ST22-02"
+        ]
+      }
+    ],
+    "A.4.9": [
+      {
+        "fonctionnalite": "Le taux restreint aux infections confirmées",
+        "cas": [
+          "CT-A41-02"
+        ]
+      }
+    ],
+    "A.4.10": [
+      {
+        "fonctionnalite": "Les séjours se filtrent par durée minimale et maximale",
+        "cas": [
+          "CT-A410-01",
+          "CT-A410-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Le rapport des séjours se ventile par âge et sexe du patient",
+        "cas": [
+          "CT-ST20-01",
+          "CT-ST20-02",
+          "CT-ST20-03"
+        ]
+      },
+      {
+        "fonctionnalite": "Les séjours se filtrent par médecin traitant",
+        "cas": [
+          "CT-A410-03"
+        ]
+      }
+    ],
+    "A.4.11": [
+      {
+        "fonctionnalite": "Une réadmission sous le délai figure au détail, avec le taux",
+        "cas": [
+          "CT-ST18-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Une réadmission programmée n'est pas comptée",
+        "cas": [
+          "CT-ST18-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Chaque refus est expliqué",
+        "cas": [
+          "CT-ST18-03"
+        ]
+      }
+    ],
+    "A.4.12": [
+      {
+        "fonctionnalite": "Une complication saisie avec un formulaire désigné alerte son destinataire",
+        "cas": [
+          "CT-ST23-01",
+          "CT-ST23-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Les complications (colectomie, décès) sont réparties par issue",
+        "cas": [
+          "CT-ST19-01"
+        ]
+      }
+    ],
+    "A.4.13": [
+      {
+        "fonctionnalite": "Un indicateur se crée et se révise ; son taux porte sa version",
+        "cas": [
+          "CT-ST08-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Le taux d'un indicateur s'exporte",
+        "cas": [
+          "CT-ST08-02"
+        ]
+      }
+    ],
+    "A.5.1": [
+      {
+        "fonctionnalite": "Un résultat conforme à la définition crée un cas",
+        "cas": [
+          "CT-A51-A.1.2.4",
+          "CT-A51-A.1.2.5",
+          "CT-A51-A.1.2.6",
+          "CT-A51-A.1.2.9",
+          "CT-A51-A.1.2.8"
+        ]
+      },
+      {
+        "fonctionnalite": "Un résultat non conforme n'en crée aucun",
+        "cas": [
+          "CT-A51-NONCONFORME"
+        ]
+      },
+      {
+        "fonctionnalite": "La définition est rédigée et publiée à l'écran, par deux personnes",
+        "cas": [
+          "CT-ST03-01"
+        ]
+      }
+    ],
+    "A.5.2": [
+      {
+        "fonctionnalite": "La règle s'adapte aux normes de l'organisme par une nouvelle version",
+        "cas": [
+          "CT-A52-01"
+        ]
+      }
+    ],
+    "A.5.3": [
+      {
+        "fonctionnalite": "Trois exemples concrets de règles s'importent en brouillons",
+        "cas": [
+          "CT-A31-01"
+        ]
+      }
+    ],
+    "A.6.1": [
+      {
+        "fonctionnalite": "Les systèmes d'admission alimentent la plateforme",
+        "cas": [
+          "CT-EF012-CLINIBASE-CI",
+          "CT-EF012-CLINIBASE-MDAA",
+          "CT-EF012-SICHELD"
+        ]
+      },
+      {
+        "fonctionnalite": "Le laboratoire alimente la surveillance",
+        "cas": [
+          "CT-ST03-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Les expositions déclarées alimentent les dénominateurs (quantitatif)",
+        "cas": [
+          "CT-ST03BIS-01"
+        ]
+      }
+    ],
+    "A.6.2": [
+      {
+        "fonctionnalite": "Un nouveau programme se définit et se surveille sans redéploiement",
+        "cas": [
+          "CT-A51-EMERGENT"
+        ]
+      },
+      {
+        "fonctionnalite": "Une nouvelle définition se rédige et se publie à l'écran",
+        "cas": [
+          "CT-ST03-01"
+        ]
+      }
+    ],
+    "A.7.1": [
+      {
+        "fonctionnalite": "Le parcours du patient se suit d'une installation à l'autre",
+        "cas": [
+          "CT-ST04-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Le séjour porte lieu, médecin, spécialité et diagnostic",
+        "cas": [
+          "CT-ST16A-01",
+          "CT-ST16A-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Les séjours se filtrent par durée et par médecin",
+        "cas": [
+          "CT-A410-01",
+          "CT-A410-02",
+          "CT-A410-03"
+        ]
+      }
+    ],
+    "A.7.2": [
+      {
+        "fonctionnalite": "Les séjours se filtrent par spécialité",
+        "cas": [
+          "CT-ST16A-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Les séjours se filtrent par durée",
+        "cas": [
+          "CT-A410-01",
+          "CT-A410-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Les séjours se filtrent par âge et par sexe, et se trient par âge",
+        "cas": [
+          "CT-ST20-01",
+          "CT-ST20-02",
+          "CT-ST20-03"
+        ]
+      }
+    ],
+    "A.7.3": [
+      {
+        "fonctionnalite": "La courbe de tendance se trace",
+        "cas": [
+          "CT-ST08-03"
+        ]
+      },
+      {
+        "fonctionnalite": "Le taux d'incidence se calcule",
+        "cas": [
+          "CT-ST08-01"
+        ]
+      },
+      {
+        "fonctionnalite": "Les courbes se comparent",
+        "cas": [
+          "CT-A74-01"
+        ]
+      }
+    ],
+    "A.7.4": [
+      {
+        "fonctionnalite": "Deux programmes se comparent pas par pas",
+        "cas": [
+          "CT-A74-01",
+          "CT-A74-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Une courbe se compare à l'année précédente et à d'autres installations",
+        "cas": [
+          "CT-ST35-01",
+          "CT-ST35-02",
+          "CT-ST35-03",
+          "CT-ST35-04"
+        ]
+      }
+    ],
+    "A.7.5": [
+      {
+        "fonctionnalite": "Un domaine se croise avec la période financière",
+        "cas": [
+          "CT-ST27-01",
+          "CT-ST27-02"
+        ]
+      },
+      {
+        "fonctionnalite": "Le taux se ventile par spécialité",
+        "cas": [
+          "CT-A15-01"
+        ]
+      }
+    ],
+    "A.7.6": [
+      {
+        "fonctionnalite": "L'alerte accusée reste consultable dans l'historique",
+        "cas": [
+          "CT-ST05-01"
+        ]
+      }
+    ],
+    "A.7.7": [
+      {
+        "fonctionnalite": "Un nouvel agent ajouté au catalogue déclenche ses propres alertes",
+        "cas": [
+          "CT-A77-01"
+        ]
+      }
+    ]
+  },
+  "cas": {
+    "CT-ST03-01": {
+      "spec": "st03-surveillance",
+      "tests": [
+        "une définition rédigée dans l'interface, publiée par une autre personne, crée un cas à la réception d'un ORU (CA-1, CA-5)"
+      ],
+      "scenario": [
+        "Étant donné les catalogues du laboratoire (organismes, spécimens) et des programmes, désignés par le tenant",
+        "Et l'administratrice qui crée, dans « Définitions de surveillance », une définition (code, libellé, programme)",
+        "Et qui rédige sa version : organisme, spécimen, délai minimal depuis l'admission, enregistrée en brouillon",
+        "Et sa propre demande « Approuver et publier » refusée par une alerte : l'auteur ne publie pas sa version",
+        "Et la version approuvée et publiée par une autre personne",
+        "Et un patient fictif admis dans une installation dédiée par un message ADT^A01",
+        "Lorsque le laboratoire transmet un résultat ORU^R01 conforme à la définition",
+        "Alors le message est « TRAITE »",
+        "Et un cas de cette définition naît pour le patient, sans action de l'utilisatrice (surveillance en temps réel)",
+        "Et la liste des définitions affiche la version publiée",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF002-DACD": {
+      "spec": "ef002-programmes",
+      "tests": [
+        "un cas « Diarrhée associée au C. difficile (DACD) (EF-002) » se déclare et figure dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le programme « Diarrhée associée au C. difficile (DACD) », valeur du catalogue des programmes du tenant (aucun programme figé dans le code)",
+        "Et un patient fictif, avec un cas de ce programme déclaré dans une installation",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors la table « Cas de surveillance » présente le programme « Diarrhée associée au C. difficile (DACD) »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF002-SARM": {
+      "spec": "ef002-programmes",
+      "tests": [
+        "un cas « SARM — colonisation et infection (EF-002) » se déclare et figure dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le programme « SARM — colonisation et infection », valeur du catalogue des programmes du tenant (aucun programme figé dans le code)",
+        "Et un patient fictif, avec un cas de ce programme déclaré dans une installation",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors la table « Cas de surveillance » présente le programme « SARM — colonisation et infection »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF002-ERV": {
+      "spec": "ef002-programmes",
+      "tests": [
+        "un cas « ERV — colonisation et infection (EF-002) » se déclare et figure dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le programme « ERV — colonisation et infection », valeur du catalogue des programmes du tenant (aucun programme figé dans le code)",
+        "Et un patient fictif, avec un cas de ce programme déclaré dans une installation",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors la table « Cas de surveillance » présente le programme « ERV — colonisation et infection »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF002-EPC": {
+      "spec": "ef002-programmes",
+      "tests": [
+        "un cas « EPC — colonisation et infection (EF-002) » se déclare et figure dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le programme « EPC — colonisation et infection », valeur du catalogue des programmes du tenant (aucun programme figé dans le code)",
+        "Et un patient fictif, avec un cas de ce programme déclaré dans une installation",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors la table « Cas de surveillance » présente le programme « EPC — colonisation et infection »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF002-BACT": {
+      "spec": "ef002-programmes",
+      "tests": [
+        "un cas « Bactériémies (EF-002) » se déclare et figure dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le programme « Bactériémies », valeur du catalogue des programmes du tenant (aucun programme figé dans le code)",
+        "Et un patient fictif, avec un cas de ce programme déclaré dans une installation",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors la table « Cas de surveillance » présente le programme « Bactériémies »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF002-INFLUENZA": {
+      "spec": "ef002-programmes",
+      "tests": [
+        "un cas « Influenza (EF-002) » se déclare et figure dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le programme « Influenza », valeur du catalogue des programmes du tenant (aucun programme figé dans le code)",
+        "Et un patient fictif, avec un cas de ce programme déclaré dans une installation",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors la table « Cas de surveillance » présente le programme « Influenza »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF002-GASTRO": {
+      "spec": "ef002-programmes",
+      "tests": [
+        "un cas « Gastroentérite (EF-002) » se déclare et figure dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le programme « Gastroentérite », valeur du catalogue des programmes du tenant (aucun programme figé dans le code)",
+        "Et un patient fictif, avec un cas de ce programme déclaré dans une installation",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors la table « Cas de surveillance » présente le programme « Gastroentérite »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF002-SYNDROMIQUE": {
+      "spec": "ef002-programmes",
+      "tests": [
+        "un cas « Surveillance syndromique (EF-002) » se déclare et figure dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le programme « Surveillance syndromique », valeur du catalogue des programmes du tenant (aucun programme figé dans le code)",
+        "Et un patient fictif, avec un cas de ce programme déclaré dans une installation",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors la table « Cas de surveillance » présente le programme « Surveillance syndromique »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A51-A.1.2.4": {
+      "spec": "a51-surveillance-programmes",
+      "tests": [
+        "SARM (A.1.2.4) : un résultat conforme fait naître un cas candidat du programme"
+      ],
+      "scenario": [
+        "Étant donné les catalogues du laboratoire et des programmes du tenant, avec les codes du système source",
+        "Et un patient fictif admis il y a 6 jours dans une installation dédiée",
+        "Et une définition publiée du programme « SARM » : organisme « SARM », spécimen « ECOUV-NASAL », délai de 48 heures",
+        "Lorsque le laboratoire transmet un résultat « 11475-1 (codé, CWE) » de valeur source « MRSA », prélevé 72 heures après l'admission",
+        "Alors la fiche du patient présente un cas candidat du programme (alerte visuelle du registre)",
+        "Et l'API rend un cas de cette définition pour le patient",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A51-A.1.2.5": {
+      "spec": "a51-surveillance-programmes",
+      "tests": [
+        "ERV (A.1.2.5) : un résultat conforme fait naître un cas candidat du programme"
+      ],
+      "scenario": [
+        "Étant donné les catalogues du laboratoire et des programmes du tenant, avec les codes du système source",
+        "Et un patient fictif admis il y a 6 jours dans une installation dédiée",
+        "Et une définition publiée du programme « ERV » : organisme « ERV », spécimen « SELLES », délai de 48 heures",
+        "Lorsque le laboratoire transmet un résultat « 11475-1 (codé, CWE) » de valeur source « VRE », prélevé 72 heures après l'admission",
+        "Alors la fiche du patient présente un cas candidat du programme (alerte visuelle du registre)",
+        "Et l'API rend un cas de cette définition pour le patient",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A51-A.1.2.6": {
+      "spec": "a51-surveillance-programmes",
+      "tests": [
+        "BGNPC (A.1.2.6) : un résultat conforme fait naître un cas candidat du programme"
+      ],
+      "scenario": [
+        "Étant donné les catalogues du laboratoire et des programmes du tenant, avec les codes du système source",
+        "Et un patient fictif admis il y a 6 jours dans une installation dédiée",
+        "Et une définition publiée du programme « BGNPC » : organisme « BGNPC », spécimen « SELLES », délai de 48 heures",
+        "Lorsque le laboratoire transmet un résultat « 11475-1 (codé, CWE) » de valeur source « CPE », prélevé 72 heures après l'admission",
+        "Alors la fiche du patient présente un cas candidat du programme (alerte visuelle du registre)",
+        "Et l'API rend un cas de cette définition pour le patient",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A51-A.1.2.9": {
+      "spec": "a51-surveillance-programmes",
+      "tests": [
+        "BGNMR (A.1.2.9) : un résultat conforme fait naître un cas candidat du programme"
+      ],
+      "scenario": [
+        "Étant donné les catalogues du laboratoire et des programmes du tenant, avec les codes du système source",
+        "Et un patient fictif admis il y a 6 jours dans une installation dédiée",
+        "Et une définition publiée du programme « BGNMR » : organisme « BGNMR », spécimen « URINE », délai de 48 heures",
+        "Lorsque le laboratoire transmet un résultat « 11475-1 (codé, CWE) » de valeur source « MDRGN », prélevé 72 heures après l'admission",
+        "Alors la fiche du patient présente un cas candidat du programme (alerte visuelle du registre)",
+        "Et l'API rend un cas de cette définition pour le patient",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A51-A.1.2.8": {
+      "spec": "a51-surveillance-programmes",
+      "tests": [
+        "COVID-19, résultat textuel (A.1.2.8) : un résultat conforme fait naître un cas candidat du programme"
+      ],
+      "scenario": [
+        "Étant donné les catalogues du laboratoire et des programmes du tenant, avec les codes du système source",
+        "Et un patient fictif admis il y a 6 jours dans une installation dédiée",
+        "Et une définition publiée du programme « COVID-19, résultat textuel » : organisme « SARS-COV-2 », spécimen « NASOPHARYNX », délai de 48 heures",
+        "Lorsque le laboratoire transmet un résultat « 94500-6 (texte, ST) » de valeur source « DETECTE », prélevé 72 heures après l'admission",
+        "Alors la fiche du patient présente un cas candidat du programme (alerte visuelle du registre)",
+        "Et l'API rend un cas de cette définition pour le patient",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A51-EMERGENT": {
+      "spec": "a51-surveillance-programmes",
+      "tests": [
+        "pathogène émergent ajouté au catalogue (A.1.6, A.6.2) : un résultat conforme fait naître un cas candidat du programme"
+      ],
+      "scenario": [
+        "Étant donné le programme « Candida auris » ajouté au catalogue des programmes pendant l'exploitation",
+        "Et sa définition publiée, sans redéploiement de l'application",
+        "Lorsque le laboratoire transmet un résultat « CAUR » sur une plaie",
+        "Alors la fiche du patient présente un cas candidat du nouveau programme",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A51-NONCONFORME": {
+      "spec": "a51-surveillance-programmes",
+      "tests": [
+        "résultat d'un autre organisme que la définition SARM (A.5.1) : aucun cas n'est créé"
+      ],
+      "scenario": [
+        "Étant donné la définition du programme « SARM » publiée",
+        "Lorsque le laboratoire transmet, pour le même spécimen, un résultat « VRE »",
+        "Alors aucun cas de cette définition n'est créé",
+        "Et la fiche annonce « Aucun cas pour ce patient. »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A52-01": {
+      "spec": "a52-revision-definition",
+      "tests": [
+        "la version adaptée, publiée par une autre personne, remplace la précédente pour les résultats suivants"
+      ],
+      "scenario": [
+        "Étant donné une définition SARM dont la version en vigueur exige un délai de 48 heures",
+        "Et un premier patient fictif dont le SARM prélevé 72 heures après l'admission a fait naître un cas candidat",
+        "Et l'administratrice qui rédige à l'écran une nouvelle version exigeant 96 heures (norme de l'organisme)",
+        "Et l'approbateur qui l'approuve et la publie à l'écran, avec sa date d'effet",
+        "Lorsque le laboratoire transmet le même résultat pour un second patient, prélevé 72 heures après son admission",
+        "Alors aucun cas de cette définition n'est créé pour ce second patient",
+        "Et la liste des définitions affiche « Version N en vigueur depuis le <date d'effet> »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A31-01": {
+      "spec": "a31-nomenclature-spin",
+      "tests": [
+        "le jeu de référence se traduit dans la nomenclature de l'organisation et s'importe en brouillons"
+      ],
+      "scenario": [
+        "Étant donné une organisation neuve, son catalogue des programmes à la nomenclature SPIN (BACTERIEMIES, DACD, BMR), désigné",
+        "Et ses catalogues du laboratoire portant les codes SARM, CDIFF, ERV et HEMOCULTURE",
+        "Et l'écran des définitions qui propose « Importer 3 définitions en brouillons »",
+        "Lorsque l'utilisatrice confirme l'import",
+        "Alors chacun des trois exemples de règles figure dans la liste, avec le code de son programme SPIN",
+        "Et chacun est un brouillon : « Aucune version publiée · brouillon 1 »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF019-01": {
+      "spec": "ef019-regles",
+      "tests": [
+        "un brouillon se simule dans sa modale sur les résultats reçus, sans créer de cas (EFT-004)"
+      ],
+      "scenario": [
+        "Étant donné un organisme dédié au jeu, et un patient fictif dont un résultat conforme a été reçu",
+        "Et une définition de cet organisme, version 1 en brouillon",
+        "Lorsque l'administratrice simule le brouillon sur 7 jours de résultats, dans la modale « Simuler la version 1 de … »",
+        "Alors la modale annonce « N résultats évalués, M cas candidats. », avec au moins un cas candidat",
+        "Et aucun cas n'est créé pour cette définition",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF019-02": {
+      "spec": "ef019-regles",
+      "tests": [
+        "une version publiée pour une date future n'agit pas sur le résultat reçu avant cette date (A.3.5)"
+      ],
+      "scenario": [
+        "Étant donné une définition publiée par une autre personne, en vigueur le 2036-01-01 (mise à jour INSPQ anticipée)",
+        "Lorsque le résultat conforme du patient est reçu aujourd'hui",
+        "Alors aucun cas n'est créé pour cette définition",
+        "Et l'écran des définitions affiche « Version 1 en vigueur depuis le 2036-01-01 »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF007-01": {
+      "spec": "ef007-pathogene",
+      "tests": [
+        "le cas détecté compte sous son organisme, le cas déclaré sans résultat « non attribué »"
+      ],
+      "scenario": [
+        "Étant donné un cas détecté sur un résultat SARM et un cas du même programme déclaré sans résultat",
+        "Et un indicateur du programme rapporté aux patients-jours",
+        "Lorsque l'utilisatrice calcule le taux sur les 30 derniers jours, ventilé par « Pathogène »",
+        "Alors le tableau « Taux par Pathogène » présente la ligne « SARM »",
+        "Et la ligne « Non attribué (cas sans séjour ou sans valeur) »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST03BIS-01": {
+      "spec": "st03bis-expositions",
+      "tests": [
+        "une ventilation déclarée puis retirée dans la fiche alimente les dénominateurs de la période (CA-1 à CA-3)"
+      ],
+      "scenario": [
+        "Étant donné le catalogue des types d'exposition désigné, la ventilation mécanique comptée en jours d'exposition",
+        "Et un patient fictif admis par l'ADT dans une installation dédiée",
+        "Et, dans sa fiche, une exposition « Ventilation » déclarée (installation, début) puis retirée (fin) par la modale",
+        "Lorsque l'utilisatrice calcule les dénominateurs de l'installation sur la période, écran « Dénominateurs »",
+        "Alors le tableau présente les patients-jours de la période",
+        "Et la ligne de la ventilation présente un nombre de jours d'exposition non nul (dénominateur des bactériémies et PAV)",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF003-VENTILATION": {
+      "spec": "ef003-procedures",
+      "tests": [
+        "une exposition « Ventilation mécanique » (pneumonie sous ventilateur (PAV)) se déclare dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le catalogue des types d'exposition désigné par le tenant",
+        "Et un patient fictif dont l'utilisatrice ouvre la fiche",
+        "Lorsqu'elle déclare, par la modale « Déclarer une exposition », une exposition « Ventilation mécanique » : installation, début",
+        "Alors la modale se ferme",
+        "Et la fiche propose « Retirer l'exposition Ventilation mécanique » : l'exposition à risque de pneumonie sous ventilateur (PAV) est suivie",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF003-HEMODIALYSE": {
+      "spec": "ef003-procedures",
+      "tests": [
+        "une exposition « Cathéter d'hémodialyse » (bactériémie sur cathéter d'hémodialyse) se déclare dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le catalogue des types d'exposition désigné par le tenant",
+        "Et un patient fictif dont l'utilisatrice ouvre la fiche",
+        "Lorsqu'elle déclare, par la modale « Déclarer une exposition », une exposition « Cathéter d'hémodialyse » : installation, début",
+        "Alors la modale se ferme",
+        "Et la fiche propose « Retirer l'exposition Cathéter d'hémodialyse » : l'exposition à risque de bactériémie sur cathéter d'hémodialyse est suivie",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF003-SONDE": {
+      "spec": "ef003-procedures",
+      "tests": [
+        "une exposition « Sonde urinaire » (infection urinaire sur sonde) se déclare dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le catalogue des types d'exposition désigné par le tenant",
+        "Et un patient fictif dont l'utilisatrice ouvre la fiche",
+        "Lorsqu'elle déclare, par la modale « Déclarer une exposition », une exposition « Sonde urinaire » : installation, début",
+        "Alors la modale se ferme",
+        "Et la fiche propose « Retirer l'exposition Sonde urinaire » : l'exposition à risque de infection urinaire sur sonde est suivie",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF003-INTERVENTION": {
+      "spec": "ef003-procedures",
+      "tests": [
+        "une exposition « Intervention chirurgicale » (infection de site opératoire (ISO)) se déclare dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné le catalogue des types d'exposition désigné par le tenant",
+        "Et un patient fictif dont l'utilisatrice ouvre la fiche",
+        "Lorsqu'elle déclare, par la modale « Déclarer une exposition », une exposition « Intervention chirurgicale » : installation, début",
+        "Alors la modale se ferme",
+        "Et la fiche propose « Retirer l'exposition Intervention chirurgicale » : l'exposition à risque de infection de site opératoire (ISO) est suivie",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST21-01": {
+      "spec": "st21-interventions",
+      "tests": [
+        "une intervention déclarée dans la fiche conserve son type de chirurgie"
+      ],
+      "scenario": [
+        "Étant donné le type d'exposition « Intervention chirurgicale » dénombré en interventions, et une installation dédiée",
+        "Lorsque l'utilisatrice déclare, dans la fiche d'un patient, une intervention de type « HANCHE », sans chirurgien",
+        "Alors la liste des expositions présente « HANCHE »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST37-01": {
+      "spec": "st37-chirurgien",
+      "tests": [
+        "l'administratrice désigne le catalogue des chirurgiens dans les paramètres des expositions"
+      ],
+      "scenario": [
+        "Étant donné le catalogue « e2e-chirurgiens » du référentiel du tenant",
+        "Lorsque l'administratrice le choisit, dans « Paramètres des expositions », par la modale des chirurgiens",
+        "Alors la page présente ce catalogue comme catalogue des chirurgiens, modale ouverte comme fermée conforme",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST37-02": {
+      "spec": "st37-chirurgien",
+      "tests": [
+        "une intervention déclarée dans la fiche nomme son chirurgien par sa valeur du catalogue"
+      ],
+      "scenario": [
+        "Étant donné le chirurgien « Dre Roy » (code unique au tir) en vigueur dans le catalogue désigné",
+        "Lorsque l'utilisatrice déclare, dans la fiche d'un patient, une intervention « HANCHE » en choisissant « Dre Roy (code) »",
+        "Alors la liste des expositions présente « Dre Roy (code) · HANCHE »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST37-03": {
+      "spec": "st37-chirurgien",
+      "tests": [
+        "le taux d'ISO se ventile par chirurgien nommé"
+      ],
+      "scenario": [
+        "Étant donné deux interventions de « Dre Roy » et une de « Dr Lavoie » en octobre",
+        "Et un cas d'ISO débutant 10 jours après l'intervention de « Dr Lavoie »",
+        "Lorsque l'utilisatrice calcule l'indicateur d'ISO par 100 interventions, ventilé par « Chirurgien »",
+        "Alors « Dre Roy (code) » compte 0 cas sur 2 interventions (numérateur et dénominateur affichés)",
+        "Et « Dr Lavoie (code) » compte 1 cas sur 1 intervention",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-MT06B-01": {
+      "spec": "mt06b-formulaires",
+      "tests": [
+        "un événement saisi dans la fiche avec le formulaire publié s'affiche avec sa version (CA-1)"
+      ],
+      "scenario": [
+        "Étant donné un formulaire d'événement publié par le tenant (site obligatoire tiré d'un catalogue, délai)",
+        "Et un patient fictif dont l'utilisatrice ouvre la fiche",
+        "Lorsqu'elle saisit un événement par « Saisir un événement » : formulaire, installation, moment, site, délai",
+        "Alors la modale se ferme",
+        "Et la ligne de l'événement présente « Site : <code> — <libellé> » et la version du formulaire",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-MT06B-02": {
+      "spec": "mt06b-formulaires",
+      "tests": [
+        "l'auteur d'un brouillon ne peut pas le publier (CA-3)"
+      ],
+      "scenario": [
+        "Étant donné un brouillon de formulaire rédigé par l'utilisatrice",
+        "Lorsqu'elle tente de le publier elle-même",
+        "Alors la publication est refusée : la séparation des tâches exige une autre personne",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST19-01": {
+      "spec": "st19-evenements",
+      "tests": [
+        "les complications du jour sont réparties par issue et détaillées, sans renseignement nominatif"
+      ],
+      "scenario": [
+        "Étant donné un formulaire de complications (DACD) dont le champ « issue » vaut colectomie ou décès",
+        "Et un patient fictif avec une complication saisie pour chaque issue, ce jour, dans une installation dédiée",
+        "Lorsque l'utilisatrice produit le rapport des événements : formulaire, champ de répartition, installation, période du jour",
+        "Alors le total est affiché, la répartition compte 1 colectomie et 1 décès",
+        "Et le détail présente 2 liens vers les événements, sans le nom du patient",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST19-02": {
+      "spec": "st19-evenements",
+      "tests": [
+        "un rapport incomplet ou une période inversée est expliqué, l'écran restant conforme"
+      ],
+      "scenario": [
+        "Lorsque l'utilisatrice produit le rapport sans rien choisir",
+        "Alors une alerte dit ce qui manque",
+        "Lorsqu'elle choisit ensuite une période dont le début suit la fin",
+        "Alors la période est refusée avec un message qui dit quoi corriger",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST23-01": {
+      "spec": "st23-alerte-complication",
+      "tests": [
+        "un formulaire désigné à l'écran prévient le destinataire à chaque saisie (CA-1, CA-4)"
+      ],
+      "scenario": [
+        "Étant donné un formulaire de complications désigné à l'écran comme déclencheur d'alerte, avec son destinataire",
+        "Lorsqu'une complication est saisie avec ce formulaire",
+        "Alors le destinataire reçoit un avis à chaque saisie",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST23-02": {
+      "spec": "st23-alerte-complication",
+      "tests": [
+        "un formulaire non désigné ne prévient personne (CA-2)"
+      ],
+      "scenario": [
+        "Étant donné un formulaire non désigné comme déclencheur",
+        "Lorsqu'un événement est saisi avec ce formulaire",
+        "Alors aucun avis n'est émis"
+      ]
+    },
+    "CT-ST04-01": {
+      "spec": "st04-parcours",
+      "tests": [
+        "la fiche montre les séjours de deux installations, le transfert annulé gardé dans l'historique (CA-1, CA-3)"
+      ],
+      "scenario": [
+        "Étant donné un patient fictif admis à Hull (urgence), transféré en médecine, transfert annulé, puis sorti",
+        "Et le même patient admis ensuite à Gatineau, chaque message ADT reçu par le connecteur de son installation",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors le séjour de Hull présente ses 3 mouvements, dont le transfert « annulé le … » gardé dans l'historique",
+        "Et le séjour de Gatineau figure aussi : le parcours régional est suivi d'une installation à l'autre",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST04-02": {
+      "spec": "st04-parcours",
+      "tests": [
+        "les catalogues désignés dans l'interface servent à déclarer puis lever une précaution (CA-2, CA-6, CA-7)"
+      ],
+      "scenario": [
+        "Étant donné les catalogues des types de précaution, des motifs et des motifs de levée désignés dans « Précautions »",
+        "Et un patient fictif dont l'utilisatrice déclare une précaution : installation, type, motif, début",
+        "Lorsqu'elle lève la précaution sans motif de levée",
+        "Alors le motif de levée est exigé sur son champ",
+        "Lorsqu'elle la lève avec une fin et un motif de levée",
+        "Alors la fiche présente « Levée le … » avec le motif",
+        "Et une seconde levée est refusée (422, précaution déjà levée)",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST16A-01": {
+      "spec": "st16-sejours",
+      "tests": [
+        "la fiche affiche le contexte clinique reçu, traduit par les correspondances (CA-1)"
+      ],
+      "scenario": [
+        "Étant donné un séjour reçu de l'ADT portant médecin traitant, spécialité, raison d'admission et diagnostic",
+        "Et les correspondances du tenant qui traduisent les codes du système source",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors la fiche affiche le médecin, la spécialité, la raison d'admission et le diagnostic traduits",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST16A-02": {
+      "spec": "st16-sejours",
+      "tests": [
+        "la liste des séjours de l'installation se filtre par spécialité et mène à la fiche (CA-4)"
+      ],
+      "scenario": [
+        "Étant donné le séjour reçu dans une installation dédiée",
+        "Lorsque l'utilisatrice affiche les séjours de l'installation, admis sur la période, de la spécialité reçue, triés par durée décroissante",
+        "Alors le séjour figure avec sa spécialité",
+        "Et un lien mène à la fiche du patient",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A410-01": {
+      "spec": "a410-sejours-duree",
+      "tests": [
+        "une durée minimale ne retient que le séjour long, avec sa durée"
+      ],
+      "scenario": [
+        "Étant donné, dans une installation dédiée, un séjour court (2 jours) et un séjour long (9 jours), clos par l'ADT, chacun avec son médecin",
+        "Lorsque l'utilisatrice affiche les séjours d'une durée d'au moins 5 jours",
+        "Alors seul le séjour long figure, avec sa durée « 9 jours »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A410-02": {
+      "spec": "a410-sejours-duree",
+      "tests": [
+        "une durée maximale ne retient que le séjour court"
+      ],
+      "scenario": [
+        "Étant donné les mêmes séjours court et long",
+        "Lorsque l'utilisatrice affiche les séjours d'au plus 5 jours",
+        "Alors seul le séjour court figure, avec sa durée « 2 jours »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A410-03": {
+      "spec": "a410-sejours-duree",
+      "tests": [
+        "le médecin traitant ne retient que ses séjours"
+      ],
+      "scenario": [
+        "Étant donné les mêmes séjours, chacun avec un médecin traitant différent",
+        "Lorsque l'utilisatrice affiche les séjours du médecin du séjour long",
+        "Alors seul le séjour long figure",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST20-01": {
+      "spec": "st20-sejours-profil",
+      "tests": [
+        "un âge minimal ne retient que le séjour de la patiente âgée, avec son âge et son sexe"
+      ],
+      "scenario": [
+        "Étant donné une patiente née le 1940-05-10 (F) et un patient né le 1992-03-01 (M), admis le 2026-10-05 par l'ADT",
+        "Lorsque l'utilisatrice affiche les séjours d'un âge minimal de 65 ans à l'admission",
+        "Alors seul le séjour de la patiente figure, avec « 86 ans » et le sexe « F »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST20-02": {
+      "spec": "st20-sejours-profil",
+      "tests": [
+        "un code de sexe ne retient que les séjours de ce sexe"
+      ],
+      "scenario": [
+        "Étant donné les mêmes séjours",
+        "Lorsque l'utilisatrice affiche les séjours de sexe « M »",
+        "Alors seul le séjour du patient figure, avec « 34 ans »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST20-03": {
+      "spec": "st20-sejours-profil",
+      "tests": [
+        "le tri par âge décroissant place la patiente âgée en premier"
+      ],
+      "scenario": [
+        "Étant donné les mêmes séjours",
+        "Lorsque l'utilisatrice trie les séjours par âge, du plus âgé au plus jeune",
+        "Alors le séjour de la patiente de 86 ans précède celui du patient de 34 ans",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST18-01": {
+      "spec": "st18-readmissions",
+      "tests": [
+        "une réadmission à 12 jours figure au détail, avec le taux de l'installation"
+      ],
+      "scenario": [
+        "Étant donné un patient fictif admis puis sorti, puis réadmis 12 jours après sa sortie, par l'ADT",
+        "Lorsque l'utilisatrice calcule le taux de réadmission de l'installation pour le jour de la sortie",
+        "Alors le détail présente la visite index avec l'écart de 12 jours",
+        "Et le taux de réadmission s'affiche « Taux de réadmission : x,xx % »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST18-02": {
+      "spec": "st18-readmissions",
+      "tests": [
+        "une réadmission programmée (PV1-4 élective) n'est pas comptée (ST-33, CA-1)"
+      ],
+      "scenario": [
+        "Étant donné un patient sorti puis réadmis de façon programmée (PV1-4 élective)",
+        "Lorsque l'utilisatrice calcule le taux de réadmission de l'installation",
+        "Alors le taux s'affiche et la visite index ne figure pas au détail",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST18-03": {
+      "spec": "st18-readmissions",
+      "tests": [
+        "chaque refus est expliqué et l'écran reste conforme : installation manquante, délai hors bornes (CA-4)"
+      ],
+      "scenario": [
+        "Lorsque l'utilisatrice calcule le taux sans installation",
+        "Alors une alerte explique le refus",
+        "Lorsqu'elle saisit un délai de réadmission hors bornes",
+        "Alors le délai est refusé avec un message qui dit quoi corriger",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST22-01": {
+      "spec": "st22-mortalite",
+      "tests": [
+        "un décès déclaré dans la fiche s'affiche et ne peut plus être déclaré une seconde fois"
+      ],
+      "scenario": [
+        "Étant donné un patient fictif dont l'utilisatrice ouvre la fiche",
+        "Lorsqu'elle déclare son décès (date, cause)",
+        "Alors la fiche affiche le décès",
+        "Et la déclaration d'un second décès n'est plus proposée",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST22-02": {
+      "spec": "st22-mortalite",
+      "tests": [
+        "le rapport de mortalité montre la cause et le diagnostic des 30 jours, filtré par installation"
+      ],
+      "scenario": [
+        "Étant donné un décès survenu dans les 30 jours d'un cas, dans une installation",
+        "Lorsque l'utilisatrice produit le rapport de mortalité filtré par installation",
+        "Alors le rapport présente la cause du décès et le diagnostic des 30 jours",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST22-03": {
+      "spec": "st22-mortalite",
+      "tests": [
+        "un décès reçu de l'ADT (PID-29, PID-30) s'affiche « reçu de l'ADT » puis se complète dans la fiche (ST-34)"
+      ],
+      "scenario": [
+        "Étant donné un message ADT portant la date et l'indicateur de décès (PID-29, PID-30)",
+        "Lorsque l'utilisatrice ouvre la fiche du patient",
+        "Alors le décès s'affiche « reçu de l'ADT »",
+        "Et l'utilisatrice le complète (cause) dans la fiche",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST05-01": {
+      "spec": "st05-portages",
+      "tests": [
+        "un portage déclaré dans la fiche déclenche une seule alerte au transfert rejoué, accusée dans la file (CA-1, CA-3, CA-5)"
+      ],
+      "scenario": [
+        "Étant donné un patient fictif admis par l'ADT, déclaré porteur d'une BMR dans sa fiche (agent, date de début)",
+        "Et le même transfert ADT reçu deux fois",
+        "Lorsque l'utilisatrice ouvre la file des alertes",
+        "Alors une seule alerte figure pour le patient (marquage du porteur, aucun doublon)",
+        "Lorsqu'elle accuse l'alerte",
+        "Alors l'alerte quitte la file",
+        "Et, la case « Afficher aussi les alertes accusées » cochée, l'historique de l'alerte reste consultable",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A77-01": {
+      "spec": "a77-nouvel-agent",
+      "tests": [
+        "un agent ajouté au catalogue déclenche ses propres alertes au transfert du porteur"
+      ],
+      "scenario": [
+        "Étant donné le catalogue des agents désigné dans les paramètres des alertes",
+        "Et un nouvel agent ajouté à ce catalogue dans l'écran des catalogues, sans redéploiement",
+        "Et un patient fictif admis, déclaré porteur du nouvel agent dans sa fiche",
+        "Lorsque le système d'admission transfère le patient dans une autre unité",
+        "Alors la file des alertes présente une alerte de ce nouvel agent pour le patient",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST17-01": {
+      "spec": "st17-contacts",
+      "tests": [
+        "le contact présent dans la même unité est trouvé, mis sous suivi, puis alerté à son transfert (CA-1 à CA-3)"
+      ],
+      "scenario": [
+        "Étant donné un cas index et un autre patient présents dans la même unité pendant la période",
+        "Lorsque l'utilisatrice recherche les contacts du cas index sur la période (« Rechercher les contacts »)",
+        "Alors une ligne présente le contact, avec son temps d'exposition croisé",
+        "Lorsqu'elle met ce contact sous suivi (agent, date de début)",
+        "Alors le suivi est créé et la ligne affiche « sous suivi »",
+        "Lorsque le contact est transféré par l'ADT",
+        "Alors la file des alertes présente une alerte pour le contact",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST17-02": {
+      "spec": "st17-contacts",
+      "tests": [
+        "le seuil d'acquisition se fixe dans les définitions et le registre se filtre par acquisition (CA-4)"
+      ],
+      "scenario": [
+        "Lorsque l'administratrice fixe, dans « Définitions de surveillance », le seuil d'acquisition nosocomiale en heures",
+        "Alors le seuil enregistré est affiché",
+        "Lorsque l'utilisatrice filtre le registre des cas par acquisition « nosocomiale »",
+        "Alors le filtre est appliqué au registre",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF006-01": {
+      "spec": "ef006-statut-porteur",
+      "tests": [
+        "un portage déclaré pendant le séjour prépare une transmission « Statut de porteur » vers l'admission (CA-1)"
+      ],
+      "scenario": [
+        "Étant donné le renvoi du statut de porteur au système d'admission activé",
+        "Et un patient fictif admis, séjour en cours",
+        "Lorsque l'utilisatrice déclare un portage dans la fiche",
+        "Alors une transmission « Statut de porteur » est préparée vers le système d'admission",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF006-02": {
+      "spec": "ef006-statut-porteur",
+      "tests": [
+        "la levée du portage prépare une seconde transmission vers l'admission (CA-2)"
+      ],
+      "scenario": [
+        "Étant donné ce portage déclaré",
+        "Lorsque l'utilisatrice lève le portage",
+        "Alors une seconde transmission vers l'admission est préparée pour ce portage",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST07A-01": {
+      "spec": "st07a-transmissions",
+      "tests": [
+        "le déclencheur désigné dans l'interface prépare une transmission en attente à la décision d'un cas (règle 1, CA-1, CA-2 bis ; ST-28 CA-5)"
+      ],
+      "scenario": [
+        "Étant donné l'écran « Transmissions » où l'administratrice désigne l'état déclencheur « Confirmé », le programme et la case d'admission",
+        "Et le message « enregistré » qui confirme le déclencheur",
+        "Et un patient fictif avec un cas déclaré du programme",
+        "Lorsque le cas est confirmé (décision du workflow)",
+        "Alors une transmission SI-SPIN « en attente » est préparée pour le cas, classée selon la nature SPIN",
+        "Et la liste des transmissions présente son statut, sa destination et sa nature",
+        "Et le déclencheur reste affiché tel qu'enregistré",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST44-01": {
+      "spec": "st44-simulateurs",
+      "tests": [
+        "un message conforme est accepté (MSA AA) : la transmission passe à TRANSMISE (B.7.3, ADR 0022)"
+      ],
+      "scenario": [
+        "Étant donné le simulateur SI-SPIN, destinataire HTTP des transmissions",
+        "Et la décision d'un cas qui prépare une transmission",
+        "Lorsque la transmission est envoyée et que SI-SPIN répond par l'accusé MSA AA",
+        "Alors la transmission passe à « TRANSMISE » : l'interface SPIN est éprouvée de bout en bout"
+      ]
+    },
+    "CT-ST44-02": {
+      "spec": "st44-simulateurs",
+      "tests": [
+        "un refus de SI-SPIN (MSA AE) met la transmission en exception avec le motif reçu"
+      ],
+      "scenario": [
+        "Étant donné le simulateur SI-SPIN réglé pour refuser le message",
+        "Lorsque la transmission est envoyée et que SI-SPIN répond MSA AE",
+        "Alors la transmission passe en exception, avec le motif reçu de SI-SPIN"
+      ]
+    },
+    "CT-ST08-01": {
+      "spec": "st08-indicateurs",
+      "tests": [
+        "un indicateur révisé donne son taux avec sa nouvelle version, sa période et son périmètre (CA-1, CA-5)"
+      ],
+      "scenario": [
+        "Étant donné un cas déclaré dans une installation, et un indicateur créé puis révisé dans « Indicateurs »",
+        "Lorsque l'utilisatrice calcule le taux de l'indicateur pour l'installation, écran « Rapports »",
+        "Alors le résultat est un taux « pour 100 », avec la version révisée, la période et l'installation",
+        "Et le numérateur et le dénominateur sont affichés",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST08-02": {
+      "spec": "st08-indicateurs",
+      "tests": [
+        "le résultat d'un indicateur s'exporte en Excel (EF-009)"
+      ],
+      "scenario": [
+        "Étant donné le taux d'un indicateur calculé à l'écran",
+        "Lorsque l'utilisatrice clique « Exporter en XLSX »",
+        "Alors un fichier Excel nommé d'après l'indicateur est remis",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST08-03": {
+      "spec": "st08-indicateurs",
+      "tests": [
+        "la courbe épidémique hebdomadaire ventile les cas par installation (CA-4)"
+      ],
+      "scenario": [
+        "Étant donné un cas déclaré du programme",
+        "Lorsque l'utilisatrice trace la courbe du programme au pas « semaine »",
+        "Alors le tableau « Cas par pas de la période » présente les semaines de la période",
+        "Et le tableau « Cas par installation » présente l'installation avec au moins un cas",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST08-04": {
+      "spec": "st08-indicateurs",
+      "tests": [
+        "la liste des cas est remise dé-identifiée par défaut (CA-2)"
+      ],
+      "scenario": [
+        "Étant donné un cas déclaré pour un patient fictif",
+        "Lorsque l'utilisatrice exporte la liste des cas du programme (écran « Exports »)",
+        "Alors le fichier porte un pseudonyme « P-XXXXXXXX » et jamais le nom du patient",
+        "Et un message de statut annonce le nom du fichier remis",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST08-05": {
+      "spec": "st08-indicateurs",
+      "tests": [
+        "la liste des cas s'exporte en PDF accessible (ST-08 bis, CA-1)"
+      ],
+      "scenario": [
+        "Lorsque l'utilisatrice exporte la liste des cas au format PDF",
+        "Alors le fichier se nomme d'après la période et commence par la signature « %PDF- »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST08-06": {
+      "spec": "st08-indicateurs",
+      "tests": [
+        "l'export nominatif sans motif est refusé sur son champ (CA-3)"
+      ],
+      "scenario": [
+        "Lorsque l'utilisatrice coche « Export nominatif (permission requise) » sans motif et exporte",
+        "Alors le motif est exigé sur son champ",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF009-XLSX": {
+      "spec": "ef009-formats",
+      "tests": [
+        "la liste des cas s'extrait en XLSX (Excel)"
+      ],
+      "scenario": [
+        "Étant donné un cas du programme déclaré sur la période",
+        "Lorsque l'utilisatrice exporte, écran « Exports », la liste des cas : programme, format « XLSX », premier et dernier jour",
+        "Alors le fichier se nomme d'après la période, avec l'extension du format XLSX",
+        "Et son contenu commence par « PK » (archive OOXML) : il s'ouvre dans Excel",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF009-DOCX": {
+      "spec": "ef009-formats",
+      "tests": [
+        "la liste des cas s'extrait en DOCX (Word)"
+      ],
+      "scenario": [
+        "Étant donné un cas du programme déclaré sur la période",
+        "Lorsque l'utilisatrice exporte, écran « Exports », la liste des cas : programme, format « DOCX », premier et dernier jour",
+        "Alors le fichier se nomme d'après la période, avec l'extension du format DOCX",
+        "Et son contenu commence par « PK » (archive OOXML) : il s'ouvre dans Word",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF009-PPTX": {
+      "spec": "ef009-formats",
+      "tests": [
+        "la liste des cas s'extrait en PPTX (PowerPoint)"
+      ],
+      "scenario": [
+        "Étant donné un cas du programme déclaré sur la période",
+        "Lorsque l'utilisatrice exporte, écran « Exports », la liste des cas : programme, format « PPTX », premier et dernier jour",
+        "Alors le fichier se nomme d'après la période, avec l'extension du format PPTX",
+        "Et son contenu commence par « PK » (archive OOXML) : il s'ouvre dans PowerPoint",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF009-CSV": {
+      "spec": "ef009-formats",
+      "tests": [
+        "la liste des cas s'extrait en CSV (Excel (texte))"
+      ],
+      "scenario": [
+        "Étant donné un cas du programme déclaré sur la période",
+        "Lorsque l'utilisatrice exporte, écran « Exports », la liste des cas : programme, format « CSV », premier et dernier jour",
+        "Alors le fichier se nomme d'après la période, avec l'extension du format CSV",
+        "Et son contenu commence par l'en-tête des colonnes : il s'ouvre dans Excel (texte)",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A15-01": {
+      "spec": "a15-ventilation-specialite",
+      "tests": [
+        "le taux de l'indicateur se ventile par spécialité du séjour"
+      ],
+      "scenario": [
+        "Étant donné un indicateur rapporté aux patients-jours pour un programme du catalogue",
+        "Et un patient fictif admis en médecine interne (« MED ») par l'ADT, avec un cas du programme pendant son séjour",
+        "Lorsque l'utilisatrice calcule le taux pour l'installation, ventilé par « Spécialité »",
+        "Alors le tableau « Taux par Spécialité » présente la ligne « Médecine interne »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A41-01": {
+      "spec": "a41-organismes-resistants",
+      "tests": [
+        "chaque patient porteur d'un organisme résistant est compté au numérateur, avec le taux de la période (A.4.1, A.4.4)"
+      ],
+      "scenario": [
+        "Étant donné un indicateur « Patients porteurs de SARM » rapporté aux patients-jours, pour 1 000, sur tous les états",
+        "Et son numérateur N lu sur l'installation pour les 30 derniers jours",
+        "Et deux patients fictifs admis il y a 5 jours, chacun avec un cas SARM déclaré il y a 2 jours",
+        "Lorsque l'utilisatrice calcule le taux dans l'écran « Rapports », pour l'installation et la période",
+        "Alors le numérateur affiché vaut N + 2",
+        "Et le résultat est un taux « … pour 1000 »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A41-02": {
+      "spec": "a41-organismes-resistants",
+      "tests": [
+        "restreint à l'état confirmé, le taux ne compte que les infections confirmées (A.4.9)"
+      ],
+      "scenario": [
+        "Étant donné un indicateur « Infections confirmées à SARM » restreint à l'état « Confirmé », numérateur N",
+        "Et deux patients porteurs déclarés, dont un seul confirmé par une décision",
+        "Lorsque l'utilisatrice calcule le taux de l'indicateur",
+        "Alors le numérateur affiché vaut N + 1",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST16B-01": {
+      "spec": "st16-taux-ventiles",
+      "tests": [
+        "un exercice proposé en 13 périodes ventile le taux par période financière, dix périodes par page (CA-7, ST-58)"
+      ],
+      "scenario": [
+        "Étant donné un exercice financier proposé en 13 périodes dans « Calendrier financier »",
+        "Lorsque l'utilisatrice calcule le taux de l'indicateur, ventilé par période financière",
+        "Alors le tableau présente 10 périodes sur la première page, la période 1 en tête",
+        "Et le bouton « Page suivante » est actif",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST16B-02": {
+      "spec": "st16-taux-ventiles",
+      "tests": [
+        "la treizième période financière est sur la seconde page, conforme une fois paginée (CA-7, ST-58)"
+      ],
+      "scenario": [
+        "Étant donné le même taux ventilé par période financière",
+        "Lorsque l'utilisatrice passe à la page suivante",
+        "Alors la seconde page présente les 3 dernières périodes, dont la treizième",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST16B-03": {
+      "spec": "st16-taux-ventiles",
+      "tests": [
+        "des périodes non contiguës sont refusées sur la première période fautive (CA-8)"
+      ],
+      "scenario": [
+        "Étant donné la modale « Définir un exercice », deux périodes séparées par un trou",
+        "Lorsque l'administratrice enregistre l'exercice",
+        "Alors la période 2 est marquée invalide (aria-invalid) avec le message de contiguïté",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST27-01": {
+      "spec": "st27-ventilation-par-periode",
+      "tests": [
+        "la spécialité se croise avec chaque période, dans une région défilable sans déborder la page (CA-1, CA-3)"
+      ],
+      "scenario": [
+        "Étant donné un indicateur et des cas sur plusieurs périodes financières",
+        "Lorsque l'utilisatrice calcule le taux ventilé par spécialité, croisé avec la période financière",
+        "Alors le tableau croise chaque spécialité avec chaque période (corrélation entre domaines)",
+        "Et le tableau défile dans sa propre région, sans débordement de la page",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST27-02": {
+      "spec": "st27-ventilation-par-periode",
+      "tests": [
+        "la période financière ne se croise pas avec elle-même (CA-2)"
+      ],
+      "scenario": [
+        "Lorsque l'utilisatrice choisit la période financière comme premier axe",
+        "Alors elle n'est pas proposée comme second axe de croisement",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A74-01": {
+      "spec": "a74-comparaison-courbes",
+      "tests": [
+        "deux programmes se comparent pas par pas sur la même période"
+      ],
+      "scenario": [
+        "Étant donné, dans une installation dédiée, deux cas SARM et un cas ERV déclarés dans la même semaine",
+        "Lorsque l'utilisatrice trace la courbe hebdomadaire du programme « SARM » en la comparant au programme « ERV »",
+        "Alors le tableau « Comparaison des courbes » aligne, pour chaque semaine, les cas des deux programmes",
+        "Et la semaine des cas compte 2 cas SARM et 1 cas ERV",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-A74-02": {
+      "spec": "a74-comparaison-courbes",
+      "tests": [
+        "sans programme comparé, la courbe reste seule"
+      ],
+      "scenario": [
+        "Lorsque l'utilisatrice trace la courbe du programme « SARM » sans comparaison",
+        "Alors aucun tableau « Comparaison des courbes » n'est présenté",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST35-01": {
+      "spec": "st35-comparaison-courbes",
+      "tests": [
+        "la courbe d'une installation se superpose à celle de l'année précédente, pas par pas"
+      ],
+      "scenario": [
+        "Étant donné des cas d'une installation sur la période et sur la même période de l'année précédente",
+        "Lorsque l'utilisatrice trace la courbe en la comparant à l'année précédente",
+        "Alors chaque pas présente le nombre de cas de l'année et celui de l'année précédente",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST35-02": {
+      "spec": "st35-comparaison-courbes",
+      "tests": [
+        "plusieurs installations se comparent sur la même période"
+      ],
+      "scenario": [
+        "Lorsque l'utilisatrice coche plusieurs installations et trace la courbe",
+        "Alors chaque installation a sa série, alignée sur les mêmes pas",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST35-03": {
+      "spec": "st35-comparaison-courbes",
+      "tests": [
+        "tous les hôpitaux se comparent entre eux, en petits multiples au-delà de six"
+      ],
+      "scenario": [
+        "Lorsque l'utilisatrice compare toutes les installations (plus de six)",
+        "Alors les courbes se présentent en petits multiples, une par installation",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-ST35-04": {
+      "spec": "st35-comparaison-courbes",
+      "tests": [
+        "une seule installation cochée est refusée sur le groupe des installations"
+      ],
+      "scenario": [
+        "Lorsque l'utilisatrice ne coche qu'une installation pour une comparaison",
+        "Alors le groupe des installations est refusé avec un message qui dit quoi corriger",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF017-01": {
+      "spec": "ef017-portee-installation",
+      "tests": [
+        "une conseillère limitée à Gatineau ne voit que le cas de Gatineau"
+      ],
+      "scenario": [
+        "Étant donné deux installations, « Hull » et « Gatineau », et un cas dans chacune pour un même patient fictif",
+        "Et un rôle de lecture des cas attribué à une nouvelle utilisatrice pour « Gatineau » seulement",
+        "Lorsque cette conseillère ouvre la fiche du patient",
+        "Alors la section « Cas de surveillance » ne présente que le cas de « Gatineau »",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF017-02": {
+      "spec": "ef017-portee-installation",
+      "tests": [
+        "l'administratrice régionale voit les cas des deux installations"
+      ],
+      "scenario": [
+        "Lorsque l'administratrice régionale ouvre la même fiche",
+        "Alors les cas de « Hull » et de « Gatineau » y figurent : toutes les installations s'interrogent",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF012-CLINIBASE-CI": {
+      "spec": "ef012-sources",
+      "tests": [
+        "une admission reçue de Clinibase CI (ADT, volet hospitalier) apparaît comme séjour dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné un connecteur paramétré pour Clinibase CI (ADT, volet hospitalier), rattaché à son installation",
+        "Lorsque ce système transmet une admission ADT^A01",
+        "Alors le message est « TRAITE »",
+        "Et la fiche du patient présente le séjour « <installation> · visite <numéro> » : la base source est intégrée",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF012-CLINIBASE-MDAA": {
+      "spec": "ef012-sources",
+      "tests": [
+        "une admission reçue de Clinibase (ADT, volet hébergement MDAA) apparaît comme séjour dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné un connecteur paramétré pour Clinibase (ADT, volet hébergement MDAA), rattaché à son installation",
+        "Lorsque ce système transmet une admission ADT^A01",
+        "Alors le message est « TRAITE »",
+        "Et la fiche du patient présente le séjour « <installation> · visite <numéro> » : la base source est intégrée",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    },
+    "CT-EF012-SICHELD": {
+      "spec": "ef012-sources",
+      "tests": [
+        "une admission reçue de SICHELD (ADT, volet CHSLD) apparaît comme séjour dans la fiche du patient"
+      ],
+      "scenario": [
+        "Étant donné un connecteur paramétré pour SICHELD (ADT, volet CHSLD), rattaché à son installation",
+        "Lorsque ce système transmet une admission ADT^A01",
+        "Alors le message est « TRAITE »",
+        "Et la fiche du patient présente le séjour « <installation> · visite <numéro> » : la base source est intégrée",
+        "Et chaque écran traversé est conforme : axe-core sans violation, aucun débordement ni chevauchement, cibles ≥ 44 px"
+      ]
+    }
+  }
+}

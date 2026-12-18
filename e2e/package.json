@@ -14,7 +14,8 @@
     "navigateurs": "playwright install chromium",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p .",
-    "verifier": "npm run lint && npm run typecheck"
+    "verifier": "npm run lint && npm run typecheck",
+    "cas-de-tests": "node outils/generer-cas-de-tests.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
