@@ -250,6 +250,57 @@
         }
       ],
       "requiredActions": []
+    },
+    {
+      "id": "5c1f0e10-0000-4000-8000-000000067d1",
+      "username": "evaluation-a-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Évaluation",
+      "lastName": "Comité A",
+      "email": "evaluation-a-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_EVALUATIONA}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
+    },
+    {
+      "id": "5c1f0e10-0000-4000-8000-000000067d2",
+      "username": "evaluation-b-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Évaluation",
+      "lastName": "Comité B",
+      "email": "evaluation-b-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_EVALUATIONB}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
+    },
+    {
+      "id": "5c1f0e10-0000-4000-8000-000000067d3",
+      "username": "evaluation-c-demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Évaluation",
+      "lastName": "Comité C",
+      "email": "evaluation-c-demo@exemple.invalid",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PCI_DEMO_MDP_EVALUATIONC}",
+          "temporary": false
+        }
+      ],
+      "requiredActions": []
     }
   ]
 }

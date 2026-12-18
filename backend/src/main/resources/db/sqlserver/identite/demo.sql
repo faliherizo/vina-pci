@@ -332,3 +332,20 @@ EXEC sp_set_session_context @key = N'app.locataire_id', @value = NULL;
 --rollback DELETE FROM identite.role WHERE locataire_id = N'0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback EXEC sp_set_session_context @key = N'app.portee', @value = NULL;
 --rollback EXEC sp_set_session_context @key = N'app.locataire_id', @value = NULL;
+
+--changeset pci:identite:sqlserver-demo-002-comptes-evaluation context:demo
+-- Équivalent SQL Server de demo-035 (PostgreSQL) : trois comptes FICTIFS du comité d'évaluation de l'appel d'offres, rôle
+-- d'administration complet du tenant de démonstration ; identifiants calculés comme md5(tenant || texte) côté PostgreSQL.
+EXEC sp_set_session_context @key = N'app.portee', @value = NULL;
+EXEC sp_set_session_context @key = N'app.locataire_id', @value = N'0f3c2b1a-0000-4000-8000-00000000d3a0';
+INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif, cree_le) VALUES (N'0f3c2b1a-0000-4000-8000-00000000d3a0', N'4cdf08ba-3f65-b3a9-4f81-6fed21bd3148', N'evaluation-a-demo', N'Comité d''évaluation A (fictif)', 1, SYSDATETIMEOFFSET());
+INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif, cree_le) VALUES (N'0f3c2b1a-0000-4000-8000-00000000d3a0', N'a801621f-b877-467a-99cf-fdce539678cd', N'evaluation-b-demo', N'Comité d''évaluation B (fictif)', 1, SYSDATETIMEOFFSET());
+INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif, cree_le) VALUES (N'0f3c2b1a-0000-4000-8000-00000000d3a0', N'a26edd4f-ea76-3a4b-f76d-2c28ed42e5d5', N'evaluation-c-demo', N'Comité d''évaluation C (fictif)', 1, SYSDATETIMEOFFSET());
+INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id, installation_id, cree_le) VALUES (N'0f3c2b1a-0000-4000-8000-00000000d3a0', N'90963379-eedd-1050-edf0-50148739ae39', N'4cdf08ba-3f65-b3a9-4f81-6fed21bd3148', N'e7423945-494f-1832-46bd-448a76e770f0', NULL, SYSDATETIMEOFFSET());
+INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id, installation_id, cree_le) VALUES (N'0f3c2b1a-0000-4000-8000-00000000d3a0', N'9f1730c6-d5bb-0233-20ed-de0ae627ef38', N'a801621f-b877-467a-99cf-fdce539678cd', N'e7423945-494f-1832-46bd-448a76e770f0', NULL, SYSDATETIMEOFFSET());
+INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id, installation_id, cree_le) VALUES (N'0f3c2b1a-0000-4000-8000-00000000d3a0', N'def1f098-1e38-1393-bca4-ca586319aa41', N'a26edd4f-ea76-3a4b-f76d-2c28ed42e5d5', N'e7423945-494f-1832-46bd-448a76e770f0', NULL, SYSDATETIMEOFFSET());
+EXEC sp_set_session_context @key = N'app.locataire_id', @value = NULL;
+--rollback EXEC sp_set_session_context @key = N'app.locataire_id', @value = N'0f3c2b1a-0000-4000-8000-00000000d3a0';
+--rollback DELETE FROM identite.attribution WHERE locataire_id = N'0f3c2b1a-0000-4000-8000-00000000d3a0' AND utilisateur_id IN (SELECT id FROM identite.utilisateur WHERE sujet LIKE N'evaluation-_-demo');
+--rollback DELETE FROM identite.utilisateur WHERE locataire_id = N'0f3c2b1a-0000-4000-8000-00000000d3a0' AND sujet LIKE N'evaluation-_-demo';
+--rollback EXEC sp_set_session_context @key = N'app.locataire_id', @value = NULL;

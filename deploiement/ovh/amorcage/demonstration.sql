@@ -55,4 +55,14 @@ FROM (VALUES ('conseillere-demo', '5c1f0e10-0000-4000-8000-0000000067c1'),
 JOIN identite.utilisateur u ON u.locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND u.sujet = c.sujet
 ON CONFLICT (locataire_id, id) DO UPDATE SET emetteur = EXCLUDED.emetteur, sujet_externe = EXCLUDED.sujet_externe;
 
+-- Comptes du comité d'évaluation de l'appel d'offres SQO-2627-034-L (identite/demo.sql, demo-035) : un compte neuf par évaluateur,
+-- chacun enrôlant son propre second facteur à la première connexion (ADR 0065), rôle d'administration complet du tenant fictif.
+INSERT INTO identite.identite_externe (locataire_id, id, utilisateur_id, emetteur, sujet_externe)
+SELECT u.locataire_id, md5(u.locataire_id::text || 'identite-externe-' || c.sujet)::uuid, u.id, :'emetteur', c.sub
+FROM (VALUES ('evaluation-a-demo', '5c1f0e10-0000-4000-8000-0000000067d1'),
+             ('evaluation-b-demo', '5c1f0e10-0000-4000-8000-0000000067d2'),
+             ('evaluation-c-demo', '5c1f0e10-0000-4000-8000-0000000067d3')) AS c(sujet, sub)
+JOIN identite.utilisateur u ON u.locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND u.sujet = c.sujet
+ON CONFLICT (locataire_id, id) DO UPDATE SET emetteur = EXCLUDED.emetteur, sujet_externe = EXCLUDED.sujet_externe;
+
 COMMIT;

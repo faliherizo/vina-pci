@@ -5,6 +5,7 @@ import { mkdtemp, readFile, stat, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { COMPTES_DEMONSTRATION } from "./ovh.mjs";
 
 const SCRIPT = fileURLToPath(new URL("../ovh/preparer-le-palier.sh", import.meta.url));
 
@@ -37,7 +38,7 @@ describe("preparer-le-palier.sh", () => {
     assert.match(env, /^PCI_DEMO_MDP_OPERATEUR=[0-9a-f]{20}$/mu);
     assert.match(env, /^PCI_DEMO_MDP_APPROBATRICE=[0-9a-f]{20}$/mu);
     assert.match(env, /^PCI_DEMO_MDP_ADMINISTRATRICE=[0-9a-f]{20}$/mu);
-    assert.equal(env.match(/^PCI_DEMO_MDP_[A-Z]+=[0-9a-f]{20}$/gmu).length, 9);
+    assert.equal(env.match(/^PCI_DEMO_MDP_[A-Z]+=[0-9a-f]{20}$/gmu).length, COMPTES_DEMONSTRATION.length);
     assert.equal((await stat(join(repertoire, ".env"))).mode & 0o777, 0o600);
     assert.equal((await stat(repertoire)).mode & 0o777, 0o700);
     assert.equal((await stat(join(repertoire, "initdb"))).mode & 0o777, 0o755);

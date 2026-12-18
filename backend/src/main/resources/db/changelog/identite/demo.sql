@@ -356,3 +356,19 @@ INSERT INTO identite.permission_role (locataire_id, role_id, permission)
 VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-pilote-applicatif')::uuid,
         'extraction.odbc.gerer');
 --rollback DELETE FROM identite.permission_role WHERE permission = 'extraction.odbc.gerer';
+
+--changeset pci:identite:demo-035-comptes-evaluation context:demo
+-- Appel d'offres SQO-2627-034-L : trois comptes FICTIFS du comité d'évaluation, au rôle d'administration complet du tenant de
+-- démonstration, pour que chaque évaluateur parcoure toute la SOLUTION avec son propre compte et son propre second facteur.
+INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || u.sujet)::uuid, u.sujet, u.nom,
+       true
+FROM (VALUES ('evaluation-a-demo', 'Comité d''évaluation A (fictif)'), ('evaluation-b-demo', 'Comité d''évaluation B (fictif)'),
+             ('evaluation-c-demo', 'Comité d''évaluation C (fictif)')) AS u(sujet, nom);
+INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'attribution-' || a.sujet)::uuid,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || a.sujet)::uuid,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-administrateur')::uuid
+FROM (VALUES ('evaluation-a-demo'), ('evaluation-b-demo'), ('evaluation-c-demo')) AS a(sujet);
+--rollback DELETE FROM identite.attribution WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid AND utilisateur_id IN (SELECT id FROM identite.utilisateur WHERE sujet LIKE 'evaluation-_-demo');
+--rollback DELETE FROM identite.utilisateur WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid AND sujet LIKE 'evaluation-_-demo';

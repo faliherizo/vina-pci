@@ -48,7 +48,7 @@ PCI_KEYCLOAK_ADMIN_MOT_DE_PASSE=$(hex)
 PCI_CHIFFREMENT_CLE_MAITRESSE=$(cle)
 PCI_CHIFFREMENT_CLE_EMPREINTE=$(cle)
 # Comptes de démonstration des royaumes Keycloak (deploiement/ovh/keycloak), fixés au premier démarrage de Keycloak ; profils
-# métier ST-67. Sur un palier déjà préparé, le déploiement ajoute les seuls comptes manquants (pipeline/ovh.mjs).
+# métier ST-67 ; comptes du comité d'évaluation de l'appel d'offres SQO-2627-034-L (EVALUATIONA à C). Sur un palier déjà préparé, le déploiement ajoute les seuls comptes manquants (pipeline/ovh.mjs).
 PCI_DEMO_MDP_OPERATEUR=$(mdp)
 PCI_DEMO_MDP_APPROBATRICE=$(mdp)
 PCI_DEMO_MDP_ADMINISTRATRICE=$(mdp)
@@ -58,6 +58,9 @@ PCI_DEMO_MDP_PILOTE=$(mdp)
 PCI_DEMO_MDP_MICROBIOLOGISTE=$(mdp)
 PCI_DEMO_MDP_SUPERUTILISATEUR=$(mdp)
 PCI_DEMO_MDP_TI=$(mdp)
+PCI_DEMO_MDP_EVALUATIONA=$(mdp)
+PCI_DEMO_MDP_EVALUATIONB=$(mdp)
+PCI_DEMO_MDP_EVALUATIONC=$(mdp)
 EOF
 chmod 600 "$fichier"
 echo "Palier préparé : $fichier (600). Sauvegarder ce fichier hors du serveur, dans le gestionnaire de secrets de l'équipe."
