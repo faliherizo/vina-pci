@@ -51,6 +51,7 @@
     }
   ],
   "navigation": {
+    "groupePermis": "Surveillance",
     "lienPermis": "Registre des cas",
     "lienRefuse": "Utilisateurs et rôles"
   }

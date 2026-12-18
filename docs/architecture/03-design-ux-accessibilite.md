@@ -20,35 +20,41 @@
 
 ## 2. Jetons de design (`frontend/src/app/demarrage/styles.css`)
 
-Aucune couleur n'est utilisée hors de cette table. Palette **alignée sur les maquettes** (`07_maquettes_UI/svg` : bandeau
-foncé, page gris-bleu, cartes blanches, bleu primaire) le 12 novembre 2026 ; ratios **calculés** (formule de luminance relative
-WCAG 2.x) le même jour.
+Aucune couleur n'est utilisée hors de cette table. Depuis le 18 décembre 2026, deux thèmes **neutres, sans teinte** : le
+thème clair est **tout gris** (bandeau, menu et page gris, cartes blanches, commandes anthracite), le thème sombre **tout noir**
+(bandeau, menu et page noirs, cartes gris très foncé, commandes gris clair). Le rouge d'erreur est la seule couleur, toujours
+doublée d'un texte (1.4.1) ; les liens du contenu restent soulignés. Ratios **calculés** (formule de luminance relative WCAG 2.x)
+le même jour.
 
-| Paire (thème clair) | Ratio | Exigence |
+| Paire (thème clair, gris) | Ratio | Exigence |
 |---|---:|---|
-| texte `#1F2D3D` / carte `#FFFFFF` | 13,99:1 | ≥ 4,5 |
-| texte `#1F2D3D` / page et surface `#F4F6FA` | 12,93:1 | ≥ 4,5 |
-| titre `#10243A` / page `#F4F6FA` | 14,53:1 | ≥ 4,5 |
-| primaire (liens) `#1D5FA8` / carte `#FFFFFF` | 6,45:1 | ≥ 4,5 |
-| primaire `#1D5FA8` / page `#F4F6FA` | 5,96:1 | ≥ 4,5 |
-| texte `#FFFFFF` / bouton `#1D5FA8` | 6,45:1 | ≥ 4,5 |
-| texte et focus `#FFFFFF` / bandeau `#10243A` | 15,72:1 | ≥ 4,5 (le focus bleu, 2,4:1 sur le bandeau, y est remplacé par le blanc) |
+| texte `#1F1F1F` / carte `#FFFFFF` | 16,48:1 | ≥ 4,5 |
+| texte `#1F1F1F` / page `#ECECEC` | 13,95:1 | ≥ 4,5 |
+| titre `#111111` / page `#ECECEC` | 15,98:1 | ≥ 4,5 |
+| secondaire `#474747` / page `#ECECEC` | 7,86:1 | ≥ 4,5 |
+| primaire (liens, boutons) `#333333` / carte `#FFFFFF` | 12,63:1 | ≥ 4,5 |
+| primaire `#333333` / page `#ECECEC` | 10,69:1 | ≥ 4,5 |
+| texte `#FFFFFF` / bouton `#333333` | 12,63:1 | ≥ 4,5 |
+| texte et focus `#141414` / bandeau et menu `#D9D9D9` | 13,05:1 | ≥ 4,5 |
+| texte `#141414` / entrée de menu active `#BDBDBD` | 9,81:1 | ≥ 4,5 |
 | erreur `#A4262C` / carte `#FFFFFF` | 7,26:1 | ≥ 4,5 |
-| bordure de champ `#6B7C89` / carte `#FFFFFF` | 4,31:1 | ≥ 3 (1.4.11) |
-| bordure de champ `#6B7C89` / page `#F4F6FA` | 3,99:1 | ≥ 3 (1.4.11) |
+| bordure de champ `#6B6B6B` / carte `#FFFFFF` | 5,33:1 | ≥ 3 (1.4.11) |
+| bordure de champ `#6B6B6B` / page `#ECECEC` | 4,51:1 | ≥ 3 (1.4.11) |
 
-| Paire (thème sombre) | Ratio | Exigence |
+| Paire (thème sombre, noir) | Ratio | Exigence |
 |---|---:|---|
-| texte `#E6EDF3` / page `#11181F` | 15,13:1 | ≥ 4,5 |
-| texte `#E6EDF3` / carte et surface `#1B252E` | 13,16:1 | ≥ 4,5 |
-| texte `#E6EDF3` / bandeau `#0B1A2A` | 14,87:1 | ≥ 4,5 |
-| primaire `#8CC0F5` / page `#11181F` | 9,34:1 | ≥ 4,5 |
-| primaire `#8CC0F5` / carte `#1B252E` | 8,12:1 | ≥ 4,5 |
-| texte `#11181F` / bouton `#8CC0F5` | 9,34:1 | ≥ 4,5 |
-| erreur `#FF9C9C` / carte `#1B252E` | 7,76:1 | ≥ 4,5 |
-| bordure `#8A99A6` / carte `#1B252E` | 5,32:1 | ≥ 3 (1.4.11) |
+| texte `#E6E6E6` / page `#000000` | 16,83:1 | ≥ 4,5 |
+| texte `#E6E6E6` / carte `#141414` | 14,76:1 | ≥ 4,5 |
+| secondaire `#B3B3B3` / carte `#141414` | 8,79:1 | ≥ 4,5 |
+| texte et focus `#EDEDED` / bandeau et menu `#0A0A0A` | 16,91:1 | ≥ 4,5 |
+| texte `#EDEDED` / entrée de menu active `#2B2B2B` | 12,09:1 | ≥ 4,5 |
+| primaire `#E0E0E0` / carte `#141414` | 13,96:1 | ≥ 4,5 |
+| texte `#000000` / bouton `#E0E0E0` | 15,91:1 | ≥ 4,5 |
+| erreur `#FF9C9C` / carte `#141414` | 9,20:1 | ≥ 4,5 |
+| bordure `#8A8A8A` / carte `#141414` | 5,34:1 | ≥ 3 (1.4.11) |
 
-Les bordures de carte (`#C9D3DF`, `#3A4A58`) sont décoratives : elles ne délimitent aucun composant interactif (1.4.11 non
+Les bordures de carte (`#CCCCCC`, `#333333`) et les filets du bandeau et du menu sont décoratifs : ils ne délimitent aucun
+composant interactif (1.4.11 non
 applicable). **Listes** : dix éléments par page partout ; une liste paginée par l'API l'est côté serveur, une liste référentielle
 (bornée à 200) est filtrée (champ « Filtrer la liste ») et paginée côté client dès qu'elle dépasse dix éléments.
 

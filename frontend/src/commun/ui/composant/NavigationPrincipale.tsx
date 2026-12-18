@@ -14,12 +14,15 @@ interface Proprietes {
   readonly onNaviguer: () => void;
 }
 
-/** Sous-menu repliable (motif « disclosure ») : bouton au libellé du groupe, liste des liens affichée ou masquée. */
+/**
+ * Sous-menu repliable (motif « disclosure ») : bouton au libellé du groupe, liste des liens affichée ou masquée. Tous les groupes sont
+ * fermés à l'ouverture de l'application et à la connexion : le menu se lit d'un coup d'œil, l'utilisateur ouvre ce qu'il cherche.
+ */
 function Groupe({ groupe, onNaviguer }: { readonly groupe: GroupeNavigation; readonly onNaviguer: () => void }) {
   const { t } = useTranslation();
   const id = useId();
   const { pathname } = useLocation();
-  const [estOuvert, setOuvert] = useState(true);
+  const [estOuvert, setOuvert] = useState(false);
   const contientLaVue = groupe.liens.some((lien) => lien.chemin === pathname);
   return (
     <li className={contientLaVue ? "groupe-navigation groupe-courant" : "groupe-navigation"}>
@@ -37,7 +40,7 @@ function Groupe({ groupe, onNaviguer }: { readonly groupe: GroupeNavigation; rea
   );
 }
 
-/** Navigation principale groupée des maquettes ; chaque groupe se replie et se déplie indépendamment. */
+/** Navigation principale groupée des maquettes ; chaque groupe, fermé au départ, se déplie et se replie indépendamment. */
 export function NavigationPrincipale({ id, groupes, onNaviguer }: Proprietes) {
   const { t } = useTranslation();
   return (

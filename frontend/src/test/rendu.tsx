@@ -1,4 +1,5 @@
-import { render, type RenderResult } from "@testing-library/react";
+import { render, screen, within, type RenderResult } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import type { FournisseurIdentite } from "../identite/application/port/FournisseurIdentite";
 import { FournisseurIdentiteMemoire } from "./FournisseurIdentiteMemoire";
 import type { ReactElement } from "react";
@@ -173,4 +174,10 @@ export function rendreAvecTraductions(element: ReactElement): RenderResult {
   const i18n = creerI18n();
   const rendu = render(<I18nextProvider i18n={i18n}>{element}</I18nextProvider>);
   return { ...rendu, rerender: (suivant) => { rendu.rerender(<I18nextProvider i18n={i18n}>{suivant}</I18nextProvider>); } };
+}
+
+/** Ouvre un groupe du menu principal, tous fermés à l'ouverture de l'application : l'utilisateur déplie celui du lien qu'il cherche. */
+export async function ouvrirGroupe(utilisateur: UserEvent, groupe: string): Promise<void> {
+  const navigation = screen.getByRole("navigation", { name: "Navigation principale" });
+  await utilisateur.click(await within(navigation).findByRole("button", { name: groupe }));
 }
