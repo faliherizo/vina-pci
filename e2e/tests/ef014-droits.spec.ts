@@ -23,21 +23,24 @@ test.describe("EF-014 — droits de création, modification et validation", () =
     });
   }
 
-  /* Menu déployé : il ne l'est d'office qu'en grand écran ; le menu replié des petites largeurs est couvert par « ecrans ». */
+  /* Menu déployé : il ne l'est d'office qu'en grand écran ; le menu replié des petites largeurs est couvert par « ecrans ».
+   * Ses groupes sont tous fermés à l'ouverture : on ouvre celui du lien permis ; le lien refusé n'existe nulle part dans le menu,
+   * pas même dans un groupe fermé. */
   test.describe("menu adapté au rôle", () => {
     test.use({ viewport: { width: 1280, height: 900 } });
 
     test("le menu de l'approbateur propose ce que son rôle permet, et seulement cela", async ({ page }) => {
       // Arrange
       await page.addInitScript((jeton) => { sessionStorage.setItem("pci.jeton-developpement", jeton); }, jetonSujet(EF014.tenant, EF014.approbateur));
+      await page.goto("/");
+      const navigation = page.getByRole("navigation", { name: "Navigation principale" });
 
       // Act
-      await page.goto("/");
+      await navigation.getByRole("button", { name: EF014.navigation.groupePermis }).click();
 
       // Assert
-      const navigation = page.getByRole("navigation", { name: "Navigation principale" });
       await expect(navigation.getByRole("link", { name: EF014.navigation.lienPermis })).toBeVisible();
-      await expect(navigation.getByRole("link", { name: EF014.navigation.lienRefuse })).toHaveCount(0);
+      await expect(navigation.locator("a", { hasText: EF014.navigation.lienRefuse })).toHaveCount(0);
     });
   });
 });

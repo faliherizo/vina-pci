@@ -42,7 +42,7 @@ describe("PageMonEspace", () => {
     rendreRoute("/", { apparence });
 
     // Assert
-    expect(await screen.findByRole("link", { name: "Mon espace" })).toHaveAttribute("href", "/mon-espace");
+    expect(await screen.findByRole("link", { name: "Mon espace", hidden: true })).toHaveAttribute("href", "/mon-espace");
     expect(screen.getByRole("button", { name: /^Thème sombre/u })).toBeInTheDocument();
   });
 });

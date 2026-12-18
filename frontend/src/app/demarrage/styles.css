@@ -1,24 +1,27 @@
 /*
- * Jetons de design, alignés sur les maquettes (docs/SQO-2627-034-L_Dossier_Analyse/07_maquettes_UI/svg) : bandeau foncé, page
- * gris-bleu, cartes blanches, bleu primaire. Seules couleurs admises ; contrastes calculés dans
+ * Jetons de design. Deux thèmes neutres, sans teinte : clair = tout gris (bandeau, menu et page gris, cartes blanches, commandes
+ * anthracite), sombre = tout noir (bandeau, menu et page noirs, cartes gris très foncé, commandes gris clair). Le rouge d'erreur est
+ * la seule couleur, toujours doublée d'un texte. Seules couleurs admises ; contrastes calculés dans
  * docs/architecture/03-design-ux-accessibilite.md §2.
  */
 :root {
-  --texte: #1f2d3d;
-  --titre: #10243a;
+  --texte: #1f1f1f;
+  --titre: #111111;
   --fond: #ffffff;
-  --page: #f4f6fa;
-  --surface: #f4f6fa;
-  --entete: #10243a;
-  --sur-entete: #ffffff;
-  --primaire: #1d5fa8;
+  --page: #ececec;
+  --surface: #f5f5f5;
+  --entete: #d9d9d9;
+  --sur-entete: #141414;
+  --primaire: #333333;
   --sur-primaire: #ffffff;
-  --bordure: #6b7c89;
-  --carte: #c9d3df;
-  --secondaire: #3d4f63;
-  --actif: #24476e;
-  --survol-entete: #1a3550;
-  --accent-entete: #8cc0f5;
+  --bordure: #6b6b6b;
+  --carte: #cccccc;
+  --secondaire: #474747;
+  --actif: #bdbdbd;
+  --survol-entete: #c9c9c9;
+  --accent-entete: #141414;
+  --filet-entete: #bdbdbd;
+  --ombre: rgb(0 0 0 / 10%);
   --erreur: #a4262c;
   --espace: 1rem;
   --cible: 44px;
@@ -32,41 +35,45 @@
 :root[data-theme="clair"] { color-scheme: light; }
 :root[data-theme="sombre"] {
   color-scheme: dark;
-  --texte: #e6edf3;
-  --titre: #e6edf3;
-  --fond: #1b252e;
-  --page: #11181f;
-  --surface: #1b252e;
-  --entete: #0b1a2a;
-  --sur-entete: #e6edf3;
-  --primaire: #8cc0f5;
-  --sur-primaire: #11181f;
-  --bordure: #8a99a6;
-  --carte: #3a4a58;
-  --secondaire: #b8c4cf;
-  --actif: #1f3d5e;
-  --survol-entete: #16283b;
-  --accent-entete: #8cc0f5;
+  --texte: #e6e6e6;
+  --titre: #f2f2f2;
+  --fond: #141414;
+  --page: #000000;
+  --surface: #1c1c1c;
+  --entete: #0a0a0a;
+  --sur-entete: #ededed;
+  --primaire: #e0e0e0;
+  --sur-primaire: #000000;
+  --bordure: #8a8a8a;
+  --carte: #333333;
+  --secondaire: #b3b3b3;
+  --actif: #2b2b2b;
+  --survol-entete: #1f1f1f;
+  --accent-entete: #ededed;
+  --filet-entete: #2b2b2b;
+  --ombre: rgb(0 0 0 / 60%);
   --erreur: #ff9c9c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"]) {
-    --texte: #e6edf3;
-    --titre: #e6edf3;
-    --fond: #1b252e;
-    --page: #11181f;
-    --surface: #1b252e;
-    --entete: #0b1a2a;
-    --sur-entete: #e6edf3;
-    --primaire: #8cc0f5;
-    --sur-primaire: #11181f;
-    --bordure: #8a99a6;
-    --carte: #3a4a58;
-    --secondaire: #b8c4cf;
-    --actif: #1f3d5e;
-    --survol-entete: #16283b;
-    --accent-entete: #8cc0f5;
+    --texte: #e6e6e6;
+    --titre: #f2f2f2;
+    --fond: #141414;
+    --page: #000000;
+    --surface: #1c1c1c;
+    --entete: #0a0a0a;
+    --sur-entete: #ededed;
+    --primaire: #e0e0e0;
+    --sur-primaire: #000000;
+    --bordure: #8a8a8a;
+    --carte: #333333;
+    --secondaire: #b3b3b3;
+    --actif: #2b2b2b;
+    --survol-entete: #1f1f1f;
+    --accent-entete: #ededed;
+    --filet-entete: #2b2b2b;
+    --ombre: rgb(0 0 0 / 60%);
     --erreur: #ff9c9c;
   }
 }
@@ -88,7 +95,7 @@ body {
 
 /* Bandeau des maquettes (60 px, foncé), dans le flux : jamais fixe ni collant, rien n'est recouvert. */
 header.bandeau { background: var(--entete); color: var(--sur-entete); padding: 0.5rem var(--espace); display: flex;
-  align-items: center; gap: var(--espace); min-height: 60px; }
+  align-items: center; gap: var(--espace); min-height: 60px; border-bottom: 1px solid var(--filet-entete); }
 header.bandeau p { margin: 0; font-weight: 700; font-size: clamp(1rem, 2.5vw, 1.25rem); }
 .bascule-menu { display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0; background: transparent;
   color: var(--sur-entete); border: 2px solid var(--sur-entete); font-weight: 600; }
@@ -103,7 +110,8 @@ header.bandeau p { margin: 0; font-weight: 700; font-size: clamp(1rem, 2.5vw, 1.
 /* Barre latérale des maquettes : colonne de 16 rem dès 1024 px, au-dessus du contenu en deçà (aucun défilement horizontal). */
 .cadre { display: grid; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) { .cadre:not(.cadre-replie) { grid-template-columns: 16rem minmax(0, 1fr); } }
-.navigation-laterale { background: var(--entete); color: var(--sur-entete); padding: 0.5rem 0.75rem var(--espace); }
+.navigation-laterale { background: var(--entete); color: var(--sur-entete); padding: 0.5rem 0.75rem var(--espace);
+  border-inline-end: 1px solid var(--filet-entete); }
 .groupes-navigation, .groupes-navigation ul { list-style: none; margin: 0; padding: 0; }
 .groupe-navigation + .groupe-navigation { margin-top: 0.25rem; }
 /* Sous-menu repliable : le bouton porte le libellé du groupe ; le chevron suit l'état (aria-expanded), jamais la seule couleur. */
@@ -120,7 +128,7 @@ header.bandeau p { margin: 0; font-weight: 700; font-size: clamp(1rem, 2.5vw, 1.
   border-inline-start: 4px solid transparent; }
 .navigation-laterale a:hover { background: var(--survol-entete); text-decoration: underline; text-underline-offset: 0.3em; }
 .navigation-laterale a[aria-current="page"] { font-weight: 700; background: var(--actif); border-inline-start-color: var(--accent-entete); }
-/* Le bleu primaire n'atteint pas 3:1 sur le bandeau : le contour de focus y est de la couleur du texte (2.4.7, 1.4.11). */
+/* Sur le bandeau et le menu, le contour de focus prend la couleur de leur texte (2.4.7, 1.4.11). */
 .bandeau :focus-visible, .navigation-laterale :focus-visible { outline-color: var(--sur-entete); outline-offset: -3px; }
 .contenu { min-width: 0; }
 .fil-ariane { padding: 0.75rem var(--espace) 0; color: var(--secondaire); font-size: 0.875rem; }
@@ -321,6 +329,12 @@ header.bandeau { flex-wrap: wrap; }
 .icone-theme { inline-size: 1rem; block-size: 1rem; border-radius: 50%; border: 2px solid currentColor; flex-shrink: 0; }
 .icone-theme-sombre { background: currentColor; box-shadow: inset 0.3rem -0.2rem 0 0 var(--entete); }
 .icone-theme-clair { background: transparent; }
+/* Bandeau sur une seule rangée dès que la largeur le permet : le titre prend la place restante et passe sur deux lignes plutôt que
+ * de rejeter les commandes sur une rangée à part ; les commandes, plus compactes, gardent leur cible de 44 px. */
+header.bandeau { gap: 0.5rem; }
+header.bandeau > p { flex: 1 1 16rem; min-width: 0; line-height: 1.25; }
+header.bandeau :is(button, a) { padding-inline: 0.75rem; font-size: 0.9375rem; }
+header.bandeau .bouton-aide + .deconnexion { margin-left: 0; }
 /* Mon espace (UI-101) : une option par rangée, l'explication sous son libellé, dans le flux. */
 fieldset.choix-theme { border: 1px solid var(--carte); border-radius: 8px; padding: var(--espace); margin: 0; min-width: 0; display: grid; gap: var(--espace); }
 fieldset.choix-theme > legend { font-weight: 700; padding: 0 0.25rem; }
@@ -334,11 +348,11 @@ fieldset.choix-theme > legend { font-weight: 700; padding: 0 0.25rem; }
  * Connexion (UI-53, ST-66). Dès 1024 px : panneau de marque à gauche (5/12, en-tête puis atouts), carte de connexion centrée à
  * droite ; en deçà, en-tête compact, carte, puis atouts : l'ordre du DOM est l'ordre de lecture à toute largeur. Le dégradé du
  * panneau va de --entete à --actif, deux couleurs de la palette ; contrastes calculés (WCAG 2.x, luminance relative) :
- *   thème clair  : --sur-entete #ffffff sur #10243a = 15,72:1, sur #24476e = 9,54:1 ; icônes --accent-entete #8cc0f5 = 8,22:1 et 4,98:1
- *   thème sombre : --sur-entete #e6edf3 sur #0b1a2a = 14,87:1, sur #1f3d5e = 9,42:1 ; icônes #8cc0f5 = 9,18:1 et 5,81:1
- * Carte : --titre et --texte sur --fond ≥ 12:1 ; profils : limite --bordure sur --fond 4,31:1 (clair) et 5,32:1 (sombre), ≥ 3:1
- * (1.4.11) ; focus --primaire sur --fond 6,45:1 et 8,12:1. Atouts sous la carte (téléphone, tablette) : --texte sur --page
- * 12,93:1 et 15,13:1, --secondaire sur --page 7,77:1 et 10,08:1, icônes --primaire sur --page 5,96:1 et 9,34:1.
+ *   thème clair  : --sur-entete #141414 sur #d9d9d9 = 13,05:1, sur #bdbdbd = 9,81:1 ; icônes --accent-entete, mêmes rapports
+ *   thème sombre : --sur-entete #ededed sur #0a0a0a = 16,91:1, sur #2b2b2b = 12,09:1 ; icônes --accent-entete, mêmes rapports
+ * Carte : --titre et --texte sur --fond ≥ 14:1 ; profils : limite --bordure sur --fond 5,33:1 (clair) et 5,34:1 (sombre), ≥ 3:1
+ * (1.4.11) ; focus --primaire sur --fond 12,63:1 et 13,96:1. Atouts sous la carte (téléphone, tablette) : --texte sur --page
+ * 13,95:1 et 16,83:1, --secondaire sur --page 7,86:1 et 10,02:1, icônes --primaire sur --page 10,69:1 et 15,91:1.
  */
 .connexion-page { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .icone-connexion { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
@@ -350,7 +364,7 @@ fieldset.choix-theme > legend { font-weight: 700; padding: 0 0.25rem; }
 .connexion-produit .icone-connexion { width: 2rem; height: 2rem; color: var(--accent-entete); }
 .connexion-proposition { margin-top: 0.25rem; font-size: 0.9375rem; max-width: 40rem; }
 main.connexion { width: min(100% - 2 * var(--espace), 40rem); max-width: 40rem; margin: 1.5rem auto; padding: clamp(1.25rem, 4vw, 2.25rem);
-  background: var(--fond); border: 1px solid var(--carte); border-radius: 12px; box-shadow: 0 8px 24px rgb(16 36 58 / 12%); }
+  background: var(--fond); border: 1px solid var(--carte); border-radius: 12px; box-shadow: 0 8px 24px var(--ombre); }
 main.connexion h1 { margin: 0 0 0.25rem; font-size: clamp(1.5rem, 3vw, 1.875rem); }
 main.connexion h1 + p { margin: 0 0 var(--espace); }
 /* Sections de la carte : séparées par un filet plutôt qu'encadrées (une carte dans la carte alourdirait la lecture). */

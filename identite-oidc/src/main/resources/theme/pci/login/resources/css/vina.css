@@ -1,36 +1,41 @@
 /*
  * Thème VINA de la page de connexion (Keycloak 26, parent keycloak.v2 / PatternFly 5).
- * Une carte sobre et un panneau de présentation, à la manière des portails d'authentification publics, aux couleurs de Vina.
+ * Une carte sobre et un panneau de présentation, à la manière des portails d'authentification publics ; mêmes thèmes neutres que
+ * l'application : clair tout gris, sombre tout noir.
  * Contrastes calculés (WCAG 2.2 AA, SGQRI 008 3.0) : texte ≥ 4,5:1 sur chaque surface, limites des champs ≥ 3:1, dans les deux thèmes ;
  * cibles ≥ 44 px ; une colonne sous 64rem, aucun défilement horizontal de 390 à 1680 px.
  */
 
 :root {
-    --vina-encre: #10243a;        /* bandeau ; blanc dessus : 15,6:1 */
-    --vina-bleu: #1f5c99;         /* action principale ; blanc dessus : 6,9:1 */
-    --vina-bleu-survol: #174a7c;
-    --vina-accent: #0f7b6c;       /* filet de la carte et puces (élément graphique, 3:1 sur blanc : 5,2:1) */
-    --vina-page: #f4f6fa;
+    --vina-encre: #d9d9d9;        /* bandeau gris ; texte --vina-sur-encre dessus : 13,1:1 */
+    --vina-sur-encre: #141414;
+    --vina-bleu: #333333;         /* action principale anthracite ; blanc dessus : 12,6:1 */
+    --vina-bleu-survol: #1f1f1f;
+    --vina-accent: #6b6b6b;       /* filet de la carte et puces (élément graphique, 3:1 sur blanc : 5,3:1) */
+    --vina-page: #ececec;
     --vina-carte: #ffffff;
-    --vina-texte: #1f2d3d;        /* sur carte : 13,9:1 ; sur page : 12,9:1 */
-    --vina-texte-secondaire: #3d4f63; /* sur page : 7,9:1 */
-    --vina-bordure: #5f7186;      /* limite des champs sur carte : 4,9:1 */
-    --vina-focus: #1f5c99;
-    --vina-ombre: 0 1px 2px rgba(16, 36, 58, 0.08), 0 12px 32px rgba(16, 36, 58, 0.12);
+    --vina-texte: #1f1f1f;        /* sur carte : 16,5:1 ; sur page : 14,0:1 */
+    --vina-texte-secondaire: #474747; /* sur page : 7,9:1 */
+    --vina-bordure: #6b6b6b;      /* limite des champs sur carte : 5,3:1 */
+    --vina-focus: #333333;
+    --vina-halo: rgba(0, 0, 0, 0.05);
+    --vina-ombre: 0 1px 2px rgba(0, 0, 0, 0.08), 0 12px 32px rgba(0, 0, 0, 0.10);
     --vina-rayon: 16px;
 }
 
 html.vina.pf-v5-theme-dark {
-    --vina-encre: #0a1726;
-    --vina-bleu: #7fb8f0;         /* texte #0b1622 dessus : 8,6:1 */
-    --vina-bleu-survol: #a6cff5;
-    --vina-accent: #4fc2b0;
-    --vina-page: #0b1622;
-    --vina-carte: #14243a;
-    --vina-texte: #e6edf5;        /* sur carte : 13,2:1 */
-    --vina-texte-secondaire: #b8c6d6; /* sur page : 10,6:1 */
-    --vina-bordure: #8fa3b8;      /* sur carte : 5,9:1 */
-    --vina-focus: #9cc9f5;
+    --vina-encre: #0a0a0a;        /* bandeau noir ; texte --vina-sur-encre dessus : 16,9:1 */
+    --vina-sur-encre: #ededed;
+    --vina-bleu: #e0e0e0;         /* texte #000000 dessus : 15,9:1 */
+    --vina-bleu-survol: #f5f5f5;
+    --vina-accent: #8a8a8a;
+    --vina-page: #000000;
+    --vina-carte: #141414;
+    --vina-texte: #e6e6e6;        /* sur carte : 14,8:1 */
+    --vina-texte-secondaire: #b3b3b3; /* sur page : 10,0:1 */
+    --vina-bordure: #8a8a8a;      /* sur carte : 5,3:1 */
+    --vina-focus: #e0e0e0;
+    --vina-halo: rgba(255, 255, 255, 0.04);
     --vina-ombre: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
@@ -45,8 +50,8 @@ html.login-pf.vina { height: auto; min-height: 100%; }
     min-height: 100vh;
     color: var(--vina-texte);
     background:
-        radial-gradient(circle at 8% 0%, rgba(31, 92, 153, 0.14), transparent 42%),
-        radial-gradient(circle at 100% 100%, rgba(15, 123, 108, 0.12), transparent 46%),
+        radial-gradient(circle at 8% 0%, var(--vina-halo), transparent 42%),
+        radial-gradient(circle at 100% 100%, var(--vina-halo), transparent 46%),
         var(--vina-page);
     font-family: "Inter", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -82,10 +87,10 @@ html.login-pf.vina { height: auto; min-height: 100%; }
     gap: 0.5rem 1.5rem;
     padding: 0.75rem clamp(1rem, 4vw, 3rem);
     background: var(--vina-encre);
-    color: #ffffff;
+    color: var(--vina-sur-encre);
 }
 .vina-marque { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
-.vina-logo { flex-shrink: 0; color: #ffffff; }
+.vina-logo { flex-shrink: 0; color: var(--vina-sur-encre); }
 .vina-nom { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; line-height: 1.3; }
 .vina-sigle { font-size: 1.375rem; font-weight: 800; letter-spacing: 0.14em; }
 .vina-produit { font-size: 1rem; font-weight: 500; }
@@ -97,7 +102,7 @@ html.login-pf.vina { height: auto; min-height: 100%; }
     line-height: 1.4;
     letter-spacing: normal;
     text-transform: none;
-    color: #ffffff;
+    color: var(--vina-sur-encre);
 }
 
 /* Contenu : formulaire et présentation côte à côte sur grand écran, l'un sous l'autre ailleurs (formulaire d'abord). */
@@ -203,10 +208,10 @@ html.login-pf.vina { height: auto; min-height: 100%; }
     padding-block: 0.75rem;
 }
 html.vina.pf-v5-theme-dark .pf-v5-c-button.pf-m-primary {
-    --pf-v5-c-button--m-primary--Color: #0b1622;
-    --pf-v5-c-button--m-primary--hover--Color: #0b1622;
-    --pf-v5-c-button--m-primary--focus--Color: #0b1622;
-    --pf-v5-c-button--m-primary--active--Color: #0b1622;
+    --pf-v5-c-button--m-primary--Color: #000000;
+    --pf-v5-c-button--m-primary--hover--Color: #000000;
+    --pf-v5-c-button--m-primary--focus--Color: #000000;
+    --pf-v5-c-button--m-primary--active--Color: #000000;
 }
 .vina :is(a, button, input, select):focus-visible {
     outline: 3px solid var(--vina-focus);

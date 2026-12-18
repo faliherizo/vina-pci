@@ -16,8 +16,8 @@ describe("menus et tableau de bord adaptés au rôle (MT-06 a)", () => {
 
     // Assert
     const navigation = screen.getByRole("navigation", { name: "Navigation principale" });
-    expect(await within(navigation).findByRole("link", { name: "Laboratoire" })).toBeInTheDocument();
-    expect(within(navigation).queryByRole("link", { name: "Registre des éclosions" })).not.toBeInTheDocument();
+    expect(await within(navigation).findByRole("link", { name: "Laboratoire", hidden: true })).toBeInTheDocument();
+    expect(within(navigation).queryByRole("link", { name: "Registre des éclosions", hidden: true })).not.toBeInTheDocument();
     expect(within(navigation).queryByRole("button", { name: "Éclosions" })).not.toBeInTheDocument();
     const indicateurs = screen.getByRole("list", { name: "Indicateurs de la portée" });
     expect(await within(indicateurs).findAllByRole("listitem")).toHaveLength(1);
@@ -33,8 +33,8 @@ describe("menus et tableau de bord adaptés au rôle (MT-06 a)", () => {
 
     // Assert
     const navigation = screen.getByRole("navigation", { name: "Navigation principale" });
-    expect(await within(navigation).findByRole("link", { name: "Tableau de bord" })).toBeInTheDocument();
-    expect(within(navigation).getAllByRole("link").map((lien) => lien.textContent)).toEqual(["Tableau de bord", "Aide", "Mes billets de soutien",
+    expect(await within(navigation).findByRole("link", { name: "Tableau de bord", hidden: true })).toBeInTheDocument();
+    expect(within(navigation).getAllByRole("link", { hidden: true }).map((lien) => lien.textContent)).toEqual(["Tableau de bord", "Aide", "Mes billets de soutien",
       "Mon espace"]);
   });
 });
