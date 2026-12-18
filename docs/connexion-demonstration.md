@@ -93,7 +93,7 @@ d'invitation. Le simulateur ne remplace pas une recette dans un vrai répertoire
 ## Démonstration en ligne : palier OVH (ST-64, ADR 0058)
 
 Le palier dev de la [chaîne de livraison](exploitation/chaine-de-livraison.md) sert la démonstration publique. Hors du profil `local`,
-il n'y a **pas** de bouton de profil : on se connecte par Keycloak, avec l'un des neuf comptes ci-dessous. Toutes les données sont
+il n'y a **pas** de bouton de profil : on se connecte par Keycloak, avec l'un des douze comptes ci-dessous. Toutes les données sont
 fictives (contexte Liquibase `demo`).
 
 La page <https://pci.vinaitsolution.com/connexion> présente **deux chemins qui mènent à deux royaumes distincts** ; un compte
@@ -110,6 +110,7 @@ n'existe que dans le sien. Saisir le compte d'un royaume sur la page de l'autre 
 | `microbiologiste-demo` | idem | `pci-demo` | Microbiologiste — **lecture seule** : patients, séjours, résultats de laboratoire, surveillance, précautions, alertes, éclosions, expositions, indicateurs |
 | `superutilisateur-demo` | idem | `pci-demo` | Super-utilisateur — droits de la conseillère, plus la lecture des accès (qui a quel rôle) pour épauler les collègues |
 | `ti-demo` | idem | `pci-demo` | Technicien TI / DTBI — intégrations et transmissions, événements de sécurité, journal de configuration ; **aucune donnée de patient** |
+| `evaluation-a-demo`, `evaluation-b-demo`, `evaluation-c-demo` | idem | `pci-demo` | Comité d'évaluation de l'appel d'offres SQO-2627-034-L : un compte **neuf** par évaluateur, rôle d'administration complet ; chacun enrôle son propre second facteur à la première connexion |
 
 Le lien <https://pci.vinaitsolution.com/connexion?organisation=demo> mène au même compte d'organisation que le sous-domaine. La page
 Keycloak indique son royaume dans l'adresse (`/oidc/realms/pci-plateforme/…` ou `/oidc/realms/pci-demo/…`) : c'est le moyen de
@@ -133,6 +134,7 @@ ssh deploy@<serveur> "grep '^PCI_DEMO_MDP_' ~/pci-dev/.env"
 # PCI_DEMO_MDP_MICROBIOLOGISTE → microbiologiste-demo
 # PCI_DEMO_MDP_SUPERUTILISATEUR → superutilisateur-demo
 # PCI_DEMO_MDP_TI              → ti-demo
+# PCI_DEMO_MDP_EVALUATIONA     → evaluation-a-demo (idem B, C)
 ```
 
 Les transmettre par le gestionnaire de secrets de l'équipe, jamais par courriel ni messagerie en clair.

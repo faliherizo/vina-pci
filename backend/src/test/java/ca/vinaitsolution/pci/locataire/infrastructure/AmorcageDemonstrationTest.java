@@ -43,7 +43,7 @@ class AmorcageDemonstrationTest extends IntegrationPostgres {
 
     /**
      * Ce que le contexte Liquibase « demo » fournit au palier OVH, et dont le script dépend : le tenant, son administrateur et les
-     * utilisateurs des profils métier (ST-67). Après
+     * utilisateurs des profils métier (ST-67) et du comité d'évaluation de l'appel d'offres. Après
      * les migrations (contexte Spring démarré), et idempotent.
      */
     @BeforeEach
@@ -58,7 +58,7 @@ class AmorcageDemonstrationTest extends IntegrationPostgres {
                 + "SELECT :id, md5(:id || p.sujet)::uuid, p.sujet, p.sujet, true FROM unnest(CAST(:sujets AS text[])) AS p(sujet) "
                 + "ON CONFLICT DO NOTHING").param("id", DEMO.valeur())
                 .param("sujets", new String[] {"conseillere-demo", "gestionnaire-demo", "pilote-demo", "microbiologiste-demo",
-                    "superutilisateur-demo", "ti-demo"}).update();
+                    "superutilisateur-demo", "ti-demo", "evaluation-a-demo", "evaluation-b-demo", "evaluation-c-demo"}).update();
         POSTGRES.copyFileToContainer(MountableFile.forHostPath(SCRIPT), DANS_LE_CONTENEUR);
     }
 
@@ -93,13 +93,15 @@ class AmorcageDemonstrationTest extends IntegrationPostgres {
         // Assert
         assertThat(resultat.getExitCode()).as(resultat.getStderr()).isZero();
         assertThat(proprietaire().sql("SELECT count(*) FROM identite.identite_externe WHERE locataire_id = :id AND emetteur = :emetteur")
-                .param("id", DEMO.valeur()).param("emetteur", EMETTEUR).query(Long.class).single()).isEqualTo(7L);
+                .param("id", DEMO.valeur()).param("emetteur", EMETTEUR).query(Long.class).single()).isEqualTo(10L);
     }
 
     @ParameterizedTest
     @CsvSource({"5c1f0e10-0000-4000-8000-0000000067c1, conseillere-demo", "5c1f0e10-0000-4000-8000-0000000067c2, gestionnaire-demo",
         "5c1f0e10-0000-4000-8000-0000000067c3, pilote-demo", "5c1f0e10-0000-4000-8000-0000000067c4, microbiologiste-demo",
-        "5c1f0e10-0000-4000-8000-0000000067c5, superutilisateur-demo", "5c1f0e10-0000-4000-8000-0000000067c6, ti-demo"})
+        "5c1f0e10-0000-4000-8000-0000000067c5, superutilisateur-demo", "5c1f0e10-0000-4000-8000-0000000067c6, ti-demo",
+        "5c1f0e10-0000-4000-8000-0000000067d1, evaluation-a-demo", "5c1f0e10-0000-4000-8000-0000000067d2, evaluation-b-demo",
+        "5c1f0e10-0000-4000-8000-0000000067d3, evaluation-c-demo"})
     void doitRattacherLeCompteDeChaqueProfilMetierASonUtilisateur(String sub, String sujet) throws Exception {
         // Arrange
         amorcer();

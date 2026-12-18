@@ -107,6 +107,9 @@ services:
       PCI_DEMO_MDP_MICROBIOLOGISTE: ${PCI_DEMO_MDP_MICROBIOLOGISTE:?secret du palier absent}
       PCI_DEMO_MDP_SUPERUTILISATEUR: ${PCI_DEMO_MDP_SUPERUTILISATEUR:?secret du palier absent}
       PCI_DEMO_MDP_TI: ${PCI_DEMO_MDP_TI:?secret du palier absent}
+      PCI_DEMO_MDP_EVALUATIONA: ${PCI_DEMO_MDP_EVALUATIONA:?secret du palier absent}
+      PCI_DEMO_MDP_EVALUATIONB: ${PCI_DEMO_MDP_EVALUATIONB:?secret du palier absent}
+      PCI_DEMO_MDP_EVALUATIONC: ${PCI_DEMO_MDP_EVALUATIONC:?secret du palier absent}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
     networks: [base, interne]

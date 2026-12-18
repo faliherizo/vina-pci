@@ -123,11 +123,11 @@ export function etapeAmorcage(palier) {
 }
 
 /**
- * Comptes de démonstration des royaumes (ST-64 ; profils métier ST-67) : suffixes des variables `PCI_DEMO_MDP_*` du .env, que
+ * Comptes de démonstration des royaumes (ST-64 ; profils métier ST-67 ; comité d'évaluation de l'appel d'offres) : suffixes des variables `PCI_DEMO_MDP_*` du .env, que
  * les royaumes, la préparation du palier et la composition déclarent à l'identique (vérifié par les essais).
  */
 export const COMPTES_DEMONSTRATION = Object.freeze(["OPERATEUR", "APPROBATRICE", "ADMINISTRATRICE", "CONSEILLERE", "GESTIONNAIRE",
-  "PILOTE", "MICROBIOLOGISTE", "SUPERUTILISATEUR", "TI"]);
+  "PILOTE", "MICROBIOLOGISTE", "SUPERUTILISATEUR", "TI", "EVALUATIONA", "EVALUATIONB", "EVALUATIONC"]);
 /** Royaumes du palier, importés en partie à chaque déploiement (ce qui manque seulement). */
 const ROYAUMES = Object.freeze(["pci-plateforme", "pci-demo"]);
 /**
