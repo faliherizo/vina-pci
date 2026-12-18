@@ -43,6 +43,7 @@ Thumbs.db
 **/blob-report/
 /e2e/rapport/
 /e2e/videos-demo/
+/e2e/videos-presentation/
 *.tsbuildinfo
 
 # Journaux

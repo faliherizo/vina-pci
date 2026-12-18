@@ -26,7 +26,18 @@ const PILE_FOURNIE = process.env["PCI_E2E_API"] !== undefined && process.env["PC
  */
 const DEMO = process.env["PCI_E2E_DEMO"] === "1";
 const RALENTI_DEMO = 150;
+/**
+ * Vidéo de présentation des exigences A (`PCI_E2E_PRESENTATION=1`, projet largeur-1280) : vitesse humaine (un geste toutes les
+ * 0,6 s, frappe visible, curseur dessiné, src/presentation.ts), cadre 16:9 ; vidéos dans `videos-presentation/` (hors dépôt).
+ */
+const PRESENTATION = process.env["PCI_E2E_PRESENTATION"] === "1";
+const RALENTI_PRESENTATION = 600;
+const CADRE_PRESENTATION = { width: 1280, height: 720 };
 function filmer(taille: { readonly width: number; readonly height: number }) {
+  if (PRESENTATION) {
+    return { viewport: CADRE_PRESENTATION, video: { mode: "on" as const, size: CADRE_PRESENTATION },
+      launchOptions: { slowMo: RALENTI_PRESENTATION }, locale: "fr-CA" };
+  }
   return DEMO ? { video: { mode: "on" as const, size: taille }, launchOptions: { slowMo: RALENTI_DEMO }, locale: "fr-CA" } : {};
 }
 
@@ -34,6 +45,7 @@ export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
   ...(DEMO ? { outputDir: "videos-demo", timeout: 180_000 } : {}),
+  ...(PRESENTATION ? { outputDir: "videos-presentation", timeout: 900_000 } : {}),
   reporter: [["list"], ["html", { outputFolder: "rapport/html", open: "never" }]],
   use: { baseURL: CLIENT, trace: "retain-on-failure" },
   projects: [

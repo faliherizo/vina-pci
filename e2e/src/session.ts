@@ -1,5 +1,6 @@
 import { test as base } from "@playwright/test";
 import { jeton } from "./api";
+import { conclurePresentation, preparerPresentation } from "./presentation";
 
 export { expect } from "@playwright/test";
 export type { APIRequestContext, Browser, BrowserContext, Locator, Page, TestInfo } from "@playwright/test";
@@ -18,6 +19,8 @@ export const test = base.extend({
     await page.addInitScript(([cle, valeur]) => {
       if (sessionStorage.getItem(cle) === null) sessionStorage.setItem(cle, valeur);
     }, [CLE_JETON, jeton(TENANT_DEMONSTRATION)] as const);
+    await preparerPresentation(page);
     await utiliser(page);
+    await conclurePresentation(page);
   },
 });
