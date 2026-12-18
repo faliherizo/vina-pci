@@ -250,6 +250,11 @@
       "nom": "Mes billets de soutien",
       "chemin": "/soutien/billets",
       "titre": "Mes billets de soutien"
+    },
+    {
+      "nom": "Mon espace",
+      "chemin": "/mon-espace",
+      "titre": "Mon espace"
     }
   ],
   "tableauDebordant": {

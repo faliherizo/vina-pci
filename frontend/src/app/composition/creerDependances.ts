@@ -61,6 +61,8 @@ import { PatientGatewayHttp } from "../../patient/infrastructure/http/PatientGat
 import type { SoutienGateway } from "../../soutien/application/port/SoutienGateway";
 import type { BilletsPlateformeGateway } from "../../soutien/application/port/BilletsPlateformeGateway";
 import type { CaptureEcran } from "../../soutien/application/port/CaptureEcran";
+import type { Apparence } from "../../commun/application/port/Apparence";
+import { ApparenceNavigateur } from "../../commun/infrastructure/navigateur/ApparenceNavigateur";
 import { SoutienGatewayHttp } from "../../soutien/infrastructure/http/SoutienGatewayHttp";
 import { BilletsPlateformeGatewayHttp } from "../../soutien/infrastructure/http/BilletsPlateformeGatewayHttp";
 import { CaptureEcranNavigateur } from "../../soutien/infrastructure/navigateur/CaptureEcranNavigateur";
@@ -111,6 +113,7 @@ export interface Dependances {
   readonly soutien: SoutienGateway;
   readonly billetsPlateforme: BilletsPlateformeGateway;
   readonly captureEcran: CaptureEcran;
+  readonly apparence: Apparence;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -150,6 +153,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     soutien: new SoutienGatewayHttp(http),
     billetsPlateforme: new BilletsPlateformeGatewayHttp(http),
     captureEcran: new CaptureEcranNavigateur(document),
+    apparence: apparenceDuNavigateur(),
   };
 }
 
@@ -168,4 +172,10 @@ function fournisseurIdentite(): FournisseurIdentite {
         sha256: (texte) => Promise.resolve(sha256(texte)) },
       domaineOrganisations: document.querySelector('meta[name="pci-domaine-organisations"]')?.getAttribute("content") ?? "",
       estConsoleParDefaut: parDefaut === "console" });
+}
+
+/** Thème du poste (ST-78) : `matchMedia` manque à certains navigateurs embarqués, l'appareil y est tenu pour clair. */
+function apparenceDuNavigateur(): ApparenceNavigateur {
+  const media = typeof window.matchMedia === "function" ? (requete: string) => window.matchMedia(requete) : undefined;
+  return new ApparenceNavigateur(localStorage, document.documentElement, media);
 }

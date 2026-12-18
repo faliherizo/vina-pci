@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { MediaFactice } from "../../test/MediaFactice";
 import { SessionFactice } from "../../test/SessionFactice";
 import { creerDependances } from "./creerDependances";
 
@@ -33,6 +34,7 @@ describe("creerDependances", () => {
     expect(dependances.configuration).toBeDefined();
     expect(dependances.evenement).toBeDefined();
     expect(dependances.mortalite).toBeDefined();
+    expect(dependances.apparence.preference()).toBe("appareil");
   });
 
   it("sert le fournisseur d'identité sous /oidc de la même origine, royaume et client par défaut (ST-14)", async () => {
@@ -71,5 +73,20 @@ describe("creerDependances", () => {
     expect(adresse.searchParams.get("client_id")).toBe("pci-sqo");
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
+  });
+
+  it("lit le mode sombre de l'appareil quand le navigateur expose matchMedia (ST-78)", () => {
+    // Arrange
+    const requete = vi.fn(new MediaFactice(true).requete());
+    vi.stubGlobal("matchMedia", requete);
+
+    // Act
+    const dependances = creerDependances(new SessionFactice({ jeton: "j", locataire: "t", portee: "locataire", permissionsPlateforme: [] }),
+      () => "fr-CA");
+
+    // Assert
+    expect(dependances.apparence.estAppareilSombre()).toBe(true);
+    expect(requete).toHaveBeenCalledWith("(prefers-color-scheme: dark)");
+    vi.unstubAllGlobals();
   });
 });

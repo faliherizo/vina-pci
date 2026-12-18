@@ -3,6 +3,8 @@ import { Link, Navigate, Outlet, useMatches, type RouteObject } from "react-rout
 import { useEstOperateurPlateforme } from "../../commun/ui/composant/useEstOperateurPlateforme";
 import { useTableauxDefilables } from "../../commun/ui/composant/useTableauxDefilables";
 import { BoutonDeconnexion } from "../../commun/ui/composant/BoutonDeconnexion";
+import { BoutonTheme } from "../../commun/ui/composant/BoutonTheme";
+import { PageMonEspace } from "../../commun/ui/page/PageMonEspace";
 import { cleAide } from "../../configuration/domaine/regle/aide";
 import { BoutonAide } from "../../configuration/ui/composant/BoutonAide";
 import { PageAide } from "../../configuration/ui/page/PageAide";
@@ -95,7 +97,7 @@ import { PageMonBillet } from "../../soutien/ui/page/PageMonBillet";
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" },
-    { chemin: "/soutien/billets", libelle: "mesBillets" }] },
+    { chemin: "/soutien/billets", libelle: "mesBillets" }, { chemin: "/mon-espace", libelle: "monEspace" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme", libelle: "vueEnsemble", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/modules", libelle: "modulesPlateforme", permission: "plateforme.locataires.lire" },
@@ -216,6 +218,7 @@ function Gabarit() {
         </button>
         <p>{t("application.titre")}</p>
         <IndicateurAvis />
+        <BoutonTheme />
         {!estPlateforme && <BoutonSignalement />}
         <AideEcranCourant />
         <BoutonDeconnexion />
@@ -335,6 +338,7 @@ export const routes: RouteObject[] = [
       { path: "/soutien/billets/:id", element: <PageMonBillet />, handle: reperes("ensemble", "mesBillets", "monBillet") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/avis", element: <PageAvis />, handle: reperes("ensemble", "avis") },
+      { path: "/mon-espace", element: <PageMonEspace />, handle: reperes("ensemble", "monEspace") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },
     ],

@@ -86,7 +86,8 @@
     "vueEnsemble": "Vue d'ensemble",
     "modulesPlateforme": "Modules",
     "declarationsASaisir": "Déclarations à saisir dans SI-SPIN",
-    "comptesOdbc": "Comptes ODBC (rapports)"
+    "comptesOdbc": "Comptes ODBC (rapports)",
+    "monEspace": "Mon espace"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -3871,6 +3872,17 @@
         "Chaque création, renouvellement et révocation est inscrit au journal de configuration.",
         "Au plus 5 comptes actifs par organisation."
       ]
+    },
+    "monEspace": {
+      "titre": "Mon espace",
+      "objet": "Choisir vos préférences d'affichage sur ce poste.",
+      "etapes": [
+        "Choisissez le thème de l'affichage : celui de l'appareil, clair ou sombre ; il s'applique aussitôt.",
+        "Le bouton « Thème clair » ou « Thème sombre » du bandeau change aussi le thème, depuis n'importe quel écran."
+      ],
+      "notions": [
+        "Thème de l'appareil : réglage d'apparence du système d'exploitation, qui peut passer au sombre le soir."
+      ]
     }
   },
   "mortalite": {
@@ -4234,5 +4246,32 @@
       "rattache": "L'identité {{identite}} peut maintenant lire les rapports.",
       "connexion": "Dans Excel ou Power BI, choisissez la source SQL Server ou ODBC, puis l'authentification « Microsoft Entra ID » (interactive, avec MFA). Aucun mot de passe n'est à saisir ici."
     }
+  },
+  "apparence": {
+    "bouton": {
+      "clair": "Thème clair",
+      "sombre": "Thème sombre"
+    },
+    "bascule": {
+      "clair": "Thème clair : passer à l'affichage clair",
+      "sombre": "Thème sombre : passer à l'affichage sombre"
+    }
+  },
+  "monEspace": {
+    "titre": "Mon espace",
+    "explication": "Vos préférences d'affichage sur ce poste. Elles s'appliquent dès votre choix et restent après la fermeture de la session.",
+    "apparence": "Apparence",
+    "theme": "Thème de l'affichage",
+    "preference": {
+      "appareil": "Celui de l'appareil",
+      "clair": "Clair",
+      "sombre": "Sombre"
+    },
+    "aidePreference": {
+      "appareil": "Suit le réglage de l'appareil : l'affichage devient sombre si l'appareil passe en mode sombre, le soir par exemple.",
+      "clair": "Fond clair en tout temps, de jour comme de nuit.",
+      "sombre": "Fond sombre en tout temps, moins éblouissant dans une pièce peu éclairée."
+    },
+    "enregistre": "Thème enregistré."
   }
 }

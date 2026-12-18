@@ -71,6 +71,8 @@ import type { SoutienGateway } from "../soutien/application/port/SoutienGateway"
 import type { BilletsPlateformeGateway } from "../soutien/application/port/BilletsPlateformeGateway";
 import type { CaptureEcran } from "../soutien/application/port/CaptureEcran";
 import { CaptureEcranFactice, SoutienMemoire } from "./SoutienMemoire";
+import type { Apparence } from "../commun/application/port/Apparence";
+import { ApparenceMemoire } from "./ApparenceMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -120,6 +122,7 @@ interface Options {
   readonly soutien?: SoutienGateway;
   readonly billetsPlateforme?: BilletsPlateformeGateway;
   readonly captureEcran?: CaptureEcran;
+  readonly apparence?: Apparence;
   readonly langue?: string;
 }
 
@@ -148,6 +151,7 @@ function defauts() {
     soutien: new SoutienMemoire(),
     billetsPlateforme: new SoutienMemoire(),
     captureEcran: new CaptureEcranFactice(),
+    apparence: new ApparenceMemoire(),
   };
 }
 

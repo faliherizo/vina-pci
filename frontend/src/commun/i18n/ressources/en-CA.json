@@ -86,7 +86,8 @@
     "vueEnsemble": "Overview",
     "modulesPlateforme": "Modules",
     "declarationsASaisir": "Reports to enter in SI-SPIN",
-    "comptesOdbc": "ODBC accounts (reports)"
+    "comptesOdbc": "ODBC accounts (reports)",
+    "monEspace": "My space"
   },
   "commun": {
     "chargement": "Loading…",
@@ -3871,6 +3872,17 @@
         "Every creation, renewal and revocation is recorded in the configuration log.",
         "At most 5 active accounts per organization."
       ]
+    },
+    "monEspace": {
+      "titre": "My space",
+      "objet": "Choose your display preferences on this workstation.",
+      "etapes": [
+        "Choose the display theme: the device setting, light or dark; it applies immediately.",
+        "The “Light theme” or “Dark theme” button in the banner also changes the theme, from any screen."
+      ],
+      "notions": [
+        "Device theme: the operating system appearance setting, which can switch to dark in the evening."
+      ]
     }
   },
   "mortalite": {
@@ -4234,5 +4246,32 @@
       "rattache": "The identity {{identite}} can now read the reports.",
       "connexion": "In Excel or Power BI, choose the SQL Server or ODBC source, then the “Microsoft Entra ID” authentication (interactive, with MFA). No password is entered here."
     }
+  },
+  "apparence": {
+    "bouton": {
+      "clair": "Light theme",
+      "sombre": "Dark theme"
+    },
+    "bascule": {
+      "clair": "Light theme: switch to the light display",
+      "sombre": "Dark theme: switch to the dark display"
+    }
+  },
+  "monEspace": {
+    "titre": "My space",
+    "explication": "Your display preferences on this workstation. They apply as soon as you choose and remain after the session ends.",
+    "apparence": "Appearance",
+    "theme": "Display theme",
+    "preference": {
+      "appareil": "Device setting",
+      "clair": "Light",
+      "sombre": "Dark"
+    },
+    "aidePreference": {
+      "appareil": "Follows the device setting: the display turns dark when the device switches to dark mode, in the evening for example.",
+      "clair": "Light background at all times, day and night.",
+      "sombre": "Dark background at all times, less glaring in a dimly lit room."
+    },
+    "enregistre": "Theme saved."
   }
 }
