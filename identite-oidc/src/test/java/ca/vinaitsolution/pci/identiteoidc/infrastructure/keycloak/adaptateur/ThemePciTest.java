@@ -8,6 +8,9 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -42,6 +45,7 @@ class ThemePciTest {
         assertThat(declaration).contains("\"pci\"").contains("\"login\"");
         assertThat(theme.getProperty("parent")).isEqualTo("keycloak.v2");
         assertThat(theme.getProperty("scripts")).isEqualTo("js/defi-anti-robot.js");
+        assertThat(theme.getProperty("styles")).isEqualTo("css/styles.css css/vina.css");
         assertThat(lire(RACINE + "resources/js/defi-anti-robot.js")).contains("pci-defi-reponse").contains("pci-defi-etat");
     }
 
@@ -94,5 +98,51 @@ class ThemePciTest {
         assertThat(francais.stringPropertyNames()).isEqualTo(anglais.stringPropertyNames()).containsAll(attendues);
         assertThat(francais.getProperty("defiAntiRobotEnCours")).isEqualTo("Vérification anti-robot en cours…");
         assertThat(anglais.getProperty("defiAntiRobotEnCours")).isEqualTo("Anti-bot check in progress…");
+    }
+
+    @Test
+    void doitHabillerLaPageAuxCouleursDeVinaAvecDesReperesAccessibles() throws IOException {
+        // Arrange
+        // Act
+        String gabarit = lire(RACINE + "template.ftl");
+
+        // Assert
+        assertThat(gabarit)
+            .contains("<html class=\"${properties.kcHtmlClass!} vina\"")
+            .contains("<a class=\"vina-evitement\" href=\"#kc-page-title\">")
+            .contains("<header id=\"kc-header\" class=\"vina-bandeau\">")
+            .contains("<aside class=\"vina-presentation\" aria-label=")
+            .contains("<footer class=\"vina-pied\">")
+            .contains("aria-hidden=\"true\" focusable=\"false\"")
+            .contains("<#nested \"form\">");
+        assertThat(lire(RACINE + "resources/css/vina.css")).contains(".vina-contenu").contains("html.vina.pf-v5-theme-dark");
+    }
+
+    @Test
+    void doitSuivreDAbordLeThemeChoisiDansLaPlateformePuisCeluiDeLAppareil() throws IOException {
+        // Arrange
+        // Act
+        String gabarit = lire(RACINE + "template.ftl");
+
+        // Assert
+        assertThat(gabarit)
+            .contains("localStorage.getItem(\"pci.apparence.theme\")")
+            .contains("preference === \"sombre\" || (preference !== \"clair\" && mediaQuery.matches)");
+    }
+
+    @Test
+    void doitTraduireChaqueMessageDuGabaritVina() throws IOException {
+        // Arrange
+        Matcher appels = Pattern.compile("msg\\(\"(vina\\w+)\"\\)").matcher(lire(RACINE + "template.ftl"));
+        Properties francais = proprietes(RACINE + "messages/messages_fr.properties");
+        Properties anglais = proprietes(RACINE + "messages/messages_en.properties");
+
+        // Act
+        Set<String> cles = appels.results().map(resultat -> resultat.group(1)).collect(Collectors.toSet());
+
+        // Assert
+        assertThat(cles).hasSize(9);
+        assertThat(francais.stringPropertyNames()).containsAll(cles);
+        assertThat(anglais.stringPropertyNames()).containsAll(cles);
     }
 }

@@ -1,0 +1,283 @@
+/*
+ * Thème VINA de la page de connexion (Keycloak 26, parent keycloak.v2 / PatternFly 5).
+ * Une carte sobre et un panneau de présentation, à la manière des portails d'authentification publics, aux couleurs de Vina.
+ * Contrastes calculés (WCAG 2.2 AA, SGQRI 008 3.0) : texte ≥ 4,5:1 sur chaque surface, limites des champs ≥ 3:1, dans les deux thèmes ;
+ * cibles ≥ 44 px ; une colonne sous 64rem, aucun défilement horizontal de 390 à 1680 px.
+ */
+
+:root {
+    --vina-encre: #10243a;        /* bandeau ; blanc dessus : 15,6:1 */
+    --vina-bleu: #1f5c99;         /* action principale ; blanc dessus : 6,9:1 */
+    --vina-bleu-survol: #174a7c;
+    --vina-accent: #0f7b6c;       /* filet de la carte et puces (élément graphique, 3:1 sur blanc : 5,2:1) */
+    --vina-page: #f4f6fa;
+    --vina-carte: #ffffff;
+    --vina-texte: #1f2d3d;        /* sur carte : 13,9:1 ; sur page : 12,9:1 */
+    --vina-texte-secondaire: #3d4f63; /* sur page : 7,9:1 */
+    --vina-bordure: #5f7186;      /* limite des champs sur carte : 4,9:1 */
+    --vina-focus: #1f5c99;
+    --vina-ombre: 0 1px 2px rgba(16, 36, 58, 0.08), 0 12px 32px rgba(16, 36, 58, 0.12);
+    --vina-rayon: 16px;
+}
+
+html.vina.pf-v5-theme-dark {
+    --vina-encre: #0a1726;
+    --vina-bleu: #7fb8f0;         /* texte #0b1622 dessus : 8,6:1 */
+    --vina-bleu-survol: #a6cff5;
+    --vina-accent: #4fc2b0;
+    --vina-page: #0b1622;
+    --vina-carte: #14243a;
+    --vina-texte: #e6edf5;        /* sur carte : 13,2:1 */
+    --vina-texte-secondaire: #b8c6d6; /* sur page : 10,6:1 */
+    --vina-bordure: #8fa3b8;      /* sur carte : 5,9:1 */
+    --vina-focus: #9cc9f5;
+    --vina-ombre: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Le fond du corps se peint sur la toile aux dimensions de la racine : elle doit grandir avec la page. */
+html.login-pf.vina { height: auto; min-height: 100%; }
+
+/* Page : fond calme, deux halos discrets aux couleurs de la marque, aucune image. */
+.login-pf.vina body,
+.vina body {
+    margin: 0;
+    height: auto;   /* le parent fixe height: 100 % : le fond s'arrêterait avant le pied sur une page plus haute que l'écran */
+    min-height: 100vh;
+    color: var(--vina-texte);
+    background:
+        radial-gradient(circle at 8% 0%, rgba(31, 92, 153, 0.14), transparent 42%),
+        radial-gradient(circle at 100% 100%, rgba(15, 123, 108, 0.12), transparent 46%),
+        var(--vina-page);
+    font-family: "Inter", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.vina-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Lien d'évitement : invisible jusqu'au focus clavier (2.4.1). */
+.vina-evitement {
+    position: absolute;
+    left: 1rem;
+    top: -10rem;
+    z-index: 10;
+    padding: 0.75rem 1rem;
+    min-height: 44px;
+    box-sizing: border-box;
+    background: var(--vina-carte);
+    color: var(--vina-texte);
+    border-radius: 8px;
+    font-weight: 600;
+}
+.vina-evitement:focus { top: 1rem; outline: 3px solid var(--vina-focus); outline-offset: 2px; }
+
+/* Bandeau de marque. */
+.vina-bandeau {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding: 0.75rem clamp(1rem, 4vw, 3rem);
+    background: var(--vina-encre);
+    color: #ffffff;
+}
+.vina-marque { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.vina-logo { flex-shrink: 0; color: #ffffff; }
+.vina-nom { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; line-height: 1.3; }
+.vina-sigle { font-size: 1.375rem; font-weight: 800; letter-spacing: 0.14em; }
+.vina-produit { font-size: 1rem; font-weight: 500; }
+/* Nom de l'organisation (royaume) : le parent le met en capitales de titre ; ici, discret, la marque reste VINA. */
+.vina #kc-header-wrapper.vina-royaume {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #ffffff;
+}
+
+/* Contenu : formulaire et présentation côte à côte sur grand écran, l'un sous l'autre ailleurs (formulaire d'abord). */
+.vina-contenu {
+    flex: 1;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding: clamp(1rem, 4vw, 3rem);
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "formulaire" "presentation";
+    align-items: start;
+}
+@media (min-width: 64rem) {
+    .vina-contenu {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+        grid-template-areas: "presentation formulaire";
+        align-items: center;
+    }
+}
+
+/* PatternFly : la mise en page plein écran du parent laisse place à celle de VINA. */
+.vina .pf-v5-c-login {
+    grid-area: formulaire;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: none;
+}
+.vina .pf-v5-c-login__container {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 0;
+    grid-template-columns: none;
+}
+
+/* Carte du formulaire. */
+.vina .pf-v5-c-login__main {
+    margin: 0;
+    background: var(--vina-carte);
+    border-radius: var(--vina-rayon);
+    box-shadow: var(--vina-ombre);
+    overflow: hidden;
+    --pf-v5-global--Color--100: var(--vina-texte);
+    --pf-v5-global--Color--200: var(--vina-texte-secondaire);
+    --pf-v5-global--BackgroundColor--100: var(--vina-carte);
+    --pf-v5-global--primary-color--100: var(--vina-bleu);
+    --pf-v5-global--primary-color--200: var(--vina-bleu-survol);
+    --pf-v5-global--link--Color: var(--vina-bleu);
+    --pf-v5-global--link--Color--hover: var(--vina-bleu-survol);
+    color: var(--vina-texte);
+}
+.vina .pf-v5-c-login__main-header {
+    border-top: 4px solid var(--vina-accent);
+    padding-top: 2rem;
+    row-gap: 1rem;
+}
+.vina .pf-v5-c-login__main-title {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--vina-texte);
+}
+
+/* Champs et boutons : 44 px, limites contrastées, focus bien visible. */
+.vina .pf-v5-c-form-control {
+    min-height: 44px;
+    border-radius: 8px;
+    --pf-v5-c-form-control--before--BorderColor: var(--vina-bordure);
+    --pf-v5-c-form-control--after--BorderColor: var(--vina-bordure);
+    --pf-v5-c-form-control--BackgroundColor: var(--vina-carte);
+    --pf-v5-c-form-control--Color: var(--vina-texte);
+}
+/* Bordure complète du champ (1.4.11) : PatternFly ne trace que le bas ; le focus est porté par l'anneau de :focus-visible. */
+.vina .pf-v5-c-form-control::before { border: 1px solid var(--vina-bordure); border-radius: 8px; }
+.vina .pf-v5-c-form-control::after { border: 0; }
+.vina .pf-v5-c-form-control:focus-within::before { border-color: var(--vina-focus); border-width: 2px; }
+.vina .pf-v5-c-form-control > input,
+.vina .pf-v5-c-form-control > select { min-height: 44px; box-sizing: border-box; }
+.vina .pf-v5-c-form__label-text { font-weight: 600; color: var(--vina-texte); }
+
+.vina .pf-v5-c-button {
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+.vina .pf-v5-c-button.pf-m-primary {
+    --pf-v5-c-button--m-primary--BackgroundColor: var(--vina-bleu);
+    --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--vina-bleu-survol);
+    --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--vina-bleu-survol);
+    --pf-v5-c-button--m-primary--active--BackgroundColor: var(--vina-bleu-survol);
+    --pf-v5-c-button--m-primary--Color: #ffffff;
+    --pf-v5-c-button--m-primary--hover--Color: #ffffff;
+    --pf-v5-c-button--m-primary--focus--Color: #ffffff;
+    --pf-v5-c-button--m-primary--active--Color: #ffffff;
+    font-size: 1rem;
+    padding-block: 0.75rem;
+}
+html.vina.pf-v5-theme-dark .pf-v5-c-button.pf-m-primary {
+    --pf-v5-c-button--m-primary--Color: #0b1622;
+    --pf-v5-c-button--m-primary--hover--Color: #0b1622;
+    --pf-v5-c-button--m-primary--focus--Color: #0b1622;
+    --pf-v5-c-button--m-primary--active--Color: #0b1622;
+}
+.vina :is(a, button, input, select):focus-visible {
+    outline: 3px solid var(--vina-focus);
+    outline-offset: 2px;
+}
+.vina .pf-v5-c-login__main a:not(.pf-v5-c-button) { color: var(--vina-bleu); text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Panneau de présentation. */
+.vina-presentation {
+    grid-area: presentation;
+    color: var(--vina-texte);
+}
+.vina-accroche {
+    margin: 0 0 1rem;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--vina-texte);
+}
+.vina-description {
+    margin: 0 0 1.5rem;
+    max-width: 36rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--vina-texte-secondaire);
+}
+.vina-points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.875rem;
+}
+.vina-points li {
+    position: relative;
+    padding-left: 2.25rem;
+    line-height: 1.5;
+    color: var(--vina-texte);
+}
+.vina-points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.05rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--vina-accent);
+}
+.vina-points li::after {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    top: 0.35rem;
+    width: 0.4rem;
+    height: 0.7rem;
+    border: solid var(--vina-carte);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Pied de page. */
+.vina-pied {
+    padding: 1rem clamp(1rem, 4vw, 3rem) 1.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--vina-texte-secondaire);
+}
+.vina-pied p { margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .vina .pf-v5-c-button { transition: background-color 120ms ease-in-out; }
+}
