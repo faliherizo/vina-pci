@@ -16,5 +16,7 @@
   },
   "debut": "2026-11-02",
   "refus": "Programme non reconnu par SI-SPIN (simulé)",
+  "attendus": { "tableau": "Transmissions, de la plus récente à la plus ancienne", "nature": "Décision de cas", "destination": "SI-SPIN (surveillance provinciale)",
+    "transmise": "Transmise", "exception": "En exception" },
   "delaiDistributionMs": 180000
 }
