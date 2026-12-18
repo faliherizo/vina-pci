@@ -25,8 +25,33 @@
   color-scheme: light dark;
 }
 
+/*
+ * Thème sombre (ST-78) : imposé par la préférence de l'utilisateur (`data-theme="sombre"` sur la racine), ou suivi de l'appareil
+ * tant que l'utilisateur n'a pas imposé le thème clair. Même palette dans les deux cas ; contrastes calculés au §2 du guide.
+ */
+:root[data-theme="clair"] { color-scheme: light; }
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --texte: #e6edf3;
+  --titre: #e6edf3;
+  --fond: #1b252e;
+  --page: #11181f;
+  --surface: #1b252e;
+  --entete: #0b1a2a;
+  --sur-entete: #e6edf3;
+  --primaire: #8cc0f5;
+  --sur-primaire: #11181f;
+  --bordure: #8a99a6;
+  --carte: #3a4a58;
+  --secondaire: #b8c4cf;
+  --actif: #1f3d5e;
+  --survol-entete: #16283b;
+  --accent-entete: #8cc0f5;
+  --erreur: #ff9c9c;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="clair"]) {
     --texte: #e6edf3;
     --titre: #e6edf3;
     --fond: #1b252e;
@@ -287,6 +312,22 @@ header.bandeau { flex-wrap: wrap; }
   font-weight: 600; }
 .bouton-signalement:not(:disabled):hover { background: var(--survol-entete); }
 .bouton-signalement + .bouton-aide, .bouton-signalement + .deconnexion { margin-left: 0; }
+/* ST-78 : la bascule du thème ouvre le groupe de droite du bandeau ; mêmes couleurs que les autres commandes du bandeau. */
+.bouton-theme { margin-left: auto; flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.5rem; background: transparent;
+  color: var(--sur-entete); border: 2px solid var(--sur-entete); font-weight: 600; }
+.bouton-theme:hover { background: var(--survol-entete); }
+.bouton-theme + :is(.bouton-signalement, .bouton-aide, .deconnexion) { margin-left: 0; }
+/* Icône dessinée en CSS (aucune image) : disque plein pour le thème sombre proposé, disque cerclé pour le clair. */
+.icone-theme { inline-size: 1rem; block-size: 1rem; border-radius: 50%; border: 2px solid currentColor; flex-shrink: 0; }
+.icone-theme-sombre { background: currentColor; box-shadow: inset 0.3rem -0.2rem 0 0 var(--entete); }
+.icone-theme-clair { background: transparent; }
+/* Mon espace (UI-101) : une option par rangée, l'explication sous son libellé, dans le flux. */
+fieldset.choix-theme { border: 1px solid var(--carte); border-radius: 8px; padding: var(--espace); margin: 0; min-width: 0; display: grid; gap: var(--espace); }
+fieldset.choix-theme > legend { font-weight: 700; padding: 0 0.25rem; }
+.option-theme { display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; align-items: center; }
+.option-theme input { inline-size: 1.5rem; block-size: 1.5rem; margin: 0; }
+.option-theme label { min-block-size: var(--cible); display: flex; align-items: center; font-weight: 600; }
+.option-theme .aide-option { grid-column: 2; margin: 0; color: var(--secondaire); }
 .contenu-aide h3 { margin-top: 1rem; }
 .liste-aides { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 /*

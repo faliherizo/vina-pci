@@ -1,0 +1,18 @@
+{
+  "ecran": "/mon-espace",
+  "ecranQuelconque": "/patients",
+  "cleStockage": "pci.apparence.theme",
+  "libelles": {
+    "titre": "Mon espace",
+    "boutonVersSombre": "Thème sombre",
+    "boutonVersClair": "Thème clair",
+    "appareil": "Celui de l'appareil",
+    "clair": "Clair",
+    "sombre": "Sombre"
+  },
+  "attendus": {
+    "enregistre": "Thème enregistré.",
+    "luminanceMaxFondSombre": 0.1,
+    "luminanceMinFondClair": 0.8
+  }
+}

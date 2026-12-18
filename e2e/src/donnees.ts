@@ -87,6 +87,7 @@ import st50 from "../donnees/st50-reprise-eclosions.json" with { type: "json" };
 import st51 from "../donnees/st51-rendez-vous-attendus.json" with { type: "json" };
 import st68 from "../donnees/st68-billetterie.json" with { type: "json" };
 import st77 from "../donnees/st77-comptes-odbc.json" with { type: "json" };
+import st78 from "../donnees/st78-theme.json" with { type: "json" };
 import st67 from "../donnees/st67-profils-demonstration.json" with { type: "json" };
 import a41 from "../donnees/a41-organismes-resistants.json" with { type: "json" };
 import a52 from "../donnees/a52-revision-definition.json" with { type: "json" };
@@ -1282,3 +1283,12 @@ exiger([...Object.values(st77.libelles), ...Object.values(st77.attendus)].every(
 /** ST-77 — comptes ODBC en mode MOT_DE_PASSE et rattachement Entra ID (quand l'installation l'offre). */
 export const ST77 = st77;
 
+/** ST-78 — thème clair, sombre ou celui de l'appareil, choisi dans Mon espace ou par le bouton du bandeau. */
+exiger(st78.ecran.startsWith("/") && st78.ecranQuelconque.startsWith("/") && st78.ecran !== st78.ecranQuelconque,
+  "st78 : deux écrans internes distincts");
+exiger(/^[a-z.]+$/.test(st78.cleStockage), "st78 : clé de stockage en minuscules pointées");
+exiger(Object.values(st78.libelles).every((texte) => texte.trim().length > 0) && st78.attendus.enregistre.trim().length > 0,
+  "st78 : libellés et message renseignés");
+exiger(st78.attendus.luminanceMaxFondSombre < st78.attendus.luminanceMinFondClair, "st78 : seuils de luminance ordonnés");
+
+export const ST78 = st78;

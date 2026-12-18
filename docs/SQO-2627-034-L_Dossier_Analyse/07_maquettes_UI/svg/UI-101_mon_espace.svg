@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="UI-101 Mon espace : choix du thème de l'affichage">
+<rect x="0" y="0" width="1440" height="900" fill="#f4f6fa"/>
+<rect x="0" y="0" width="1440" height="60" fill="#10243a"/>
+<rect x="16" y="8" width="96" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="30" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">☰  Menu</text>
+<text x="128" y="38" fill="#ffffff" font-size="20" font-family="Arial" font-weight="700">Plateforme régionale de prévention et contrôle des infections</text>
+<rect x="940" y="8" width="170" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<circle cx="962" cy="30" r="8" fill="#ffffff"/><circle cx="966" cy="27" r="7" fill="#10243a"/>
+<text x="980" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Thème sombre</text>
+<rect x="1120" y="8" width="130" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1136" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Aide</text>
+<rect x="1260" y="8" width="160" height="44" rx="6" fill="#10243a" stroke="#ffffff"/>
+<text x="1276" y="36" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Se déconnecter</text>
+<rect x="0" y="60" width="256" height="840" fill="#10243a"/>
+<text x="20" y="96" fill="#ffffff" font-size="12" font-family="Arial" font-weight="700">ENSEMBLE</text>
+<text x="28" y="130" fill="#ffffff" font-size="14" font-family="Arial">Tableau de bord</text>
+<text x="28" y="160" fill="#ffffff" font-size="14" font-family="Arial">Aide</text>
+<text x="28" y="190" fill="#ffffff" font-size="14" font-family="Arial">Mes billets de soutien</text>
+<rect x="12" y="204" width="232" height="30" rx="6" fill="#24476e"/>
+<rect x="12" y="204" width="4" height="30" fill="#8cc0f5"/>
+<text x="28" y="224" fill="#ffffff" font-size="14" font-family="Arial" font-weight="700">Mon espace</text>
+<text x="288" y="92" fill="#3d4f63" font-size="13" font-family="Arial">Accueil / Mon espace</text>
+<text x="288" y="128" fill="#10243a" font-size="26" font-family="Arial" font-weight="700">Mon espace</text>
+<text x="288" y="160" fill="#1f2d3d" font-size="15" font-family="Arial">Vos préférences d'affichage sur ce poste. Elles s'appliquent dès votre choix et restent après la fermeture de la session.</text>
+<rect x="288" y="184" width="1120" height="400" rx="8" fill="#ffffff" stroke="#c5cfdb"/>
+<text x="316" y="222" fill="#10243a" font-size="20" font-family="Arial" font-weight="700">Apparence</text>
+<text x="316" y="258" fill="#1f2d3d" font-size="15" font-family="Arial" font-weight="700">Thème de l'affichage</text>
+<circle cx="330" cy="296" r="10" fill="#ffffff" stroke="#1f5c99" stroke-width="2"/><circle cx="330" cy="296" r="5" fill="#1f5c99"/>
+<text x="352" y="301" fill="#1f2d3d" font-size="15" font-family="Arial" font-weight="700">Celui de l'appareil</text>
+<text x="352" y="324" fill="#3d4f63" font-size="13" font-family="Arial">Suit le réglage de l'appareil : l'affichage devient sombre si l'appareil passe en mode sombre, le soir par exemple.</text>
+<circle cx="330" cy="370" r="10" fill="#ffffff" stroke="#3d4f63" stroke-width="2"/>
+<text x="352" y="375" fill="#1f2d3d" font-size="15" font-family="Arial" font-weight="700">Clair</text>
+<text x="352" y="398" fill="#3d4f63" font-size="13" font-family="Arial">Fond clair en tout temps, de jour comme de nuit.</text>
+<circle cx="330" cy="444" r="10" fill="#ffffff" stroke="#3d4f63" stroke-width="2"/>
+<text x="352" y="449" fill="#1f2d3d" font-size="15" font-family="Arial" font-weight="700">Sombre</text>
+<text x="352" y="472" fill="#3d4f63" font-size="13" font-family="Arial">Fond sombre en tout temps, moins éblouissant dans une pièce peu éclairée.</text>
+<text x="316" y="530" fill="#1e6b3a" font-size="14" font-family="Arial" font-weight="700">Thème enregistré.  (message de statut, annoncé aux lecteurs d'écran, affiché après un choix)</text>
+<text x="288" y="640" fill="#3d4f63" font-size="13" font-family="Arial">Bandeau : le bouton « Thème sombre » / « Thème clair » propose le thème opposé à celui affiché, sur chaque écran (cible 44 px).</text>
+<text x="288" y="662" fill="#3d4f63" font-size="13" font-family="Arial">Téléphone (390 px) : une seule colonne ; l'aide de chaque option passe sous son intitulé.</text>
+</svg>

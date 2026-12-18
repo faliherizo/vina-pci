@@ -36,6 +36,7 @@ import { ContexteTypesIdentifiant } from "../../referentiel/application/cas-util
 import { ContexteSoutien } from "../../soutien/application/cas-utilisation/useSoutien";
 import { ContexteBilletsPlateforme } from "../../soutien/application/cas-utilisation/useBilletsPlateforme";
 import { ContexteCaptureEcran } from "../../soutien/application/cas-utilisation/useCaptureEcran";
+import { ContexteApparence } from "../../commun/application/cas-utilisation/useApparence";
 import type { Dependances } from "../composition/creerDependances";
 
 interface Proprietes {
@@ -72,7 +73,8 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteComptesOdbc, dependances.comptesOdbc),
     avec(ContexteSoutien, dependances.soutien),
     avec(ContexteBilletsPlateforme, dependances.billetsPlateforme),
-    avec(ContexteCaptureEcran, dependances.captureEcran)];
+    avec(ContexteCaptureEcran, dependances.captureEcran),
+    avec(ContexteApparence, dependances.apparence)];
 }
 
 /** Injecte les ports choisis par la composition ; aucun composant ne connaît un adaptateur. */
