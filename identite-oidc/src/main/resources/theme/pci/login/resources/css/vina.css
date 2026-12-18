@@ -94,7 +94,9 @@ html.login-pf.vina { height: auto; min-height: 100%; }
 .vina-nom { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; line-height: 1.3; }
 .vina-sigle { font-size: 1.375rem; font-weight: 800; letter-spacing: 0.14em; }
 .vina-produit { font-size: 1rem; font-weight: 500; }
-/* Nom de l'organisation (royaume) : le parent le met en capitales de titre ; ici, discret, la marque reste VINA. */
+/* Nom de l'organisation (royaume) : le parent le met en capitales de titre ; ici, discret, la marque reste VINA. Le parent impose
+ * aussi sa couleur en blanc avec !important : sur le bandeau gris du thème clair, il faut l'emporter de même, sinon le texte
+ * disparaît (blanc sur #d9d9d9 : 1,4:1). */
 .vina #kc-header-wrapper.vina-royaume {
     margin: 0;
     font-size: 0.9375rem;
@@ -102,7 +104,7 @@ html.login-pf.vina { height: auto; min-height: 100%; }
     line-height: 1.4;
     letter-spacing: normal;
     text-transform: none;
-    color: var(--vina-sur-encre);
+    color: var(--vina-sur-encre) !important;
 }
 
 /* Contenu : formulaire et présentation côte à côte sur grand écran, l'un sous l'autre ailleurs (formulaire d'abord). */
