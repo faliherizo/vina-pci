@@ -44,11 +44,17 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Date des correctifs du système
+        id: correctifs
+        # Passée aux images : la couche de mise à jour des paquets est reconstruite une fois par jour, jamais reprise d'un cache ancien.
+        run: echo "jour=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
       - name: Image api
         id: api
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: backend
+          build-args: |
+            CORRECTIFS_DU_JOUR=${{ steps.correctifs.outputs.jour }}
           push: true
           tags: ${{ steps.registre.outputs.registre }}/pci-api:${{ inputs.version }}
           provenance: mode=max
@@ -65,6 +71,7 @@ jobs:
           build-args: |
             VITE_OIDC_ROYAUME=pci-plateforme
             VITE_CONNEXION_PAR_DEFAUT=console
+            CORRECTIFS_DU_JOUR=${{ steps.correctifs.outputs.jour }}
           push: true
           tags: ${{ steps.registre.outputs.registre }}/pci-web:${{ inputs.version }}
           provenance: mode=max
@@ -76,6 +83,8 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: identite-oidc
+          build-args: |
+            CORRECTIFS_DU_JOUR=${{ steps.correctifs.outputs.jour }}
           push: true
           tags: ${{ steps.registre.outputs.registre }}/pci-oidc:${{ inputs.version }}
           provenance: mode=max

@@ -16,8 +16,15 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B -DskipTests package \
 
 FROM eclipse-temurin:25-jre AS execution
 # curl : sonde de santé seulement. Compte sans privilège : l'API n'a besoin d'aucun droit système.
-# upgrade : correctifs de sécurité publiés après l'image de base (porte Trivy, ex. libc-bin CVE-2026-136270).
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+# upgrade : correctifs de sécurité publiés après l'image de base (porte Trivy, ex. libc-bin CVE-2026-136270). CORRECTIFS_DU_JOUR
+# (date de construction, fournie par la chaîne) invalide le cache de cette couche une fois par jour : sans elle, le cache des
+# constructions rejouait une mise à jour périmée et la porte refusait des failles pourtant corrigées en amont (shadow-utils).
+# pebble : gestionnaire de services livré par l'image Ubuntu, hors paquet, jamais lancé (l'API démarre java) ; retiré, car son
+# binaire Go embarque une bibliothèque standard vulnérable (CVE-2026-97044 et suivantes).
+ARG CORRECTIFS_DU_JOUR=local
+RUN echo "correctifs du ${CORRECTIFS_DU_JOUR}" \
+    && apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+    && rm -f /usr/bin/pebble \
     && groupadd --system pci && useradd --system --gid pci --no-create-home pci
 WORKDIR /app
 # Couches de la moins à la plus changeante (cache des registres).

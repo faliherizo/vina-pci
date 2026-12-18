@@ -25,7 +25,10 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B package -Dtest='!RoyaumesVe
 # Keycloak elle-même (/opt/keycloak) reste celle de l'image officielle épinglée. À revenir à « FROM keycloak » dès qu'une image
 # officielle passe la porte (ADR 0066).
 FROM registry.access.redhat.com/ubi9@sha256:b53a088876cc7b894a4facb45f9e9833bd13f33c017208932ad24d263314c7b9 AS socle
-RUN mkdir -p /mnt/rootfs \
+# CORRECTIFS_DU_JOUR (date fournie par la chaîne) : l'installation reprend chaque jour les paquets Red Hat du jour au lieu du cache
+# des constructions, qui gardait dbus et expat vulnérables (17 décembre 2026).
+ARG CORRECTIFS_DU_JOUR=local
+RUN echo "correctifs du ${CORRECTIFS_DU_JOUR}" && mkdir -p /mnt/rootfs \
     && dnf install --installroot /mnt/rootfs java-21-openjdk-headless glibc-langpack-en findutils \
         --releasever 9 --setopt install_weak_deps=false --nodocs -y \
     && dnf --installroot /mnt/rootfs clean all \

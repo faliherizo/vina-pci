@@ -140,8 +140,9 @@ services:
     ports:
       - "127.0.0.1:8096:8080"
 
-  # ST-44 : destinataires simulés (SI-SPIN, système d'admission) ; démarrés à la demande. Pour les brancher à l'API :
-  # PCI_SI_SPIN_ADRESSE=http://simulateurs:8080/si-spin PCI_SI_SPIN_JETON=jeton-simulateurs-local docker compose --profile simulateurs up -d
+  # ST-44 : destinataires simulés (SI-SPIN, système d'admission) ; démarrés à la demande. L'API n'admet SI-SPIN qu'en HTTPS hors de
+  # localhost (ProprietesSiSpin) : le simulateur, en HTTP, se branche à l'API du poste (8092), avec
+  # PCI_SI_SPIN_ADRESSE=http://localhost:8097/si-spin PCI_SI_SPIN_JETON=jeton-simulateurs-local et PCI_E2E_SIMULATEURS=http://localhost:8097.
   simulateurs:
     profiles: ["simulateurs"]
     image: pci-simulateurs:local
