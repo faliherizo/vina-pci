@@ -21,6 +21,9 @@
         <!-- Correctif de sécurité en avance sur Spring Boot 4.1.3, qui gère Tomcat 11.0.27 : 11.0.29 corrige des failles « Important »
              (constat V-2 des tests de pénétration, 24 novembre 2026). À retirer quand le parent gère 11.0.29 ou plus. -->
         <tomcat.version>11.0.29</tomcat.version>
+        <!-- Correctif de sécurité en avance sur Spring Boot 4.1.3, qui gère mssql-jdbc 13.4.0 : CVE-2026-70003 (CVSS 8,7), porte OWASP
+             Dependency-Check de la chaîne (17 décembre 2026). À retirer quand le parent gère 13.6.3 ou plus. -->
+        <mssql-jdbc.version>13.6.3.jre11</mssql-jdbc.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <springdoc.version>3.1.1</springdoc.version>
         <archunit.version>1.5.1</archunit.version>

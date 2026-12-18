@@ -24,7 +24,9 @@ FROM nginxinc/nginx-unprivileged:1.31-alpine AS production
 # Paquets Alpine à jour au moment de la construction (Trivy, 22 novembre 2026 : curl, OpenSSL, expat, musl… corrigés en amont après
 # la publication de l'image de base) ; l'image reste exécutée par l'utilisateur non privilégié de nginx-unprivileged.
 USER root
-RUN apk upgrade --no-cache
+# CORRECTIFS_DU_JOUR (date fournie par la chaîne) : la mise à jour est rejouée chaque jour au lieu d'être reprise du cache.
+ARG CORRECTIFS_DU_JOUR=local
+RUN echo "correctifs du ${CORRECTIFS_DU_JOUR}" && apk upgrade --no-cache
 USER 101
 COPY docker/nginx/pci.conf.template /etc/nginx/templates/default.conf.template
 COPY docker/nginx/pci-en-tetes-securite.conf /etc/nginx/snippets/pci-en-tetes-securite.conf
