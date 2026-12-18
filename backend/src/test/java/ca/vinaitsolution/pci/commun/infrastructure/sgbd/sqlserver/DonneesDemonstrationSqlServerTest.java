@@ -80,7 +80,7 @@ class DonneesDemonstrationSqlServerTest {
         Integer compte = enTenant(DEMONSTRATION, jdbc -> jdbc.sql(requete).query(Integer.class).single());
 
         // Assert
-        assertThat(compte).isEqualTo(8 + 100 * 8);
+        assertThat(compte).isEqualTo(11 + 100 * 8);
     }
 
     @Test
