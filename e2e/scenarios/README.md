@@ -26,6 +26,14 @@ Chaque scénario s'exécute aux quatre largeurs (390, 768, 1280, 1680 px), avec 
 | [exigences-a-completes.md](exigences-a-completes.md) | A.3.1, A.3.4, A.4.1, A.4.4, A.4.9, A.5.2, A.5.3 ; matrice de toute la section A (8 décembre 2026) | `a41-organismes-resistants`, `a52-revision-definition`, `a31-nomenclature-spin`, `a00-exigences-fonctionnelles` · JSON homonymes et `exigences-fonctionnelles.json` |
 | [exigences-catalogue.md](exigences-catalogue.md) | EFT-007 ; matrice des 35 exigences du catalogue EF/EFT (9 décembre 2026) | `eft007-contexte-tenant`, `a00-exigences-fonctionnelles` · `eft007-contexte-tenant.json` et `exigences-catalogue.json` |
 
+## Fiches de cas de tests par critère (17 décembre 2026)
+
+Chaque critère de la section A (51) a sa fiche dans [`e2e/cas-de-tests/`](../cas-de-tests/README.md) : fonctionnalités vérifiées,
+puis chaque cas de tests (90) avec son scénario « Étant donné · Lorsque · Alors », sa spécification, le titre exact du test
+Playwright, ses jeux de données JSON et la commande qui l'exécute. Source unique : `e2e/donnees/cas-de-tests-a.json` ; fiches
+régénérées par `cd e2e && npm run cas-de-tests` ; `a00-exigences-fonctionnelles` échoue si une fiche manque, n'est plus à jour ou
+cite un test qui n'existe pas.
+
 ## Exécution
 
 ```bash
