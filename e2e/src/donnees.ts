@@ -1016,6 +1016,7 @@ valeursAuGabarit(st44.patient.gabaritNam);
 valeursAuGabarit(st44.visite.gabaritNumero);
 exiger(st44.admission.segments.some((segment) => segment.startsWith("PID|1||{dossier}")), "ST-44 : l'admission porte le dossier (PID-3)");
 exiger(st44.refus.trim().length > 0 && st44.delaiDistributionMs >= 60_000, "ST-44 : motif de refus et délai d'au moins une distribution");
+exiger(Object.values(st44.attendus).every((libelle) => libelle.trim().length > 0), "ST-44 : libellés attendus de la file des transmissions");
 
 /**
  * ST-44 — décision de cas transmise au simulateur SI-SPIN (pile lancée avec le profil « simulateurs » et PCI_SI_SPIN_ADRESSE) ; le
