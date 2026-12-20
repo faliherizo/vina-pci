@@ -29,8 +29,13 @@ import java.util.regex.Pattern;
 public final class BaseSqlServer {
 
     /** Même image que le service « sqlserver » de docker-compose.yml, épinglée par empreinte (SQL Server 2022, 16.0.4315.2). */
-    public static final String IMAGE =
+    public static final String IMAGE_PAR_DEFAUT =
             "mcr.microsoft.com/mssql/server@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd";
+    /**
+     * Image retenue : la propriété {@code pci.essais.sqlserver.image} en substitue une autre pour qualifier une version plus récente du
+     * moteur avec les mêmes essais (B.6.2 de l'appel d'offres SQO-2627-034-L : SGBD de moins de deux ans, soit SQL Server 2025).
+     */
+    public static final String IMAGE = imageRetenue(System.getProperty("pci.essais.sqlserver.image"));
     public static final String CHANGELOG = "db/sqlserver/db.changelog-master.yaml";
     public static final String APPLICATION = "pci_application";
     public static final String PROPRIETAIRE = "pci_proprietaire";
@@ -77,6 +82,10 @@ public final class BaseSqlServer {
     public static synchronized String url() {
         preparer();
         return urlBase();
+    }
+
+    static String imageRetenue(String substitut) {
+        return substitut == null || substitut.isBlank() ? IMAGE_PAR_DEFAUT : substitut.strip();
     }
 
     private static void preparer() {
