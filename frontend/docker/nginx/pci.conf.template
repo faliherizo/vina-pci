@@ -10,6 +10,14 @@ map $host $pci_connect_src {
 # Lecture publique des organisations (MT-12, règle 7) : débit limité par adresse.
 limit_req_zone $binary_remote_addr zone=pci_connexion:1m rate=30r/m;
 
+# Protocole d'origine derrière un relais TLS (nginx central, ST-64) : le lien interne vers ce client est en clair ($scheme = http),
+# mais le relais transmet le protocole réel dans X-Forwarded-Proto. L'honorer quand il est présent (sinon $scheme) pour que Keycloak
+# et l'API voient « https » et posent leurs cookies de session en Secure (sans quoi AUTH_SESSION_ID arrive sans l'attribut Secure).
+map $http_x_forwarded_proto $pci_proto {
+    default $scheme;
+    "~.+"   $http_x_forwarded_proto;
+}
+
 server {
     listen 8080;
     server_name _;
@@ -37,7 +45,7 @@ server {
         proxy_pass ${PCI_API_AMONT};
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $pci_proto;
         proxy_read_timeout 60s;
         # Ces en-têtes viennent déjà du serveur (pci-en-tetes-securite.conf, hérité ici) : la copie de l'API est retirée pour n'en
         # émettre qu'un exemplaire, une seule politique (un en-tête structuré en double peut être ignoré par le navigateur).
@@ -56,7 +64,7 @@ server {
         proxy_pass ${PCI_API_AMONT};
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $pci_proto;
         proxy_read_timeout 60s;
         proxy_hide_header X-Content-Type-Options;
         proxy_hide_header X-Frame-Options;
@@ -73,7 +81,7 @@ server {
         proxy_pass ${PCI_API_AMONT};
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $pci_proto;
         proxy_hide_header X-Content-Type-Options;
         proxy_hide_header X-Frame-Options;
         proxy_hide_header Permissions-Policy;
@@ -97,7 +105,7 @@ server {
         proxy_pass $amont_oidc;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Host $http_host;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $pci_proto;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_buffer_size 16k;
         proxy_buffers 8 16k;
