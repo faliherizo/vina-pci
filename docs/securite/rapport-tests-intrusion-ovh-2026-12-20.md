@@ -48,13 +48,15 @@ Trois volets automatisés, rejouables, cadencés pour ne jamais saturer le serve
    temporaires dont les permissions réelles sont lues sur `GET /configuration/session`.
 2. **Analyse de composition (SCA)** — Trivy 0.58.1 sur les trois images **réellement déployées** (repérées par leur empreinte de
    registre) : vulnérabilités connues HIGH/CRITICAL des paquets système et des dépendances, secrets embarqués.
-3. **Balayage dynamique (DAST)** — OWASP ZAP (passif du client, actif de l'API authentifié). **Reporté** au terme du tir faute de
-   mémoire disponible sur le poste partagé le soir de l'essai (deux campagnes de tests de mutation concurrentes) ; à rejouer une
-   fois le poste libre. Ce report ne touche que ce volet complémentaire ; la couverture WSTG/ASVS est assurée par la suite Node.
+3. **Balayage dynamique (DAST)** — OWASP ZAP. Reporté au premier tir faute de mémoire sur le poste partagé, puis joué le
+   20-12 : **passif** du client sur le palier OVH, **actif** de l'API authentifié sur la **pile locale** (image identique). Le
+   balayage actif n'est pas lancé sur OVH : il écrit massivement et le palier est en cours d'évaluation par le comité à partir du
+   21-12 ; aucune écriture ni balayage actif n'y est fait pendant cette période.
 
 ## 3. Tests réalisés et résultats
 
-Suite dynamique — **388 cas réussis sur 392** :
+Suite dynamique — premier tir : **388 cas réussis sur 392** ; re-tir du 20-12 après correctifs : **389 sur 392**, les 3 cas restants
+relevant du risque accepté R-01 (voir § 4), que la suite admet désormais sous condition :
 
 | Famille | Réussis | Échecs | Portée |
 |---|---:|---:|---|
@@ -72,6 +74,18 @@ Analyse de composition (Trivy) — **aucune vulnérabilité HIGH/CRITICAL corrig
 | `pci-web` | alpine 3.24.2 | 0 | 0 |
 | `pci-oidc` (identité) | — | 0 | 0 |
 
+Balayage dynamique (OWASP ZAP 2.16) — **aucune alerte de niveau FAIL** :
+
+| Balayage | Cible | URL | FAIL | WARN | PASS |
+|---|---|---:|---:|---:|---:|
+| Passif du client | palier OVH | — | 0 | 6 | — |
+| Actif de l'API authentifié (OpenAPI importée) | pile locale | 769 | 0 | 2 | 114 |
+| Passif du client | pile locale | 6 | 0 | 5 | 62 |
+
+Les avertissements sont informatifs : `Content-Type` inattendu sur 5 réponses d'erreur de l'API, commentaires « suspects » et
+horodatages Unix dans le paquet JavaScript minifié, contenu cachable des ressources statiques, détection d'une application Web
+moderne, version de ZAP non à jour. Aucun n'est une vulnérabilité exploitable ; rapports dans `pentest/rapports/zap/`.
+
 ## 4. Détail des vulnérabilités
 
 Deux vulnérabilités réelles, toutes deux de **faible gravité**, isolées par les quatre cas en échec (les autres écarts relevés au
@@ -84,7 +98,9 @@ premier tir étaient des défauts de l'outillage de test, corrigés — voir § 
 - **Impact** : facilite le ciblage d'exploits propres à une version ; aucune donnée exposée.
 - **Cause** : le relais TLS mutualisé n'active pas `server_tokens off` sur le bloc du domaine PCI (le conteneur client le fait déjà).
 - **Correctif** : `server_tokens off;` ajouté au bloc PCI du relais ([deploiement/ovh/nginx/pci.conf](../../deploiement/ovh/nginx/pci.conf)),
-  à répercuter sur le fichier du nginx central du serveur. Portée limitée au domaine PCI, sans effet sur les autres applications.
+  répercuté sur le fichier du nginx central du serveur. Portée limitée au domaine PCI, sans effet sur les autres applications.
+- **État** : **corrigé, déployé et vérifié en ligne le 20-12** (en-tête `Server: nginx`, sans version ; autres applications
+  inchangées).
 
 ### V-02 — Cookie de session du fournisseur d'identité sans attribut `Secure`
 
@@ -98,7 +114,19 @@ premier tir étaient des défauts de l'outillage de test, corrigés — voir § 
   si bien que Keycloak jugeait la requête non sécurisée et omettait `Secure`.
 - **Correctif** : le nginx client honore désormais le `X-Forwarded-Proto` d'origine (https) transmis par le relais
   ([frontend/docker/nginx/pci.conf.template](../../frontend/docker/nginx/pci.conf.template)) ; Keycloak voit « https » et pose le
-  cookie en `Secure`. À déployer avec la prochaine image du client.
+  cookie en `Secure`.
+- **État** : **corrigé, déployé et vérifié en ligne le 20-12** (`AUTH_SESSION_ID` : `Secure; HttpOnly`).
+
+### R-01 — Risque accepté : `AUTH_SESSION_ID` en `SameSite=None`
+
+- **Constat** : une fois la requête vue en HTTPS (V-02), Keycloak pose `AUTH_SESSION_ID` en `SameSite=None; Secure; HttpOnly`,
+  ce que relèvent les cas MO-01/02/05 (FE-07 : `SameSite` attendu `Lax` ou `Strict`).
+- **Justification** : ce cookie doit être reçu au **retour inter-sites en POST** de la connexion fédérée Entra ID (ST-64) ; en
+  `Lax` ou `Strict`, le navigateur ne l'enverrait pas et la connexion fédérée échouerait. C'est le comportement prévu de Keycloak.
+- **Atténuation** : `Secure` (jamais en clair), `HttpOnly` (illisible par script), cookie limité à la session d'authentification ;
+  les formulaires de Keycloak portent leur propre jeton anti-CSRF ; le cookie de session de l'application n'est pas concerné.
+- **Décision** : risque **accepté** (faible) le 20-12 ; la suite n'admet l'exception que pour `AUTH_SESSION_ID` **et** à la
+  condition qu'il soit `Secure` et `HttpOnly` — toute régression sur ces deux attributs refait échouer le cas.
 
 ## 5. Forces et faiblesses
 
@@ -116,7 +144,7 @@ premier tir étaient des défauts de l'outillage de test, corrigés — voir § 
 - **Client** : CSP stricte et `X-Frame-Options: DENY` sur l'application, aucun secret persistant côté navigateur, aucun *service worker*.
 
 **Faiblesses constatées** : les deux seules, de faible gravité, décrites au § 4 (bannière de version ; attribut `Secure`), toutes
-deux corrigées dans le dépôt et en attente de déploiement.
+deux corrigées, déployées et vérifiées en ligne le 20-12 ; un risque résiduel faible accepté (R-01).
 
 ## 6. Vulnérabilités recherchées et non exploitées
 
@@ -140,31 +168,34 @@ et V-02.
 
 | # | Recommandation | Gravité | Exposé Internet | Correctif dispo. | **Délai MCN** | État |
 |---|---|---|---|---|---|---|
-| V-01 | Activer `server_tokens off` sur le bloc PCI du nginx central | Faible | Oui | Oui | **60 j** | Corrigé (dépôt), déploiement à faire |
-| V-02 | Propager `X-Forwarded-Proto: https` au client pour que Keycloak pose `AUTH_SESSION_ID` en `Secure` | Faible | Oui | Oui | **60 j** | Corrigé (dépôt), déploiement à faire |
+| V-01 | Activer `server_tokens off` sur le bloc PCI du nginx central | Faible | Oui | Oui | **60 j** | Corrigé, déployé, vérifié (20-12) |
+| V-02 | Propager `X-Forwarded-Proto: https` au client pour que Keycloak pose `AUTH_SESSION_ID` en `Secure` | Faible | Oui | Oui | **60 j** | Corrigé, déployé, vérifié (20-12) |
+| R-01 | `AUTH_SESSION_ID` en `SameSite=None`, requis par la connexion fédérée Entra ID | Faible | Oui | — | — | Risque accepté (20-12) |
 
 Délais tirés de la grille MCN « actif exposé à Internet, correctif disponible », impact et probabilité **faibles** (60 jours civils).
-Les deux correctifs étant déjà écrits, la remédiation tient très largement dans le délai.
+Les deux correctifs ont été déployés le jour même du tir : la remédiation tient très largement dans le délai.
 
 Recommandations complémentaires (bonnes pratiques, hors écart) :
 
-1. **Rejouer le volet ZAP** (passif + actif authentifié) une fois le poste libre, et le conserver dans la cadence de nuit.
+1. **Conserver le volet ZAP dans la cadence de nuit** ; rejouer le balayage actif sur le palier OVH une fois l'évaluation du
+   comité terminée, et mettre à jour l'image ZAP.
 2. **Faire réaliser le test officiel par une firme indépendante** : le présent essai interne prépare la certification mais ne la
    remplace pas (exigence du BCH).
-3. **Reconstruire et redéployer l'image du client** pour acter V-02, puis **répercuter V-01** sur le fichier du nginx central, et
-   **re-tirer** la suite pour confirmer la fermeture des quatre cas.
+3. **Réexaminer R-01** si la connexion fédérée Entra ID n'est pas retenue par le client : `SameSite=Lax` redeviendrait alors
+   possible.
 
 ## 8. Sommaire de gestion
 
 Le palier de démonstration de la plateforme PCI a été soumis, en boîte blanche, à un tir d'intrusion automatisé couvrant la surface
 exposée, l'authentification, l'autorisation, les injections, le client Web et le navigateur mobile, complété d'une analyse des
-images déployées. Sur **392 cas, 388 réussissent** ; les images déployées ne présentent **aucune vulnérabilité HIGH/CRITICAL** ni
-secret.
+images déployées et d'un balayage OWASP ZAP. Sur **392 cas, 388 réussissent** au premier tir et **389** au re-tir après
+correctifs, les 3 restants relevant du risque accepté R-01 ; les images déployées ne présentent **aucune vulnérabilité HIGH/CRITICAL** ni
+secret, et ZAP ne relève **aucune alerte de niveau FAIL**.
 
-Deux vulnérabilités réelles ont été relevées, **toutes deux de faible gravité** et **toutes deux déjà corrigées dans le dépôt** :
+Deux vulnérabilités réelles ont été relevées, **toutes deux de faible gravité** et **toutes deux corrigées et déployées le 20-12** :
 une bannière de version du serveur Web et l'absence de l'attribut `Secure` sur un cookie de session (atténuée par HTTPS obligatoire
 et HSTS). Aucune faille d'authentification, d'autorisation, d'isolation multi-tenant ou d'injection n'a été exploitée. Les délais de
 remédiation du MCN (60 jours) sont tenus avec une large marge.
 
-Deux réserves de gestion : le volet ZAP reste à rejouer sur un poste non saturé, et le **test officiel doit être confié à une firme
-indépendante** pour la certification. Sous ces réserves, la posture de sécurité du palier est jugée **solide**.
+Une réserve de gestion : le **test officiel doit être confié à une firme indépendante** pour la certification ; le balayage actif
+ZAP du palier OVH sera rejoué après l'évaluation du comité. Sous ces réserves, la posture de sécurité du palier est jugée **solide**.
