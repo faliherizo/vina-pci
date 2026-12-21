@@ -6,6 +6,7 @@ import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
 import ca.vinaitsolution.pci.integration.doublure.ReceptionTransportBanc;
 import ca.vinaitsolution.pci.integration.infrastructure.mllp.adaptateur.EcouteurMllpAdaptateur;
 import ca.vinaitsolution.pci.integration.infrastructure.proprietes.ProprietesMllp;
+import ca.vinaitsolution.pci.support.JournalCapture;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -26,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * Écouteurs MLLP sur de vrais sockets, ports éphémères (ST-15 : CA-1, CA-3 à CA-9, CA-T, règles 3 et 9) ; la réception est celle de ST-01
@@ -189,6 +191,24 @@ class EcouteurMllpAdaptateurTest {
 
         // Assert
         assertThat(estFermee).isTrue();
+    }
+
+    @Test
+    void doitNAvertirQuUneFoisParMinuteDesRefusRepetes() throws IOException {
+        // Arrange
+        JournalCapture journal = JournalCapture.de(EcouteMllp.class);
+        ressources.add(journal);
+        banc.connecteur(locataire, CONNECTEUR);
+        int port = demarrer(new ProprietesMllp.Ecouteur(0, locataire.valeur(), CONNECTEUR, CLAIR, List.of("10.0.0.0/8"), null));
+        connecter(port).estFermeeParLeServeur();
+
+        // Act
+        boolean estFermee = connecter(port).estFermeeParLeServeur();
+
+        // Assert
+        assertThat(estFermee).isTrue();
+        assertThat(journal.lignes()).extracting(ligne -> ligne.getLevel().toString(), ligne -> ligne.getFormattedMessage())
+                .containsExactly(tuple("WARN", "Connexion MLLP refusée depuis 127.0.0.1 (adresse non autorisée, plafond atteint ou arrêt)"));
     }
 
     @Test
