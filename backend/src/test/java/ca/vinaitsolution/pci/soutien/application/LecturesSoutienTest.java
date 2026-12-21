@@ -188,6 +188,7 @@ class LecturesSoutienTest {
         assertThat(criteres).isEqualTo(new CriteresBillets(Optional.of(Priorite.P2), Optional.of(StatutBillet.EN_ATTENTE_DEMANDEUR),
                 true));
         assertThat(CriteresBillets.depuis(Optional.of(" "), Optional.empty(), false)).isEqualTo(CriteresBillets.AUCUN);
+        assertThat(CriteresBillets.depuis(Optional.empty(), Optional.of(" "), false)).isEqualTo(CriteresBillets.AUCUN);
     }
 
     @Test

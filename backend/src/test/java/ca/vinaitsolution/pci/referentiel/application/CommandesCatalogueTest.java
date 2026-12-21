@@ -182,6 +182,16 @@ class CommandesCatalogueTest {
     }
 
     @Test
+    void doitRefuserDeRetirerUneValeurDUnAutreCatalogue() {
+        // Arrange
+        RetirerValeurCatalogueCommande commande = new RetirerValeurCatalogueCommande(locataire, new CatalogueId(UUID.randomUUID()),
+                valeur("CONTACT").id(), AUJOURDHUI);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValeurCatalogueIntrouvable.class).isThrownBy(() -> retrait.traiter(commande));
+    }
+
+    @Test
     void doitRefuserDeRetirerUneValeurInconnue() {
         // Arrange
         RetirerValeurCatalogueCommande commande = new RetirerValeurCatalogueCommande(locataire, precautions.id(),

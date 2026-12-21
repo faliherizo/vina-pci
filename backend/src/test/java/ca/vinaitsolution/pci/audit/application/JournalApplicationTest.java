@@ -155,6 +155,15 @@ class JournalApplicationTest {
     }
 
     @Test
+    void doitExigerUnObjetNonBlancDesVersions() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new LireVersionsGestionnaire(memoire).traiter(
+                        new LireVersionsRequete(locataire, Optional.of("a.b.c"), Optional.of(" "), new Pagination(1, 20))))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.LIST)
+                .containsExactly(new ErreurChamp("objet", "audit.journal.objet-requis"));
+    }
+
+    @Test
     void doitDeclarerIntegreUneChaineSurPlusieursPages() {
         // Arrange
         IntStream.rangeClosed(1, Pagination.TAILLE_MAXIMALE + 1).forEach(rang -> journaliser("a.b.c", "o" + rang, Map.of()));
