@@ -1,0 +1,67 @@
+# Mutation du serveur (PIT) par lots module × couche. Le tir complet d'un seul bloc ne tient pas : 25 classes en 31 h sur un poste.
+# Modules retenus : ceux qui avaient des mutants survivants au tir partiel du 2026-12-21. Chaque lot ne joue que les essais de son
+# module : un mutant tué seulement par un autre module compte comme survivant, le score est donc un minorant.
+# Un lot sous 80 % est rouge (mutationThreshold du pom) ; son rapport est joint dans tous les cas.
+# Déclenché par la branche dédiée, jamais par develop : une poussée sur develop redéploie le palier dev (OVH).
+name: Mutation serveur (PIT)
+
+on:
+  push:
+    branches: ["qualite/pit-par-lots"]
+    paths:
+      - ".github/workflows/mutation-serveur.yml"
+      - "backend/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lot:
+    name: ${{ matrix.module }} / ${{ matrix.couche }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        couche: [domaine, application, infrastructure, api]
+        module: [integration, transmission, analytique, surveillance, portabilite, parcours, evenement]
+    env:
+      MODULE: ${{ matrix.module }}
+      COUCHE: ${{ matrix.couche }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Mutation du lot
+        working-directory: backend
+        run: |
+          ./mvnw -B -ntp -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage \
+            -Dpit.cibles="ca.vinaitsolution.pci.${MODULE}.${COUCHE}.*" \
+            -Dpit.essais="ca.vinaitsolution.pci.${MODULE}.*" \
+            -Dpit.minions=3 -DfailWhenNoMutations=false
+      - name: Score du lot
+        if: always()
+        working-directory: backend
+        run: |
+          rapport=target/pit-reports/mutations.xml
+          [ -f "$rapport" ] || { echo "Aucun rapport" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          grep -oE "status='[A-Z_]+'" "$rapport" | sort | uniq -c | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pit-${{ matrix.module }}-${{ matrix.couche }}
+          path: backend/target/pit-reports/
+          retention-days: 30
+          if-no-files-found: ignore

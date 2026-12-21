@@ -38,6 +38,24 @@ class PortabiliteDomaineTest {
     }
 
     @Test
+    void doitAccepterUnMotifDeLongueurMinimale() {
+        // Act
+        boolean valide = MotifExport.estValide("m".repeat(MotifExport.MINIMUM));
+
+        // Assert
+        assertThat(valide).isTrue();
+    }
+
+    @Test
+    void doitAccepterUnMotifDeLongueurMaximale() {
+        // Act
+        boolean valide = MotifExport.estValide("m".repeat(MotifExport.MAXIMUM));
+
+        // Assert
+        assertThat(valide).isTrue();
+    }
+
+    @Test
     void doitRefuserUnMotifTropLong() {
         // Act
         boolean valide = MotifExport.estValide("m".repeat(MotifExport.MAXIMUM + 1));

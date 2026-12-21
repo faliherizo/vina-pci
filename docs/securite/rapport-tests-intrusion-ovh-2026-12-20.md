@@ -50,8 +50,8 @@ Trois volets automatisés, rejouables, cadencés pour ne jamais saturer le serve
    registre) : vulnérabilités connues HIGH/CRITICAL des paquets système et des dépendances, secrets embarqués.
 3. **Balayage dynamique (DAST)** — OWASP ZAP. Reporté au premier tir faute de mémoire sur le poste partagé, puis joué le
    20-12 : **passif** du client sur le palier OVH, **actif** de l'API authentifié sur la **pile locale** (image identique). Le
-   balayage actif n'est pas lancé sur OVH : il écrit massivement et le palier est en cours d'évaluation par le comité à partir du
-   21-12 ; aucune écriture ni balayage actif n'y est fait pendant cette période.
+   balayage actif n'est pas lancé sur OVH : il écrit massivement et le palier est évalué par le comité à partir du 22 ou du
+   23-12 ; aucune écriture ni balayage actif n'y est fait pendant cette période.
 
 ## 3. Tests réalisés et résultats
 
