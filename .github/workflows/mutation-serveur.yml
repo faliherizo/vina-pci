@@ -1,6 +1,6 @@
 # Mutation du serveur (PIT) par lots module × couche. Le tir complet d'un seul bloc ne tient pas : 25 classes en 31 h sur un poste.
 # Tous les modules, 4 couches chacun. Chaque lot ne joue que les essais de son module : un mutant tué seulement par un autre module
-# compte comme survivant, le score est donc un minorant.
+# compte comme survivant, le score est donc un minorant. Les essais transverses (securite, isolation) sont joints à chaque lot.
 # Un lot sous 80 % est rouge (mutationThreshold du pom) ; son rapport est joint dans tous les cas.
 # Déclenché par une branche mutation/…, jamais par develop : une poussée sur develop redéploie le palier dev (OVH).
 name: Mutation serveur (PIT)
@@ -51,6 +51,8 @@ jobs:
           ./mvnw -B -ntp -Ppitest test-compile org.pitest:pitest-maven:mutationCoverage \
             -Dpit.cibles="ca.vinaitsolution.pci.${MODULE}.${COUCHE}.*" \
             -Dpit.essais="ca.vinaitsolution.pci.${MODULE}.*" \
+            -Dpit.essais.securite="ca.vinaitsolution.pci.securite.*" \
+            -Dpit.essais.isolation="ca.vinaitsolution.pci.isolation.*" \
             -Dpit.minions=3 -DfailWhenNoMutations=false
       - name: Score du lot
         if: always()

@@ -76,7 +76,10 @@ class ErreursConteneurTest extends IntegrationPostgres {
         // Assert
         assertThat(reponse.statusCode()).isEqualTo(400);
         assertThat(reponse.headers().firstValue("Content-Type")).hasValueSatisfying(type -> assertThat(type).startsWith(PROBLEME));
+        assertThat(reponse.headers().firstValue("Content-Type")).hasValueSatisfying(type -> assertThat(type).containsIgnoringCase("UTF-8"));
         assertThat(reponse.headers().firstValue("X-Content-Type-Options")).contains("nosniff");
+        assertThat(reponse.headers().firstValue("Content-Language")).isPresent();
+        assertThat(reponse.headers().firstValue("Cache-Control")).contains("no-store");
         assertThat(reponse.body()).contains("\"code\":\"commun.requete.illisible\"").doesNotContain("<html", "Tomcat");
     }
 }
