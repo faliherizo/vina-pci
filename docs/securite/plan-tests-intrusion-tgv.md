@@ -38,7 +38,7 @@ ne trouve rien (exigence 3 du rapport BCH).
 | FE-04 | XSS réfléchie dans les routes du client (paramètres de chemin et de requête, fragment) | WSTG-INPV-01 | Jamais interprétée |
 | FE-05 | Redirection ouverte : paramètres de retour de la connexion et de la déconnexion | WSTG-CLNT-04 | Refusée |
 | FE-06 | Détournement de clic : la page de connexion et l'application dans un cadre étranger | WSTG-CLNT-09 | Refusé |
-| FE-07 | Stockage côté navigateur : aucun jeton ni renseignement de santé dans `localStorage`, aucun cookie sans `Secure`/`HttpOnly`/`SameSite` | WSTG-SESS-02 | Conforme |
+| FE-07 | Stockage côté navigateur : aucun jeton ni renseignement de santé dans `localStorage`, aucun cookie sans `Secure`/`HttpOnly`/`SameSite` (exception R-01 : `AUTH_SESSION_ID` de Keycloak admis en `SameSite=None` s'il est `Secure` et `HttpOnly`) | WSTG-SESS-02 | Conforme |
 | FE-08 | Fin de session : déconnexion, retour arrière, réutilisation du jeton après déconnexion | WSTG-SESS-06 | Données inaccessibles |
 | FE-09 | Mise en cache : réponses de l'API en `no-store` ; aucune donnée dans le cache du navigateur | WSTG-ATHN-06 | `no-store` |
 | FE-10 | Dépendances du client (versions publiées, bibliothèques vulnérables) | WSTG-CONF-01, NVD | Aucune vulnérabilité élevée |
