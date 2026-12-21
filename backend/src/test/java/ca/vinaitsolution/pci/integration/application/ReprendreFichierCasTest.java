@@ -176,6 +176,20 @@ class ReprendreFichierCasTest {
     }
 
     @Test
+    void doitAccepterUnSystemeSourceDeTrenteCaracteres() {
+        // Arrange
+        String systeme = "S".repeat(30);
+        ReprendreFichierCasCommande commande = new ReprendreFichierCasCommande(locataire, ENTETE + "D-1,HULL,BSARM,CONF,2025-03-14\n",
+                new SaisieRepriseVue("DOSSIER", systeme, Optional.empty(), SaisieRepriseVue.Portee.PAR_DEFAUT), PILOTE);
+
+        // Act
+        reprise.traiter(commande);
+
+        // Assert
+        assertThat(confies.getFirst().source().systeme()).isEqualTo(systeme);
+    }
+
+    @Test
     void doitMasquerLeContenuDeLaCommande() {
         // Arrange
         ReprendreFichierCasCommande commande = new ReprendreFichierCasCommande(locataire, "NAM-SECRET", new SaisieRepriseVue("DOSSIER",

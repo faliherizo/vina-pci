@@ -198,6 +198,13 @@ class CalculerReadmissionsTest {
     }
 
     @Test
+    void doitRefuserUnePeriodeDe366JoursExactement() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> calculer(DEBUT, DEBUT.plusDays(366), null))
+                .satisfies(refus -> assertThat(refus.erreurs()).extracting(erreur -> erreur.champ()).containsExactly("periode"));
+    }
+
+    @Test
     void doitRefuserUnePeriodeInversee() {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> calculer(DEBUT, DEBUT.minusDays(1), null));

@@ -157,6 +157,20 @@ class RapportMortaliteTest {
     }
 
     @Test
+    void doitAccepterUnePeriodeDeCinqMilleDeces() {
+        // Arrange
+        IntStream.rangeClosed(1, RapporterMortaliteGestionnaire.DECES_MAXIMAUX).forEach(rang -> deces.ajouter(declare(UUID.randomUUID(),
+                hull, DEBUT, Imputabilite.INDETERMINEE)));
+        RapporterMortaliteRequete octobre = requete(Optional.empty(), DEBUT, FIN);
+
+        // Act
+        Optional<RapportMortaliteVue> vue = rapport.traiter(octobre);
+
+        // Assert
+        assertThat(vue).isPresent();
+    }
+
+    @Test
     void doitRefuserUnePeriodeDePlusDeCinqMilleDeces() {
         // Arrange
         IntStream.rangeClosed(0, RapporterMortaliteGestionnaire.DECES_MAXIMAUX).forEach(rang -> deces.ajouter(declare(UUID.randomUUID(),

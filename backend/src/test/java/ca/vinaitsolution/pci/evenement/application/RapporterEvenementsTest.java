@@ -117,6 +117,13 @@ class RapporterEvenementsTest {
     }
 
     @Test
+    void doitRefuserUnePeriodeDe366JoursExactement() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> rapporter(Cible.complete("type"), DEBUT,
+                DEBUT.plusDays(366))).satisfies(refus -> assertThat(refus.erreurs()).extracting(erreur -> erreur.champ()).containsExactly("periode"));
+    }
+
+    @Test
     void doitRefuserUnePeriodeInversee() {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> rapporter(Cible.complete("type"), DEBUT,
