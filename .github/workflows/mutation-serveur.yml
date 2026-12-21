@@ -1,13 +1,13 @@
 # Mutation du serveur (PIT) par lots module × couche. Le tir complet d'un seul bloc ne tient pas : 25 classes en 31 h sur un poste.
-# Modules retenus : ceux qui avaient des mutants survivants au tir partiel du 2026-12-21. Chaque lot ne joue que les essais de son
-# module : un mutant tué seulement par un autre module compte comme survivant, le score est donc un minorant.
+# Tous les modules, 4 couches chacun. Chaque lot ne joue que les essais de son module : un mutant tué seulement par un autre module
+# compte comme survivant, le score est donc un minorant.
 # Un lot sous 80 % est rouge (mutationThreshold du pom) ; son rapport est joint dans tous les cas.
-# Déclenché par la branche dédiée, jamais par develop : une poussée sur develop redéploie le palier dev (OVH).
+# Déclenché par une branche mutation/…, jamais par develop : une poussée sur develop redéploie le palier dev (OVH).
 name: Mutation serveur (PIT)
 
 on:
   push:
-    branches: ["qualite/pit-par-lots"]
+    branches: ["mutation/**"]
     paths:
       - ".github/workflows/mutation-serveur.yml"
       - "backend/**"
@@ -29,7 +29,9 @@ jobs:
       fail-fast: false
       matrix:
         couche: [domaine, application, infrastructure, api]
-        module: [integration, transmission, analytique, surveillance, portabilite, parcours, evenement]
+        module: [alerte, analytique, audit, commun, configuration, eclosion, evenement, exposition, extraction, identite, incident,
+                 integration, laboratoire, locataire, mortalite, notification, organisation, parcours, patient, portabilite,
+                 precaution, referentiel, retention, soutien, surveillance, transmission]
     env:
       MODULE: ${{ matrix.module }}
       COUCHE: ${{ matrix.couche }}
