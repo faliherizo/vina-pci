@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { Transmission } from "../../domaine/modele/Transmission";
 import { violations } from "../../../test/accessibilite";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { TransmissionMemoire } from "../../../test/TransmissionMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
@@ -219,5 +220,50 @@ describe("PageTransmissions", () => {
 
     // Assert
     expect(await screen.findAllByText("Vous n'avez pas la permission pour cette action.", {}, ATTENTE)).toHaveLength(2);
+  });
+
+  it("présente la page et annonce le chargement tant que le référentiel n'est pas lu", async () => {
+    // Arrange
+    const transmissions = memoire();
+    transmissions.lireReferentiel = () => new Promise(() => undefined);
+
+    // Act
+    rendreRoute(CHEMIN, { transmission: transmissions });
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Transmissions externes" }, ATTENTE)).toBeInTheDocument();
+    expect(screen.getByText(/préparés pour la surveillance provinciale \(SI-SPIN\)/)).toBeInTheDocument();
+    await screen.findByRole("table", { name: "Transmissions, de la plus récente à la plus ancienne" }, ATTENTE);
+    expect(screen.getByText("Chargement…")).toBeInTheDocument();
+    expect(screen.queryByLabelText("État déclencheur")).not.toBeInTheDocument();
+  });
+
+  it("attend aussi la désignation avant de proposer le déclencheur", async () => {
+    // Arrange
+    const transmissions = memoire();
+    transmissions.lireDesignation = () => new Promise(() => undefined);
+
+    // Act
+    rendreRoute(CHEMIN, { transmission: transmissions });
+
+    // Assert
+    await screen.findByRole("table", { name: "Transmissions, de la plus récente à la plus ancienne" }, ATTENTE);
+    expect(screen.getByText("Chargement…")).toBeInTheDocument();
+    expect(screen.queryByLabelText("État déclencheur")).not.toBeInTheDocument();
+  });
+
+  it("remplace le chargement par l'erreur d'un référentiel illisible, sans déclencheur", async () => {
+    // Arrange
+    const transmissions = memoire();
+    transmissions.lireReferentiel = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+
+    // Act
+    rendreRoute(CHEMIN, { transmission: transmissions });
+
+    // Assert
+    expect(await screen.findByText("Vous n'avez pas la permission pour cette action.", {}, ATTENTE)).toBeInTheDocument();
+    await screen.findByRole("table", { name: "Transmissions, de la plus récente à la plus ancienne" }, ATTENTE);
+    expect(screen.queryByText("Chargement…")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("État déclencheur")).not.toBeInTheDocument();
   });
 });
