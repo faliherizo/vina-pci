@@ -141,4 +141,37 @@ describe("descriptionReprise", () => {
     // Assert
     expect(description).toEqual({ separateur: "", colonnes: {}, formatDate: "" });
   });
+
+  it("publie le gabarit complet de chaque nature, séparateur, colonnes et format de date (ST-47 à ST-50, CA-1)", () => {
+    // Act
+    const gabarits = GABARITS_REPRISE;
+
+    // Assert
+    expect(gabarits).toEqual({
+      PORTAGE: { separateur: ",", formatDate: "yyyy-MM-dd",
+        colonnes: { IDENTIFIANT: "identifiant", AGENT: "agent", DEBUT: "debut", FIN: "fin", MOTIF_FIN: "motif_fin" } },
+      PRECAUTION: { separateur: ",", formatDate: "yyyy-MM-dd HH:mm",
+        colonnes: { IDENTIFIANT: "identifiant", INSTALLATION: "installation", TYPE: "type", MOTIF: "motif", DEBUT: "debut", FIN: "fin",
+          MOTIF_LEVEE: "motif_levee" } },
+      CAS: { separateur: ",", formatDate: "yyyy-MM-dd",
+        colonnes: { IDENTIFIANT: "identifiant", INSTALLATION: "installation", PROGRAMME: "programme", ETAT: "etat", DEBUT: "debut" } },
+      ECLOSION: { separateur: ",", formatDate: "yyyy-MM-dd",
+        colonnes: { NUMERO: "numero", INSTALLATIONS: "installations", CATEGORIE: "categorie", AGENT: "agent", MESURES: "mesures",
+          DEBUT: "debut", CLOTURE: "cloture" } },
+    });
+  });
+
+  it("présente les données de chaque nature dans l'ordre de son gabarit (ST-47 à ST-54)", () => {
+    // Act
+    const champs = CHAMPS_REPRISE;
+
+    // Assert
+    expect(champs).toEqual({
+      PORTAGE: ["IDENTIFIANT", "AGENT", "DEBUT", "FIN", "MOTIF_FIN", "NOM", "PRENOM", "NAISSANCE", "NOTES", "PRELEVEMENT", "RESULTAT"],
+      PRECAUTION: ["IDENTIFIANT", "INSTALLATION", "TYPE", "MOTIF", "DEBUT", "FIN", "MOTIF_LEVEE", "NOM", "PRENOM", "NAISSANCE", "NOTES",
+        "PRELEVEMENT", "RESULTAT"],
+      CAS: ["IDENTIFIANT", "INSTALLATION", "PROGRAMME", "ETAT", "DEBUT"],
+      ECLOSION: ["NUMERO", "INSTALLATIONS", "CATEGORIE", "AGENT", "MESURES", "DEBUT", "CLOTURE"],
+    });
+  });
 });
