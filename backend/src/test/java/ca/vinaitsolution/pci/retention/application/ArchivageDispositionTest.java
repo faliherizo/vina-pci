@@ -130,6 +130,21 @@ class ArchivageDispositionTest {
     }
 
     @Test
+    void doitBornerLaDispositionAVingtLots() {
+        // Arrange
+        definir(Map.of("SEJOURS_CLOS", 365), Map.of("SEJOURS_CLOS", 3650));
+        DispositionId demande = demander("SEJOURS_CLOS");
+        archivage.rendre(0, 25_000);
+
+        // Act
+        int volume = approbation().traiter(new ApprouverDispositionCommande(locataire, demande.valeur(), APPROBATRICE));
+
+        // Assert
+        assertThat(volume).isEqualTo(20_000);
+        assertThat(archivage.demandes()).hasSize(20);
+    }
+
+    @Test
     void doitApprouverSansConsignerUneDispositionSansArchiveEchue() {
         // Arrange
         definir(Map.of("SEJOURS_CLOS", 365), Map.of("SEJOURS_CLOS", 3650));

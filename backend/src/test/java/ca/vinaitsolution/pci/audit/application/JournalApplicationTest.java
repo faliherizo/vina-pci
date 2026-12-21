@@ -226,6 +226,30 @@ class JournalApplicationTest {
     }
 
     @Test
+    void doitExporterToutesLesPagesDeLaPeriode() {
+        // Arrange
+        IntStream.rangeClosed(1, Pagination.TAILLE_MAXIMALE + 1).forEach(rang -> journaliser("a.b.c", "o" + rang, Map.of()));
+
+        // Act
+        FichierJournalVue fichier = exporteur().traiter(new ExporterJournalCommande(locataire, JOUR, JOUR, Optional.of("CSV")));
+
+        // Assert
+        assertThat(new String(fichier.contenu(), StandardCharsets.UTF_8)).isEqualTo((Pagination.TAILLE_MAXIMALE + 1) + ";true");
+    }
+
+    @Test
+    void doitAccepterUnExportDeDixMilleEntreesExactement() {
+        // Arrange
+        IntStream.rangeClosed(1, ExporterJournalGestionnaire.MAXIMUM).forEach(rang -> journaliser("a.b.c", "o" + rang, Map.of()));
+
+        // Act
+        FichierJournalVue fichier = exporteur().traiter(new ExporterJournalCommande(locataire, JOUR, JOUR, Optional.of("CSV")));
+
+        // Assert
+        assertThat(new String(fichier.contenu(), StandardCharsets.UTF_8)).isEqualTo(ExporterJournalGestionnaire.MAXIMUM + ";true");
+    }
+
+    @Test
     void doitRefuserUnExportSansFormat() {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> exporteur().traiter(new ExporterJournalCommande(locataire,
