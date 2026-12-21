@@ -137,6 +137,43 @@ class CommandesEvenementTest {
     }
 
     @Test
+    void doitRendreLIdentifiantDeLEvenementSaisi() {
+        // Act
+        var id = gestionnaire().traiter(new SaisirEvenementCommande(locataire, patient, new SaisieEvenementVue(
+                Optional.of(formulaire.id().valeur()), Optional.of(hull), Optional.of(LocalDateTime.parse("2026-11-12T08:00")),
+                Map.of("site", profond.toString())), AUTEURE));
+
+        // Assert
+        assertThat(id).isEqualTo(memoire.evenements().getFirst().id());
+    }
+
+    @Test
+    void doitReconnaitreUneComplicationDUnFormulaireDesigne() {
+        // Arrange
+        saisir(Map.of("site", profond.toString()));
+        alertes.enregistrer(new AlertesComplication(locataire,
+                Set.of(new ca.vinaitsolution.pci.evenement.domaine.valeur.FormulaireId(formulaire.id().valeur()))));
+
+        // Act
+        boolean estComplication = new SignalementComplicationGestionnaire(alertes, publies::add).signaler(memoire.evenements().getFirst());
+
+        // Assert
+        assertThat(estComplication).isTrue();
+    }
+
+    @Test
+    void doitNePasReconnaitreDeComplicationHorsDesignation() {
+        // Arrange
+        saisir(Map.of("site", profond.toString()));
+
+        // Act
+        boolean estComplication = new SignalementComplicationGestionnaire(alertes, publies::add).signaler(memoire.evenements().getFirst());
+
+        // Assert
+        assertThat(estComplication).isFalse();
+    }
+
+    @Test
     void doitSignalerUneErreurParChamp() {
         // Arrange
         Map<String, String> valeurs = new HashMap<>(Map.of("site", echu.toString(), "delai", "91", "note", "trop long", "date", "hier",
@@ -160,6 +197,33 @@ class CommandesEvenementTest {
                 .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.LIST)
                 .containsExactly(new ErreurChamp("valeurs.site", "evenement.valeur.requise"),
                         new ErreurChamp("valeurs.delai", "evenement.valeur.nombre-invalide"));
+    }
+
+    @Test
+    void doitAccepterLeMinimumExact() {
+        // Act
+        saisir(Map.of("site", profond.toString(), "delai", "0"));
+
+        // Assert
+        assertThat(memoire.evenements()).singleElement().satisfies(evenement -> assertThat(evenement.valeurs()).containsEntry("delai", "0"));
+    }
+
+    @Test
+    void doitAccepterLeMaximumExact() {
+        // Act
+        saisir(Map.of("site", profond.toString(), "delai", "90"));
+
+        // Assert
+        assertThat(memoire.evenements()).singleElement().satisfies(evenement -> assertThat(evenement.valeurs()).containsEntry("delai", "90"));
+    }
+
+    @Test
+    void doitOmettreLesValeursBlanches() {
+        // Act
+        saisir(Map.of("site", profond.toString(), "resume", "  "));
+
+        // Assert
+        assertThat(memoire.evenements()).singleElement().satisfies(evenement -> assertThat(evenement.valeurs()).containsOnlyKeys("site"));
     }
 
     @Test
@@ -238,6 +302,23 @@ class CommandesEvenementTest {
             });
             assertThat(vue.valeursDeListe()).containsOnlyKeys(profond.toString());
         });
+    }
+
+    @Test
+    void doitLibellerUneValeurDeListeCommuneADeuxChamps() {
+        // Arrange
+        formulaire.rediger(List.of(champs().get(0), new ChampFormulaire("autre-site", Map.of("fr-CA", "Autre site"), TypeChamp.LISTE, false,
+                new ContraintesChamp(Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(sites)))), new Signature(AUTEURE, LE));
+        formulaire.publier(new Signature(APPROBATRICE, LE));
+        formulaires.mettreAJour(formulaire);
+        saisir(Map.of("site", profond.toString(), "autre-site", profond.toString()));
+
+        // Act
+        Page<EvenementAfficheVue> page = new ListerEvenementsGestionnaire(memoire, voisins, repertoire, catalogues)
+                .traiter(new ListerEvenementsRequete(locataire, patient, new Pagination(1, 10)));
+
+        // Assert
+        assertThat(page.elements()).singleElement().satisfies(vue -> assertThat(vue.valeursDeListe()).containsOnlyKeys(profond.toString()));
     }
 
     @Test

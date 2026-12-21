@@ -178,6 +178,28 @@ class JournalApplicationTest {
     }
 
     @Test
+    void doitSignalerUneAlterationEnDernierePage() {
+        // Arrange
+        IntStream.rangeClosed(1, Pagination.TAILLE_MAXIMALE + 1).forEach(rang -> journaliser("a.b.c", "o" + rang, Map.of()));
+        long dernier = Pagination.TAILLE_MAXIMALE + 1L;
+        memoire.remplacer(new EntreeJournalConfiguration(locataire, dernier, JournalFabrique.LE,
+                JournalFabrique.modification("a.b.c", "falsifie", Map.of()), 1, new EntreeJournalConfiguration.Chainage("x", "y")));
+
+        // Act
+        Optional<VerificationChaineVue> resultat = verification.traiter(new VerifierChaineRequete(locataire));
+
+        // Assert
+        assertThat(resultat).contains(new VerificationChaineVue(false, dernier, Optional.of(dernier)));
+    }
+
+    @Test
+    void doitRefuserUnExportSurUnePeriodeInversee() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> exporteur().traiter(new ExporterJournalCommande(locataire,
+                Optional.of(LocalDate.parse("2026-11-12")), Optional.of(LocalDate.parse("2026-11-11")), Optional.of("CSV"))));
+    }
+
+    @Test
     void doitSignalerLePremierRangAltere() {
         // Arrange
         journaliser("a.b.c", "o", Map.of("v", "1"));
