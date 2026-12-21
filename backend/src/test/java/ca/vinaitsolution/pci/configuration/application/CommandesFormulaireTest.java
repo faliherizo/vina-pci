@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -108,6 +109,19 @@ class CommandesFormulaireTest {
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creer("iso", Collections.nCopies(31, simple("a", "DATE"))))
                 .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.LIST)
                 .containsExactly(new ErreurChamp("champs", "configuration.formulaire.champs-nombre-invalide"));
+    }
+
+    @Test
+    void doitAccepterTrenteChamps() {
+        // Arrange
+        List<SaisieChampVue> champs = IntStream.range(0, 30).mapToObj(rang -> simple("c" + rang, "DATE")).toList();
+
+        // Act
+        FormulaireId id = creer("iso", champs);
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(formulaire -> formulaire.versions().getLast().champs().size())
+                .isEqualTo(30);
     }
 
     @Test

@@ -67,6 +67,7 @@ class ContactsAlerteTest {
     private final RechercherContactsGestionnaire recherche = new RechercherContactsGestionnaire(coPresences, memoire, horloge());
     private final MettreContactsSousSuiviGestionnaire suivi = new MettreContactsSousSuiviGestionnaire(declaration, memoire, horloge());
     private final UUID epc = UUID.randomUUID();
+    private final UUID autreAgent = UUID.randomUUID();
     private final UUID installation = UUID.randomUUID();
     private final UUID unite = UUID.randomUUID();
     private UUID index;
@@ -80,6 +81,7 @@ class ContactsAlerteTest {
         autreVoisin = voisins.patient();
         UUID agents = catalogues.catalogue("agent-bmr");
         catalogues.valeur(agents, epc, true);
+        catalogues.valeur(agents, autreAgent, true);
         memoire.enregistrer(new ParametresAlerte(locataire, new ParametresAlerte.Designation(Optional.of(new CatalogueRef(agents)),
                 Optional.empty())));
     }
@@ -182,6 +184,29 @@ class ContactsAlerteTest {
         // Assert
         assertThat(crees).isEqualTo(1);
         assertThat(memoire.portages()).hasSize(2);
+    }
+
+    @Test
+    void doitSuivreUnContactDejaSuiviPourUnAutreAgent() {
+        // Arrange
+        suivi.traiter(commande(List.of(voisin)));
+        MettreContactsSousSuiviCommande autre = new MettreContactsSousSuiviCommande(locataire, List.of(voisin),
+                new SaisiePortageVue(Optional.of(autreAgent), Optional.of(AUJOURDHUI), Optional.empty()), CONSEILLERE);
+
+        // Act
+        int crees = suivi.traiter(autre);
+
+        // Assert
+        assertThat(crees).isEqualTo(1);
+    }
+
+    @Test
+    void doitAccepterDeuxCentsContacts() {
+        // Act
+        int crees = suivi.traiter(commande(Collections.nCopies(200, voisin)));
+
+        // Assert
+        assertThat(crees).isEqualTo(1);
     }
 
     @Test

@@ -21,6 +21,7 @@ import ca.vinaitsolution.pci.notification.application.vue.CourrielVue;
 import ca.vinaitsolution.pci.notification.application.vue.DestinatairesVue;
 import ca.vinaitsolution.pci.notification.application.vue.NotificationVue;
 import ca.vinaitsolution.pci.notification.doublure.DestinatairesMemoire;
+import ca.vinaitsolution.pci.notification.domaine.valeur.TypeNotification;
 import ca.vinaitsolution.pci.notification.doublure.NotificationFabrique;
 import ca.vinaitsolution.pci.notification.doublure.NotificationMemoire;
 import org.junit.jupiter.api.Test;
@@ -105,6 +106,18 @@ class CommandesNotificationTest {
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definir(Map.of("MESSAGE_EN_EXCEPTION", adresses)))
                 .extracting(ValidationEchouee::erreurs).isEqualTo(List.of(new ErreurChamp("destinataires.MESSAGE_EN_EXCEPTION",
                         "notification.destinataires-trop-nombreux")));
+    }
+
+    @Test
+    void doitAccepterVingtAdressesDistinctes() {
+        // Arrange
+        List<String> adresses = IntStream.rangeClosed(1, 20).mapToObj(i -> "a" + i + "@exemple.ca").toList();
+
+        // Act
+        definir(Map.of("MESSAGE_EN_EXCEPTION", adresses));
+
+        // Assert
+        assertThat(destinataires.charger(locataire).pour(TypeNotification.MESSAGE_EN_EXCEPTION)).hasSize(20);
     }
 
     @Test
