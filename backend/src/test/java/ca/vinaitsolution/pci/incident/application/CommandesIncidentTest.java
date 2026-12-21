@@ -99,6 +99,33 @@ class CommandesIncidentTest {
     }
 
     @Test
+    void doitNePasSignalerUnActeurExactementAuSeuil() {
+        // Arrange
+        seuils.enregistrer(locataire, new SeuilsDetection(3, Duration.ofHours(1)));
+        consultations = 3;
+
+        // Act
+        Optional<EvenementSecuriteId> signale = detection().traiter(new DetecterAccesAnormalCommande(locataire, "acteur-1", DEMASQUAGE));
+
+        // Assert
+        assertThat(signale).isEmpty();
+    }
+
+    @Test
+    void doitCompleterDesRubriquesSansPersonneAuQuebec() {
+        // Arrange
+        seuils.enregistrer(locataire, new SeuilsDetection(3, Duration.ofHours(1)));
+        UUID id = detection().traiter(new DetecterAccesAnormalCommande(locataire, "acteur-1", DEMASQUAGE)).orElseThrow().valeur();
+
+        // Act
+        new CompleterRubriquesGestionnaire(evenements).traiter(new CompleterRubriquesCommande(locataire, id, new RubriquesVue("R", "C",
+                MAINTENANT.minusSeconds(3600), MAINTENANT, MAINTENANT, 3, 0, "M")));
+
+        // Assert
+        assertThat(lire(new EvenementSecuriteId(id)).rubriques().personnesAuQuebec()).isZero();
+    }
+
+    @Test
     void doitAppliquerLeSeuilDeLaPlateformeEtIgnorerLesAutresNatures() {
         // Act
         Optional<EvenementSecuriteId> sousLeSeuil = detection().traiter(new DetecterAccesAnormalCommande(locataire, "acteur-1", DEMASQUAGE));
@@ -140,6 +167,17 @@ class CommandesIncidentTest {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> cloture.traiter(commande)).extracting(ValidationEchouee::erreurs)
                 .isEqualTo(List.of(new ErreurChamp("causes", "incident.rapport-requis"), new ErreurChamp("actions", "incident.rapport-requis")));
+    }
+
+    @Test
+    void doitExigerLesMesuresPreventivesDuRapport() {
+        // Arrange
+        CloreEvenementGestionnaire cloture = new CloreEvenementGestionnaire(evenements, IncidentFabrique.horloge());
+        CloreEvenementCommande commande = new CloreEvenementCommande(locataire, UUID.randomUUID(), new RapportVue("Cause", "Action", " "));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> cloture.traiter(commande)).extracting(ValidationEchouee::erreurs)
+                .isEqualTo(List.of(new ErreurChamp("mesuresPreventives", "incident.rapport-requis")));
     }
 
     @Test
