@@ -50,6 +50,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import ca.vinaitsolution.pci.commun.domaine.evenement.EvenementDomaine;
+import ca.vinaitsolution.pci.surveillance.domaine.evenement.CasDecide;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -264,6 +265,12 @@ class CommandesCasTest {
             assertThat(trace.motivation().motif()).isEqualTo(new ValeurRef(motif));
             assertThat(trace.motivation().auteur()).isEqualTo(VALIDATRICE);
             assertThat(trace.motivation().decideLe()).isEqualTo(MAINTENANT);
+        });
+        assertThat(decisions).singleElement().isInstanceOfSatisfying(CasDecide.class, publie -> {
+            assertThat(publie.cas()).isEqualTo(cas.valeur());
+            assertThat(publie.etat()).isEqualTo(confirme);
+            assertThat(publie.constat().installation()).contains(hull);
+            assertThat(publie.decideLe()).isEqualTo(MAINTENANT);
         });
     }
 

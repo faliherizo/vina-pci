@@ -72,6 +72,23 @@ class CalendrierDomaineTest {
                 .satisfies(erreur -> assertThat(erreur.erreurs()).containsExactly(attendue));
     }
 
+    static Stream<Arguments> calendriersAuxBornes() {
+        return Stream.of(
+                Arguments.of("53 périodes d'un jour", Stream.iterate(AVRIL, jour -> jour.plusDays(1)).limit(ExerciceFinancier.PERIODES_MAXIMALES)
+                        .map(jour -> new BornesPeriode(jour, jour)).toList()),
+                Arguments.of("366 jours exactement", List.of(bornes("2026-04-01", "2027-04-01"))));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("calendriersAuxBornes")
+    void doitAccepterUnCalendrierAuxBornesExactes(String cas, List<BornesPeriode> periodes) {
+        // Act
+        ExerciceFinancier exercice = exercice(periodes);
+
+        // Assert
+        assertThat(exercice.periodes()).hasSameSizeAs(periodes);
+    }
+
     @Test
     void doitNumeroterLesPeriodesEtBornerLExercice() {
         // Act

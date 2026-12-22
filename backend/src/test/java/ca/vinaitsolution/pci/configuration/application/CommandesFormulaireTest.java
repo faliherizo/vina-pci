@@ -136,6 +136,18 @@ class CommandesFormulaireTest {
     }
 
     @Test
+    void doitCreerUnFormulaireDUnAutreCodeQueCeuxDejaCrees() {
+        // Arrange
+        creer("iso", List.of(simple("a", "DATE")));
+
+        // Act
+        FormulaireId second = creer("hygiene", List.of(simple("a", "DATE")));
+
+        // Assert
+        assertThat(memoire.lister(locataire)).extracting(formulaire -> formulaire.identite().id()).contains(second);
+    }
+
+    @Test
     void doitRefuserUnCodeDejaUtilise() {
         // Arrange
         creer("iso", List.of(simple("a", "DATE")));
