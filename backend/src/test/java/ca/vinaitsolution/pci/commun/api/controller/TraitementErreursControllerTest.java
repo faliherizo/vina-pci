@@ -90,6 +90,7 @@ class TraitementErreursControllerTest {
         // Assert
         assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.conflit.version");
+        assertThat(probleme.getBody().getType()).hasToString("urn:pci:probleme:commun.conflit.version");
     }
 
     @Test
