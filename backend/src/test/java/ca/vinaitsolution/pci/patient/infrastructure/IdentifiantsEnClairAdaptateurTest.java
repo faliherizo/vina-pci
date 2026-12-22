@@ -58,4 +58,16 @@ class IdentifiantsEnClairAdaptateurTest extends IntegrationPostgres {
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> identifiants.suivants(locataire, Optional.empty(), 0));
     }
+
+    @Test
+    void doitAccepterUnLotDeTailleMaximale() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+
+        // Act
+        List<IdentifiantEnClairVue> lot = identifiants.suivants(locataire, Optional.empty(), IdentifiantsEnClair.LOT_MAXIMAL);
+
+        // Assert
+        assertThat(lot).isEmpty();
+    }
 }

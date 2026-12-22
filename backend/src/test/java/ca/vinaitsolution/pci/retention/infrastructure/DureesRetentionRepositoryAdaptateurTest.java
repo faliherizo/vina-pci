@@ -38,4 +38,18 @@ class DureesRetentionRepositoryAdaptateurTest extends IntegrationPostgres implem
         // Assert
         assertThat(politique.durees()).isEqualTo(Map.of(CategorieRetention.NOTIFICATIONS, 60));
     }
+
+    @Test
+    void doitIgnorerUnArchivageDevenuHorsBornes() {
+        // Arrange
+        UUID locataire = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO retention.politique (locataire_id, durees, archivages) VALUES (:l, '{}', "
+                + "'{\"NOTIFICATIONS\": 10, \"CONSULTATIONS_SENSIBLES\": 365}')").param("l", locataire).update();
+
+        // Act
+        DureesRetention politique = politiques.charger(new LocataireId(locataire));
+
+        // Assert
+        assertThat(politique.archivages()).isEqualTo(Map.of(CategorieRetention.CONSULTATIONS_SENSIBLES, 365));
+    }
 }
