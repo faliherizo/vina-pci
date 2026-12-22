@@ -126,6 +126,17 @@ class CommandesOffresTest {
     }
 
     @Test
+    void doitRapporterLesChampsInvalidesDUneRecomposition() {
+        // Arrange
+        OffreId id = creation.traiter(new CreerOffreCommande("essentielle", ESSENTIELLE));
+        ModifierOffreCommande commande = new ModifierOffreCommande(id, new ContenuOffre("", List.of("surveillance"), List.of(), 10, 15));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> modification.traiter(commande)).extracting(ValidationEchouee::erreurs)
+                .asList().containsExactly(new ErreurChamp("nom", "locataire.offre.nom-invalide"));
+    }
+
+    @Test
     void doitRefuserDeRecomposerUneOffreAttribuee() {
         // Arrange
         OffreId id = attribuerEssentielle();

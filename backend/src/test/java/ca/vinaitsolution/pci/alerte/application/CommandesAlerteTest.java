@@ -26,6 +26,7 @@ import ca.vinaitsolution.pci.alerte.application.vue.PortageVue;
 import ca.vinaitsolution.pci.alerte.application.vue.SaisiePortageVue;
 import ca.vinaitsolution.pci.alerte.domaine.evenement.PortageSignale;
 import ca.vinaitsolution.pci.alerte.domaine.entite.ParametresAlerte;
+import ca.vinaitsolution.pci.alerte.domaine.evenement.AlerteEmise;
 import ca.vinaitsolution.pci.alerte.domaine.exception.AlerteDejaAccusee;
 import ca.vinaitsolution.pci.alerte.domaine.exception.AlerteIntrouvable;
 import ca.vinaitsolution.pci.alerte.domaine.exception.PatientInconnu;
@@ -236,6 +237,20 @@ class CommandesAlerteTest {
             assertThat(alerte.mouvement().installation()).isEqualTo(new InstallationRef(hull));
             assertThat(alerte.emiseLe()).isEqualTo(MAINTENANT);
         });
+    }
+
+    @Test
+    void doitPublierLAlerteEmiseSansRenseignementSurLePatient() {
+        // Arrange
+        declarer(LocalDate.parse("2026-10-01"));
+        EmettreAlertesCommande commande = admission();
+
+        // Act
+        emission.traiter(commande);
+
+        // Assert
+        assertThat(emises).filteredOn(AlerteEmise.class::isInstance)
+                .containsExactly(new AlerteEmise(locataire, memoire.alertes().getFirst().id().valeur()));
     }
 
     @Test
