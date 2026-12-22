@@ -35,6 +35,8 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.SejourId;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasListeVue;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -184,6 +186,20 @@ class VentilationAxesSejourAnalytiqueTest {
                     new ResultatIndicateurVue.Calcul(1, 400, Optional.of(new BigDecimal("2.50"))));
             assertThat(vue.nonAttribues()).isEqualTo(2);
         });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"UNITE", "CLIENTELE"})
+    void doitVentilerJusquALaBorneExacteDesSejours(String axe) {
+        // Arrange
+        IndicateurId id = creer(montage.formule());
+        casSurAutantDeSejours(VentilationSejours.SEJOURS_MAXIMAUX);
+
+        // Act
+        Optional<ResultatVentileVue> resultat = montage.ventilation().traiter(requete(id, axe));
+
+        // Assert
+        assertThat(resultat).get().extracting(ResultatVentileVue::nonAttribues).isEqualTo((long) VentilationSejours.SEJOURS_MAXIMAUX);
     }
 
     @Test

@@ -212,6 +212,19 @@ class ExportsAnalytiqueTest {
     }
 
     @Test
+    void doitAccepterUnMotifDeCinqCentsCaracteres() {
+        // Arrange
+        cas(LocalDate.parse("2026-03-02"), Optional.of(montage.hull), patient, Optional.empty());
+
+        // Act
+        montage.exportCas().traiter(exporter(Optional.of(montage.hull), true, Optional.of("m".repeat(500))));
+
+        // Assert
+        assertThat(montage.voisins.evenements()).singleElement().isInstanceOfSatisfying(ExportNominatifProduit.class,
+                evenement -> assertThat(evenement.motif()).hasSize(500));
+    }
+
+    @Test
     void doitRefuserUnMotifDePlusDeCinqCentsCaracteres() {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> montage.exportCas().traiter(exporter(Optional.of(montage.hull),
