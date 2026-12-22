@@ -171,6 +171,7 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Cas nosocomial = SurveillanceFabrique.declare(locataire, AcquisitionCas.NOSOCOMIALE);
         cas().ajouter(nosocomial);
+        cas().ajouter(SurveillanceFabrique.declare(locataire, AcquisitionCas.NOSOCOMIALE));
         cas().ajouter(SurveillanceFabrique.declare(locataire, AcquisitionCas.COMMUNAUTAIRE));
         cas().ajouter(SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()), AcquisitionCas.NOSOCOMIALE));
         Optional<AcquisitionCas> nosocomiale = Optional.of(AcquisitionCas.NOSOCOMIALE);
@@ -187,7 +188,7 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
                         Optional.of(AcquisitionCas.INDETERMINEE)), PREMIERE).total());
 
         // Assert
-        assertThat(totaux).containsExactly(1L, 1L, 0L, 0L);
+        assertThat(totaux).containsExactly(2L, 1L, 0L, 0L);
     }
 
     @Test

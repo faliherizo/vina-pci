@@ -183,6 +183,7 @@ class PatientControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements", hasSize(1)))
                 .andExpect(jsonPath("$.elements[0].nom").value("Bélanger"))
                 .andExpect(jsonPath("$.totalPages").value(1));
+        rechercher("{\"nom\": \"Bélanger\", \"dateNaissance\": \"1990-01-01\"}", conseillere).andExpect(jsonPath("$.elements", hasSize(0)));
     }
 
     @Test
