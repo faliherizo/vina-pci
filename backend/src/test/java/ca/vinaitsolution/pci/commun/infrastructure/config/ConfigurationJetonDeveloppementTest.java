@@ -2,6 +2,7 @@ package ca.vinaitsolution.pci.commun.infrastructure.config;
 
 import ca.vinaitsolution.pci.commun.infrastructure.jeton.RevendicationsJeton;
 import ca.vinaitsolution.pci.commun.infrastructure.proprietes.ProprietesFournisseurOidc;
+import ca.vinaitsolution.pci.support.FournisseurOidcEssai;
 import ca.vinaitsolution.pci.support.RegistreLocatairesFixe;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -9,6 +10,7 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -31,13 +33,24 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class ConfigurationJetonDeveloppementTest {
 
     private static final String SECRET = "secret-de-test-pci-non-confidentiel-de-32-octets";
+    private final FournisseurOidcEssai royaume = new FournisseurOidcEssai();
+
+    @AfterEach
+    void fermer() {
+        royaume.close();
+    }
+
     /** Construit à chaque décodeur, par la fabrique elle-même : une constante de classe ne l'exercerait qu'au chargement. */
     private static JwtDecoder decodeur(List<String> emetteurs) {
+        return decodeur(emetteurs, "http://127.0.0.1:1/certs");
+    }
+
+    private static JwtDecoder decodeur(List<String> emetteurs, String clesPubliques) {
         ConfigurationJetonDeveloppement configuration = new ConfigurationJetonDeveloppement();
         ConfigurationJetonDeveloppement.Tenants tenants = configuration.tenants(new ConfigurationJetonOidcTest.DecodeurFournisseursDoublure(),
                 (tenant, identite) -> Optional.empty(), new RegistreLocatairesFixe(Set.of()), cle -> Optional.empty());
         return configuration.decodeurJeton(SECRET, true,
-                new ProprietesFournisseurOidc(emetteurs, "http://127.0.0.1:1/certs", "preferred_username"), tenants);
+                new ProprietesFournisseurOidc(emetteurs, clesPubliques, "preferred_username"), tenants);
     }
 
     private static JWTClaimsSet.Builder plateforme() {
@@ -82,9 +95,33 @@ class ConfigurationJetonDeveloppementTest {
     @Test
     void doitAiguillerVersLeRoyaumeEtRefuserSansErreurQuandIlEstInjoignable() throws JOSEException {
         // Arrange
-        String royaume = "http://localhost:5182/oidc/realms/pci-demo";
-        String jeton = signer(plateforme().issuer(royaume));
-        JwtDecoder decodeur = decodeur(List.of(royaume));
+        String emetteur = "http://localhost:5182/oidc/realms/pci-demo";
+        String jeton = signer(plateforme().issuer(emetteur));
+        JwtDecoder decodeur = decodeur(List.of(emetteur));
+
+        // Act & Assert
+        assertThatExceptionOfType(BadJwtException.class).isThrownBy(() -> decodeur.decode(jeton));
+    }
+
+    @Test
+    void doitAccepterUnJetonDuRoyaumeSigneParSesClesPubliees() {
+        // Arrange
+        String jeton = royaume.signer(royaume.personne("x").claim("portee", "plateforme").claim("preferred_username", "operatrice"));
+        JwtDecoder decodeur = decodeur(List.of(royaume.emetteur()), royaume.adresseCles());
+
+        // Act
+        Jwt decode = decodeur.decode(jeton);
+
+        // Assert
+        assertThat(decode.getSubject()).isEqualTo("operatrice");
+    }
+
+    @Test
+    void doitRefuserUnJetonDuRoyaumeSansExpiration() {
+        // Arrange
+        String jeton = royaume.signer(royaume.personne("x").expirationTime(null).claim("portee", "plateforme")
+                .claim("preferred_username", "operatrice"));
+        JwtDecoder decodeur = decodeur(List.of(royaume.emetteur()), royaume.adresseCles());
 
         // Act & Assert
         assertThatExceptionOfType(BadJwtException.class).isThrownBy(() -> decodeur.decode(jeton));
