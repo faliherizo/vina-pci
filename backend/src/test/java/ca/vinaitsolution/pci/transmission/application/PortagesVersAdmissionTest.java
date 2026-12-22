@@ -83,6 +83,21 @@ class PortagesVersAdmissionTest {
     }
 
     @Test
+    void doitRetenirLInstallationDUnSejourTermineLeJourDuMouvement() {
+        // Arrange
+        activer(true);
+        UUID hull = UUID.randomUUID();
+        sejours.sejourSorti(PATIENT, hull, LocalDateTime.parse("2026-11-01T09:30"), LocalDateTime.parse("2026-11-10T11:00"));
+
+        // Act
+        preparation.traiter(mouvement(ChargePortage.Mouvement.FIN));
+
+        // Assert
+        assertThat(memoire.aDistribuer(locataire, MAINTENANT, 10)).singleElement()
+                .extracting(transmission -> ((ChargePortage) transmission.identite().charge()).installation()).isEqualTo(Optional.of(hull));
+    }
+
+    @Test
     void doitPreparerUneTransmissionParMouvement() {
         // Arrange
         activer(true);

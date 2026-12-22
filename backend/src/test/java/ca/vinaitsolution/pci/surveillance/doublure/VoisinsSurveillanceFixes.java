@@ -29,6 +29,7 @@ public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, Va
     private final Map<String, List<ValeurCatalogueVue>> valeurs = new HashMap<>();
     private final List<CatalogueVue> catalogues = new ArrayList<>();
     private final Map<String, SejourRefVue> sejours = new HashMap<>();
+    private final Map<String, LocalDateTime> sorties = new HashMap<>();
     private final List<ResultatHistoriqueVue> historique = new ArrayList<>();
     private final Map<String, UUID> correspondances = new HashMap<>();
     private Optional<String> organismes = Optional.empty();
@@ -119,10 +120,19 @@ public final class VoisinsSurveillanceFixes implements CataloguesLaboratoire, Va
         return id;
     }
 
+    /** Séjour terminé : il n'est plus en cours à compter de sa sortie. */
+    public UUID sejourSorti(UUID patient, UUID installation, LocalDateTime admisLe, LocalDateTime sortiLe) {
+        UUID id = sejourDe(patient, installation, admisLe);
+        sorties.put(id.toString(), sortiLe);
+        return id;
+    }
+
     @Override
     public Optional<SejourRefVue> enCoursLe(LocataireId locataire, String patientId, LocalDateTime moment) {
         return sejours.values().stream().filter(sejour -> sejour.patientId().toString().equals(patientId))
-                .filter(sejour -> !sejour.admisLe().isAfter(moment)).max(Comparator.comparing(SejourRefVue::admisLe));
+                .filter(sejour -> !sejour.admisLe().isAfter(moment))
+                .filter(sejour -> Optional.ofNullable(sorties.get(sejour.id().toString())).filter(sortie -> !sortie.isAfter(moment)).isEmpty())
+                .max(Comparator.comparing(SejourRefVue::admisLe));
     }
 
     @Override

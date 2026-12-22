@@ -226,6 +226,20 @@ class CommandesCasTest {
     }
 
     @Test
+    void doitCorrigerUnCasDUneInstallationDeLaPorteeLimitee() {
+        // Arrange
+        CasId cas = declaration.traiter(new DeclarerCasCommande(locataire, Optional.of(patient), saisie(hull), CONSEILLERE));
+        voisins.limiterA(Set.of(hull, gatineau));
+
+        // Act
+        correction.traiter(new CorrigerCasCommande(locataire, cas.valeur(), 0, saisie(gatineau)));
+
+        // Assert
+        assertThat(memoire.cas()).singleElement().extracting(corrige -> corrige.constat().installation())
+                .isEqualTo(Optional.of(new InstallationRef(gatineau)));
+    }
+
+    @Test
     void doitRefuserDeCorrigerUnCasHorsDeLaPortee() {
         // Arrange
         CasId cas = declaration.traiter(new DeclarerCasCommande(locataire, Optional.of(patient), saisie(hull), CONSEILLERE));
