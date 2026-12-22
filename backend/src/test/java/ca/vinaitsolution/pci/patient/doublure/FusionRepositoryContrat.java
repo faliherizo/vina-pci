@@ -87,6 +87,22 @@ public interface FusionRepositoryContrat {
     }
 
     @Test
+    default void doitAjouterUneFusionDejaDefaiteAvecSaDefusion() {
+        // Arrange
+        PatientId absorbe = patient();
+        FusionPatients fusion = FusionsFabrique.fusion(locataire(), patient(), absorbe);
+        fusion.defaire(FusionsFabrique.defusion());
+
+        // Act
+        fusions().ajouter(fusion);
+
+        // Assert
+        assertThat(fusions().activeAbsorbant(locataire(), absorbe)).isEmpty();
+        assertThat(fusions().trouver(locataire(), fusion.id())).get()
+                .satisfies(lue -> assertThat(lue.historique().defusion()).contains(FusionsFabrique.defusion()));
+    }
+
+    @Test
     default void doitListerLesAbsorbesActifsDesSurvivantsDonnes() {
         // Arrange
         PatientId premier = patient();
