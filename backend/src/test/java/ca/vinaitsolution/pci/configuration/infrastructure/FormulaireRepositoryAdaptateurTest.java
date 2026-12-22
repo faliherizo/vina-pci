@@ -37,7 +37,8 @@ class FormulaireRepositoryAdaptateurTest extends IntegrationPostgres implements 
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Formulaire publie = FormulaireFabrique.publie(locataire, "publie");
         formulaires.ajouter(publie);
-        formulaires.ajouter(FormulaireFabrique.formulaire(locataire, "brouillon"));
+        Formulaire brouillon = FormulaireFabrique.formulaire(locataire, "brouillon");
+        formulaires.ajouter(brouillon);
 
         // Act
         List<FormulairePublieVue> publies = repertoire.publies(locataire);
@@ -51,6 +52,7 @@ class FormulaireRepositoryAdaptateurTest extends IntegrationPostgres implements 
         assertThat(repertoire.publie(locataire, publie.id().valeur().toString())).isPresent();
         assertThat(repertoire.version(locataire, publie.id().valeur().toString(), 1)).isPresent();
         assertThat(repertoire.version(locataire, publie.id().valeur().toString(), 2)).isEmpty();
+        assertThat(repertoire.version(locataire, brouillon.id().valeur().toString(), 1)).isEmpty();
     }
 
     @Test
