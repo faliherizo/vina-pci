@@ -39,5 +39,6 @@ class CatalogueIsolementPostgresqlTest extends IntegrationPostgres {
 
         // Assert
         assertThat(contourne).isFalse();
+        assertThat(new CatalogueIsolementPostgresql(proprietaire()).roleContourne()).isTrue();
     }
 }
