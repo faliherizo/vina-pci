@@ -1,5 +1,7 @@
 package ca.vinaitsolution.pci.commun.api.controller;
 
+import ca.vinaitsolution.pci.commun.domaine.exception.ConflitMetier;
+import ca.vinaitsolution.pci.commun.domaine.exception.RegleMetierViolee;
 import org.apache.tomcat.util.http.InvalidParameterException;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.StaticMessageSource;
@@ -74,5 +76,33 @@ class TraitementErreursControllerTest {
         assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.validation.invalide");
         assertThat(probleme.getBody().getProperties().get("erreurs")).asString().contains("installationId", "commun.validation.requis");
+    }
+
+    @Test
+    void doitRepondreUnConflitAvecLeCodeMetier() {
+        // Arrange
+        TraitementErreursController controleur = new TraitementErreursController(new StaticMessageSource());
+
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur.conflit(new ConflitMetier("commun.conflit.version"),
+                new MockHttpServletResponse());
+
+        // Assert
+        assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.conflit.version");
+    }
+
+    @Test
+    void doitRepondreUneRegleVioleeAvecLeCodeMetier() {
+        // Arrange
+        TraitementErreursController controleur = new TraitementErreursController(new StaticMessageSource());
+
+        // Act
+        ResponseEntity<ProblemDetail> probleme = controleur.regleViolee(new RegleMetierViolee("commun.regle.violee"),
+                new MockHttpServletResponse());
+
+        // Assert
+        assertThat(probleme.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(probleme.getBody().getProperties()).containsEntry("code", "commun.regle.violee");
     }
 }

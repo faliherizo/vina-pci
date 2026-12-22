@@ -52,14 +52,15 @@ public interface StatistiquesCasContrat {
     DefinitionRepository definitions();
 
     /** Tenant préparé : workflow configuré, un cas confirmé et quatre autres, dont un hors période. */
-    record Jeu(LocataireId locataire, Cas confirme, UUID gatineau) {
+    record Jeu(LocataireId locataire, Cas confirme, UUID gatineau, UUID programmes) {
     }
 
     default Jeu preparer() {
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         UUID gatineau = UUID.randomUUID();
+        UUID programmes = UUID.randomUUID();
         ParametresSurveillance configures = ParametresSurveillance.initiaux(locataire);
-        configures.designer(Optional.of(new CatalogueRef(UUID.randomUUID())));
+        configures.designer(Optional.of(new CatalogueRef(programmes)));
         configures.configurer(SurveillanceFabrique.workflow());
         parametres().enregistrer(configures);
         Cas confirme = declarer(locataire, LocalDate.parse("2026-03-01"), Optional.of(SurveillanceFabrique.HULL.valeur()));
@@ -70,7 +71,7 @@ public interface StatistiquesCasContrat {
         declarer(locataire, LocalDate.parse("2026-03-15"), Optional.of(gatineau));
         declarer(locataire, LocalDate.parse("2026-03-15"), Optional.empty());
         declarer(locataire, LocalDate.parse("2026-04-01"), Optional.of(SurveillanceFabrique.HULL.valeur()));
-        return new Jeu(locataire, confirme, gatineau);
+        return new Jeu(locataire, confirme, gatineau, programmes);
     }
 
     @Test
@@ -233,9 +234,32 @@ public interface StatistiquesCasContrat {
 
         // Assert
         assertThat(etats).contains(SurveillanceFabrique.ETATS.valeur().toString());
-        assertThat(statistiques().catalogueProgrammes(jeu.locataire())).isPresent();
+        assertThat(statistiques().catalogueProgrammes(jeu.locataire())).contains(jeu.programmes().toString());
         assertThat(statistiques().catalogueProgrammes(new LocataireId(UUID.randomUUID()))).isEmpty();
         assertThat(statistiques().catalogueEtats(new LocataireId(UUID.randomUUID()))).isEmpty();
+    }
+
+    @Test
+    default void doitDepartagerLesSejoursEtLesInstallationsAEgaliteParLeurIdentifiant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        List<UUID> identifiants = List.of(identifiant(5), identifiant(4), identifiant(3), identifiant(2), identifiant(1));
+        identifiants.forEach(sejour -> rattacher(locataire, LocalDate.parse("2026-03-10"), sejour));
+        identifiants.forEach(installation -> declarer(locataire, LocalDate.parse("2026-03-11"), Optional.of(installation)));
+
+        // Act
+        List<CompteSejourVue> parSejour = statistiques().parSejour(locataire, filtre(Optional.empty()), Set.of());
+
+        // Assert
+        assertThat(parSejour).extracting(CompteSejourVue::sejourId).containsExactly(Optional.empty(), Optional.of(identifiant(1)),
+                Optional.of(identifiant(2)), Optional.of(identifiant(3)), Optional.of(identifiant(4)), Optional.of(identifiant(5)));
+        assertThat(statistiques().parInstallation(locataire, filtre(Optional.empty()))).extracting(CompteInstallationVue::installationId)
+                .containsExactly(SurveillanceFabrique.HULL.valeur(), identifiant(1), identifiant(2), identifiant(3), identifiant(4),
+                        identifiant(5));
+    }
+
+    private static UUID identifiant(int rang) {
+        return UUID.fromString("00000000-0000-4000-8000-00000000000" + rang);
     }
 
     private static FiltreStatistiquesVue filtre(Optional<Set<UUID>> installations) {
