@@ -67,6 +67,7 @@ class ContexteCliniqueTest {
 
         // Assert
         assertThat(texte).isEqualTo("ContexteClinique[diagnostic=***]");
+        assertThat(SEPSIS).hasToString("Diagnostic[***]");
     }
 
     @Test
