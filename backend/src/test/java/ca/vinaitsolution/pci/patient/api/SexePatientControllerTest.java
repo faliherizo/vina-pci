@@ -108,7 +108,7 @@ class SexePatientControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.catalogueSexesId").value(sexes))
                 .andExpect(jsonPath("$.sexes", hasSize(1))).andExpect(jsonPath("$.sexes[0].code").value("F"))
-                .andExpect(jsonPath("$.sexes[0].estEnVigueur").value(true));
+                .andExpect(jsonPath("$.sexes[0].estEnVigueur").value(true)).andExpect(jsonPath("$.catalogues[0].code").isString());
     }
 
     @Test

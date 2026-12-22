@@ -166,7 +166,8 @@ class AlerteControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.agents[0].id").value(epc))
-                .andExpect(jsonPath("$.motifsFin[0].id").value(negativation));
+                .andExpect(jsonPath("$.motifsFin[0].id").value(negativation))
+                .andExpect(jsonPath("$.catalogues[0].code").isString());
     }
 
     @Test

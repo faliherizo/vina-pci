@@ -161,6 +161,19 @@ class AnalyseurHl7Test {
     }
 
     @Test
+    void doitLaisserVideLeSystemeDUnDiagnosticADeuxComposantes() {
+        // Arrange
+        String brut = String.join("\r", Hl7Fabrique.adt("A01", "MSG-0005").entete(), "EVN|A01|202611020830",
+                "PID|1||H-123^^^HULL^MR||Tremblay^Jeanne||19850412|F", pv1Clinique("M9^^", "", ""), "DG1|1||A41.9^Sepsis|||A");
+
+        // Act
+        ContexteCliniqueTransmis contexte = ((MessageAdt) AnalyseurHl7.analyser(brut)).visite().contexte();
+
+        // Assert
+        assertThat(contexte.diagnostic()).contains(new ContexteCliniqueTransmis.Diagnostic("A41.9", "Sepsis", ""));
+    }
+
+    @Test
     void doitRetenirLePremierDiagnosticSansTypeAdmissionEtBornerLesLongueurs() {
         // Arrange
         String brut = String.join("\r", Hl7Fabrique.adt("A01", "MSG-0004").entete(), "EVN|A01|202611020830",

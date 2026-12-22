@@ -4,13 +4,17 @@ import ca.vinaitsolution.pci.patient.api.dto.IdentifiantSaisiDemande;
 import ca.vinaitsolution.pci.patient.api.dto.NouveauPatientDemande;
 import ca.vinaitsolution.pci.patient.api.dto.PatientReponse;
 import ca.vinaitsolution.pci.patient.api.dto.PatientResumeReponse;
+import ca.vinaitsolution.pci.patient.api.dto.RecherchePatientsDemande;
 import ca.vinaitsolution.pci.patient.api.dto.ValeurDemasqueeReponse;
+import ca.vinaitsolution.pci.patient.application.commande.CreerPatientCommande;
 import ca.vinaitsolution.pci.patient.application.validator.CreationPatientValidee;
+import ca.vinaitsolution.pci.patient.application.vue.DonneesDeclarationVue;
 import ca.vinaitsolution.pci.patient.application.vue.IdentiteVue;
 import ca.vinaitsolution.pci.patient.application.vue.PatientResumeVue;
 import ca.vinaitsolution.pci.patient.application.vue.PatientVue;
 import ca.vinaitsolution.pci.patient.application.vue.TypeIdentifiantPatientVue;
 import ca.vinaitsolution.pci.patient.application.vue.ValeurDemasqueeVue;
+import ca.vinaitsolution.pci.patient.application.vue.VerificationIdentifiantVue;
 import ca.vinaitsolution.pci.patient.domaine.valeur.DateNaissance;
 import ca.vinaitsolution.pci.patient.domaine.valeur.EtatCivil;
 import ca.vinaitsolution.pci.patient.domaine.valeur.NomPatient;
@@ -43,7 +47,11 @@ class MasquageDesTracesTest {
                 3, true, true);
         return Stream.of(Arguments.of(new IdentifiantSaisiDemande("NAS", null, NAS)),
                 Arguments.of(new ValeurDemasqueeReponse(NAS)), Arguments.of(new ValeurDemasqueeVue(NAS)),
-                Arguments.of(new CreationPatientValidee.Identifiant(type, Optional.empty(), NAS)));
+                Arguments.of(new CreationPatientValidee.Identifiant(type, Optional.empty(), NAS)),
+                Arguments.of(new CreerPatientCommande.Identifiant("NAS", Optional.empty(), NAS)),
+                Arguments.of(new RecherchePatientsDemande.IdentifiantRecherche("NAS", NAS)),
+                Arguments.of(new VerificationIdentifiantVue(type, true, NAS)),
+                Arguments.of(new DonneesDeclarationVue(Optional.of(NAS), NAISSANCE, Optional.of("F"))));
     }
 
     static Stream<Arguments> porteursDuNom() {
@@ -55,7 +63,8 @@ class MasquageDesTracesTest {
                 Arguments.of(new PatientResumeVue(id, NOM, PRENOM, NAISSANCE, "PROVISOIRE")),
                 Arguments.of(new NouveauPatientDemande(NOM, PRENOM, NAISSANCE, List.of(), null)),
                 Arguments.of(new PatientResumeReponse(id, NOM, PRENOM, NAISSANCE, "PROVISOIRE")),
-                Arguments.of(new PatientReponse(id, NOM, PRENOM, NAISSANCE, "PROVISOIRE", List.of(), null)));
+                Arguments.of(new PatientReponse(id, NOM, PRENOM, NAISSANCE, "PROVISOIRE", List.of(), null)),
+                Arguments.of(new RecherchePatientsDemande(NOM + " " + PRENOM, NAISSANCE, null, 0, 20, null)));
     }
 
     @ParameterizedTest
@@ -75,6 +84,6 @@ class MasquageDesTracesTest {
         String trace = porteur.toString();
 
         // Assert
-        assertThat(trace).doesNotContain(NAS);
+        assertThat(trace).doesNotContain(NAS).startsWith(porteur.getClass().getSimpleName() + "[");
     }
 }

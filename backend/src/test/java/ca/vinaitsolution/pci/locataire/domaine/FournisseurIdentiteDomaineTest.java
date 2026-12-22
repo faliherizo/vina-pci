@@ -50,6 +50,18 @@ class FournisseurIdentiteDomaineTest {
     }
 
     @Test
+    void doitAdmettreUneAdresseDeCinqCentsCaracteres() {
+        // Arrange
+        String limite = "https://idp.exemple.ca/" + "x".repeat(477);
+
+        // Act
+        String admise = stricte.verifier("emetteur", limite);
+
+        // Assert
+        assertThat(admise).hasSize(500);
+    }
+
+    @Test
     void doitRefuserUneAdresseTropLongue() {
         // Arrange
         String longue = "https://idp.exemple.ca/" + "x".repeat(500);

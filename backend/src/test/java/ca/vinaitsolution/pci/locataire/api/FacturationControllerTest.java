@@ -15,6 +15,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -51,7 +52,8 @@ class FacturationControllerTest extends IntegrationPostgres {
         envoyer("/locataires/" + locataire + "/abonnement", "{\"offre\": \"" + offre + "\"}").andExpect(status().isNoContent());
         envoyer("/taxes", "{\"code\": \"" + codeTaxe + "\", \"libelle\": \"Taxe d'essai\", \"taux\": 5, \"ordre\": 1, \"estActive\": true}")
                 .andExpect(status().isCreated());
-        envoyer("/prefactures/calcul", "{\"periode\": \"" + PERIODE + "\"}").andExpect(status().isOk());
+        envoyer("/prefactures/calcul", "{\"periode\": \"" + PERIODE + "\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.calculees").value(greaterThanOrEqualTo(1)));
         return JsonPath.<List<String>>read(mvc.perform(get(PLATEFORME + "/prefactures").param("periode", PERIODE)
                 .header(HttpHeaders.AUTHORIZATION, operateur)).andReturn().getResponse().getContentAsString(),
                 "$[?(@.locataire == '" + locataire + "')].id").getFirst();

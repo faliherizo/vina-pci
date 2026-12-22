@@ -260,7 +260,8 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.programmes", hasSize(1))).andExpect(jsonPath("$.etats", hasSize(2)))
-                .andExpect(jsonPath("$.typesExposition", hasSize(0)));
+                .andExpect(jsonPath("$.typesExposition", hasSize(0))).andExpect(jsonPath("$.programmes[0].code").isString())
+                .andExpect(jsonPath("$.etats[*].code", hasSize(2)));
     }
 
     @Test

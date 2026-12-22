@@ -174,6 +174,22 @@ class BilletDomaineTest {
     }
 
     @Test
+    void doitRefuserLaReponseDuDemandeurSurUnBilletFerme() {
+        // Arrange
+        Billet ferme = nouveau.fermer(PLUS_TARD);
+
+        // Act & Assert
+        assertThatExceptionOfType(BilletFerme.class).isThrownBy(() -> ferme.repondreDemandeur(SoutienFabrique.message(Auteur.DEMANDEUR, PLUS_TARD)));
+    }
+
+    @Test
+    void doitRefuserUneReponseDuSoutienSigneeParLeDemandeur() {
+        // Act & Assert
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> nouveau.repondreEditeur(SoutienFabrique.message(Auteur.DEMANDEUR, PLUS_TARD), false));
+    }
+
+    @Test
     void doitRefuserToutReclassementDUnBilletFerme() {
         // Arrange
         Billet ferme = nouveau.fermer(PLUS_TARD);

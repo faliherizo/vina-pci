@@ -133,6 +133,44 @@ class CsvAdmissionsTest {
     }
 
     @Test
+    void doitAccepterUnFichierDeCinqMilleLignes() {
+        // Arrange
+        String csv = "evt,quand,dossier,visite\n" + "A01,2025-01-10 08:30,D-1,V-1\n".repeat(5_000);
+
+        // Act
+        List<LigneLot> lignes = ConversionCsvAdt.convertir(csv, description(REQUISES));
+
+        // Assert
+        assertThat(lignes).hasSize(5_000);
+    }
+
+    @Test
+    void doitGarderUnControleDeCinquanteCaracteres() {
+        // Arrange
+        String csv = ENTETE + "\nADM,2025-01-10 08:30,D-1,V-1,,,,,,,," + "C".repeat(50);
+
+        // Act
+        List<LigneLot> lignes = ConversionCsvAdt.convertir(csv, description(COMPLETES));
+
+        // Assert
+        assertThat(lignes).singleElement().isInstanceOfSatisfying(LigneLot.Convertie.class,
+                ligne -> assertThat(ligne.message().controle()).isEqualTo("C".repeat(50)));
+    }
+
+    @Test
+    void doitLaisserVidesLesChampsPv1NonDecrits() {
+        // Arrange
+        String csv = "evt,quand,dossier,visite\nA01,2025-01-10 08:30,D-1,V-1";
+
+        // Act
+        List<LigneLot> lignes = ConversionCsvAdt.convertir(csv, description(REQUISES));
+
+        // Assert
+        assertThat(lignes).singleElement().isInstanceOfSatisfying(LigneLot.Convertie.class,
+                ligne -> assertThat(ligne.message().contenu()).contains("\rPV1|1|||").doesNotContain("null"));
+    }
+
+    @Test
     void doitRefuserUnFichierDePlusDeCinqMilleLignes() {
         // Arrange
         String csv = "evt,quand,dossier,visite\n" + "A01,2025-01-10 08:30,D-1,V-1\n".repeat(5_001);

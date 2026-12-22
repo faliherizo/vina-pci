@@ -199,7 +199,8 @@ class EclosionControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.categories[0].id").value(categorie))
-                .andExpect(jsonPath("$.regles[0].programmeId").value(programme)).andExpect(jsonPath("$.agents", hasSize(0)));
+                .andExpect(jsonPath("$.regles[0].programmeId").value(programme)).andExpect(jsonPath("$.agents", hasSize(0)))
+                .andExpect(jsonPath("$.catalogues[0].code").isString());
         envoyer(administrateur, ECLOSIONS + "/parametres/signaux", "{\"regles\": [{\"seuil\": 1}, null]}")
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("regles"));
     }

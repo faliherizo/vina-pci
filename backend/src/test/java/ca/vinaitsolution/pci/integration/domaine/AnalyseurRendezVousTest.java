@@ -62,6 +62,18 @@ class AnalyseurRendezVousTest {
     }
 
     @Test
+    void doitPrendreLeDebutDeLaRessourceQuandLaPlanificationSArreteATroisComposantes() {
+        // Arrange
+        String brut = message("S12", "MSG-R4", "SCH||RDV-77^ERDV|||||Suivi^Suivi||||120^min^1", "AIS|1||CONSULT|202611111430");
+
+        // Act
+        MessageRendezVous lu = (MessageRendezVous) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(lu.rendezVous().debut()).isEqualTo(LocalDateTime.parse("2026-11-11T14:30"));
+    }
+
+    @Test
     void doitPrendreLeDebutDeLaRessourceQuandLaPlanificationNaPasDeQuatriemeComposante() {
         // Arrange
         String brut = message("S12", "MSG-R3", "SCH||RDV-77^ERDV|||||Suivi^Suivi||||120^min", "AIS|1||CONSULT|202611111430");

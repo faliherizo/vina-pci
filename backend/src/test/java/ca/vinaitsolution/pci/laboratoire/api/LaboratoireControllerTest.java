@@ -153,7 +153,8 @@ class LaboratoireControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.catalogueSpecimensId").value(tenant.specimens()))
                 .andExpect(jsonPath("$.catalogueOrganismesId").value(tenant.organismes()))
                 .andExpect(jsonPath("$.codesObservationOrganisme[0]").value(OruFabrique.OBSERVATION_ORGANISME))
-                .andExpect(jsonPath("$.catalogues", hasSize(2)));
+                .andExpect(jsonPath("$.catalogues", hasSize(2)))
+                .andExpect(jsonPath("$.catalogues[*].code", hasSize(2)));
     }
 
     @Test
