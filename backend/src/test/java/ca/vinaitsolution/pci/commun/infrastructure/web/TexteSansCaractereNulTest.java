@@ -29,4 +29,11 @@ class TexteSansCaractereNulTest {
         assertThatThrownBy(() -> lecteur.readValue("{\"nom\": \"Trem\\u0000blay\"}", new TypeReference<Map<String, String>>() { }))
                 .isInstanceOf(MismatchedInputException.class).hasMessageContaining("Caractère nul refusé");
     }
+
+    @Test
+    void doitRefuserUnCaractereNulEnTeteDuTexte() {
+        // Act & Assert
+        assertThatThrownBy(() -> lecteur.readValue("{\"nom\": \"\\u0000Tremblay\"}", new TypeReference<Map<String, String>>() { }))
+                .isInstanceOf(MismatchedInputException.class).hasMessageContaining("Caractère nul refusé");
+    }
 }

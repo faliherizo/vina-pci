@@ -49,6 +49,19 @@ class LimiteCorpsSignalementFiltreTest {
     }
 
     @Test
+    void doitLaisserLeDomaineRefuserUnSignalementDeCorpsVide() throws Exception {
+        // Arrange
+        MockHttpServletRequest requete = requete("POST", SIGNALEMENT, 0);
+        MockFilterChain suite = new MockFilterChain();
+
+        // Act
+        filtre.doFilter(requete, new MockHttpServletResponse(), suite);
+
+        // Assert
+        assertThat(suite.getRequest()).isSameAs(requete);
+    }
+
+    @Test
     void doitRefuserEn411UnSignalementSansLongueurAnnoncee() throws Exception {
         // Arrange
         MockHttpServletResponse reponse = new MockHttpServletResponse();
