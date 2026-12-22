@@ -3,6 +3,8 @@ package ca.vinaitsolution.pci.commun.infrastructure.web;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.core.convert.ConversionFailedException;
+import org.springframework.format.support.DefaultFormattingConversionService;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.http.converter.AbstractHttpMessageConverter;
@@ -79,6 +81,18 @@ class DatesPlausiblesTest {
     void doitRefuserUnParametreDeDateInvraisemblable() {
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> DatesPlausibles.convertisseurJour().convert("+999999999-12-31"));
+    }
+
+    @Test
+    void doitBornerLesParametresDeDateDeLaCoucheWeb() {
+        // Arrange
+        DefaultFormattingConversionService conversions = new DefaultFormattingConversionService();
+
+        // Act
+        new ConvertisseursWeb().addFormatters(conversions);
+
+        // Assert
+        assertThatThrownBy(() -> conversions.convert("1799-12-31", LocalDate.class)).isInstanceOf(ConversionFailedException.class);
     }
 
     @Test

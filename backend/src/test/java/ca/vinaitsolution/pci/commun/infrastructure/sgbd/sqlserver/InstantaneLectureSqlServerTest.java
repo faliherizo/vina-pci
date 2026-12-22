@@ -6,16 +6,20 @@ import ca.vinaitsolution.pci.notification.application.port.NotificationLecture;
 import ca.vinaitsolution.pci.notification.domaine.port.NotificationRepository;
 import ca.vinaitsolution.pci.support.IntegrationSqlServer;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -60,5 +64,23 @@ class InstantaneLectureSqlServerTest extends IntegrationSqlServer implements Ins
 
         // Act & Assert
         assertThatIllegalStateException().isThrownBy(() -> refusee.executer(() -> { }));
+    }
+
+    @Test
+    void doitOuvrirUneTransactionEnLectureSeuleIsoleeEnSnapshot() throws SQLException {
+        // Arrange
+        PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
+        DataSource source = mock(DataSource.class);
+        Connection connexion = mock(Connection.class);
+        when(source.getConnection()).thenReturn(connexion);
+        ArgumentCaptor<TransactionDefinition> definition = ArgumentCaptor.forClass(TransactionDefinition.class);
+
+        // Act
+        new InstantaneLectureSqlServer(transactions, source).executer(() -> { });
+
+        // Assert
+        verify(transactions).getTransaction(definition.capture());
+        assertThat(definition.getValue().isReadOnly()).isTrue();
+        verify(connexion).setTransactionIsolation(InstantaneLectureSqlServer.SNAPSHOT);
     }
 }

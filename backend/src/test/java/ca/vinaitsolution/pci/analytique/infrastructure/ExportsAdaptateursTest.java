@@ -102,6 +102,7 @@ class ExportsAdaptateursTest {
         // Assert
         XWPFDocument document = new XWPFDocument(new ByteArrayInputStream(contenu));
         assertThat(document.getParagraphs().get(0).getText()).isEqualTo("Liste des cas");
+        assertThat(document.getParagraphs().get(0).getRuns().getFirst().isBold()).isTrue();
         assertThat(document.getTables().get(0).getRow(0).getCell(1).getText()).isEqualTo("Patient");
         assertThat(document.getTables().get(0).getRow(1).getCell(1).getText()).isEqualTo("P-0A1B2C3D");
         assertThat(document.getTables().get(0).getNumberOfRows()).isEqualTo(3);

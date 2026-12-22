@@ -337,6 +337,7 @@ class ExportsAnalytiqueTest {
                 .hasSameHashCodeAs(new FichierExportVue("cas", FormatFichier.CSV, "a;b".getBytes(StandardCharsets.UTF_8)))
                 .isNotEqualTo(new FichierExportVue("cas", FormatFichier.XLSX, "a;b".getBytes(StandardCharsets.UTF_8)))
                 .isNotEqualTo(new FichierExportVue("autre", FormatFichier.CSV, "a;b".getBytes(StandardCharsets.UTF_8)))
+                .doesNotHaveSameHashCodeAs(new FichierExportVue("autre", FormatFichier.CSV, "a;b".getBytes(StandardCharsets.UTF_8)))
                 .isNotEqualTo(new FichierExportVue("cas", FormatFichier.CSV, new byte[0])).isNotEqualTo("cas");
         assertThat(fichier.toString()).isEqualTo("FichierExportVue[cas, CSV, 3 octets]");
         assertThat(fichier.contenu()).isNotSameAs(fichier.contenu());

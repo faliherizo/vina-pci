@@ -93,6 +93,23 @@ class SourceEffacantLeContexteTest {
         verify(instruction).execute(ContexteSessionSqlServer.EFFACER);
     }
 
+    @Test
+    void doitRendreLaConnexionEmprunteeApresLAvoirEffacee() throws SQLException {
+        // Arrange
+        DataSource cible = mock(DataSource.class);
+        Connection connexion = mock(Connection.class);
+        Statement instruction = mock(Statement.class);
+        when(cible.getConnection()).thenReturn(connexion);
+        when(connexion.createStatement()).thenReturn(instruction);
+
+        // Act
+        Connection rendue = new SourceEffacantLeContexte(cible).getConnection();
+
+        // Assert
+        assertThat(rendue).isSameAs(connexion);
+        verify(instruction).execute(ContexteSessionSqlServer.EFFACER);
+    }
+
     private static void laisserDansLeContexte(String cle, String valeur) throws SQLException {
         try (Connection connexion = POOL.getConnection(); Statement instruction = connexion.createStatement()) {
             instruction.execute("EXEC sp_set_session_context @key = N'" + cle + "', @value = N'" + valeur + "'");
