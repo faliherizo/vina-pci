@@ -31,13 +31,13 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class ConfigurationJetonDeveloppementTest {
 
     private static final String SECRET = "secret-de-test-pci-non-confidentiel-de-32-octets";
-    private static final ConfigurationJetonDeveloppement.Tenants TENANTS = new ConfigurationJetonDeveloppement().tenants(
-            new ConfigurationJetonOidcTest.DecodeurFournisseursDoublure(), (tenant, identite) -> Optional.empty(),
-            new RegistreLocatairesFixe(Set.of()), cle -> Optional.empty());
-
+    /** Construit à chaque décodeur, par la fabrique elle-même : une constante de classe ne l'exercerait qu'au chargement. */
     private static JwtDecoder decodeur(List<String> emetteurs) {
-        return new ConfigurationJetonDeveloppement().decodeurJeton(SECRET, true,
-                new ProprietesFournisseurOidc(emetteurs, "http://127.0.0.1:1/certs", "preferred_username"), TENANTS);
+        ConfigurationJetonDeveloppement configuration = new ConfigurationJetonDeveloppement();
+        ConfigurationJetonDeveloppement.Tenants tenants = configuration.tenants(new ConfigurationJetonOidcTest.DecodeurFournisseursDoublure(),
+                (tenant, identite) -> Optional.empty(), new RegistreLocatairesFixe(Set.of()), cle -> Optional.empty());
+        return configuration.decodeurJeton(SECRET, true,
+                new ProprietesFournisseurOidc(emetteurs, "http://127.0.0.1:1/certs", "preferred_username"), tenants);
     }
 
     private static JWTClaimsSet.Builder plateforme() {

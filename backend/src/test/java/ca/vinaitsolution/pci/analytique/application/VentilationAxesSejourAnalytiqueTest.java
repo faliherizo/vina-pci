@@ -123,7 +123,9 @@ class VentilationAxesSejourAnalytiqueTest {
     void doitNommerParSonIdentifiantUneUniteInconnueDeLInstallation() {
         // Arrange
         IndicateurId id = creer(montage.formule());
-        UUID ailleurs = UUID.randomUUID();
+        UUID autreInstallation = UUID.randomUUID();
+        montage.missions.installation(autreInstallation, Optional.empty());
+        UUID ailleurs = montage.missions.unite(autreInstallation, "EXT", Optional.empty());
         casAuSejour(LocalDate.parse("2026-03-02"), sejour(ailleurs, "2026-03-01T08:00"));
 
         // Act
@@ -189,7 +191,7 @@ class VentilationAxesSejourAnalytiqueTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"UNITE", "CLIENTELE"})
+    @ValueSource(strings = {"UNITE", "CLIENTELE", "SPECIALITE"})
     void doitVentilerJusquALaBorneExacteDesSejours(String axe) {
         // Arrange
         IndicateurId id = creer(montage.formule());

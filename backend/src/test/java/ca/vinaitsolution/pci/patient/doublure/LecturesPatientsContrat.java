@@ -218,17 +218,19 @@ public interface LecturesPatientsContrat {
         // Arrange
         LocataireId locataire = nouveauTenant();
         Patient roy = patient(locataire, new NomPatient("Roy", "Luc"), LocalDate.of(1960, 1, 1));
-        Patient ayotte = patient(locataire, new NomPatient("Ayotte", "Émile"), LocalDate.of(1961, 1, 1));
+        Patient ayotte = patient(locataire, new NomPatient("Ayotte", "Zoé"), LocalDate.of(1961, 1, 1));
+        Patient royAnne = patient(locataire, new NomPatient("Roy", "Anne"), LocalDate.of(1962, 1, 1));
         ports().patients().ajouter(roy);
         ports().patients().ajouter(ayotte);
+        ports().patients().ajouter(royAnne);
 
         // Act
-        List<IdentiteVue> identites = ports().lectures().identites().identites(locataire,
-                Set.of(roy.id().valeur().toString(), ayotte.id().valeur().toString(), UUID.randomUUID().toString()));
+        List<IdentiteVue> identites = ports().lectures().identites().identites(locataire, Set.of(roy.id().valeur().toString(),
+                ayotte.id().valeur().toString(), royAnne.id().valeur().toString(), UUID.randomUUID().toString()));
 
         // Assert
         assertThat(identites).extracting(IdentiteVue::nom, IdentiteVue::prenom).containsExactly(
-                tuple("Ayotte", "Émile"), tuple("Roy", "Luc"));
+                tuple("Ayotte", "Zoé"), tuple("Roy", "Anne"), tuple("Roy", "Luc"));
     }
 
     @Test
