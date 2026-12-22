@@ -71,7 +71,9 @@ class SejoursControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$[0].clinique.medecinTraitant.nom").value("Marie Tremblay"))
                 .andExpect(jsonPath("$[0].clinique.specialite.libelles.fr-CA").value("MEDECINE"))
                 .andExpect(jsonPath("$[0].clinique.raisonAdmission.code").value("ORTHO"))
-                .andExpect(jsonPath("$[0].clinique.diagnostic.code").value("A41.9"));
+                .andExpect(jsonPath("$[0].clinique.diagnostic.code").value("A41.9"))
+                .andExpect(jsonPath("$[0].mouvements[0].nature").value("ADMISSION"))
+                .andExpect(jsonPath("$[0].mouvements[0].uniteId").isString());
     }
 
     @Test
@@ -121,6 +123,8 @@ class SejoursControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[1].numeroVisite").value("V-2002"))
                 .andExpect(jsonPath("$.elements[1].dureeJours").value(3))
                 .andExpect(jsonPath("$.elements[0].clinique.diagnostic").doesNotExist());
+        lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&dureeMin=2&specialite= &medecin= "
+                + "&sexe= ").andExpect(jsonPath("$.total").value(2));
     }
 
     @Test

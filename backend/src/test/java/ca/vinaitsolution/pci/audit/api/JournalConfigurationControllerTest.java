@@ -72,6 +72,7 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
         lire(administrateur, "/api/v1/analytique/indicateurs").andExpect(jsonPath("$", hasSize(0)));
         // Deux catalogues créés (le second sert au programme), aucun pour le doublon refusé.
         lire(administrateur, JOURNAL + "?famille=referentiel.catalogue").andExpect(jsonPath("$.total").value(2));
+        lire(administrateur, JOURNAL + "?famille=referentiel.catalogue&objet= &acteur= ").andExpect(jsonPath("$.total").value(2));
         lire(administrateur, JOURNAL + "?famille=analytique").andExpect(jsonPath("$.total").value(0));
     }
 

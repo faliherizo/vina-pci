@@ -48,6 +48,7 @@ class PreuvesControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[0].motif").value("Vérification d'identité"))
                 .andExpect(jsonPath("$.elements[0].nature").value("DEMASQUAGE_IDENTIFIANT"));
         lire(responsable, "/api/v1/audit/consultations?debut=" + aujourdhui + "&fin=" + aujourdhui).andExpect(jsonPath("$.total").value(2));
+        lire(responsable, "/api/v1/audit/consultations?acteur=  ").andExpect(jsonPath("$.total").value(2));
         lire(responsable, "/api/v1/audit/consultations?debut=2026-11-12&fin=2026-11-01").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erreurs[0].champ").value("fin"));
     }
@@ -59,7 +60,8 @@ class PreuvesControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.estConforme").value(true))
-                .andExpect(jsonPath("$.roleSansContournement").value(true));
+                .andExpect(jsonPath("$.roleSansContournement").value(true))
+                .andExpect(jsonPath("$.tables[0].rlsForcee").value(true));
     }
 
     @Test
