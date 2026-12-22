@@ -20,6 +20,7 @@ import ca.vinaitsolution.pci.parcours.domaine.valeur.Mouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NatureMouvement;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.NumeroVisite;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.PatientRef;
+import ca.vinaitsolution.pci.parcours.domaine.valeur.ProfilAdmission;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.SejourId;
 import ca.vinaitsolution.pci.parcours.domaine.valeur.UniteRef;
 import org.junit.jupiter.api.Test;
@@ -119,6 +120,53 @@ public interface ListeSejoursContrat {
     }
 
     @Test
+    default void doitAppliquerChaqueFiltreDuMedecinDeLaDureeMaximaleEtDuProfil() {
+        // Arrange
+        LocataireId locataire = nouveauTenant();
+        InstallationRef installation = nouvelleInstallation();
+        Sejour retenu = sejourProfile(locataire, installation, new ProfilSejour("M1", "2026-11-05T08:00", "F", 40));
+        sejourProfile(locataire, installation, new ProfilSejour("M2", "2026-11-05T08:00", "F", 40));
+        sejourProfile(locataire, installation, new ProfilSejour("M1", "2026-11-11T08:00", "F", 40));
+        sejourProfile(locataire, installation, new ProfilSejour("M1", "2026-11-05T08:00", "F", 20));
+        sejourProfile(locataire, installation, new ProfilSejour("M1", "2026-11-05T08:00", "F", 70));
+        sejourProfile(locataire, installation, new ProfilSejour("M1", "2026-11-05T08:00", "M", 40));
+        CriteresSejours.Filtres filtres = new CriteresSejours.Filtres(Optional.empty(), Optional.of("M1"), Optional.empty(), Optional.of(5),
+                new CriteresSejours.Profil(Optional.of("F"), Optional.of(30), Optional.of(60)));
+        CriteresSejours criteres = new CriteresSejours(installation.valeur(), new CriteresSejours.Periode(LocalDate.parse("2026-11-01"),
+                LocalDate.parse("2026-11-30")), filtres, tri(ChampTriSejour.ADMISSION, false), new Pagination(1, 20), MAINTENANT);
+
+        // Act
+        Page<SejourListeVue> page = lecture().sejours(locataire, criteres);
+
+        // Assert
+        assertThat(page.elements()).extracting(SejourListeVue::id).containsExactly(retenu.id().valeur());
+    }
+
+    @Test
+    default void doitRetrouverUnSejourParSonNumeroDeVisiteOuSonIdentifiantDansLeSeulTenant() {
+        // Arrange
+        LocataireId locataire = nouveauTenant();
+        InstallationRef installation = nouvelleInstallation();
+        Sejour sejour = sejour(locataire, installation, new PatientRef(UUID.randomUUID()), new Dates("2026-11-01T08:00", null));
+        sejours().ajouter(sejour);
+        String numero = sejour.contexte().numero().valeur();
+        String identifiant = sejour.id().valeur().toString();
+
+        // Act
+        Optional<SejourRefVue> parNumero = repertoire().parNumero(locataire, installation.valeur().toString(), numero);
+
+        // Assert
+        assertThat(parNumero).get().satisfies(vue -> {
+            assertThat(vue.id()).isEqualTo(sejour.id().valeur());
+            assertThat(vue.installationId()).isEqualTo(installation.valeur());
+            assertThat(vue.admisLe()).isEqualTo(LocalDateTime.parse("2026-11-01T08:00"));
+        });
+        assertThat(repertoire().parId(locataire, identifiant)).get().extracting(SejourRefVue::id).isEqualTo(sejour.id().valeur());
+        assertThat(repertoire().parId(nouveauTenant(), identifiant)).isEmpty();
+        assertThat(repertoire().parNumero(nouveauTenant(), installation.valeur().toString(), numero)).isEmpty();
+    }
+
+    @Test
     default void doitTrouverLeSejourEnCoursLePlusRecentAuMomentDonne() {
         // Arrange
         LocataireId locataire = nouveauTenant();
@@ -147,6 +195,19 @@ public interface ListeSejoursContrat {
 
         // Assert
         assertThat(enCours).isEmpty();
+    }
+
+    /** Séjour admis le 1er novembre, sorti à la date donnée, avec son médecin traitant, son sexe et son âge à l'admission. */
+    record ProfilSejour(String medecin, String sortie, String sexe, int age) {
+    }
+
+    private Sejour sejourProfile(LocataireId locataire, InstallationRef installation, ProfilSejour profil) {
+        Sejour sejour = sejour(locataire, installation, new PatientRef(UUID.randomUUID()), new Dates("2026-11-01T08:00", profil.sortie()));
+        sejour.completerContexte(new ContexteClinique(Optional.of(new ContexteClinique.Medecin(new CodeSource("MED", profil.medecin()), "Dupont")),
+                Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
+        sejour.fixerProfil(new ProfilAdmission(Optional.of(new CodeSource("SEXE", profil.sexe())), Optional.of(profil.age())));
+        sejours().ajouter(sejour);
+        return sejour;
     }
 
     private static LocataireId nouveauTenant() {
