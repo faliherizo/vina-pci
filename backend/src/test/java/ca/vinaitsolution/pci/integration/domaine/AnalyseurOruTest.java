@@ -80,6 +80,23 @@ class AnalyseurOruTest {
     }
 
     @Test
+    void doitNeLireLesObservationsQueDesSegmentsObx() {
+        // Arrange
+        String groupe = String.join("\r", OruFabrique.obr("L-4", "F", "", OruFabrique.PRELEVEMENT), "SPM|1||P-9^Parent|BC^Sang^L|AER^Aérobie",
+                "OBX|1|CWE|11475-1^Microorganisme^LN||MRSA^Organisme^L||||||F");
+        String brut = OruFabrique.oru("ORU-4").groupes(groupe).texte();
+
+        // Act
+        MessageOru message = (MessageOru) AnalyseurHl7.analyser(brut);
+
+        // Assert
+        assertThat(message.demandes()).singleElement().satisfies(demande -> {
+            assertThat(demande.codeSpecimen()).isEqualTo("BC");
+            assertThat(demande.observations()).extracting(MessageOru.Observation::valeur).containsExactly("MRSA");
+        });
+    }
+
+    @Test
     void doitSeRabattreSurObr15QuandSpm4EstVide() {
         // Arrange
         String groupe = String.join("\r", OruFabrique.obr("L-3", "P", "BC", OruFabrique.PRELEVEMENT), "SPM|1|||");
