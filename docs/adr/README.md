@@ -74,6 +74,7 @@ qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé 
 | [0067](0067-schema-et-isolation-sur-sql-server.md) | Changelog SQL Server distinct (état atteint par module), correspondance des types (tableau → XML Hibernate), politiques de sécurité par module, comptes propriétaire et application, effacement du contexte à l'emprunt | Accepté |
 | [0068](0068-rejeu-des-victimes-d-interblocage.md) | Rejeu de toute commande, requête et authentification victime d'un interblocage ou d'une première écriture simultanée (unicité), à la frontière extérieure, tant qu'aucune écriture de la tentative n'est validée (5 tentatives) | Accepté |
 | [0069](0069-verrouillage-optimiste-par-version-de-ligne.md) | Verrouillage optimiste par version de ligne (`@Version`) tenue par l'infrastructure : la version lue au début du geste est comparée à l'écriture ; la perdante est rejouée, sinon 409 `commun.concurrence.modification-concurrente` | Accepté |
+| [0070](0070-configuration-spring-declarative-hors-mutation.md) | Classes de configuration Spring purement déclaratives (aucun mutant tué, câblage vérifié au démarrage du contexte) exclues de PIT nommément ; les onze classes à logique restent mutées | Accepté |
 
 **Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
 aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à
