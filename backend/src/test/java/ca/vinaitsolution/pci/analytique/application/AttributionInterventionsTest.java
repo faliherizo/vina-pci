@@ -1,5 +1,6 @@
 package ca.vinaitsolution.pci.analytique.application;
 
+import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionCasGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.commande.gestionnaire.AttributionInterventionsGestionnaire;
 import ca.vinaitsolution.pci.analytique.application.vue.IndicateurVue;
 import ca.vinaitsolution.pci.analytique.domaine.exception.VentilationImpossible;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /** Refus de l'attribution par intervention (ST-21, ADR 0033) : formule sans type d'exposition, plafond de cas dépassé. */
@@ -37,6 +39,20 @@ class AttributionInterventionsTest {
         assertThatExceptionOfType(VentilationImpossible.class)
                 .isThrownBy(() -> attribution.ventiler(locataire, formule, AxeInterventionVue.CHIRURGIEN, periode()))
                 .extracting(VentilationImpossible::code).isEqualTo(VentilationImpossible.DENOMINATEUR_INTERVENTION);
+    }
+
+    @Test
+    void doitVentilerAuPlafondExactDeCas() {
+        // Arrange
+        IntStream.range(0, AttributionInterventionsGestionnaire.CAS_MAXIMAUX).forEach(rang -> montage.voisins.cas(new CasListeVue(
+                UUID.randomUUID(), UUID.randomUUID(), Optional.of(montage.hull), DEBUT, Optional.of(montage.confirme))));
+        IndicateurVue.FormuleVue formule = formule(Optional.of(montage.ventilateur));
+
+        // Act
+        AttributionCasGestionnaire.Ventilation ventilation = attribution.ventiler(locataire, formule, AxeInterventionVue.TYPE_CHIRURGIE, periode());
+
+        // Assert
+        assertThat(ventilation).isNotNull();
     }
 
     @Test
