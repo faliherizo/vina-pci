@@ -63,6 +63,8 @@ public interface ListeSejoursContrat {
 
         // Assert
         assertThat(page.elements()).extracting(SejourListeVue::dureeJours).containsExactly(2L, 5L);
+        assertThat(page.elements()).extracting(SejourListeVue::sortiLe).containsExactly(Optional.of(LocalDateTime.parse("2026-11-13T07:59")),
+                Optional.empty());
     }
 
     @Test

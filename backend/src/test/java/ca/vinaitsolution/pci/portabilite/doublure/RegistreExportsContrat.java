@@ -31,7 +31,8 @@ public interface RegistreExportsContrat {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         registre().consigner(demande(locataire, "Réversibilité annuelle", MAINTENANT.minusSeconds(60)));
-        registre().consigner(demande(locataire, "Fin de contrat", MAINTENANT));
+        DemandeExport finDeContrat = demande(locataire, "Fin de contrat", MAINTENANT);
+        registre().consigner(finDeContrat);
         registre().consigner(demande(new LocataireId(UUID.randomUUID()), "Autre tenant", MAINTENANT));
 
         // Act
@@ -40,6 +41,7 @@ public interface RegistreExportsContrat {
         // Assert
         assertThat(page.total()).isEqualTo(2);
         assertThat(page.elements()).singleElement().satisfies(vue -> {
+            assertThat(vue.id()).isEqualTo(finDeContrat.id().valeur());
             assertThat(vue.motif()).isEqualTo("Fin de contrat");
             assertThat(vue.acteur()).isEqualTo("admin-1");
             assertThat(vue.demandeeLe()).isEqualTo(MAINTENANT);

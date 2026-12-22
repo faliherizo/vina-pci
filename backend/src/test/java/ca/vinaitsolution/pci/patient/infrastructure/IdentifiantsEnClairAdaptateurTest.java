@@ -35,6 +35,7 @@ class IdentifiantsEnClairAdaptateurTest extends IntegrationPostgres {
         assertThat(premier).singleElement().satisfies(identifiant -> {
             assertThat(identifiant.valeur()).isEqualTo("LOTS85041299");
             assertThat(identifiant.installationId()).isEmpty();
+            assertThat(identifiant.creeLe()).isNotNull();
             assertThat(identifiant.toString()).doesNotContain("LOTS85041299").contains("***");
         });
         assertThat(suivant).isEmpty();
