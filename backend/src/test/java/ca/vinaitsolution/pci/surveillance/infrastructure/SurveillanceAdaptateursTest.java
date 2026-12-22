@@ -28,6 +28,8 @@ import ca.vinaitsolution.pci.surveillance.domaine.valeur.TypeCritere;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.EvaluationJpa;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -100,13 +102,14 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
     @Autowired
     private TransactionTemplate transactions;
 
-    @Test
-    void doitRelireUneEvaluationTraceeDansSonTenant() {
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void doitRelireUneEvaluationTraceeDansSonTenant(boolean estSatisfaite) {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         EvaluationId id = new EvaluationId(UUID.randomUUID());
         evaluations.ajouter(locataire, new Evaluation(id, new Evaluation.Application(new DefinitionId(UUID.randomUUID()), 1,
-                new ResultatRef(UUID.randomUUID())), true, List.of(TypeCritere.ORGANISME, TypeCritere.DELAI_ADMISSION),
+                new ResultatRef(UUID.randomUUID())), estSatisfaite, List.of(TypeCritere.ORGANISME, TypeCritere.DELAI_ADMISSION),
                 Instant.parse("2026-03-02T13:00:00Z")));
 
         // Act
@@ -117,7 +120,7 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
 
         // Assert
         assertThat(relue).isNotNull();
-        assertThat(relue.estSatisfaite()).isTrue();
+        assertThat(relue.estSatisfaite()).isEqualTo(estSatisfaite);
         assertThat(relue.criteresSatisfaits()).containsExactly("ORGANISME", "DELAI_ADMISSION");
     }
 

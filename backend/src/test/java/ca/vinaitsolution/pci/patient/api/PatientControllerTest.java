@@ -149,6 +149,8 @@ class PatientControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isCreated());
+        mvc.perform(get(PATIENTS + "/" + idCree(reponse)).header(HttpHeaders.AUTHORIZATION, conseillere))
+                .andExpect(jsonPath("$.identifiants[0].installationId").value(installation));
     }
 
     @Test
