@@ -11,6 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.ByteArrayOutputStream;
 import java.security.MessageDigest;
+import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +66,10 @@ class ArchiveTenantZipAdaptateurTest extends IntegrationPostgres {
         String patients = new String(fichiers.get("patient.patient.csv"), java.nio.charset.StandardCharsets.UTF_8);
         String identifiants = new String(fichiers.get("patient.identifiant_patient.csv"), java.nio.charset.StandardCharsets.UTF_8);
         assertThat(patients).contains(tenant.patient()).doesNotContain(autre.patient()).doesNotContain(autre.locataire().toString());
+        byte[] empreinteNom = proprietaire().sql("SELECT empreinte_nom FROM patient.patient WHERE id = ?").param(UUID.fromString(tenant.patient()))
+                .query(byte[].class).single();
+        assertThat(patients).contains(Base64.getEncoder().encodeToString(empreinteNom));
+        assertThat(HexFormat.of().formatHex(sortie.toByteArray())).contains("504b0506");
         assertThat(identifiants).startsWith("id,patient_id,type_identifiant_id,installation_id,valeur,cree_le\r\n").contains(NAM)
                 .doesNotContain("AUTR90010199");
         assertThat(fichiers).containsKey("notification.notification.csv");

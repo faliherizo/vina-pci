@@ -62,6 +62,15 @@ class AccuseHl7Test {
     }
 
     @Test
+    void doitMotiverParLeStatutUnMsaAuMotifBlanc() throws Exception {
+        // Act
+        Resultat resultat = MessagesHl7.envoyer(client(200, "MSA|AE|M-1|   "), REQUETE, "transmission.spin");
+
+        // Assert
+        assertThat(resultat).isEqualTo(new Resultat(Issue.REFUSEE, Optional.of("transmission.spin.http-200")));
+    }
+
+    @Test
     void doitGarderEntierUnMotifDeDeuxCentsCaracteres() throws Exception {
         // Act
         Resultat resultat = MessagesHl7.envoyer(client(200, "MSA|AE|M-1|" + "m".repeat(200)), REQUETE, "transmission.spin");

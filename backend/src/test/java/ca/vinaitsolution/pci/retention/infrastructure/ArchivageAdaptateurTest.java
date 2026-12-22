@@ -58,8 +58,12 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
             assertThat(document.sourceId()).isEqualTo(ancien);
             assertThat(document.famille()).isEqualTo("CLINIQUE");
         });
-        assertThat(archive.contenu(new LocataireId(locataire), page.elements().getFirst().id().toString())).get()
-                .extracting(ContenuArchiveVue::contenu).asString().contains("\"mouvements\"").contains("\"ADMISSION\"");
+        assertThat(archive.contenu(new LocataireId(locataire), page.elements().getFirst().id().toString())).get().satisfies(contenu -> {
+            assertThat(contenu.contenu()).contains("\"mouvements\"").contains("\"ADMISSION\"");
+            assertThat(contenu.document()).isEqualTo(page.elements().getFirst());
+            assertThat(contenu.document().referenceLe()).isNotNull();
+            assertThat(contenu.document().archiveLe()).isNotNull();
+        });
     }
 
     @Test

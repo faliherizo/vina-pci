@@ -9,6 +9,7 @@ import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.surveillance.application.port.RepertoireCas;
 import ca.vinaitsolution.pci.surveillance.application.port.SurveillanceLecture;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasDetailVue;
 import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
@@ -69,6 +70,9 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
 
     @Autowired
     private SurveillanceLecture lecture;
+
+    @Autowired
+    private RepertoireCas repertoire;
 
     @Test
     void doitNeRienListerPourUnePorteeSansInstallation() {
@@ -188,8 +192,8 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
         // Arrange
         Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
         cas().ajouter(declare);
-        cas().mettreAJour(declare, Optional.of(declare.decider(SurveillanceFabrique.demande(SurveillanceFabrique.EXCLU),
-                SurveillanceFabrique.regles(), 0)));
+        DecisionCas.Demande exclusion = SurveillanceFabrique.demande(SurveillanceFabrique.EXCLU);
+        cas().mettreAJour(declare, Optional.of(declare.decider(exclusion, SurveillanceFabrique.regles(), 0)));
         DecisionCas.Demande retour = SurveillanceFabrique.demande(SurveillanceFabrique.A_VALIDER);
         cas().mettreAJour(declare, Optional.of(declare.decider(new DecisionCas.Demande(retour.id(), retour.arrivee(),
                 new DecisionCas.Motivation(retour.motivation().motif(), retour.motivation().auteur(),
@@ -205,7 +209,28 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
             assertThat(lu.decisions()).extracting(decision -> decision.transition().arriveeId())
                     .containsExactly(SurveillanceFabrique.EXCLU.valeur(), SurveillanceFabrique.A_VALIDER.valeur());
             assertThat(lu.decisions()).allSatisfy(decision -> assertThat(decision.numeroVersion()).isEmpty());
+            assertThat(lu.decisions()).extracting(decision -> decision.id()).containsExactly(exclusion.id().valeur(), retour.id().valeur());
+            assertThat(lu.decisions()).extracting(decision -> decision.decideLe()).containsExactly(exclusion.motivation().decideLe(),
+                    exclusion.motivation().decideLe().plusSeconds(60));
+            assertThat(lu.decisions()).extracting(decision -> decision.auteur()).containsOnly(exclusion.motivation().auteur().sujet());
         });
         assertThat(lecture.cas(new LocataireId(UUID.randomUUID()), declare.id())).isEmpty();
+    }
+
+    @Test
+    void doitDireSiUnCasConcerneLePatientDansLeSeulTenant() {
+        // Arrange
+        Cas declare = SurveillanceFabrique.declare(new LocataireId(UUID.randomUUID()));
+        cas().ajouter(declare);
+        String casId = declare.id().valeur().toString();
+        String patient = declare.identite().patient().valeur().toString();
+
+        // Act
+        boolean concerne = repertoire.concerne(declare.locataire(), casId, patient);
+
+        // Assert
+        assertThat(concerne).isTrue();
+        assertThat(repertoire.concerne(declare.locataire(), casId, UUID.randomUUID().toString())).isFalse();
+        assertThat(repertoire.concerne(new LocataireId(UUID.randomUUID()), casId, patient)).isFalse();
     }
 }
