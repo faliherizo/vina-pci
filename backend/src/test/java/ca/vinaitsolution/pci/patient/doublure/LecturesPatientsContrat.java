@@ -217,9 +217,9 @@ public interface LecturesPatientsContrat {
     default void doitRendreLesIdentitesDemandeesTrieesParNom() {
         // Arrange
         LocataireId locataire = nouveauTenant();
-        Patient roy = patient(locataire, new NomPatient("Roy", "Luc"), LocalDate.of(1960, 1, 1));
-        Patient ayotte = patient(locataire, new NomPatient("Ayotte", "Zoé"), LocalDate.of(1961, 1, 1));
-        Patient royAnne = patient(locataire, new NomPatient("Roy", "Anne"), LocalDate.of(1962, 1, 1));
+        Patient roy = patient(locataire, UUID.fromString("00000000-0000-4000-8000-000000000001"), new NomPatient("Roy", "Luc"));
+        Patient ayotte = patient(locataire, UUID.fromString("00000000-0000-4000-8000-000000000003"), new NomPatient("Ayotte", "Zoé"));
+        Patient royAnne = patient(locataire, UUID.fromString("00000000-0000-4000-8000-000000000002"), new NomPatient("Roy", "Anne"));
         ports().patients().ajouter(roy);
         ports().patients().ajouter(ayotte);
         ports().patients().ajouter(royAnne);
@@ -280,6 +280,12 @@ public interface LecturesPatientsContrat {
     private static Patient patient(LocataireId locataire, NomPatient nom, LocalDate naissance) {
         return Patient.creer(new IdentitePatient(new PatientId(UUID.randomUUID()), locataire),
                 new EtatCivil(nom, new DateNaissance(naissance)));
+    }
+
+    /** Identifiant imposé : Luc précède Anne, pour que seul le prénom puisse rétablir l'ordre attendu. */
+    private static Patient patient(LocataireId locataire, UUID id, NomPatient nom) {
+        return Patient.creer(new IdentitePatient(new PatientId(id), locataire),
+                new EtatCivil(nom, new DateNaissance(LocalDate.of(1960, 1, 1))));
     }
 
     /** Identifiant protégé par le vrai chiffrement du tenant : déchiffrable par les lectures en clair. */

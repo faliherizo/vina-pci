@@ -390,6 +390,7 @@ class EcouteurMllpAdaptateurTest {
         // Assert
         assertThat(client.estFermeeParLeServeur()).isTrue();
         assertThat(adaptateur.isRunning()).isFalse();
+        assertThat(estLibre(port)).isTrue();
     }
 
     @Test
@@ -422,5 +423,14 @@ class EcouteurMllpAdaptateurTest {
 
         // Act & Assert
         assertThatIllegalStateException().isThrownBy(() -> demarrer(ecouteur)).withMessageContaining("magasin TLS illisible");
+    }
+
+    /** Un port rendu par l'écouteur arrêté se laisse de nouveau ouvrir. */
+    private static boolean estLibre(int port) {
+        try (ServerSocket socket = new ServerSocket(port)) {
+            return socket.isBound();
+        } catch (IOException occupe) {
+            return false;
+        }
     }
 }

@@ -143,6 +143,7 @@ class VentilationAxesSejourAnalytiqueTest {
         // Arrange
         IndicateurId id = creer(montage.formule());
         hospitalisations();
+        montage.missions.unite(montage.hull, "PED-2", Optional.of(pediatrie.id()));
 
         // Act
         Optional<ResultatVentileVue> resultat = montage.ventilation().traiter(requete(id, "CLIENTELE"));

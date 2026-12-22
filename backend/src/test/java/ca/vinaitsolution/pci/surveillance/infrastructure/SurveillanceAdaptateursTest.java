@@ -1,39 +1,41 @@
 package ca.vinaitsolution.pci.surveillance.infrastructure;
 
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
-import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
-import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
-import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
-import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceRepositoryContrat;
-import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.surveillance.application.port.RepertoireCas;
 import ca.vinaitsolution.pci.surveillance.application.port.SurveillanceLecture;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasDetailVue;
-import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionCas;
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
-import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
-import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceFabrique;
 import ca.vinaitsolution.pci.surveillance.application.vue.CasVue;
-import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.Cas;
+import ca.vinaitsolution.pci.surveillance.domaine.entite.Definition;
+import ca.vinaitsolution.pci.surveillance.domaine.port.CasRepository;
+import ca.vinaitsolution.pci.surveillance.domaine.port.DefinitionRepository;
 import ca.vinaitsolution.pci.surveillance.domaine.port.EvaluationRepository;
+import ca.vinaitsolution.pci.surveillance.domaine.port.ParametresSurveillanceRepository;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.AcquisitionCas;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.DecisionCas;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.DefinitionId;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.Evaluation;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.EvaluationId;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.InstallationRef;
+import ca.vinaitsolution.pci.surveillance.domaine.valeur.PatientRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.ResultatRef;
 import ca.vinaitsolution.pci.surveillance.domaine.valeur.TypeCritere;
+import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceFabrique;
+import ca.vinaitsolution.pci.surveillance.doublure.SurveillanceRepositoryContrat;
 import ca.vinaitsolution.pci.surveillance.infrastructure.persistance.jpa.EvaluationJpa;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -189,6 +191,25 @@ class SurveillanceAdaptateursTest extends IntegrationPostgres implements Surveil
 
         // Assert
         assertThat(totaux).containsExactly(2L, 1L, 0L, 0L);
+    }
+
+    @Test
+    void doitRelireLaVersionDeLaDefinitionAppliqueeAvecLaDecisionDUnCasDetecte() {
+        // Arrange
+        Definition definition = SurveillanceFabrique.publiee(new LocataireId(UUID.randomUUID()), "sarm-decide",
+                LocalDate.parse("2026-01-01"));
+        definitions().ajouter(definition);
+        Cas detecte = SurveillanceFabrique.detecte(definition.locataire(), definition.id());
+        cas().ajouter(detecte);
+        cas().mettreAJour(detecte, Optional.of(detecte.decider(SurveillanceFabrique.demande(SurveillanceFabrique.CONFIRME),
+                SurveillanceFabrique.regles(), 0)));
+
+        // Act
+        Optional<CasDetailVue> detail = lecture.cas(detecte.locataire(), detecte.id());
+
+        // Assert
+        assertThat(detail).get().satisfies(lu -> assertThat(lu.decisions()).singleElement()
+                .satisfies(decision -> assertThat(decision.numeroVersion()).contains(1)));
     }
 
     @Test

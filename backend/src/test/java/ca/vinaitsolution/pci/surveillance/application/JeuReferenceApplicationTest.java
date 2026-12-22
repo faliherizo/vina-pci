@@ -198,6 +198,20 @@ class JeuReferenceApplicationTest {
     }
 
     @Test
+    void doitComparerLaDerniereVersionDUneDefinitionQuiEnCompteDeux() {
+        // Arrange
+        existantes.add(new DefinitionVue(UUID.randomUUID(), SARM.code(), Map.of("fr-CA", SARM.code()), bacteriemies, List.of(
+                version(List.of(critereSarm()), "pilote", true),
+                version(List.of(critereSarm(), critereSpecimen(), critereDelai()), "pilote", true))));
+
+        // Act
+        Etat etat = etatDe(SARM.code());
+
+        // Assert
+        assertThat(etat).isEqualTo(Etat.A_JOUR);
+    }
+
+    @Test
     void doitSignalerUneDefinitionModifiee() {
         // Arrange
         existantes.add(existante(SARM.code(), version(List.of(critereSarm()), "pilote", true)));

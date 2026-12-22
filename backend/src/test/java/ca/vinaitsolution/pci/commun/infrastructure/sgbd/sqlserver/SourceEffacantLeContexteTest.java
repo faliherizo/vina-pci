@@ -87,9 +87,10 @@ class SourceEffacantLeContexteTest {
         when(connexion.createStatement()).thenReturn(instruction);
 
         // Act
-        new SourceEffacantLeContexte(cible).getConnection("u", "p");
+        Connection rendue = new SourceEffacantLeContexte(cible).getConnection("u", "p");
 
         // Assert
+        assertThat(rendue).isSameAs(connexion);
         verify(instruction).execute(ContexteSessionSqlServer.EFFACER);
     }
 
