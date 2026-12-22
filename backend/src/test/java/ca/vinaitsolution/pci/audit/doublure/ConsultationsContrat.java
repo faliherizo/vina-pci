@@ -72,6 +72,21 @@ public interface ConsultationsContrat {
     }
 
     @Test
+    default void doitBornerSeparementParLeDernierEtParLePremierJour() {
+        // Arrange
+        LocataireId locataire = journalDeTroisConsultations();
+        CriteresConsultations jusquAuDix = new CriteresConsultations(Optional.empty(), Optional.empty(), Optional.of(LocalDate.parse("2026-11-10")));
+
+        // Act
+        Page<ConsultationVue> anciennes = lecture().lister(locataire, jusquAuDix, new Pagination(1, 10));
+
+        // Assert
+        assertThat(anciennes.elements()).extracting(ConsultationVue::horodatage).containsExactly(AVANT_VEILLE);
+        assertThat(lecture().lister(locataire, new CriteresConsultations(Optional.empty(), Optional.of(JOUR), Optional.empty()),
+                new Pagination(1, 10)).elements()).extracting(ConsultationVue::horodatage).containsExactly(SOIR, MATIN);
+    }
+
+    @Test
     default void doitMesurerLActiviteDUnActeurDepuisUnInstant() {
         // Arrange
         LocataireId locataire = journalDeTroisConsultations();
