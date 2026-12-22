@@ -58,6 +58,19 @@ class OccupationTest {
     }
 
     @Test
+    void doitIgnorerLUniteDeLaSortieQuiNEstPasUnePresence() {
+        // Arrange
+        List<Mouvement> sortiAilleurs = List.of(mouvement(URGENCE, "2026-03-10T09:00", NatureMouvement.ADMISSION),
+                mouvement(CHIRURGIE, "2026-03-20T10:00", NatureMouvement.SORTIE));
+
+        // Act
+        Optional<UniteRef> unite = Occupation.uniteLe(sortiAilleurs, LocalDate.parse("2026-04-30"));
+
+        // Assert
+        assertThat(unite).contains(URGENCE);
+    }
+
+    @Test
     void doitNeRendreAucuneUniteSansPresenceEffective() {
         // Arrange
         List<Mouvement> annules = List.of(mouvement(URGENCE, "2026-03-10T09:00", NatureMouvement.TRANSFERT)
