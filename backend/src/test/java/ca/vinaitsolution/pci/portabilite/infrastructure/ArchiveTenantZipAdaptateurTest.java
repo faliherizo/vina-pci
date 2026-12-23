@@ -1,24 +1,38 @@
 package ca.vinaitsolution.pci.portabilite.infrastructure;
 
+import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.pci.commun.infrastructure.sgbd.InstantaneLecture;
+import ca.vinaitsolution.pci.patient.application.port.IdentifiantsEnClair;
+import ca.vinaitsolution.pci.patient.application.vue.IdentifiantEnClairVue;
 import ca.vinaitsolution.pci.portabilite.infrastructure.archive.adaptateur.ArchiveTenantZipAdaptateur;
 import ca.vinaitsolution.pci.portabilite.support.TenantExporte;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Archive du tenant sur PostgreSQL réel (ADR 0016) : toute table à {@code locataire_id} exportée ou exclue nommément (CA-T), identifiants
@@ -33,6 +47,18 @@ class ArchiveTenantZipAdaptateurTest extends IntegrationPostgres {
 
     @Autowired
     private JsonMapper json;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private InstantaneLecture instantane;
+
+    @Autowired
+    private PorteeLocataire portee;
+
+    @Autowired
+    private Horloge horloge;
 
     @Test
     void doitCouvrirToutesLesTablesDuTenantDuCatalogue() {
@@ -80,6 +106,33 @@ class ArchiveTenantZipAdaptateurTest extends IntegrationPostgres {
         assertThat(manifeste.get("avertissement").asString()).contains("aucune valeur n'est neutralisée");
         manifeste.get("fichiers").forEach(fichier -> assertThat(fichier.get("sha256").asString()).isEqualTo(sha256(fichiers.get(
                 fichier.get("fichier").asString()))));
+    }
+
+    @Test
+    void doitDemanderLeLotSuivantDesIdentifiantsApresUnLotComplet() throws Exception {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        IdentifiantsEnClair identifiants = mock(IdentifiantsEnClair.class);
+        when(identifiants.suivants(eq(locataire), eq(Optional.empty()), anyInt())).thenReturn(lot(0, IdentifiantsEnClair.LOT_MAXIMAL));
+        when(identifiants.suivants(eq(locataire), eq(Optional.of("i-999")), anyInt())).thenReturn(lot(IdentifiantsEnClair.LOT_MAXIMAL, 1));
+        when(identifiants.suivants(eq(locataire), eq(Optional.of("i-1000")), anyInt())).thenReturn(List.of());
+        ArchiveTenantZipAdaptateur partielle = new ArchiveTenantZipAdaptateur(jdbc, instantane,
+                new ArchiveTenantZipAdaptateur.Dependances(portee, identifiants, horloge, json));
+        ByteArrayOutputStream sortie = new ByteArrayOutputStream();
+
+        // Act
+        partielle.ecrire(locataire, sortie);
+
+        // Assert
+        String exportes = new String(TenantExporte.fichiers(sortie.toByteArray()).get("patient.identifiant_patient.csv"),
+                StandardCharsets.UTF_8);
+        assertThat(exportes.split("\r\n")).hasSize(1 + IdentifiantsEnClair.LOT_MAXIMAL + 1).contains("i-0,p,t,,v,1970-01-01T00:00:00Z")
+                .contains("i-1000,p,t,,v,1970-01-01T00:00:00Z");
+    }
+
+    private static List<IdentifiantEnClairVue> lot(int premier, int taille) {
+        return IntStream.range(premier, premier + taille)
+                .mapToObj(rang -> new IdentifiantEnClairVue("i-" + rang, "p", "t", Optional.empty(), "v", Instant.EPOCH)).toList();
     }
 
     private static String sha256(byte[] contenu) {
