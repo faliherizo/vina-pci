@@ -164,6 +164,31 @@ class ReprisePortagesDomaineTest {
     }
 
     @Test
+    void doitAccepterUnFichierDeCinqMilleLignes() {
+        // Arrange
+        String limite = ENTETE + "\n" + "D-1,SARM,2025-03-14,,\n".repeat(LecturePortagesRepris.MAXIMUM);
+
+        // Act
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(limite, GABARIT, PORTEE);
+
+        // Assert
+        assertThat(lignes).hasSize(LecturePortagesRepris.MAXIMUM);
+    }
+
+    @Test
+    void doitAccepterUnFichierDeLaTailleMaximaleExacte() {
+        // Arrange
+        String donnees = ENTETE + "\nD-1,SARM,2025-03-14,,\n";
+        String limite = donnees + "\n".repeat(LecturePortagesRepris.CARACTERES_MAXIMUM - donnees.length());
+
+        // Act
+        List<LignePortageRepris> lignes = LecturePortagesRepris.lire(limite, GABARIT, PORTEE);
+
+        // Assert
+        assertThat(lignes).hasSize(1);
+    }
+
+    @Test
     void doitRefuserUnFichierTropVolumineux() {
         // Arrange
         String trop = ENTETE + "\n" + "D-1,SARM,2025-03-14,,\n".repeat(LecturePortagesRepris.MAXIMUM + 1);

@@ -39,4 +39,22 @@ class PaginationTest {
                 .extracting(exception -> ((ValidationEchouee) exception).erreurs())
                 .asList().containsExactly(new ErreurChamp("taille", Pagination.TAILLE_INVALIDE));
     }
+
+    @Test
+    void doitRefuserUnePageAuDelaDuMaximum() {
+        // Act & Assert
+        assertThatThrownBy(() -> new Pagination(Pagination.PAGE_MAXIMALE + 1, 20)).isInstanceOf(ValidationEchouee.class)
+                .extracting(exception -> ((ValidationEchouee) exception).erreurs())
+                .asList().containsExactly(new ErreurChamp("page", Pagination.PAGE_INVALIDE));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, 1", "100000, 100"})
+    void doitAccepterLesBornesExactes(int page, int taille) {
+        // Act
+        Pagination pagination = new Pagination(page, taille);
+
+        // Assert
+        assertThat(pagination).isEqualTo(new Pagination(page, taille));
+    }
 }

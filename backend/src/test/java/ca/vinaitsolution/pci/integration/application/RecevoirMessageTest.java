@@ -8,7 +8,9 @@ import ca.vinaitsolution.pci.commun.application.port.Horloge;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.integration.application.commande.RecevoirMessageCommande;
+import ca.vinaitsolution.pci.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.JournalMessagesGestionnaire;
+import ca.vinaitsolution.pci.integration.domaine.evenement.MessageEnException;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RecevoirMessageGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.RapprochementPatientGestionnaire;
 import ca.vinaitsolution.pci.integration.application.commande.gestionnaire.TraitementAdtGestionnaire;
@@ -42,6 +44,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -60,8 +64,9 @@ class RecevoirMessageTest {
     private final PortsVoisinsFixes voisins = new PortsVoisinsFixes();
     private final Connecteur connecteur = IntegrationFabrique.connecteur(locataire, "CLINIBASE-HULL", installation);
     private int unitesDeTravail;
+    private final List<EvenementDomaine> publies = new ArrayList<>();
     private final RecevoirMessageGestionnaire reception = new RecevoirMessageGestionnaire(memoire,
-            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), evenement -> { }),
+            new JournalMessagesGestionnaire(memoire, UUID::randomUUID, horloge(), publies::add),
             new TraitementMessageGestionnaire(
                     new TraitementAdtGestionnaire(voisins, new RapprochementPatientGestionnaire(voisins), voisins,
                             new TraitementDecesGestionnaire(voisins, voisins)),
@@ -136,6 +141,7 @@ class RecevoirMessageTest {
         assertThat(vue).isEqualTo(new ReceptionVue("EXCEPTION", Optional.of("patient.identite.ambigue"), false));
         assertThat(voisins.admissions()).isEmpty();
         assertThat(voisins.inscrits()).isEmpty();
+        assertThat(publies).containsExactly(new MessageEnException(locataire, connecteur.id().valeur()));
     }
 
     @Test

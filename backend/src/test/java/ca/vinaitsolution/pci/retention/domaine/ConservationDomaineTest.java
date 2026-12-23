@@ -115,6 +115,17 @@ class ConservationDomaineTest {
     }
 
     @Test
+    void doitRefuserQueLeDemandeurApprouveSaPropreDisposition() {
+        // Arrange
+        Disposition disposition = Disposition.demander(demande(CategorieRetention.SEJOURS_CLOS));
+        Disposition.Approbation parLeDemandeur = new Disposition.Approbation(DEMANDEUR, MAINTENANT, 12);
+
+        // Act & Assert
+        assertThatExceptionOfType(DispositionRefusee.class).isThrownBy(() -> disposition.approuver(parLeDemandeur))
+                .extracting(DispositionRefusee::code).isEqualTo(DispositionRefusee.MEME_PERSONNE);
+    }
+
+    @Test
     void doitRefuserLApprobationParLeDemandeur() {
         // Arrange
         Disposition disposition = Disposition.demander(demande(CategorieRetention.SEJOURS_CLOS));

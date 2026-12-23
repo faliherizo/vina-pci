@@ -77,6 +77,27 @@ class DestructionDomaineTest {
     }
 
     @Test
+    void doitRefuserDAttesterUnEffacementApprouveParLeDemandeur() {
+        // Arrange
+        DemandeDestruction demande = DestructionFabrique.demandee(LOCATAIRE);
+        Attestation parLeDemandeur = new Attestation(new Effacement(DEMANDEUR, DestructionFabrique.MAINTENANT, Map.of("patient.patient", 1L),
+                DestructionFabrique.MAINTENANT.plusSeconds(86_400L)), DestructionFabrique.EMPREINTE);
+
+        // Act & Assert
+        assertThatExceptionOfType(ApprobationParLeDemandeur.class).isThrownBy(() -> demande.attester(parLeDemandeur));
+    }
+
+    @Test
+    void doitRefuserDAttesterDeuxFois() {
+        // Arrange
+        DemandeDestruction demande = DestructionFabrique.demandee(LOCATAIRE);
+        demande.attester(DestructionFabrique.attestation());
+
+        // Act & Assert
+        assertThatExceptionOfType(DestructionDejaExecutee.class).isThrownBy(() -> demande.attester(DestructionFabrique.attestation()));
+    }
+
+    @Test
     void doitProduireUnContenuCanoniqueOrdonne() {
         // Arrange
         DemandeDestruction demande = DestructionFabrique.demandee(LOCATAIRE);

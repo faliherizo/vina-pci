@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -111,6 +112,19 @@ class CommandesFormulaireTest {
     }
 
     @Test
+    void doitAccepterTrenteChamps() {
+        // Arrange
+        List<SaisieChampVue> champs = IntStream.range(0, 30).mapToObj(rang -> simple("c" + rang, "DATE")).toList();
+
+        // Act
+        FormulaireId id = creer("iso", champs);
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(formulaire -> formulaire.versions().getLast().champs().size())
+                .isEqualTo(30);
+    }
+
+    @Test
     void doitExigerUnCodeEtUnLibelleFrancais() {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new CreerFormulaireGestionnaire(memoire, fabrique, services())
@@ -119,6 +133,18 @@ class CommandesFormulaireTest {
                 .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.LIST)
                 .containsExactly(new ErreurChamp("code", "configuration.formulaire.code-invalide"),
                         new ErreurChamp("libelles", "configuration.formulaire.libelle-requis"));
+    }
+
+    @Test
+    void doitCreerUnFormulaireDUnAutreCodeQueCeuxDejaCrees() {
+        // Arrange
+        creer("iso", List.of(simple("a", "DATE")));
+
+        // Act
+        FormulaireId second = creer("hygiene", List.of(simple("a", "DATE")));
+
+        // Assert
+        assertThat(memoire.lister(locataire)).extracting(formulaire -> formulaire.identite().id()).contains(second);
     }
 
     @Test

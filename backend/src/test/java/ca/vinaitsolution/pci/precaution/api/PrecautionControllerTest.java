@@ -63,7 +63,7 @@ class PrecautionControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.catalogueTypesId").value(types))
-                .andExpect(jsonPath("$.catalogueMotifsLeveeId").value(levees))
+                .andExpect(jsonPath("$.catalogueMotifsLeveeId").value(levees)).andExpect(jsonPath("$.catalogues[0].code").isString())
                 .andExpect(jsonPath("$.types[0].id").value(contact))
                 .andExpect(jsonPath("$.types[0].estEnVigueur").value(true))
                 .andExpect(jsonPath("$.motifsLevee[0].code").value("NEGATIVATION"))

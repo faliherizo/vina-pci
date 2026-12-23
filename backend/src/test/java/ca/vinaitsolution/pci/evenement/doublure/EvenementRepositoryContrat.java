@@ -55,6 +55,8 @@ public interface EvenementRepositoryContrat {
             assertThat(vue.version()).isEqualTo(2);
             assertThat(vue.valeurs()).containsEntry("note", "Écoulement");
             assertThat(vue.declaration().par()).isEqualTo("conseillere-1");
+            assertThat(vue.declaration().le()).isNotNull();
+            assertThat(vue.id()).isNotNull();
         });
         assertThat(lecture().duPatient(new LocataireId(UUID.randomUUID()), patient.toString(), new Pagination(1, 10)).total()).isZero();
     }

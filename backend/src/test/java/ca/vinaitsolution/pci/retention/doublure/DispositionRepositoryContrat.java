@@ -66,6 +66,22 @@ public interface DispositionRepositoryContrat {
     }
 
     @Test
+    default void doitRelireUneDemandeApprouvee() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Disposition disposition = demandee(locataire);
+        dispositions().ajouter(disposition);
+        disposition.approuver(new Disposition.Approbation(new Acteur("archiviste-2"), MAINTENANT.plusSeconds(60), 42));
+        dispositions().mettreAJour(disposition);
+
+        // Act
+        Optional<Disposition> relue = dispositions().charger(locataire, disposition.demande().id());
+
+        // Assert
+        assertThat(relue).get().usingRecursiveComparison().isEqualTo(disposition);
+    }
+
+    @Test
     default void doitRefuserDeMettreAJourUneDemandeAbsente() {
         // Arrange
         Disposition absente = new Disposition(new Disposition.Demande(new DispositionId(UUID.randomUUID()),

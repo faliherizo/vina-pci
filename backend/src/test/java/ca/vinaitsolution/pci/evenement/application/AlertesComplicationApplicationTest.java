@@ -4,6 +4,8 @@ import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.pci.configuration.application.port.RepertoireFormulaires;
+import ca.vinaitsolution.pci.configuration.application.vue.FormulairePublieVue;
 import ca.vinaitsolution.pci.configuration.domaine.entite.Formulaire;
 import ca.vinaitsolution.pci.configuration.domaine.valeur.ChampFormulaire;
 import ca.vinaitsolution.pci.configuration.domaine.valeur.ContraintesChamp;
@@ -59,6 +61,20 @@ class AlertesComplicationApplicationTest {
     }
 
     @Test
+    void doitTrierParCodeMemeUnRepertoireNonTrie() {
+        // Arrange
+        publie("dacd");
+        publie("iso");
+        LireAlertesComplicationGestionnaire inversee = new LireAlertesComplicationGestionnaire(memoire, new RepertoireInverse(repertoire));
+
+        // Act
+        Optional<AlertesComplicationVue> vue = inversee.traiter(new LireAlertesComplicationRequete(locataire));
+
+        // Assert
+        assertThat(vue.orElseThrow().formulaires()).extracting(AlertesComplicationVue.Formulaire::code).containsExactly("dacd", "iso");
+    }
+
+    @Test
     void doitRemplacerLaDesignationPrecedente() {
         // Arrange
         designation.traiter(new DesignerAlertesComplicationCommande(locataire, List.of(publie("dacd")), PILOTE));
@@ -89,5 +105,24 @@ class AlertesComplicationApplicationTest {
         formulaire.publier(new Signature(new Acteur("approbatrice-1"), LE));
         formulaires.ajouter(formulaire);
         return formulaire.id().valeur();
+    }
+
+    /** Répertoire rendant les formulaires publiés dans l'ordre inverse de celui de l'adaptateur. */
+    private record RepertoireInverse(RepertoireFormulaires source) implements RepertoireFormulaires {
+
+        @Override
+        public Optional<FormulairePublieVue> publie(LocataireId locataire, String formulaireId) {
+            return source.publie(locataire, formulaireId);
+        }
+
+        @Override
+        public Optional<FormulairePublieVue> version(LocataireId locataire, String formulaireId, int version) {
+            return source.version(locataire, formulaireId, version);
+        }
+
+        @Override
+        public List<FormulairePublieVue> publies(LocataireId locataire) {
+            return source.publies(locataire).reversed();
+        }
     }
 }

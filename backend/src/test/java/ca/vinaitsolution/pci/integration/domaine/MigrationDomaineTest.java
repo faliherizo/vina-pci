@@ -66,6 +66,27 @@ class MigrationDomaineTest {
     }
 
     @Test
+    void doitAccepterUnLotDeCinqMilleMessages() {
+        // Arrange
+        String lot = (MSH_1 + "\n").repeat(DecoupageLotHl7.MAXIMUM);
+
+        // Act
+        List<MessageLot> messages = DecoupageLotHl7.decouper(lot);
+
+        // Assert
+        assertThat(messages).hasSize(DecoupageLotHl7.MAXIMUM);
+    }
+
+    @Test
+    void doitNeRetenirAucunControleDUnEnteteArreteAvantSonChampDeControle() {
+        // Act
+        List<MessageLot> messages = DecoupageLotHl7.decouper("MSH|^~\\&|X|Y|Z|W|1||ADT^A01");
+
+        // Assert
+        assertThat(messages).extracting(MessageLot::controle).containsExactly("sans-controle");
+    }
+
+    @Test
     void doitRefuserUnLotTropVolumineux() {
         // Arrange
         String lot = (MSH_1 + "\n").repeat(DecoupageLotHl7.MAXIMUM + 1);

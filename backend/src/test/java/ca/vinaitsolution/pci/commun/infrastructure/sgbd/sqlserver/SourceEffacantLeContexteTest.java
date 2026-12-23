@@ -87,9 +87,27 @@ class SourceEffacantLeContexteTest {
         when(connexion.createStatement()).thenReturn(instruction);
 
         // Act
-        new SourceEffacantLeContexte(cible).getConnection("u", "p");
+        Connection rendue = new SourceEffacantLeContexte(cible).getConnection("u", "p");
 
         // Assert
+        assertThat(rendue).isSameAs(connexion);
+        verify(instruction).execute(ContexteSessionSqlServer.EFFACER);
+    }
+
+    @Test
+    void doitRendreLaConnexionEmprunteeApresLAvoirEffacee() throws SQLException {
+        // Arrange
+        DataSource cible = mock(DataSource.class);
+        Connection connexion = mock(Connection.class);
+        Statement instruction = mock(Statement.class);
+        when(cible.getConnection()).thenReturn(connexion);
+        when(connexion.createStatement()).thenReturn(instruction);
+
+        // Act
+        Connection rendue = new SourceEffacantLeContexte(cible).getConnection();
+
+        // Assert
+        assertThat(rendue).isSameAs(connexion);
         verify(instruction).execute(ContexteSessionSqlServer.EFFACER);
     }
 

@@ -141,6 +141,17 @@ class CommandesDonneesReferenceTest {
     }
 
     @Test
+    void doitRefuserDeReactiverUneValeurDUnAutreCatalogue() {
+        // Arrange
+        suspension.traiter(new SuspendreValeurCatalogueCommande(locataire, precautions.id(), contact.id()));
+        ReactiverValeurCatalogueCommande commande = new ReactiverValeurCatalogueCommande(locataire, new CatalogueId(UUID.randomUUID()),
+                contact.id());
+
+        // Act & Assert
+        assertThatExceptionOfType(ValeurCatalogueIntrouvable.class).isThrownBy(() -> reactivation.traiter(commande));
+    }
+
+    @Test
     void doitRefuserDeReactiverUneValeurDUnAutreTenant() {
         // Arrange
         ReactiverValeurCatalogueCommande commande = new ReactiverValeurCatalogueCommande(new LocataireId(UUID.randomUUID()),

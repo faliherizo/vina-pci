@@ -361,6 +361,10 @@
                 <pit.cibles>ca.vinaitsolution.pci.*</pit.cibles>
                 <!-- Essais joués : tous par défaut ; ceux du seul module muté par -Dpit.essais (score alors sous-estimé, jamais surestimé). -->
                 <pit.essais>ca.vinaitsolution.pci.*</pit.essais>
+                <!-- Essais transverses (sécurité HTTP, isolation des tenants) ajoutés à chaque lot : ils tuent des mutants de tous les modules
+                     et n'appartiennent à aucun ; par défaut, simple rappel de pit.essais. -->
+                <pit.essais.securite>${pit.essais}</pit.essais.securite>
+                <pit.essais.isolation>${pit.essais}</pit.essais.isolation>
                 <pit.minions>2</pit.minions>
             </properties>
             <build>
@@ -382,10 +386,47 @@
                             </targetClasses>
                             <targetTests>
                                 <param>${pit.essais}</param>
+                                <param>${pit.essais.securite}</param>
+                                <param>${pit.essais.isolation}</param>
                             </targetTests>
                             <excludedClasses>
                                 <!-- Point d'entrée main (voir l'exclusion JaCoCo). -->
                                 <param>ca.vinaitsolution.pci.PciApplication</param>
+                                <!-- ADR 0070 : configuration Spring purement déclarative ; un minion PIT ne réexécute pas une méthode @Bean
+                                     d'un contexte déjà en cache, le câblage est prouvé par le démarrage du contexte des essais d'intégration. -->
+                                <param>ca.vinaitsolution.pci.alerte.infrastructure.config.ConfigurationAlerte</param>
+                                <param>ca.vinaitsolution.pci.analytique.infrastructure.config.ConfigurationAnalytique</param>
+                                <param>ca.vinaitsolution.pci.audit.infrastructure.config.ConfigurationAudit</param>
+                                <param>ca.vinaitsolution.pci.commun.infrastructure.config.ConfigurationCommune</param>
+                                <param>ca.vinaitsolution.pci.commun.infrastructure.config.ConfigurationConteneur</param>
+                                <param>ca.vinaitsolution.pci.commun.infrastructure.config.ConfigurationVerrouOptimiste</param>
+                                <param>ca.vinaitsolution.pci.configuration.infrastructure.config.ConfigurationModuleConfiguration</param>
+                                <param>ca.vinaitsolution.pci.eclosion.infrastructure.config.ConfigurationEclosion</param>
+                                <param>ca.vinaitsolution.pci.evenement.infrastructure.config.ConfigurationEvenement</param>
+                                <param>ca.vinaitsolution.pci.exposition.infrastructure.config.ConfigurationExposition</param>
+                                <param>ca.vinaitsolution.pci.identite.infrastructure.config.ConfigurationConnexionDemonstration</param>
+                                <param>ca.vinaitsolution.pci.identite.infrastructure.config.ConfigurationIdentite</param>
+                                <param>ca.vinaitsolution.pci.identite.infrastructure.config.ConfigurationRattachement</param>
+                                <param>ca.vinaitsolution.pci.identite.infrastructure.config.ConfigurationSession</param>
+                                <param>ca.vinaitsolution.pci.incident.infrastructure.config.ConfigurationIncident</param>
+                                <param>ca.vinaitsolution.pci.laboratoire.infrastructure.config.ConfigurationLaboratoire</param>
+                                <param>ca.vinaitsolution.pci.locataire.infrastructure.config.ConfigurationAvisArret</param>
+                                <param>ca.vinaitsolution.pci.locataire.infrastructure.config.ConfigurationLocataire</param>
+                                <param>ca.vinaitsolution.pci.mortalite.infrastructure.config.ConfigurationMortalite</param>
+                                <param>ca.vinaitsolution.pci.notification.infrastructure.config.ConfigurationAvisNotification</param>
+                                <param>ca.vinaitsolution.pci.notification.infrastructure.config.ConfigurationNotification</param>
+                                <param>ca.vinaitsolution.pci.organisation.infrastructure.config.ConfigurationOrganisation</param>
+                                <param>ca.vinaitsolution.pci.parcours.infrastructure.config.ConfigurationParcours</param>
+                                <param>ca.vinaitsolution.pci.parcours.infrastructure.config.ConfigurationRendezVous</param>
+                                <param>ca.vinaitsolution.pci.patient.infrastructure.config.ConfigurationFusionsPatient</param>
+                                <param>ca.vinaitsolution.pci.patient.infrastructure.config.ConfigurationPatient</param>
+                                <param>ca.vinaitsolution.pci.portabilite.infrastructure.config.ConfigurationPortabilite</param>
+                                <param>ca.vinaitsolution.pci.precaution.infrastructure.config.ConfigurationPrecaution</param>
+                                <param>ca.vinaitsolution.pci.referentiel.infrastructure.config.ConfigurationReferentiel</param>
+                                <param>ca.vinaitsolution.pci.retention.infrastructure.config.ConfigurationRetention</param>
+                                <param>ca.vinaitsolution.pci.soutien.infrastructure.config.ConfigurationSoutien</param>
+                                <param>ca.vinaitsolution.pci.surveillance.infrastructure.config.ConfigurationSurveillance</param>
+                                <param>ca.vinaitsolution.pci.transmission.infrastructure.config.ConfigurationTransmission</param>
                             </excludedClasses>
                             <excludedTestClasses>
                                 <!-- Tests de structure : ne tuent aucun mutant et relancent l'analyse du bytecode à chaque mutant. -->

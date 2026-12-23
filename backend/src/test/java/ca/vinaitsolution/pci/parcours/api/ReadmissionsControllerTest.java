@@ -141,6 +141,19 @@ class ReadmissionsControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRendreUnCalculVideHorsDeLaPorteeDeLecture() throws Exception {
+        // Arrange
+        String lectriceDAilleurs = Jetons.porteurLimite(locataire, UUID.randomUUID(), "parcours.lire");
+
+        // Act
+        ResultActions reponse = lire(lectriceDAilleurs, READMISSIONS + "?installationId=" + hull + NOVEMBRE + "&delaiJours=45");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.sejoursIndex").value(0)).andExpect(jsonPath("$.readmissions").value(0))
+                .andExpect(jsonPath("$.delaiJours").value(45)).andExpect(jsonPath("$.elements").isEmpty());
+    }
+
+    @Test
     void doitRefuserUnDelaiNul() throws Exception {
         // Act
         ResultActions reponse = lire(lectrice, READMISSIONS + "?installationId=" + hull + NOVEMBRE + "&delaiJours=0");

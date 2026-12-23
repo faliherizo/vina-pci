@@ -54,6 +54,20 @@ public interface ComplementAideRepositoryContrat {
     }
 
     @Test
+    default void doitRelireLeComplementRemplace() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        complements().enregistrer(complement(locataire, "cas", "Ancienne consigne."));
+        ComplementAide nouveau = complement(locataire, "cas", "Nouvelle consigne.");
+
+        // Act
+        complements().enregistrer(nouveau);
+
+        // Assert
+        assertThat(complements().charger(locataire, new CleEcran("cas"))).contains(nouveau);
+    }
+
+    @Test
     default void doitListerLesComplementsParCle() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());

@@ -261,10 +261,10 @@ class IntegrationControllerTest extends IntegrationPostgres {
     void doitRefuserUnConnecteurDesactivePuisAccepterApresReactivation() throws Exception {
         // Arrange
         String id = JsonPath.read(lire(CONNECTEURS).andReturn().getResponse().getContentAsString(), "$[0].id");
-        envoyer(CONNECTEURS + "/" + id + "/desactivation", "");
+        envoyer(CONNECTEURS + "/" + id + "/desactivation", "").andExpect(status().isNoContent());
         recevoir(Hl7Fabrique.adt("A01", "MSG-0001").texte(), moteur).andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("integration.connecteur.desactive"));
-        envoyer(CONNECTEURS + "/" + id + "/reactivation", "");
+        envoyer(CONNECTEURS + "/" + id + "/reactivation", "").andExpect(status().isNoContent());
 
         // Act
         ResultActions reponse = recevoir(Hl7Fabrique.adt("A01", "MSG-0001").texte(), moteur);

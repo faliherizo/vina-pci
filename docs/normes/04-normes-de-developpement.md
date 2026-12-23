@@ -238,6 +238,7 @@ it("affiche le résumé d’erreurs et y place le focus quand le NIV est invalid
 - **Exclusions nominatives** seulement (ex. `VinaFleetApplication`, `src/app/main.tsx`), chacune avec son motif en commentaire là où elle est déclarée ; jamais d'exclusion par paquet ou par motif générique.
 - Le code exercé uniquement par les E2E compte pour **0 %** dans le rapport : écrire les tests unitaires ou d'intégration qui manquent.
 - Écrire les tests là où ils ont du sens (invariants, autorisations, mappages, erreurs), pas là où le rapport est rouge ; un test sans assertion significative est détecté par la mutation.
+- Exclusions de la mutation : énumérées nommément dans le profil `pitest` ; seules les classes de configuration Spring purement déclaratives en sont dispensées ([ADR 0070](../adr/0070-configuration-spring-declarative-hors-mutation.md)).
 
 ### 6.4 Performance — SLI/SLO/SLA et tests de charge
 

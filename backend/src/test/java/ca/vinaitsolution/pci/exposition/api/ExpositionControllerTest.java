@@ -168,7 +168,8 @@ class ExpositionControllerTest extends IntegrationPostgres {
         ResultActions reponse = lire(conseillere, PARAMETRES);
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.types", hasSize(2))).andExpect(jsonPath("$.denombrements", hasSize(2)));
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.types", hasSize(2))).andExpect(jsonPath("$.denombrements", hasSize(2)))
+                .andExpect(jsonPath("$.catalogues[0].code").isString());
         envoyer(conseillere, PARAMETRES + "/catalogue", "{}").andExpect(status().isForbidden());
         envoyer(Jetons.porteur(locataire, "exposition.lire"), expositions(), "{}").andExpect(status().isForbidden());
         envoyer(administrateur, PARAMETRES + "/denombrements", "{\"denombrements\": [{\"typeId\": \"" + ventilateur

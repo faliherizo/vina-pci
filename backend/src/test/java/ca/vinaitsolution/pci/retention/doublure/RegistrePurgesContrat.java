@@ -5,6 +5,7 @@ import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.retention.application.port.PurgeLecture;
 import ca.vinaitsolution.pci.retention.application.vue.PurgeVue;
+import ca.vinaitsolution.pci.retention.domaine.entite.Purge;
 import ca.vinaitsolution.pci.retention.domaine.port.RegistrePurgesRepository;
 import ca.vinaitsolution.pci.retention.domaine.valeur.CategorieRetention;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,8 @@ public interface RegistrePurgesContrat {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         registre().consigner(RetentionFabrique.purge(locataire, CategorieRetention.NOTIFICATIONS, MAINTENANT.minusSeconds(3600)));
-        registre().consigner(RetentionFabrique.purge(locataire, CategorieRetention.TRACES_MESSAGES, MAINTENANT));
+        Purge recente = RetentionFabrique.purge(locataire, CategorieRetention.TRACES_MESSAGES, MAINTENANT);
+        registre().consigner(recente);
         registre().consigner(RetentionFabrique.purge(new LocataireId(UUID.randomUUID()), CategorieRetention.TRACES_MESSAGES, MAINTENANT));
 
         // Act
@@ -36,6 +38,7 @@ public interface RegistrePurgesContrat {
         assertThat(page.total()).isEqualTo(2);
         assertThat(page.elements()).singleElement().satisfies(vue -> {
             assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("TRACES_MESSAGES", "ADMINISTRATIVE", "DESTRUCTION"));
+            assertThat(vue.id()).isEqualTo(recente.id().valeur());
             assertThat(vue.acteur()).isEqualTo("tache-planifiee");
             assertThat(vue.detruites()).isEqualTo(12);
             assertThat(vue.executeeLe()).isEqualTo(MAINTENANT);

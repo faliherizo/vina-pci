@@ -82,6 +82,7 @@ class CanalAdmissionAdaptateurTest {
             assertThat(message).contains("|ADT^A08|").contains("|P|2.5\r")
                     .contains("PID|1||D-2002^^^" + installation + "^MR||||19510314|M\r")
                     .contains("OBX|1|CWE|PORTEUR||" + charge.agent() + "||||||" + statutObx + "|||20261110\r");
+            assertThat(message.split("\r")[0].split("\\|")[9]).hasSize(20).startsWith(String.valueOf(charge.survenuLe().toEpochMilli()));
         });
         assertThat(autorisations).containsExactly("Bearer jeton-exploitation");
     }

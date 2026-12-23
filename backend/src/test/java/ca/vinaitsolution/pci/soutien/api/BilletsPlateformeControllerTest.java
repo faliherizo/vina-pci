@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
@@ -79,6 +80,20 @@ class BilletsPlateformeControllerTest extends IntegrationPostgres {
         lire(demandeuse, BilletControllerTest.BILLETS + "/" + billet).andExpect(jsonPath("$.statut").value("RESOLU"))
                 .andExpect(jsonPath("$.priorite").value("P1")).andExpect(jsonPath("$.messages[0].auteur").value("EDITEUR"))
                 .andExpect(jsonPath("$.prisEnChargeLe").isNotEmpty()).andExpect(jsonPath("$.resoluLe").isNotEmpty());
+    }
+
+    @Test
+    void doitEcarterLesBilletsFermesDesBilletsOuverts() throws Exception {
+        // Arrange
+        envoyer(soutien, FILE + "/" + billet + "/statut", "{\"statut\": \"FERME\"}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = lire(soutien, FILE + "?statut=FERME&ouverts=true&taille=100");
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.elements", hasSize(0)));
+        lire(soutien, FILE + "?statut=FERME&ouverts=false&taille=100").andExpect(jsonPath("$.elements[*].statut").value(everyItem(is("FERME"))))
+                .andExpect(jsonPath("$.total").value(greaterThanOrEqualTo(1)));
     }
 
     @Test

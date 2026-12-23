@@ -155,6 +155,15 @@ class JournalApplicationTest {
     }
 
     @Test
+    void doitExigerUnObjetNonBlancDesVersions() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new LireVersionsGestionnaire(memoire).traiter(
+                        new LireVersionsRequete(locataire, Optional.of("a.b.c"), Optional.of(" "), new Pagination(1, 20))))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.LIST)
+                .containsExactly(new ErreurChamp("objet", "audit.journal.objet-requis"));
+    }
+
+    @Test
     void doitDeclarerIntegreUneChaineSurPlusieursPages() {
         // Arrange
         IntStream.rangeClosed(1, Pagination.TAILLE_MAXIMALE + 1).forEach(rang -> journaliser("a.b.c", "o" + rang, Map.of()));
@@ -166,6 +175,28 @@ class JournalApplicationTest {
         assertThat(resultat).contains(new VerificationChaineVue(true, Pagination.TAILLE_MAXIMALE + 1L, Optional.empty()));
         assertThat(verification.traiter(new VerifierChaineRequete(new LocataireId(UUID.randomUUID()))))
                 .contains(new VerificationChaineVue(true, 0, Optional.empty()));
+    }
+
+    @Test
+    void doitSignalerUneAlterationEnDernierePage() {
+        // Arrange
+        IntStream.rangeClosed(1, Pagination.TAILLE_MAXIMALE + 1).forEach(rang -> journaliser("a.b.c", "o" + rang, Map.of()));
+        long dernier = Pagination.TAILLE_MAXIMALE + 1L;
+        memoire.remplacer(new EntreeJournalConfiguration(locataire, dernier, JournalFabrique.LE,
+                JournalFabrique.modification("a.b.c", "falsifie", Map.of()), 1, new EntreeJournalConfiguration.Chainage("x", "y")));
+
+        // Act
+        Optional<VerificationChaineVue> resultat = verification.traiter(new VerifierChaineRequete(locataire));
+
+        // Assert
+        assertThat(resultat).contains(new VerificationChaineVue(false, dernier, Optional.of(dernier)));
+    }
+
+    @Test
+    void doitRefuserUnExportSurUnePeriodeInversee() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> exporteur().traiter(new ExporterJournalCommande(locataire,
+                Optional.of(LocalDate.parse("2026-11-12")), Optional.of(LocalDate.parse("2026-11-11")), Optional.of("CSV"))));
     }
 
     @Test
@@ -223,6 +254,30 @@ class JournalApplicationTest {
         // Act & Assert
         assertThatExceptionOfType(ExportJournalTropVolumineux.class).isThrownBy(() -> exporteur().traiter(new ExporterJournalCommande(
                 locataire, JOUR, JOUR, Optional.of("CSV"))));
+    }
+
+    @Test
+    void doitExporterToutesLesPagesDeLaPeriode() {
+        // Arrange
+        IntStream.rangeClosed(1, Pagination.TAILLE_MAXIMALE + 1).forEach(rang -> journaliser("a.b.c", "o" + rang, Map.of()));
+
+        // Act
+        FichierJournalVue fichier = exporteur().traiter(new ExporterJournalCommande(locataire, JOUR, JOUR, Optional.of("CSV")));
+
+        // Assert
+        assertThat(new String(fichier.contenu(), StandardCharsets.UTF_8)).isEqualTo((Pagination.TAILLE_MAXIMALE + 1) + ";true");
+    }
+
+    @Test
+    void doitAccepterUnExportDeDixMilleEntreesExactement() {
+        // Arrange
+        IntStream.rangeClosed(1, ExporterJournalGestionnaire.MAXIMUM).forEach(rang -> journaliser("a.b.c", "o" + rang, Map.of()));
+
+        // Act
+        FichierJournalVue fichier = exporteur().traiter(new ExporterJournalCommande(locataire, JOUR, JOUR, Optional.of("CSV")));
+
+        // Assert
+        assertThat(new String(fichier.contenu(), StandardCharsets.UTF_8)).isEqualTo(ExporterJournalGestionnaire.MAXIMUM + ";true");
     }
 
     @Test

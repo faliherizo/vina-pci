@@ -107,6 +107,7 @@ class AlerteAdaptateursTest extends IntegrationPostgres implements AlerteReposit
             assertThat(vue.levee()).get().extracting(PortageVue.Levee::fin).isEqualTo(LocalDate.parse("2026-10-20"));
             assertThat(vue.casId()).isPresent();
             assertThat(vue.declaration().auteur()).isEqualTo("conseillere-1");
+            assertThat(vue.origine()).isEmpty();
         });
     }
 

@@ -1,6 +1,7 @@
 package ca.vinaitsolution.pci.patient.application;
 
 import ca.vinaitsolution.pci.commun.domaine.evenement.EvenementDomaine;
+import ca.vinaitsolution.pci.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.pci.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.pci.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
@@ -57,7 +58,8 @@ class DemasquerIdentifiantTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> demasquage.traiter(
-                requete(Optional.of("  "))));
+                requete(Optional.of("  ")))).extracting(ValidationEchouee::erreurs).asList()
+                .containsExactly(new ErreurChamp("motif", "patient.demasquage.motif-requis"));
     }
 
     @Test

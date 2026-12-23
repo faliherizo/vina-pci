@@ -5,6 +5,8 @@ import ca.vinaitsolution.pci.audit.application.port.JournalConfigurationLecture;
 import ca.vinaitsolution.pci.audit.application.vue.EntreeJournalVue;
 import ca.vinaitsolution.pci.audit.domaine.entite.EntreeJournalConfiguration;
 import ca.vinaitsolution.pci.audit.domaine.port.JournalConfigurationRepository;
+import ca.vinaitsolution.pci.audit.domaine.valeur.DomaineConfiguration;
+import ca.vinaitsolution.pci.audit.domaine.valeur.Modification;
 import ca.vinaitsolution.pci.audit.domaine.valeur.TeteChaine;
 import ca.vinaitsolution.pci.commun.application.pagination.Page;
 import ca.vinaitsolution.pci.commun.application.pagination.Pagination;
@@ -14,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,13 +35,17 @@ public interface JournalConfigurationContrat {
     void ecrire(Runnable ecriture);
 
     private EntreeJournalConfiguration ajouter(LocataireId locataire, String domaine, String objet) {
+        return ajouter(locataire, "admin-1", domaine, objet);
+    }
+
+    private EntreeJournalConfiguration ajouter(LocataireId locataire, String acteur, String domaine, String objet) {
         EntreeJournalConfiguration[] ajoutee = new EntreeJournalConfiguration[1];
         ecrire(() -> {
             TeteChaine tete = journal().verrouillerTete(locataire);
             String famille = domaine.substring(0, domaine.lastIndexOf('.'));
             int version = journal().derniereVersion(locataire, famille, objet) + 1;
-            ajoutee[0] = JournalFabrique.entree(locataire, tete, JournalFabrique.modification(domaine, objet,
-                    Map.of("code", "c" + version, "libelles.fr-CA", "Libellé")), version);
+            ajoutee[0] = JournalFabrique.entree(locataire, tete, new Modification(acteur, new DomaineConfiguration(domaine), objet,
+                    new TreeMap<>(Map.of("code", "c" + version, "libelles.fr-CA", "Libellé"))), version);
             journal().ajouter(ajoutee[0]);
         });
         return ajoutee[0];
@@ -86,6 +93,64 @@ public interface JournalConfigurationContrat {
                 Optional.of(jour.plusDays(1)), Optional.empty()), new Pagination(1, 10)).total()).isZero();
         assertThat(lecture().lister(locataire, CriteresJournal.AUCUN, new Pagination(2, 2)).elements()).singleElement()
                 .extracting(EntreeJournalVue::rang).isEqualTo(1L);
+    }
+
+    @Test
+    default void doitFiltrerParObjetSeul() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ajouter(locataire, "referentiel.catalogue.creer", "c-1");
+        ajouter(locataire, "referentiel.catalogue.creer", "c-2");
+
+        // Act
+        Page<EntreeJournalVue> lues = lecture().lister(locataire, new CriteresJournal(Optional.empty(), Optional.of("c-2"), Optional.empty(),
+                Optional.empty(), Optional.empty()), new Pagination(1, 10));
+
+        // Assert
+        assertThat(lues.elements()).extracting(EntreeJournalVue::objet).containsExactly("c-2");
+    }
+
+    @Test
+    default void doitFiltrerParActeurSeul() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ajouter(locataire, "admin-1", "referentiel.catalogue.creer", "c-1");
+        ajouter(locataire, "admin-2", "referentiel.catalogue.creer", "c-2");
+
+        // Act
+        Page<EntreeJournalVue> lues = lecture().lister(locataire, new CriteresJournal(Optional.empty(), Optional.empty(), Optional.of("admin-2"),
+                Optional.empty(), Optional.empty()), new Pagination(1, 10));
+
+        // Assert
+        assertThat(lues.elements()).extracting(EntreeJournalVue::acteur).containsExactly("admin-2");
+    }
+
+    @Test
+    default void doitExclureLesEntreesAnterieuresAuDebut() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ajouter(locataire, "referentiel.catalogue.creer", "c-1");
+
+        // Act
+        Page<EntreeJournalVue> lues = lecture().lister(locataire, new CriteresJournal(Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.of(LocalDate.parse("2026-11-13")), Optional.empty()), new Pagination(1, 10));
+
+        // Assert
+        assertThat(lues.total()).isZero();
+    }
+
+    @Test
+    default void doitExclureLesEntreesPosterieuresALaFin() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        ajouter(locataire, "referentiel.catalogue.creer", "c-1");
+
+        // Act
+        Page<EntreeJournalVue> lues = lecture().lister(locataire, new CriteresJournal(Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.of(LocalDate.parse("2026-11-11"))), new Pagination(1, 10));
+
+        // Assert
+        assertThat(lues.total()).isZero();
     }
 
     @Test

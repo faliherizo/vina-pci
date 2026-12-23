@@ -102,6 +102,18 @@ class RapportEvenementsControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRendreUnRapportVideHorsDeLaPorteeDeLecture() throws Exception {
+        // Arrange
+        String lectriceDAilleurs = Jetons.porteurLimite(locataire, UUID.randomUUID(), "evenement.lire");
+
+        // Act
+        ResultActions reponse = lire(lectriceDAilleurs, rapport("&debut=2026-03-01&fin=2026-03-31"));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.repartition").isEmpty());
+    }
+
+    @Test
     void doitNeRienCompterDansUnAutreTenant() throws Exception {
         // Act
         ResultActions reponse = lire(Jetons.porteur(UUID.randomUUID(), "evenement.lire"), rapport("&debut=2026-03-01&fin=2026-03-31"));

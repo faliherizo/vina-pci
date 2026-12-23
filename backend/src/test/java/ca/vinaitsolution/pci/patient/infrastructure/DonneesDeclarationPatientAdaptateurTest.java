@@ -57,6 +57,8 @@ class DonneesDeclarationPatientAdaptateurTest extends IntegrationPostgres {
     void doitRendreLeDossierDeLInstallationLaNaissanceEtLeCodeDuSexe() throws Exception {
         // Arrange
         String catalogue = id(envoyer(CATALOGUES, "{\"code\": \"sexe\", \"libelles\": {\"fr-CA\": \"Sexe\"}}"));
+        envoyer(CATALOGUES + "/" + catalogue + "/valeurs", "{\"code\": \"M\", \"libelles\": {\"fr-CA\": \"Masculin\"}, \"ordre\": 0, "
+                + "\"effetDu\": \"2020-01-01\"}");
         String feminin = id(envoyer(CATALOGUES + "/" + catalogue + "/valeurs", "{\"code\": \"F\", \"libelles\": {\"fr-CA\": \"Féminin\"}, "
                 + "\"ordre\": 1, \"effetDu\": \"2020-01-01\"}"));
         envoyer("/api/v1/referentiels/designations", "{\"role\": \"patient.sexe\", \"catalogueId\": \"" + catalogue + "\"}");

@@ -13,6 +13,7 @@ import java.util.function.ToDoubleFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 /** Mise en forme du PDF (ADR 0028) : coupure des lignes, largeur des colonnes, métadonnées, mesure du texte. */
 class MiseEnFormePdfTest {
@@ -83,6 +84,76 @@ class MiseEnFormePdfTest {
 
         // Assert
         assertThat(largeurs[0] + largeurs[1]).isEqualTo(1_000);
+        assertThat(largeurs[1]).isGreaterThan(largeurs[0]);
+    }
+
+    @Test
+    void lesLargeursDecoulentDuPlusLongMotPuisDuPlusLongContenuDeChaqueColonne() {
+        // Arrange
+        GrilleColonnes.Mesures mesures = new GrilleColonnes.Mesures(UN_POINT_PAR_CARACTERE, UN_POINT_PAR_CARACTERE, 1);
+
+        // Act
+        double[] largeurs = GrilleColonnes.largeurs(List.of("ab cd", "x"), List.of(List.of("abc defgh", "y")), mesures, 12);
+
+        // Assert
+        assertThat(largeurs).containsExactly(9, 3);
+    }
+
+    @Test
+    void lesBesoinsSontPlafonnesParMotPuisParContenu() {
+        // Arrange
+        GrilleColonnes.Mesures mesures = new GrilleColonnes.Mesures(UN_POINT_PAR_CARACTERE, UN_POINT_PAR_CARACTERE, 2);
+        String motLong = "w".repeat(100);
+        String contenuLong = "ab ".repeat(50).strip();
+
+        // Act
+        double[] largeurs = GrilleColonnes.largeurs(List.of("a", "b"), List.of(List.of(motLong, contenuLong)), mesures, 257);
+
+        // Assert
+        assertThat(largeurs).containsExactly(104, 153);
+    }
+
+    @Test
+    void uneRangeeCoupeChaqueCelluleDansSaLargeurRetraitsDeduits() {
+        // Arrange
+        PolicesPdf polices = new PolicesPdf(new PDType1Font(Standard14Fonts.FontName.HELVETICA),
+                new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD));
+
+        // Act
+        TableauMisEnForme.Rangee rangee = TableauMisEnForme.Rangee.de(List.of("mm m"), new double[] {20}, polices, false);
+
+        // Assert
+        assertThat(rangee.cellules()).containsExactly(List.of("mm", "m"));
+        assertThat(rangee.hauteur()).isCloseTo(26.8f, within(0.001f));
+    }
+
+    @Test
+    void lesEnTetesElargissentLeurColonne() {
+        // Arrange
+        PolicesPdf polices = new PolicesPdf(new PDType1Font(Standard14Fonts.FontName.HELVETICA),
+                new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD));
+        DocumentPdf document = new DocumentPdf("Cas", "fr-CA", List.of(), List.of("A", "Une longue en-tête"),
+                List.of(List.of("x", "y")), "{0}");
+
+        // Act
+        double[] largeurs = TableauMisEnForme.de(document, polices, 1_000).largeurs();
+
+        // Assert
+        assertThat(largeurs[1]).isGreaterThan(largeurs[0]);
+    }
+
+    @Test
+    void lesCellulesElargissentLeurColonne() {
+        // Arrange
+        PolicesPdf polices = new PolicesPdf(new PDType1Font(Standard14Fonts.FontName.HELVETICA),
+                new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD));
+        DocumentPdf document = new DocumentPdf("Cas", "fr-CA", List.of(), List.of("A", "B"),
+                List.of(List.of("x", "un contenu bien plus long")), "{0}");
+
+        // Act
+        double[] largeurs = TableauMisEnForme.de(document, polices, 1_000).largeurs();
+
+        // Assert
         assertThat(largeurs[1]).isGreaterThan(largeurs[0]);
     }
 

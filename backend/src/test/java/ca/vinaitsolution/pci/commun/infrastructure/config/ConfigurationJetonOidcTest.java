@@ -9,11 +9,13 @@ import ca.vinaitsolution.pci.support.RegistreLocatairesFixe;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 
 import java.util.Optional;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
@@ -63,6 +65,30 @@ class ConfigurationJetonOidcTest {
         // Arrange
         JwtDecoder decodeur = decodeur(new ProprietesEmetteurPlateforme("https://idp.invalid/", "http://127.0.0.1:1/jwks", "pci-api", "sub"));
         String jeton = essai.signer(essai.personne("x"));
+
+        // Act & Assert
+        assertThatExceptionOfType(BadJwtException.class).isThrownBy(() -> decodeur.decode(jeton));
+    }
+
+    @Test
+    void doitAccepterUnJetonDePlateformeSigneEtDestineALApi() {
+        // Arrange
+        JwtDecoder decodeur = decodeur(new ProprietesEmetteurPlateforme(essai.emetteur(), essai.adresseCles(), FournisseurOidcEssai.AUDIENCE,
+                "sub"));
+        String jeton = essai.signer(essai.personne("x").claim("portee", "plateforme"));
+
+        // Act
+        Jwt decode = decodeur.decode(jeton);
+
+        // Assert
+        assertThat(decode.getSubject()).isEqualTo("paire-x");
+    }
+
+    @Test
+    void doitRefuserUnJetonSigneDestineAUneAutreAudience() {
+        // Arrange
+        JwtDecoder decodeur = decodeur(new ProprietesEmetteurPlateforme(essai.emetteur(), essai.adresseCles(), "pci-api", "sub"));
+        String jeton = essai.signer(essai.personne("x").claim("portee", "plateforme"));
 
         // Act & Assert
         assertThatExceptionOfType(BadJwtException.class).isThrownBy(() -> decodeur.decode(jeton));

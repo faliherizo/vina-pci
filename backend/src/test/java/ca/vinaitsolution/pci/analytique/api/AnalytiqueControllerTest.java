@@ -206,6 +206,17 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitOffrirLaListeDesCasEnFluxCsvDeIdentifiePourExcel() throws Exception {
+        // Act
+        ResultActions reponse = lire(analyste, "/api/v1/analytique/flux/cas?programmeId=" + programme + MARS);
+
+        // Assert
+        String contenu = reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("text/csv")))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(contenu).contains("\"Patient\"").contains("\"P-").doesNotContain("Tremblay").doesNotContain(patient);
+    }
+
+    @Test
     void doitTaireLeFluxDUnIndicateurInconnu() throws Exception {
         // Act
         ResultActions reponse = lire(analyste, resultat(UUID.randomUUID().toString()).replace("/indicateurs/", "/flux/indicateurs/")
@@ -260,7 +271,8 @@ class AnalytiqueControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.programmes", hasSize(1))).andExpect(jsonPath("$.etats", hasSize(2)))
-                .andExpect(jsonPath("$.typesExposition", hasSize(0)));
+                .andExpect(jsonPath("$.typesExposition", hasSize(0))).andExpect(jsonPath("$.programmes[0].code").isString())
+                .andExpect(jsonPath("$.etats[*].code", hasSize(2)));
     }
 
     @Test

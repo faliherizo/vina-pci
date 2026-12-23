@@ -8,6 +8,8 @@ import ca.vinaitsolution.pci.mortalite.domaine.entite.Deces;
 import ca.vinaitsolution.pci.mortalite.domaine.port.DecesRepository;
 import ca.vinaitsolution.pci.mortalite.domaine.valeur.PatientRef;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -60,6 +62,22 @@ public interface DecesContrat {
                 vue -> vue.declaration().auteur()).containsExactly(deces.id().valeur(), Optional.of("Choc septique"), "ATTRIBUABLE", "conseillere-1");
         assertThat(depot().actif(locataire, new PatientRef(patient))).get().usingRecursiveComparison().isEqualTo(deces);
         assertThat(registre().decesActif(new LocataireId(UUID.randomUUID()), List.of(new PatientRef(patient)))).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0,1", "1,0"})
+    default void doitRendreLeDecesDuPremierDossierDemande(int premier, int second) {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        List<Deces> deces = List.of(MortaliteFabrique.deces(locataire, UUID.randomUUID(), UUID.randomUUID(), OCTOBRE),
+                MortaliteFabrique.deces(locataire, UUID.randomUUID(), UUID.randomUUID(), OCTOBRE));
+        deces.forEach(depot()::ajouter);
+
+        // Act
+        Optional<DecesVue> lu = registre().decesActif(locataire, List.of(deces.get(premier).patient(), deces.get(second).patient()));
+
+        // Assert
+        assertThat(lu).get().extracting(DecesVue::id).isEqualTo(deces.get(premier).id().valeur());
     }
 
     @Test

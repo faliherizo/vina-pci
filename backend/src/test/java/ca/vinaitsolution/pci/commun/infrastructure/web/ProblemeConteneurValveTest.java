@@ -60,6 +60,7 @@ class ProblemeConteneurValveTest {
     void doitNeRienRendreQuandLaConnexionNePermetPlusDEcrire() {
         // Arrange
         Response reponse = reponse(400);
+        reponse.setError();
 
         // Act
         valve.report(null, reponse, null);

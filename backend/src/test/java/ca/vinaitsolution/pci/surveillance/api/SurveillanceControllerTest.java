@@ -66,9 +66,9 @@ class SurveillanceControllerTest extends IntegrationPostgres {
         envoyer(administrateur, "/api/v1/surveillance/parametres", "{\"catalogueProgrammesId\": \"" + programmes + "\"}");
         definition = idCree(envoyer(administrateur, DEFINITIONS, "{\"code\": \"sarm-nosocomial\", \"libelles\": {\"fr-CA\": "
                 + "\"SARM nosocomial\"}, \"programmeId\": \"" + programme + "\"}"));
-        rediger(administrateur, criteresSarm()).andExpect(status().isOk());
+        rediger(administrateur, criteresSarm()).andExpect(status().isOk()).andExpect(jsonPath("$.numero").value(1));
         envoyer(approbatrice, DEFINITIONS + "/" + definition + "/publication", "{\"effetDu\": \"2020-01-01\"}")
-                .andExpect(status().isOk());
+                .andExpect(status().isOk()).andExpect(jsonPath("$.numero").value(1)).andExpect(jsonPath("$.effetDu").value("2020-01-01"));
         recevoir(Hl7Fabrique.adt("A01", "ADT-1").texte(ADMISSION.format(HL7)));
     }
 
@@ -168,7 +168,7 @@ class SurveillanceControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.valeurs.organismes[0].id").value(sarm))
                 .andExpect(jsonPath("$.valeurs.specimens[0].id").value(hemoculture))
                 .andExpect(jsonPath("$.valeurs.programmes[0].code").value("SARM"))
-                .andExpect(jsonPath("$.workflow.etatInitialId").doesNotExist());
+                .andExpect(jsonPath("$.workflow.etatInitialId").doesNotExist()).andExpect(jsonPath("$.catalogues[0].code").isString());
     }
 
     @Test

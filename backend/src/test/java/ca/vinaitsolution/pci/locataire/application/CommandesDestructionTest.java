@@ -22,6 +22,7 @@ import ca.vinaitsolution.pci.locataire.domaine.exception.DestructionIntrouvable;
 import ca.vinaitsolution.pci.locataire.domaine.exception.LocataireDetruit;
 import ca.vinaitsolution.pci.locataire.domaine.exception.LocataireIntrouvable;
 import ca.vinaitsolution.pci.locataire.domaine.exception.LocataireNonSuspendu;
+import ca.vinaitsolution.pci.locataire.domaine.valeur.Attestation;
 import ca.vinaitsolution.pci.locataire.domaine.valeur.MotifSuspension;
 import ca.vinaitsolution.pci.locataire.doublure.DestructionMemoire;
 import ca.vinaitsolution.pci.locataire.doublure.LocataireFabrique;
@@ -42,6 +43,7 @@ import static ca.vinaitsolution.pci.locataire.doublure.DestructionFabrique.DEMAN
 import static ca.vinaitsolution.pci.locataire.doublure.DestructionFabrique.MAINTENANT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Destruction d'un tenant sur doublures (MT-09 b) : préalables (CA-1, CA-5), double validation (CA-2), attestation (CA-3, CA-4). */
 class CommandesDestructionTest {
@@ -125,6 +127,36 @@ class CommandesDestructionTest {
         // Act & Assert
         assertThatExceptionOfType(ApprobationParLeDemandeur.class).isThrownBy(() -> approbation.traiter(new ApprouverDestructionCommande(
                 suspendu.id(), new Acteur(DEMANDEUR.sujet()))));
+    }
+
+    @Test
+    void doitNeRienEffacerQuandLeDemandeurApprouveSaPropreDemande() {
+        // Arrange
+        Locataire suspendu = inscrit(true);
+        demander(suspendu, suspendu.profil().code().valeur());
+
+        // Act
+        Throwable erreur = catchThrowable(() -> approbation.traiter(new ApprouverDestructionCommande(suspendu.id(),
+                new Acteur(DEMANDEUR.sujet()))));
+
+        // Assert
+        assertThat(erreur).isInstanceOf(ApprobationParLeDemandeur.class);
+        assertThat(effaces).isEmpty();
+    }
+
+    @Test
+    void doitRendreLAttestationConsignee() {
+        // Arrange
+        Locataire suspendu = inscrit(true);
+        demander(suspendu, suspendu.profil().code().valeur());
+
+        // Act
+        Attestation attestation = approbation.traiter(new ApprouverDestructionCommande(suspendu.id(), APPROBATEUR));
+
+        // Assert
+        assertThat(attestation.effacement().approbateur()).isEqualTo(APPROBATEUR);
+        assertThat(attestation.effacement().decompte()).containsEntry("alerte.alerte", 1L);
+        assertThat(attestation.empreinte()).hasSize(64);
     }
 
     @Test

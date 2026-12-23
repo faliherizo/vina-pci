@@ -88,6 +88,18 @@ class RechercherPatientsTest {
     }
 
     @Test
+    void doitAccepterUnNomDeDeuxCaracteres() {
+        // Arrange
+        CriteresRecherchePatients criteres = new CriteresRecherchePatients(Optional.of("Li"), Optional.empty(), Optional.empty(), PAGE);
+
+        // Act
+        Page<PatientResumeVue> page = recherche.traiter(new RechercherPatientsRequete(locataire, criteres));
+
+        // Assert
+        assertThat(page.elements()).isEmpty();
+    }
+
+    @Test
     void doitExigerDeuxCaracteresDeNom() {
         // Arrange
         CriteresRecherchePatients criteres = new CriteresRecherchePatients(Optional.of("é"), Optional.empty(),

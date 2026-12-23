@@ -65,6 +65,25 @@ public interface CoPresencesContrat {
     }
 
     @Test
+    default void doitDepartagerParLePatientDesVoisinsArrivesAuMemeMoment() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Unites unites = nouvellesUnites();
+        PatientRef index = indexAdmis(locataire, unites);
+        PatientRef premier = new PatientRef(UUID.fromString("00000000-0000-4000-8000-000000000001"));
+        PatientRef second = new PatientRef(UUID.fromString("00000000-0000-4000-8000-000000000002"));
+        Mouvement arrivee = new Mouvement(unites.a(), MATIN.plusHours(1), NatureMouvement.ADMISSION);
+        admettre(new SejourId(UUID.fromString("00000000-0000-4000-8000-0000000000a1")), locataire, second, arrivee);
+        admettre(new SejourId(UUID.fromString("00000000-0000-4000-8000-0000000000a2")), locataire, premier, arrivee);
+
+        // Act
+        List<CoPresenceVue> trouvees = coPresences().coPresences(locataire, index.valeur().toString(), JOURNEE);
+
+        // Assert
+        assertThat(trouvees).extracting(CoPresenceVue::patientId).containsExactly(premier.valeur(), second.valeur());
+    }
+
+    @Test
     default void doitIgnorerUnTransfertAnnule() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -147,8 +166,13 @@ public interface CoPresencesContrat {
     }
 
     private Sejour admettre(LocataireId tenant, PatientRef patient, UniteRef unite, LocalDateTime admission) {
-        Sejour sejour = Sejour.admettre(new SejourId(UUID.randomUUID()), tenant, new ContexteSejour(patient, HULL,
-                new NumeroVisite("V-" + UUID.randomUUID().toString().substring(0, 8))), new Mouvement(unite, admission, NatureMouvement.ADMISSION));
+        return admettre(new SejourId(UUID.randomUUID()), tenant, patient, new Mouvement(unite, admission, NatureMouvement.ADMISSION));
+    }
+
+    /** Séjour d'identifiant imposé : l'ordre de lecture du moteur suit alors l'identifiant du séjour, non celui du patient. */
+    private Sejour admettre(SejourId id, LocataireId tenant, PatientRef patient, Mouvement admission) {
+        Sejour sejour = Sejour.admettre(id, tenant, new ContexteSejour(patient, HULL,
+                new NumeroVisite("V-" + UUID.randomUUID().toString().substring(0, 8))), admission);
         sejours().ajouter(sejour);
         return sejour;
     }

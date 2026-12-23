@@ -96,6 +96,7 @@ class CanalSiSpinAdaptateurTest {
             assertThat(message).contains("|ORU^R01|").contains("|P|2.5\r")
                     .contains("PID|1||D-1001^^^" + charge.installation().orElseThrow() + "^MR||||19490923|F\r")
                     .contains("OBR|1|" + charge.cas()).contains("OBX|3|DT|DEBUT||20261101");
+            assertThat(message.split("\r")[0].split("\\|")[9]).hasSize(20).startsWith(String.valueOf(charge.decideLe().toEpochMilli()));
         });
         assertThat(autorisations).containsExactly("Bearer jeton-exploitation");
     }

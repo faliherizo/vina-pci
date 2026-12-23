@@ -91,6 +91,30 @@ class ListerSejoursInstallationTest {
         assertThat(erreurs).extracting(ErreurChamp::champ).containsExactly(champ);
     }
 
+    @Test
+    void doitAccepterDesDureesNullesEgales() {
+        // Act
+        Page<SejourListeVue> page = gestionnaire(Optional.empty()).traiter(requete(LocalDate.parse("2026-10-01"), Optional.of(0), Optional.of(0)));
+
+        // Assert
+        assertThat(page.total()).isEqualTo(1);
+    }
+
+    @Test
+    void doitAccepterUnAgeMinimalEgalAuMaximal() {
+        // Arrange
+        ListerSejoursInstallationRequete demande = new ListerSejoursInstallationRequete(locataire, hull, new CriteresSejours.Periode(
+                LocalDate.parse("2026-10-01"), LocalDate.parse("2026-11-19")), new CriteresSejours.Filtres(Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty(), new CriteresSejours.Profil(Optional.empty(), Optional.of(70), Optional.of(70))),
+                new ListerSejoursInstallationRequete.Affichage(new CriteresSejours.Tri(ChampTriSejour.AGE, true), PAGE));
+
+        // Act
+        Page<SejourListeVue> page = gestionnaire(Optional.empty()).traiter(demande);
+
+        // Assert
+        assertThat(page.total()).isEqualTo(1);
+    }
+
     @ParameterizedTest
     @CsvSource(value = {"-1, AUCUN", "AUCUN, 151", "70, 60"}, nullValues = "AUCUN")
     void doitRefuserDesAgesHorsBornesOuInverses(Integer minimum, Integer maximum) {

@@ -156,7 +156,11 @@ class CommandesDefinitionTest {
                 Arguments.of("organisme hors catalogue", new CritereSaisiVue("ORGANISME", List.of(UUID.randomUUID()),
                         Optional.empty()), Critere.VALEURS_INVALIDES),
                 Arguments.of("délai sans seuil", new CritereSaisiVue("DELAI_ADMISSION", List.of(), Optional.empty()),
-                        Critere.DELAI_INVALIDE));
+                        Critere.DELAI_INVALIDE),
+                Arguments.of("exposition sans délai", new CritereSaisiVue("EXPOSITION", List.of(), Optional.empty(), Optional.of(48)),
+                        Critere.DELAI_INVALIDE),
+                Arguments.of("exposition sans délai de retrait", new CritereSaisiVue("EXPOSITION", List.of(), Optional.of(24),
+                        Optional.empty()), Critere.DELAI_INVALIDE));
     }
 
     @Test

@@ -104,6 +104,20 @@ class VentilationPathogenesAnalytiqueTest {
     }
 
     @Test
+    void doitVentilerAuPlafondExactDeCas() {
+        // Arrange
+        IndicateurId id = creer();
+        IntStream.range(0, AttributionInterventionsGestionnaire.CAS_MAXIMAUX).forEach(rang -> montage.voisins.cas(new CasListeVue(
+                UUID.randomUUID(), UUID.randomUUID(), Optional.of(montage.hull), LocalDate.parse("2026-03-10"), Optional.of(montage.confirme))));
+
+        // Act
+        Optional<ResultatVentileVue> resultat = montage.ventilation().traiter(requete(id));
+
+        // Assert
+        assertThat(resultat).isPresent();
+    }
+
+    @Test
     void doitRefuserAuDelaDuPlafondDeCas() {
         // Arrange
         IndicateurId id = creer();

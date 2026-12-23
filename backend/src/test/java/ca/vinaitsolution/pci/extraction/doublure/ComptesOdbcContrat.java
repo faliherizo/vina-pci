@@ -44,6 +44,7 @@ public interface ComptesOdbcContrat {
             assertThat(compte.nom()).isEqualTo(nom.valeur());
             assertThat(compte.libelle()).isEqualTo("Power BI");
             assertThat(compte.creePar()).isEqualTo(PILOTE.sujet());
+            assertThat(compte.creeLe()).isNotNull();
             assertThat(compte.renouveleLe()).isEmpty();
             assertThat(compte.mode()).isEqualTo(ModeCompteOdbc.MOT_DE_PASSE);
         });

@@ -1,19 +1,30 @@
 package ca.vinaitsolution.pci.parcours.api;
 
+import ca.vinaitsolution.pci.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.pci.integration.doublure.Hl7Fabrique;
+import ca.vinaitsolution.pci.parcours.application.port.VentilationSejours;
+import ca.vinaitsolution.pci.parcours.application.vue.AxeSejourVue;
+import ca.vinaitsolution.pci.parcours.application.vue.PeriodePresenceVue;
+import ca.vinaitsolution.pci.parcours.application.vue.PresenceAxeVue;
 import ca.vinaitsolution.pci.support.IntegrationPostgres;
 import ca.vinaitsolution.pci.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -35,6 +46,8 @@ class SejoursControllerTest extends IntegrationPostgres {
     private final String lectrice = Jetons.porteur(locataire, "parcours.lire", "patient.lire");
     private String installation;
     private String specialites;
+    @Autowired
+    private VentilationSejours ventilation;
 
     @BeforeEach
     void configurerLeTenant() throws Exception {
@@ -71,7 +84,20 @@ class SejoursControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$[0].clinique.medecinTraitant.nom").value("Marie Tremblay"))
                 .andExpect(jsonPath("$[0].clinique.specialite.libelles.fr-CA").value("MEDECINE"))
                 .andExpect(jsonPath("$[0].clinique.raisonAdmission.code").value("ORTHO"))
-                .andExpect(jsonPath("$[0].clinique.diagnostic.code").value("A41.9"));
+                .andExpect(jsonPath("$[0].clinique.diagnostic.code").value("A41.9"))
+                .andExpect(jsonPath("$[0].mouvements[0].nature").value("ADMISSION"))
+                .andExpect(jsonPath("$[0].mouvements[0].uniteId").isString());
+    }
+
+    @Test
+    void doitTraduireLaSpecialiteDesPatientsJoursVentiles() {
+        // Act
+        List<PresenceAxeVue> presences = ventilation.patientsJours(new LocataireId(locataire), AxeSejourVue.SPECIALITE,
+                new PeriodePresenceVue(UUID.fromString(installation), LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-30")));
+
+        // Assert
+        assertThat(presences).extracting(presence -> presence.valeur().code(), presence -> presence.valeur().libelles())
+                .containsExactly(tuple("MED", Map.of("fr-CA", "MEDECINE")));
     }
 
     @Test
@@ -121,6 +147,8 @@ class SejoursControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[1].numeroVisite").value("V-2002"))
                 .andExpect(jsonPath("$.elements[1].dureeJours").value(3))
                 .andExpect(jsonPath("$.elements[0].clinique.diagnostic").doesNotExist());
+        lire(lectrice, LISTE + "?installationId=" + installation + "&debut=2026-10-01&fin=2026-11-30&dureeMin=2&specialite= &medecin= "
+                + "&sexe= ").andExpect(jsonPath("$.total").value(2));
     }
 
     @Test

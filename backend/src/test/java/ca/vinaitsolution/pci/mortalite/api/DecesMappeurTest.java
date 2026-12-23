@@ -48,6 +48,23 @@ class DecesMappeurTest {
                 .containsExactly(new RapportMortaliteReponse.PortageReponse(agent, JOUR.minusDays(3)));
     }
 
+    @Test
+    void doitRepondreLesDiagnosticsDeLaFenetreDuDeces() {
+        // Arrange
+        UUID cas = UUID.randomUUID();
+        UUID programme = UUID.randomUUID();
+        LigneMortaliteVue ligne = new LigneMortaliteVue(deces(), List.of(), List.of(new LigneMortaliteVue.Diagnostic(cas, programme,
+                JOUR.minusDays(5), true)), true);
+        RapportMortaliteVue vue = new RapportMortaliteVue(new RapportMortaliteVue.Totaux(1, 1, 1), new Page<>(List.of(ligne), 0, 20, 1));
+
+        // Act
+        RapportMortaliteReponse reponse = DecesMappeur.rapport(vue);
+
+        // Assert
+        assertThat(reponse.lignes().elements().getFirst().diagnostics())
+                .containsExactly(new RapportMortaliteReponse.DiagnosticReponse(cas, programme, JOUR.minusDays(5), true));
+    }
+
     @ParameterizedTest
     @MethodSource("saisiesEtReponses")
     void doitMasquerLaCauseDansLaRepresentationTextuelle(Object porteur, String attendu) {

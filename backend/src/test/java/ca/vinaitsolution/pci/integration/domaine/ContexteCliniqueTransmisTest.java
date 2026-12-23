@@ -51,4 +51,19 @@ class ContexteCliniqueTransmisTest {
         // Assert
         assertThat(estVide).isTrue();
     }
+
+    @Test
+    void doitMasquerLeDiagnosticEtNeMontrerQueLaSpecialite() {
+        // Arrange
+        ContexteCliniqueTransmis.Diagnostic sepsis = new ContexteCliniqueTransmis.Diagnostic("A41.9", "Sepsis", "CIM-10-CA");
+        ContexteCliniqueTransmis contexte = new ContexteCliniqueTransmis(Optional.empty(), Optional.of("MED"), Optional.empty(),
+                Optional.of(sepsis), Optional.empty());
+
+        // Act
+        String texte = contexte.toString();
+
+        // Assert
+        assertThat(texte).isEqualTo("ContexteCliniqueTransmis[specialite=MED, diagnostic=***]");
+        assertThat(sepsis).hasToString("Diagnostic[***]");
+    }
 }

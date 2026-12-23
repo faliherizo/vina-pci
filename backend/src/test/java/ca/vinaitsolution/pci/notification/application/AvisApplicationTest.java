@@ -98,6 +98,16 @@ class AvisApplicationTest {
     }
 
     @Test
+    void doitRendreLIdentifiantDeLAvisEmis() {
+        // Act
+        AvisId id = new EmettreAvisGestionnaire(avis, generateur, horloge).traiter(new PreparerNotificationsCommande(locataire,
+                TypeNotification.ALERTE_PORTEUR.name()));
+
+        // Assert
+        assertThat(lister(CONSEILLERE).elements()).extracting(AvisVue::id).containsExactly(id.valeur());
+    }
+
+    @Test
     void doitEmettreLAvisSansCourrielQuandLeTenantADesactiveLeCanal() {
         // Arrange
         parametres.enregistrer(new ParametresNotification(locataire, false));

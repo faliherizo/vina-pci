@@ -43,6 +43,34 @@ class ContexteCliniqueTest {
     }
 
     @Test
+    void doitGarderToutesLesValeursConnuesSansRienRecevoir() {
+        // Arrange
+        CodeSource urgence = new CodeSource("CLINIBASE", "URG");
+        ContexteClinique connu = new ContexteClinique(Optional.of(DUPONT), Optional.of(MED), Optional.of(urgence), Optional.of(SEPSIS),
+                Optional.of(ELECTIVE));
+
+        // Act
+        ContexteClinique complete = connu.completer(ContexteClinique.VIDE);
+
+        // Assert
+        assertThat(complete).isEqualTo(connu);
+    }
+
+    @Test
+    void doitMasquerLeDiagnosticDansSaRepresentationTextuelle() {
+        // Arrange
+        ContexteClinique connu = new ContexteClinique(Optional.of(DUPONT), Optional.of(MED), Optional.empty(), Optional.of(SEPSIS),
+                Optional.empty());
+
+        // Act
+        String texte = connu.toString();
+
+        // Assert
+        assertThat(texte).isEqualTo("ContexteClinique[diagnostic=***]");
+        assertThat(SEPSIS).hasToString("Diagnostic[***]");
+    }
+
+    @Test
     void doitRemplacerLeTypeDAdmissionParLaValeurRecue() {
         // Arrange
         ContexteClinique connu = ContexteClinique.VIDE.completer(new ContexteClinique(Optional.empty(), Optional.empty(), Optional.empty(),

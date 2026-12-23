@@ -67,6 +67,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -139,6 +140,18 @@ class CommandesEclosionTest {
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> ouverture.traiter(vide))
                 .satisfies(erreur -> assertThat(erreur.erreurs()).extracting(ErreurChamp::champ)
                         .containsExactly("numero", "categorieId", "debut", "lieux"));
+    }
+
+    @Test
+    void doitExigerUnNumeroNonBlanc() {
+        // Arrange
+        OuvrirEclosionCommande blanc = new OuvrirEclosionCommande(locataire, new SaisieEclosionVue(Optional.of(" "),
+                Optional.of(courteDuree), Optional.of(norovirus), Optional.of(AUJOURDHUI)), new SaisiePerimetreVue(Set.of(hull), Set.of()),
+                CONSEILLERE);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> ouverture.traiter(blanc))
+                .satisfies(erreur -> assertThat(erreur.erreurs()).containsExactly(new ErreurChamp("numero", "eclosion.numero-requis")));
     }
 
     @Test
@@ -376,6 +389,20 @@ class CommandesEclosionTest {
             assertThat(regle.seuil()).isEqualTo(3);
             assertThat(regle.fenetreJours()).isEqualTo(2);
         });
+    }
+
+    @Test
+    void doitAccepterCinquanteReglesDeSignal() {
+        // Arrange
+        List<UUID> cinquante = Stream.generate(UUID::randomUUID).limit(50).toList();
+        cinquante.forEach(programme -> catalogues.valeur(programmes, programme, true));
+        DefinirReglesSignalGestionnaire regles = new DefinirReglesSignalGestionnaire(memoire, valeurs);
+
+        // Act
+        regles.traiter(new DefinirReglesSignalCommande(locataire, cinquante.stream().map(programme -> regle(programme, 3, 2)).toList()));
+
+        // Assert
+        assertThat(memoire.charger(locataire).regles().regles()).hasSize(50);
     }
 
     @Test

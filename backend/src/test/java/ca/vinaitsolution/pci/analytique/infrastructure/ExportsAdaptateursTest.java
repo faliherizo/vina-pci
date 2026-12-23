@@ -10,7 +10,10 @@ import ca.vinaitsolution.pci.analytique.infrastructure.export.adaptateur.Traduct
 import ca.vinaitsolution.pci.analytique.infrastructure.export.adaptateur.XlsxExportAdaptateur;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.xslf.usermodel.XMLSlideShow;
+import org.apache.poi.xslf.usermodel.XSLFSlide;
 import org.apache.poi.xslf.usermodel.XSLFTable;
+import org.apache.poi.xslf.usermodel.XSLFTableCell;
+import org.apache.poi.xslf.usermodel.XSLFTextBox;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.support.StaticMessageSource;
 
+import java.awt.geom.Rectangle2D;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -98,6 +102,7 @@ class ExportsAdaptateursTest {
         // Assert
         XWPFDocument document = new XWPFDocument(new ByteArrayInputStream(contenu));
         assertThat(document.getParagraphs().get(0).getText()).isEqualTo("Liste des cas");
+        assertThat(document.getParagraphs().get(0).getRuns().getFirst().isBold()).isTrue();
         assertThat(document.getTables().get(0).getRow(0).getCell(1).getText()).isEqualTo("Patient");
         assertThat(document.getTables().get(0).getRow(1).getCell(1).getText()).isEqualTo("P-0A1B2C3D");
         assertThat(document.getTables().get(0).getNumberOfRows()).isEqualTo(3);
@@ -116,6 +121,39 @@ class ExportsAdaptateursTest {
         assertThat(presentation.getSlides()).hasSize(3);
         assertThat(presentation.getSlides().get(2).getShapes()).filteredOn(XSLFTable.class::isInstance).singleElement()
                 .satisfies(table -> assertThat(((XSLFTable) table).getNumberOfRows()).isEqualTo(2));
+    }
+
+    @Test
+    void doitTenirDouzeLignesSurUneSeuleDiapositive() throws IOException {
+        // Arrange
+        TableauExportVue tableau = new TableauExportVue("titre.cas", List.of("colonne.debut"),
+                Collections.nCopies(12, List.of("2026-03-02")));
+
+        // Act
+        byte[] contenu = new PptxExportAdaptateur(traduction).produire(tableau);
+
+        // Assert
+        assertThat(new XMLSlideShow(new ByteArrayInputStream(contenu)).getSlides()).hasSize(1);
+    }
+
+    @Test
+    void doitPlacerLeTitreEtLeTableauTraduitsSurLaDiapositive() throws IOException {
+        // Arrange
+        LocaleContextHolder.setLocale(Locale.CANADA_FRENCH);
+
+        // Act
+        byte[] contenu = new PptxExportAdaptateur(traduction).produire(TABLEAU);
+
+        // Assert
+        XSLFSlide diapositive = new XMLSlideShow(new ByteArrayInputStream(contenu)).getSlides().getFirst();
+        XSLFTextBox titre = (XSLFTextBox) diapositive.getShapes().getFirst();
+        XSLFTable table = (XSLFTable) diapositive.getShapes().get(1);
+        assertThat(titre.getText()).isEqualTo("Liste des cas");
+        assertThat(titre.getAnchor()).isEqualTo(new Rectangle2D.Double(30, 20, 660, 40));
+        assertThat(table.getAnchor()).isEqualTo(new Rectangle2D.Double(30, 70, 660, 400));
+        assertThat(table.getRows()).extracting(rangee -> rangee.getCells().stream().map(XSLFTableCell::getText).toList())
+                .containsExactly(List.of("Début", "Patient"), List.of("2026-03-02", "P-0A1B2C3D"),
+                        List.of("=HYPERLINK(\"x\")", "\"Lucie\""));
     }
 
     @Test

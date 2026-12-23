@@ -93,6 +93,20 @@ class OdbcInfrastructureTest {
     }
 
     @Test
+    void doitGarderDesLePremierTirageUnMotDePasseDeTroisFamillesExactement() {
+        // Arrange
+        String troisFamilles = "Ab1" + "A".repeat(40);
+        GenerateurCompteOdbcAdaptateur generateur = new GenerateurCompteOdbcAdaptateur(new AleaSuccessif(
+                Base64.getUrlDecoder().decode(troisFamilles), AleaNulPuisFixe.SECOND));
+
+        // Act
+        MotDePasseOdbc motDePasse = generateur.motDePasse();
+
+        // Assert
+        assertThat(motDePasse.valeur()).isEqualTo(troisFamilles);
+    }
+
+    @Test
     void doitRemettreAPostgresqlUnVerificateurScramDeSelNeuf() {
         // Arrange
         RemiseScram remise = new RemiseScram(SCRAM);
@@ -141,6 +155,23 @@ class OdbcInfrastructureTest {
             octets[0] = (byte) 0x04;
             octets[3] = (byte) 0x6B;
             return octets;
+        }
+    }
+
+    /** Rend les tirages donnés dans l'ordre, puis répète le dernier. */
+    private static final class AleaSuccessif extends Random {
+
+        private final byte[][] tirages;
+        private int rang;
+
+        AleaSuccessif(byte[]... tirages) {
+            this.tirages = tirages;
+        }
+
+        @Override
+        public void nextBytes(byte[] octets) {
+            byte[] source = tirages[Math.min(rang++, tirages.length - 1)];
+            System.arraycopy(source, 0, octets, 0, octets.length);
         }
     }
 }

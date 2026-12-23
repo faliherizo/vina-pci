@@ -74,8 +74,8 @@ public interface DiagnosticsPatientsContrat {
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         UUID premier = UUID.fromString("00000000-0000-4000-8000-000000000001");
         UUID second = UUID.fromString("ffffffff-0000-4000-8000-000000000001");
-        declarer(locataire, second, LocalDate.parse("2026-10-05"), AcquisitionCas.NOSOCOMIALE);
-        declarer(locataire, premier, LocalDate.parse("2026-10-06"), AcquisitionCas.NOSOCOMIALE);
+        declarer(locataire, second, LocalDate.parse("2026-10-06"), AcquisitionCas.NOSOCOMIALE);
+        declarer(locataire, premier, LocalDate.parse("2026-10-05"), AcquisitionCas.NOSOCOMIALE);
         Set<UUID> patients = Stream.concat(Stream.generate(UUID::randomUUID).limit(2_500), Stream.of(premier, second))
                 .collect(Collectors.toSet());
 
@@ -84,6 +84,21 @@ public interface DiagnosticsPatientsContrat {
 
         // Assert
         assertThat(rendus).extracting(CasPatientVue::patientId).containsExactly(premier, second);
+    }
+
+    @Test
+    default void doitDepartagerParLeurIdentifiantLesCasDuMemePatientLeMemeJour() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UUID patient = UUID.randomUUID();
+        Stream.generate(() -> LocalDate.parse("2026-10-12")).limit(5).forEach(jour -> declarer(locataire, patient, jour,
+                AcquisitionCas.NOSOCOMIALE));
+
+        // Act
+        List<CasPatientVue> rendus = diagnostics().cas(locataire, Set.of(patient), OCTOBRE, 10);
+
+        // Assert
+        assertThat(rendus).hasSize(5).extracting(cas -> cas.casId().toString()).isSorted();
     }
 
     private Cas declarer(LocataireId locataire, UUID patient, LocalDate debut, AcquisitionCas acquisition) {

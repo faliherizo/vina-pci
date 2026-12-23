@@ -272,6 +272,32 @@ class CommandesTransmissionTest {
                 .extracting(ValidationEchouee::erreurs).isEqualTo(List.of(new ErreurChamp("programmes", "transmission.programmes-trop-nombreux")));
     }
 
+    @Test
+    void doitTenirUnEtatDeclencheurBlancPourAbsent() {
+        // Arrange
+        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, "   ", List.of(PROGRAMME.toString()), false, false);
+
+        // Act
+        new DefinirDesignationGestionnaire(memoire).traiter(commande);
+
+        // Assert
+        assertThat(memoire.charger(locataire).etatDeclencheur()).isEmpty();
+    }
+
+    @Test
+    void doitAccepterLeNombreMaximumDeProgrammes() {
+        // Arrange
+        List<String> programmes = IntStream.range(0, DefinirDesignationGestionnaire.PROGRAMMES_MAXIMUM).mapToObj(rang -> UUID.randomUUID().toString())
+                .toList();
+        DefinirDesignationCommande commande = new DefinirDesignationCommande(locataire, null, programmes, false, false);
+
+        // Act
+        new DefinirDesignationGestionnaire(memoire).traiter(commande);
+
+        // Assert
+        assertThat(memoire.charger(locataire).programmes()).hasSize(DefinirDesignationGestionnaire.PROGRAMMES_MAXIMUM);
+    }
+
     private List<TransmissionVue> lister() {
         return new ListerTransmissionsGestionnaire(memoire, PorteesFixes.administrateur()).traiter(new ListerTransmissionsRequete(locataire, Optional.empty(),
                 Optional.empty(), new Pagination(1, 20))).elements();

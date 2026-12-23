@@ -123,6 +123,20 @@ class CommandesExpositionTest {
     }
 
     @Test
+    void doitAccepterUnTypeDeChirurgieDeVingtCaracteres() {
+        // Arrange
+        SaisieExpositionVue saisie = new SaisieExpositionVue(Optional.of(ventilateur), Optional.of(hull), Optional.of(LocalDateTime.parse("2026-03-01T08:00")),
+                new SaisieExpositionVue.PrecisionsSaisies(Optional.empty(), Optional.of("T".repeat(20))));
+
+        // Act
+        ExpositionId id = declaration.traiter(new DeclarerExpositionCommande(locataire, patient, saisie, CONSEILLERE));
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().extracting(Exposition::precisions)
+                .isEqualTo(new PrecisionsIntervention(Optional.empty(), Optional.of("T".repeat(20))));
+    }
+
+    @Test
     void doitRefuserUnChirurgienHorsDuCatalogueEtUnTypeDeChirurgieTropLong() {
         // Arrange
         SaisieExpositionVue saisie = new SaisieExpositionVue(Optional.of(ventilateur), Optional.of(hull), Optional.of(LocalDateTime.parse("2026-03-01T08:00")),
@@ -244,6 +258,18 @@ class CommandesExpositionTest {
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> designation.traiter(new DesignerTypesExpositionCommande(
                 locataire, Optional.of(UUID.randomUUID())))).satisfies(erreur -> assertThat(erreur.erreurs())
                 .extracting(ErreurChamp::champ).containsExactly("catalogueTypesId"));
+    }
+
+    @Test
+    void doitDesignerUnCatalogueConnu() {
+        // Arrange
+        DesignerTypesExpositionGestionnaire designation = new DesignerTypesExpositionGestionnaire(memoire, valeurs);
+
+        // Act
+        designation.traiter(new DesignerTypesExpositionCommande(locataire, Optional.of(types)));
+
+        // Assert
+        assertThat(memoire.charger(locataire).types()).contains(new CatalogueRef(types));
     }
 
     @Test
